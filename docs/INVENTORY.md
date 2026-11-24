@@ -415,9 +415,26 @@ and a failed entry are reported in their respective collections. The strict
 methods are `client.log_services(owner)` and `client.log_entries(service.resource)`.
 
 The offline snapshot displays `Created` (when the record was created),
-`Severity` and the synthetic `Message`. A temperature warning and the
-subsequent recovery appear on separate pages.
+`Severity` and the synthetic `Message`. One page contains a temperature
+warning and another contains a later record reporting a normal temperature.
 [DMTF LogService](https://redfish.dmtf.org/schemas/v1/LogService.v1_9_0.json) · [DMTF LogEntry](https://redfish.dmtf.org/schemas/v1/LogEntry.v1_21_0.json) · [Offline comparison](gofish/PUBLIC-EVIDENCE.md#offline-environmental-event-history)
+
+`entry.origin_of_condition()` reads `Links.OriginOfCondition` and the
+top-level `OriginOfConditionUnavailable` flag from the log entry already in
+memory. Both fields distinguish omission, null and a reported value. The URI
+uses the SDK's existing origin-relative Redfish path rules.
+
+The example first indexes equipment reads and per-URI errors. For each log
+entry it looks up the source URI in that snapshot. Each chassis match lists
+the systems that explicitly declared that chassis in this inventory. HTTP 404
+describes the inventory read. The entry's timestamp and severity describe the
+historical record. An entry marked with `OriginOfConditionUnavailable: true`
+retains its declaration and skips matching, even if the snapshot contains the
+same URI.
+
+日志所在机箱与来源机箱可以不同。来源 URI 匹配共享机箱的部件时，示例列出当前明确声明
+该机箱的所有主机。来源缺失、未匹配、服务标记为不可用和盘点读取报错分别显示。
+[历史日志来源的仓外对照](gofish/PUBLIC-EVIDENCE.md#historical-log-entry-origins)
 
 ## Verification boundary / 验证边界
 

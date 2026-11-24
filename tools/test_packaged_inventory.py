@@ -36,7 +36,7 @@ def main():
             encoding="utf-8",
         )
         example = sdk / "examples" / "inventory_snapshot"
-        for source in ("fixture.mbt", "main.mbt", "moon.pkg", "continuation_wbtest.mbt"):
+        for source in ("fixture.mbt", "log_origins.mbt", "main.mbt", "moon.pkg", "continuation_wbtest.mbt"):
             shutil.copyfile(example / source, consumer / source)
         # Resolve the SDK import to the extracted ZIP, including for unpublished versions.
         subprocess.run(
@@ -63,7 +63,7 @@ def main():
         "    controller Demo controller firmware=2.1",
         "Chassis /redfish/v1/Chassis/rack health=OK",
         "  Temperature 23.5 Cel",
-        "  Log /redfish/v1/Chassis/rack/LogServices/environment",
+        "Historical log /redfish/v1/Chassis/rack/LogServices/environment",
         "    created=2026-01-06T09:00:00Z severity=Warning Inlet temperature above range.",
         "    created=2026-01-06T09:05:00Z severity=OK Inlet temperature returned to range.",
         'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/rack/LogServices/environment/Entries/unavailable","error":"HTTP 404"}]',
@@ -116,6 +116,8 @@ def main():
             if line in sections:
                 raise SystemExit(f"Chassis listed twice: {line}")
             section = sections[line] = []
+        elif line.startswith("Historical log "):
+            section = None
         elif section is not None:
             section.append(line)
     if list(sections) != [bay, shared, rack]:
@@ -132,6 +134,34 @@ def main():
     missing = [line for line in required if line not in output.splitlines()]
     if missing or output.count("failed to retrieve some items:") != 6:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
+    traces = {}
+    current = None
+    for line in output.splitlines():
+        if line.startswith("    entry "):
+            uri = line.removeprefix("    entry ")
+            if uri in traces:
+                raise SystemExit(f"Duplicate log entry: {uri}")
+            current = traces[uri] = []
+        elif line.startswith("      ") and current is not None:
+            current.append(line.strip())
+        elif not line.startswith("    "):
+            current = None
+    base = "/redfish/v1/Chassis"
+    rack_uri, shared_uri = f"{base}/rack", f"{base}/shared"
+    bay_log = f"{base}/bay/LogServices/environment/Entries"
+    rack_log = f"{rack_uri}/LogServices/environment/Entries"
+    node_match = "system declaring this chassis /redfish/v1/Systems/node"
+    peer_match = "system declaring this chassis /redfish/v1/Systems/peer"
+    expected = {
+        f"{bay_log}/1": [f"origin={shared_uri}/Sensors/outlet", f"snapshot=read via {shared_uri}", node_match, peer_match],
+        f"{bay_log}/2": [f"origin={rack_uri}/ThermalSubsystem/Fans/unavailable", f"snapshot=HTTP 404 via {rack_uri}", node_match],
+        f"{bay_log}/3": [f"origin={rack_uri}/Sensors/inlet (reported unavailable)"],
+        f"{bay_log}/4": [f"origin={shared_uri}/Sensors/ambient", "no match in this inventory"],
+        f"{rack_log}/9": [f"origin={rack_uri}/Sensors/inlet", f"snapshot=read via {rack_uri}", node_match],
+        f"{rack_log}/2": ["origin not reported"],
+    }
+    if traces != expected:
+        raise SystemExit(f"Unexpected log entry origin matches: {traces}")
 
 
 if __name__ == "__main__":

@@ -43,11 +43,7 @@ fn print_redundancy_groups(
         for uri in uris {
           let observation = match (health_by_uri.get(uri), failures.get(uri)) {
             (Some(health), _) => "health=" + health
-            (None, Some(@moonredfish.HttpStatus(code))) =>
-              "HTTP " + code.to_string()
-            (None, Some(@moonredfish.DetailedHttpStatus(info))) =>
-              "HTTP " + info.status.to_string()
-            (None, Some(_)) => "unreadable"
+            (None, Some(error)) => inventory_error(error)
             (None, None) => "not returned by " + kind.to_lower() + " inventory"
           }
           println("    \{uri} \{observation}")
@@ -61,7 +57,14 @@ async fn main {
   let client = @moonredfish.Client::from_inventory(inventory_snapshot())
   let root = client.service_root()
   let systems_by_chassis : Map[String, Array[String]] = Map([])
+  let components : Map[String, Array[ComponentMatch]] = Map([])
   for system in readable(client.list_systems(root)) {
+    let context : InventoryContext = {
+      uri: system.resource.uri,
+      declaring_systems: [],
+      by_component: components,
+    }
+    context.record(system.resource.uri, "read")
     println("System " + system.resource.uri)
     match system.chassis_links() {
       Missing => println("  Chassis links not reported")
@@ -76,23 +79,36 @@ async fn main {
           }
         }
     }
-    for cpu in readable(system.processors(client)) {
+    for
+      cpu in context.members(system.processors(client), cpu => {
+        Some(cpu.resource)
+      }) {
       if cpu.processor_type is Value("CPU") {
         println(
           "  CPU \{reported(cpu.model)} cores=\{reported(cpu.total_cores)}",
         )
       }
     }
-    for dimm in readable(system.memory(client)) {
+    for
+      dimm in context.members(system.memory(client), dimm => Some(dimm.resource)) {
       println(
         "  DIMM \{reported(dimm.device_locator)} capacity_MiB=\{reported(dimm.capacity_mib)}",
       )
     }
-    for card in readable(system.pcie_devices(client)) {
+    for
+      card in context.members(system.pcie_devices(client), card => {
+        Some(card.resource)
+      }) {
       println("  PCIe device " + card.resource.uri)
-      for func in readable(card.pcie_functions(client)) {
+      for
+        func in context.members(card.pcie_functions(client), func => {
+          Some(func.resource)
+        }) {
         println("    PCIe function " + func.resource.uri)
-        for disk in readable(func.drives(client)) {
+        for
+          disk in context.members(func.drives(client), disk => {
+            Some(disk.resource)
+          }) {
           println(
             "      drive \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
           )
@@ -100,19 +116,32 @@ async fn main {
       }
     }
     for storage in client.storage(system.resource).value().unwrap_or([]) {
-      for volume in readable(storage.volumes(client)) {
+      context.record(storage.resource.uri, "read")
+      for
+        volume in context.members(storage.volumes(client), volume => {
+          Some(volume.resource)
+        }) {
         println("  Volume \{volume.resource.uri} \{reported(volume.raid_type)}")
-        for disk in readable(volume.drives(client)) {
+        for
+          disk in context.members(volume.drives(client), disk => {
+            Some(disk.resource)
+          }) {
           println(
             "    member \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
           )
         }
-        for disk in readable(volume.dedicated_spare_drives(client)) {
+        for
+          disk in context.members(volume.dedicated_spare_drives(client), disk => {
+            Some(disk.resource)
+          }) {
           println(
             "    spare \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
           )
         }
-        for controller in readable(volume.controllers(client)) {
+        for
+          controller in context.members(volume.controllers(client), controller => {
+            Some(controller.resource)
+          }) {
           println(
             "    controller \{reported(controller.model)} firmware=\{reported(controller.firmware_version)}",
           )
@@ -120,7 +149,16 @@ async fn main {
       }
     }
   }
-  for chassis in readable(client.list_chassis(root)) {
+  let chassis_items = readable(client.list_chassis(root))
+  for chassis in chassis_items {
+    let context : InventoryContext = {
+      uri: chassis.resource.uri,
+      declaring_systems: systems_by_chassis
+      .get(chassis.resource.uri)
+      .unwrap_or([]),
+      by_component: components,
+    }
+    context.record(chassis.resource.uri, "read")
     println(
       "Chassis \{chassis.resource.uri} health=\{reported_health(chassis.status)}",
     )
@@ -132,9 +170,10 @@ async fn main {
       None => println("  No readable system declared this chassis")
     }
     if client.power_subsystem(chassis.resource) is Value(power) {
+      context.record(power.uri, "read")
       let inventory = client.list_power_supplies(power)
       let health_by_uri : Map[String, String] = Map([])
-      for supply in readable(inventory) {
+      for supply in context.members(inventory, supply => supply.resource) {
         let health = reported_health(supply.status)
         if supply.resource is Some(source) {
           health_by_uri[source.uri] = health
@@ -151,9 +190,10 @@ async fn main {
       )
     }
     if client.thermal_subsystem(chassis.resource) is Value(thermal) {
+      context.record(thermal.uri, "read")
       let inventory = client.list_fans(thermal)
       let health_by_uri : Map[String, String] = Map([])
-      for fan in readable(inventory) {
+      for fan in context.members(inventory, fan => fan.resource) {
         let health = reported_health(fan.status)
         if fan.resource is Some(source) {
           health_by_uri[source.uri] = health
@@ -174,17 +214,24 @@ async fn main {
         inventory.failures,
       )
     }
-    for sensor in readable(chassis.sensors(client)) {
+    for
+      sensor in context.members(chassis.sensors(client), sensor => {
+        Some(sensor.resource)
+      }) {
       println(
         "  \{reported(sensor.reading_type)} \{reported(sensor.reading)} \{reported(sensor.reading_units)}",
       )
     }
+  }
+  for chassis in chassis_items {
     for service in readable(client.list_log_services(chassis.resource)) {
-      println("  Log " + service.resource.uri)
+      println("Historical log " + service.resource.uri)
       for entry in readable(service.entries(client)) {
+        println("    entry " + entry.resource.uri)
         println(
           "    created=\{reported(entry.created)} severity=\{reported(entry.severity)} \{reported(entry.message)}",
         )
+        print_origin(entry, components)
       }
     }
   }

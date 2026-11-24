@@ -989,6 +989,12 @@ pub struct LogEntry {
   message_id : Field[String]
   message_args : Field[Array[String]]
 }
+pub fn LogEntry::origin_of_condition(Self) -> LogEntryOrigin raise RedfishError
+
+pub struct LogEntryOrigin {
+  uri : Field[String]
+  unavailable : Field[Bool]
+}
 
 pub struct LogService {
   resource : Resource

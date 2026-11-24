@@ -1,0 +1,94 @@
+///|
+#derive(Eq)
+priv struct ComponentMatch {
+  via : String
+  observation : String
+  declaring_systems : Array[String]
+}
+
+///|
+priv struct InventoryContext {
+  uri : String
+  declaring_systems : Array[String]
+  by_component : Map[String, Array[ComponentMatch]]
+}
+
+///|
+fn InventoryContext::record(
+  self : InventoryContext,
+  uri : String,
+  observation : String,
+) -> Unit {
+  if uri != "" {
+    let matches = self.by_component.get_or_init(uri, () => [])
+    let item = {
+      via: self.uri,
+      observation,
+      declaring_systems: self.declaring_systems,
+    }
+    if !matches.contains(item) {
+      matches.push(item)
+    }
+  }
+}
+
+///|
+fn inventory_error(error : Error) -> String {
+  match error {
+    @moonredfish.HttpStatus(code) => "HTTP " + code.to_string()
+    @moonredfish.DetailedHttpStatus(info) => "HTTP " + info.status.to_string()
+    _ => "unreadable"
+  }
+}
+
+///|
+fn[T] InventoryContext::members(
+  self : InventoryContext,
+  inventory : @moonredfish.TypedCollection[T],
+  source : (T) -> @moonredfish.Resource?,
+) -> Array[T] {
+  let items = readable(inventory)
+  for item in items {
+    if source(item) is Some(resource) {
+      self.record(resource.uri, "read")
+    }
+  }
+  for uri, error in inventory.failures {
+    self.record(uri, inventory_error(error))
+  }
+  items
+}
+
+///|
+fn print_origin(
+  entry : @moonredfish.LogEntry,
+  components : Map[String, Array[ComponentMatch]],
+) -> Unit {
+  let origin = entry.origin_of_condition() catch {
+    _ => {
+      println("      unreadable origin metadata")
+      return
+    }
+  }
+  if origin.unavailable is Value(true) {
+    println("      origin=\{reported(origin.uri)} (reported unavailable)")
+    return
+  }
+  match origin.uri {
+    Missing => println("      origin not reported")
+    Null => println("      origin null")
+    Value(uri) => {
+      println("      origin=" + uri)
+      match components.get(uri) {
+        None => println("        no match in this inventory")
+        Some(matches) =>
+          for item in matches {
+            println("        snapshot=\{item.observation} via \{item.via}")
+            for system in item.declaring_systems {
+              println("          system declaring this chassis " + system)
+            }
+          }
+      }
+    }
+  }
+}

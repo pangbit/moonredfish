@@ -3,12 +3,50 @@ package main
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
+	"slices"
 	"testing"
 
 	"github.com/stmcginnis/gofish"
 	"github.com/stmcginnis/gofish/schemas"
 )
+
+func TestLogEntryOriginMetadata(t *testing.T) {
+	const entries = "/redfish/v1/Chassis/rack/LogServices/environment/Entries"
+	const origin = "/redfish/v1/Chassis/shared/Sensors/outlet"
+	for _, tc := range []struct {
+		name, body, uri string
+		unavailable     bool
+	}{
+		{"known", fmt.Sprintf(`{"Links":{"OriginOfCondition":{"@odata.id":%q}}}`, origin), origin, false},
+		{"retired", fmt.Sprintf(`{"Links":{"OriginOfCondition":{"@odata.id":%q}},"OriginOfConditionUnavailable":true}`, origin), origin, true},
+		{"missing", fmt.Sprintf(`{"Links":{"RelatedItem":[{"@odata.id":%q}]}}`, origin), "", false},
+		{"null", `{"Links":{"OriginOfCondition":null},"OriginOfConditionUnavailable":null}`, "", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			path := entries + "/" + tc.name
+			fixture := &driveVolumeFixture{routes: map[string]*schemas.TestClient{path: driveVolumeReply(200, tc.body)}}
+			entry, err := schemas.GetLogEntry(fixture, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			// GoFish stores the URI privately. Its navigation method fetches the target.
+			var declared struct {
+				Links struct{ OriginOfCondition schemas.Link }
+			}
+			if err := json.Unmarshal(entry.RawData, &declared); err != nil {
+				t.Fatal(err)
+			}
+			if declared.Links.OriginOfCondition.String() != tc.uri || entry.OriginOfConditionUnavailable != tc.unavailable {
+				t.Fatal("unexpected log origin or availability")
+			}
+			if !slices.Equal(fixture.calls, []string{path}) {
+				t.Fatalf("unexpected reads: %v", fixture.calls)
+			}
+		})
+	}
+}
 
 func TestEventLogInventory(t *testing.T) {
 	for _, tc := range []struct{ kind, id string }{{"Chassis", "rack"}, {"Systems", "node"}} {

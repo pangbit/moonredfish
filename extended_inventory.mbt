@@ -276,6 +276,33 @@ pub struct LogEntry {
 }
 
 ///|
+/// Source metadata declared by a historical log entry.
+pub struct LogEntryOrigin {
+  uri : Field[String]
+  unavailable : Field[Bool]
+}
+
+///|
+/// Reads the declared source and availability flag locally, without resolving the URI.
+pub fn LogEntry::origin_of_condition(
+  self : LogEntry,
+) -> LogEntryOrigin raise RedfishError {
+  {
+    uri: nested_field(
+      self.resource.json,
+      "Links",
+      "OriginOfCondition",
+      link_uri,
+    ),
+    unavailable: read_field(
+      self.resource.json,
+      "OriginOfConditionUnavailable",
+      bool_value,
+    ),
+  }
+}
+
+///|
 pub fn Resource::log_entry(self : Resource) -> LogEntry raise RedfishError {
   {
     resource: self,

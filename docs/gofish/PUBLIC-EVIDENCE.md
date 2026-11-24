@@ -650,6 +650,30 @@ moon test system_chassis_wbtest.mbt --frozen --target native --deny-warn
 python3 tools/test_packaged_inventory.py
 ```
 
+## Historical log entry origins
+
+DMTF defines `Links.OriginOfCondition` as a reference to the resource that
+caused the entry. GoFish decodes that reference with its `Link` type and
+retains it privately. Its navigation helper fetches a nonempty target. The
+in-memory comparison reads each log entry, inspects its retained response with
+the GoFish link decoder, and checks the typed availability flag. Only the entry
+URI appears in the request trace. MoonRedfish exposes the declaration locally.
+[DMTF LogEntry v1.21.0](https://github.com/DMTF/Redfish-Publications/blob/main/json-schema/LogEntry.v1_21_0.json) ·
+[GoFish v0.27.0](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/logentry.go#L649-L705)
+
+The packaged consumer checks six synthetic entries by entry URI. They cover a
+readable rack sensor, a shared sensor declared through two hosts' chassis links,
+a fan URI with a snapshot 404, an origin explicitly reported unavailable, an
+origin outside the collected inventory and an entry with no origin. One bay
+log points to equipment on the shared chassis. Matching uses exact component URIs
+and the hosts' declarations from the completed inventory.
+
+```sh
+moon test log_entry_origin_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestLogEntryOriginMetadata$' .)
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

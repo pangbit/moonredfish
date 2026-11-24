@@ -27,6 +27,10 @@ fn inventory_snapshot() -> Map[String, Json] {
   let shared = chassis + "/shared"
   let bay_power = bay + "/PowerSubsystem"
   let bay_supplies = bay_power + "/PowerSupplies"
+  let bay_logs = bay + "/LogServices"
+  let bay_history = bay_logs + "/environment"
+  let bay_entries = bay_history + "/Entries"
+  let shared_sensors = shared + "/Sensors"
   let device = rack + "/PCIeDevices/card"
   let functions = device + "/PCIeFunctions"
   let power = rack + "/PowerSubsystem"
@@ -121,6 +125,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "bay",
         "Status": { "Health": "OK" },
         "PowerSubsystem": link(bay_power),
+        "LogServices": link(bay_logs),
       },
     ),
     (bay_power, { "PowerSupplies": link(bay_supplies) }),
@@ -129,7 +134,24 @@ fn inventory_snapshot() -> Map[String, Json] {
       bay_supplies + "/C",
       { "Id": "C", "PowerCapacityWatts": 800, "Status": { "Health": "OK" } },
     ),
-    (shared, { "Id": "shared", "Status": { "Health": "OK" } }),
+    (
+      shared,
+      {
+        "Id": "shared",
+        "Status": { "Health": "OK" },
+        "Sensors": link(shared_sensors),
+      },
+    ),
+    (shared_sensors, collection([shared_sensors + "/outlet"])),
+    (
+      shared_sensors + "/outlet",
+      {
+        "Id": "outlet",
+        "ReadingType": "Temperature",
+        "Reading": 21,
+        "ReadingUnits": "Cel",
+      },
+    ),
     (
       rack,
       {
@@ -234,6 +256,62 @@ fn inventory_snapshot() -> Map[String, Json] {
       },
     ),
     (logs, collection([environment])),
+    (bay_logs, collection([bay_history])),
+    (bay_history, { "Id": "environment", "Entries": link(bay_entries) }),
+    (
+      bay_entries,
+      collection([
+        bay_entries + "/1",
+        bay_entries + "/2",
+        bay_entries + "/3",
+        bay_entries + "/4",
+      ]),
+    ),
+    (
+      bay_entries + "/1",
+      {
+        "Id": "1",
+        "EntryType": "Event",
+        "Created": "2026-01-06T08:00:00Z",
+        "Severity": "Warning",
+        "Message": "Outlet temperature crossed its threshold.",
+        "Links": { "OriginOfCondition": link(shared_sensors + "/outlet") },
+      },
+    ),
+    (
+      bay_entries + "/2",
+      {
+        "Id": "2",
+        "EntryType": "Event",
+        "Created": "2026-01-06T08:05:00Z",
+        "Severity": "Warning",
+        "Message": "Fan speed below range.",
+        "Links": { "OriginOfCondition": link(fans + "/unavailable") },
+      },
+    ),
+    (
+      bay_entries + "/3",
+      {
+        "Id": "3",
+        "EntryType": "Event",
+        "Created": "2026-01-06T08:10:00Z",
+        "Severity": "OK",
+        "Message": "Sensor replacement recorded.",
+        "OriginOfConditionUnavailable": true,
+        "Links": { "OriginOfCondition": link(sensors + "/inlet") },
+      },
+    ),
+    (
+      bay_entries + "/4",
+      {
+        "Id": "4",
+        "EntryType": "Event",
+        "Created": "2026-01-06T08:15:00Z",
+        "Severity": "OK",
+        "Message": "Ambient reading recorded.",
+        "Links": { "OriginOfCondition": link(shared_sensors + "/ambient") },
+      },
+    ),
     (environment, { "Id": "environment", "Entries": link(entries) }),
     (
       entries,
@@ -251,6 +329,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Created": "2026-01-06T09:00:00Z",
         "Severity": "Warning",
         "Message": "Inlet temperature above range.",
+        "Links": { "OriginOfCondition": link(sensors + "/inlet") },
       },
     ),
     (
