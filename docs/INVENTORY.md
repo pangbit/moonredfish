@@ -523,6 +523,18 @@ The array contains direct resource links and needs no collection pagination.
 可逐项读取已声明的 URI。某个已声明 URI 返回 404 时，`TypedCollection.failures` 按 URI
 记录失败，成功资源仍保留在 `TypedCollection.items`。直接资源链接无需集合分页。
 
+For each readable interface, `ipv4_addresses()` and `ipv6_addresses()` read the
+reported current address lists independently. Each entry exposes `address` and
+`address_origin`. The SDK preserves the reported order and distinguishes missing,
+null and empty lists. An empty list reports zero current addresses for that family.
+The offline hardware example reads both lists inside the `get_objects` decoder so
+an interface read or decode error stays with its URI and the port that declared it.
+Run `moon run examples/hardware --frozen --target native` to see the synthetic inventory.
+
+对每个可读接口分别调用 `ipv4_addresses()` 和 `ipv6_addresses()`，按报告顺序取得当前
+地址及其来源。缺失、null 和空列表可区分，空列表表示该地址族当前没有地址。硬件示例在
+`get_objects` 的解码函数内读取两个列表，在所属端口下报告失败的接口 URI，并保留其余接口。
+
 In an environment with test loopback, run
 `python3 -B tools/test_port_ethernet_links.py`. The fixture advertises two
 interfaces in reverse order and inserts a 404 between them in the partial
@@ -690,7 +702,7 @@ order and uses the existing path, page, member, byte and deadline checks.
 失败按集合起始 URI 记录。读取保留服务顺序，并沿用路径、页数、成员数、字节及时限检查。
 
 Storage and SimpleStorage are not merged. Embedded storage controllers, other port fields,
-network functions, IP address/VLAN models, update actions, BIOS SettingsObject and attribute
+network functions, additional IP address fields, VLAN models, update actions, BIOS SettingsObject and attribute
 registries remain raw/unmodeled. `Updateable`, `InterfaceEnabled` and log capability fields
 describe reported state, not authorization. Firmware update, BIOS PATCH, log clearing,
 network changes and other controls are not implemented.
@@ -704,7 +716,7 @@ returning existing selected ChassisInfo/Storage views, with empty links yielding
 GET. This is not complete Chassis/Storage model parity or a storage mutation API. See
 [batch 43](gofish/READONLY-43.md).
 
-Storage 不与 SimpleStorage 合并；嵌入控制器、其余端口字段、网络功能、IP/VLAN 模型、更新动作、
+Storage 不与 SimpleStorage 合并；嵌入控制器、其余端口字段、网络功能、其他 IP 地址字段、VLAN 模型、更新动作、
 BIOS SettingsObject 和属性注册表尚无专用解析。Updateable 等标志是设备报告状态，不代表
 当前账户权限。不实现固件更新、BIOS PATCH、清日志或网络修改。
 resource.simple_storage() 现提供 Devices、精确可空 UInt64 容量、选定 Status 字符串、
@@ -757,7 +769,7 @@ properties. For example, `interface.dhcpv4.value()` returns an optional
 上述字段可通过原有接口读取路径获取；嵌套配置保留原始 JSON 与 Field 三态。读取
 `interface.dhcpv4.value()` 后可查看 `dhcp_enabled`，不要把缺失/null 当成 false。
 DNS 数组保留顺序、重复和空数组；不解析 DNS、不验证 IP、不推断 IPv6Enabled 或 TeamMode。
-配置读取不会执行 Update。网络地址属于调用方数据，示例只输出存在性和数量。
+配置读取不会执行 Update。网络地址属于调用方数据。扩展配置示例只输出存在性和数量，离线硬件示例使用文档保留地址。
 
 See [the complete added-field list and differential evidence](gofish/READONLY-02.md).
 Missing/null/defaults and null DNS members still differ from GoFish. This is not full

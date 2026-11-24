@@ -61,78 +61,138 @@ fn offline_compute_inventory() -> Unit raise @moonredfish.RedfishError {
 }
 
 ///|
-fn offline_network_inventory() -> Unit raise @moonredfish.RedfishError {
-  let base = "/redfish/v1/Systems/demo/EthernetInterfaces"
-  let first = base + "/1"
-  let second = base + "/2"
-  let absent = base + "/unavailable"
-  let disconnected = base + "/3"
-  let unreported = base + "/4"
-  let inventory : Map[String, Json] = Map([
-    (first, { "MTUSize": 1500, "SpeedMbps": 2500 }),
-    (second, { "MTUSize": 9000, "SpeedMbps": 10000 }),
-    (disconnected, { "MTUSize": 9000, "SpeedMbps": 0 }),
-    (unreported, { "MTUSize": null }),
-  ])
-  let ports : Array[Json] = [
-    {
-      "LinkStatus": "LinkUp",
-      "CurrentSpeedGbps": 2.5,
-      "Links": {
-        "EthernetInterfaces": [
-          { "@odata.id": Json::string(second) },
-          { "@odata.id": Json::string(absent) },
-          { "@odata.id": Json::string(first) },
-        ],
-      },
-    },
-    {
-      "LinkStatus": "LinkDown",
-      "CurrentSpeedGbps": 0,
-      "Links": {
-        "EthernetInterfaces": [{ "@odata.id": Json::string(disconnected) }],
-      },
-    },
-    {
-      "CurrentSpeedGbps": null,
-      "Links": {
-        "EthernetInterfaces": [{ "@odata.id": Json::string(unreported) }],
-      },
-    },
-  ]
-  for index, port_body in ports {
-    let port_number = index + 1
-    let port = @moonredfish.parse_resource(
-      "/redfish/v1/Chassis/demo/NetworkAdapters/1/Ports/\{port_number}",
-      port_body,
-    ).port()
-    let advertised = port.ethernet_interface_links()
-    let interfaces : Array[@moonredfish.EthernetInterface] = []
-    let unavailable : Array[String] = []
-    for uri in advertised.value().unwrap_or([]) {
-      match inventory.get(uri) {
-        Some(body) =>
-          interfaces.push(
-            @moonredfish.parse_resource(uri, body).ethernet_interface(),
-          )
-        None => unavailable.push(uri)
-      }
-    }
-    println("offline synthetic network port \{port_number}")
-    println(
-      "  port link status=\{field_text(port.link_status)}, current speed (Gbps)=\{field_text(port.current_speed_gbps)}",
-    )
-    for ethernet in interfaces {
+fn network_link(uri : String) -> Json {
+  { "@odata.id": Json::string(uri) }
+}
+
+///|
+fn[T] network_items(
+  owner : String,
+  result : @moonredfish.TypedCollection[T],
+) -> Array[T] {
+  if result.collection_error() is Some(error) {
+    println("  \{owner}: \{error.to_string()}")
+  }
+  result.items.value().unwrap_or([])
+}
+
+///|
+async fn offline_network_inventory() -> Unit {
+  let rack = "/redfish/v1/Chassis/demo"
+  let adapters = rack + "/NetworkAdapters"
+  let adapter = adapters + "/1"
+  let ports = adapter + "/Ports"
+  let interfaces = "/redfish/v1/Systems/demo/EthernetInterfaces"
+  let client = @moonredfish.Client::from_inventory(
+    Map([
+      (rack, { "NetworkAdapters": network_link(adapters) }),
+      (adapters, { "Members": [network_link(adapter)] }),
+      (adapter, { "Ports": network_link(ports) }),
+      (
+        ports,
+        {
+          "Members": [
+            network_link(ports + "/1"),
+            network_link(ports + "/2"),
+            network_link(ports + "/3"),
+          ],
+        },
+      ),
+      (
+        ports + "/1",
+        {
+          "LinkStatus": "LinkUp",
+          "CurrentSpeedGbps": 2.5,
+          "Links": {
+            "EthernetInterfaces": [
+              network_link(interfaces + "/2"),
+              network_link(interfaces + "/unavailable"),
+              network_link(interfaces + "/1"),
+            ],
+          },
+        },
+      ),
+      (
+        ports + "/2",
+        {
+          "LinkStatus": "LinkDown",
+          "CurrentSpeedGbps": 0,
+          "Links": { "EthernetInterfaces": [network_link(interfaces + "/3")] },
+        },
+      ),
+      (
+        ports + "/3",
+        {
+          "CurrentSpeedGbps": null,
+          "Links": { "EthernetInterfaces": [network_link(interfaces + "/4")] },
+        },
+      ),
+      (
+        interfaces + "/2",
+        {
+          "MTUSize": 9000,
+          "SpeedMbps": 10000,
+          "IPv4Addresses": [{ "Address": "192.0.2.9", "AddressOrigin": "DHCP" }],
+          "IPv6Addresses": [
+            { "Address": "2001:db8::2", "AddressOrigin": "SLAAC" },
+          ],
+        },
+      ),
+      (
+        interfaces + "/1",
+        {
+          "MTUSize": 1500,
+          "SpeedMbps": 2500,
+          "IPv4Addresses": [
+            { "Address": "192.0.2.4", "AddressOrigin": "Static" },
+          ],
+          "IPv4StaticAddresses": [{ "Address": "198.51.100.1" }],
+        },
+      ),
+      (
+        interfaces + "/3",
+        {
+          "MTUSize": 9000,
+          "SpeedMbps": 0,
+          "IPv4Addresses": [],
+          "IPv6Addresses": [],
+        },
+      ),
+      (interfaces + "/4", { "MTUSize": null }),
+    ]),
+  )
+  let chassis = client.get(rack).chassis_info()
+  for adapter in network_items(rack, chassis.network_adapters(client)) {
+    for port in network_items(adapter.resource.uri, adapter.ports(client)) {
+      println("offline synthetic network port \{port.resource.uri}")
       println(
-        "  interface \{ethernet.resource.uri}: MTU (bytes)=\{field_text(ethernet.mtu_size_bytes)}, speed (Mbps)=\{field_text(ethernet.speed_mbps)}",
+        "  port link status=\{field_text(port.link_status)}, current speed (Gbps)=\{field_text(port.current_speed_gbps)}",
+      )
+      let advertised = port.ethernet_interface_links()
+      let result = client.get_objects(advertised.value().unwrap_or([]), resource => {
+        let ethernet = resource.ethernet_interface()
+        (ethernet, ethernet.ipv4_addresses(), ethernet.ipv6_addresses())
+      })
+      let items = network_items(port.resource.uri, result)
+      for item in items {
+        let (ethernet, v4, v6) = item
+        println(
+          "  interface \{ethernet.resource.uri}: MTU (bytes)=\{field_text(ethernet.mtu_size_bytes)}, speed (Mbps)=\{field_text(ethernet.speed_mbps)}",
+        )
+        for family in [("IPv4", v4), ("IPv6", v6)] {
+          let (label, addresses) = family
+          println("    \{label} addresses=\{count(addresses)}")
+          for addr in addresses.value().unwrap_or([]) {
+            println(
+              "      \{field_text(addr.address)} origin=\{field_text(addr.address_origin)}",
+            )
+          }
+        }
+      }
+      println(
+        "  advertised interfaces=\{count(advertised)}, read=\{items.length()}, unavailable=\{result.failures.length()}",
       )
     }
-    for uri in unavailable {
-      println("  interface \{uri}: unavailable in fixture")
-    }
-    println(
-      "  advertised interfaces=\{count(advertised)}, read=\{interfaces.length()}, unavailable=\{unavailable.length()}",
-    )
   }
 }
 

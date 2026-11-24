@@ -469,6 +469,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestEventLogInventory$' .
 python3 tools/test_packaged_inventory.py
 ```
 
+## Current addresses by physical port
+
+The [DMTF EthernetInterface schema](https://redfish.dmtf.org/schemas/v1/EthernetInterface.v1_12_4.json)
+defines the current address arrays. Each object's address and origin are described by
+[IPAddresses](https://redfish.dmtf.org/schemas/v1/IPAddresses.v1_1_5.json).
+In the in-memory GoFish v0.27.0 test, `Port.EthernetInterfaces()` returns two readable
+interfaces in declared order and reports the missing interface URI in its collection
+error. The populated interface retains the IPv4 address order and the IPv6 address and
+origin. A separately configured static address appears only in the static list.
+
+在同源内存夹具中，MoonRedfish 的硬件示例从机箱经网卡和物理端口取得接口，显示当前
+IPv4/IPv6 地址与来源，并在发生错误的端口下报告接口 URI。可分别复现两端的只读结果。
+
+```sh
+moon test ethernet_addresses_test.mbt --frozen --target native --deny-warn
+moon run examples/hardware --frozen --target native
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestPortInterfaceAddresses$' .)
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

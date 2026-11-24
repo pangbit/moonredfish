@@ -343,6 +343,11 @@
       "summary": "PUBLIC-EVIDENCE.md#offline-environmental-event-history",
       "review": "../INVENTORY.md",
       "scope": "Chassis and system log service collections retain the readable service on a member 404. Its paginated entries retain warning and recovery records in service order with a separate entry URI failure."
+    },
+    "readonly-65": {
+      "summary": "PUBLIC-EVIDENCE.md#current-addresses-by-physical-port",
+      "review": "../INVENTORY.md",
+      "scope": "Current IPv4 and IPv6 addresses and origins on interfaces linked to a physical port, with a missing interface between readable links."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -368,8 +373,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10467,
-      "P": 1113
+      "U": 10459,
+      "P": 1121
     }
   },
   "files": [
@@ -4364,10 +4369,10 @@
       {"kind": "field", "name": "EthernetInterface.FQDN", "signature": "string", "line": 140, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "EthernetInterface.fqdn"},
       {"kind": "field", "name": "EthernetInterface.FullDuplex", "signature": "bool", "line": 143, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "EthernetInterface.full_duplex"},
       {"kind": "field", "name": "EthernetInterface.HostName", "signature": "string", "line": 154, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "EthernetInterface.hostname"},
-      {"kind": "field", "name": "EthernetInterface.IPv4Addresses", "signature": "[]IPv4Address", "line": 162, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "EthernetInterface.IPv4Addresses", "signature": "[]IPv4Address", "line": 162, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "EthernetInterface::ipv4_addresses", "evidence": "readonly-65"},
       {"kind": "field", "name": "EthernetInterface.IPv4StaticAddresses", "signature": "[]IPv4Address", "line": 173, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "EthernetInterface.IPv6AddressPolicyTable", "signature": "[]IPv6AddressPolicyEntry", "line": 176, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "EthernetInterface.IPv6Addresses", "signature": "[]IPv6Address", "line": 181, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "EthernetInterface.IPv6Addresses", "signature": "[]IPv6Address", "line": 181, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "EthernetInterface::ipv6_addresses", "evidence": "readonly-65"},
       {"kind": "field", "name": "EthernetInterface.IPv6DefaultGateway", "signature": "string", "line": 184, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "EthernetInterface.ipv6_default_gateway", "evidence": "readonly-02"},
       {"kind": "field", "name": "EthernetInterface.IPv6Enabled", "signature": "bool", "line": 192, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "EthernetInterface.ipv6_enabled", "evidence": "readonly-02"},
       {"kind": "field", "name": "EthernetInterface.IPv6StaticAddresses", "signature": "[]IPv6StaticAddress", "line": 199, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -5217,24 +5222,24 @@
       {"kind": "field", "name": "IOStatistics.WriteIORequestTime", "signature": "string", "line": 43, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "IOStatistics.WriteIORequests", "signature": "*int `json:\",omitempty\"`", "line": 46, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/ipaddresses.go", "package": "schemas", "sha256": "f31b7e8a858f320c41b27bf8f6299a02b9b1b99e42a16e6748cef28119247be1", "schema": "http://redfish.dmtf.org/schemas/v1/IPAddresses.v1_1_5.json", "release": "2018.2", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/ipaddresses.go", "package": "schemas", "sha256": "f31b7e8a858f320c41b27bf8f6299a02b9b1b99e42a16e6748cef28119247be1", "schema": "http://redfish.dmtf.org/schemas/v1/IPAddresses.v1_1_5.json", "release": "2018.2", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "type", "name": "AddressState", "signature": "string", "line": 14, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "BOOTPIPv4AddressOrigin", "signature": "IPv4AddressOrigin = \"BOOTP\"", "line": 39, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "DHCPIPv4AddressOrigin", "signature": "IPv4AddressOrigin = \"DHCP\"", "line": 37, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "DHCPv6IPv6AddressOrigin", "signature": "IPv6AddressOrigin = \"DHCPv6\"", "line": 51, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "DeprecatedAddressState", "signature": "AddressState = \"Deprecated\"", "line": 22, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "FailedAddressState", "signature": "AddressState = \"Failed\"", "line": 28, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "IPv4Address", "signature": "struct", "line": 61, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "IPv4Address.Address", "signature": "string", "line": 64, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "IPv4Address.AddressOrigin", "signature": "IPv4AddressOrigin", "line": 67, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "IPv4Address", "signature": "struct", "line": 61, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "InterfaceAddress", "evidence": "readonly-65"},
+      {"kind": "field", "name": "IPv4Address.Address", "signature": "string", "line": 64, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "InterfaceAddress.address", "evidence": "readonly-65"},
+      {"kind": "field", "name": "IPv4Address.AddressOrigin", "signature": "IPv4AddressOrigin", "line": 67, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "InterfaceAddress.address_origin", "evidence": "readonly-65"},
       {"kind": "field", "name": "IPv4Address.Gateway", "signature": "string", "line": 74, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "IPv4Address.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 78, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "IPv4Address.SubnetMask", "signature": "string", "line": 81, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "IPv4AddressOrigin", "signature": "string", "line": 31, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "IPv4LinkLocalIPv4AddressOrigin", "signature": "IPv4AddressOrigin = \"IPv4LinkLocal\"", "line": 42, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "IPv6Address", "signature": "struct", "line": 85, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "IPv6Address.Address", "signature": "string", "line": 88, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "IPv6Address.AddressOrigin", "signature": "IPv6AddressOrigin", "line": 90, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "IPv6Address", "signature": "struct", "line": 85, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "InterfaceAddress", "evidence": "readonly-65"},
+      {"kind": "field", "name": "IPv6Address.Address", "signature": "string", "line": 88, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "InterfaceAddress.address", "evidence": "readonly-65"},
+      {"kind": "field", "name": "IPv6Address.AddressOrigin", "signature": "IPv6AddressOrigin", "line": 90, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "InterfaceAddress.address_origin", "evidence": "readonly-65"},
       {"kind": "field", "name": "IPv6Address.AddressState", "signature": "AddressState", "line": 98, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "IPv6Address.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 102, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "IPv6Address.PrefixLength", "signature": "uint8", "line": 105, "state": "U", "acceptance": "A-API,A-DATA"},

@@ -857,6 +857,8 @@ pub struct EthernetInterface {
   link_status : Field[String]
   status : Field[Health]
 }
+pub fn EthernetInterface::ipv4_addresses(Self) -> Field[Array[InterfaceAddress]] raise RedfishError
+pub fn EthernetInterface::ipv6_addresses(Self) -> Field[Array[InterfaceAddress]] raise RedfishError
 
 pub struct ExternalAccountProvider {
   resource : Resource
@@ -913,6 +915,11 @@ pub struct HttpResponse {
 pub struct HttpResult {
   response : HttpResponse?
   error : Error?
+}
+
+pub struct InterfaceAddress {
+  address : Field[String]
+  address_origin : Field[String]
 }
 
 pub struct Key {

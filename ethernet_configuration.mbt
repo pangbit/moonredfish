@@ -75,3 +75,35 @@ fn parse_stateless_address_auto_configuration(
     ),
   }
 }
+
+///|
+/// Address and origin reported for one entry in IPv4Addresses or IPv6Addresses.
+pub struct InterfaceAddress {
+  address : Field[String]
+  address_origin : Field[String]
+}
+
+///|
+fn parse_interface_address(value : Json) -> InterfaceAddress raise RedfishError {
+  require_object(value)
+  {
+    address: read_field(value, "Address", string_value),
+    address_origin: read_field(value, "AddressOrigin", string_value),
+  }
+}
+
+///|
+/// Reads the IPv4 addresses currently in use, in the order reported by the interface.
+pub fn EthernetInterface::ipv4_addresses(
+  self : EthernetInterface,
+) -> Field[Array[InterfaceAddress]] raise RedfishError {
+  read_array(self.resource.json, "IPv4Addresses", parse_interface_address)
+}
+
+///|
+/// Reads the IPv6 addresses currently in use, in the order reported by the interface.
+pub fn EthernetInterface::ipv6_addresses(
+  self : EthernetInterface,
+) -> Field[Array[InterfaceAddress]] raise RedfishError {
+  read_array(self.resource.json, "IPv6Addresses", parse_interface_address)
+}
