@@ -845,6 +845,16 @@ sources to verify each reader's selection.
 python3 -B tools/test_pcie_device_functions.py
 ```
 
+For a function returned by `device.pcie_functions(client)`, call `func.drives(client)`
+to read its declared `Links.Drives`. Readable drives remain in link order. An
+unavailable drive is recorded by its URI in `failures`. Missing, null or empty
+associations return `Null` items and an empty failure map without fetching a drive.
+The snapshot example uses the drive URIs to identify the same disks in its RAID volume.
+
+从设备取得 PCIe 功能后，调用 `func.drives(client)` 读取 `Links.Drives` 声明的磁盘。
+成功项按链接顺序返回，失败项按磁盘 URI 记录。关联缺失、为 null 或为空时不发起磁盘读取。
+内存清单示例按 URI 将这些盘与 RAID 卷成员对应起来。
+
 For partial system inventory, call `system.system_info().pcie_devices(client)`
 or `system.system_info().pcie_functions(client)`. Each reads the selected
 top-level array of resource links. Within the read budgets, each occurrence is

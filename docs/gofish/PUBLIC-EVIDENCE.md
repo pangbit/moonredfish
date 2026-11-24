@@ -488,6 +488,25 @@ moon run examples/hardware --frozen --target native
 (cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestPortInterfaceAddresses$' .)
 ```
 
+## Drives associated with a PCIe function
+
+The system fixture declares a PCIe device, its function collection and three drive
+links on one function. Both clients return disk1 and disk0 in that order with the
+reported capacities and block sizes, and attribute the middle 404 to its drive URI.
+MoonRedfish also verifies that a missing function has its own failure entry and that
+absent or empty drive links cause zero reads. The original strict function reader
+raises the missing function's HTTP error. See the [DMTF PCIeFunction links](https://redfish.dmtf.org/schemas/v1/PCIeFunction.v1_7_0.json)
+and [pinned GoFish implementation](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/pciefunction.go#L263-L266).
+
+两端均使用内存夹具。从系统经设备和功能取得磁盘，中间成员返回 404 后，仍按声明顺序
+得到其余两块盘。仓外示例还展示了如何用同一 URI 在卷清单中找到这两块盘。
+
+```sh
+moon test pcie_function_drives_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestPCIeFunctionDrives$' .)
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

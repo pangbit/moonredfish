@@ -348,6 +348,11 @@
       "summary": "PUBLIC-EVIDENCE.md#current-addresses-by-physical-port",
       "review": "../INVENTORY.md",
       "scope": "Current IPv4 and IPv6 addresses and origins on interfaces linked to a physical port, with a missing interface between readable links."
+    },
+    "readonly-66": {
+      "summary": "PUBLIC-EVIDENCE.md#drives-associated-with-a-pcie-function",
+      "review": "../INVENTORY.md",
+      "scope": "System to PCIe device, function collection and Links.Drives. Readable disks retain link order and a middle 404 is keyed by the declared disk URI."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -373,8 +378,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10459,
-      "P": 1121
+      "U": 10458,
+      "P": 1122
     }
   },
   "files": [
@@ -7826,7 +7831,7 @@
     ]},
     {"path": "schemas/pciefunction.go", "package": "schemas", "sha256": "ed6ee2cf85245735501c17a1463161ae0b1cbd2e7e777b04c6223eabb2b3456d", "schema": "http://redfish.dmtf.org/schemas/v1/PCIeFunction.v1_7_0.json", "release": "2025.4", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*PCIeFunction.CXLLogicalDevice", "signature": "func() (*CXLLogicalDevice, error)", "line": 256, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*PCIeFunction.Drives", "signature": "func() ([]*Drive, error)", "line": 264, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*PCIeFunction.Drives", "signature": "func() ([]*Drive, error)", "line": 264, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PCIeFunction::drives", "evidence": "readonly-66"},
       {"kind": "method", "name": "*PCIeFunction.EthernetInterfaces", "signature": "func() ([]*EthernetInterface, error)", "line": 269, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PCIeFunction.MemoryDomains", "signature": "func() ([]*MemoryDomain, error)", "line": 274, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PCIeFunction.NetworkDeviceFunctions", "signature": "func() ([]*NetworkDeviceFunction, error)", "line": 279, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

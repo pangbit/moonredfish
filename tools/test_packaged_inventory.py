@@ -58,6 +58,7 @@ def main():
         "  DIMM A1 capacity_MiB=32768",
         "  Volume /redfish/v1/Systems/node/Storage/array/Volumes/data RAID1",
         "    member /redfish/v1/Chassis/rack/Drives/disk0 block_bytes=4096",
+        "    member /redfish/v1/Chassis/rack/Drives/disk1 block_bytes=4096",
         "    spare /redfish/v1/Chassis/rack/Drives/spare block_bytes=4096",
         "    controller Demo controller firmware=2.1",
         "Chassis /redfish/v1/Chassis/rack health=OK",
@@ -69,8 +70,17 @@ def main():
         'failed to retrieve some items: [{"link":"/redfish/v1/Systems/unavailable","error":"HTTP 404"}]',
         'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/unavailable","error":"HTTP 404"}]',
     ]
+    pcie_chain = [
+        "  PCIe device /redfish/v1/Chassis/rack/PCIeDevices/card",
+        "    PCIe function /redfish/v1/Chassis/rack/PCIeDevices/card/PCIeFunctions/0",
+        'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/rack/Drives/unavailable","error":"HTTP 404"}]',
+        "      drive /redfish/v1/Chassis/rack/Drives/disk1 block_bytes=4096",
+        "      drive /redfish/v1/Chassis/rack/Drives/disk0 block_bytes=4096",
+    ]
+    if "\n".join(pcie_chain) + "\n" not in output:
+        raise SystemExit("Unexpected PCIe device, function, or associated drive order")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 3:
+    if missing or output.count("failed to retrieve some items:") != 4:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
 
 

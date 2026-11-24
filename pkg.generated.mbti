@@ -1149,6 +1149,7 @@ pub struct PCIeFunction {
   function_id : Field[Int32]
   status : Field[Health]
 }
+pub async fn PCIeFunction::drives(Self, Client) -> TypedCollection[Drive]
 
 pub struct PCIeInterface {
   json : @json.Json

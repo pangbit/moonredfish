@@ -115,6 +115,7 @@ moon run examples/offline --target native
 
 For a complete inventory from a synthetic service root, run
 `moon run examples/inventory_snapshot --target native` with this source candidate.
+The PCIe device and function links identify two drives that also appear in the RAID volume.
 The example uses `Client::from_inventory` to read CPU and DIMM inventory, RAID
 members and spares, and chassis temperature. One advertised system and one
 chassis return HTTP 404. `client.list_systems(root)` and `client.list_chassis(root)`

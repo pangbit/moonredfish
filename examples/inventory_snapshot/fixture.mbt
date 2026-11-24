@@ -22,6 +22,8 @@ fn inventory_snapshot() -> Map[String, Json] {
   let controller = array + "/Controllers/primary"
   let chassis = "/redfish/v1/Chassis"
   let rack = chassis + "/rack"
+  let device = rack + "/PCIeDevices/card"
+  let functions = device + "/PCIeFunctions"
   let sensors = rack + "/Sensors"
   let logs = rack + "/LogServices"
   let environment = logs + "/environment"
@@ -35,6 +37,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "node",
         "Processors": link(cpus),
         "Memory": link(memory),
+        "PCIeDevices": [link(device)],
         "Storage": link(storage),
       },
     ),
@@ -52,6 +55,21 @@ fn inventory_snapshot() -> Map[String, Json] {
     (
       memory + "/dimm0",
       { "Id": "dimm0", "DeviceLocator": "A1", "CapacityMiB": 32768 },
+    ),
+    (device, { "Id": "card", "PCIeFunctions": link(functions) }),
+    (functions, collection([functions + "/0"])),
+    (
+      functions + "/0",
+      {
+        "Id": "0",
+        "Links": {
+          "Drives": [
+            link(disk + "1"),
+            link(rack + "/Drives/unavailable"),
+            link(disk + "0"),
+          ],
+        },
+      },
     ),
     (storage, collection([array])),
     (array, { "Id": "array", "Volumes": link(volumes) }),

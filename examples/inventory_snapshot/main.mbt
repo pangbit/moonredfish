@@ -33,6 +33,17 @@ async fn main {
         "  DIMM \{reported(dimm.device_locator)} capacity_MiB=\{reported(dimm.capacity_mib)}",
       )
     }
+    for card in readable(system.pcie_devices(client)) {
+      println("  PCIe device " + card.resource.uri)
+      for func in readable(card.pcie_functions(client)) {
+        println("    PCIe function " + func.resource.uri)
+        for disk in readable(func.drives(client)) {
+          println(
+            "      drive \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
+          )
+        }
+      }
+    }
     for storage in client.storage(system.resource).value().unwrap_or([]) {
       for volume in readable(storage.volumes(client)) {
         println("  Volume \{volume.resource.uri} \{reported(volume.raid_type)}")

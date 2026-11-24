@@ -160,3 +160,13 @@ pub async fn Client::pcie_function_device(
       }
   }
 }
+
+///|
+/// Reads the drives declared by this function in link order, with failures keyed by drive URI.
+pub async fn PCIeFunction::drives(
+  self : PCIeFunction,
+  client : Client,
+) -> TypedCollection[Drive] {
+  let paths = pcie_link_paths(self.resource, "Drives")
+  client.get_objects(paths.value().unwrap_or([]), Resource::drive)
+}
