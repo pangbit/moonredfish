@@ -90,3 +90,41 @@ async test "a member 404 or a missing first page supplies no failed continuation
     assert_eq(missing_snapshot_continuation(snapshot, advertised, result), None)
   }
 }
+
+///|
+async test "an opaque skiptoken is used verbatim for snapshot lookup and missing-page diagnostics" {
+  let system = "/redfish/v1/Systems/node"
+  let memory = system + "/Memory"
+  let next = "/redfish/v1/Systems/node/Memory?$skiptoken=A%2BB%2FC%3D"
+  let first_dimm = memory + "/dimm0"
+  let next_dimm = memory + "/dimm1"
+  for page_present in [true, false] {
+    let snapshot = inventory_snapshot()
+    snapshot[memory] = {
+      "Members": [link(first_dimm)],
+      "Members@odata.nextLink": @json.to_json(next),
+    }
+    snapshot[next_dimm] = { "Id": "dimm1", "DeviceLocator": "A2" }
+    if page_present {
+      snapshot[next] = collection([next_dimm])
+    }
+    let client = @moonredfish.Client::from_inventory(snapshot)
+    let host = client.get(system)
+    let result = host.system_info().memory(client)
+    guard result.items is Value(slots) else { fail("expected readable DIMMs") }
+    let uris = slots.map(slot => slot.resource.uri)
+    let missing = missing_snapshot_continuation(snapshot, memory, result)
+    if page_present {
+      assert_eq(uris, [first_dimm, next_dimm])
+      assert_true(result.failures.is_empty())
+      assert_eq(missing, None)
+    } else {
+      assert_eq(uris, [first_dimm])
+      assert_eq(result.failures.length(), 1)
+      assert_true(
+        result.failures.get(memory) is Some(@moonredfish.HttpStatus(404)),
+      )
+      assert_eq(missing, Some(next))
+    }
+  }
+}
