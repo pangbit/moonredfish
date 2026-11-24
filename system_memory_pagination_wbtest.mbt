@@ -99,3 +99,24 @@ async test "an unreadable middle DIMM page preserves earlier member results and 
   }
   assert_eq(requests, [page, middle])
 }
+
+///|
+async test "detailed page and member 404s retain the collection and member keys" {
+  let snapshot = paged_dimm_client([], middle_page_missing=true)
+  let client = { ..snapshot, detailed_errors: true, }
+  guard client.systems() is [host] else { fail("expected one system") }
+  let page = host.link("Memory").unwrap()
+  let result = host.system_info().memory(client)
+  guard result.collection_error() is Some(Failures(errors)) else {
+    fail("expected collection and member errors")
+  }
+  assert_eq(errors.length(), 2)
+  for key in [page, page + "/B"] {
+    guard errors.get(key) is Some(DetailedHttpStatus(info)) else {
+      fail("expected detailed HTTP error")
+    }
+    assert_eq(info.status, 404)
+    assert_eq(info.code, None)
+    assert_true(info.message_ids.is_empty())
+  }
+}

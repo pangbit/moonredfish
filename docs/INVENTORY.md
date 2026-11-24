@@ -225,6 +225,25 @@ only the collection page. [ComputerSystem v1.27.0](https://redfish.dmtf.org/sche
 已声明的成员，尚未枚举到的插槽状态未知。严格入口 `client.memory(system)` 先读取分页，
 遇到首个页面或成员错误即停止。[两页内存清单的离线验收](gofish/PUBLIC-EVIDENCE.md#offline-system-memory-inventory) · [三页清单的回归测试](../system_memory_pagination_wbtest.mbt)
 
+`HttpStatus` contains the status, and `DetailedHttpStatus` adds a service error
+code and message IDs when reported. Neither payload identifies the failed page.
+Recovering its URI from the high-level result alone would require additional
+public diagnostic information. If you retained the
+complete, unchanged map supplied to `Client::from_inventory`, you can follow the
+declared `next_link` values in that map to locate the missing page without
+additional reads. This works because an absent route in that snapshot returns
+404. A partial capture cannot establish that a page was missing.
+[Runnable snapshot example](../examples/inventory_snapshot/continuation_wbtest.mbt)
+
+单凭 `TypedCollection` 或 `collection_error()` 无法还原失败的续页 URI；要直接从结果
+读取该地址，SDK 需要另行公开分页诊断信息。若保留了创建
+内存客户端时的完整快照，且内容未变，可在本地沿已声明的分页链接定位缺页。仅有部分
+响应记录时，缺少记录不足以断定该页返回过 404。
+
+```sh
+moon test examples/inventory_snapshot/continuation_wbtest.mbt --frozen --target native --deny-warn
+```
+
 Each collection method shares the existing total-byte, unique-member, per-page and
 operation-time budgets across its collection pages and member GETs. Each single linked
 resource also obeys total-byte and operation-time budgets. Per-request timeout/body
