@@ -62,11 +62,15 @@ def main():
         "    controller Demo controller firmware=2.1",
         "Chassis /redfish/v1/Chassis/rack health=OK",
         "  Temperature 23.5 Cel",
+        "  Log /redfish/v1/Chassis/rack/LogServices/environment",
+        "    created=2026-01-06T09:00:00Z severity=Warning Inlet temperature above range.",
+        "    created=2026-01-06T09:05:00Z severity=OK Inlet temperature returned to range.",
+        'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/rack/LogServices/environment/Entries/unavailable","error":"HTTP 404"}]',
         'failed to retrieve some items: [{"link":"/redfish/v1/Systems/unavailable","error":"HTTP 404"}]',
         'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/unavailable","error":"HTTP 404"}]',
     ]
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 2:
+    if missing or output.count("failed to retrieve some items:") != 3:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
 
 

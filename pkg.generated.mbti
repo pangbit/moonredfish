@@ -661,6 +661,7 @@ pub async fn Client::get_task(Self, String) -> Task
 pub async fn Client::get_task_service(Self, String) -> TaskService
 pub async fn Client::get_virtual_media(Self, String) -> VirtualMedia
 pub async fn Client::list_chassis(Self, Resource) -> TypedCollection[ChassisInfo]
+pub async fn Client::list_log_services(Self, Resource) -> TypedCollection[LogService]
 pub async fn Client::list_referenced_boot_options(Self, String) -> TypedCollection[BootOption]
 pub async fn Client::list_referenced_certificate_enrollments(Self, String) -> TypedCollection[CertificateEnrollment]
 pub async fn Client::list_referenced_certificate_locations(Self, String) -> TypedCollection[CertificateLocations]
@@ -986,6 +987,7 @@ pub struct LogService {
   over_write_policy : Field[String]
   status : Field[Health]
 }
+pub async fn LogService::entries(Self, Client) -> TypedCollection[LogEntry]
 
 pub struct MFABypass {
   json : @json.Json

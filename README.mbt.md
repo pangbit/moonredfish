@@ -119,7 +119,9 @@ The example uses `Client::from_inventory` to read CPU and DIMM inventory, RAID
 members and spares, and chassis temperature. One advertised system and one
 chassis return HTTP 404. `client.list_systems(root)` and `client.list_chassis(root)`
 report each failure by URI and return the readable members. The example prints
-the inlet temperature of the remaining chassis.
+the inlet temperature of the remaining chassis, then follows its event log
+across two pages. A missing entry leaves the warning and recovery messages
+visible with their creation times and severities. All log text is synthetic.
 With dependencies cached, `python3 tools/test_packaged_inventory.py` runs the
 same example in a separate module using the locally packaged SDK.
 

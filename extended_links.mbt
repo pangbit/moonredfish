@@ -204,6 +204,16 @@ pub async fn Client::log_services(
 }
 
 ///|
+/// Lists the owner's advertised log services in collection order, with failures by URI.
+pub async fn Client::list_log_services(
+  self : Client,
+  owner : Resource,
+) -> TypedCollection[LogService] {
+  let path = owner.link("LogServices").unwrap_or("")
+  self.get_collection_objects(path, Resource::log_service)
+}
+
+///|
 /// Follows LogService.Entries within one bounded collection operation.
 pub async fn Client::log_entries(
   self : Client,
@@ -214,6 +224,17 @@ pub async fn Client::log_entries(
     Null => Null
     Value(items) => Value(items.map(Resource::log_entry))
   }
+}
+
+///|
+/// Lists readable entries across the pages advertised by this service.
+/// A failed member is recorded under its URI.
+pub async fn LogService::entries(
+  self : LogService,
+  client : Client,
+) -> TypedCollection[LogEntry] {
+  let path = self.resource.link("Entries").unwrap_or("")
+  client.get_collection_objects(path, Resource::log_entry)
 }
 
 ///|

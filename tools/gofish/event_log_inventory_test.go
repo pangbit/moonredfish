@@ -1,0 +1,101 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"net/http"
+	"testing"
+
+	"github.com/stmcginnis/gofish"
+	"github.com/stmcginnis/gofish/schemas"
+)
+
+func TestEventLogInventory(t *testing.T) {
+	for _, tc := range []struct{ kind, id string }{{"Chassis", "rack"}, {"Systems", "node"}} {
+		t.Run(tc.kind, func(t *testing.T) { checkEventLogInventory(t, tc.kind, tc.id) })
+	}
+}
+
+func checkEventLogInventory(t *testing.T, kind, id string) {
+	t.Helper()
+	owners := "/redfish/v1/" + kind
+	owner := owners + "/" + id
+	services := owner + "/LogServices"
+	service := services + "/environment"
+	entries := service + "/Entries"
+	link := func(uri string) map[string]string { return map[string]string{"@odata.id": uri} }
+	page := func(uris ...string) map[string]any {
+		members := make([]map[string]string, 0, len(uris))
+		for _, uri := range uris {
+			members = append(members, link(uri))
+		}
+		return map[string]any{"Members": members}
+	}
+	first := page(entries+"/9", entries+"/unavailable")
+	first["Members@odata.nextLink"] = entries + "?$skip=2"
+	resources := map[string]any{
+		schemas.DefaultServiceRoot: map[string]any{kind: link(owners)},
+		owners:                     page(owner),
+		owner:                      map[string]any{"Id": id, "LogServices": link(services)},
+		services:                   page(services+"/unavailable", service),
+		service:                    map[string]any{"Id": "environment", "Entries": link(entries)},
+		entries:                    first,
+		entries + "?$skip=2":       page(entries + "/2"),
+		entries + "/9":             map[string]string{"Id": "9", "EntryType": "Event", "Created": "2026-01-06T09:00:00Z", "Severity": "Warning", "Message": "Inlet temperature above range."},
+		entries + "/2":             map[string]string{"Id": "2", "EntryType": "Event", "Created": "2026-01-06T09:05:00Z", "Severity": "OK", "Message": "Inlet temperature returned to range."},
+	}
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+		services + "/unavailable": driveVolumeReply(404, `{}`),
+		entries + "/unavailable":  driveVolumeReply(404, `{}`),
+	}}
+	for uri, body := range resources {
+		data, err := json.Marshal(body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.routes[uri] = driveVolumeReply(200, string(data))
+	}
+	checkFailure := func(err error, uri string) {
+		t.Helper()
+		var partial *schemas.CollectionError
+		if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[uri]) != http.StatusNotFound {
+			t.Fatalf("expected one 404 at %s: %v", uri, err)
+		}
+	}
+	root, err := gofish.ServiceRoot(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var logs []*schemas.LogService
+	if kind == "Chassis" {
+		items, readErr := root.Chassis()
+		if readErr != nil || len(items) != 1 {
+			t.Fatalf("unexpected chassis: %v, %v", items, readErr)
+		}
+		logs, err = items[0].LogServices()
+	} else {
+		items, readErr := root.Systems()
+		if readErr != nil || len(items) != 1 {
+			t.Fatalf("unexpected systems: %v, %v", items, readErr)
+		}
+		logs, err = items[0].LogServices()
+	}
+	checkFailure(err, services+"/unavailable")
+	if len(logs) != 1 || logs[0].ID != "environment" {
+		t.Fatalf("unexpected logs: %v", logs)
+	}
+	items, err := logs[0].Entries()
+	checkFailure(err, entries+"/unavailable")
+	if len(items) != 2 {
+		t.Fatalf("unexpected entries: %v", items)
+	}
+	for i, want := range []struct{ id, created, severity, message string }{
+		{"9", "2026-01-06T09:00:00Z", "Warning", "Inlet temperature above range."},
+		{"2", "2026-01-06T09:05:00Z", "OK", "Inlet temperature returned to range."},
+	} {
+		got := items[i]
+		if got.ID != want.id || got.Created != want.created || string(got.Severity) != want.severity || got.Message != want.message {
+			t.Fatalf("unexpected entry at index %d: %v", i, got)
+		}
+	}
+}

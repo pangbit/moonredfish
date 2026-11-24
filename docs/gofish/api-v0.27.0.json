@@ -338,6 +338,11 @@
       "summary": "PUBLIC-EVIDENCE.md#offline-multi-chassis-discovery",
       "review": "../INVENTORY.md",
       "scope": "The advertised Chassis collection spans two pages. A first member returning 404 leaves both readable chassis in service order, and the next chassis supplies health and temperature. Absent, null, empty and unavailable collections are compared separately."
+    },
+    "readonly-64": {
+      "summary": "PUBLIC-EVIDENCE.md#offline-environmental-event-history",
+      "review": "../INVENTORY.md",
+      "scope": "Chassis and system log service collections retain the readable service on a member 404. Its paginated entries retain warning and recovery records in service order with a separate entry URI failure."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -2376,7 +2381,7 @@
       {"kind": "method", "name": "*Chassis.Fans", "signature": "func() ([]*Fan, error)", "line": 887, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Chassis.GetSupportedResetTypes", "signature": "func() ([]ResetType, error)", "line": 766, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Chassis.LeakDetectors", "signature": "func() ([]*LeakDetector, error)", "line": 979, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Chassis.LogServices", "signature": "func() ([]*LogService, error)", "line": 987, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::log_services"},
+      {"kind": "method", "name": "*Chassis.LogServices", "signature": "func() ([]*LogService, error)", "line": 987, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::log_services, Client::list_log_services", "evidence": "readonly-64"},
       {"kind": "method", "name": "*Chassis.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 892, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Chassis.ManagersInChassis", "signature": "func() ([]*Manager, error)", "line": 897, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Chassis.MediaControllers", "signature": "func() ([]*MediaController, error)", "line": 995, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -2940,7 +2945,7 @@
       {"kind": "method", "name": "*ComputerSystem.GetSupportedResetTypes", "signature": "func() ([]ResetType, error)", "line": 1270, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*ComputerSystem.GraphicsControllers", "signature": "func() ([]*GraphicsController, error)", "line": 1468, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*ComputerSystem.HostingComputerSystem", "signature": "func() (*ComputerSystem, error)", "line": 1389, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*ComputerSystem.LogServices", "signature": "func() ([]*LogService, error)", "line": 1476, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::log_services"},
+      {"kind": "method", "name": "*ComputerSystem.LogServices", "signature": "func() ([]*LogService, error)", "line": 1476, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::log_services, Client::list_log_services", "evidence": "readonly-64"},
       {"kind": "method", "name": "*ComputerSystem.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 1397, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*ComputerSystem.Memory", "signature": "func() ([]*Memory, error)", "line": 1484, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::memory, SystemInfo::memory", "evidence": "readonly-59"},
       {"kind": "method", "name": "*ComputerSystem.MemoryDomains", "signature": "func() ([]*MemoryDomain, error)", "line": 1492, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -5878,7 +5883,7 @@
       {"kind": "method", "name": "*LogService.CollectDiagnosticData", "signature": "func(params *LogServiceCollectDiagnosticDataParameters) (string, *TaskMonitorInfo, error)", "line": 449, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*LogService.CollectDiagnosticDataActionInfo", "signature": "func() (*ActionInfo, error)", "line": 594, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*LogService.DownloadRawLog", "signature": "func() (*DownloadRawLogResponse, error)", "line": 476, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*LogService.Entries", "signature": "func() ([]*LogEntry, error)", "line": 527, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::log_entries"},
+      {"kind": "method", "name": "*LogService.Entries", "signature": "func() ([]*LogEntry, error)", "line": 527, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::log_entries, LogService::entries", "evidence": "readonly-64"},
       {"kind": "method", "name": "*LogService.FilteredEntries", "signature": "func(options ...APIFilterOption) ([]*LogEntry, error)", "line": 388, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*LogService.PushDiagnosticData", "signature": "func(params *LogServicePushDiagnosticDataParameters) (*TaskMonitorInfo, error)", "line": 519, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*LogService.SupportsClearLog", "signature": "func() bool", "line": 382, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

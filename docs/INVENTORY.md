@@ -363,6 +363,19 @@ health comes from its own status. [DMTF Sensor v1.12.0](https://redfish.dmtf.org
 moon test --frozen --target native --deny-warn chassis_environment_example_wbtest.mbt
 ```
 
+### Environmental event history / 环境事件日志
+
+From a discovered system or chassis, call `client.list_log_services(owner)`,
+then `service.entries(client)` for each readable service. Both results expose
+`items` in collection order and `failures` keyed by URI. A failed service
+and a failed entry are reported in their respective collections. The strict
+methods are `client.log_services(owner)` and `client.log_entries(service.resource)`.
+
+The offline snapshot displays `Created` (when the record was created),
+`Severity` and the synthetic `Message`. A temperature warning and the
+subsequent recovery appear on separate pages.
+[DMTF LogService](https://redfish.dmtf.org/schemas/v1/LogService.v1_9_0.json) · [DMTF LogEntry](https://redfish.dmtf.org/schemas/v1/LogEntry.v1_21_0.json) · [Offline comparison](gofish/PUBLIC-EVIDENCE.md#offline-environmental-event-history)
+
 ## Verification boundary / 验证边界
 
 Native tests cover three-state values, unknown enums, units and malformed fields.

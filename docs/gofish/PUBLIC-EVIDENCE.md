@@ -450,6 +450,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^(TestChassisDiscoveryRetai
 python3 tools/test_packaged_inventory.py
 ```
 
+## Offline environmental event history
+
+From a chassis or computer system advertised by the service root, follow
+`LogServices`, then the readable service's `Entries` collection. On the same
+synthetic inputs MoonRedfish and GoFish v0.27.0 both report the unavailable
+service at its URI. A separate member 404 on the first entries page leaves
+the warning and recovery records in service order across two pages. Their
+`Created`, `Severity` and `Message` values match. [GoFish Chassis.LogServices](https://github.com/stmcginnis/gofish/blob/v0.27.0/schemas/chassis.go#L987-L992) · [GoFish ComputerSystem.LogServices](https://github.com/stmcginnis/gofish/blob/v0.27.0/schemas/computersystem.go#L1476-L1481) · [GoFish LogService.Entries](https://github.com/stmcginnis/gofish/blob/v0.27.0/schemas/logservice.go#L527-L532)
+
+The MoonRedfish cases also cover the strict readers, the page limit, and
+absent, null and empty collections. The packaged snapshot example prints
+the synthetic messages alongside their chassis's inlet reading.
+
+```sh
+moon test --frozen --target native --deny-warn event_log_inventory_wbtest.mbt
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestEventLogInventory$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

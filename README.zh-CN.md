@@ -100,7 +100,8 @@ moon run examples/offline --target native
 盘点 CPU 和 DIMM、RAID 成员盘与热备盘，以及机箱温度。示例通过
 `Client::from_inventory` 读取内存快照。一个已声明的系统和一个机箱分别返回 404。
 `client.list_systems(root)` 和 `client.list_chassis(root)` 各自报告失败 URI。
-示例继续读取可用系统的硬件和可用机箱的进风温度。
+示例继续读取可用系统的硬件和可用机箱的进风温度，再沿机箱链接读取两页合成事件日志。
+一个条目缺失时，仍会显示告警与恢复记录的创建时间、级别和摘要。
 依赖已缓存时，可用 `python3 tools/test_packaged_inventory.py` 在独立模块中用本地打包的 SDK 运行该示例。
 
 如果需要定位 DIMM 的缺页，请保留传给 `Client::from_inventory` 的完整原始映射，并保持其内容不变。

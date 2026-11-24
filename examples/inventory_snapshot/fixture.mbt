@@ -23,6 +23,9 @@ fn inventory_snapshot() -> Map[String, Json] {
   let chassis = "/redfish/v1/Chassis"
   let rack = chassis + "/rack"
   let sensors = rack + "/Sensors"
+  let logs = rack + "/LogServices"
+  let environment = logs + "/environment"
+  let entries = environment + "/Entries"
   Map([
     ("/redfish/v1/", { "Systems": link(systems), "Chassis": link(chassis) }),
     (systems, collection([systems + "/unavailable", system])),
@@ -84,7 +87,42 @@ fn inventory_snapshot() -> Map[String, Json] {
     (chassis, collection([chassis + "/unavailable", rack])),
     (
       rack,
-      { "Id": "rack", "Status": { "Health": "OK" }, "Sensors": link(sensors) },
+      {
+        "Id": "rack",
+        "Status": { "Health": "OK" },
+        "Sensors": link(sensors),
+        "LogServices": link(logs),
+      },
+    ),
+    (logs, collection([environment])),
+    (environment, { "Id": "environment", "Entries": link(entries) }),
+    (
+      entries,
+      {
+        "Members": [link(entries + "/9"), link(entries + "/unavailable")],
+        "Members@odata.nextLink": @json.to_json(entries + "?$skip=2"),
+      },
+    ),
+    (entries + "?$skip=2", collection([entries + "/2"])),
+    (
+      entries + "/9",
+      {
+        "Id": "9",
+        "EntryType": "Event",
+        "Created": "2026-01-06T09:00:00Z",
+        "Severity": "Warning",
+        "Message": "Inlet temperature above range.",
+      },
+    ),
+    (
+      entries + "/2",
+      {
+        "Id": "2",
+        "EntryType": "Event",
+        "Created": "2026-01-06T09:05:00Z",
+        "Severity": "OK",
+        "Message": "Inlet temperature returned to range.",
+      },
     ),
     (sensors, collection([sensors + "/inlet"])),
     (

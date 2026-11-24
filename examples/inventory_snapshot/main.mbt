@@ -65,5 +65,13 @@ async fn main {
         "  \{reported(sensor.reading_type)} \{reported(sensor.reading)} \{reported(sensor.reading_units)}",
       )
     }
+    for service in readable(client.list_log_services(chassis.resource)) {
+      println("  Log " + service.resource.uri)
+      for entry in readable(service.entries(client)) {
+        println(
+          "    created=\{reported(entry.created)} severity=\{reported(entry.severity)} \{reported(entry.message)}",
+        )
+      }
+    }
   }
 }
