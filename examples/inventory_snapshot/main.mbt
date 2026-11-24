@@ -223,16 +223,32 @@ async fn main {
       )
     }
   }
+  let logs : Array[
+    (String, @moonredfish.TypedCollection[@moonredfish.LogEntry]),
+  ] = []
+  let by_uri : Map[String, @moonredfish.LogEntry] = Map([])
+  let unreadable : Map[String, Error] = Map([])
   for chassis in chassis_items {
     for service in readable(client.list_log_services(chassis.resource)) {
-      println("Historical log " + service.resource.uri)
-      for entry in readable(service.entries(client)) {
-        println("    entry " + entry.resource.uri)
-        println(
-          "    created=\{reported(entry.created)} severity=\{reported(entry.severity)} \{reported(entry.message)}",
-        )
-        print_origin(entry, components)
+      let entries = service.entries(client)
+      logs.push((service.resource.uri, entries))
+      for entry in entries.items.value().unwrap_or([]) {
+        by_uri[entry.resource.uri] = entry
       }
+      for uri, error in entries.failures {
+        unreadable[uri] = error
+      }
+    }
+  }
+  for (service_uri, entries) in logs {
+    println("Historical log " + service_uri)
+    for entry in readable(entries) {
+      println("    entry " + entry.resource.uri)
+      println(
+        "    created=\{reported(entry.created)} severity=\{reported(entry.severity)} \{reported(entry.message)}",
+      )
+      print_origin(entry, components)
+      print_history(entry, by_uri, unreadable)
     }
   }
 }

@@ -92,3 +92,40 @@ fn print_origin(
     }
   }
 }
+
+///|
+fn print_history(
+  entry : @moonredfish.LogEntry,
+  by_uri : Map[String, @moonredfish.LogEntry],
+  unreadable : Map[String, Error],
+) -> Unit {
+  let resolution = if entry.severity is Value("OK") {
+    "ignored for OK severity"
+  } else {
+    reported(entry.resolved()) catch {
+      _ => "unreadable"
+    }
+  }
+  println("      resolved=" + resolution)
+  let links = entry.related_log_entry_links() catch {
+    _ => {
+      println("      unreadable related log links")
+      return
+    }
+  }
+  match links {
+    Missing => println("      related logs not reported")
+    Null => println("      related logs null")
+    Value([]) => println("      no declared related logs")
+    Value(uris) =>
+      for uri in uris {
+        let description = match (by_uri.get(uri), unreadable.get(uri)) {
+          (Some(other), _) =>
+            "created=\{reported(other.created)} \{reported(other.message)}"
+          (None, Some(error)) => inventory_error(error)
+          (None, None) => "outside this log snapshot"
+        }
+        println("      related=\{uri} \{description}")
+      }
+  }
+}

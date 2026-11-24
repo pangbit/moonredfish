@@ -303,6 +303,22 @@ pub fn LogEntry::origin_of_condition(
 }
 
 ///|
+/// Reads related entry URIs in declaration order from this entry's Links object.
+pub fn LogEntry::related_log_entry_links(
+  self : LogEntry,
+) -> Field[Array[String]] raise RedfishError {
+  nested_field(self.resource.json, "Links", "RelatedLogEntries", value => {
+    typed_collection_array(value).map(link_uri)
+  })
+}
+
+///|
+/// Reads the reported resolution flag. DMTF recommends ignoring it for OK severity.
+pub fn LogEntry::resolved(self : LogEntry) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "Resolved", bool_value)
+}
+
+///|
 pub fn Resource::log_entry(self : Resource) -> LogEntry raise RedfishError {
   {
     resource: self,

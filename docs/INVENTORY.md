@@ -436,6 +436,22 @@ same URI.
 该机箱的所有主机。来源缺失、未匹配、服务标记为不可用和盘点读取报错分别显示。
 [历史日志来源的仓外对照](gofish/PUBLIC-EVIDENCE.md#historical-log-entry-origins)
 
+For a historical alert and its follow-up, use
+`entry.related_log_entry_links()` to read the URIs in `Links.RelatedLogEntries`.
+The snapshot example indexes all readable entries by full URI before displaying
+links, so a record can refer to another page or log service. A recorded member
+failure keeps its URI and error. A link to an entry outside the snapshot stays
+unmatched. Both operations use only the records already collected.
+
+`entry.resolved()` preserves a reported boolean, omission and explicit null.
+For a warning the example displays the service's value for that record. For
+`Severity: OK` it ignores the flag as DMTF recommends. Equipment health comes
+from the separate inventory read.
+
+示例先索引各服务、各页中已读到的日志，再按声明顺序展示关联。条目的解决标记保留
+true、false、未报告及 null；严重级别为 OK 时忽略该标记。关联条目时不会再次读取目标。
+[Historical log relationships](gofish/PUBLIC-EVIDENCE.md#historical-log-relationships)
+
 ## Verification boundary / 验证边界
 
 Native tests cover three-state values, unknown enums, units and malformed fields.

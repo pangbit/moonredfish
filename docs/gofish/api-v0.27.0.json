@@ -388,6 +388,11 @@
       "summary": "PUBLIC-EVIDENCE.md#historical-log-entry-origins",
       "review": "../INVENTORY.md",
       "scope": "Local log origin URI and reported availability, with an exact-URI match to a prior inventory result and systems that declare its chassis. GoFish navigation of a nonempty origin performs a target read."
+    },
+    "readonly-74": {
+      "summary": "PUBLIC-EVIDENCE.md#historical-log-relationships",
+      "review": "../INVENTORY.md",
+      "scope": "Local related log entry URI declarations and reported resolution flag. The consumer joins across pages and log services using its collected entries. GoFish navigation fetches related entries."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -413,8 +418,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10451,
-      "P": 1129
+      "U": 10450,
+      "P": 1130
     }
   },
   "files": [
@@ -5736,7 +5741,7 @@
     {"path": "schemas/logentry.go", "package": "schemas", "sha256": "ed5e8debbe31c4c0cd20bb33b17248352c14f2762343195b80dfa616d4ac7c40", "schema": "http://redfish.dmtf.org/schemas/v1/LogEntry.v1_21_0.json", "release": "2025.4", "phase": "P2", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*LogEntry.OriginOfCondition", "signature": "func() (*Entity, error)", "line": 700, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR", "evidence": "readonly-73"},
       {"kind": "method", "name": "*LogEntry.RelatedItem", "signature": "func() ([]*Entity, error)", "line": 708, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*LogEntry.RelatedLogEntries", "signature": "func() ([]*LogEntry, error)", "line": 713, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*LogEntry.RelatedLogEntries", "signature": "func() ([]*LogEntry, error)", "line": 713, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR", "evidence": "readonly-74"},
       {"kind": "method", "name": "*LogEntry.UnmarshalJSON", "signature": "func(b []byte) error", "line": 649, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "LogEntry selected-field decoding"},
       {"kind": "method", "name": "*LogEntry.Update", "signature": "func() error", "line": 680, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "const", "name": "AddinCardSensorType", "signature": "SensorType = \"Add-in Card\"", "line": 302, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -5827,7 +5832,7 @@
       {"kind": "field", "name": "LogEntry.RawData", "signature": "[]byte", "line": 645, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "LogEntry.Resolution", "signature": "string", "line": 573, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "LogEntry.ResolutionSteps", "signature": "[]ResolutionStep", "line": 582, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "LogEntry.Resolved", "signature": "bool", "line": 591, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "LogEntry.Resolved", "signature": "bool", "line": 591, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LogEntry::resolved", "evidence": "readonly-74"},
       {"kind": "field", "name": "LogEntry.SensorNumber", "signature": "*int `json:\",omitempty\"`", "line": 595, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "LogEntry.SensorType", "signature": "SensorType", "line": 599, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "LogEntry.SerialNumber", "signature": "string", "line": 604, "state": "U", "acceptance": "A-API,A-DATA"},

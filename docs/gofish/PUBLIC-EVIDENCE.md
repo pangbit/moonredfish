@@ -674,6 +674,30 @@ moon test log_entry_origin_wbtest.mbt --frozen --target native --deny-warn
 python3 tools/test_packaged_inventory.py
 ```
 
+## Historical log relationships
+
+DMTF permits links to entries in the same or another log service and recommends
+a link from a resolution record to the initial condition. A service can report
+`Resolved` as true, false or null, or omit the property. DMTF recommends ignoring
+it for an OK entry. GoFish v0.27.0 saves the link targets privately and its
+navigation method reads them. Its boolean field decodes omission and null as
+false. The Go comparison checks the typed flag and decodes the declarations
+from the saved JSON through the same GoFish link type.
+[DMTF LogEntry v1.21.0](https://redfish.dmtf.org/schemas/v1/LogEntry.v1_21_0.json) ·
+[GoFish v0.27.0 LogEntry](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/logentry.go#L583-L714)
+
+The SDK exposes the two properties independently. The packaged consumer matches
+a bay record to a later-collected rack log service, then its second-page entry
+to a first-page warning. It distinguishes a previously returned 404 from a target
+outside the snapshot. The native request trace contains two collection pages and
+three advertised members, each read once.
+
+```sh
+moon test log_entry_history_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestLogEntryHistoryMetadata$' .)
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

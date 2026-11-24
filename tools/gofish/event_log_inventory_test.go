@@ -48,6 +48,37 @@ func TestLogEntryOriginMetadata(t *testing.T) {
 	}
 }
 
+func TestLogEntryHistoryMetadata(t *testing.T) {
+	const original = "/redfish/v1/Chassis/rack/LogServices/environment/Entries/9"
+	const outside = "/redfish/v1/Chassis/bay/LogServices/history/Entries/archived"
+	for _, tc := range []struct {
+		name, body string
+		related    []string
+		resolved   bool
+	}{
+		{"declared", fmt.Sprintf(`{"Resolved":true,"Links":{"RelatedLogEntries":[{"@odata.id":%q},{"@odata.id":%q}]}}`, original, outside), []string{original, outside}, true},
+		{"active", `{"Resolved":false,"Links":{"RelatedLogEntries":[]}}`, nil, false},
+		{"missing", `{}`, nil, false},
+		{"null", `{"Resolved":null}`, nil, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var entry schemas.LogEntry
+			if err := json.Unmarshal([]byte(tc.body), &entry); err != nil {
+				t.Fatal(err)
+			}
+			var declared struct {
+				Links struct{ RelatedLogEntries schemas.Links }
+			}
+			if err := json.Unmarshal(entry.RawData, &declared); err != nil {
+				t.Fatal(err)
+			}
+			if entry.Resolved != tc.resolved || !slices.Equal(declared.Links.RelatedLogEntries.ToStrings(), tc.related) {
+				t.Fatal("unexpected resolved value or related log entry URIs")
+			}
+		})
+	}
+}
+
 func TestEventLogInventory(t *testing.T) {
 	for _, tc := range []struct{ kind, id string }{{"Chassis", "rack"}, {"Systems", "node"}} {
 		t.Run(tc.kind, func(t *testing.T) { checkEventLogInventory(t, tc.kind, tc.id) })

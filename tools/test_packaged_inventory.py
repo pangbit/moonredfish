@@ -160,8 +160,26 @@ def main():
         f"{rack_log}/9": [f"origin={rack_uri}/Sensors/inlet", f"snapshot=read via {rack_uri}", node_match],
         f"{rack_log}/2": ["origin not reported"],
     }
-    if traces != expected:
-        raise SystemExit(f"Unexpected log entry origin matches: {traces}")
+    history = {
+        f"{bay_log}/1": ["resolved=false", "related logs not reported"],
+        f"{bay_log}/2": ["resolved=not reported", "related logs not reported"],
+        f"{bay_log}/3": ["resolved=ignored for OK severity", "related logs not reported"],
+        f"{bay_log}/4": [
+            "resolved=ignored for OK severity",
+            f"related={rack_log}/2 created=2026-01-06T09:05:00Z Inlet temperature returned to range.",
+        ],
+        f"{rack_log}/9": ["resolved=true", "related logs not reported"],
+        f"{rack_log}/2": [
+            "resolved=ignored for OK severity",
+            f"related={rack_log}/9 created=2026-01-06T09:00:00Z Inlet temperature above range.",
+            f"related={rack_log}/unavailable HTTP 404",
+            f"related={rack_log}/archived outside this log snapshot",
+        ],
+    }
+    for uri, lines in history.items():
+        expected[uri].extend(lines)
+    if list(traces) != list(expected) or traces != expected:
+        raise SystemExit(f"Unexpected log entry order, origin or history: {traces}")
 
 
 if __name__ == "__main__":
