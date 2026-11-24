@@ -251,7 +251,27 @@ pub async fn Client::firmware_inventory(
 }
 
 ///|
-/// Follows ServiceRoot.UpdateService. Firmware inventory is a separate explicit call.
+/// Lists readable members of the advertised firmware collection, with per-URI failures.
+pub async fn Client::list_firmware_inventory(
+  self : Client,
+  update : Resource,
+) -> TypedCollection[SoftwareInventory] {
+  let path = update.link("FirmwareInventory").unwrap_or("")
+  self.get_collection_objects(path, Resource::software_inventory)
+}
+
+///|
+/// Lists readable members of the advertised software collection, with per-URI failures.
+pub async fn Client::list_software_inventory(
+  self : Client,
+  update : Resource,
+) -> TypedCollection[SoftwareInventory] {
+  let path = update.link("SoftwareInventory").unwrap_or("")
+  self.get_collection_objects(path, Resource::software_inventory)
+}
+
+///|
+/// Follows ServiceRoot.UpdateService. Its inventory collections are read separately.
 pub async fn Client::update_service(
   self : Client,
   root : Resource,

@@ -1,0 +1,9 @@
+import {
+  "pangbit/moonredfish",
+  "moonbitlang/async",
+  "moonbitlang/core/json",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"

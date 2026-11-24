@@ -100,6 +100,9 @@ Run `moon run examples/extended --target native` for the safe offline example.
 See the [extended inventory contract](docs/INVENTORY.md#extended-read-only-inventory-unreleased--扩展只读清单未发布)
 for numeric bounds, API links, privacy and deliberate model limits.
 
+Run `moon run examples/version_inventory --frozen --target native` to list firmware and
+software versions, reported status and related resource URIs from an in-memory snapshot.
+
 ## Install and examples
 
 Requires native MoonBit and `moonbitlang/async` 0.22.1. The verified compiler is

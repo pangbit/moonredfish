@@ -661,6 +661,7 @@ pub async fn Client::get_task(Self, String) -> Task
 pub async fn Client::get_task_service(Self, String) -> TaskService
 pub async fn Client::get_virtual_media(Self, String) -> VirtualMedia
 pub async fn Client::list_chassis(Self, Resource) -> TypedCollection[ChassisInfo]
+pub async fn Client::list_firmware_inventory(Self, Resource) -> TypedCollection[SoftwareInventory]
 pub async fn Client::list_log_services(Self, Resource) -> TypedCollection[LogService]
 pub async fn Client::list_referenced_boot_options(Self, String) -> TypedCollection[BootOption]
 pub async fn Client::list_referenced_certificate_enrollments(Self, String) -> TypedCollection[CertificateEnrollment]
@@ -682,6 +683,7 @@ pub async fn Client::list_referenced_simple_storages(Self, String) -> TypedColle
 pub async fn Client::list_referenced_task_services(Self, String) -> TypedCollection[TaskService]
 pub async fn Client::list_referenced_tasks(Self, String) -> TypedCollection[Task]
 pub async fn Client::list_referenced_virtual_media(Self, String) -> TypedCollection[VirtualMedia]
+pub async fn Client::list_software_inventory(Self, Resource) -> TypedCollection[SoftwareInventory]
 pub async fn Client::list_systems(Self, Resource) -> TypedCollection[SystemInfo]
 pub async fn Client::log_entries(Self, Resource) -> Field[Array[LogEntry]]
 pub async fn Client::log_services(Self, Resource) -> Field[Array[LogService]]
@@ -1467,6 +1469,7 @@ pub struct SoftwareInventory {
   updateable : Field[Bool]
   status : Field[Health]
 }
+pub fn SoftwareInventory::related_item_links(Self) -> Field[Array[String]] raise RedfishError
 
 pub struct StatelessAddressAutoConfiguration {
   json : @json.Json

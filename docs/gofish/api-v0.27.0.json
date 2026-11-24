@@ -353,6 +353,11 @@
       "summary": "PUBLIC-EVIDENCE.md#drives-associated-with-a-pcie-function",
       "review": "../INVENTORY.md",
       "scope": "System to PCIe device, function collection and Links.Drives. Readable disks retain link order and a middle 404 is keyed by the declared disk URI."
+    },
+    "readonly-67": {
+      "summary": "PUBLIC-EVIDENCE.md#firmware-and-software-version-inventory",
+      "review": "../INVENTORY.md",
+      "scope": "The advertised firmware and software collections retain readable version and status records across two pages and identify a missing member by URI. RelatedItem resource paths are displayed locally."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -378,8 +383,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10458,
-      "P": 1122
+      "U": 10457,
+      "P": 1123
     }
   },
   "files": [
@@ -11839,7 +11844,7 @@
     {"path": "schemas/updateservice.go", "package": "schemas", "sha256": "b57529599b461a5a231e6f4aca3873e89055cb4d3bfb617503ab94011cba2456", "schema": "http://redfish.dmtf.org/schemas/v1/UpdateService.v1_17_0.json", "release": "2025.3", "phase": "P2", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*UpdateService.Activate", "signature": "func(targets []string) (*TaskMonitorInfo, error)", "line": 404, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*UpdateService.ClientCertificates", "signature": "func() ([]*Certificate, error)", "line": 545, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*UpdateService.FirmwareInventory", "signature": "func() ([]*SoftwareInventory, error)", "line": 553, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::firmware_inventory"},
+      {"kind": "method", "name": "*UpdateService.FirmwareInventory", "signature": "func() ([]*SoftwareInventory, error)", "line": 553, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::firmware_inventory and Client::list_firmware_inventory", "evidence": "readonly-67"},
       {"kind": "method", "name": "*UpdateService.GenerateSSHIdentityKeyPair", "signature": "func(curve ECDSACurveType, keyLength int, keyType SSHAlgoKeyType) (*TaskMonitorInfo, error)", "line": 428, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*UpdateService.LocalImageStore", "signature": "func() ([]*SoftwareInventory, error)", "line": 561, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*UpdateService.PublicIdentitySSHKey", "signature": "func() (*Key, error)", "line": 569, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -11847,7 +11852,7 @@
       {"kind": "method", "name": "*UpdateService.RemoteServerSSHKeys", "signature": "func() ([]*Key, error)", "line": 582, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*UpdateService.RemoveSSHIdentityKeyPair", "signature": "func() (*TaskMonitorInfo, error)", "line": 443, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*UpdateService.SimpleUpdate", "signature": "func(params *UpdateServiceSimpleUpdateParameters) (*TaskMonitorInfo, error)", "line": 525, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*UpdateService.SoftwareInventory", "signature": "func() ([]*SoftwareInventory, error)", "line": 590, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*UpdateService.SoftwareInventory", "signature": "func() ([]*SoftwareInventory, error)", "line": 590, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::list_software_inventory", "evidence": "readonly-67"},
       {"kind": "method", "name": "*UpdateService.StartUpdate", "signature": "func() (*TaskMonitorInfo, error)", "line": 536, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*UpdateService.UnmarshalJSON", "signature": "func(b []byte) error", "line": 322, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*UpdateService.Update", "signature": "func() error", "line": 374, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

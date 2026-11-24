@@ -1,0 +1,162 @@
+///|
+async test "an advertised version collection retains readable members around a 404 across pages" {
+  let service = "/redfish/v1/UpdateService"
+  let firmware = service + "/FirmwareInventory"
+  let software = service + "/SoftwareInventory"
+  let controller = "/redfish/v1/Systems/node/Storage/array/Controllers/primary"
+  let link = fn(uri : String) -> Json { { "@odata.id": Json::string(uri) } }
+  for path in [firmware, software] {
+    let next = path + "?$skip=2"
+    let first = path + "/B"
+    let missing = path + "/unavailable"
+    let last = path + "/A"
+    let snapshot = Client::from_inventory(
+      Map([
+        (DefaultServiceRoot, { "UpdateService": link(service) }),
+        (
+          service,
+          {
+            "FirmwareInventory": link(firmware),
+            "SoftwareInventory": link(software),
+          },
+        ),
+        (
+          path,
+          {
+            "Members": [link(first), link(missing)],
+            "Members@odata.nextLink": Json::string(next),
+          },
+        ),
+        (next, { "Members": [link(last)] }),
+        (
+          first,
+          {
+            "Id": "B",
+            "Version": "2.8",
+            "Status": { "State": "Enabled", "Health": "OK" },
+            "RelatedItem": [link(controller)],
+          },
+        ),
+        (
+          last,
+          {
+            "Id": "A",
+            "Version": "1.4",
+            "Status": { "State": "StandbyOffline" },
+            "RelatedItem": [],
+          },
+        ),
+      ]),
+    )
+    let reads : Array[String] = []
+    let client = {
+      ..snapshot,
+      resource_get: (c, uri, headers, budget) => {
+        reads.push(uri)
+        (snapshot.resource_get)(c, uri, headers, budget)
+      },
+    }
+    guard client.update_service(client.service_root()) is Value(update) else {
+      fail("expected UpdateService")
+    }
+    let found = if path == firmware {
+      client.list_firmware_inventory(update)
+    } else {
+      client.list_software_inventory(update)
+    }
+    guard found.items is Value([a, b]) else {
+      fail("expected two readable versions")
+    }
+    assert_eq(found.failures.length(), 1)
+    assert_true(found.failures.get(missing) is Some(HttpStatus(404)))
+    assert_eq(a.resource.uri, first)
+    assert_eq(b.resource.uri, last)
+    assert_eq(a.version.value(), Some("2.8"))
+    assert_eq(b.version.value(), Some("1.4"))
+    guard a.status is Value(active) && b.status is Value(standby) else {
+      fail("expected status")
+    }
+    assert_eq(active.state.value(), Some("Enabled"))
+    assert_eq(active.health.value(), Some("OK"))
+    assert_eq(standby.state.value(), Some("StandbyOffline"))
+    assert_true(standby.health is Missing)
+    assert_eq(a.related_item_links().value(), Some([controller]))
+    assert_true(b.related_item_links() is Value([]))
+    assert_eq(reads, [
+      DefaultServiceRoot,
+      service,
+      path,
+      next,
+      first,
+      missing,
+      last,
+    ])
+    if path == firmware {
+      try client.firmware_inventory(update) catch {
+        HttpStatus(404) => ()
+        error => raise error
+      } noraise {
+        _ => fail("strict firmware inventory should raise the member error")
+      }
+    }
+  }
+}
+
+///|
+async test "unreported inventory links make no requests and an advertised empty collection is read" {
+  let service = "/redfish/v1/UpdateService"
+  let software = service + "/SoftwareInventory"
+  let snapshot = Client::from_inventory(Map([(software, { "Members": [] })]))
+  let reads : Array[String] = []
+  let client = {
+    ..snapshot,
+    resource_get: (c, uri, headers, budget) => {
+      reads.push(uri)
+      (snapshot.resource_get)(c, uri, headers, budget)
+    },
+  }
+  assert_true(
+    client.update_service(parse_resource(DefaultServiceRoot, {})) is Missing,
+  )
+  let empty = parse_resource(service, { "SoftwareInventory": null })
+  let f = client.list_firmware_inventory(empty)
+  let s = client.list_software_inventory(empty)
+  assert_true(
+    f.items is Null &&
+    s.items is Null &&
+    f.failures.is_empty() &&
+    s.failures.is_empty(),
+  )
+  assert_true(reads.is_empty())
+  let declared = parse_resource(service, {
+    "SoftwareInventory": { "@odata.id": Json::string(software) },
+  })
+  let result = client.list_software_inventory(declared)
+  assert_true(result.items is Null && result.failures.is_empty())
+  assert_eq(reads, [software])
+}
+
+///|
+test "version associations preserve absent null and reported link order" {
+  let path = "/redfish/v1/UpdateService/FirmwareInventory/B"
+  assert_true(
+    parse_resource(path, {}).software_inventory().related_item_links()
+    is Missing,
+  )
+  assert_true(
+    parse_resource(path, { "RelatedItem": null })
+    .software_inventory()
+    .related_item_links()
+    is Null,
+  )
+  let item = parse_resource(path, {
+    "RelatedItem": [
+      { "@odata.id": "/redfish/v1/Chassis/B" },
+      { "@odata.id": "/redfish/v1/Chassis/A" },
+    ],
+  }).software_inventory()
+  assert_eq(
+    item.related_item_links().value(),
+    Some(["/redfish/v1/Chassis/B", "/redfish/v1/Chassis/A"]),
+  )
+}

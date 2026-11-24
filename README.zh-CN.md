@@ -83,6 +83,9 @@ BIOS 写入、日志清除或网络控制。运行 `moon run examples/extended -
 不承诺任何厂商的完整兼容。当前验证仅使用本地合成 HTTP / HTTPS 服务，未连接真实 BMC。
 会话创建会改变服务端状态，不能视为纯粹的只读操作。
 
+运行 `moon run examples/version_inventory --frozen --target native`，可从内存快照列出
+固件和软件版本、报告状态及关联资源 URI。
+
 ## 安装与示例
 
 需要 native MoonBit 工具链与 `moonbitlang/async` 0.22.1。已验证编译器为

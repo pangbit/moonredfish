@@ -289,7 +289,7 @@ pub fn Resource::log_entry(self : Resource) -> LogEntry raise RedfishError {
 }
 
 ///|
-/// Firmware inventory only. Updateable is a reported capability, not permission.
+/// Version and status reported for a firmware or software component.
 pub struct SoftwareInventory {
   resource : Resource
   version : Field[String]
@@ -298,6 +298,14 @@ pub struct SoftwareInventory {
   lowest_supported_version : Field[String]
   updateable : Field[Bool]
   status : Field[Health]
+}
+
+///|
+/// Returns the origin-relative resource URIs declared in RelatedItem, without fetching them.
+pub fn SoftwareInventory::related_item_links(
+  self : SoftwareInventory,
+) -> Field[Array[String]] raise RedfishError {
+  read_array(self.resource.json, "RelatedItem", link_uri)
 }
 
 ///|

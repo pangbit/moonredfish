@@ -507,6 +507,29 @@ moon test pcie_function_drives_wbtest.mbt --frozen --target native --deny-warn
 python3 tools/test_packaged_inventory.py
 ```
 
+## Firmware and software version inventory
+
+The service root advertises UpdateService. The service advertises two independent
+collections of SoftwareInventory resources. The [UpdateService schema](https://redfish.dmtf.org/schemas/v1/UpdateService.v1_17_0.json)
+describes their membership. The [SoftwareInventory schema](https://redfish.dmtf.org/schemas/v1/SoftwareInventory.v1_13_0.json)
+defines the version, status and top-level `RelatedItem` links.
+
+For each collection, the in-memory reference test reads two pages and gets versions 2.8
+and 1.4 in service order, with a separate 404 for the unavailable member. The
+[pinned GoFish reader](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/updateservice.go)
+and MoonRedfish agree on those records, their reported states and the failed URI.
+GoFish's `RelatedItem()` resolves the controller in the fixture. MoonRedfish displays
+the declared resource URI directly. Its test checks the exact reads.
+
+固件和软件集合分别测试了分页、版本、状态和逐 URI 报错。MoonRedfish 从已读条目
+显示声明的关联 URI，原严格固件入口仍在成员返回 404 时抛错。
+
+```sh
+moon test version_inventory_wbtest.mbt --frozen --target native --deny-warn
+moon run examples/version_inventory --frozen --target native
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestUpdateServiceVersionInventory$' .)
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

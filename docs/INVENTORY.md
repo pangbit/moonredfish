@@ -409,7 +409,7 @@ The second increment adds selected views, not a full schema graph:
 | `NetworkAdapter` | Physical adapter manufacturer, model, serial/part and status / 物理适配器厂商、型号、序列号/部件号及状态 |
 | `Port` | Reported link status, current speed in Gbps and Ethernet interface links / 端口报告的链路状态、当前速率（Gbps）和以太网接口链接 |
 | `LogService`, `LogEntry` | Service status/capacity/overwrite metadata; entry type, severity, timestamp, message ID/text/arguments / 日志服务状态、容量及覆盖策略；条目类型、等级、时间、消息标识/正文/参数 |
-| `SoftwareInventory` | Firmware version, software ID, manufacturer, minimum version, Updateable and status / 固件版本、软件标识、厂商、最低版本、可更新标记及状态 |
+| `SoftwareInventory` | Firmware or software version, software ID, manufacturer, minimum version, Updateable and status / 固件或软件版本、软件标识、厂商、最低版本、可更新标记及状态 |
 | `Bios` | AttributeRegistry string and current Attributes object / 属性注册表标识及当前属性对象 |
 
 All views retain `resource` and raw JSON. `Field` preserves false, zero, empty arrays
@@ -755,6 +755,23 @@ drive deduplication, malformed/unsafe links, 403/404 and shared traversal limits
 分别对照原始输入提取的字段，不以 GoFish 默认值证明三态语义等价。本机 mock 另测链接
 三态/空值、磁盘去重、畸形/危险链接、403/404 及共享遍历预算。尚无真实 BMC 验证。
 
+
+### Firmware and software versions / 固件与软件版本
+
+From the service root, `client.update_service(root)` reads the advertised service.
+Pass it to `client.list_firmware_inventory(update)` or `client.list_software_inventory(update)`.
+Both follow the selected collection's pages and return readable items in service order.
+Inspect `failures` for a failed member URI or the initial collection URI for a page error.
+The existing `client.firmware_inventory(update)` raises the first member error.
+
+Each item exposes `version` and `status`. Its `related_item_links()` returns the declared
+resource paths in order without fetching them. It preserves missing, null and empty
+lists and uses the SDK's origin-relative URI rules, which exclude fragments.
+Run `moon run examples/version_inventory --frozen --target native` for an offline report.
+
+从服务根读取已声明的 UpdateService，再选择固件或软件集合。两个部分读取入口独立分页；
+成员 404 按其 URI 记录，其余条目按声明顺序保留。可直接显示版本、状态及关联资源路径。
+关联链接沿用 SDK 的路径校验，显示时不读取目标。原严格固件入口仍在成员出错时抛错。
 
 ## Ethernet configuration reads (Unreleased) / 以太网配置读取（未发布）
 
