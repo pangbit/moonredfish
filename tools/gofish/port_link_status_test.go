@@ -1,0 +1,179 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/stmcginnis/gofish/schemas"
+)
+
+func decodePortFixture(suffix string) (*schemas.Port, error) {
+	const prefix = `{"Id":"port-1"`
+	port := new(schemas.Port)
+	err := json.Unmarshal([]byte(prefix+suffix+"}"), port)
+	return port, err
+}
+
+func TestPortLinkStatus(t *testing.T) {
+	cases := []struct {
+		name   string
+		suffix string
+		want   string
+	}{
+		{"link_up", `,"LinkStatus":"LinkUp"`, "LinkUp"},
+		{"link_down", `,"LinkStatus":"LinkDown"`, "LinkDown"},
+		{"no_link", `,"LinkStatus":"NoLink"`, "NoLink"},
+		{"missing", ``, ""},
+		{"null", `,"LinkStatus":null`, ""},
+		{"empty_string", `,"LinkStatus":""`, ""},
+		{"unknown", `,"LinkStatus":"FutureLinkState"`, "FutureLinkState"},
+		{"zero", `,"LinkStatus":0`, "invalid"},
+	}
+	for _, probe := range cases {
+		t.Run(probe.name, func(t *testing.T) {
+			got := "invalid"
+			if port, err := decodePortFixture(probe.suffix); err == nil {
+				if port.ID != "port-1" {
+					t.Fatal("unexpected synthetic port")
+				}
+				got = string(port.LinkStatus)
+			}
+			if got != probe.want {
+				t.Fatalf("got %q, want %q", got, probe.want)
+			}
+		})
+	}
+}
+
+func TestPortCurrentSpeed(t *testing.T) {
+	cases := []struct {
+		name   string
+		suffix string
+		want   string
+		link   string
+	}{
+		{"fractional", `,"LinkStatus":"FutureLinkState","CurrentSpeedGbps":2.5`, "2.5", "FutureLinkState"},
+		{"whole", `,"CurrentSpeedGbps":25`, "25", ""},
+		{"missing", ``, "null", ""},
+		{"null", `,"CurrentSpeedGbps":null`, "null", ""},
+		{"zero", `,"LinkStatus":"LinkDown","CurrentSpeedGbps":0`, "0", "LinkDown"},
+		{"string", `,"CurrentSpeedGbps":"2.5"`, "invalid", ""},
+	}
+	for _, probe := range cases {
+		t.Run(probe.name, func(t *testing.T) {
+			got := "invalid"
+			if port, err := decodePortFixture(probe.suffix); err == nil {
+				if string(port.LinkStatus) != probe.link {
+					t.Fatal("unexpected synthetic port link status")
+				}
+				got = "null"
+				if speed := port.CurrentSpeedGbps; speed != nil {
+					got = strconv.FormatFloat(*speed, 'g', -1, 64)
+				}
+			}
+			if got != probe.want {
+				t.Fatalf("got %q, want %q", got, probe.want)
+			}
+		})
+	}
+}
+
+type portInterfaceFixtureClient struct {
+	schemas.TestClient
+	bodies   map[string]string
+	failures map[string]error
+}
+
+func (c *portInterfaceFixtureClient) Get(uri string) (*http.Response, error) {
+	if failure := c.failures[uri]; failure != nil {
+		return nil, failure
+	}
+	body, ok := c.bodies[uri]
+	if !ok {
+		return nil, fmt.Errorf("unregistered synthetic interface URI %q", uri)
+	}
+	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(body))}, nil
+}
+
+func TestPortEthernetInterfaceLinks(t *testing.T) {
+	const base = "/redfish/v1/Systems/Synthetic/EthernetInterfaces/"
+	const first = base + "1"
+	const second = base + "2"
+	client := &portInterfaceFixtureClient{
+		bodies: map[string]string{
+			first:      "{\"@odata.id\":\"" + first + "\",\"Id\":\"eth-a\",\"SpeedMbps\":1000,\"MTUSize\":1500}",
+			second:     "{\"@odata.id\":\"" + second + "\",\"Id\":\"eth-b\",\"SpeedMbps\":10000,\"MTUSize\":9000}",
+			base + "3": "{\"Id\":\"eth-unlinked\",\"SpeedMbps\":2500,\"MTUSize\":1500}",
+		},
+	}
+	port, err := decodePortFixture(
+		",\"CurrentSpeedGbps\":2.5,\"Links\":{\"EthernetInterfaces\":[{\"@odata.id\":\"" +
+			second + "\"},{\"@odata.id\":\"" + first + "\"}]}",
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	port.SetClient(client)
+	interfaces, err := port.EthernetInterfaces()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []struct {
+		uri, id        string
+		speedMbps, mtu int
+	}{
+		{second, "eth-b", 10000, 9000},
+		{first, "eth-a", 1000, 1500},
+	}
+	if len(interfaces) != len(want) {
+		t.Fatalf("got %d interfaces, want %d", len(interfaces), len(want))
+	}
+	for i, expected := range want {
+		got := interfaces[i]
+		if got.ODataID != expected.uri || got.ID != expected.id ||
+			got.SpeedMbps == nil || *got.SpeedMbps != expected.speedMbps ||
+			got.MTUSize == nil || *got.MTUSize != expected.mtu {
+			t.Fatalf("unexpected interface at index %d", i)
+		}
+	}
+	if port.CurrentSpeedGbps == nil || *port.CurrentSpeedGbps != 2.5 {
+		t.Fatal("unexpected port speed")
+	}
+}
+
+func TestPortEthernetLinksPartialResult(t *testing.T) {
+	const port = "/redfish/v1/Chassis/Synthetic/NetworkAdapters/1/Ports/partial"
+	const prefix = "/redfish/v1/Systems/Synthetic/EthernetInterfaces/"
+	const first = prefix + "1"
+	const second = prefix + "2"
+	const missing = prefix + "unavailable"
+	client := &portInterfaceFixtureClient{
+		bodies: map[string]string{
+			port: fmt.Sprintf(
+				`{"Links":{"EthernetInterfaces":[{"@odata.id":%q},{"@odata.id":%q},{"@odata.id":%q}]}}`,
+				second, missing, first,
+			),
+			first:  fmt.Sprintf(`{"@odata.id":%q,"Id":"eth-a","SpeedMbps":2500,"MTUSize":1500}`, first),
+			second: fmt.Sprintf(`{"@odata.id":%q,"Id":"eth-b","SpeedMbps":10000,"MTUSize":9000}`, second),
+		},
+		failures: map[string]error{missing: &schemas.Error{HTTPReturnedStatusCode: http.StatusNotFound}},
+	}
+	output, err := json.Marshal(portEthernetLinksJSON(client, port))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := fmt.Sprintf(
+		`{"failures":{%q:404},"items":[`+
+			`{"id":"eth-b","mtu_bytes":9000,"speed_mbps":10000,"uri":%q},`+
+			`{"id":"eth-a","mtu_bytes":1500,"speed_mbps":2500,"uri":%q}]}`,
+		missing, second, first,
+	)
+	if string(output) != want {
+		t.Fatal("the in-memory comparison must retain both ordered interfaces and the per-URI 404")
+	}
+}

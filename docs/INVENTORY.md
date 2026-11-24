@@ -26,14 +26,52 @@ URI even when the response omits `@odata.id`. Embedded entries use `resource: No
 
 | View / 视图 | Selected data / 选定字段 |
 | --- | --- |
-| `SystemInfo` | Manufacturer, model, serial/part/asset tag, UUID, hostname, BIOS, power, processor count, total memory GiB, status / 厂商、型号、标识、BIOS、电源、处理器数量、总内存 GiB、状态 |
+| `SystemInfo` | Manufacturer, model, serial/part/asset tag, UUID, hostname, BIOS, power, physical and logical processor counts, volatile and persistent memory GiB, status / 厂商、型号、标识、BIOS、电源、物理与逻辑处理器数量、易失性与持久内存 GiB、状态 |
 | `ChassisInfo` | Manufacturer, model, serial/part/asset tag, UUID when reported, chassis type, power, status / 厂商、型号、标识、报告时的 UUID、机箱类型、电源、状态 |
 | `ManagerInfo` | Manufacturer, model, serial, UUID, manager type, firmware, power, status / 厂商、型号、标识、管理器类型、固件、电源、状态 |
-| `Processor` | Socket, manufacturer, model, type, architecture, instruction set, core/thread count, maximum MHz, status / 插槽、厂商、型号、类型、架构、指令集、核/线程数、最大 MHz、状态 |
-| `Memory` | Manufacturer, serial/part, locator, device type, capacity MiB, operating MHz, status / 厂商、标识、位置、设备类型、容量 MiB、运行 MHz、状态 |
+| `Processor` | Socket, manufacturer, model, type, architecture, instruction set, total and enabled cores, thread count, maximum MHz, status / 插槽、厂商、型号、类型、架构、指令集、总核数与启用核数、线程数、最大 MHz、状态 |
+| `Memory` | Manufacturer, serial/part, locator, device type, capacity in MiB, reported operating speed (MHz or MT/s), status / 厂商、标识、位置、设备类型、容量（MiB）、运行速率（MHz 或 MT/s）、状态 |
 | `Thermal` | Optional temperature and fan arrays / 可选温度与风扇数组 |
 | `Power` | Optional supply and power-control arrays / 可选电源及功耗控制信息数组 |
 | `Sensor` | Reading, reported units, reading type, status / 读数、报告单位、读数类型、状态 |
+
+`SystemInfo.logical_processor_count` reads `ProcessorSummary.LogicalProcessorCount`
+as `Field[UInt64]`. A missing or null summary or count yields `Null`. An explicit
+zero is preserved. `SystemInfo.processor_count` reads the physical processor count
+from `ProcessorSummary.Count`.
+
+`SystemInfo.logical_processor_count` 以 `Field[UInt64]` 读取逻辑处理器数。汇总或字段缺失、
+显式 null 时返回 `Null`，保留显式的零。`SystemInfo.processor_count` 读取物理处理器数。
+
+`SystemInfo.total_persistent_memory_gib` reads the reported
+`MemorySummary.TotalSystemPersistentMemoryGiB` in GiB as `Field[Double]`.
+A missing or null summary or field yields `Null`. Present values must be finite,
+and fractional GiB and explicit zero are preserved. `SystemInfo.total_memory_gib`
+reads volatile memory capacity.
+
+`SystemInfo.total_persistent_memory_gib` 以 `Field[Double]` 读取持久内存容量，单位为 GiB。
+汇总或字段缺失及显式 null 返回 `Null`。非空值须为有限数，保留小数和显式的零。
+`SystemInfo.total_memory_gib` 读取易失性内存容量。
+
+`Processor.total_enabled_cores` reads the reported `TotalEnabledCores` as
+`Field[Int64]`. An omitted or null value yields `Null`, and an explicit zero
+is preserved. `Processor.total_cores` reports `TotalCores`, which includes
+disabled cores.
+
+`Processor.total_enabled_cores` 以 `Field[Int64]` 读取设备报告的启用核数。
+缺失或显式 null 返回 `Null`，保留显式的零。`Processor.total_cores` 读取包含禁用核心的总核数。
+
+`Memory.operating_speed_mhz` retains the value of `OperatingSpeedMhz`. A DDR5
+module reporting 5600 runs at 5600 MT/s. Devices transferring once per bus
+clock report MHz. Both this field and `Memory.capacity_mib` take whole numbers
+and expose them as `Field[Double]`. For exact large integers beyond Double
+precision, use the numeric spelling retained in the wire JSON.
+[DMTF Memory v1.23.0](https://redfish.dmtf.org/schemas/v1/Memory.v1_23_0.json)
+
+`Memory.operating_speed_mhz` 保留设备报告的 `OperatingSpeedMhz` 数值。DDR5 报告
+5600 表示 5600 MT/s。每个总线时钟传输一次的设备以 MHz 报告。该字段与
+`Memory.capacity_mib` 均接受整数，类型为 `Field[Double]`。需要读取超出双精度表示能力
+的大整数时，可使用响应 JSON 保留的数字原文。
 
 `Health` retains `State`, `Health`, and `HealthRollup` independently. A missing Health
 is not OK; a State of Absent is not a zero measurement. Unknown strings are preserved
@@ -41,6 +79,59 @@ without mapping them to a guessed enum or an aggregate health judgement.
 
 `Health` 分别保留三个状态字段。缺失 Health 不等于 OK，State 为 Absent 不等于测量值为零。
 未知字符串原样保留，不猜测枚举或汇总健康结论。
+
+## Resource ETag metadata / 资源 ETag 元数据
+
+`Resource::get_etag()` returns the JSON `@odata.etag` or, when absent, a captured HTTP `Etag`
+with the `-gzip` suffix removed. `set_etag()` changes metadata only, not `Resource.json`.
+`headers()` emits `If-Match` when an ETag exists and matching is enabled. Enabling
+`strip_etag_quotes(true)` strips surrounding quotes and updates stored state; disabling match
+with `disable_etag_match(true)` suppresses the header. Reload/Refresh, raw 304 responses,
+conditional GETs and mutations are not implemented by this metadata API.
+
+Resource::get_etag() 优先返回 JSON ETag，缺失时使用清理 gzip 后缀的 HTTP ETag。set_etag()
+只修改元数据，不改原始 JSON。headers() 按 ETag 和匹配开关生成 If-Match；去引号会更新保存
+状态，禁用匹配则省略请求头。该接口不包含 Reload/Refresh、原始 304、条件 GET 或写操作。
+
+`resource.refresh(client)` uses the current ETag as `If-None-Match`, or reloads without a
+condition when absent. `resource.reload(client, headers=...)` accepts explicit conditional
+headers. Both return `ReloadResult`: a fresh resource with `error=None` on success, the
+original resource with `NotModified` on 304, and the original resource with the captured error
+on other failures. `is_412_precondition_failed(error)` identifies HTTP 412. Query options and
+raw response APIs remain open.
+
+refresh 在有 ETag 时发送 If-None-Match，否则无条件重新读取；reload 支持显式条件头。
+ReloadResult 成功时返回新资源，304 或其他错误时保留原资源及对应错误。412 分类仅识别
+HTTP 412。查询选项和原始响应 API 未闭合。
+
+## Raw responses / 原始响应
+
+`client.get_response(path, headers=...)` returns `HttpResult` without JSON decoding.
+`HttpResponse` exposes bounded `status`, `headers` and `body`; only 200/201/202/204 count as
+ordinary success. A 304 preserves the response and returns `NotModified`, while other errors
+return no raw response and use the minimized HTTP error. An empty path uses `DefaultServiceRoot`.
+Generic resource GET follows the same status rules. Arbitrary methods, raw write bodies and
+multipart remain outside the read-only scope.
+
+get_response 返回不强制解析 JSON 的 HttpResult，HttpResponse 提供有界状态、响应头和正文。
+普通成功仅接受 200/201/202/204；304 保留响应并返回 NotModified，其他错误无原始结果且使用
+受限 HTTP 错误。空路径使用默认 ServiceRoot，资源 GET 使用同一规则。任意方法、写请求正文
+和 multipart 仍超出只读范围。
+
+## Query options / 查询选项
+
+`APIFilter` supports ordered `with_skip`/`with_top`, `set_filter` and `clear_filter`.
+`QueryGroup` separates collection and resource expansion. `Client::new` accepts
+`default_query_options`, applied before caller options; `get_settings()` exposes them.
+`get_collection_objects(path, decode, query=...)` applies caller expansion to the first page,
+uses inline expanded members, and retries failed expanded reads without expand when fallback is
+enabled. Continuation pages drop caller options but keep client defaults. The pinned GoFish
+baseline's extra `?` on an existing query is retained rather than silently adopting the later fix.
+
+APIFilter 支持有序 skip/top、重置和清空。QueryGroup 分离 collection/resource 展开选项，
+Client::new 的 default_query_options 先于调用方选项。集合读取首页展开并按需回退，后续页
+丢弃调用方选项但保留客户端默认值。既有查询串后再追加 ? 的基线行为保持，不擅自采用后续
+上游修复。原始响应 API 未闭合。
 
 ## Missing, null and zero / 缺失、null 与零
 
@@ -59,6 +150,16 @@ that do not need that distinction. Existing `Resource.id`, `.name`, `.resource_t
 and `.string()` keep their prior `Option` contract; inspect `resource.json` if their
 missing/null distinction matters. Raw JSON also preserves OEM and unmodeled fields.
 
+Account/role (batch 10) and ActionInfo (batch 11) views follow the fixed GoFish decoder: absent/null scalar
+strings and booleans become Value("") / Value(false), absent/null string slices become
+Null (Go nil), and null string elements become empty strings. Those views retain the
+Field wrapper but no longer expose raw presence through it; inspect resource.json instead.
+Other existing families keep their recorded contracts until their alignment is implemented.
+
+账户/角色（批次 10）与 ActionInfo（批次 11）按固定 GoFish 解码：缺失/null 标量返回 Value(空字符串/false)，
+缺失/null 字符串列表返回 Null（Go nil），列表 null 成员转为空字符串。Field 外形保留，
+这些视图的原始存在性须查 resource.json；其余资源族仍按各自已有契约，不冒称已迁移。
+
 `value()` 是调用方主动选择的简化接口，会把 Missing 和 Null 合并为 None。既有 Resource
 标识及字符串接口维持原 Option 契约，需区分时检查原始 JSON；OEM 和未建模字段也完整保留。
 
@@ -72,6 +173,15 @@ This is not a complete range or cross-field schema validation.
 选定字段类型错误会报错，不伪装成缺失。数值必须有限，数量为非负 Int32 整数。测量值
 保留原单位，不悄然换算。现代 Sensor 保留服务端单位，Fan 的 SpeedPercent.Reading 是
 百分比，不冒充传统风扇 Reading 的 RPM。本实现不执行完整范围或跨字段 schema 验证。
+
+`Processor.max_speed_mhz` and the embedded `Thermal.Fans[].Reading` require
+whole numbers in their reported units. A modern fan can report a fractional
+percentage in `SpeedPercent.Reading`.
+[Processor v1.22.0](https://redfish.dmtf.org/schemas/v1/Processor.v1_22_0.json)
+and [Thermal v1.7.3](https://redfish.dmtf.org/schemas/v1/Thermal.v1_7_3.json)
+
+`Processor.max_speed_mhz` 和传统 `Thermal.Fans[].Reading` 按各自单位读取整数。
+现代风扇的 `SpeedPercent.Reading` 保留小数百分比。
 
 ## Follow advertised links / 跟随显式链接
 
@@ -96,6 +206,18 @@ either or both explicitly. The library does not combine readings or double-count
 链接缺失/null 时不发请求；成功的空集合返回 Value([])。危险链接、畸形集合、403、404
 和成员读取失败均报错。不猜路径、不自动回退、不返回不完整集合、不绕过权限、不自动重试。
 新旧资源可共存，由调用方明确选择；库不自动合并读数或重复计数。
+
+For a slot-by-slot memory inventory, call `system.system_info().memory(client)`
+on the ComputerSystem resource. Check `items` for readable DIMMs in service
+order and `failures` for the URIs of missing modules. Each DIMM reports its
+device locator, capacity in MiB, operating speed and health. The method follows
+the declared Memory collection and its pagination links. An unadvertised
+collection requires zero GETs, and an advertised empty collection requires
+only the collection page. [ComputerSystem v1.27.0](https://redfish.dmtf.org/schemas/v1/ComputerSystem.v1_27_0.json)
+
+按插槽盘点内存时，`system.system_info().memory(client)` 在某块 DIMM 读取失败后仍保留
+其他插槽的容量、速率和健康信息。调用者可从 `failures` 查到失败成员的 URI。
+[两页内存清单的离线验收](gofish/PUBLIC-EVIDENCE.md#offline-system-memory-inventory)
 
 Each collection method shares the existing total-byte, unique-member, per-page and
 operation-time budgets across its collection pages and member GETs. Each single linked
@@ -128,6 +250,27 @@ moon run examples/hardware --target native
 moon run examples/hardware --target native -- https://authorized-bmc.example.invalid
 ```
 
+The offline default displays the synthetic thermal reading and two systems. It shows
+physical and logical processor counts, total and enabled cores per processor, and
+volatile and persistent memory in GiB. Unreported fields appear as `missing` or `null`
+according to the typed view.
+
+默认离线运行会显示合成温度读数与两个系统。清单分别展示物理和逻辑处理器数量、每个处理器的
+总核数和启用核数，以及以 GiB 计的易失性和持久内存。未报告字段按类型化视图显示为
+`missing` 或 `null`。
+
+The synthetic network inventory looks up each port's advertised
+`Links.EthernetInterfaces` URI in memory. Port 1 lists interfaces 2 and 1 in
+that order with an unavailable URI between them. The output retains both
+interfaces and reports the unavailable URI separately. It displays MTU in
+bytes, interface speed in Mbps, and port speed in Gbps. The other ports show
+`LinkDown` with zero speed and unreported values as `missing` or `null`.
+
+合成网络清单在内存中按各端口公布的 `Links.EthernetInterfaces` URI 查找网卡。端口 1
+按顺序关联接口 2 和接口 1，中间有一个不可用 URI。输出保留两个可读接口，并单独报告
+不可用项。网卡 MTU 以字节计，网卡速率以 Mbps 计，端口速率以 Gbps 计。其余端口展示
+`LinkDown` 与零速率，以及显示为 `missing` 或 `null` 的未报告值。
+
 Without credentials, the HTTPS example reads anonymously. If authentication is needed,
 provide both `REDFISH_USERNAME` and `REDFISH_PASSWORD` through a trusted launcher and,
 optionally, `REDFISH_CA_FILE`. It uses `with_session`; failed cleanup remains an error.
@@ -140,6 +283,56 @@ an incomplete inventory. Protect the launching environment and do not commit `.e
 使用 with_session，清理失败仍报错。示例只输出数量和缺失状态，不输出序列号、UUID 或
 原始 JSON。新旧链接都被显式读取，不推断替代关系；已声明链接被拒绝时直接失败，避免
 隐藏不完整清单。启动环境需要保护，不提交 .env。
+
+### CPU and DIMM inventory / 整机 CPU 与内存清单
+
+Fetch the service root with `client.service_root()`. Call
+`client.list_systems(root)` to get readable `SystemInfo` items in service order
+and errors keyed by URI. For strict discovery, `client.systems()` returns
+resources that can be decoded with `resource.system_info()`.
+[Offline system discovery](gofish/PUBLIC-EVIDENCE.md#offline-service-root-system-discovery)
+
+For each system, call `system.processors(client)` and `system.memory(client)`.
+Inspect the `items` and `failures` from each call separately. A missing processor or
+DIMM leaves the other inventory available. `client.processors(resource)` and
+`client.memory(resource)` provide strict traversal and stop on a failed member.
+
+The [runnable example](../system_compute_example_wbtest.mbt) prints the model
+and total cores of processors reporting `ProcessorType` as `CPU`, followed
+by each DIMM's location and capacity in MiB. The processor collection also
+returns other processor types. `TotalCores` includes disabled cores.
+[DMTF ComputerSystem v1.27.0](https://redfish.dmtf.org/schemas/v1/ComputerSystem.v1_27_0.json) · [DMTF Processor v1.22.0](https://redfish.dmtf.org/schemas/v1/Processor.v1_22_0.json)
+
+从仓库根目录运行下面的命令即可离线盘点合成系统。示例按声明顺序打印可读 CPU
+的型号和核心数、DIMM 的位置和容量，并将失败成员的 URI 和状态码归入对应清单。
+
+```sh
+moon test --frozen --target native --deny-warn system_compute_example_wbtest.mbt
+```
+
+### Chassis environmental readings / 机箱环境读数
+
+Start with `client.chassis()`. For each returned resource, call
+`resource.chassis_info()` to read its reported health and health rollup, then
+`chassis.sensors(client)` to follow its advertised `Sensors` collection.
+Each sensor supplies its own `ReadingType`, `Reading`, `ReadingUnits` and
+`Status`. Read `items` for observations in service order and `failures` for
+unreadable members keyed by URI. For a strict result, `client.sensors(resource)`
+stops at the first failed member. Legacy `Thermal` and `Power` have separate
+explicit readers. [DMTF Chassis v1.28.0](https://redfish.dmtf.org/schemas/v1/Chassis.v1_28_0.json)
+
+The [runnable example](../chassis_environment_example_wbtest.mbt) displays
+inlet temperature in `Cel`, fan rotational frequency in `{rev}/min`, and
+input power in `W`. It retains a reported zero, distinguishes omitted and
+null readings, and prints the affected sensor URI on a 404. Each sensor's
+health comes from its own status. [DMTF Sensor v1.12.0](https://redfish.dmtf.org/schemas/v1/Sensor.v1_12_0.json)
+
+从服务根发现机箱后，示例分别显示机箱自身健康、汇总健康和各传感器的读数、单位、健康状态。
+某个传感器不可读时仍可盘点其余成员。缺失或显式 null 的读数与实测零值分别显示。
+
+```sh
+moon test --frozen --target native --deny-warn chassis_environment_example_wbtest.mbt
+```
 
 ## Verification boundary / 验证边界
 
@@ -169,9 +362,10 @@ The second increment adds selected views, not a full schema graph:
 
 | View / 视图 | Selected data / 选定字段 |
 | --- | --- |
-| `Storage`, `Drive`, `Volume` | Storage status; drive identity, protocol, media, capacity bytes, predicted failure; volume bytes, VolumeType and RAIDType / 存储状态；磁盘资产、协议、介质、字节容量、故障预测；卷容量及两个独立类型字段 |
-| `EthernetInterface` | MAC addresses, hostname/FQDN, enabled, speed Mbps, duplex and link state / MAC、主机名、启用状态、Mbps 速率、双工和链路状态 |
+| `Storage`, `Drive`, `Volume` | Storage status; drive identity, protocol, bus speeds, media, capacity, block size, predicted failure and remaining media life; volume capacity, optimum I/O size, VolumeType and RAIDType / 存储状态；磁盘资产、协议、总线速率、介质、容量、块大小、故障预测和介质剩余寿命；卷容量、最佳 I/O 大小及两个独立类型字段 |
+| `EthernetInterface` | MAC addresses, hostname/FQDN, enabled, MTU bytes, speed Mbps, duplex and link state / MAC、主机名、启用状态、MTU 字节数、Mbps 速率、双工和链路状态 |
 | `NetworkAdapter` | Physical adapter manufacturer, model, serial/part and status / 物理适配器厂商、型号、序列号/部件号及状态 |
+| `Port` | Reported link status, current speed in Gbps and Ethernet interface links / 端口报告的链路状态、当前速率（Gbps）和以太网接口链接 |
 | `LogService`, `LogEntry` | Service status/capacity/overwrite metadata; entry type, severity, timestamp, message ID/text/arguments / 日志服务状态、容量及覆盖策略；条目类型、等级、时间、消息标识/正文/参数 |
 | `SoftwareInventory` | Firmware version, software ID, manufacturer, minimum version, Updateable and status / 固件版本、软件标识、厂商、最低版本、可更新标记及状态 |
 | `Bios` | AttributeRegistry string and current Attributes object / 属性注册表标识及当前属性对象 |
@@ -180,31 +374,160 @@ All views retain `resource` and raw JSON. `Field` preserves false, zero, empty a
 and empty BIOS objects. Unknown enum strings remain unchanged. Boolean fields must
 be JSON booleans, BIOS Attributes must be an object, and MessageArgs must be an array
 of strings. BIOS attributes are not coerced to strings or classified as writable.
-The number fields added here use nonnegative integral `Double` values capped at
-9,007,199,254,740,991 (2^53−1); larger values fail instead of being exposed as a
-rounded typed integer. This is a deliberately bounded selected-field decoder, not
+Capacities, speeds in Mbps and log record counts use nonnegative integral
+`Double` values capped at 9,007,199,254,740,991 (2^53−1). Larger values fail to
+preserve integer precision. This is a deliberately bounded selected-field decoder, not
 full Redfish numeric/schema validation. Original parsed JSON is available for wider
 application-specific handling. HTTP decoding preserves number spellings and checks exact
 integrality before Double rounding; `1.0000000000000001` and `1e-9999` are rejected.
 Mathematically integral `1.0` and `1e3` remain accepted. Caller-created Json that has already
 lost its number spelling cannot recover discarded precision; parse external JSON with
 `preserve_number_repr=true`. Raw JSON reserialization retains the preserved spelling.
-Units are bytes and Mbps, with no conversion.
+Capacity is reported in bytes and Ethernet interface speed in Mbps.
 
 所有视图保留原资源及 JSON；false、零、空数组和空属性对象均是有效值。未知枚举原样保留。
 布尔字段须为 JSON 布尔值，BIOS Attributes 须为对象，MessageArgs 须为字符串数组；
-不把 BIOS 属性强制转换为字符串，也不推断写权限。新增数字字段使用非负整数 Double，
+不把 BIOS 属性强制转换为字符串，也不推断写权限。容量、Mbps 速率和日志记录计数使用非负整数 Double，
 上限为 2^53−1；超过范围报错，不作为已四舍五入的类型化整数返回。这是有界字段解码，
 不是完整数值或 schema 验证。HTTP 解码保留数字原文，在浮点舍入前校验整数性，拒绝
 `1.0000000000000001`、`1e-9999`，继续接受数学上为整数的 `1.0`、`1e3`。
 调用者的 Json 若已丢失原文则无法恢复精度；自行解析外部 JSON 时应启用
-`preserve_number_repr=true`。raw JSON 再序列化保留数字拼写。单位为字节和 Mbps。
+`preserve_number_repr=true`。raw JSON 再序列化保留数字拼写。容量单位为字节，以太网接口速率单位为 Mbps。
+
+`drive.capable_speed_gbps()` reads the drive's maximum supported bus speed.
+`drive.negotiated_speed_gbps()` reads its current speed on the link to the
+storage controller. Both return `Field[Double]` in Gbit/s and preserve zero,
+fractions, omission and explicit null. Each accessor decodes only its own field.
+[DMTF Drive v1.22.0](https://redfish.dmtf.org/schemas/v1/Drive.v1_22_0.json)
+
+两个方法分别读取磁盘报告的最高总线速率和当前协商速率，单位均为 Gbit/s。
+零、小数、缺失和显式 null 各自保留。某个速率类型有误时，仍可读取另一速率和既有磁盘清单。
+
+`drive.block_size_bytes()` returns the drive's smallest addressable unit in bytes
+as `Field[Int64]`. Omission, explicit null and zero give `Missing`, `Null` and
+`Value(0)`. The decoder accepts signed 64-bit integer tokens. For caller-parsed
+JSON, use `preserve_number_repr=true` to retain the original digits. If only a
+`Double` is available, magnitudes of 2^53 or greater raise `InvalidResponse`.
+
+For a single drive payload with a malformed measurement, use
+`let readings = resource.drive_measurements()`. Its `capacity_bytes()`,
+`block_size_bytes()`, `capable_speed_gbps()` and `negotiated_speed_gbps()`
+validate each measurement on demand. The strict `resource.drive()` still
+validates capacity when constructing the inventory view.
+
+`drive.block_size_bytes()` 返回磁盘最小可寻址块的字节数，区分缺失、null 和零。
+需要同时盘点容量、块大小及两种速率时，可从同一资源调用 `resource.drive_measurements()`，
+再分别读取四项。如果某项类型不对，其余三项仍可读取。自行解析 JSON 时可用
+`preserve_number_repr=true` 保留大整数原文；仅剩浮点值且绝对值达到 2^53 时会报错。
+
+`Drive.predicted_media_life_left_percent` exposes the device's reported
+`PredictedMediaLifeLeftPercent` as a finite `Double` in percent. An omitted or
+null field yields `Null`. Zero and fractional values are retained, and
+`resource.json` preserves whether the property was present.
+
+`Drive.predicted_media_life_left_percent` 以有限 `Double` 读取磁盘报告的介质剩余寿命
+百分比。缺失或显式 null 返回 `Null`，保留零和小数。原字段是否存在可从 `resource.json` 查询。
+
+`Volume.optimum_io_size_bytes` reads the reported `OptimumIOSizeBytes` as an
+exact signed 64-bit byte count. A missing or null field yields `Null`. Zero is
+retained, and decimal tokens, strings and values outside the range are rejected.
+
+`Volume.optimum_io_size_bytes` 读取设备报告的最佳 I/O 字节数，保留精确的有符号 64 位整数。
+缺失或显式 null 返回 `Null`，保留零，拒绝小数写法、字符串和越界值。
+
+`EthernetInterface.mtu_size_bytes` reads the reported `MTUSize` as a signed
+64-bit integer in bytes. The field retains `Missing`, `Null` and explicit zero.
+Decimal tokens and values outside the signed 64-bit range are rejected.
+
+`EthernetInterface.mtu_size_bytes` 以有符号 64 位整数读取报告的 MTU 字节数。
+保留 `Missing`、`Null` 和显式的零，拒绝小数写法和越界值。
+
+Use `resource.port().link_status` on an already loaded Redfish `Port` resource.
+The field retains `Missing`, `Null` and each reported string, including `LinkDown`
+and `NoLink`.
+
+已读取的 Redfish `Port` 资源可用 `resource.port().link_status` 取得链路状态字段。
+它保留 `Missing`、`Null` 以及设备报告的字符串，包括 `LinkDown` 和 `NoLink`。
+
+`Port.current_speed_gbps` reads `CurrentSpeedGbps` in gigabits per second as
+`Field[Double]`. It preserves fractional values, zero, `Missing` and `Null`.
+`EthernetInterface.speed_mbps` uses megabits per second.
+
+`Port.current_speed_gbps` 以 `Field[Double]` 读取 `CurrentSpeedGbps`，单位为 Gbps。
+保留小数、零、`Missing` 和 `Null`。`EthernetInterface.speed_mbps` 的单位为 Mbps。
+
+Port v1.7.0 introduced `Links.EthernetInterfaces` for the direct Ethernet
+interface associations advertised by this physical port.
+[DMTF Port v1.7.0 schema](https://redfish.dmtf.org/schemas/v1/Port.v1_7_0.json)
+
+DMTF 从 Port v1.7.0 引入 `Links.EthernetInterfaces`。该数组只列出此物理端口声明的直接关联。
+[DMTF Port v1.7.0 schema](https://redfish.dmtf.org/schemas/v1/Port.v1_7_0.json)
+
+`port.ethernet_interface_links()` returns the `@odata.id` URIs in
+`Links.EthernetInterfaces` in the order advertised by the loaded port. It
+validates each URI with the standard Redfish path check and preserves
+`Missing`, `Null` and an explicit empty array. `Missing` leaves the port's
+associations unknown. Ethernet interfaces may still appear in the system or
+manager's own interface collection. Pass the advertised URIs to
+`client.get_objects(uris, Resource::ethernet_interface)` to read them.
+A 404 for an advertised URI is recorded by URI in `TypedCollection.failures`.
+Successful reads remain in `TypedCollection.items`.
+The array contains direct resource links and needs no collection pagination.
+
+`port.ethernet_interface_links()` 按已读取端口公布的顺序返回
+`Links.EthernetInterfaces` 中的 `@odata.id` URI。它使用现有 Redfish 路径校验，
+保留 `Missing`、`Null` 和显式空数组。`Missing` 表示该端口的关联未报告，系统或管理器
+的独立接口清单仍可能包含网卡。通过 `client.get_objects(uris, Resource::ethernet_interface)`
+可逐项读取已声明的 URI。某个已声明 URI 返回 404 时，`TypedCollection.failures` 按 URI
+记录失败，成功资源仍保留在 `TypedCollection.items`。直接资源链接无需集合分页。
+
+In an environment with test loopback, run
+`python3 -B tools/test_port_ethernet_links.py`. The fixture advertises two
+interfaces in reverse order and inserts a 404 between them in the partial
+case. The comparison checks the returned order and the failed URI with the
+cached GoFish v0.27.0 reference. Use `--moonbit-only` when the reference is
+unavailable or `--build-only` to compile without a listener.
+
+在支持测试回环的环境运行 `python3 -B tools/test_port_ethernet_links.py`。
+夹具逆序声明两张网卡，并在部分失败用例中将一个 404 链接放在中间。对照检查返回顺序
+与失败 URI，使用本地缓存的 GoFish v0.27.0。缺少参考时可加 `--moonbit-only`，
+只编译可加 `--build-only`。
+
+For a `NetworkAdapter` returned by `client.network_adapters(chassis)`, call
+`adapter.ports(client)` to read its advertised `Ports` collection. An absent
+or null link returns `Null` items without a request. A present link must have
+a valid `@odata.id`. The reader follows collection pages, uses inline ports
+directly and fetches linked members. Successful ports stay in service order.
+Inspect `failures` for member URIs or, if a page failed, the initial collection
+URI. The deprecated `NetworkPorts` collection is independent.
+[DMTF NetworkAdapter v1.14.0](https://redfish.dmtf.org/schemas/v1/NetworkAdapter.v1_14_0.json)
+
+从 `client.network_adapters(chassis)` 取得网卡后，可调用 `adapter.ports(client)`
+读取顶层 `Ports` 集合。链接缺失或为 null 时，`items` 返回 `Null`，不发请求；
+已声明的链接须提供有效的 `@odata.id`。读取器跟随分页，直接使用内嵌端口，按链接获取
+其余成员。成功项保留服务顺序；`failures` 以失败成员的 URI 或分页失败时的集合起始
+URI 为键。旧 `NetworkPorts` 集合独立处理。
+
+The loopback test also starts at a chassis, reads its network adapters and
+ports, then follows the port's advertised Ethernet interface link. It checks
+the three resource URIs and the GET sequence for both clients.
+
+合成回环测试还从机箱出发，逐层读取网卡、端口以及端口关联的以太网接口，
+核对两个客户端返回的三个资源 URI 和实际 GET 顺序。
+
+```sh
+python3 -B tools/test_network_adapter_ports.py
+```
 
 | Client method / 方法 | Explicit owner link / 显式来源链接 |
 | --- | --- |
 | `storage(system)` | ComputerSystem.Storage collection |
 | `drives(storage.resource)` | Storage.Drives **array of links**, not a collection / 链接数组，不是集合 |
 | `volumes(storage.resource)` | Storage.Volumes collection |
+| `drive_volumes(drive.resource)` | Drive.Links.Volumes array of volume links / 磁盘声明的关联卷链接数组 |
+| `volume_drives(volume.resource)` | Volume.Links.Drives, current member drives / 当前卷成员盘 |
+| `volume_dedicated_spare_drives(volume.resource)` | Volume.Links.DedicatedSpareDrives, assigned dedicated spares / 此卷的专用热备盘 |
+| `volume_controllers(volume.resource)` | Volume.Links.Controllers, the storage controllers associated with the volume / 此卷关联的存储控制器 |
 | `ethernet_interfaces(owner)` | ComputerSystem or Manager.EthernetInterfaces collection |
 | `network_adapters(chassis)` | Chassis.NetworkAdapters collection |
 | `log_services(owner)` | ComputerSystem, Chassis or Manager.LogServices collection |
@@ -223,28 +546,130 @@ Malformed links, 403/404 and failed member GETs fail the whole method.
 返回 Bios。遵循显式链接而非惯例路径；缺失/null 不猜路径、不切换模型、不发请求。
 畸形链接、403/404、任一成员读取失败均使整个方法失败。
 
+From a drive returned by `client.get(drive_uri).drive()`, read
+`drive.capacity_bytes`, `drive.block_size_bytes()`, `drive.capable_speed_gbps()`
+and `drive.negotiated_speed_gbps()`. Then call `drive.volumes(client)`.
+Its `items` holds the readable volumes in advertised order, including repeated
+links. Inspect `failures` for errors keyed by the advertised volume URI.
+An absent association or empty array yields `Null` items and no requests.
+For strict traversal, `client.drive_volumes(drive.resource)` fetches each
+distinct URI once, stops on the first error and distinguishes `Missing`,
+`Null` and `Value([])`. The association includes member volumes and volumes
+served by this drive as a dedicated spare. [DMTF Drive v1.22.0](https://redfish.dmtf.org/schemas/v1/Drive.v1_22_0.json)
+
+取得磁盘并读取容量、块大小和两种速率后，可用 `drive.volumes(client)` 查看磁盘声明的关联卷。
+可读卷按声明顺序保存在 `items` 中，失败项可用卷 URI 在 `failures` 中查找。
+关联既可来自成员盘，也可来自专用热备盘。[离线示例与验收](gofish/PUBLIC-EVIDENCE.md#offline-drive-associated-volumes)
+
+To inventory a RAID volume, read the two roles separately. The volume declares
+its current members in `Links.Drives` and the dedicated spares assigned to it
+in `Links.DedicatedSpareDrives`. Each result keeps its own ordered drives and
+failure map. A failed disk appears under its advertised URI in the corresponding
+role. An absent or empty role issues no drive GETs. Read `volume.controllers(client)`
+for the associated storage controllers in declared order. Its failure map is
+independent of the two drive results. The controller's `status.health` describes
+the controller itself and `status.health_rollup` includes dependent resources.
+[Swordfish Volume v1.10.2](https://redfish.dmtf.org/schemas/swordfish/v1/Volume.v1_10_2.json) · [DMTF StorageController v1.11.0](https://redfish.dmtf.org/schemas/v1/StorageController.v1_11_0.json)
+
+```mbt nocheck
+let volume = client.get(volume_uri).volume()
+let members = volume.drives(client)
+let spares = volume.dedicated_spare_drives(client)
+for (role, result) in [("member", members), ("dedicated spare", spares)] {
+  for drive in result.items.value().unwrap_or([]) {
+    let capacity = drive.capacity_bytes.value().map(n => n.to_string()).unwrap_or("unknown")
+    let block = drive.block_size_bytes().value().map(n => n.to_string()).unwrap_or("unknown")
+    println("\{role} \{drive.resource.uri} capacity_bytes=\{capacity} block_size_bytes=\{block}")
+  }
+  if result.collection_error() is Some(error) {
+    println("\{role} \{error.to_string()}")
+  }
+}
+let controllers = volume.controllers(client)
+for c in controllers.items.value().unwrap_or([]) {
+  let model = c.model.value().unwrap_or("unknown")
+  let firmware = c.firmware_version.value().unwrap_or("unknown")
+  let health = match c.status {
+    Value(status) => status.health.value().unwrap_or("unknown")
+    _ => "unknown"
+  }
+  println("controller \{c.resource.uri} model=\{model} firmware=\{firmware} health=\{health}")
+}
+if controllers.collection_error() is Some(error) {
+  println("controller \{error.to_string()}")
+}
+```
+
+从 RAID 卷出发，可分别读取成员盘和专用热备盘的容量、块大小及失败 URI。
+要从某块盘返回它关联的卷，继续调用 `drive.volumes(client)`。[双向离线用例](gofish/PUBLIC-EVIDENCE.md#offline-raid-volume-drive-roles)
+同一卷的 `controllers(client)` 可读取控制器型号、固件和自身健康状态，单个控制器的错误归到其 URI。[控制器离线用例](gofish/PUBLIC-EVIDENCE.md#offline-raid-volume-controllers)
+
+For an inventory that needs readable adapters even when a member is
+unavailable, call `chassis.chassis_info().network_adapters(client)`. Its
+`TypedCollection[NetworkAdapter]` keeps successful adapters in service order.
+Check `failures` for member URIs and HTTP errors. If a later collection page
+fails, the initial collection URI identifies that failure. An absent or null
+`NetworkAdapters` link yields `Null` items and an empty failure map without a GET.
+The existing `client.network_adapters(chassis)` raises on the first failed GET.
+[DMTF Chassis v1.28.0](https://redfish.dmtf.org/schemas/v1/Chassis.v1_28_0.json)
+
+盘点时如需保留成功读取的网卡，可调用 `chassis.chassis_info().network_adapters(client)`。
+返回的 `items` 保留服务公布的顺序。`failures` 以失败网卡的 URI 为键，分页出错时以
+集合起始 URI 为键。集合链接缺失或为 null 时，`items` 为 `Null`，失败表为空，
+不发集合请求。原有 `client.network_adapters(chassis)` 在首个 GET 失败时抛错。
+
+```sh
+python3 -B tools/test_chassis_network_adapters.py
+```
+
 `drives` validates all supplied links, deduplicates them in first-seen order, and
 checks `max_members` before any GET. Its member reads share one total-byte budget
 and operation timeout. Collections such as log entries share those budgets across
 all pages and member GETs, with page and unique-member limits. These APIs deliberately
 do not fetch child collections recursively. A separate explicit method call starts
 a new budget, just like the first-phase APIs; an application's entire multi-call
-scan needs its own outer deadline/collection policy. No partial result is returned.
+scan needs its own outer deadline/collection policy. The Client methods in the
+table return all results or fail as a unit.
 
 磁盘链接先全部验证、按首次出现顺序去重并检查成员上限，再开始 GET；所有成员共用累计
 字节预算和操作时限。日志等集合的全部分页与成员 GET 也共享预算，同时受页数及唯一成员
 上限约束。API 不自动递归读取子集合。与第一阶段相同，新的显式方法调用有独立预算；
-应用若串联整次资产扫描，应另设外层截止时间及采集策略。单次方法不返回部分结果。
+应用若串联整次资产扫描，应另设外层截止时间及采集策略。表中的 Client 方法单次调用返回
+完整结果或整体失败。
 
-Storage and SimpleStorage are not merged. The latter, embedded storage controllers,
-network ports/functions, IP address/VLAN models, update actions, BIOS SettingsObject
-and attribute registries remain raw/unmodeled. `Updateable`, `InterfaceEnabled` and
-log capability fields describe reported state, not authorization. Firmware update,
-BIOS PATCH, log clearing, network changes and other controls are not implemented.
+Use `storage.volumes(client)` to read the advertised collection as
+`TypedCollection[Volume]`. Read `items` for successful volumes and inspect
+`failures` even when `items` has a value. A member failure is keyed by its URI,
+and a page failure by the initial collection URI. The reader retains service
+order and uses the existing path, page, member, byte and deadline checks.
 
-Storage 不与 SimpleStorage 合并；SimpleStorage、嵌入控制器、网络端口/功能、IP/VLAN
-模型、更新动作、BIOS SettingsObject 和属性注册表尚无专用解析。Updateable 等标志是
-设备报告状态，不代表当前账户权限。不实现固件更新、BIOS PATCH、清日志或网络修改。
+`storage.volumes(client)` 按显式链接读取卷集合，返回 `TypedCollection[Volume]`。
+从 `items` 取已读卷，即使有结果也应检查 `failures`。成员失败按该成员 URI 记录，分页
+失败按集合起始 URI 记录。读取保留服务顺序，并沿用路径、页数、成员数、字节及时限检查。
+
+Storage and SimpleStorage are not merged. Embedded storage controllers, other port fields,
+network functions, IP address/VLAN models, update actions, BIOS SettingsObject and attribute
+registries remain raw/unmodeled. `Updateable`, `InterfaceEnabled` and log capability fields
+describe reported state, not authorization. Firmware update, BIOS PATCH, log clearing,
+network changes and other controls are not implemented.
+
+`resource.simple_storage()` now exposes Devices, nullable exact UInt64 CapacityBytes,
+selected Status strings, OData/OEM and UefiDevicePath. Null device members become zero structs;
+nil and empty device lists stay distinct. `get_simple_storage` and
+`list_referenced_simple_storages` use bounded direct and shared collection readers.
+`simple.chassis(client)` and `simple.storage(client)` follow only their independent Links,
+returning existing selected ChassisInfo/Storage views, with empty links yielding Null and no
+GET. This is not complete Chassis/Storage model parity or a storage mutation API. See
+[batch 43](gofish/READONLY-43.md).
+
+Storage 不与 SimpleStorage 合并；嵌入控制器、其余端口字段、网络功能、IP/VLAN 模型、更新动作、
+BIOS SettingsObject 和属性注册表尚无专用解析。Updateable 等标志是设备报告状态，不代表
+当前账户权限。不实现固件更新、BIOS PATCH、清日志或网络修改。
+resource.simple_storage() 现提供 Devices、精确可空 UInt64 容量、选定 Status 字符串、
+OData/OEM 和 UefiDevicePath。null 设备成员按零结构处理，nil 与空设备列表保持独立。
+直接 GET 与集合复用有界读取器；simple.chassis(client) 和 simple.storage(client) 仅跟随
+各自独立链接，返回既有选定视图，空链接为 Null 且不请求。不代表完整 Chassis/Storage
+模型一致或提供存储写操作，详见[批次 43](gofish/READONLY-43.md)。
 
 ```sh
 moon run examples/extended --target native
@@ -314,6 +739,83 @@ parent only. No path is guessed or topology automatically recursed.
 等状态当作操作授权。lane 和 FunctionId 使用既有非负 Int32，默认值与厂商宽松转换差异
 汇入[集中决策](gofish/DECISIONS.md)，不宣称完整 PCIe/GoFish 一致。
 
+Use `chassis.chassis_info().pcie_devices(client)` when a device inventory
+must retain readable members after a 404. The result keeps devices in service
+order. Check `failures` for a missing member's URI or for the initial collection
+URI if a page failed. The top-level `PCIeDevices` collection has priority even
+when its GET fails. With no advertised collection, the reader follows the
+validated `Links.PCIeDevices` array. A chassis advertising neither source
+returns `Value([])` without a GET. An advertised empty collection returns
+`Null` items after its GET. If every linked device returns 404, `items` is also
+`Null` and `failures` identifies the unavailable devices.
+[DMTF Chassis v1.28.0](https://redfish.dmtf.org/schemas/v1/Chassis.v1_28_0.json)
+
+如需在设备返回 404 时保留其他 PCIe 设备，可调用
+`chassis.chassis_info().pcie_devices(client)`。结果按服务顺序保留成功项。
+`failures` 以失败成员的 URI 为键，分页出错时以集合起始 URI 为键。
+顶层 `PCIeDevices` 优先，读取出错时仍由该集合报告失败。缺少集合链接时，
+读取器逐项读取已校验的 `Links.PCIeDevices`。两种来源均未声明时，返回
+`Value([])`，不发 GET。已声明的空集合经一次 GET 后返回 `Null`。若所有已声明
+的设备均返回 404，`items` 也为 `Null`，此时 `failures` 列出失败设备。
+`client.chassis_pcie_devices(chassis)` 仍在遇到首个失败的成员 GET 时抛错。
+
+```sh
+python3 -B tools/test_chassis_pcie_devices.py
+```
+
+Use `device.pcie_functions(client)` to keep readable functions in service order
+when some members fail. A member 404 is keyed by the function URI. A page 404
+is keyed by the initial collection URI and retains functions from earlier pages.
+If no functions were read, `items` is `Null`. The reader uses the top-level
+`PCIeFunctions` collection whenever advertised, including when it is empty or
+unavailable. Only a device without a collection link uses `Links.PCIeFunctions`.
+The schema deprecated that array in v1.4.0 in favor of the collection. This
+reader uses the replacement as its precedence rule. The schema describes the
+properties without specifying a client lookup algorithm.
+[DMTF PCIeDevice v1.21.0](https://redfish.dmtf.org/schemas/v1/PCIeDevice.v1_21_0.json)
+
+GoFish v0.27.0 reads a nonempty legacy array first. The original strict
+`client.pcie_functions(device.resource)` follows that order and raises the first
+member error. The comparison uses different reachable functions in the two
+sources to verify each reader's selection.
+[GoFish PCIeDevice.PCIeFunctions](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/pciedevice.go#L350-L358)
+
+设备功能清单可调用 `device.pcie_functions(client)`。成功项按服务顺序返回，成员
+404 记在功能 URI 下，分页 404 记在起始集合 URI 下，并保留前页成功项。
+没有成功项时，`items` 为 `Null`。DMTF 自 v1.4.0 起弃用旧数组，由顶层集合取代。
+新入口据此优先采用集合，集合为空或出错时也只访问这一来源。若设备没有集合链接，
+则读取旧数组。GoFish v0.27.0 和原有严格入口均优先读取非空旧数组；原有入口遇到
+首个成员错误即抛出。
+
+```sh
+python3 -B tools/test_pcie_device_functions.py
+```
+
+For partial system inventory, call `system.system_info().pcie_devices(client)`
+or `system.system_info().pcie_functions(client)`. Each reads the selected
+top-level array of resource links. Within the read budgets, each occurrence is
+read in array order, including duplicates. A member 404 leaves the other readable items in order
+and records the status under that member's URI. A missing, null or empty array
+returns `Null` items and an empty failure map without a member GET. Other PCIe
+arrays and related chassis links are separate navigations.
+[DMTF ComputerSystem v1.27.0](https://redfish.dmtf.org/schemas/v1/ComputerSystem.v1_27_0.json)
+
+The original `client.system_pcie_devices(system)` and
+`client.system_pcie_functions(system)` preserve `Missing`, `Null` and
+`Value([])`, read a repeated URI once and raise the first member error.
+GoFish v0.27.0 exposes partial results for both top-level arrays.
+[GoFish ComputerSystem methods](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/computersystem.go#L1512-L1520)
+
+需要系统清单的部分结果时，可在 `system.system_info()` 上调用 `pcie_devices(client)`
+或 `pcie_functions(client)`。读取器在既有资源预算内按所选顶层数组的顺序逐项读取，保留重复项；
+成员 404 记在该 URI 下，其余成功项仍按原序返回。数组缺失、为 null 或为空时，
+不发成员 GET，返回 `Null` 和空错误映射。同时声明的另一个数组或机箱链接由各自的
+入口读取。原有严格入口保留字段三态、重复 URI 去重和首个成员错误即抛出的行为。
+
+```sh
+python3 -B tools/test_system_pcie.py
+```
+
 
 ## Boot and Secure Boot (Unreleased) / 启动配置与安全启动（未发布）
 
@@ -324,6 +826,47 @@ policy strings remain reported data. `resource.boot_option()`, `.secure_boot()`,
 `client.boot_options(system)`, `secure_boot(system)`, `secure_boot_databases(secure.resource)`
 and `signatures(database.resource)` follow only the advertised links, one bounded call
 at a time. SecureBootCurrentBoot and SecureBootEnable are separate current/next values.
+
+`resource.boot_option()` also exposes OData/OEM and RelatedItemCount with the fixed 64-bit Go
+int zero default. `client.get_boot_option(uri)` and `list_referenced_boot_options(uri)` use
+bounded typed readers. `option.related_item(client)` follows only the top-level RelatedItem
+links in order with duplicates and partial failures, while the existing `client.boot_options`
+Field signature is unchanged. BootOption.Update remains unmapped. See [batch 39](gofish/READONLY-39.md).
+
+resource.boot_option() 同时提供 OData/OEM 和 RelatedItemCount，缺失/null 按固定 64 位 Go int
+零值处理。直接 GET 与集合复用有界读取器；related_item 按顶层链接顺序保留重复和部分失败，
+原 client.boot_options 签名不变。BootOption.Update 未映射，详见[批次 39](gofish/READONLY-39.md)。
+
+`resource.secure_boot()` also exposes OData/OEM and all three enum types with nine constants.
+`client.get_secure_boot(uri)` and `list_referenced_secure_boots(uri)` provide bounded typed reads.
+`boot.secure_boot_databases(client)` adds a typed collection view while the legacy Field method
+remains unchanged. Current and next boot state stay distinct. Update and ResetKeys are not
+implemented. See [batch 40](gofish/READONLY-40.md).
+
+resource.secure_boot() 同时提供 OData/OEM、三个枚举类型和九个常量，直接 GET 与集合复用
+有界读取器；secure_boot_databases 新增类型化集合视图，旧 Field 方法不变，当前与下次启动
+状态不合并。Update 和 ResetKeys 未实现，详见[批次 40](gofish/READONLY-40.md)。
+
+`resource.secure_boot_database()` also exposes OData/OEM and two reset enum constants.
+`get_secure_boot_database` and `list_referenced_secure_boot_databases` reuse bounded readers;
+`database.certificates(client)` and `database.signatures(client)` follow only their own
+explicit links with partial results. Entity and raw response bytes remain on `.resource`.
+ResetKeys, AddCertificate and AddSignature are not implemented. See [batch 41](gofish/READONLY-41.md).
+
+resource.secure_boot_database() 同时提供 OData/OEM 和两个重置枚举常量，直接 GET 与集合
+复用有界读取器。database.certificates(client) 和 database.signatures(client) 仅跟随各自
+显式链接并保留部分结果；Entity 和独立响应字节仍由 resource 提供。ResetKeys、
+AddCertificate、AddSignature 未实现，详见[批次 41](gofish/READONLY-41.md)。
+
+`resource.signature()` also exposes OData/OEM and the UEFI registry constant.
+`get_signature` and `list_referenced_signatures` use the bounded direct and shared collection
+readers. Independently fetched bytes remain available through `.resource.raw_data()`.
+Signature contents are returned as caller data without verification, decoding, installation
+or authentication use. See [batch 42](gofish/READONLY-42.md).
+
+resource.signature() 同时提供 OData/OEM 和 UEFI 注册表常量，直接 GET 与集合复用有界读取器。
+独立响应字节由 resource.raw_data() 保留。签名内容仅作为调用方数据返回，不验证、解码、安装
+或用于认证，详见[批次 42](gofish/READONLY-42.md)。
 
 五个视图和四条导航沿用 Field 与原始 JSON；当前与下次安全启动状态不合并。BootOrder
 不重排 BootOptions 集合，HTTP/UEFI 路径和签名不被执行、下载或验证。只读取当前 Boot，
@@ -341,6 +884,29 @@ views. Task.messages contains typed Message values with raw JSON. Call
 `client.sub_tasks(task.resource)` or `client.task_created_resources(task.resource)`
 explicitly to inspect linked children or already-created resources. The latter returns
 Resource because created objects can have different types.
+
+`resource.task_service()` also exposes OData/OEM metadata and both overwrite-policy constants.
+`client.get_task_service(uri)` and `list_referenced_task_services(uri)` provide bounded typed
+reads. `service.tasks(client)` returns the shared TypedCollection with items and per-URI failures,
+while the existing `client.tasks(resource)` Field signature is unchanged. Legacy Int32 and Field
+defaults remain explicit. Update and DeleteAllCompletedTasks are not implemented. See
+[batch 36](gofish/READONLY-36.md).
+
+resource.task_service() 同时提供 OData/OEM 和两个覆盖策略常量，直接 GET 与服务集合复用
+有界读取器。service.tasks(client) 返回共享 TypedCollection，原 client.tasks(resource) Field
+签名不变；旧 Int32 和 Field 默认值明确保留。Update 和 DeleteAllCompletedTasks 未实现，详见
+[批次 36](gofish/READONLY-36.md)。
+
+`resource.task()` also exposes OData/OEM, all 13 TaskState constants and non-secret Payload
+metadata. `client.get_task(uri)` and `list_referenced_tasks(uri)` provide bounded typed reads.
+`task.sub_tasks(client)` and `task.created_resources(client)` return shared TypedCollection
+results while the legacy Field methods remain unchanged. HTTPHeaders and JSONBody stay outside
+the typed Payload to avoid credential exposure. See [batch 37](gofish/READONLY-37.md).
+
+resource.task() 同时提供 OData/OEM、全部 13 个 TaskState 常量及非秘密 Payload 元数据。
+直接 GET 与集合复用有界读取器；task.sub_tasks(client) 和 created_resources(client) 返回共享
+TypedCollection，旧 Field 方法不变。HTTPHeaders 和 JSONBody 可能含凭据，不进入类型化
+Payload，详见[批次 37](gofish/READONLY-37.md)。
 
 任务服务发现沿 ServiceRoot.Tasks；任务状态、进度和消息分别保留，不从严重程度推导
 TaskStatus。子任务不递归，已创建资源不猜类型。数量字段沿用非负 Int32，未做 0–100
@@ -361,18 +927,156 @@ the first two return Resource. `client.certificates(owner)` reads top-level coll
 `certificate_subjects(certificate.resource)` follows Links.Subjects once.
 
 证书视图保留正文、格式、用途、指纹、身份和有效期字符串；不进行密码学或信任判定。
-顶层与 Boot 集合不混用，导航不递归，未引入登记、续期、替换或信任安装。所有字段保留
-三态与原始 JSON；详细属性、版本和差分见[证书批次](gofish/READONLY-06.md)。
+顶层与 Boot 集合不混用，导航不递归，未引入登记、续期、替换或信任安装。原始存在性保留
+在 Resource.json；选定证书字段已在[批次 15](gofish/READONLY-15.md)改为 Go 默认值，
+不再将缺失/null 标量与结构暴露为 Missing/Null。早期差分见[批次 06](gofish/READONLY-06.md)。
 
+
+`client.get_manager_account(uri)`, `get_role(uri)` and `get_certificate(uri)` now perform
+one existing bounded GET and return the corresponding typed view. Certificate strings and
+identifier strings use Go zero values; string slices use nil/empty/order/duplicate semantics
+and null members become empty strings. Issuer/Subject/selected Status are Value zero structs
+when absent/null. Certificate.spdm exposes reported SlotId as an optional signed Int64 on
+the fixed 64-bit reference; no SPDM communication or certificate verification is performed.
+Full Status/Entity/raw/error APIs remain. After batch 20, the original certificate navigation
+case subjects_invalid_later_path still differs; located_duplicates and subjects_empty are repaired.
+
+三个直接类型化 GET 共用既有解析器；证书新增 SPDM 元数据，字符串/列表/结构按 Go 默认值，
+原 JSON 保留。完整基础/原字节/错误 API、Status 其余字段及原 subjects_invalid_later_path
+路径差异保留；位置重复和空主体观测已修复。
+
+`client.list_referenced_manager_accounts(uri)`, `list_referenced_roles(uri)` and
+`list_referenced_certificates(uri)` read direct collection URIs. TypedCollection[T] contains
+`items` (Null for Go nil) and `failures` by URI; selected order, duplicates, inline members,
+pagination and partial results are supported. AccountService accounts/roles now reuse these
+readers through TypedCollection as described in batch 17. Certificates and Boot.Certificates
+now use that contract as described in [batch 19](gofish/READONLY-19.md); other owner/navigation
+contracts and gaps remain. See [batch 16](gofish/READONLY-16.md) for direct collection scope.
+
+三个直接集合入口复用已有类型，保留顺序/重复/内联、分页和部分成功。批次 17 已将账户
+服务 accounts/roles 接通此结果契约；批次 19 接通 owner/Boot 证书集合，其余导航仍有
+独立契约与差异；不代表完整一致。
+
+`CollectionError` provides native construction, empty checks and bounded structured error text.
+`TypedCollection.collection_error()` returns `None` when there are no failures. The public
+`get_collection_objects(path, decode)` and `get_objects(paths, decode)` entry points expose the
+existing sequential readers with caller-selected public decoders; query options and GoFish's
+concurrent scheduling remain outside their verified contract. `KeyCollection` is now a
+compatibility alias of `TypedCollection[Key]`, sharing the same paginator and inline-error text.
+
+CollectionError 提供原生构造、空判断和受限的结构化错误文本；无失败时
+TypedCollection.collection_error() 返回 None。两个通用入口复用现有串行读取器，查询选项和
+GoFish 并发调度仍未闭合。KeyCollection 现为 TypedCollection[Key] 的兼容别名，共用分页器并
+保留 Key 内联错误文字。
+
+`Link::from_json` exposes the same permissive link parser used by collection navigation:
+nonempty `@odata.id` wins, otherwise `href`; malformed shapes yield an empty link without
+validating it as a request target. `Links` retains nil versus empty arrays, and
+`LinksCollection` exposes independent Int64 `odata_count`/`count` fields plus ordered
+`to_strings()` conversion. Raw-byte decoding and full error compatibility remain open.
+
+Link::from_json 与集合导航共用宽松解析：非空 @odata.id 优先，其次 href；畸形形状得到空
+链接，但不代表可用于请求。Links 保留 nil 与空数组，LinksCollection 提供独立 Int64 计数
+和顺序字符串转换；原始字节及完整错误兼容未闭合。
+
+The unreleased certificates(owner) and boot_certificates(system) methods now return
+TypedCollection[Certificate], rather than Field[Array[Certificate]]. Read .items and .failures;
+Null items represent nil, and successful items can coexist with failures by URI. Missing/null
+Boot uses the zero object without a top-level fallback. The owner top-level/server, nested Boot
+and VirtualMedia.ClientCertificates sources stay separate. See the [bilingual migration and
+52-case evidence](gofish/READONLY-19.md). All six repository call sites are migrated.
+
+未发布的 certificates/boot_certificates 改为 TypedCollection[Certificate]，调用方读取
+.items 并检查 .failures；部分成功不能当作全部成功。缺失/null Boot 为零对象，来源不混用。
+六处仓内旧调用已迁移；位置/主体数组后续迁移见下，客户端证书仍为独立契约。
+
+The unreleased certificate_location_certificates(locations) and certificate_subjects(owner)
+also return TypedCollection[Certificate] after [batch 20](gofish/READONLY-20.md).
+Read .items and .failures; missing/null/empty arrays yield Null. Every URI occurrence is
+fetched, even when link objects contain Id/inline fields; successful results retain order
+and duplicates alongside failures by URI. Returned Subjects are not recursively fetched.
+All four old repository calls migrate. Other link-array APIs retain their own contracts.
+Full typed decoding, empty-URI/nil-pointer handling, errors, scheduling and paths/limits remain gaps.
+
+位置证书/主体数组也返回 TypedCollection，调用方同时检查 .items/.failures；缺失/null/空
+均为 Null。每个 URI 出现一次就 GET 一次，链接内联字段不替代读取，成功项保留顺序、
+重复及逐 URI 失败，不递归 Subjects。四处旧调用已迁移，完整 API、空 URI 和路径等仍有缺口。
+
+The existing account_service(root), certificate_service(root) and certificate_locations(service)
+now follow the [service singleton lifecycle](gofish/READONLY-18.md): Id-bearing inline content
+is consumed once, later calls use the URI, and missing/null/empty results yield Null for Go nil.
+Signatures remain Field[Resource]. Read owner.json when original link presence matters; copies
+share private consumption state, while fresh GET/parse_resource creates independent state.
+The three normal singleton paths do not imply complete typed service/resolver/raw/error APIs.
+
+三个服务单链接签名不变，首次使用 Id 内联，后续按 URI GET，无链接为 Null／Go nil；
+原始存在性看 owner.json，副本共享私有消费状态，重新 GET/解析独立。完整服务/基础 API 仍有缺口。
+
+`resolve_link(json)` and `Client::resolve_or_get(link, decode)` expose the same singleton
+lifecycle for other native callers. `ResolvedLink.uri()` selects a string `@odata.id` even when
+empty, then `href`; malformed shapes become empty links. Copies share inline consumption, fresh
+parses are independent, and owner fields use independent state keys. Resolution preserves the
+existing response-byte and operation-time budgets. Query options and complete GoFish
+error/scheduler behavior remain outside the verified contract.
+
+resolve_link 与 resolve_or_get 已公开同一单链接生命周期。副本共享内联消费，新解析和各
+owner 字段保持独立；URI 选择、空链接和读取预算与既有三个服务入口一致。查询选项和完整
+GoFish 错误/调度仍未闭合。
+
+### Certificate acceptance checklist / 证书验收清单
+
+The current public Certificate read surface has an explicit regression checklist; it does not
+turn selected-field evidence into complete-family equivalence.
+
+| Surface | Current contract and regression coverage |
+| --- | --- |
+| `Resource::certificate`, `get_certificate` | All nine selected strings, two string lists, both twelve-field identifiers, three Health strings and SPDM SlotId: populated/missing/null/empty/wrong-type cases, null list members, exact signed 64-bit endpoints and lexical/range rejection |
+| `certificate_service`, `certificate_locations` | Nil links, consume-once inline data, decorated and later GETs, request sequences, aggregate response-byte and operation-deadline limits |
+| Direct, owner and Boot certificate collections | Empty/missing/null members, inline data, ordered duplicates, pagination, partial items and per-URI failures, pagination cycles, page/member/byte/time limits, malformed JSON and unsafe initial URIs |
+| Location and subject link arrays | Link source selection, href fallback, duplicate GETs/results, partial failures, nil arrays and retained non-Redfish path differences |
+
+上述清单覆盖当前公开的选定只读 API：全部证书字符串、列表、身份字段、Health 和 SPDM
+边界，以及服务单链接、owner/Boot 集合和位置/主体数组的值、错误与请求行为。服务单链接
+累计正文与操作期限、typed collection 的分页/成员/字节/时间限制均有 native 回归。
+
+Full Entity/Status and service/location models, unselected fields and enum constants, actions,
+write/serialization APIs, exact error representations, paths outside `/redfish/v1` and GoFish's
+concurrent scheduling remain open. These checks therefore do not change P/U rows to V or claim
+physical-device interoperability.
+
+完整 Entity/Status、服务/位置模型、未选字段与枚举、动作、写入/序列化、完整错误表示、
+越界路径及 GoFish 并发调度仍未闭合。上述证据不把 P/U 提升为 V，也不代表实机兼容。
+
+### Certificate metadata and enum constants / 证书元数据与枚举常量
+
+`Certificate` also exposes `odata_context`, `odata_type` and `oem`. `Resource::raw_data()`
+returns the exact HTTP response bytes for independently fetched resources; caller-created and
+inline resources return an empty byte sequence because no independent response exists.
+`CertificateType` has PEM/PEMchain/PKCS7/PKCS12 constants, `CertificateUsageType` has all
+11 usage constants, and `KeyUsage` has all 15 constants. Password and all write actions remain
+unmapped; CertificateService and CertificateLocations are separate follow-up work.
+
+Certificate 同时提供 OData context、type 和 OEM。Resource::raw_data() 为独立请求保留原始
+响应字节，调用方构造及内联资源返回空序列。4 种格式、11 种用途和 15 种 KeyUsage 常量已覆盖。
+Password 和所有写动作保持未映射；CertificateService 与 CertificateLocations 后续单独验收。
 
 ## Virtual media (Unreleased) / 虚拟介质（未发布）
 
-`resource.virtual_media()` retains selected reported connection/image/media/transfer fields,
+`client.get_virtual_media(uri)` performs one bounded GET and returns the existing typed view;
+`resource.virtual_media()` parses an already fetched resource without another request.
+Both use [Go scalar/pointer/slice defaults](gofish/READONLY-21.md) for selected reported
+connection/image/media/transfer fields,
 Inserted, WriteProtected, VerifyCertificate and Status. `client.virtual_media(owner)` reads
 an explicit ComputerSystem or Manager VirtualMedia collection. `client.certificates(media)`
 and `virtual_media_client_certificates(media)` read server and client certificate collections
 separately. Image is data: the client neither downloads it nor uses its UserName/Password.
 VerifyCertificate is the reported service setting, not this client's TLS configuration.
+
+`resource.virtual_media()` also exposes OData/OEM and all five enum types with 24 constants.
+`media.certificates(client)` and `media.client_certificates(client)` provide the same bounded
+collections through typed VirtualMedia methods, without downloading the image or invoking an
+action. Entity and independently fetched raw bytes remain available through `media.resource`.
+Password and InsertMedia parameters remain unmapped. See [batch 38](gofish/READONLY-38.md).
 
 `supports_media_insert` and `supports_media_eject` are derived Bool values: true means the
 respective advertised action target is a nonempty string, matching the pinned GoFish decoder.
@@ -381,27 +1085,311 @@ ActionInfo-only objects do not set these flags. No control or ActionInfo conveni
 
 虚拟介质视图保留连接、映像、介质类型、传输和挂载/写保护/证书校验报告值；系统与管理器
 集合显式读取，服务器与客户端证书集合分开。Image、UserName 仅是数据，VerifyCertificate
-不改变本客户端 TLS。两个派生 Bool 只说明对应动作 target 非空，不代表权限或可执行性。
-不会因动作声明自动请求 ActionInfo、访问映像、挂载或弹出。其余报告属性仍使用三态。
-详细范围及差分见[虚拟介质批次](gofish/READONLY-07.md)。
+不改变本客户端 TLS。视图同时提供 OData/OEM、五个枚举类型和 24 个常量；media.certificates
+与 client_certificates 提供类型化导航，Entity 和独立响应原始字节由 resource 保留。Password
+和 InsertMedia 参数未映射，详见[批次 38](gofish/READONLY-38.md)。
+两个派生 Bool 只说明对应动作 target 非空，不代表权限或可执行性。
+不会因动作声明自动请求 ActionInfo、访问映像、挂载或弹出。新增 get_virtual_media，字段
+类型不变但按 Go 零值/可空布尔/列表契约迁移；原始缺失/null 看 resource.json。字符串/
+VerifyCertificate 缺失或 null 为 ""/false，Inserted/WriteProtected 为 Null，MediaTypes
+为 nil，空数组和顺序重复保留，null 成员为 ""，选定 Status 为零结构。迁移与当前证据见
+[批次 21](gofish/READONLY-21.md)，历史差分见[批次 07](gofish/READONLY-07.md)。
 
+Selected VirtualMedia strings and VerifyCertificate now expose Go zero values when absent/
+null. Inserted/WriteProtected use Null for nil pointers, preserving explicit false. MediaTypes
+uses Null for nil, preserves empty/order/duplicates and converts null members to "". Selected
+Status is a Value zero struct when absent/null. The public Field types remain; use resource.json
+for original presence. Full Status/Entity/raw/error/unselected-field contracts remain gaps.
+
+`client.list_referenced_virtual_media(uri)` now reads a supplied collection directly.
+The unreleased `virtual_media(owner)` and `virtual_media_client_certificates(media)` now
+return TypedCollection[VirtualMedia/Certificate], replacing Field[Array[T]]. Read both
+.items and .failures: nil links/empty results use Null, ordered duplicates and inline
+members survive, and member/later-page failures retain successful items. Top-level
+VirtualMedia, ClientCertificates and server Certificates remain separate sources.
+Both old in-repo callers migrate; current contracts and evidence are in [batch 22](gofish/READONLY-22.md).
+
+新增 list_referenced_virtual_media 直接集合入口；两个未发布拥有者方法改为 TypedCollection，
+调用方读取 .items/.failures，不再直接匹配 Field。nil、重复/内联、页顺序和部分成功保留，
+成员按失败 URI、页按初始集合 URI 记录。三个来源不混用，仓内两处旧调用已迁移；详见批次 22。
 
 ## Action metadata (Unreleased) / 动作元数据（未发布）
 
 `resource.action_info()` reads Parameters with ten selected string/array/bool fields per
 parameter. `info.param_values(name, data_type)` returns the first matching parameter's
 AllowableValues without merging duplicates, falling back to later entries or applying defaults.
-For this lookup only, missing/null names map to empty and missing/null/empty DataType is a
-wildcard, matching the pinned GoFish search. The returned AllowableValues retains Field;
-no matching parameter raises InvalidResponse. Numeric bounds remain unmodeled raw data.
+Missing/null names decode to empty and missing/null/empty DataType is a wildcard, matching
+the pinned GoFish search. Parameter scalars use Go zero defaults; missing/null Parameters
+and string slices map to Null (nil), empty arrays stay Value([]), null string elements become
+empty strings, and null parameter members decode as zero structs. Raw parameter JSON remains
+available, including a null element. The returned AllowableValues retains Field with nil as Null;
+no matching parameter raises ParameterNotFound. ArraySizeMaximum/Minimum now use exact
+Int64 values with integer wire spelling, for the fixed 64-bit Go reference. MaximumValue/
+MinimumValue use Double. Missing/null numeric pointers map to Null (Go nil).
 
 `client.action_info(owner, "#ComputerSystem.Reset")` reads exactly the named Actions entry's
 `@Redfish.ActionInfo` string under existing path/time/byte limits. It never follows `target`
-or selects a different action. System/Manager reset and VirtualMedia insert metadata reads
-are compared. No EjectMediaActionInfo convenience mapping or defect exception is declared.
+or selects a different action. Missing/null/empty annotations raise ActionInfoNotSupported,
+without a metadata GET; a valid annotation-only object does not require target. The Field
+return type remains, with successful reads yielding Value(ActionInfo). System/Manager reset
+and VirtualMedia insert metadata reads are compared. No EjectMediaActionInfo convenience
+mapping or defect exception is declared.
 
-ActionInfo 保留十个非数值参数属性与原 JSON；首次匹配查询按名称/类型选定一项，保留该项
-AllowableValues 三态，不合并、不回退、不应用默认值。只在查询比较时，缺失/null 名称按空
-字符串、缺失/null/空 DataType 按通配处理；未匹配报错。数值上下限仍在原 JSON。
-显式动作名注解读取复用既有边界，不读取 target、不替换动作、不调用控制。详情与差异见
-[批次 08](gofish/READONLY-08.md)，弹出链接疑点见[参考核验](gofish/ACTION-INFO-ROUTING-01.md)。
+ActionInfo 保留十个非数值参数属性与原 JSON；标量按 Go 零值，缺失/null 参数与字符串列表
+按 nil，空数组保留，字符串 null 成员转为空字符串，null 参数成员转为零值结构。
+首次匹配查询不合并、不回退，返回该项 AllowableValues（nil 为 Null）；缺失/null 名称
+按空字符串，缺失/null/空 DataType 按通配处理；未匹配报 ParameterNotFound。大小边界用精确
+Int64（固定 64 位 Go 参照），数值上下限用 Double，缺失/null 指针均为 Null（Go nil）。
+显式注解缺失/null/空字符串抛 ActionInfoNotSupported，不请求元数据；有效注解无需 target，
+成功仍为 Value(ActionInfo)。不替换动作、不调用控制。详情与差异见
+[原批次 08](gofish/READONLY-08.md)与[默认值/Double 修复证据](gofish/READONLY-11.md)，
+以及[不支持元数据的发现行为](gofish/READONLY-12.md)；
+弹出链接疑点见[参考核验](gofish/ACTION-INFO-ROUTING-01.md)。
+
+
+## Eager connection (Unreleased) / eager 连接（未发布）
+
+`ClientConfig::new(endpoint)` builds native connection settings. `connect(config)` reads and
+caches ServiceRoot once, then imports a validated `ClientSession` or creates a session with the
+advertised collection. `get_service()` returns the cached root for eager clients and `None` for
+lazy `Client::new`. `connect_default`, `connect_context` and `connect_default_context` provide
+anonymous and native-cancellation entry points. AutoExpand selects `.`, `~` or `*` from service
+capabilities and clamps levels to `MaxLevels`. BasicAuth is rejected before any request;
+Insecure, arbitrary HTTP transports, dump writers, pooling and CloneWithSession remain unmapped.
+
+ClientConfig::new 创建原生连接配置。connect 只读取一次 ServiceRoot，再导入或创建会话，
+避免重复发现；get_service 返回缓存根。支持匿名和原生取消入口。AutoExpand 按服务能力选择
+展开符并限制 MaxLevels。BasicAuth 在请求前拒绝；Insecure、任意 HTTP transport、DumpWriter、
+连接池和 CloneWithSession 保持未映射。
+
+## Certificate service and enrollment reads (Unreleased) / 证书服务与登记读取（未发布）
+
+`resource.certificate_service()`, `resource.certificate_locations()` and
+`resource.certificate_enrollment()` decode reported metadata while retaining the original
+`Resource` and its independently fetched raw bytes. Direct `get_*` and
+`list_referenced_certificate_*` entry points use the existing bounded readers. The service's
+`certificate_locations(client)`, `certificate_enrollments(client)` and
+`enrollment_ca_certificates(client)` return typed `Field` values with consume-once inline
+handling. The last two preserve GoFish's single-resource return types despite their plural
+property names. `locations.certificates(client)` and enrollment certificate methods reuse
+existing ordered collection or direct GET behavior; no enrollment server is contacted.
+
+CertificateEnrollment exposes non-secret top-level state, enrollment status and all 11
+challenge/protocol/operation constants. Its `acme` view reads ChallengeType, EABKeyID and Email;
+`csr_parameters` reads 17 non-secret identity, algorithm, array and key-size fields. KeyBitLength
+uses nullable Int64 with exact 64-bit parsing. EABKeyID is an identifier, not key material.
+EABKey, ChallengePassword, SCEP configuration, GenerateCSR, replacement, update and all
+enrollment operations remain unmapped. Existing `client.certificate_service(root)` and
+`client.certificate_locations(resource)` generic navigation signatures are unchanged; decode
+their returned Resource for the typed views. See [batch 28](gofish/READONLY-28.md) and
+[batch 29 contracts and evidence](gofish/READONLY-29.md).
+
+resource.certificate_service()、certificate_locations() 和 certificate_enrollment()
+提供保留原 Resource 及独立响应字节的元数据视图，直接 GET 与集合读取复用既有限额。
+三条服务链接返回带 consume-once 内联语义的类型化 Field；后两者按 GoFish 实际签名返回
+单资源，而非按复数名称猜测集合。位置与登记证书导航复用既有集合或单 GET 行为，不访问
+登记服务器。CertificateEnrollment 暴露非秘密顶层状态、11 个枚举常量、ACME 三字段及
+CSR 十七字段；KeyBitLength 使用精确 Int64，EABKeyID 仅为标识。EABKey、ChallengePassword、
+SCEP 配置、GenerateCSR、替换、更新及登记操作仍未映射。旧通用导航签名不变，详见
+[批次 28](gofish/READONLY-28.md)与[批次 29](gofish/READONLY-29.md)。
+
+## Settings read models (Unreleased) / Settings 只读模型（未发布）
+
+`Settings::from_json`, `MaintenanceWindow::from_json`,
+`OperationApplyTimeSupport::from_json` and `PreferredApplyTime::from_json` decode reported
+settings metadata without applying it. Ten apply-time constants are available. SettingsObject
+follows GoFish's custom Link extraction and is returned only as metadata; it is never used for
+PUT/PATCH. Settings and OperationApplyTimeSupport expose
+`maintenance_window_resource(client)`, returning a generic Resource or Null. Empty links do
+not issue a GET. Missing Messages now correctly use Null for Go's nil slice.
+`SettingsAttributes::from_json` adds String, Float64, Int and Bool helpers for JSON-backed
+maps. Formatting follows Go's `%v` exponent rules and UTF-8 map-key ordering. Missing numeric
+values return zero; non-numbers raise ExpectedNumber. Int follows the measured host contract:
+positive overflow is Int64 min on Linux and max on macOS, while negative overflow is Int64 min.
+See [batch 35](gofish/READONLY-35.md) and [batch 34](gofish/READONLY-34.md).
+
+上述 from_json 解码器仅读取设置元数据，不应用设置。十个应用时间常量已提供。
+SettingsObject 按 GoFish 自定义 Link 规则提取，仅作元数据，不用于 PUT/PATCH。两类
+maintenance_window_resource(client) 返回通用 Resource 或 Null，空链接零请求。Messages
+缺失值已按 Go nil slice 修正为 Null。SettingsAttributes::from_json 已补齐 String、
+Float64、Int、Bool 辅助方法，支持 Go %v 指数形式、UTF-8 键序、数值转换和 ExpectedNumber
+受检错误，详见[批次 34](gofish/READONLY-34.md)与[批次 35](gofish/READONLY-35.md)。
+
+## Session metadata (Unreleased) / 会话元数据（未发布）
+
+`resource.session()` exposes reported identity, origin IP, context, created/expiration times,
+OData context/type, OEM fields, session type, roles and username. `get_session(uri)` reads one
+resource, and `list_referenced_sessions(uri)` uses the shared typed collection reader with
+inline members, order, duplicates and partial failures. All nine `SessionTypes` constants are
+available. Password, Token, AuthToken and OutboundConnection remain unmapped; sensitive fields
+are not added to the typed view.
+
+resource.session() 提供身份、来源 IP、上下文、创建/到期时间、OData 信息、OEM、会话类型、
+角色和用户名。get_session 读取单资源，list_referenced_sessions 使用共享集合读取器并保留
+内联、顺序、重复和部分失败。全部九种 SessionTypes 常量已提供；Password、Token、AuthToken
+和 OutboundConnection 保持未映射，不在类型化视图中暴露敏感字段。
+
+`resource.session_service()` exposes absolute/inactivity timeouts as exact UInt64 values,
+their enable flags, ServiceEnabled, selected Status strings and OData/OEM metadata. Direct
+`get_session_service(uri)` and `list_referenced_session_services(uri)` use bounded readers.
+`service.sessions(client)` follows only its explicit Sessions link and never constructs a
+fallback URI. Password and Token remain outside the typed Session view, and
+SessionService.Update remains unmapped. See [batch 33](gofish/READONLY-33.md).
+
+resource.session_service() 以精确 UInt64 提供绝对/闲置超时、启用标志、ServiceEnabled、
+选定 Status 字符串和 OData/OEM。直接 GET 与服务集合复用有界读取器；sessions(client)
+仅跟随显式 Sessions 链接，不构造回退 URI。Password、Token 仍不进入类型化 Session 视图，
+SessionService.Update 未映射，详见[批次 33](gofish/READONLY-33.md)。
+
+## Account and role inventory (Unreleased) / 账户与角色清单（未发布）
+
+`resource.manager_account()` exposes 15 selected identity/state/type fields and
+`resource.role()` exposes six role/privilege fields. Both retain their Resource; scalar and
+string-slice defaults now follow GoFish as described above. ManagerAccount also exposes
+MFABypass.BypassTypes with the same nil/string-slice behavior and validates its object type.
+`client.account_service(root)` returns a generic Resource; `accounts(service)` and
+`roles(service)` read their explicit collections and now return TypedCollection with .items
+and .failures, replacing Field arrays in the unreleased API. Missing/null/empty results use
+Null for Go nil; order/duplicates and partial results are retained. See the
+[migration and remaining differences](gofish/READONLY-17.md). `account_role(account)` follows Links.Role,
+without constructing a URI from RoleId or following AlternateRoleId. `certificates(account)`
+reuses the existing reader for advertised identity certificates.
+
+RoleId, resource Id, linked role, enabled/locked state, expiration strings and privilege
+lists are independent reports. The library does not decide effective permissions, disable
+expired accounts, unlock users, create credentials or operate MFA. SecretKeySet is a reported
+boolean, not a retrieved secret. Contact/identity data and unselected raw properties may be
+private; the offline example outputs only synthetic counts/presence, and no live inventory
+traversal is added. See [scope and evidence](gofish/READONLY-09.md).
+
+账户读取 15 个身份/状态/类型字段及 MFABypass，角色读取 6 个编号/权限字段；保留原资源，
+标量/字符串列表按 GoFish 默认值处理，MFABypass 同时校验对象类型，不配置或绕过 MFA。
+服务返回通用 Resource；accounts/roles 集合返回 TypedCollection，迁移后同时检查 items
+与 failures，保留 nil、顺序/重复和部分结果。Links.Role 显式读取，不由 RoleId 猜路径。
+状态、到期时间和权限列表各自保留，不推导有效权限或修改账户/MFA。SecretKeySet 仅是
+报告布尔值，不是获取密钥。身份和联系信息可含私密数据；离线示例仅输出合成数量/存在性，
+本批未增加实机示例的账户扫描。
+
+`ManagerAccount.snmp` now provides SNMPUserInfo's six fields: authentication/encryption
+key strings, key-set flags and protocol strings. Missing/null nested objects use a zero
+struct; scalar nulls use Go defaults; unknown protocols remain strings. Selected malformed
+fields now fail decoding. These are reported settings, independent of AccountTypes;
+no SNMP configuration or key use occurs. The comparison uses absent/null keys only.
+`account_role(account)` keeps Field[Role], returning Null for missing/null/empty Links.Role;
+nonempty @odata.id wins over href, inline data does not replace GET. Inspect account.json
+for original link presence. Existing caller/fixture nil projections migrate. See
+[the contract and limited evidence](gofish/READONLY-23.md).
+
+ManagerAccount 新增 SNMP 六字段视图，缺失/null 为零结构，标量按 Go 默认值，未知协议保留。
+新选定错误类型参与校验；不依赖 AccountTypes 推导，不配置 SNMP 或使用密钥，夹具密钥均
+缺失/null。account_role 签名保持，空 Links.Role 返回 Null，URI 按 Link 选择，有 URI
+仍 GET；原始存在性查 account.json，旧调用/夹具 nil 投影已迁移，详见批次 23。
+
+## AccountService policy view (Unreleased) / 账户服务策略视图（未发布）
+
+`resource.account_service()` decodes 25 selected field rows, including four provider
+core views and one MFA view. Policy fields include authentication capability strings, enable/change-action flags, password guidance, four restriction/supported-type
+lists and three Status strings via Health. `client.get_account_service(uri)` uses the
+existing total-byte and operation-time wrapper. Pass view.resource to existing accounts/roles
+readers; account_service(root) remains Field[Resource]. Raw JSON preserves presence. The
+actual Go HTTPBasicAuth absent/null default remains empty, with no authentication-policy
+inference. Nine additional numeric/reset fields use UInt64, nullable UInt64/Int64 and bool,
+with exact wire integer decoding and Go scalar/pointer defaults. Sampled 64-bit boundaries
+are measured. Full provider configuration, Status, Entity and raw APIs remain open. See [batch 24](gofish/READONLY-24.md) and
+[numeric batch 25 and its limits](gofish/READONLY-25.md).
+
+新增账户服务选定视图和受总字节预算/操作期限保护的直接 GET，通过 .resource 复用既有
+账户/角色集合；旧导航签名不变。参考实际缺失/null BasicAuth 为空字符串，不推导 Enabled
+或权限，不应用设置。批次 25 补九项数值/复位读取，UInt64/Int64 精确保留选定整数边界；
+完整模型、外部提供者、Status/原字节等仍有缺口。
+
+## External account providers (Unreleased) / 外部账户提供者（未发布）
+
+`Resource::external_account_provider` exposes AccountProviderType, Priority, Retries,
+ServiceAddresses, ServiceEnabled and TimeoutSeconds; `get_external_account_provider`
+uses the existing total-byte and operation deadline wrapper. AccountService adds
+active_directory/ldap/oauth2/tacacsplus zero-struct views without extra GETs. Direct
+`list_referenced_external_account_providers` and owner
+`additional_external_account_providers(service.resource)` return TypedCollection: read
+.items and .failures for nil/order/duplicate/inline/paged/partial results. Existing
+`certificates(provider.resource)` follows the provider's advertised certificate collection.
+Old signatures remain unchanged. Full Authentication/protocol/role mapping/Entity/raw/error
+APIs remain gaps; addresses are reported without being contacted. See
+[batch 26 contracts and evidence](gofish/READONLY-26.md).
+
+提供者核心六字段、四个内置零值视图及额外集合形成正常只读链，GET/集合保留原预算、期限
+和路径边界。显式 0/空列表与 nil 区分；不读取真实凭据或应用配置，完整模型等待办保留。
+旧签名不变，证书导航复用 .resource，具体默认值与部分结果见批次 26。
+
+## AccountService MFA reads (Unreleased) / 账户服务 MFA 读取（未发布）
+
+`service.multi_factor_auth` reads six reported settings objects. The client certificate
+and SecurID views use `certificates(client)` to follow their individual Certificates links.
+The typed collection returns `.items` and `.failures` under existing request limits.
+[Batch 27 read contract and evidence](gofish/READONLY-27.md).
+
+六个 MFA 只读设置视图通过 `service.multi_factor_auth` 获取。客户端证书与 SecurID
+各从自身 Certificates 链接读取集合，返回已有部分结果结构。默认值、公开属性及
+对照范围见[批次 27](gofish/READONLY-27.md)。
+
+## Key resources (Unreleased) / Key 资源（未发布）
+
+`client.get_key(uri)` fetches a single advertised URI using the existing GET limits and
+returns `Key`. `resource.key()` parses an already fetched resource without another request.
+Key exposes KeyString, KeyType, UserDescription, `nvmeof : KeyNVMeoF`, `ssh : SSHKey`,
+OData context/type and OEM. Independently fetched raw bytes remain in `key.resource.raw_data()`.
+Five enum aliases cover KeyType, SSH algorithms, ECDSA curves, NVMe-oF hashes and security
+protocols, with all 24 pinned constants. See [batch 30 metadata and evidence](gofish/READONLY-30.md).
+
+`resource.key_policy()` decodes the complete KeyPolicy read model. `get_key_policy(uri)` uses
+the bounded direct reader, and `list_referenced_key_policys(uri)` preserves the pinned GoFish
+spelling while using the shared typed collection reader. Six NVMe-oF allow lists use their
+declared enum aliases, and all ten remaining constants are available. IsDefault is reported
+without applying it; KeyPolicy.Update remains unmapped. See [batch 31](gofish/READONLY-31.md).
+
+`resource.key_service()` exposes KeyService OData/OEM metadata. Direct
+`get_key_service(uri)` and `list_referenced_key_services(uri)` reuse the bounded readers.
+`service.nvmeof_key_policies(client)` and `service.nvmeof_secrets(client)` follow their own
+advertised collections with nil links returning no items and no GET. Secret navigation uses
+the existing Key model without interpreting or using KeyString. See [batch 32](gofish/READONLY-32.md).
+
+NVMe-oF exposes HostKeyId, NQN, OEMSecurityProtocolType, SecureHashAllowList and
+SecurityProtocolType; SSH exposes Comment, Fingerprint and RemoteServerHostName.
+
+```mbt nocheck
+let key = client.get_key(key_uri)
+let reported_type = key.key_type.value()
+let reported_fingerprint = key.ssh.fingerprint.value()
+```
+
+Scalars use Go empty-string defaults; missing/null nested objects decode to zero structs,
+independently of KeyType. SecureHashAllowList uses Null for nil, preserves empty arrays,
+order and duplicates, and maps null members to empty strings. Unknown strings are retained.
+Resource.json keeps original parsed presence and OEM data. KeyString is returned unchanged
+and may contain sensitive material; it is never interpreted, installed or used to authenticate.
+Reported host names, host-key IDs and action links are data and are not followed.
+
+新增单资源类型化 GET 与已有 Resource 解析，覆盖 Key、NVMe-oF 和 SSH 的业务属性。
+同时提供 OData/OEM、独立响应原始字节、五个枚举别名及全部 24 个固定常量，详见
+[批次 30](gofish/READONLY-30.md)。
+resource.key_policy() 提供完整 KeyPolicy 只读模型；get_key_policy 使用有界 GET，
+list_referenced_key_policys 保留 GoFish 拼写并复用共享集合读取器。六类 NVMe-oF 允许列表
+使用声明枚举，十个剩余常量已补齐。IsDefault 仅作报告，不应用策略，KeyPolicy.Update
+仍未映射，详见[批次 31](gofish/READONLY-31.md)。
+resource.key_service() 提供 KeyService OData/OEM，直接 GET 和服务集合复用有界读取器。
+nvmeof_key_policies 与 nvmeof_secrets 分别读取显式集合，空链接无项目且不发起 GET；
+秘密导航复用 Key 模型但不解释或使用 KeyString，详见[批次 32](gofish/READONLY-32.md)。
+标量/嵌套结构/字符串列表按 Go 默认值；未知字符串、列表顺序和重复保留，不根据 KeyType
+跳过另一嵌套结构。原 JSON 保留 null/OEM。KeyString 可能含敏感材料，由调用方管理，
+本库不解析、安装、使用或自动输出，不跟随报告中的主机或动作链接。
+
+ManagerAccount.Keys and ListReferencedKeys now have a selected collection path, described in
+[batch 14](gofish/READONLY-14.md). KeyCollection exposes successful items and per-URI failures
+together; when there are no successful items, items is Null (Go nil). The reader retains order/duplicates, uses
+inline Id-bearing records and follows continuation pages, preserving partial results.
+The existing Key parser is reused. Full Entity/raw/error APIs, broader paths/limits and
+GoFish's concurrent scheduling remain gaps. See also [single-Key scope](gofish/READONLY-13.md).
+
+账户 Keys 与批量读取新增选定调用链，结果须同时检查 items 与 failures；无成功项目为 Null。
+保留顺序/重复、使用内联 Id 成员并跟随分页，失败时仍返回成功项目。复用 Key 解析器，
+完整基础/原字节/错误 API、路径/限额与并发调度差异保留，不表示 Key 资源族完整一致。

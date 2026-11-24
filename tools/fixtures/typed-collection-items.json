@@ -1,0 +1,812 @@
+{
+  "cases": [
+    {
+      "id": "certificate_full",
+      "input": {
+        "@odata.id": "/redfish/v1/CertificateTests/Cases/certificate_full",
+        "Id": "certificate_full",
+        "Name": "Synthetic resource",
+        "CertificateString": "synthetic-not-a-real-certificate",
+        "CertificateType": "PEM",
+        "Fingerprint": "aA:00:bB",
+        "FingerprintHashAlgorithm": "sha256",
+        "SerialNumber": "00Af",
+        "SignatureAlgorithm": "1.2.840.113549.1.1.11",
+        "UefiSignatureOwner": "00000000-0000-0000-0000-000000000001",
+        "ValidNotBefore": "2026-11-11T00:00:00Z",
+        "ValidNotAfter": "2027-11-11T00:00:00Z",
+        "CertificateUsageTypes": [
+          "Web",
+          "BIOS",
+          "Web"
+        ],
+        "KeyUsage": [
+          "DigitalSignature",
+          "ServerAuthentication"
+        ],
+        "Issuer": {
+          "City": "Synthetic City",
+          "CommonName": "issuer.example.invalid",
+          "Country": "ZZ",
+          "DisplayString": "CN=synthetic",
+          "Email": "synthetic@example.invalid",
+          "Organization": "Synthetic Org",
+          "OrganizationalUnit": "Synthetic Unit",
+          "State": "Synthetic Region",
+          "AdditionalCommonNames": [
+            "second",
+            "third",
+            "second"
+          ],
+          "AdditionalOrganizationalUnits": [],
+          "AlternativeNames": [
+            "leaf.example.invalid",
+            "alt.example.invalid"
+          ],
+          "DomainComponents": [
+            "example",
+            "invalid"
+          ],
+          "Oem": {
+            "Synthetic": true
+          }
+        },
+        "Subject": {
+          "City": "Synthetic City",
+          "CommonName": "leaf.example.invalid",
+          "Country": "ZZ",
+          "DisplayString": "CN=synthetic",
+          "Email": "synthetic@example.invalid",
+          "Organization": "Synthetic Org",
+          "OrganizationalUnit": "Synthetic Unit",
+          "State": "Synthetic Region",
+          "AdditionalCommonNames": [
+            "second",
+            "third",
+            "second"
+          ],
+          "AdditionalOrganizationalUnits": [],
+          "AlternativeNames": [
+            "leaf.example.invalid",
+            "alt.example.invalid"
+          ],
+          "DomainComponents": [
+            "example",
+            "invalid"
+          ],
+          "Oem": {
+            "Synthetic": true
+          }
+        },
+        "Status": {
+          "State": "Enabled",
+          "Health": "OK",
+          "HealthRollup": "Warning"
+        },
+        "SPDM": {
+          "SlotId": 3
+        },
+        "Actions": {
+          "#Certificate.Renew": {
+            "target": "/redfish/v1/MustNotRenew"
+          }
+        }
+      }
+    },
+    {
+      "id": "certificate_null",
+      "input": {
+        "@odata.id": "/redfish/v1/CertificateTests/Cases/certificate_null",
+        "Id": "certificate_null",
+        "Name": "Synthetic resource",
+        "CertificateString": null,
+        "CertificateType": null,
+        "Fingerprint": null,
+        "FingerprintHashAlgorithm": null,
+        "SerialNumber": null,
+        "SignatureAlgorithm": null,
+        "UefiSignatureOwner": null,
+        "ValidNotAfter": null,
+        "ValidNotBefore": null,
+        "CertificateUsageTypes": null,
+        "KeyUsage": null,
+        "Issuer": null,
+        "Subject": null,
+        "Status": null
+      }
+    },
+    {
+      "id": "account_full",
+      "input": {
+        "@odata.id": "/redfish/v1/AccountTests/Cases/account_full",
+        "Id": "account_full",
+        "Name": "Synthetic resource",
+        "AccountExpiration": "2030-01-01T00:00:00Z",
+        "EmailAddress": "synthetic@example.invalid",
+        "OneTimePasscodeDeliveryAddress": "synthetic-otp@example.invalid",
+        "PasswordExpiration": "future-format",
+        "PhoneNumber": "synthetic-phone",
+        "RoleId": "ReportedRole",
+        "UserName": "synthetic-user",
+        "Enabled": true,
+        "HostBootstrapAccount": false,
+        "Locked": true,
+        "PasswordChangeRequired": true,
+        "SecretKeySet": false,
+        "StrictAccountTypes": false,
+        "AccountTypes": [
+          "Redfish",
+          "OEM",
+          "Redfish"
+        ],
+        "OEMAccountTypes": [
+          "SyntheticType"
+        ],
+        "MFABypass": {
+          "BypassTypes": [
+            "FutureBypass"
+          ]
+        },
+        "Actions": {
+          "#ManagerAccount.ChangePassword": {
+            "target": "/redfish/v1/MustNotChangePassword"
+          },
+          "#ManagerAccount.GenerateSecretKey": {
+            "target": "/redfish/v1/MustNotGenerateSecret"
+          }
+        }
+      }
+    },
+    {
+      "id": "account_null",
+      "input": {
+        "@odata.id": "/redfish/v1/AccountTests/Cases/account_null",
+        "Id": "account_null",
+        "Name": "Synthetic resource",
+        "AccountExpiration": null,
+        "EmailAddress": null,
+        "OneTimePasscodeDeliveryAddress": null,
+        "PasswordExpiration": null,
+        "PhoneNumber": null,
+        "RoleId": null,
+        "UserName": null,
+        "Enabled": null,
+        "HostBootstrapAccount": null,
+        "Locked": null,
+        "PasswordChangeRequired": null,
+        "SecretKeySet": null,
+        "StrictAccountTypes": null,
+        "AccountTypes": null,
+        "OEMAccountTypes": null
+      }
+    },
+    {
+      "id": "role_full",
+      "input": {
+        "@odata.id": "/redfish/v1/AccountTests/Cases/role_full",
+        "Id": "role_full",
+        "Name": "Synthetic resource",
+        "AlternateRoleId": "DoNotFollowAlternate",
+        "RoleId": "ReportedRoleId",
+        "IsPredefined": false,
+        "Restricted": true,
+        "AssignedPrivileges": [
+          "Login",
+          "ConfigureComponents",
+          "Login"
+        ],
+        "OemPrivileges": [
+          "SyntheticPrivilege"
+        ]
+      }
+    },
+    {
+      "id": "role_null",
+      "input": {
+        "@odata.id": "/redfish/v1/AccountTests/Cases/role_null",
+        "Id": "role_null",
+        "Name": "Synthetic resource",
+        "AlternateRoleId": null,
+        "RoleId": null,
+        "IsPredefined": null,
+        "Restricted": null,
+        "AssignedPrivileges": null,
+        "OemPrivileges": null
+      }
+    }
+  ],
+  "adapters": {
+    "gofish": {
+      "observations": {
+        "certificate_full": {
+          "value": {
+            "fields": {
+              "CertificateString": {
+                "state": "value",
+                "value": "synthetic-not-a-real-certificate"
+              },
+              "CertificateType": {
+                "state": "value",
+                "value": "PEM"
+              },
+              "CertificateUsageTypes": {
+                "state": "value",
+                "value": [
+                  "Web",
+                  "BIOS",
+                  "Web"
+                ]
+              },
+              "Fingerprint": {
+                "state": "value",
+                "value": "aA:00:bB"
+              },
+              "FingerprintHashAlgorithm": {
+                "state": "value",
+                "value": "sha256"
+              },
+              "Issuer": {
+                "state": "value",
+                "value": {
+                  "AdditionalCommonNames": {
+                    "state": "value",
+                    "value": [
+                      "second",
+                      "third",
+                      "second"
+                    ]
+                  },
+                  "AdditionalOrganizationalUnits": {
+                    "state": "value",
+                    "value": []
+                  },
+                  "AlternativeNames": {
+                    "state": "value",
+                    "value": [
+                      "leaf.example.invalid",
+                      "alt.example.invalid"
+                    ]
+                  },
+                  "City": {
+                    "state": "value",
+                    "value": "Synthetic City"
+                  },
+                  "CommonName": {
+                    "state": "value",
+                    "value": "issuer.example.invalid"
+                  },
+                  "Country": {
+                    "state": "value",
+                    "value": "ZZ"
+                  },
+                  "DisplayString": {
+                    "state": "value",
+                    "value": "CN=synthetic"
+                  },
+                  "DomainComponents": {
+                    "state": "value",
+                    "value": [
+                      "example",
+                      "invalid"
+                    ]
+                  },
+                  "Email": {
+                    "state": "value",
+                    "value": "synthetic@example.invalid"
+                  },
+                  "Organization": {
+                    "state": "value",
+                    "value": "Synthetic Org"
+                  },
+                  "OrganizationalUnit": {
+                    "state": "value",
+                    "value": "Synthetic Unit"
+                  },
+                  "State": {
+                    "state": "value",
+                    "value": "Synthetic Region"
+                  }
+                }
+              },
+              "KeyUsage": {
+                "state": "value",
+                "value": [
+                  "DigitalSignature",
+                  "ServerAuthentication"
+                ]
+              },
+              "SerialNumber": {
+                "state": "value",
+                "value": "00Af"
+              },
+              "SignatureAlgorithm": {
+                "state": "value",
+                "value": "1.2.840.113549.1.1.11"
+              },
+              "Status": {
+                "state": "value",
+                "value": {
+                  "Health": {
+                    "state": "value",
+                    "value": "OK"
+                  },
+                  "HealthRollup": {
+                    "state": "value",
+                    "value": "Warning"
+                  },
+                  "State": {
+                    "state": "value",
+                    "value": "Enabled"
+                  }
+                }
+              },
+              "Subject": {
+                "state": "value",
+                "value": {
+                  "AdditionalCommonNames": {
+                    "state": "value",
+                    "value": [
+                      "second",
+                      "third",
+                      "second"
+                    ]
+                  },
+                  "AdditionalOrganizationalUnits": {
+                    "state": "value",
+                    "value": []
+                  },
+                  "AlternativeNames": {
+                    "state": "value",
+                    "value": [
+                      "leaf.example.invalid",
+                      "alt.example.invalid"
+                    ]
+                  },
+                  "City": {
+                    "state": "value",
+                    "value": "Synthetic City"
+                  },
+                  "CommonName": {
+                    "state": "value",
+                    "value": "leaf.example.invalid"
+                  },
+                  "Country": {
+                    "state": "value",
+                    "value": "ZZ"
+                  },
+                  "DisplayString": {
+                    "state": "value",
+                    "value": "CN=synthetic"
+                  },
+                  "DomainComponents": {
+                    "state": "value",
+                    "value": [
+                      "example",
+                      "invalid"
+                    ]
+                  },
+                  "Email": {
+                    "state": "value",
+                    "value": "synthetic@example.invalid"
+                  },
+                  "Organization": {
+                    "state": "value",
+                    "value": "Synthetic Org"
+                  },
+                  "OrganizationalUnit": {
+                    "state": "value",
+                    "value": "Synthetic Unit"
+                  },
+                  "State": {
+                    "state": "value",
+                    "value": "Synthetic Region"
+                  }
+                }
+              },
+              "UefiSignatureOwner": {
+                "state": "value",
+                "value": "00000000-0000-0000-0000-000000000001"
+              },
+              "ValidNotAfter": {
+                "state": "value",
+                "value": "2027-11-11T00:00:00Z"
+              },
+              "ValidNotBefore": {
+                "state": "value",
+                "value": "2026-11-11T00:00:00Z"
+              }
+            },
+            "id": "certificate_full",
+            "uri": "/redfish/v1/CertificateTests/Cases/certificate_full"
+          }
+        },
+        "certificate_null": {
+          "value": {
+            "fields": {
+              "CertificateString": {
+                "state": "value",
+                "value": ""
+              },
+              "CertificateType": {
+                "state": "value",
+                "value": ""
+              },
+              "CertificateUsageTypes": {
+                "state": "nil"
+              },
+              "Fingerprint": {
+                "state": "value",
+                "value": ""
+              },
+              "FingerprintHashAlgorithm": {
+                "state": "value",
+                "value": ""
+              },
+              "Issuer": {
+                "state": "value",
+                "value": {
+                  "AdditionalCommonNames": {
+                    "state": "nil"
+                  },
+                  "AdditionalOrganizationalUnits": {
+                    "state": "nil"
+                  },
+                  "AlternativeNames": {
+                    "state": "nil"
+                  },
+                  "City": {
+                    "state": "value",
+                    "value": ""
+                  },
+                  "CommonName": {
+                    "state": "value",
+                    "value": ""
+                  },
+                  "Country": {
+                    "state": "value",
+                    "value": ""
+                  },
+                  "DisplayString": {
+                    "state": "value",
+                    "value": ""
+                  },
+                  "DomainComponents": {
+                    "state": "nil"
+                  },
+                  "Email": {
+                    "state": "value",
+                    "value": ""
+                  },
+                  "Organization": {
+                    "state": "value",
+                    "value": ""
+                  },
+                  "OrganizationalUnit": {
+                    "state": "value",
+                    "value": ""
+                  },
+                  "State": {
+                    "state": "value",
+                    "value": ""
+                  }
+                }
+              },
+              "KeyUsage": {
+                "state": "nil"
+              },
+              "SerialNumber": {
+                "state": "value",
+                "value": ""
+              },
+              "SignatureAlgorithm": {
+                "state": "value",
+                "value": ""
+              },
+              "Status": {
+                "state": "value",
+                "value": {
+                  "Health": {
+                    "state": "value",
+                    "value": ""
+                  },
+                  "HealthRollup": {
+                    "state": "value",
+                    "value": ""
+                  },
+                  "State": {
+                    "state": "value",
+                    "value": ""
+                  }
+                }
+              },
+              "Subject": {
+                "state": "value",
+                "value": {
+                  "AdditionalCommonNames": {
+                    "state": "nil"
+                  },
+                  "AdditionalOrganizationalUnits": {
+                    "state": "nil"
+                  },
+                  "AlternativeNames": {
+                    "state": "nil"
+                  },
+                  "City": {
+                    "state": "value",
+                    "value": ""
+                  },
+                  "CommonName": {
+                    "state": "value",
+                    "value": ""
+                  },
+                  "Country": {
+                    "state": "value",
+                    "value": ""
+                  },
+                  "DisplayString": {
+                    "state": "value",
+                    "value": ""
+                  },
+                  "DomainComponents": {
+                    "state": "nil"
+                  },
+                  "Email": {
+                    "state": "value",
+                    "value": ""
+                  },
+                  "Organization": {
+                    "state": "value",
+                    "value": ""
+                  },
+                  "OrganizationalUnit": {
+                    "state": "value",
+                    "value": ""
+                  },
+                  "State": {
+                    "state": "value",
+                    "value": ""
+                  }
+                }
+              },
+              "UefiSignatureOwner": {
+                "state": "value",
+                "value": ""
+              },
+              "ValidNotAfter": {
+                "state": "value",
+                "value": ""
+              },
+              "ValidNotBefore": {
+                "state": "value",
+                "value": ""
+              }
+            },
+            "id": "certificate_null",
+            "uri": "/redfish/v1/CertificateTests/Cases/certificate_null"
+          }
+        },
+        "account_full": {
+          "value": {
+            "fields": {
+              "AccountExpiration": {
+                "state": "value",
+                "value": "2030-01-01T00:00:00Z"
+              },
+              "AccountTypes": {
+                "state": "value",
+                "value": [
+                  "Redfish",
+                  "OEM",
+                  "Redfish"
+                ]
+              },
+              "EmailAddress": {
+                "state": "value",
+                "value": "synthetic@example.invalid"
+              },
+              "Enabled": {
+                "state": "value",
+                "value": true
+              },
+              "HostBootstrapAccount": {
+                "state": "value",
+                "value": false
+              },
+              "Locked": {
+                "state": "value",
+                "value": true
+              },
+              "MFABypass": {
+                "BypassTypes": {
+                  "state": "value",
+                  "value": [
+                    "FutureBypass"
+                  ]
+                }
+              },
+              "OEMAccountTypes": {
+                "state": "value",
+                "value": [
+                  "SyntheticType"
+                ]
+              },
+              "OneTimePasscodeDeliveryAddress": {
+                "state": "value",
+                "value": "synthetic-otp@example.invalid"
+              },
+              "PasswordChangeRequired": {
+                "state": "value",
+                "value": true
+              },
+              "PasswordExpiration": {
+                "state": "value",
+                "value": "future-format"
+              },
+              "PhoneNumber": {
+                "state": "value",
+                "value": "synthetic-phone"
+              },
+              "RoleId": {
+                "state": "value",
+                "value": "ReportedRole"
+              },
+              "SecretKeySet": {
+                "state": "value",
+                "value": false
+              },
+              "StrictAccountTypes": {
+                "state": "value",
+                "value": false
+              },
+              "UserName": {
+                "state": "value",
+                "value": "synthetic-user"
+              }
+            },
+            "id": "account_full",
+            "uri": "/redfish/v1/AccountTests/Cases/account_full"
+          }
+        },
+        "account_null": {
+          "value": {
+            "fields": {
+              "AccountExpiration": {
+                "state": "value",
+                "value": ""
+              },
+              "AccountTypes": {
+                "state": "nil"
+              },
+              "EmailAddress": {
+                "state": "value",
+                "value": ""
+              },
+              "Enabled": {
+                "state": "value",
+                "value": false
+              },
+              "HostBootstrapAccount": {
+                "state": "value",
+                "value": false
+              },
+              "Locked": {
+                "state": "value",
+                "value": false
+              },
+              "MFABypass": {
+                "BypassTypes": {
+                  "state": "nil"
+                }
+              },
+              "OEMAccountTypes": {
+                "state": "nil"
+              },
+              "OneTimePasscodeDeliveryAddress": {
+                "state": "value",
+                "value": ""
+              },
+              "PasswordChangeRequired": {
+                "state": "value",
+                "value": false
+              },
+              "PasswordExpiration": {
+                "state": "value",
+                "value": ""
+              },
+              "PhoneNumber": {
+                "state": "value",
+                "value": ""
+              },
+              "RoleId": {
+                "state": "value",
+                "value": ""
+              },
+              "SecretKeySet": {
+                "state": "value",
+                "value": false
+              },
+              "StrictAccountTypes": {
+                "state": "value",
+                "value": false
+              },
+              "UserName": {
+                "state": "value",
+                "value": ""
+              }
+            },
+            "id": "account_null",
+            "uri": "/redfish/v1/AccountTests/Cases/account_null"
+          }
+        },
+        "role_full": {
+          "value": {
+            "fields": {
+              "AlternateRoleId": {
+                "state": "value",
+                "value": "DoNotFollowAlternate"
+              },
+              "AssignedPrivileges": {
+                "state": "value",
+                "value": [
+                  "Login",
+                  "ConfigureComponents",
+                  "Login"
+                ]
+              },
+              "IsPredefined": {
+                "state": "value",
+                "value": false
+              },
+              "OemPrivileges": {
+                "state": "value",
+                "value": [
+                  "SyntheticPrivilege"
+                ]
+              },
+              "Restricted": {
+                "state": "value",
+                "value": true
+              },
+              "RoleId": {
+                "state": "value",
+                "value": "ReportedRoleId"
+              }
+            },
+            "id": "role_full",
+            "uri": "/redfish/v1/AccountTests/Cases/role_full"
+          }
+        },
+        "role_null": {
+          "value": {
+            "fields": {
+              "AlternateRoleId": {
+                "state": "value",
+                "value": ""
+              },
+              "AssignedPrivileges": {
+                "state": "nil"
+              },
+              "IsPredefined": {
+                "state": "value",
+                "value": false
+              },
+              "OemPrivileges": {
+                "state": "nil"
+              },
+              "Restricted": {
+                "state": "value",
+                "value": false
+              },
+              "RoleId": {
+                "state": "value",
+                "value": ""
+              }
+            },
+            "id": "role_null",
+            "uri": "/redfish/v1/AccountTests/Cases/role_null"
+          }
+        }
+      }
+    }
+  }
+}

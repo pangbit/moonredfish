@@ -1,0 +1,379 @@
+----
+import {
+  "moonbitlang/core/async", "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http", "moonbitlang/core/async/shell",
+  "moonbitlang/core/async/socket", "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env", "moonbitlang/core/json",
+}
+----
+
+// Settings-family JSON decoders and maintenance links against pinned GoFish.
+// Usage: moon run tools/test_settings.mbtx [report.json]
+struct Case {
+  id : String
+  operation : String
+  uri : String
+  input : Json
+  expected : Map[String, Json]
+  prefix : Map[String, Array[String]]
+}
+
+fn add_case(cases : Array[Case], id : String, operation : String, uri : String, input : Json, native : Json, go : Json, prefix : Array[String], go_prefix? : Array[String]) -> Unit {
+  let go_prefix = go_prefix.unwrap_or(prefix)
+  cases.push({
+    id, operation, uri, input,
+    expected: Map([("moonredfish", native), ("gofish", go)]),
+    prefix: Map([("moonredfish", prefix), ("gofish", go_prefix)]),
+  })
+}
+fn route(routes : Map[String, (Int, String)], uri : String, body : Json, status~ : Int = 200) -> Unit {
+  routes[uri] = (status, body.stringify())
+}
+fn success(value : Json) -> Json { { "ok": true, "error": "", "value": value } }
+fn failure(kind : String) -> Json { { "ok": false, "error": @json.to_json(kind), "value": null } }
+fn scalar(fields : Map[String, Json], key : String) -> Json {
+  let value : Json = match fields.get(key) {
+    None | Some(Null) => ""
+    Some(String(value)) => @json.to_json(value)
+    _ => abort("invalid expected scalar")
+  }
+  { "state": "value", "value": value }
+}
+fn link_scalar(fields : Map[String, Json], key : String) -> Json {
+  let value = match fields.get(key) {
+    Some(Object(link)) => {
+      let id = match link.get("@odata.id") {
+        Some(String(value)) => value
+        _ => ""
+      }
+      if id != "" {
+        id
+      } else {
+        match link.get("href") {
+          Some(String(value)) => value
+          _ => ""
+        }
+      }
+    }
+    _ => ""
+  }
+  { "state": "value", "value": @json.to_json(value) }
+}
+fn uint_field(fields : Map[String, Json], key : String) -> Json {
+  let decimal = match fields.get(key) {
+    None | Some(Null) => "0"
+    Some(value) => if value is Number(_) { value.stringify() } else { abort("invalid expected unsigned") }
+  }
+  { "state": "value", "decimal": @json.to_json(decimal) }
+}
+fn string_list(fields : Map[String, Json], key : String) -> Json {
+  match fields.get(key) {
+    None | Some(Null) => { "state": "nil" }
+    Some(Array(items)) => {
+      let values = items.map(item => if item is Null { @json.to_json("") } else { item })
+      { "state": "value", "value": @json.to_json(values) }
+    }
+    _ => abort("invalid expected list")
+  }
+}
+fn message_projection(value : Json) -> Json {
+  guard value is Object(fields) else { abort("expected message object") }
+  {
+    "MessageId": scalar(fields, "MessageId"),
+    "Message": scalar(fields, "Message"),
+    "Severity": scalar(fields, "Severity"),
+  }
+}
+fn settings_projection(input : Json) -> Json {
+  guard input is Object(fields) else { abort("expected settings object") }
+  let messages : Json = match fields.get("Messages") {
+    None | Some(Null) => { "state": "nil" }
+    Some(Array(items)) => { "state": "value", "value": @json.to_json(items.map(message_projection)) }
+    _ => abort("invalid expected messages")
+  }
+  {
+    "ETag": scalar(fields, "ETag"), "Messages": messages,
+    "SettingsObject": link_scalar(fields, "SettingsObject"),
+    "SupportedApplyTimes": string_list(fields, "SupportedApplyTimes"),
+    "Time": scalar(fields, "Time"),
+  }
+}
+fn operation_projection(input : Json) -> Json {
+  guard input is Object(fields) else { abort("expected operation object") }
+  {
+    "MaintenanceWindowDurationInSeconds": uint_field(fields, "MaintenanceWindowDurationInSeconds"),
+    "MaintenanceWindowStartTime": scalar(fields, "MaintenanceWindowStartTime"),
+    "SupportedValues": string_list(fields, "SupportedValues"),
+  }
+}
+fn window_projection(input : Json) -> Json {
+  guard input is Object(fields) else { abort("expected window object") }
+  {
+    "MaintenanceWindowDurationInSeconds": uint_field(fields, "MaintenanceWindowDurationInSeconds"),
+    "MaintenanceWindowStartTime": scalar(fields, "MaintenanceWindowStartTime"),
+  }
+}
+fn preferred_projection(input : Json) -> Json {
+  guard input is Object(fields) else { abort("expected preferred object") }
+  {
+    "ApplyTime": scalar(fields, "ApplyTime"),
+    "MaintenanceWindowDurationInSeconds": uint_field(fields, "MaintenanceWindowDurationInSeconds"),
+    "MaintenanceWindowStartTime": scalar(fields, "MaintenanceWindowStartTime"),
+  }
+}
+fn projection(operation : String, input : Json) -> Json {
+  match operation {
+    "settings" => settings_projection(input)
+    "operation" => operation_projection(input)
+    "window" => window_projection(input)
+    "preferred" => preferred_projection(input)
+    _ => abort("unexpected projection")
+  }
+}
+fn entity_observation(target : String?) -> Json {
+  match target {
+    None => success({ "state": "nil" })
+    Some(uri) => success({
+      "state": "value",
+      "value": { "uri": @json.to_json(uri), "id": "Window", "name": "Synthetic Window" },
+    })
+  }
+}
+
+fn add_direct(cases : Array[Case], routes : Map[String, (Int, String)], id : String, operation : String, body : Json, error? : String = "") -> Unit {
+  let uri = if id == "outside" { "/outside/settings" } else { "/redfish/v1/SettingsReads/" + operation + "/" + id }
+  let fields : Map[String, Json] = { "Id": @json.to_json(id), "@odata.id": @json.to_json(uri) }
+  guard body is Object(body) else { abort("settings body must be an object") }
+  for key, value in body { fields[key] = value }
+  let input = @json.to_json(fields)
+  route(routes, uri, input)
+  let native = if error == "json_type" {
+    failure("invalid_response")
+  } else if id == "outside" {
+    failure("invalid_path")
+  } else {
+    success(projection(operation, input))
+  }
+  let go = if error == "json_type" {
+    failure("json_type")
+  } else if id == "outside" {
+    success(projection(operation, input))
+  } else {
+    native
+  }
+  add_case(cases, id, operation, uri, input, native, go, if id == "outside" { [] } else { [uri] }, go_prefix=[uri])
+}
+
+fn direct_fixtures(cases : Array[Case], routes : Map[String, (Int, String)]) -> Unit {
+  add_direct(cases, routes, "settings_full", "settings", {
+    "ETag": "synthetic-etag",
+    "Messages": [{ "MessageId": "Synthetic.1.0", "Message": "synthetic message", "Severity": "OK" }],
+    "SettingsObject": { "@odata.id": "/redfish/v1/Systems/1/Settings" },
+    "SupportedApplyTimes": ["Immediate", "OnReset", "AtMaintenanceWindowStart", "InMaintenanceWindowOnReset"],
+    "Time": "2026-01-01T00:00:00Z",
+  })
+  add_direct(cases, routes, "settings_missing", "settings", {})
+  add_direct(cases, routes, "settings_null", "settings", {
+    "ETag": null, "Messages": null, "SettingsObject": null, "SupportedApplyTimes": null, "Time": null,
+  })
+  add_direct(cases, routes, "settings_empty", "settings", { "Messages": [], "SupportedApplyTimes": [] })
+  add_direct(cases, routes, "settings_malformed_apply", "settings", { "SupportedApplyTimes": [false] }, error="json_type")
+  add_direct(cases, routes, "settings_malformed_messages", "settings", { "Messages": [1] }, error="json_type")
+  add_direct(cases, routes, "outside", "settings", {})
+  add_direct(cases, routes, "operation_full", "operation", {
+    "MaintenanceWindowDurationInSeconds": 300,
+    "MaintenanceWindowStartTime": "2026-01-02T00:00:00Z",
+    "SupportedValues": ["Immediate", "OnReset", "AtMaintenanceWindowStart", "InMaintenanceWindowOnReset", "OnStartUpdateRequest", "OnTargetReset"],
+  })
+  add_direct(cases, routes, "operation_missing", "operation", {})
+  add_direct(cases, routes, "operation_empty", "operation", { "SupportedValues": [] })
+  add_direct(cases, routes, "operation_malformed_duration", "operation", { "MaintenanceWindowDurationInSeconds": -1 }, error="json_type")
+  add_direct(cases, routes, "operation_malformed_values", "operation", { "SupportedValues": [false] }, error="json_type")
+  add_direct(cases, routes, "window_full", "window", {
+    "MaintenanceWindowDurationInSeconds": 600,
+    "MaintenanceWindowStartTime": "2026-01-01T00:00:00Z",
+  })
+  add_direct(cases, routes, "window_missing", "window", {})
+  add_direct(cases, routes, "window_overflow", "window", { "MaintenanceWindowDurationInSeconds": 18446744073709551616.0 }, error="json_type")
+  add_direct(cases, routes, "preferred_full", "preferred", {
+    "ApplyTime": "OnReset",
+    "MaintenanceWindowDurationInSeconds": 60,
+    "MaintenanceWindowStartTime": "2026-01-01T00:00:00Z",
+  })
+  add_direct(cases, routes, "preferred_missing", "preferred", {})
+  add_direct(cases, routes, "preferred_malformed_apply", "preferred", { "ApplyTime": 1 }, error="json_type")
+}
+
+fn link_fixtures(cases : Array[Case], routes : Map[String, (Int, String)]) -> Unit {
+  for operation in ["settings_link", "operation_link"] {
+    for shape in ["nil", "uri", "href"] {
+      let id = operation + "_" + shape
+      let owner_uri = "/redfish/v1/SettingsLinks/" + id
+      let target = owner_uri + "/Window"
+      let owner : Map[String, Json] = Map([("Id", @json.to_json("Owner"))])
+      if shape == "uri" {
+        owner["MaintenanceWindowResource"] = { "@odata.id": @json.to_json(target), "Id": "MustNotUseInline" }
+      } else if shape == "href" {
+        owner["MaintenanceWindowResource"] = { "href": @json.to_json(target) }
+      }
+      let input = @json.to_json(owner)
+      route(routes, owner_uri, input)
+      route(routes, target, { "Id": "Window", "Name": "Synthetic Window", "@odata.id": @json.to_json(target) })
+      let expected = entity_observation(if shape == "nil" { None } else { Some(target) })
+      add_case(cases, id, operation, owner_uri, input, expected, expected, if shape == "nil" { [owner_uri] } else { [owner_uri, target] })
+    }
+  }
+}
+
+fn fixtures() -> (Array[Case], Map[String, (Int, String)]) raise {
+  let cases = []
+  let routes : Map[String, (Int, String)] = Map([])
+  route(routes, "/redfish/v1/", { "Id": "RootService" })
+  direct_fixtures(cases, routes)
+  link_fixtures(cases, routes)
+  assert_eq(cases.length(), 24)
+  (cases, routes)
+}
+
+async fn command(program : String, args : Array[String], cwd : String) -> String {
+  let result = @shell.Cmd(program, args, cwd~, env={ "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" }).output(timeout_ms=180000)
+  errdefer {
+    println("command failed: " + program + " " + @json.to_json(args).stringify())
+    println(result.stdout())
+    println(result.stderr())
+  }
+  result.check()
+  result.stdout().trim().to_owned()
+}
+
+async fn main {
+  let args = @env.args()
+  guard args.length() <= 2 else { fail("expected optional report path") }
+  let root = @shell.Cmd("git", ["rev-parse", "--show-toplevel"]).output(); root.check()
+  let repo = root.stdout().trim().to_owned()
+  let (cases, routes) = fixtures()
+  let manifest = "/redfish/v1/SettingsReadTests"
+  route(routes, manifest, { "Cases": @json.to_json(cases.map(c => ({ "ID": @json.to_json(c.id), "URI": @json.to_json(c.uri), "Operation": @json.to_json(c.operation) } : Json))) })
+  let tmp = @fs.tmpdir(prefix="moonredfish-settings-")
+  defer @fs.rmdir(tmp, recursive=true)
+  let go_build = ["build", "-mod=readonly", "-o", tmp + "/gofish-compare", "."]
+  let native_build = ["build", "--target", "native", "--release", "--deny-warn", "--frozen", "examples/compare"]
+  ignore(command("go", go_build, repo + "/tools/gofish"))
+  ignore(command("moon", native_build, repo))
+  let builds : Json = [
+    { "program": "go", "args": @json.to_json(go_build), "cwd": @json.to_json(repo + "/tools/gofish") },
+    { "program": "moon", "args": @json.to_json(native_build), "cwd": @json.to_json(repo) },
+  ]
+  let adapters : Map[String, Json] = Map([])
+  for client in ["moonredfish", "gofish"] {
+    let binary = if client == "moonredfish" { repo + "/_build/native/release/build/examples/compare/compare.exe" } else { tmp + "/gofish-compare" }
+    let before = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+    let go_info = if client == "gofish" { command("go", ["version", "-m", binary], repo) } else { "" }
+    let server = @http.Server(@socket.Addr::new(0x7f000001, 0))
+    defer server.close()
+    let requests : Array[String] = []
+    let unexpected : Array[String] = []
+    @async.with_task_group(async fn(group) {
+      group.spawn_bg(async fn() {
+        server.run_forever(async fn(request, conn) {
+          if request.meth != Get || !routes.contains(request.path) { unexpected.push(request.path) }
+          requests.push(request.path)
+          let (status, body) = routes.get(request.path).unwrap_or((405, "{}"))
+          conn.send_response(status, "Synthetic", extra_headers={ "Content-Type": "application/json", "Content-Length": @utf8.encode(body).length().to_string(), "Connection": "close" })
+          conn.write_string(body)
+          conn.end_response()
+        })
+      })
+      let argv = ["settings", "http://127.0.0.1:" + server.addr.port().to_string(), "-"]
+      guard @json.parse(command(binary, argv, repo)) is { "cases": Object(values), .. } else { fail("adapter output") }
+      let after = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+      assert_eq(before, after)
+      assert_eq(values.length(), 24)
+      let startup = if client == "gofish" { ["/redfish/v1/", manifest] } else { [manifest] }
+      assert_eq(requests[:startup.length()].to_owned(), startup)
+      let mut offset = startup.length()
+      for case in cases {
+        assert_eq(values[case.id], case.expected[client], msg=client + ": " + case.id)
+        let prefix = case.prefix[client]
+        assert_eq(requests[offset:offset + prefix.length()].to_owned(), prefix, msg=client + ": " + case.id)
+        offset += prefix.length()
+      }
+      assert_eq(offset, requests.length())
+      assert_eq(unexpected, [])
+      adapters[client] = {
+        "observations": @json.to_json(values), "request_sequence": @json.to_json(requests),
+        "execution": { "program": @json.to_json(binary), "args": @json.to_json(argv), "cwd": @json.to_json(repo), "sha256_before": @json.to_json(before), "sha256_after": @json.to_json(after), "go_build_info": @json.to_json(go_info) },
+      }
+      group.return_immediately()
+    })
+    println(client + ": 24 settings observations and exact GET sequences verified; executed binary digest stable")
+  }
+  let summary : Map[String, Int] = Map([])
+  let observations = []
+  for case in cases {
+    let native = case.expected["moonredfish"]
+    let go = case.expected["gofish"]
+    let relation = if native == go {
+      "same_selected_observation"
+    } else if native is { "ok": false, .. } && go is { "ok": false, .. } {
+      "both_reject"
+    } else {
+      "known_difference"
+    }
+    summary[relation] = summary.get(relation).unwrap_or(0) + 1
+    observations.push({
+      "id": @json.to_json(case.id), "operation": @json.to_json(case.operation), "uri": @json.to_json(case.uri), "input": case.input,
+      "expected": @json.to_json(case.expected), "expected_request_prefix": @json.to_json(case.prefix), "relation": @json.to_json(relation),
+    })
+  }
+  assert_eq(summary.get("same_selected_observation"), Some(17))
+  assert_eq(summary.get("both_reject"), Some(6))
+  assert_eq(summary.get("known_difference"), Some(1))
+  let paths = [
+    "settings.mbt", "settings_types.mbt", "settings_links.mbt", "operation_apply_time.mbt", "settings_test.mbt", "task_inventory.mbt", "json_links.mbt", "typed_collections.mbt", "model_decode.mbt", "inventory_fields.mbt", "moonredfish.mbt", "diagnostics.mbt", "moon.mod", "moon.pkg", "pkg.generated.mbti",
+    "examples/compare/settings.mbt", "examples/compare/certificate.mbt", "examples/compare/certificate_service.mbt", "examples/compare/task.mbt", "examples/compare/account_policy.mbt", "examples/compare/account.mbt", "examples/compare/main.mbt", "examples/compare/moon.pkg",
+    "tools/gofish/settings.go", "tools/gofish/certificate_service.go", "tools/gofish/task.go", "tools/gofish/account_policy.go", "tools/gofish/boot.go", "tools/gofish/main.go", "tools/gofish/go.mod", "tools/gofish/go.sum", "tools/test_settings.mbtx", ".github/workflows/ci.yml",
+  ]
+  let source : Map[String, Json] = Map([])
+  for path in paths { source[path] = @json.to_json(command("shasum", ["-a", "256", repo + "/" + path], repo)[0:64].to_owned()) }
+  let wire : Map[String, Json] = Map([])
+  let hashes : Map[String, Json] = Map([])
+  for uri, (status, body) in routes {
+    let digest = @shell.Cmd("shasum", ["-a", "256"], stdin=Text(body)).output(); digest.check()
+    hashes[uri] = @json.to_json(digest.stdout()[0:64].to_owned())
+    wire[uri] = { "status": @json.to_json(status), "body": @json.to_json(body) }
+  }
+  let matrix = @json.parse(@fs.read_text(repo + "/docs/gofish/api-v0.27.0.json"))
+  guard matrix is { "reference": reference, .. } else { fail("reference") }
+  let cache = command("go", ["env", "GOMODCACHE"], repo + "/tools/gofish")
+  let reference_sha = command("shasum", ["-a", "256", cache + "/github.com/stmcginnis/gofish@v0.27.0/schemas/settings.go"], repo)[0:64].to_owned()
+  assert_eq(reference_sha, "5701ce4668d0d395e9cf4f81810971b58fdb77aa0cffe301196fe2c62a6bc1ed")
+  let item_ids = [
+    "schemas::method::*OperationApplyTimeSupport.MaintenanceWindowResource", "schemas::method::*OperationApplyTimeSupport.UnmarshalJSON",
+    "schemas::method::*Settings.MaintenanceWindowResource", "schemas::method::*Settings.UnmarshalJSON",
+    "schemas::const::AtMaintenanceWindowStartOperationApplyTime", "schemas::const::AtMaintenanceWindowStartSettingsApplyTime",
+    "schemas::const::ImmediateOperationApplyTime", "schemas::const::ImmediateSettingsApplyTime",
+    "schemas::const::InMaintenanceWindowOnResetOperationApplyTime", "schemas::const::InMaintenanceWindowOnResetSettingsApplyTime",
+    "schemas::const::OnResetOperationApplyTime", "schemas::const::OnResetSettingsApplyTime", "schemas::const::OnStartUpdateRequestOperationApplyTime", "schemas::const::OnTargetResetOperationApplyTime",
+    "schemas::type::MaintenanceWindow", "schemas::field::MaintenanceWindow.MaintenanceWindowDurationInSeconds", "schemas::field::MaintenanceWindow.MaintenanceWindowStartTime",
+    "schemas::type::OperationApplyTime", "schemas::type::OperationApplyTimeSupport", "schemas::field::OperationApplyTimeSupport.MaintenanceWindowDurationInSeconds",
+    "schemas::field::OperationApplyTimeSupport.MaintenanceWindowStartTime", "schemas::field::OperationApplyTimeSupport.SupportedValues",
+    "schemas::type::PreferredApplyTime", "schemas::field::PreferredApplyTime.ApplyTime", "schemas::field::PreferredApplyTime.MaintenanceWindowDurationInSeconds", "schemas::field::PreferredApplyTime.MaintenanceWindowStartTime",
+    "schemas::type::Settings", "schemas::field::Settings.ETag", "schemas::field::Settings.Messages", "schemas::field::Settings.SettingsObject", "schemas::field::Settings.SupportedApplyTimes", "schemas::field::Settings.Time", "schemas::type::SettingsApplyTime",
+  ]
+  let report : Json = {
+    "reference": reference,
+    "reference_source": { "path": "schemas/settings.go", "sha256": @json.to_json(reference_sha), "schema": "Settings.v1_4_0", "release": "2024.1" },
+    "subject_commit": @json.to_json(command("git", ["rev-parse", "HEAD"], repo)),
+    "subject_parent_commit": @json.to_json(command("git", ["rev-parse", "HEAD^"], repo)),
+    "subject_worktree_status": @json.to_json(command("git", ["status", "--porcelain=v1"], repo)),
+    "environment": { "os": @json.to_json(command("uname", ["-s"], repo)), "arch": @json.to_json(command("uname", ["-m"], repo)), "go": @json.to_json(command("go", ["version"], repo)), "moon": @json.to_json(command("moon", ["version", "--all"], repo)) },
+    "build_commands": builds,
+    "execution_environment": { "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" },
+    "scope": "Settings, MaintenanceWindow, OperationApplyTimeSupport and PreferredApplyTime JSON decoding, ten apply-time constants, selected Message fields and two MaintenanceWindowResource navigations. GoFish has no standalone GetSettings/ListReferencedSettings API in this file; test adapters decode raw JSON only. Twenty-four direct/link cases include defaults, null/empty lists, malformed fields, uint overflow, nil/URI/href maintenance links and one /outside path. SettingsObject follows custom Link extraction and is never used for mutation. SettingsAttributes and its four helpers remain unmapped. No settings operation, full Message/JSON/error/scheduling or hardware claim; zero DMTF exceptions.",
+    "item_ids": @json.to_json(item_ids), "summary": @json.to_json(summary), "cases": @json.to_json(observations), "adapters": @json.to_json(adapters),
+    "source_sha256": @json.to_json(source), "wire_fixtures": @json.to_json(wire), "fixtures_sha256": @json.to_json(hashes),
+  }
+  if args.length() == 2 { @fs.write_text(args[1], report.stringify(indent=2) + "\n") }
+  println("24 settings cases: 17 selected agreements, six both reject, one retained path difference; zero exceptions")
+}

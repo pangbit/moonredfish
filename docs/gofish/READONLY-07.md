@@ -57,6 +57,10 @@ none is inferred from Image, the other collection, a conventional path or an act
 The existing deduplication, all-or-error result and path restrictions remain measured
 GoFish differences, not newly approved exceptions.
 
+Current command/contract: [batch 21](READONLY-21.md). The commands and expectations below
+describe the historical batch-07 checkpoint; the Python source is retained as fixture provenance.
+当前命令与字段契约见批次 21；下列命令和结果保留为批次 07 历史记录。
+
 ## Verification / 验证
 
 ```sh

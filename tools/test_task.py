@@ -103,6 +103,7 @@ def make_cases():
     cases[-1]["expected"]["moonredfish"] = error("invalid_response")
     add("percent_above_schema_range", "task", {**TASK, "PercentComplete": 101})
     add("unselected_payload_wrong_type", "task", {**TASK, "Payload": "not-an-object"})
+    cases[-1]["expected"]["moonredfish"] = error("invalid_response")
     cases[-1]["expected"]["gofish"] = error("json_type")
     add("service_wrong_boolean", "service", {**SERVICE, "ServiceEnabled": "false"}, reject=True)
     service, t0, t1, e0, e1 = (PREFIX + "/Objects/" + name for name in ("Service", "T0", "T1", "E0", "E1"))

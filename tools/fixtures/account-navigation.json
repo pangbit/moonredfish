@@ -1,0 +1,1287 @@
+{
+  "cases": [
+    {
+      "id": "account_empty",
+      "uri": "/redfish/v1/TypedCollections/account/empty",
+      "expected_items": [],
+      "expected_failures": {},
+      "expected_requests": [
+        "/redfish/v1/TypedCollections/account/empty"
+      ]
+    },
+    {
+      "id": "account_ordered_inline_duplicates",
+      "uri": "/redfish/v1/TypedCollections/account/ordered_inline_duplicates",
+      "expected_items": [
+        {
+          "fields": {
+            "AccountExpiration": {
+              "state": "value",
+              "value": "2030-01-01T00:00:00Z"
+            },
+            "AccountTypes": {
+              "state": "value",
+              "value": [
+                "Redfish",
+                "OEM",
+                "Redfish"
+              ]
+            },
+            "EmailAddress": {
+              "state": "value",
+              "value": "synthetic@example.invalid"
+            },
+            "Enabled": {
+              "state": "value",
+              "value": true
+            },
+            "HostBootstrapAccount": {
+              "state": "value",
+              "value": false
+            },
+            "Locked": {
+              "state": "value",
+              "value": true
+            },
+            "MFABypass": {
+              "BypassTypes": {
+                "state": "value",
+                "value": [
+                  "FutureBypass"
+                ]
+              }
+            },
+            "OEMAccountTypes": {
+              "state": "value",
+              "value": [
+                "SyntheticType"
+              ]
+            },
+            "OneTimePasscodeDeliveryAddress": {
+              "state": "value",
+              "value": "synthetic-otp@example.invalid"
+            },
+            "PasswordChangeRequired": {
+              "state": "value",
+              "value": true
+            },
+            "PasswordExpiration": {
+              "state": "value",
+              "value": "future-format"
+            },
+            "PhoneNumber": {
+              "state": "value",
+              "value": "synthetic-phone"
+            },
+            "RoleId": {
+              "state": "value",
+              "value": "ReportedRole"
+            },
+            "SecretKeySet": {
+              "state": "value",
+              "value": false
+            },
+            "StrictAccountTypes": {
+              "state": "value",
+              "value": false
+            },
+            "UserName": {
+              "state": "value",
+              "value": "synthetic-user"
+            }
+          },
+          "id": "inline",
+          "uri": ""
+        },
+        {
+          "fields": {
+            "AccountExpiration": {
+              "state": "value",
+              "value": ""
+            },
+            "AccountTypes": {
+              "state": "nil"
+            },
+            "EmailAddress": {
+              "state": "value",
+              "value": ""
+            },
+            "Enabled": {
+              "state": "value",
+              "value": false
+            },
+            "HostBootstrapAccount": {
+              "state": "value",
+              "value": false
+            },
+            "Locked": {
+              "state": "value",
+              "value": false
+            },
+            "MFABypass": {
+              "BypassTypes": {
+                "state": "nil"
+              }
+            },
+            "OEMAccountTypes": {
+              "state": "nil"
+            },
+            "OneTimePasscodeDeliveryAddress": {
+              "state": "value",
+              "value": ""
+            },
+            "PasswordChangeRequired": {
+              "state": "value",
+              "value": false
+            },
+            "PasswordExpiration": {
+              "state": "value",
+              "value": ""
+            },
+            "PhoneNumber": {
+              "state": "value",
+              "value": ""
+            },
+            "RoleId": {
+              "state": "value",
+              "value": ""
+            },
+            "SecretKeySet": {
+              "state": "value",
+              "value": false
+            },
+            "StrictAccountTypes": {
+              "state": "value",
+              "value": false
+            },
+            "UserName": {
+              "state": "value",
+              "value": ""
+            }
+          },
+          "id": "b",
+          "uri": "/redfish/v1/TypedItems/account/b"
+        },
+        {
+          "fields": {
+            "AccountExpiration": {
+              "state": "value",
+              "value": "2030-01-01T00:00:00Z"
+            },
+            "AccountTypes": {
+              "state": "value",
+              "value": [
+                "Redfish",
+                "OEM",
+                "Redfish"
+              ]
+            },
+            "EmailAddress": {
+              "state": "value",
+              "value": "synthetic@example.invalid"
+            },
+            "Enabled": {
+              "state": "value",
+              "value": true
+            },
+            "HostBootstrapAccount": {
+              "state": "value",
+              "value": false
+            },
+            "Locked": {
+              "state": "value",
+              "value": true
+            },
+            "MFABypass": {
+              "BypassTypes": {
+                "state": "value",
+                "value": [
+                  "FutureBypass"
+                ]
+              }
+            },
+            "OEMAccountTypes": {
+              "state": "value",
+              "value": [
+                "SyntheticType"
+              ]
+            },
+            "OneTimePasscodeDeliveryAddress": {
+              "state": "value",
+              "value": "synthetic-otp@example.invalid"
+            },
+            "PasswordChangeRequired": {
+              "state": "value",
+              "value": true
+            },
+            "PasswordExpiration": {
+              "state": "value",
+              "value": "future-format"
+            },
+            "PhoneNumber": {
+              "state": "value",
+              "value": "synthetic-phone"
+            },
+            "RoleId": {
+              "state": "value",
+              "value": "ReportedRole"
+            },
+            "SecretKeySet": {
+              "state": "value",
+              "value": false
+            },
+            "StrictAccountTypes": {
+              "state": "value",
+              "value": false
+            },
+            "UserName": {
+              "state": "value",
+              "value": "synthetic-user"
+            }
+          },
+          "id": "a",
+          "uri": "/redfish/v1/TypedItems/account/a"
+        },
+        {
+          "fields": {
+            "AccountExpiration": {
+              "state": "value",
+              "value": "2030-01-01T00:00:00Z"
+            },
+            "AccountTypes": {
+              "state": "value",
+              "value": [
+                "Redfish",
+                "OEM",
+                "Redfish"
+              ]
+            },
+            "EmailAddress": {
+              "state": "value",
+              "value": "synthetic@example.invalid"
+            },
+            "Enabled": {
+              "state": "value",
+              "value": true
+            },
+            "HostBootstrapAccount": {
+              "state": "value",
+              "value": false
+            },
+            "Locked": {
+              "state": "value",
+              "value": true
+            },
+            "MFABypass": {
+              "BypassTypes": {
+                "state": "value",
+                "value": [
+                  "FutureBypass"
+                ]
+              }
+            },
+            "OEMAccountTypes": {
+              "state": "value",
+              "value": [
+                "SyntheticType"
+              ]
+            },
+            "OneTimePasscodeDeliveryAddress": {
+              "state": "value",
+              "value": "synthetic-otp@example.invalid"
+            },
+            "PasswordChangeRequired": {
+              "state": "value",
+              "value": true
+            },
+            "PasswordExpiration": {
+              "state": "value",
+              "value": "future-format"
+            },
+            "PhoneNumber": {
+              "state": "value",
+              "value": "synthetic-phone"
+            },
+            "RoleId": {
+              "state": "value",
+              "value": "ReportedRole"
+            },
+            "SecretKeySet": {
+              "state": "value",
+              "value": false
+            },
+            "StrictAccountTypes": {
+              "state": "value",
+              "value": false
+            },
+            "UserName": {
+              "state": "value",
+              "value": "synthetic-user"
+            }
+          },
+          "id": "a",
+          "uri": "/redfish/v1/TypedItems/account/a"
+        }
+      ],
+      "expected_failures": {},
+      "expected_requests": [
+        "/redfish/v1/TypedCollections/account/ordered_inline_duplicates",
+        "/redfish/v1/TypedItems/account/b",
+        "/redfish/v1/TypedItems/account/a",
+        "/redfish/v1/TypedItems/account/a"
+      ]
+    },
+    {
+      "id": "account_pagination",
+      "uri": "/redfish/v1/TypedCollections/account/pagination",
+      "expected_items": [
+        {
+          "fields": {
+            "AccountExpiration": {
+              "state": "value",
+              "value": ""
+            },
+            "AccountTypes": {
+              "state": "nil"
+            },
+            "EmailAddress": {
+              "state": "value",
+              "value": ""
+            },
+            "Enabled": {
+              "state": "value",
+              "value": false
+            },
+            "HostBootstrapAccount": {
+              "state": "value",
+              "value": false
+            },
+            "Locked": {
+              "state": "value",
+              "value": false
+            },
+            "MFABypass": {
+              "BypassTypes": {
+                "state": "nil"
+              }
+            },
+            "OEMAccountTypes": {
+              "state": "nil"
+            },
+            "OneTimePasscodeDeliveryAddress": {
+              "state": "value",
+              "value": ""
+            },
+            "PasswordChangeRequired": {
+              "state": "value",
+              "value": false
+            },
+            "PasswordExpiration": {
+              "state": "value",
+              "value": ""
+            },
+            "PhoneNumber": {
+              "state": "value",
+              "value": ""
+            },
+            "RoleId": {
+              "state": "value",
+              "value": ""
+            },
+            "SecretKeySet": {
+              "state": "value",
+              "value": false
+            },
+            "StrictAccountTypes": {
+              "state": "value",
+              "value": false
+            },
+            "UserName": {
+              "state": "value",
+              "value": ""
+            }
+          },
+          "id": "b",
+          "uri": "/redfish/v1/TypedItems/account/b"
+        },
+        {
+          "fields": {
+            "AccountExpiration": {
+              "state": "value",
+              "value": "2030-01-01T00:00:00Z"
+            },
+            "AccountTypes": {
+              "state": "value",
+              "value": [
+                "Redfish",
+                "OEM",
+                "Redfish"
+              ]
+            },
+            "EmailAddress": {
+              "state": "value",
+              "value": "synthetic@example.invalid"
+            },
+            "Enabled": {
+              "state": "value",
+              "value": true
+            },
+            "HostBootstrapAccount": {
+              "state": "value",
+              "value": false
+            },
+            "Locked": {
+              "state": "value",
+              "value": true
+            },
+            "MFABypass": {
+              "BypassTypes": {
+                "state": "value",
+                "value": [
+                  "FutureBypass"
+                ]
+              }
+            },
+            "OEMAccountTypes": {
+              "state": "value",
+              "value": [
+                "SyntheticType"
+              ]
+            },
+            "OneTimePasscodeDeliveryAddress": {
+              "state": "value",
+              "value": "synthetic-otp@example.invalid"
+            },
+            "PasswordChangeRequired": {
+              "state": "value",
+              "value": true
+            },
+            "PasswordExpiration": {
+              "state": "value",
+              "value": "future-format"
+            },
+            "PhoneNumber": {
+              "state": "value",
+              "value": "synthetic-phone"
+            },
+            "RoleId": {
+              "state": "value",
+              "value": "ReportedRole"
+            },
+            "SecretKeySet": {
+              "state": "value",
+              "value": false
+            },
+            "StrictAccountTypes": {
+              "state": "value",
+              "value": false
+            },
+            "UserName": {
+              "state": "value",
+              "value": "synthetic-user"
+            }
+          },
+          "id": "inline",
+          "uri": ""
+        },
+        {
+          "fields": {
+            "AccountExpiration": {
+              "state": "value",
+              "value": "2030-01-01T00:00:00Z"
+            },
+            "AccountTypes": {
+              "state": "value",
+              "value": [
+                "Redfish",
+                "OEM",
+                "Redfish"
+              ]
+            },
+            "EmailAddress": {
+              "state": "value",
+              "value": "synthetic@example.invalid"
+            },
+            "Enabled": {
+              "state": "value",
+              "value": true
+            },
+            "HostBootstrapAccount": {
+              "state": "value",
+              "value": false
+            },
+            "Locked": {
+              "state": "value",
+              "value": true
+            },
+            "MFABypass": {
+              "BypassTypes": {
+                "state": "value",
+                "value": [
+                  "FutureBypass"
+                ]
+              }
+            },
+            "OEMAccountTypes": {
+              "state": "value",
+              "value": [
+                "SyntheticType"
+              ]
+            },
+            "OneTimePasscodeDeliveryAddress": {
+              "state": "value",
+              "value": "synthetic-otp@example.invalid"
+            },
+            "PasswordChangeRequired": {
+              "state": "value",
+              "value": true
+            },
+            "PasswordExpiration": {
+              "state": "value",
+              "value": "future-format"
+            },
+            "PhoneNumber": {
+              "state": "value",
+              "value": "synthetic-phone"
+            },
+            "RoleId": {
+              "state": "value",
+              "value": "ReportedRole"
+            },
+            "SecretKeySet": {
+              "state": "value",
+              "value": false
+            },
+            "StrictAccountTypes": {
+              "state": "value",
+              "value": false
+            },
+            "UserName": {
+              "state": "value",
+              "value": "synthetic-user"
+            }
+          },
+          "id": "a",
+          "uri": "/redfish/v1/TypedItems/account/a"
+        },
+        {
+          "fields": {
+            "AccountExpiration": {
+              "state": "value",
+              "value": ""
+            },
+            "AccountTypes": {
+              "state": "nil"
+            },
+            "EmailAddress": {
+              "state": "value",
+              "value": ""
+            },
+            "Enabled": {
+              "state": "value",
+              "value": false
+            },
+            "HostBootstrapAccount": {
+              "state": "value",
+              "value": false
+            },
+            "Locked": {
+              "state": "value",
+              "value": false
+            },
+            "MFABypass": {
+              "BypassTypes": {
+                "state": "nil"
+              }
+            },
+            "OEMAccountTypes": {
+              "state": "nil"
+            },
+            "OneTimePasscodeDeliveryAddress": {
+              "state": "value",
+              "value": ""
+            },
+            "PasswordChangeRequired": {
+              "state": "value",
+              "value": false
+            },
+            "PasswordExpiration": {
+              "state": "value",
+              "value": ""
+            },
+            "PhoneNumber": {
+              "state": "value",
+              "value": ""
+            },
+            "RoleId": {
+              "state": "value",
+              "value": ""
+            },
+            "SecretKeySet": {
+              "state": "value",
+              "value": false
+            },
+            "StrictAccountTypes": {
+              "state": "value",
+              "value": false
+            },
+            "UserName": {
+              "state": "value",
+              "value": ""
+            }
+          },
+          "id": "b",
+          "uri": "/redfish/v1/TypedItems/account/b"
+        }
+      ],
+      "expected_failures": {},
+      "expected_requests": [
+        "/redfish/v1/TypedCollections/account/pagination",
+        "/redfish/v1/TypedCollections/account/pagination?page=2&opaque=a%2Fb",
+        "/redfish/v1/TypedItems/account/b",
+        "/redfish/v1/TypedItems/account/a",
+        "/redfish/v1/TypedItems/account/b"
+      ]
+    },
+    {
+      "id": "account_later_page_failure",
+      "uri": "/redfish/v1/TypedCollections/account/later_page_failure",
+      "expected_items": [
+        {
+          "fields": {
+            "AccountExpiration": {
+              "state": "value",
+              "value": "2030-01-01T00:00:00Z"
+            },
+            "AccountTypes": {
+              "state": "value",
+              "value": [
+                "Redfish",
+                "OEM",
+                "Redfish"
+              ]
+            },
+            "EmailAddress": {
+              "state": "value",
+              "value": "synthetic@example.invalid"
+            },
+            "Enabled": {
+              "state": "value",
+              "value": true
+            },
+            "HostBootstrapAccount": {
+              "state": "value",
+              "value": false
+            },
+            "Locked": {
+              "state": "value",
+              "value": true
+            },
+            "MFABypass": {
+              "BypassTypes": {
+                "state": "value",
+                "value": [
+                  "FutureBypass"
+                ]
+              }
+            },
+            "OEMAccountTypes": {
+              "state": "value",
+              "value": [
+                "SyntheticType"
+              ]
+            },
+            "OneTimePasscodeDeliveryAddress": {
+              "state": "value",
+              "value": "synthetic-otp@example.invalid"
+            },
+            "PasswordChangeRequired": {
+              "state": "value",
+              "value": true
+            },
+            "PasswordExpiration": {
+              "state": "value",
+              "value": "future-format"
+            },
+            "PhoneNumber": {
+              "state": "value",
+              "value": "synthetic-phone"
+            },
+            "RoleId": {
+              "state": "value",
+              "value": "ReportedRole"
+            },
+            "SecretKeySet": {
+              "state": "value",
+              "value": false
+            },
+            "StrictAccountTypes": {
+              "state": "value",
+              "value": false
+            },
+            "UserName": {
+              "state": "value",
+              "value": "synthetic-user"
+            }
+          },
+          "id": "inline",
+          "uri": ""
+        },
+        {
+          "fields": {
+            "AccountExpiration": {
+              "state": "value",
+              "value": "2030-01-01T00:00:00Z"
+            },
+            "AccountTypes": {
+              "state": "value",
+              "value": [
+                "Redfish",
+                "OEM",
+                "Redfish"
+              ]
+            },
+            "EmailAddress": {
+              "state": "value",
+              "value": "synthetic@example.invalid"
+            },
+            "Enabled": {
+              "state": "value",
+              "value": true
+            },
+            "HostBootstrapAccount": {
+              "state": "value",
+              "value": false
+            },
+            "Locked": {
+              "state": "value",
+              "value": true
+            },
+            "MFABypass": {
+              "BypassTypes": {
+                "state": "value",
+                "value": [
+                  "FutureBypass"
+                ]
+              }
+            },
+            "OEMAccountTypes": {
+              "state": "value",
+              "value": [
+                "SyntheticType"
+              ]
+            },
+            "OneTimePasscodeDeliveryAddress": {
+              "state": "value",
+              "value": "synthetic-otp@example.invalid"
+            },
+            "PasswordChangeRequired": {
+              "state": "value",
+              "value": true
+            },
+            "PasswordExpiration": {
+              "state": "value",
+              "value": "future-format"
+            },
+            "PhoneNumber": {
+              "state": "value",
+              "value": "synthetic-phone"
+            },
+            "RoleId": {
+              "state": "value",
+              "value": "ReportedRole"
+            },
+            "SecretKeySet": {
+              "state": "value",
+              "value": false
+            },
+            "StrictAccountTypes": {
+              "state": "value",
+              "value": false
+            },
+            "UserName": {
+              "state": "value",
+              "value": "synthetic-user"
+            }
+          },
+          "id": "a",
+          "uri": "/redfish/v1/TypedItems/account/a"
+        }
+      ],
+      "expected_failures": {
+        "/redfish/v1/TypedCollections/account/later_page_failure": [
+          "http",
+          "http"
+        ]
+      },
+      "expected_requests": [
+        "/redfish/v1/TypedCollections/account/later_page_failure",
+        "/redfish/v1/TypedCollections/account/later_page_failure?page=2",
+        "/redfish/v1/TypedItems/account/a"
+      ]
+    },
+    {
+      "id": "role_empty",
+      "uri": "/redfish/v1/TypedCollections/role/empty",
+      "expected_items": [],
+      "expected_failures": {},
+      "expected_requests": [
+        "/redfish/v1/TypedCollections/role/empty"
+      ]
+    },
+    {
+      "id": "role_ordered_inline_duplicates",
+      "uri": "/redfish/v1/TypedCollections/role/ordered_inline_duplicates",
+      "expected_items": [
+        {
+          "fields": {
+            "AlternateRoleId": {
+              "state": "value",
+              "value": "DoNotFollowAlternate"
+            },
+            "AssignedPrivileges": {
+              "state": "value",
+              "value": [
+                "Login",
+                "ConfigureComponents",
+                "Login"
+              ]
+            },
+            "IsPredefined": {
+              "state": "value",
+              "value": false
+            },
+            "OemPrivileges": {
+              "state": "value",
+              "value": [
+                "SyntheticPrivilege"
+              ]
+            },
+            "Restricted": {
+              "state": "value",
+              "value": true
+            },
+            "RoleId": {
+              "state": "value",
+              "value": "ReportedRoleId"
+            }
+          },
+          "id": "inline",
+          "uri": ""
+        },
+        {
+          "fields": {
+            "AlternateRoleId": {
+              "state": "value",
+              "value": ""
+            },
+            "AssignedPrivileges": {
+              "state": "nil"
+            },
+            "IsPredefined": {
+              "state": "value",
+              "value": false
+            },
+            "OemPrivileges": {
+              "state": "nil"
+            },
+            "Restricted": {
+              "state": "value",
+              "value": false
+            },
+            "RoleId": {
+              "state": "value",
+              "value": ""
+            }
+          },
+          "id": "b",
+          "uri": "/redfish/v1/TypedItems/role/b"
+        },
+        {
+          "fields": {
+            "AlternateRoleId": {
+              "state": "value",
+              "value": "DoNotFollowAlternate"
+            },
+            "AssignedPrivileges": {
+              "state": "value",
+              "value": [
+                "Login",
+                "ConfigureComponents",
+                "Login"
+              ]
+            },
+            "IsPredefined": {
+              "state": "value",
+              "value": false
+            },
+            "OemPrivileges": {
+              "state": "value",
+              "value": [
+                "SyntheticPrivilege"
+              ]
+            },
+            "Restricted": {
+              "state": "value",
+              "value": true
+            },
+            "RoleId": {
+              "state": "value",
+              "value": "ReportedRoleId"
+            }
+          },
+          "id": "a",
+          "uri": "/redfish/v1/TypedItems/role/a"
+        },
+        {
+          "fields": {
+            "AlternateRoleId": {
+              "state": "value",
+              "value": "DoNotFollowAlternate"
+            },
+            "AssignedPrivileges": {
+              "state": "value",
+              "value": [
+                "Login",
+                "ConfigureComponents",
+                "Login"
+              ]
+            },
+            "IsPredefined": {
+              "state": "value",
+              "value": false
+            },
+            "OemPrivileges": {
+              "state": "value",
+              "value": [
+                "SyntheticPrivilege"
+              ]
+            },
+            "Restricted": {
+              "state": "value",
+              "value": true
+            },
+            "RoleId": {
+              "state": "value",
+              "value": "ReportedRoleId"
+            }
+          },
+          "id": "a",
+          "uri": "/redfish/v1/TypedItems/role/a"
+        }
+      ],
+      "expected_failures": {},
+      "expected_requests": [
+        "/redfish/v1/TypedCollections/role/ordered_inline_duplicates",
+        "/redfish/v1/TypedItems/role/b",
+        "/redfish/v1/TypedItems/role/a",
+        "/redfish/v1/TypedItems/role/a"
+      ]
+    },
+    {
+      "id": "role_pagination",
+      "uri": "/redfish/v1/TypedCollections/role/pagination",
+      "expected_items": [
+        {
+          "fields": {
+            "AlternateRoleId": {
+              "state": "value",
+              "value": ""
+            },
+            "AssignedPrivileges": {
+              "state": "nil"
+            },
+            "IsPredefined": {
+              "state": "value",
+              "value": false
+            },
+            "OemPrivileges": {
+              "state": "nil"
+            },
+            "Restricted": {
+              "state": "value",
+              "value": false
+            },
+            "RoleId": {
+              "state": "value",
+              "value": ""
+            }
+          },
+          "id": "b",
+          "uri": "/redfish/v1/TypedItems/role/b"
+        },
+        {
+          "fields": {
+            "AlternateRoleId": {
+              "state": "value",
+              "value": "DoNotFollowAlternate"
+            },
+            "AssignedPrivileges": {
+              "state": "value",
+              "value": [
+                "Login",
+                "ConfigureComponents",
+                "Login"
+              ]
+            },
+            "IsPredefined": {
+              "state": "value",
+              "value": false
+            },
+            "OemPrivileges": {
+              "state": "value",
+              "value": [
+                "SyntheticPrivilege"
+              ]
+            },
+            "Restricted": {
+              "state": "value",
+              "value": true
+            },
+            "RoleId": {
+              "state": "value",
+              "value": "ReportedRoleId"
+            }
+          },
+          "id": "inline",
+          "uri": ""
+        },
+        {
+          "fields": {
+            "AlternateRoleId": {
+              "state": "value",
+              "value": "DoNotFollowAlternate"
+            },
+            "AssignedPrivileges": {
+              "state": "value",
+              "value": [
+                "Login",
+                "ConfigureComponents",
+                "Login"
+              ]
+            },
+            "IsPredefined": {
+              "state": "value",
+              "value": false
+            },
+            "OemPrivileges": {
+              "state": "value",
+              "value": [
+                "SyntheticPrivilege"
+              ]
+            },
+            "Restricted": {
+              "state": "value",
+              "value": true
+            },
+            "RoleId": {
+              "state": "value",
+              "value": "ReportedRoleId"
+            }
+          },
+          "id": "a",
+          "uri": "/redfish/v1/TypedItems/role/a"
+        },
+        {
+          "fields": {
+            "AlternateRoleId": {
+              "state": "value",
+              "value": ""
+            },
+            "AssignedPrivileges": {
+              "state": "nil"
+            },
+            "IsPredefined": {
+              "state": "value",
+              "value": false
+            },
+            "OemPrivileges": {
+              "state": "nil"
+            },
+            "Restricted": {
+              "state": "value",
+              "value": false
+            },
+            "RoleId": {
+              "state": "value",
+              "value": ""
+            }
+          },
+          "id": "b",
+          "uri": "/redfish/v1/TypedItems/role/b"
+        }
+      ],
+      "expected_failures": {},
+      "expected_requests": [
+        "/redfish/v1/TypedCollections/role/pagination",
+        "/redfish/v1/TypedCollections/role/pagination?page=2&opaque=a%2Fb",
+        "/redfish/v1/TypedItems/role/b",
+        "/redfish/v1/TypedItems/role/a",
+        "/redfish/v1/TypedItems/role/b"
+      ]
+    },
+    {
+      "id": "role_later_page_failure",
+      "uri": "/redfish/v1/TypedCollections/role/later_page_failure",
+      "expected_items": [
+        {
+          "fields": {
+            "AlternateRoleId": {
+              "state": "value",
+              "value": "DoNotFollowAlternate"
+            },
+            "AssignedPrivileges": {
+              "state": "value",
+              "value": [
+                "Login",
+                "ConfigureComponents",
+                "Login"
+              ]
+            },
+            "IsPredefined": {
+              "state": "value",
+              "value": false
+            },
+            "OemPrivileges": {
+              "state": "value",
+              "value": [
+                "SyntheticPrivilege"
+              ]
+            },
+            "Restricted": {
+              "state": "value",
+              "value": true
+            },
+            "RoleId": {
+              "state": "value",
+              "value": "ReportedRoleId"
+            }
+          },
+          "id": "inline",
+          "uri": ""
+        },
+        {
+          "fields": {
+            "AlternateRoleId": {
+              "state": "value",
+              "value": "DoNotFollowAlternate"
+            },
+            "AssignedPrivileges": {
+              "state": "value",
+              "value": [
+                "Login",
+                "ConfigureComponents",
+                "Login"
+              ]
+            },
+            "IsPredefined": {
+              "state": "value",
+              "value": false
+            },
+            "OemPrivileges": {
+              "state": "value",
+              "value": [
+                "SyntheticPrivilege"
+              ]
+            },
+            "Restricted": {
+              "state": "value",
+              "value": true
+            },
+            "RoleId": {
+              "state": "value",
+              "value": "ReportedRoleId"
+            }
+          },
+          "id": "a",
+          "uri": "/redfish/v1/TypedItems/role/a"
+        }
+      ],
+      "expected_failures": {
+        "/redfish/v1/TypedCollections/role/later_page_failure": [
+          "http",
+          "http"
+        ]
+      },
+      "expected_requests": [
+        "/redfish/v1/TypedCollections/role/later_page_failure",
+        "/redfish/v1/TypedCollections/role/later_page_failure?page=2",
+        "/redfish/v1/TypedItems/role/a"
+      ]
+    }
+  ],
+  "wire_fixtures": {
+    "/redfish/v1/TypedItems/account/a": {
+      "status": 200,
+      "body": "{\"@odata.id\":\"/redfish/v1/TypedItems/account/a\",\"Id\":\"a\",\"Name\":\"Synthetic resource\",\"AccountExpiration\":\"2030-01-01T00:00:00Z\",\"EmailAddress\":\"synthetic@example.invalid\",\"OneTimePasscodeDeliveryAddress\":\"synthetic-otp@example.invalid\",\"PasswordExpiration\":\"future-format\",\"PhoneNumber\":\"synthetic-phone\",\"RoleId\":\"ReportedRole\",\"UserName\":\"synthetic-user\",\"Enabled\":true,\"HostBootstrapAccount\":false,\"Locked\":true,\"PasswordChangeRequired\":true,\"SecretKeySet\":false,\"StrictAccountTypes\":false,\"AccountTypes\":[\"Redfish\",\"OEM\",\"Redfish\"],\"OEMAccountTypes\":[\"SyntheticType\"],\"MFABypass\":{\"BypassTypes\":[\"FutureBypass\"]},\"Actions\":{\"#ManagerAccount.ChangePassword\":{\"target\":\"/redfish/v1/MustNotChangePassword\"},\"#ManagerAccount.GenerateSecretKey\":{\"target\":\"/redfish/v1/MustNotGenerateSecret\"}}}"
+    },
+    "/redfish/v1/TypedItems/account/b": {
+      "status": 200,
+      "body": "{\"@odata.id\":\"/redfish/v1/TypedItems/account/b\",\"Id\":\"b\",\"Name\":\"Synthetic resource\",\"AccountExpiration\":null,\"EmailAddress\":null,\"OneTimePasscodeDeliveryAddress\":null,\"PasswordExpiration\":null,\"PhoneNumber\":null,\"RoleId\":null,\"UserName\":null,\"Enabled\":null,\"HostBootstrapAccount\":null,\"Locked\":null,\"PasswordChangeRequired\":null,\"SecretKeySet\":null,\"StrictAccountTypes\":null,\"AccountTypes\":null,\"OEMAccountTypes\":null}"
+    },
+    "/redfish/v1/TypedCollections/account/empty": {
+      "status": 200,
+      "body": "{\"Members\":[]}"
+    },
+    "/redfish/v1/TypedCollections/account/ordered_inline_duplicates": {
+      "status": 200,
+      "body": "{\"Members\":[{\"Id\":\"inline\",\"Name\":\"Synthetic resource\",\"AccountExpiration\":\"2030-01-01T00:00:00Z\",\"EmailAddress\":\"synthetic@example.invalid\",\"OneTimePasscodeDeliveryAddress\":\"synthetic-otp@example.invalid\",\"PasswordExpiration\":\"future-format\",\"PhoneNumber\":\"synthetic-phone\",\"RoleId\":\"ReportedRole\",\"UserName\":\"synthetic-user\",\"Enabled\":true,\"HostBootstrapAccount\":false,\"Locked\":true,\"PasswordChangeRequired\":true,\"SecretKeySet\":false,\"StrictAccountTypes\":false,\"AccountTypes\":[\"Redfish\",\"OEM\",\"Redfish\"],\"OEMAccountTypes\":[\"SyntheticType\"],\"MFABypass\":{\"BypassTypes\":[\"FutureBypass\"]},\"Actions\":{\"#ManagerAccount.ChangePassword\":{\"target\":\"/redfish/v1/MustNotChangePassword\"},\"#ManagerAccount.GenerateSecretKey\":{\"target\":\"/redfish/v1/MustNotGenerateSecret\"}}},null,{},{\"@odata.id\":\"/redfish/v1/TypedItems/account/b\"},{\"@odata.id\":\"/redfish/v1/TypedItems/account/a\"},{\"@odata.id\":\"/redfish/v1/TypedItems/account/a\"}]}"
+    },
+    "/redfish/v1/TypedCollections/account/pagination": {
+      "status": 200,
+      "body": "{\"Members\":[{\"@odata.id\":\"/redfish/v1/TypedItems/account/b\"},{\"Id\":\"inline\",\"Name\":\"Synthetic resource\",\"AccountExpiration\":\"2030-01-01T00:00:00Z\",\"EmailAddress\":\"synthetic@example.invalid\",\"OneTimePasscodeDeliveryAddress\":\"synthetic-otp@example.invalid\",\"PasswordExpiration\":\"future-format\",\"PhoneNumber\":\"synthetic-phone\",\"RoleId\":\"ReportedRole\",\"UserName\":\"synthetic-user\",\"Enabled\":true,\"HostBootstrapAccount\":false,\"Locked\":true,\"PasswordChangeRequired\":true,\"SecretKeySet\":false,\"StrictAccountTypes\":false,\"AccountTypes\":[\"Redfish\",\"OEM\",\"Redfish\"],\"OEMAccountTypes\":[\"SyntheticType\"],\"MFABypass\":{\"BypassTypes\":[\"FutureBypass\"]},\"Actions\":{\"#ManagerAccount.ChangePassword\":{\"target\":\"/redfish/v1/MustNotChangePassword\"},\"#ManagerAccount.GenerateSecretKey\":{\"target\":\"/redfish/v1/MustNotGenerateSecret\"}}}],\"Members@odata.nextLink\":\"/redfish/v1/TypedCollections/account/pagination?page=2&opaque=a%2Fb\"}"
+    },
+    "/redfish/v1/TypedCollections/account/pagination?page=2&opaque=a%2Fb": {
+      "status": 200,
+      "body": "{\"Members\":[{\"@odata.id\":\"/redfish/v1/TypedItems/account/a\"},{\"@odata.id\":\"/redfish/v1/TypedItems/account/b\"}]}"
+    },
+    "/redfish/v1/TypedItems/account/denied": {
+      "status": 403,
+      "body": "{}"
+    },
+    "/redfish/v1/TypedCollections/account/later_page_failure": {
+      "status": 200,
+      "body": "{\"Members\":[{\"Id\":\"inline\",\"Name\":\"Synthetic resource\",\"AccountExpiration\":\"2030-01-01T00:00:00Z\",\"EmailAddress\":\"synthetic@example.invalid\",\"OneTimePasscodeDeliveryAddress\":\"synthetic-otp@example.invalid\",\"PasswordExpiration\":\"future-format\",\"PhoneNumber\":\"synthetic-phone\",\"RoleId\":\"ReportedRole\",\"UserName\":\"synthetic-user\",\"Enabled\":true,\"HostBootstrapAccount\":false,\"Locked\":true,\"PasswordChangeRequired\":true,\"SecretKeySet\":false,\"StrictAccountTypes\":false,\"AccountTypes\":[\"Redfish\",\"OEM\",\"Redfish\"],\"OEMAccountTypes\":[\"SyntheticType\"],\"MFABypass\":{\"BypassTypes\":[\"FutureBypass\"]},\"Actions\":{\"#ManagerAccount.ChangePassword\":{\"target\":\"/redfish/v1/MustNotChangePassword\"},\"#ManagerAccount.GenerateSecretKey\":{\"target\":\"/redfish/v1/MustNotGenerateSecret\"}}},{\"@odata.id\":\"/redfish/v1/TypedItems/account/a\"}],\"Members@odata.nextLink\":\"/redfish/v1/TypedCollections/account/later_page_failure?page=2\"}"
+    },
+    "/redfish/v1/TypedCollections/account/later_page_failure?page=2": {
+      "status": 403,
+      "body": "{}"
+    },
+    "/redfish/v1/TypedItems/role/a": {
+      "status": 200,
+      "body": "{\"@odata.id\":\"/redfish/v1/TypedItems/role/a\",\"Id\":\"a\",\"Name\":\"Synthetic resource\",\"AlternateRoleId\":\"DoNotFollowAlternate\",\"RoleId\":\"ReportedRoleId\",\"IsPredefined\":false,\"Restricted\":true,\"AssignedPrivileges\":[\"Login\",\"ConfigureComponents\",\"Login\"],\"OemPrivileges\":[\"SyntheticPrivilege\"]}"
+    },
+    "/redfish/v1/TypedItems/role/b": {
+      "status": 200,
+      "body": "{\"@odata.id\":\"/redfish/v1/TypedItems/role/b\",\"Id\":\"b\",\"Name\":\"Synthetic resource\",\"AlternateRoleId\":null,\"RoleId\":null,\"IsPredefined\":null,\"Restricted\":null,\"AssignedPrivileges\":null,\"OemPrivileges\":null}"
+    },
+    "/redfish/v1/TypedCollections/role/empty": {
+      "status": 200,
+      "body": "{\"Members\":[]}"
+    },
+    "/redfish/v1/TypedCollections/role/ordered_inline_duplicates": {
+      "status": 200,
+      "body": "{\"Members\":[{\"Id\":\"inline\",\"Name\":\"Synthetic resource\",\"AlternateRoleId\":\"DoNotFollowAlternate\",\"RoleId\":\"ReportedRoleId\",\"IsPredefined\":false,\"Restricted\":true,\"AssignedPrivileges\":[\"Login\",\"ConfigureComponents\",\"Login\"],\"OemPrivileges\":[\"SyntheticPrivilege\"]},null,{},{\"@odata.id\":\"/redfish/v1/TypedItems/role/b\"},{\"@odata.id\":\"/redfish/v1/TypedItems/role/a\"},{\"@odata.id\":\"/redfish/v1/TypedItems/role/a\"}]}"
+    },
+    "/redfish/v1/TypedCollections/role/pagination": {
+      "status": 200,
+      "body": "{\"Members\":[{\"@odata.id\":\"/redfish/v1/TypedItems/role/b\"},{\"Id\":\"inline\",\"Name\":\"Synthetic resource\",\"AlternateRoleId\":\"DoNotFollowAlternate\",\"RoleId\":\"ReportedRoleId\",\"IsPredefined\":false,\"Restricted\":true,\"AssignedPrivileges\":[\"Login\",\"ConfigureComponents\",\"Login\"],\"OemPrivileges\":[\"SyntheticPrivilege\"]}],\"Members@odata.nextLink\":\"/redfish/v1/TypedCollections/role/pagination?page=2&opaque=a%2Fb\"}"
+    },
+    "/redfish/v1/TypedCollections/role/pagination?page=2&opaque=a%2Fb": {
+      "status": 200,
+      "body": "{\"Members\":[{\"@odata.id\":\"/redfish/v1/TypedItems/role/a\"},{\"@odata.id\":\"/redfish/v1/TypedItems/role/b\"}]}"
+    },
+    "/redfish/v1/TypedItems/role/denied": {
+      "status": 403,
+      "body": "{}"
+    },
+    "/redfish/v1/TypedCollections/role/later_page_failure": {
+      "status": 200,
+      "body": "{\"Members\":[{\"Id\":\"inline\",\"Name\":\"Synthetic resource\",\"AlternateRoleId\":\"DoNotFollowAlternate\",\"RoleId\":\"ReportedRoleId\",\"IsPredefined\":false,\"Restricted\":true,\"AssignedPrivileges\":[\"Login\",\"ConfigureComponents\",\"Login\"],\"OemPrivileges\":[\"SyntheticPrivilege\"]},{\"@odata.id\":\"/redfish/v1/TypedItems/role/a\"}],\"Members@odata.nextLink\":\"/redfish/v1/TypedCollections/role/later_page_failure?page=2\"}"
+    },
+    "/redfish/v1/TypedCollections/role/later_page_failure?page=2": {
+      "status": 403,
+      "body": "{}"
+    }
+  }
+}

@@ -23,23 +23,28 @@ fn parse_certificate_identifier(
   require_object(value)
   {
     json: value,
-    city: read_field(value, "City", string_value),
-    common_name: read_field(value, "CommonName", string_value),
-    country: read_field(value, "Country", string_value),
-    display_string: read_field(value, "DisplayString", string_value),
-    email: read_field(value, "Email", string_value),
-    organization: read_field(value, "Organization", string_value),
-    organizational_unit: read_field(value, "OrganizationalUnit", string_value),
-    state: read_field(value, "State", string_value),
-    additional_common_names: read_array(
-      value, "AdditionalCommonNames", string_value,
+    city: model_string(value, "City"),
+    common_name: model_string(value, "CommonName"),
+    country: model_string(value, "Country"),
+    display_string: model_string(value, "DisplayString"),
+    email: model_string(value, "Email"),
+    organization: model_string(value, "Organization"),
+    organizational_unit: model_string(value, "OrganizationalUnit"),
+    state: model_string(value, "State"),
+    additional_common_names: model_strings(value, "AdditionalCommonNames"),
+    additional_organizational_units: model_strings(
+      value, "AdditionalOrganizationalUnits",
     ),
-    additional_organizational_units: read_array(
-      value, "AdditionalOrganizationalUnits", string_value,
-    ),
-    alternative_names: read_array(value, "AlternativeNames", string_value),
-    domain_components: read_array(value, "DomainComponents", string_value),
+    alternative_names: model_strings(value, "AlternativeNames"),
+    domain_components: model_strings(value, "DomainComponents"),
   }
+}
+
+///|
+/// Reported SPDM slot only. Reading it does not communicate using SPDM.
+pub struct CertificateSPDM {
+  json : Json
+  slot_id : Field[Int64]
 }
 
 ///|
@@ -47,7 +52,7 @@ fn parse_certificate_identifier(
 pub struct Certificate {
   resource : Resource
   certificate_string : Field[String]
-  certificate_type : Field[String]
+  certificate_type : Field[CertificateType]
   fingerprint : Field[String]
   fingerprint_hash_algorithm : Field[String]
   serial_number : Field[String]
@@ -55,46 +60,58 @@ pub struct Certificate {
   uefi_signature_owner : Field[String]
   valid_not_after : Field[String]
   valid_not_before : Field[String]
-  certificate_usage_types : Field[Array[String]]
-  key_usage : Field[Array[String]]
+  certificate_usage_types : Field[Array[CertificateUsageType]]
+  key_usage : Field[Array[KeyUsage]]
   issuer : Field[CertificateIdentifier]
   subject : Field[CertificateIdentifier]
   status : Field[Health]
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[Json]
+  spdm : CertificateSPDM
 }
 
 ///|
+/// Go scalar/struct/nil-slice defaults; original presence stays in Resource.json.
+/// Issuer, Subject and Status are Value even when absent/null in the source.
+/// Full Entity, Status, action and write-only Password APIs remain unmapped.
 pub fn Resource::certificate(self : Resource) -> Certificate raise RedfishError {
+  let spdm = model_object(self.json, "SPDM")
+  let status = model_object(self.json, "Status")
   {
     resource: self,
-    certificate_string: read_field(self.json, "CertificateString", string_value),
-    certificate_type: read_field(self.json, "CertificateType", string_value),
-    fingerprint: read_field(self.json, "Fingerprint", string_value),
-    fingerprint_hash_algorithm: read_field(
+    certificate_string: model_string(self.json, "CertificateString"),
+    certificate_type: model_string(self.json, "CertificateType"),
+    fingerprint: model_string(self.json, "Fingerprint"),
+    fingerprint_hash_algorithm: model_string(
       self.json,
       "FingerprintHashAlgorithm",
-      string_value,
     ),
-    serial_number: read_field(self.json, "SerialNumber", string_value),
-    signature_algorithm: read_field(
-      self.json,
-      "SignatureAlgorithm",
-      string_value,
+    serial_number: model_string(self.json, "SerialNumber"),
+    signature_algorithm: model_string(self.json, "SignatureAlgorithm"),
+    uefi_signature_owner: model_string(self.json, "UefiSignatureOwner"),
+    valid_not_after: model_string(self.json, "ValidNotAfter"),
+    valid_not_before: model_string(self.json, "ValidNotBefore"),
+    certificate_usage_types: model_strings(self.json, "CertificateUsageTypes"),
+    key_usage: model_strings(self.json, "KeyUsage"),
+    issuer: Value(
+      parse_certificate_identifier(model_object(self.json, "Issuer")),
     ),
-    uefi_signature_owner: read_field(
-      self.json,
-      "UefiSignatureOwner",
-      string_value,
+    subject: Value(
+      parse_certificate_identifier(model_object(self.json, "Subject")),
     ),
-    valid_not_after: read_field(self.json, "ValidNotAfter", string_value),
-    valid_not_before: read_field(self.json, "ValidNotBefore", string_value),
-    certificate_usage_types: read_array(
-      self.json,
-      "CertificateUsageTypes",
-      string_value,
-    ),
-    key_usage: read_array(self.json, "KeyUsage", string_value),
-    issuer: read_field(self.json, "Issuer", parse_certificate_identifier),
-    subject: read_field(self.json, "Subject", parse_certificate_identifier),
-    status: read_field(self.json, "Status", parse_health),
+    status: Value({
+      json: status,
+      state: model_string(status, "State"),
+      health: model_string(status, "Health"),
+      health_rollup: model_string(status, "HealthRollup"),
+    }),
+    odata_context: model_string(self.json, "@odata.context"),
+    odata_type: model_string(self.json, "@odata.type"),
+    oem: read_field(self.json, "Oem", value => value),
+    spdm: {
+      json: spdm,
+      slot_id: model_optional(read_field(spdm, "SlotId", model_integer)),
+    },
   }
 }

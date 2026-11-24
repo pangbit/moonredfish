@@ -20,7 +20,7 @@ values, not every property, API, wire byte, request schedule or environment.
 ```sh
 python3 tools/test_parity.py
 # Optional evidence output, after all explicit expectations pass:
-python3 tools/test_parity.py --report /tmp/moonredfish-parity.json
+python3 tools/test_parity.py --report $TMPDIR/validation-output
 ```
 
 The runner uses the real typed GoFish `GetDrive` / `GetCollectionObjects[ComputerSystem]`
@@ -133,3 +133,9 @@ in `DecodeGenericEntity`; accepting trailing JSON here does not imply direct
 [collections]: https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/collection.go
 [entity]: https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/entity.go
 [auth]: https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/client.go
+
+The later [MFA case-matching repair](READONLY-27-FIX.md) covers only batch 27's
+selected fields and two certificate links. The other B09 observations above
+still apply to their original cases.
+
+后续仅修复批次 27 的 MFA 字段和两处证书链接，B09 的其他原始差异仍待处理。

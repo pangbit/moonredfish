@@ -20,6 +20,31 @@ fn extended_drive(item : @moonredfish.Drive) -> Json {
 }
 
 ///|
+fn drive_media_life_cases(fixture : String) -> Json raise {
+  guard @json.parse(fixture, preserve_number_repr=true) is Array(cases) else {
+    fail("expected synthetic drive cases")
+  }
+  @json.to_json(
+    cases.map(body => {
+      let resource = @moonredfish.parse_resource(
+        "/redfish/v1/Drives/Test", body,
+      )
+      try resource.drive() catch {
+        @moonredfish.InvalidResponse(_) => ({ "ok": false } : Json)
+        error => raise error
+      } noraise {
+        drive =>
+          match drive.predicted_media_life_left_percent {
+            Missing => fail("expected a nullable drive media life value")
+            Null => { "ok": true, "value": null }
+            Value(percent) => { "ok": true, "value": @json.to_json(percent) }
+          }
+      }
+    }),
+  )
+}
+
+///|
 fn extended_volume(item : @moonredfish.Volume) -> Json {
   let out = resource_record(item.resource, item.status)
   out["capacity_bytes"] = field_json(item.capacity_bytes)

@@ -7,8 +7,11 @@ pub suberror RedfishError {
   InvalidPath
   InvalidOptions
   InvalidResponse(String)
+  ParameterNotFound
+  ActionInfoNotSupported
   HttpStatus(Int32)
   DetailedHttpStatus(HttpDiagnostic)
+  NotModified
   ResponseTooLarge
   PageLimit
   PaginationCycle
@@ -23,6 +26,11 @@ pub suberror RedfishError {
 ///|
 /// A resource keeps its original JSON for optional and OEM fields.
 pub struct Resource {
+  priv consumed_singletons : Map[String, Bool]
+  priv mut etag : String
+  priv mut raw_data : Bytes
+  priv mut strip_etag_quotes : Bool
+  priv mut disable_etag_match : Bool
   uri : String
   id : String?
   name : String?
@@ -96,6 +104,11 @@ pub fn parse_resource(
     name: optional_string(value, "Name"),
     resource_type: optional_string(value, "@odata.type"),
     json: value,
+    consumed_singletons: Map([]),
+    etag: optional_string(value, "@odata.etag").unwrap_or(""),
+    raw_data: b"",
+    strip_etag_quotes: false,
+    disable_etag_match: false,
   }
 }
 
@@ -184,11 +197,20 @@ fn validate_endpoint(
 }
 
 ///|
-/// Native client. HTTP is permitted only for explicitly enabled loopback mocks.
-/// Not safe for concurrent login/logout; serialize session lifecycle operations.
-/// Each request opens a bounded, timeout-protected connection and never redirects.
+priv enum InventorySource {
+  Remote(String)
+  Snapshot(Map[String, Bytes])
+}
+
+///|
+/// Native Redfish client for a service or an in-memory inventory.
+/// Serialize session lifecycle operations on a connected client.
 struct Client {
-  endpoint : String
+  source : InventorySource
+  resource_get : async (Client, String, Map[String, String], ReadBudget?) -> (
+    @http.Response,
+    Bytes,
+  )
   timeout_ms : Int32
   max_response_bytes : Int32
   max_pages : Int32
@@ -196,6 +218,8 @@ struct Client {
   max_members : Int32
   max_total_response_bytes : Int32
   operation_timeout_ms : Int32
+  default_query_options : Array[QueryGroupOption]
+  mut service : Resource?
   trust : @tls.TrustedRoot
   mut token : String?
   mut session_uri : String?
@@ -215,6 +239,7 @@ pub fn Client::new(
   max_members~ : Int32 = 10000,
   max_total_response_bytes~ : Int32 = 16777216,
   operation_timeout_ms~ : Int32 = 60000,
+  default_query_options~ : Array[QueryGroupOption] = [],
 ) -> Client raise RedfishError {
   validate_endpoint(endpoint, allow_loopback_http)
   if timeout_ms <= 0 ||
@@ -229,16 +254,38 @@ pub fn Client::new(
     operation_timeout_ms <= 0 {
     raise InvalidOptions
   }
-  {
+  let config = ClientConfig::new(
     endpoint,
-    timeout_ms,
-    max_response_bytes,
-    max_pages,
-    detailed_errors,
-    max_members,
-    max_total_response_bytes,
-    operation_timeout_ms,
-    trust: match ca_file {
+    ca_file?,
+    timeout_ms~,
+    max_response_bytes~,
+    max_pages~,
+    detailed_errors~,
+    max_members~,
+    max_total_response_bytes~,
+    operation_timeout_ms~,
+    default_query_options~,
+  )
+  client_for_source(Remote(endpoint), config)
+}
+
+///|
+fn client_for_source(source : InventorySource, config : ClientConfig) -> Client {
+  {
+    source,
+    resource_get: async fn(client, path, headers, budget) {
+      client.request(Get, path, extra_headers=headers, budget?)
+    },
+    timeout_ms: config.timeout_ms,
+    max_response_bytes: config.max_response_bytes,
+    max_pages: config.max_pages,
+    detailed_errors: config.detailed_errors,
+    max_members: config.max_members,
+    max_total_response_bytes: config.max_total_response_bytes,
+    operation_timeout_ms: config.operation_timeout_ms,
+    default_query_options: config.default_query_options,
+    service: None,
+    trust: match config.ca_file {
       Some(path) => @tls.CustomPemFile(path)
       None => @tls.SystemRoot
     },
@@ -249,14 +296,73 @@ pub fn Client::new(
 }
 
 ///|
+/// Opens a read-only snapshot of JSON responses keyed by exact origin-relative
+/// Redfish paths, including any query string. A missing path yields HTTP 404.
+/// All reads use the in-memory snapshot and the usual inventory limits.
+pub fn Client::from_inventory(
+  resources : Map[String, Json],
+) -> Client raise RedfishError {
+  let bodies = Map([])
+  for path, resource in resources {
+    validate_path(path)
+    bodies[path] = @utf8.encode(resource.stringify())
+  }
+  client_for_source(Snapshot(bodies), ClientConfig::new(""))
+}
+
+///|
+fn Client::snapshot_response(
+  self : Client,
+  resources : Map[String, Bytes],
+  method_ : @http.RequestMethod,
+  path : String,
+  budget : ReadBudget?,
+) -> (@http.Response, Bytes) raise RedfishError {
+  let (code, data) = match method_ {
+    Get =>
+      match resources.get(path) {
+        Some(data) => (200, data)
+        None => (404, b"{}")
+      }
+    _ => (405, b"{}")
+  }
+  self.count_response_bytes(data.length(), 0, budget)
+  ({ code, reason: "", headers: {}, cookies: [], }, data)
+}
+
+///|
+fn Client::count_response_bytes(
+  self : Client,
+  count : Int32,
+  received : Int32,
+  budget : ReadBudget?,
+) -> Unit raise RedfishError {
+  if count > self.max_response_bytes - received {
+    raise ResponseTooLarge
+  }
+  if budget is Some(budget) {
+    if count > budget.remaining {
+      raise TotalResponseTooLarge
+    }
+    budget.remaining -= count
+  }
+}
+
+///|
 async fn Client::request(
   self : Client,
   meth : @http.RequestMethod,
   path : String,
   body? : Json,
   budget? : ReadBudget,
+  extra_headers? : Map[String, String],
 ) -> (@http.Response, Bytes) {
   validate_path(path)
+  let endpoint = match self.source {
+    Remote(endpoint) => endpoint
+    Snapshot(resources) =>
+      return self.snapshot_response(resources, meth, path, budget)
+  }
   @async.with_timeout(self.timeout_ms, async fn() {
     let headers : @http.Headers = {
       "Accept": "application/json",
@@ -267,7 +373,12 @@ async fn Client::request(
     if self.token is Some(token) {
       headers["X-Auth-Token"] = token
     }
-    let conn = @http.Client(self.endpoint, headers~, trust=self.trust)
+    if extra_headers is Some(extra_headers) {
+      for name, value in extra_headers {
+        headers[name] = value
+      }
+    }
+    let conn = @http.Client(endpoint, headers~, trust=self.trust)
     defer conn.close()
     let response = if body is Some(body) {
       conn.request(meth, path, extra_headers={
@@ -281,15 +392,7 @@ async fn Client::request(
     }
     let data = @buffer.Buffer()
     while conn.read_some(max_len=8192) is Some(chunk) {
-      if chunk.length() > self.max_response_bytes - data.length() {
-        raise ResponseTooLarge
-      }
-      if budget is Some(budget) {
-        if chunk.length() > budget.remaining {
-          raise TotalResponseTooLarge
-        }
-        budget.remaining -= chunk.length()
-      }
+      self.count_response_bytes(chunk.length(), data.length(), budget)
       data.write_bytes(chunk)
     }
     (response, data.to_bytes())
@@ -320,11 +423,32 @@ async fn Client::read_resource(
   path : String,
   budget? : ReadBudget,
 ) -> Resource {
-  let (response, data) = self.request(Get, path, budget?)
-  if response.code < 200 || response.code >= 300 {
+  self.read_resource_with_headers(path, Map([]), budget?)
+}
+
+///|
+async fn Client::read_resource_with_headers(
+  self : Client,
+  path : String,
+  headers : Map[String, String],
+  budget? : ReadBudget,
+) -> Resource {
+  let path = if path == "" { DefaultServiceRoot } else { path }
+  let (response, data) = (self.resource_get)(self, path, headers, budget)
+  if response.code == 304 {
+    raise NotModified
+  }
+  if ![200, 201, 202, 204].contains(response.code) {
     self.raise_http_status(response.code, data)
   }
-  parse_resource(path, decode_json(data))
+  let resource = parse_resource(path, decode_json(data))
+  if resource.etag.is_empty() {
+    if response.headers.get("Etag") is Some(etag) && !etag.is_empty() {
+      resource.etag = sanitize_etag(etag)
+    }
+  }
+  resource.raw_data = data
+  resource
 }
 
 ///|
@@ -433,6 +557,27 @@ pub async fn Client::login(
     self.session_changing = false
   }
   let collection = self.discover_session_collection()
+  self.login_with_collection(username, password, collection, lock_held=true)
+}
+
+///|
+async fn Client::login_with_collection(
+  self : Client,
+  username : String,
+  password : String,
+  collection : String,
+  lock_held~ : Bool = false,
+) -> Unit {
+  if self.token is Some(_) {
+    raise SessionAlreadyActive
+  }
+  if !lock_held {
+    if self.session_changing {
+      raise SessionBusy
+    }
+    self.session_changing = true
+  }
+  defer (if !lock_held { self.session_changing = false })
   let (response, data) = self.request(Post, collection, body={
     "UserName": username,
     "Password": password,
@@ -440,14 +585,10 @@ pub async fn Client::login(
   if response.code != 201 {
     self.raise_http_status(response.code, data)
   }
-  guard response.headers.get("X-Auth-Token") is Some(token) && !token.is_empty() else {
+  guard response.headers.get("X-Auth-Token") is Some(token) else {
     raise InvalidResponse("session token unavailable")
   }
-  for c in token {
-    if c <= ' ' || c >= '\u{7f}' {
-      raise InvalidResponse("invalid session token")
-    }
-  }
+  validate_session_token(token)
   guard response.headers.get("Location") is Some(uri) else {
     raise InvalidResponse("session location unavailable")
   }

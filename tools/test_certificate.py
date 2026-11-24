@@ -126,41 +126,10 @@ def item_ids(kind):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__); parser.add_argument("--report", type=Path); args = parser.parse_args()
-    cases, routes = make_cases(); observed = {}
-    with tempfile.TemporaryDirectory(prefix="moonredfish-certificate-") as tmp:
-        binary = Path(tmp) / "gofish-compare"
-        subprocess.run(["go", "build", "-mod=readonly", "-o", str(binary), "."], cwd=REPO / "tools/gofish", env=ENV, check=True, timeout=180)
-        for client, command in {"moonredfish": ["moon", "run", "examples/compare", "--target", "native", "--"], "gofish": [str(binary)]}.items():
-            with fixture(routes) as (endpoint, state):
-                output = run_adapter(client, command, "certificate", endpoint)["cases"]; traces = trace_cases(state["requests"], cases)
-                assert set(output) == {c["id"] for c in cases}
-                for case in cases:
-                    ident = case["id"]
-                    assert output[ident] == case["expected"][client], f"{client}: {ident}: {output[ident]!r} != {case['expected'][client]!r}"
-                    assert Counter(traces[ident]) == Counter(case["gets"][client]), f"{client}: {ident} requests differ: {traces[ident]}"
-                assert traces["startup"] == ([ROOT + "/"] if client == "gofish" else []) + [PREFIX]
-                assert not state["unexpected"] and state["login"] == state["logout"] == 0
-                observed[client] = {"observations": output, "request_sequences": traces}
-            print(client + ": certificate metadata/identities and explicit links checked without enrollment or trust changes")
-    matrix = json.loads((REPO / "docs/gofish/api-v0.27.0.json").read_text())
-    ids = {f["package"] + "::" + r["kind"] + "::" + r["name"] for f in matrix["files"] for r in f["symbols"]}
-    for case in cases:
-        case["item_ids"] = item_ids(case["kind"]); assert set(case["item_ids"]) <= ids
-        m, g = case["expected"]["moonredfish"], case["expected"]["gofish"]
-        case["relation"] = "same_selected_observation" if m == g else "both_reject" if not m["ok"] and not g["ok"] and m["value"] == g["value"] else "known_difference"
-    paths = ("certificate_inventory.mbt", "certificate_links.mbt", "inventory_fields.mbt", "inventory_links.mbt", "moonredfish.mbt",
-             "examples/compare/certificate.mbt", "examples/compare/pcie.mbt", "examples/compare/main.mbt", "tools/gofish/certificate.go",
-             "examples/compare/boot.mbt", "examples/compare/task.mbt", "tools/gofish/task.go", "tools/gofish/boot.go", "tools/gofish/pcie.go", "tools/gofish/main.go", "tools/test_certificate.py", "tools/test_gofish.py", "tools/test_parity.py")
-    report = {"reference": matrix["reference"], "subject_base_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip(),
-              "environment": {"os": platform.system(), "arch": platform.machine(), "go": subprocess.check_output(["go", "version"], text=True).strip(), "moon": subprocess.check_output(["moon", "version", "--all"], env=ENV, text=True).strip()},
-              "scope": "Selected Certificate/CertificateIdentifier reads and six bounded link APIs under the existing Field contract. No cryptographic validation, trust changes, enrollment, renewal, exception decision or physical BMC.",
-              "summary": dict(Counter(c["relation"] for c in cases)), "cases": [{k: v for k, v in c.items() if k != "expected"} for c in cases], "adapters": observed,
-              "fixtures_sha256": {u: hashlib.sha256(json.dumps(b).encode()).hexdigest() for u, b in routes.items()},
-              "source_sha256": {n: hashlib.sha256((REPO / n).read_bytes()).hexdigest() for n in paths}}
-    if args.report:
-        args.report.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
-    print(f"{len(cases)} certificate cases; {report['summary']}; no complete certificate/GoFish equivalence claim")
+    # Compatibility launcher only; current fixture/assertion logic lives in MoonBit.
+    import sys
+    subprocess.run(["moon", "run", "tools/test_resource_reads.mbtx", *sys.argv[1:]],
+                   cwd=REPO, env=ENV, check=True)
 
 
 if __name__ == "__main__":

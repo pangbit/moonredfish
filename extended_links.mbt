@@ -25,6 +25,113 @@ pub async fn Client::volumes(
 }
 
 ///|
+/// Reads the advertised Storage.Volumes collection with the shared typed reader.
+/// Successful volumes and per-URI failures can coexist. Missing or empty links
+/// return Null items without a request.
+pub async fn Storage::volumes(
+  self : Storage,
+  client : Client,
+) -> TypedCollection[Volume] {
+  let path = match self.resource.json {
+    { "Volumes": value, .. } => collection_link(value)
+    _ => ""
+  }
+  client.read_typed_collection(path, Resource::volume)
+}
+
+///|
+fn storage_link_paths(
+  owner : Resource,
+  key : String,
+) -> Field[Array[String]] raise RedfishError {
+  nested_field(owner.json, "Links", key, value => {
+    typed_collection_array(value).map(link_uri)
+  })
+}
+
+///|
+/// Follows Drive.Links.Volumes with the strict link-array reader.
+pub async fn Client::drive_volumes(
+  self : Client,
+  drive : Resource,
+) -> Field[Array[Volume]] {
+  self.read_link_array(storage_link_paths(drive, "Volumes"), Resource::volume)
+}
+
+///|
+/// Reads the drive's advertised volumes in link order, with failures keyed by URI.
+pub async fn Drive::volumes(
+  self : Drive,
+  client : Client,
+) -> TypedCollection[Volume] {
+  let paths = storage_link_paths(self.resource, "Volumes")
+  client.get_objects(paths.value().unwrap_or([]), Resource::volume)
+}
+
+///|
+/// Reads the volume's current member drives with the strict link-array reader.
+pub async fn Client::volume_drives(
+  self : Client,
+  volume : Resource,
+) -> Field[Array[Drive]] {
+  self.read_link_array(storage_link_paths(volume, "Drives"), Resource::drive)
+}
+
+///|
+/// Reads the dedicated spares assigned to this volume, stopping on the first error.
+pub async fn Client::volume_dedicated_spare_drives(
+  self : Client,
+  volume : Resource,
+) -> Field[Array[Drive]] {
+  self.read_link_array(
+    storage_link_paths(volume, "DedicatedSpareDrives"),
+    Resource::drive,
+  )
+}
+
+///|
+/// Returns readable member drives in advertised order and failures keyed by URI.
+pub async fn Volume::drives(
+  self : Volume,
+  client : Client,
+) -> TypedCollection[Drive] {
+  let paths = storage_link_paths(self.resource, "Drives")
+  client.get_objects(paths.value().unwrap_or([]), Resource::drive)
+}
+
+///|
+/// Returns readable dedicated spares in advertised order and failures keyed by URI.
+pub async fn Volume::dedicated_spare_drives(
+  self : Volume,
+  client : Client,
+) -> TypedCollection[Drive] {
+  let paths = storage_link_paths(self.resource, "DedicatedSpareDrives")
+  client.get_objects(paths.value().unwrap_or([]), Resource::drive)
+}
+
+///|
+/// Reads the volume's declared controllers, stopping on the first failure.
+pub async fn Client::volume_controllers(
+  self : Client,
+  volume : Resource,
+) -> Field[Array[StorageController]] {
+  self.read_link_array(
+    storage_link_paths(volume, "Controllers"),
+    Resource::storage_controller,
+  )
+}
+
+///|
+/// Returns readable controllers in link order with failures keyed by their URI.
+pub async fn Volume::controllers(
+  self : Volume,
+  client : Client,
+) -> TypedCollection[StorageController] {
+  let paths = storage_link_paths(self.resource, "Controllers")
+  client.get_objects(paths.value().unwrap_or([]), Resource::storage_controller)
+}
+
+///|
 /// Follows ComputerSystem or Manager.EthernetInterfaces within one bounded collection operation.
 pub async fn Client::ethernet_interfaces(
   self : Client,
@@ -34,6 +141,19 @@ pub async fn Client::ethernet_interfaces(
     Missing => Missing
     Null => Null
     Value(items) => Value(items.map(Resource::ethernet_interface))
+  }
+}
+
+///|
+/// Returns the validated EthernetInterface URIs advertised by this Port, in link order.
+/// Missing, null and empty arrays remain distinct.
+pub fn Port::ethernet_interface_links(
+  self : Port,
+) -> Field[Array[String]] raise RedfishError {
+  match read_field(self.resource.json, "Links", object_value) {
+    Missing => Missing
+    Null => Null
+    Value(links) => read_array(links, "EthernetInterfaces", link_uri)
   }
 }
 
@@ -48,6 +168,26 @@ pub async fn Client::network_adapters(
     Null => Null
     Value(items) => Value(items.map(Resource::network_adapter))
   }
+}
+
+///|
+/// Returns readable adapters in service order and failures keyed by URI.
+pub async fn ChassisInfo::network_adapters(
+  self : ChassisInfo,
+  client : Client,
+) -> TypedCollection[NetworkAdapter] {
+  let path = self.resource.link("NetworkAdapters").unwrap_or("")
+  client.get_collection_objects(path, Resource::network_adapter)
+}
+
+///|
+/// Reads the Port collection advertised by this adapter, keeping per-URI failures.
+pub async fn NetworkAdapter::ports(
+  self : NetworkAdapter,
+  client : Client,
+) -> TypedCollection[Port] {
+  let path = self.resource.link("Ports").unwrap_or("")
+  client.get_collection_objects(path, Resource::port)
 }
 
 ///|

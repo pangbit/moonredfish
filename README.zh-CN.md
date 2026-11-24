@@ -2,15 +2,32 @@
 
 [English](README.mbt.md)
 
-**版本状态：** Mooncakes 当前版本仍为 0.1.0。本文也介绍仅存在于 GitHub 当前源码的
-Unreleased 新 API 与示例；安装 0.1.0 不会获得这些新增内容，具体见
+**版本状态：** Mooncakes 当前版本仍为 0.1.0。本文也介绍源码检出中的
+Unreleased 新 API 与示例。安装 0.1.0 可使用已发布功能，具体见
 [CHANGELOG.md](CHANGELOG.md)。后续 registry 版本仅由维护者手动发布。
 
 面向 **MoonBit native** 应用的小型 Redfish 资产清单客户端。个人维护，Apache-2.0
 许可；不是 DMTF 认证产品，也不是 GoFish 的移植版。
 
 GoFish 完整对齐的[计划与逐项矩阵](docs/GOFISH_PARITY.md)已形成待审核草案；
-只读差分正在推进，见 [39 项证据与具体决策](docs/gofish/READONLY-01.md)。API 和安全取舍仍待明确，
+2026-11-16 已恢复单一 GoFish 行为对齐，见[账户修复](docs/gofish/READONLY-10.md)、
+[ActionInfo 默认值与 Double 边界](docs/gofish/READONLY-11.md)、
+[不支持元数据的发现行为](docs/gofish/READONLY-12.md)、
+[类型化 Key 读取](docs/gofish/READONLY-13.md)、
+[账户 Key 集合](docs/gofish/READONLY-14.md)、
+[类型化 GET 与证书默认值](docs/gofish/READONLY-15.md)、
+[直接类型化集合](docs/gofish/READONLY-16.md)、
+[账户/角色导航与返回类型迁移](docs/gofish/READONLY-17.md)、
+[服务单链接内联/GET/nil 生命周期](docs/gofish/READONLY-18.md)、
+[证书 owner/Boot 集合与返回契约迁移](docs/gofish/READONLY-19.md)、
+[证书位置/主体链接数组与部分结果](docs/gofish/READONLY-20.md)、
+[类型化虚拟介质读取与 URI 契约](docs/gofish/READONLY-21.md)、
+[虚拟介质集合与拥有者返回迁移](docs/gofish/READONLY-22.md)、
+[Role nil 导航与账户 SNMP 元数据](docs/gofish/READONLY-23.md)、
+[AccountService 策略类型化读取](docs/gofish/READONLY-24.md)、
+[精确数值策略读取](docs/gofish/READONLY-25.md)、
+[外部提供者核心视图及导航](docs/gofish/READONLY-26.md)、
+[MFA 设置及证书集合](docs/gofish/READONLY-27.md)及 [39 项原始证据](docs/gofish/READONLY-01.md)。
 当前子集支持不代表已与 GoFish 完整一致。新增 [DHCP/DNS/SLAAC 与接口策略读取](docs/gofish/READONLY-02.md)，
 沿用现有 Field API，不应用网络配置。新增 [PCIe 设备/功能及显式拓扑读取](docs/gofish/READONLY-03.md)，
 新增[启动配置、启动选项与 Secure Boot/数据库/签名读取](docs/gofish/READONLY-04.md)。
@@ -18,6 +35,7 @@ GoFish 完整对齐的[计划与逐项矩阵](docs/GOFISH_PARITY.md)已形成待
 新增[证书元数据/身份、服务/位置及系统/Boot/数据库/主体导航](docs/gofish/READONLY-06.md)。
 新增[虚拟介质状态、系统/管理器集合及服务器/客户端证书读取](docs/gofish/READONLY-07.md)。
 新增[动作参数元数据、允许值查询和显式注解读取](docs/gofish/READONLY-08.md)，不执行动作。
+新增[账户/角色身份、状态、权限声明及显式链接读取](docs/gofish/READONLY-09.md)，不修改账户或推导有效权限。
 默认值、严格解码等差异统一汇入[合并决策审阅](docs/gofish/DECISIONS.md)。
 
 ## 类型化硬件清单（Unreleased）
@@ -77,6 +95,12 @@ Linux CI 需要 OpenSSL 与 zlib 开发包，平台依赖见
 ```sh
 moon run examples/offline --target native
 ```
+
+在当前源码候选中运行 `moon run examples/inventory_snapshot --target native`，可从合成服务根
+盘点 CPU 和 DIMM、RAID 成员盘与热备盘，以及机箱温度。示例通过
+`Client::from_inventory` 读取内存快照。服务根声明的两台系统中有一台返回 404，
+`client.list_systems(root)` 报告该 URI，另一台继续完成清单。`client.systems()` 提供严格读取。
+依赖已缓存时，可用 `python3 tools/test_packaged_inventory.py` 在独立模块中用本地打包的 SDK 运行该示例。
 
 使用 `moon add pangbit/moonredfish@0.1.0` 安装 0.1.0，在调用方的 `moon.pkg` 中
 导入 `pangbit/moonredfish`。

@@ -77,6 +77,11 @@ async fn main {
     println(
       "offline synthetic drive: capacity=\{presence(drive.capacity_bytes)}, failure_predicted=\{presence(drive.failure_predicted)}",
     )
+    let simple = @moonredfish.parse_resource(
+      "/redfish/v1/Systems/demo/SimpleStorage/demo",
+      { "Devices": [{ "Name": "Synthetic disk", "CapacityBytes": 1024 }] },
+    ).simple_storage()
+    println("offline synthetic SimpleStorage devices: \{count(simple.devices)}")
     let pcie = @moonredfish.parse_resource("/redfish/v1/PCIeDevices/demo", {
       "PCIeInterface": { "LanesInUse": 4 },
       "ReadyToRemove": false,
@@ -137,6 +142,17 @@ async fn main {
     }).action_info()
     println(
       "offline synthetic action metadata: values=\{count(info.param_values("Mode", "String"))}",
+    )
+    let account = @moonredfish.parse_resource(
+      "/redfish/v1/AccountService/Accounts/demo",
+      { "Enabled": false, "AccountTypes": ["Redfish"] },
+    ).manager_account()
+    let role = @moonredfish.parse_resource(
+      "/redfish/v1/AccountService/Roles/demo",
+      { "AssignedPrivileges": ["Login"] },
+    ).role()
+    println(
+      "offline synthetic account metadata: enabled=\{presence(account.enabled)}, account types=\{count(account.account_types)}, role privileges=\{count(role.assigned_privileges)}",
     )
     let bios = @moonredfish.parse_resource("/redfish/v1/Systems/demo/Bios", {
       "Attributes": null,

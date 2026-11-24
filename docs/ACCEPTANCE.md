@@ -189,8 +189,8 @@ it does not treat either client as the sole oracle. See [COMPARISON.md](COMPARIS
   不提供设备写操作 API，但创建/删除会话仍会改变远端状态。
 - This is not GoFish/Swordfish feature parity, exhaustive schema coverage, or a performance benchmark.
   不代表 GoFish/Swordfish 功能对等、全 schema 覆盖或性能基准结论。
-- Keep registration identity and private operational evidence out of the repository.
-  报名身份信息和私密运维证据不得提交到仓库。
+- Keep private operational records out of public examples.
+  公开示例只使用合成数据。
 - Published 0.1.0 and source changes under Unreleased are distinct. Only the maintainer
   publishes subsequent versions manually.
   已发布的 0.1.0 与 Unreleased 源码改动须区分；后续版本仅由维护者手动发布。
@@ -206,6 +206,44 @@ linked collections, errors and shared limits. `tools/test_gofish.py` additionall
 具体字段、单位和现代资源边界见上述指南。离线硬件示例、原生单测和本机集成覆盖三态值、
 错误类型、未知状态、链接集合、错误及共享限制；GoFish 对照另覆盖 18 个固定 DMTF 文件
 与最小现代资源合成图。未进行真实 BMC 验证，也未发布 Mooncakes。
+
+### Release check for network and PCIe inventory / 网络与 PCIe 清单发布前检查
+
+Run these six suites inside a Linux guest with the pinned Go module and native
+dependencies cached. Each suite serves synthetic resources on guest loopback
+and checks the GET trace of both clients.
+
+```sh
+for suite in port_ethernet_links network_adapter_ports chassis_network_adapters chassis_pcie_devices pcie_device_functions system_pcie; do
+  python3 -B "tools/test_${suite}.py" || exit 1
+done
+```
+
+1. Follow a chassis through its network adapter and port to the advertised
+   Ethernet interface. For each separately tested partial read, check the
+   successful URIs in service order and the failure URI.
+2. Read PCIe devices and their functions from their advertised collection or
+   link array. Check a 404 between two successes, the initial URI for a page
+   failure and the exact set of GETs. For a device advertising both function
+   sources, check each reader's documented precedence. For each top-level system
+   array, check duplicate occurrences and multiple failed URIs. Only members of
+   the selected array should receive GETs, even when the system also links to
+   its chassis or advertises the other array. The strict readers must still stop
+   at the first missing member. [Source selection](INVENTORY.md)
+3. Check the hardware measurements offline with the commands below. The native
+   tests cover exact lane counts and integer clock speeds. The Go tests record
+   its handling of fractional clock speeds. The recorded numeric differences and
+   evidence needed for a nonstandard exception are in the [exception register](gofish/EXCEPTIONS.md).
+
+```sh
+moon test --frozen --target native --deny-warn pcie_test.mbt inventory_test.mbt memory_measurements_test.mbt inventory_fields_wbtest.mbt
+(cd tools/gofish && GOPROXY=off go test -mod=readonly -count=1 -run '^Test(HardwareSpeedReadings|MemoryInventoryMeasurements)$' .)
+python3 -B tools/test_drive_media_life.py
+```
+
+两条链路的通过条件包括成功项顺序、成员与分页错误的 URI 归属，以及只访问选定来源。
+双来源 PCIe 功能按各入口各自的契约断言。数值回归覆盖内存、CPU、风扇、PCIe lane
+与磁盘寿命。此项发布前检查覆盖上述硬件行为；整个库的验收步骤见页首。
 
 ## Extended inventory acceptance / 扩展清单验收
 

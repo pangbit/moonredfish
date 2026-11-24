@@ -1,0 +1,240 @@
+----
+import {
+  "moonbitlang/core/async", "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http", "moonbitlang/core/async/shell",
+  "moonbitlang/core/async/socket", "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env", "moonbitlang/core/json",
+}
+----
+// GET-only external provider core reads; no external authentication or configuration.
+// Usage: moon run tools/test_external_account_provider.mbtx [report.json]
+struct Case {
+  id : String
+  kind : String
+  uri : String
+  input : Json
+  expected : Map[String, Json]
+  prefix : Array[String]
+  members : Array[String]
+}
+fn route(routes : Map[String, (Int, String)], uri : String, body : Json, status~ : Int = 200) -> Unit { routes[uri] = (status, body.stringify()) }
+fn link(uri : String) -> Json { { "@odata.id": @json.to_json(uri) } }
+fn ok(value : Json) -> Json { { "ok": true, "error": "", "value": value } }
+fn error(category : String) -> Json { { "ok": false, "error": @json.to_json(category), "value": null } }
+fn both(value : Json) -> Map[String, Json] { Map([("moonredfish", value), ("gofish", value)]) }
+fn provider_projection(raw : Json) -> Json {
+  guard raw is Object(raw) else { abort("provider fixture") }
+  let values : Map[String, Json] = Map([])
+  values["AccountProviderType"] = { "state": "value", "value": raw.get("AccountProviderType").filter(v => v != @json.null).unwrap_or(@json.to_json("")) }
+  values["ServiceEnabled"] = { "state": "value", "value": raw.get("ServiceEnabled").filter(v => v != @json.null).unwrap_or(@json.to_json(false)) }
+  values["ServiceAddresses"] = match raw.get("ServiceAddresses") {
+    Some(Array(items)) => { "state": "value", "value": @json.to_json(items.map(v => if v == @json.null { @json.to_json("") } else { v })) }
+    _ => { "state": "nil" }
+  }
+  for key in ["Priority", "Retries", "TimeoutSeconds"] {
+    values[key] = match raw.get(key) {
+      Some(Number(_, repr=Some(text))) => { "state": "value", "decimal": @json.to_json(text) }
+      Some(value) if value != @json.null => { "state": "value", "decimal": @json.to_json(value.stringify()) }
+      _ => { "state": "nil" }
+    }
+  }
+  @json.to_json(values)
+}
+fn collection(items : Array[Json], failures : Map[String, Json]) -> Json {
+  { "ok": failures.is_empty(), "error": @json.to_json(if failures.is_empty() { "" } else { "collection" }),
+    "value": { "items": if items.is_empty() { { "state": "nil" } } else { { "state": "value", "value": @json.to_json(items) } }, "failures": @json.to_json(failures) } }
+}
+fn fixtures() -> (Array[Case], Map[String, (Int, String)]) raise {
+  let cases = []; let routes : Map[String, (Int, String)] = Map([])
+  route(routes, "/redfish/v1/", { "Id": "RootService" })
+  let inputs : Array[(String, String)] = [
+    ("absent", "{}"),
+    ("all_null", "{\"AccountProviderType\":null,\"Priority\":null,\"Retries\":null,\"ServiceAddresses\":null,\"ServiceEnabled\":null,\"TimeoutSeconds\":null}"),
+    ("zero", "{\"Priority\":0,\"Retries\":0,\"TimeoutSeconds\":0,\"ServiceEnabled\":false}"),
+    ("reported", "{\"AccountProviderType\":\"LDAPService\",\"Priority\":2,\"Retries\":3,\"TimeoutSeconds\":30,\"ServiceEnabled\":true,\"ServiceAddresses\":[\"ldaps://directory.invalid\",\"ldaps://directory.invalid\"],\"Authentication\":{\"Password\":null,\"Token\":null,\"KerberosKeytab\":null,\"EncryptionKey\":null}}"),
+    ("empty_addresses", "{\"ServiceAddresses\":[]}"),
+    ("null_address_members", "{\"ServiceAddresses\":[null,\"\",null]}"),
+    ("integer_endpoints", "{\"Priority\":18446744073709551615,\"Retries\":-9223372036854775808,\"TimeoutSeconds\":9223372036854775807}"),
+    ("future_type", "{\"AccountProviderType\":\"FutureProvider\",\"Retries\":-1,\"TimeoutSeconds\":-2}"),
+    ("reject_priority", "{\"Priority\":-1}"), ("reject_retries", "{\"Retries\":1.0}"),
+    ("reject_timeout", "{\"TimeoutSeconds\":9223372036854775808}"),
+    ("reject_enabled", "{\"ServiceEnabled\":1}"), ("reject_addresses", "{\"ServiceAddresses\":[false]}"),
+    ("reject_type", "{\"AccountProviderType\":true}"), ("denied", "{}"), ("outside", "{}"),
+  ]
+  for (id, text) in inputs {
+    let uri = if id == "outside" { "/outside" } else { "/redfish/v1/ProviderReads/" + id }
+    let input = @json.parse(text, preserve_number_repr=true)
+    let expected = if id.has_prefix("reject_") { Map([("moonredfish", error("invalid_response")), ("gofish", error("json_type"))]) } else if id == "denied" { both(error("http")) } else { both(ok(provider_projection(input))) }
+    if id == "outside" { expected["moonredfish"] = error("invalid_path") }
+    route(routes, uri, input, status=if id == "denied" { 403 } else { 200 })
+    cases.push({ id, kind: "get", uri, input, expected, prefix: if id == "outside" { [] } else { [uri] }, members: [] })
+  }
+  for shape in ["absent", "null", "reported", "link_only", "wrong_nested"] {
+    let uri = "/redfish/v1/ProviderService/" + shape
+    let raw : Map[String, Json] = Map([]); let projected : Map[String, Json] = Map([])
+    for key in ["ActiveDirectory", "LDAP", "OAuth2", "TACACSplus"] {
+      let provider : Json = match shape {
+        "reported" => { "AccountProviderType": @json.to_json(key), "ServiceEnabled": true, "Priority": 1, "Retries": 2, "TimeoutSeconds": 20, "ServiceAddresses": ["https://synthetic.invalid"] }
+        "link_only" => link("/redfish/v1/NeverFetched/" + key)
+        _ => {}
+      }
+      projected[key] = provider_projection(provider)
+      if shape == "null" { raw[key] = @json.null } else if shape != "absent" { raw[key] = provider }
+    }
+    if shape == "wrong_nested" { raw["LDAP"] = [] }
+    let input = @json.to_json(raw); route(routes, uri, input)
+    let expected = if shape == "wrong_nested" { Map([("moonredfish", error("invalid_response")), ("gofish", error("json_type"))]) } else { both(ok(@json.to_json(projected))) }
+    cases.push({ id: "embedded_" + shape, kind: "embedded", uri, input, expected, prefix: [uri], members: [] })
+  }
+  for shape in ["nil_link", "absent_members", "empty_members", "paged", "partial", "late_page_failure"] {
+    let uri = if shape == "nil_link" { "" } else { "/redfish/v1/ProviderCollections/" + shape }
+    let prefix = []; let members = []; let items : Array[Json] = []; let failures : Map[String, Json] = Map([])
+    let input : Map[String, Json] = Map([])
+    if shape != "nil_link" {
+      prefix.push(uri)
+      if shape != "absent_members" { input["Members"] = [] }
+      if ["paged", "partial", "late_page_failure"].contains(shape) {
+        let next = uri + "?page=2&opaque=a%2Fb"; prefix.push(next)
+        let inline : Json = { "Id": "Inline", "AccountProviderType": "LDAPService", "ServiceAddresses": [] }
+        input["Members"] = @json.to_json([inline]); input["Members@odata.nextLink"] = @json.to_json(next)
+        items.push(provider_projection(inline))
+        if shape == "late_page_failure" { route(routes, next, {}, status=403); failures[uri] = "http" } else {
+          let target = uri + "/member"; let denied = uri + "/denied"
+          let fetched : Json = { "@odata.id": @json.to_json(target), "Id": "Fetched", "AccountProviderType": "OAuth2", "ServiceEnabled": true, "Priority": 0 }
+          let refs = [link(target), link(target)]; if shape == "partial" { refs.push(link(denied)); failures[denied] = "http"; route(routes, denied, {}, status=403) }
+          // Member request order follows the collection, with the denial last.
+          members.push(target); members.push(target); if shape == "partial" { members.push(denied) }
+          route(routes, target, fetched); route(routes, next, { "Members": @json.to_json(refs) })
+          items.push(provider_projection(fetched)); items.push(provider_projection(fetched))
+        }
+      }
+      route(routes, uri, @json.to_json(input))
+    }
+    cases.push({ id: "list_" + shape, kind: "list", uri, input: @json.to_json(input), expected: both(collection(items, failures)), prefix, members })
+  }
+  for shape in ["absent", "null", "empty_link", "href", "paged", "partial"] {
+    let uri = "/redfish/v1/ProviderOwners/" + shape; let page = uri + "/providers"
+    let input : Map[String, Json] = Map([]); let prefix = [uri]; let members = []; let items : Array[Json] = []; let failures : Map[String, Json] = Map([])
+    match shape {
+      "null" => input["AdditionalExternalAccountProviders"] = @json.null
+      "empty_link" => input["AdditionalExternalAccountProviders"] = link("")
+      "href" => input["AdditionalExternalAccountProviders"] = { "@odata.id": "", "href": @json.to_json(page) }
+      "paged" | "partial" => input["AdditionalExternalAccountProviders"] = link(page)
+      _ => ()
+    }
+    if ["href", "paged", "partial"].contains(shape) {
+      prefix.push(page)
+      let inline : Json = { "Id": "Inline", "AccountProviderType": "ActiveDirectoryService", "ServiceEnabled": true }
+      items.push(provider_projection(inline)); let page_json : Map[String, Json] = Map([("Members", @json.to_json([inline]))])
+      if shape != "href" {
+        let next = page + "?page=2"; let target = page + "/member"; prefix.push(next); members.push(target)
+        page_json["Members@odata.nextLink"] = @json.to_json(next)
+        let fetched : Json = { "@odata.id": @json.to_json(target), "Id": "Fetched", "AccountProviderType": "TACACSplus", "ServiceAddresses": ["synthetic.invalid:49"] }
+        route(routes, target, fetched); items.push(provider_projection(fetched)); let refs = [link(target)]
+        if shape == "partial" { let denied = page + "/denied"; members.push(denied); refs.push(link(denied)); failures[denied] = "http"; route(routes, denied, {}, status=403) }
+        route(routes, next, { "Members": @json.to_json(refs) })
+      }
+      route(routes, page, @json.to_json(page_json))
+    }
+    route(routes, uri, @json.to_json(input))
+    cases.push({ id: "additional_" + shape, kind: "additional", uri, input: @json.to_json(input), expected: both(collection(items, failures)), prefix, members })
+  }
+  for shape in ["absent", "null", "paged", "partial"] {
+    let uri = "/redfish/v1/ProviderCertificates/" + shape; let page = uri + "/certificates"
+    let input : Map[String, Json] = Map([]); let prefix = [uri]; let members = []; let items : Array[Json] = []; let failures : Map[String, Json] = Map([])
+    if shape == "null" { input["Certificates"] = @json.null }
+    if shape == "paged" || shape == "partial" {
+      input["Certificates"] = link(page); let next = page + "?page=2"; prefix.push(page); prefix.push(next)
+      let target = page + "/member"; members.push(target); members.push(target)
+      route(routes, page, { "Members": [{ "Id": "Inline" }], "Members@odata.nextLink": @json.to_json(next) })
+      items.push({ "uri": "", "id": "Inline" }); let refs = [link(target), link(target)]
+      for _ in 0..<2 { items.push({ "uri": @json.to_json(target), "id": "Fetched" }) }
+      route(routes, target, { "@odata.id": @json.to_json(target), "Id": "Fetched" })
+      if shape == "partial" { let denied = page + "/denied"; members.push(denied); refs.push(link(denied)); failures[denied] = "http"; route(routes, denied, {}, status=403) }
+      route(routes, next, { "Members": @json.to_json(refs) })
+    }
+    route(routes, uri, @json.to_json(input))
+    cases.push({ id: "certificates_" + shape, kind: "certificates", uri, input: @json.to_json(input), expected: both(collection(items, failures)), prefix, members })
+  }
+  assert_eq(cases.length(), 37)
+  (cases, routes)
+}
+async fn command(program : String, args : Array[String], cwd : String) -> String {
+  let result = @shell.Cmd(program, args, cwd~, env={ "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" }).output(timeout_ms=180000)
+  result.check(); result.stdout().trim().to_owned()
+}
+async fn main {
+  let args = @env.args(); if args.length() == 2 && args[1] == "--help" { println("Usage: moon run tools/test_external_account_provider.mbtx [report.json]"); return }; guard args.length() <= 2 else { fail("expected optional report path") }
+  let root = @shell.Cmd("git", ["rev-parse", "--show-toplevel"]).output(); root.check(); let repo = root.stdout().trim().to_owned()
+  let (cases, routes) = fixtures(); let manifest = "/redfish/v1/ExternalProviderTests"
+  route(routes, manifest, { "Cases": @json.to_json(cases.map(c => ({ "ID": @json.to_json(c.id), "URI": @json.to_json(c.uri), "Kind": @json.to_json(c.kind) } : Json))) })
+  let tmp = @fs.tmpdir(prefix="moonredfish-external-provider-"); defer @fs.rmdir(tmp, recursive=true)
+  let go_build = ["build", "-mod=readonly", "-o", tmp + "/gofish-compare", "."]
+  let native_build = ["build", "--target", "native", "--release", "--deny-warn", "--frozen", "examples/compare"]
+  ignore(command("go", go_build, repo + "/tools/gofish")); ignore(command("moon", native_build, repo))
+  let builds : Json = [ { "program": "go", "args": @json.to_json(go_build), "cwd": @json.to_json(repo + "/tools/gofish") }, { "program": "moon", "args": @json.to_json(native_build), "cwd": @json.to_json(repo) } ]
+  let adapters : Map[String, Json] = Map([])
+  for client in ["moonredfish", "gofish"] {
+    let binary = if client == "moonredfish" { repo + "/_build/native/release/build/examples/compare/compare.exe" } else { tmp + "/gofish-compare" }
+    let before = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+    let go_info = if client == "gofish" { command("go", ["version", "-m", binary], repo) } else { "" }
+    let server = @http.Server(@socket.Addr::new(0x7f000001, 0)); defer server.close()
+    let requests : Array[String] = []; let unexpected : Array[String] = []
+    @async.with_task_group(async fn(group) {
+      group.spawn_bg(async fn() {
+        server.run_forever(async fn(request, conn) {
+          if request.meth != Get || !routes.contains(request.path) { unexpected.push(request.path) }
+          requests.push(request.path); let (status, body) = routes.get(request.path).unwrap_or((405, "{}"))
+          conn.send_response(status, "Synthetic", extra_headers={ "Content-Type": "application/json", "Content-Length": @utf8.encode(body).length().to_string(), "Connection": "close" })
+          conn.write_string(body); conn.end_response()
+        })
+      })
+      let argv = ["external-provider", "http://127.0.0.1:" + server.addr.port().to_string(), "-"]
+      guard @json.parse(command(binary, argv, repo)) is { "cases": Object(values), .. } else { fail("adapter output") }
+      let after = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned(); assert_eq(before, after); assert_eq(values.length(), cases.length())
+      let startup = if client == "gofish" { ["/redfish/v1/", manifest] } else { [manifest] }; assert_eq(requests[:startup.length()].to_owned(), startup)
+      let mut offset = startup.length()
+      for case in cases {
+        assert_eq(values[case.id], case.expected[client], msg=client + ": " + case.id)
+        let prefix = case.prefix.copy(); if client == "gofish" && case.id == "outside" { prefix.push("/outside") }
+        assert_eq(requests[offset:offset+prefix.length()].to_owned(), prefix, msg=client + ": prefix " + case.id); offset += prefix.length()
+        let actual = requests[offset:offset+case.members.length()].to_owned(); let wanted = case.members.copy()
+        if client == "gofish" { actual.sort(); wanted.sort() }; assert_eq(actual, wanted, msg=client + ": members " + case.id); offset += wanted.length()
+      }
+      assert_eq(offset, requests.length()); assert_eq(unexpected, [])
+      adapters[client] = { "observations": @json.to_json(values), "request_sequence": @json.to_json(requests), "execution": { "program": @json.to_json(binary), "args": @json.to_json(argv), "cwd": @json.to_json(repo), "sha256_before": @json.to_json(before), "sha256_after": @json.to_json(after), "go_build_info": @json.to_json(go_info) } }
+      group.return_immediately()
+    })
+    println(client + ": 37 external provider cases and exact GET sequence verified; runtime digest stable")
+  }
+  let summary : Map[String, Int] = Map([])
+  let observations = cases.map(c => {
+    let native = c.expected["moonredfish"]; let go = c.expected["gofish"]
+    let relation = if native == go { "same_selected_observation" } else if native is { "ok": False, .. } && go is { "ok": False, .. } { "both_reject" } else { "known_difference" }
+    summary[relation] = summary.get(relation).unwrap_or(0) + 1
+    let go_prefix = c.prefix.copy(); if c.id == "outside" { go_prefix.push("/outside") }
+    ({ "id": @json.to_json(c.id), "kind": @json.to_json(c.kind), "uri": @json.to_json(c.uri), "input": c.input, "expected": @json.to_json(c.expected), "expected_request_prefix": { "moonredfish": @json.to_json(c.prefix), "gofish": @json.to_json(go_prefix) }, "expected_member_requests": @json.to_json(c.members), "relation": @json.to_json(relation) } : Json)
+  })
+  assert_eq(summary.get("same_selected_observation"), Some(29)); assert_eq(summary.get("both_reject"), Some(7)); assert_eq(summary.get("known_difference"), Some(1))
+  let paths = ["service_links.mbt", "service_links_test.mbt", "external_account_provider.mbt", "external_account_provider_test.mbt", "examples/compare/external_account_provider.mbt", "tools/gofish/external_account_provider.go", "certificate_links.mbt", "tools/test_account_policy.mbtx", "account_policy_test.mbt", "examples/compare/account_policy.mbt", "tools/gofish/account_policy.go", "tools/test_external_account_provider.mbtx", "account_service.mbt", "account_service_test.mbt", "examples/compare/account_service.mbt", "tools/gofish/account_service.go", "tools/test_account_service.mbtx", "account_links.mbt", "account_inventory.mbt", "account_snmp.mbt", "account_snmp_test.mbt", "account_navigation_test.mbt", "account_test.mbt", "resource_reads.mbt", "typed_collections.mbt", "typed_collections_test.mbt", "key_collection.mbt", "model_decode.mbt", "inventory.mbt", "inventory_fields.mbt", "inventory_links.mbt", "moonredfish.mbt", "diagnostics.mbt", "moon.mod", "moon.pkg", "pkg.generated.mbti", "examples/compare/account_settings.mbt", "examples/compare/account.mbt", "examples/compare/typed_collections.mbt", "examples/compare/certificate.mbt", "examples/compare/key_collection.mbt", "examples/compare/action_info.mbt", "examples/compare/pcie.mbt", "examples/compare/boot.mbt", "examples/compare/parity.mbt", "examples/compare/main.mbt", "examples/compare/moon.pkg", "tools/gofish/account_settings.go", "tools/gofish/account.go", "tools/gofish/typed_collections.go", "tools/gofish/certificate.go", "tools/gofish/key_collection.go", "tools/gofish/action_info.go", "tools/gofish/pcie.go", "tools/gofish/boot.go", "tools/gofish/parity.go", "tools/gofish/main.go", "tools/gofish/go.mod", "tools/gofish/go.sum", "tools/test_account_settings.mbtx", "tools/test_account.py", ".github/workflows/ci.yml"]
+  let source : Map[String, Json] = Map([])
+  for path in paths { source[path] = @json.to_json(command("shasum", ["-a", "256", repo + "/" + path], repo)[0:64].to_owned()) }
+  let wire : Map[String, Json] = Map([]); let hashes : Map[String, Json] = Map([])
+  for uri, (status, body) in routes {
+    let digest = @shell.Cmd("shasum", ["-a", "256"], stdin=Text(body)).output(); digest.check()
+    hashes[uri] = @json.to_json(digest.stdout()[0:64].to_owned()); wire[uri] = { "status": @json.to_json(status), "body": @json.to_json(body) }
+  }
+  let matrix = @json.parse(@fs.read_text(repo + "/docs/gofish/api-v0.27.0.json")); guard matrix is { "reference": reference, .. } else { fail("reference") }
+  let cache = command("go", ["env", "GOMODCACHE"], repo + "/tools/gofish"); let refs : Map[String, Json] = Map([])
+  for file in ["resource.go", "manageraccount.go", "role.go", "eventdestination.go", "accountservice.go", "types.go", "entity.go", "collection.go", "externalaccountprovider.go", "certificate.go"] { refs["schemas/" + file] = @json.to_json(command("shasum", ["-a", "256", cache + "/github.com/stmcginnis/gofish@v0.27.0/schemas/" + file], repo)[0:64].to_owned()) }
+  let report : Json = {
+    "reference": reference, "reference_source_sha256": @json.to_json(refs), "subject_commit": @json.to_json(command("git", ["rev-parse", "HEAD"], repo)), "subject_parent_commit": @json.to_json(command("git", ["rev-parse", "HEAD^"], repo)), "subject_worktree_status": @json.to_json(command("git", ["status", "--porcelain=v1"], repo)),
+    "environment": { "os": @json.to_json(command("uname", ["-s"], repo)), "arch": @json.to_json(command("uname", ["-m"], repo)), "go": @json.to_json(command("go", ["version"], repo)), "moon": @json.to_json(command("moon", ["version", "--all"], repo)) },
+    "build_commands": builds, "execution_environment": { "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" },
+    "scope": "ExternalAccountProvider six non-secret core fields, four AccountService embedded views, bounded typed GET, direct/AdditionalExternalAccountProviders collection and existing certificate navigation. Normal nil/default/empty/order/duplicate/inline/paged/partial results, selected integer endpoints and type failures; actual request traces and runtime hashes. No authentication, settings, privileges, secrets or controls. Authentication/protocol/role-mapping/full Entity/Status/raw/error APIs, 32-bit Go, scheduling and remaining path/limit gaps remain; selected error representation and /outside difference retained, zero DMTF exceptions. No historical evidence backfill.",
+    "item_ids": ["schemas::type::ExternalAccountProvider", "schemas::field::ExternalAccountProvider.AccountProviderType", "schemas::field::ExternalAccountProvider.Priority", "schemas::field::ExternalAccountProvider.Retries", "schemas::field::ExternalAccountProvider.ServiceAddresses", "schemas::field::ExternalAccountProvider.ServiceEnabled", "schemas::field::ExternalAccountProvider.TimeoutSeconds", "schemas::function::GetExternalAccountProvider", "schemas::function::ListReferencedExternalAccountProviders", "schemas::method::*AccountService.AdditionalExternalAccountProviders", "schemas::method::*ExternalAccountProvider.Certificates", "schemas::field::AccountService.ActiveDirectory", "schemas::field::AccountService.LDAP", "schemas::field::AccountService.OAuth2", "schemas::field::AccountService.TACACSplus"],
+    "summary": @json.to_json(summary), "cases": @json.to_json(observations), "adapters": @json.to_json(adapters), "source_sha256": @json.to_json(source), "wire_fixtures": @json.to_json(wire), "fixtures_sha256": @json.to_json(hashes),
+  }
+  if args.length() == 2 { @fs.write_text(args[1], report.stringify(indent=2) + "\n") }
+  println("37 external provider cases: 29 selected agreements, seven both reject, one retained path difference; zero exceptions")
+}

@@ -1,22 +1,18 @@
 # GoFish parity plan / GoFish 完整对齐计划
 
-**Open contract — 2026-11-11. Read-only differential work and unambiguous fixes authorized.**
-**持续推进只读差分与无歧义修复；跨语言 API、安全和重大兼容取舍仍待明确决策。无实机控制或发布。**
+**This project measures read-only behavior against the pinned GoFish reference.**
+**本文记录与固定 GoFish 版本的只读对照。**
 
-[Read-only batch 01 / 只读证据 01](gofish/READONLY-01.md): 39 measured cases,
-22 known differences, one integer-validation defect fixed.
-[Read-only batch 02 / 只读实现 02](gofish/READONLY-02.md) adds DHCP/DNS/SLAAC/policy
-read fields. Current mappings after [ActionInfo batch 08](gofish/READONLY-08.md):
-462 P / 11,118 U / 0 V. [Consolidated decisions](gofish/DECISIONS.md) collect the open
-default, strict-decoder, vendor-coercion, collection and safety choices.
-[Confirmed-defect exceptions](gofish/EXCEPTIONS.md) now follow the user-approved two-DMTF
-verification rule; no exception is established yet. Normal functionality still targets GoFish.
-[ActionInfo routing review](gofish/ACTION-INFO-ROUTING-01.md) reproduces the pinned GoFish
-selection, but both DMTF references lack an established comparable selector; its gate remains unmet.
-用户已确认双 DMTF 核实后的缺陷例外原则，当前尚无已核实例外；普通功能仍以 GoFish 为准。
-[Eight same-input official numeric observations](gofish/OFFICIAL-NUMBERS-01.md) now exist;
-generic reader results do not establish typed-field validation equivalence.
-已补充八个官方同输入实测，但通用读取不等于同形字段校验一致。
+The [comparison summary](gofish/PUBLIC-EVIDENCE.md) records the measured read-only
+subset and its synthetic harnesses. The [item matrix](gofish/api-v0.27.0.json) lists
+1113 candidate mappings, 10,467 unmapped items and zero verified parity items.
+The [alignment decisions](gofish/DECISIONS.md) track the remaining decoder, collection,
+path and error contracts. The [DMTF exception register](gofish/EXCEPTIONS.md) records
+zero verified exceptions.
+
+[公开验证记录](gofish/PUBLIC-EVIDENCE.md)列出只读对照及合成脚本。[逐项矩阵](gofish/api-v0.27.0.json)
+包含 1113 个候选映射、10,467 个未映射条目和零个完整验证项。剩余的解码、集合、路径及错误契约
+见[对齐取舍](gofish/DECISIONS.md)。[DMTF 例外登记](gofish/EXCEPTIONS.md)中已核实例外为零。
 
 The target is every public capability of the fixed GoFish version, including Redfish,
 Swordfish, OEM extensions and support APIs. Current moonredfish is a selected read-only
@@ -102,7 +98,7 @@ or mapping candidate; `V` = verified under an approved contract. Initial invento
 234 `P` and 11,346 `U` rows, including embeds, and **zero `V`**. A `P` field may have a
 selected-value test, but is not equivalent across null/default/error/serialization cases.
 Initial statuses refer to the subject baseline; later candidate mappings are versioned
-by the evidence batches. Current totals are 462 P / 11,118 U / 0 V after batch 08.
+by the evidence batches. Current totals are 1113 P / 10,467 U / 0 V.
 They are not a claim about untested behavior or future work.
 
 `U` 是未映射差距/未验证，`P` 是已有子集或映射候选，`V` 才表示按已批准契约验证。
@@ -117,7 +113,7 @@ They are not a claim about untested behavior or future work.
 | Query and entity / 查询与对象 | `$expand`/levels/fallback, skip/top helpers, embedded resolution, collection concurrency/partial errors, ETag/304 Reload/Refresh, update diff/allowed fields | Pagination/deduplication and bounded link traversal; no query/ETag cache API; raw JSON is not equivalent | P1, P4 |
 | Current inventory families / 已有模型 | Full ComputerSystem/Chassis/Manager, Processor/Memory, Thermal/Power, Sensor/Fan/PowerSupply, Storage/Drive/Volume, network, logs, firmware and Bios types/links/actions | Selected fields and selected reads only; remaining properties, links, enums, serialization and actions are gaps | P2, P4/P5 |
 | Remaining Redfish / 其余 Redfish | PCIe/CXL/NVMe, fabrics/ports/zones, memory domains, processors/metrics, facilities/cooling/power distribution, batteries, assembly, OS/containers/VM, aggregation/composition/automation, all remaining listed files | Selected PCIeDevice/PCIeFunction/PCIeInterface and Boot/BootOption/SecureBoot/database/signature reads now exist; all remaining fields/models/actions remain gaps | P3; actions P4/P5 |
-| Schema/registry/security / 模型注册表与安全 | JSON schemas, message/attribute/privilege/feature registries, accounts/roles/external providers, certificates/enrollment, secure boot, keys, licenses, component integrity | Selected SecureBoot/database/signature and certificate/identity reads with service/location navigation; remaining typed models and controls are gaps | P3, P5 |
+| Schema/registry/security / 模型注册表与安全 | JSON schemas, message/attribute/privilege/feature registries, accounts/roles/external providers, certificates/enrollment, secure boot, keys, licenses, component integrity | Selected SecureBoot/database/signature, certificate/identity and account/role reads with explicit navigation; remaining typed models and controls are gaps | P3, P5 |
 | Tasks/jobs/events/telemetry / 任务、作业、事件、遥测 | Task monitor and Retry-After, asynchronous results/channels, job lifecycle, subscriptions and event models, reports/definitions/triggers | Selected TaskService/Task/Message reads and explicit links; monitor/polling/jobs/events/telemetry and all controls remain gaps | P3 reads; P4/P5 mutations |
 | BIOS/boot/media / BIOS、启动、介质 | Settings/apply times, password/reset operations, boot updates, virtual-media insert/eject | Current BIOS attributes, selected Boot/BootOption and VirtualMedia reads; settings/control remain gaps | P3 reads; P4/P5 mutations |
 | Firmware and diagnostics / 固件与诊断 | SimpleUpdate/start/activate, uploads/multipart, image stores, raw log download, diagnostic actions, clear log | Firmware metadata and log entries only | P3 downloads; P5 mutations |
@@ -143,24 +139,24 @@ in addition to the symbol matrix. Sources are pinned, never floating main.
 
 | ID | Reference behavior / GoFish | Current behavior / moonredfish | Required acceptance / 验收与决策 |
 | --- | --- | --- | --- |
-| B01 | [Connect][client] immediately reads ServiceRoot, then configures auth | `Client::new` is lazy; login does its own discovery | Request sequence, failure timing and authentication precedence; D-API |
-| B02 | [ClientConfig][client] accepts HTTP and optional `Insecure`; custom transports can change behavior | HTTPS verification mandatory; HTTP only explicit numeric loopback | Valid/invalid trust chain, hostname, HTTP, custom CA/client and defaults; D-SAFE |
+| B01 | [Connect][client] immediately reads ServiceRoot, then configures auth | `Client::new` is lazy; `connect`/`connect_default` eagerly cache ServiceRoot and avoid duplicate discovery | Request sequence, failure timing and authentication precedence; D-API |
+| B02 | [ClientConfig][client] accepts HTTP and optional `Insecure`; custom transports can change behavior | HTTPS verification mandatory; HTTP only explicit loopback (numeric IP or `localhost`) | Valid/invalid trust chain, hostname, HTTP, custom CA/client and defaults; D-SAFE |
 | B03 | Go `http.Client` and injected client determine redirect/proxy/HTTP2/connection behavior | Per-request async client; redirects rejected, connection closed | Redirect chain, credential propagation, proxy/TLS/keep-alive/context tests with synthetic credentials; D-SAFE. Exact dependency behavior needs differential measurement |
 | B04 | No corresponding collection-size/aggregate-byte budgets in [collection traversal][collections]; default HTTP client has no overall request timeout | Mandatory bounded request/operation/response/member/page limits | Boundary/time/cancellation cases; choosing finite limits preserves a difference; D-SAFE |
-| B05 | Collections can return successful members plus `CollectionError`, preserve source order, and resolve members concurrently | Fails whole call; deduplicates member links; no partial inventory | Duplicate/failed member, page failure, ordering, concurrency and collection-loop tests; do not sort away an observable difference |
-| B06 | Embedded members with an ID can be used directly; expand/fallback can change requests | Retrieves advertised member URI; no auto-expand | Match inline/full/member-link, missing ID, expand depth/failure and request traces |
-| B07 | Go structs have scalar zero defaults and pointer/nil fields; [typed model declarations][models] vary by property | `Field` distinguishes Missing/Null/Value | Per-field missing/null/zero/false/empty/unknown-enum cases; approve translated representation under D-API |
+| B05 | Collections can return successful members plus `CollectionError`, preserve source order, and resolve members concurrently | Legacy inventory/member readers fail whole calls and deduplicate; typed collection readers preserve order, duplicates and partial items with per-URI failures, resolving sequentially | Duplicate/failed member, page failure, ordering, concurrency and collection-loop tests; do not sort away an observable difference |
+| B06 | Embedded members with an ID can be used directly; expand/fallback can change requests | Legacy readers GET advertised member URIs; typed readers consume Id-bearing inline members without a GET; no auto-expand | Match inline/full/member-link, missing ID, expand depth/failure and request traces |
+| B07 | Go structs have scalar zero defaults and pointer/nil fields; [typed model declarations][models] vary by property | Strict inventory views use `Field` for Missing/Null/Value; selected GoFish-aligned views use Go scalar/nil defaults and retain raw presence in JSON | Per-field missing/null/zero/false/empty/unknown-enum cases; approve translated representation under D-API |
 | B08 | Native Go integer/uint/float types vary; invalid values depend on each decoder | Selected numeric fields use Double or Int32; phase-two integers capped at 2^53−1 | Exact signed/unsigned bounds, architecture width, fractions and large integers; no rounding or narrowing may be hidden |
 | B09 | JSON behavior follows `encoding/json` plus custom unmarshallers | Rejects duplicate keys and invalid UTF-8; selected-field type checks | Duplicate/case-variant keys, invalid UTF-8, malformed/trailing JSON, unknown fields, nested arrays: differential measurement required; do not call either decoder “the same” |
 | B10 | [CreateSession][sessions] uses generic POST success handling, reads token/Location and normalizes Location | Requires 201, nonempty valid token and constrained session Location; has discovery fallback | Status 200/201/202/204, missing/malformed headers, absolute/unusual Location, root 401/403; D-SAFE |
 | B11 | [Logout][client] returns no error; cleanup failures remain internal; canceled context is replaced | Logout reports errors, handles 401/404 as expiry, retains failures; scoped cleanup has deadline and error precedence | Success/expiry/error/cancel and client reuse tests; D-API/D-SAFE |
 | B12 | [Error.Error][errors] can include raw server body; opt-in HTTP dumps contain request/response data | Minimized errors and examples; no equivalent full dump API | Exact structured error/content contract; synthetic secret canaries; D-SAFE |
-| B13 | Raw requests accept 200/201/202/204, special 304 sentinel; [Reload/Refresh][entity] preserve cache/ETag behavior | Generic GET accepts 2xx then decodes JSON; no raw response/304 API | Every status class, empty body, headers, 304 identity, 412 and ETag controls |
+| B13 | Raw requests accept 200/201/202/204, special 304 sentinel; [Reload/Refresh][entity] preserve cache/ETag behavior | Conditional reads and raw `get_response` accept only 200/201/202/204; 304 preserves response plus NotModified; query/ETag controls exist; no arbitrary-method raw API | Every status class, empty body, headers, 304 identity, 412, query and ETag controls |
 | B14 | Distinct legacy/modern resource types; subsystem accessors may expose legacy fan/supply types | Some legacy and modern views share MoonBit structs | One-to-one documented type mapping, all properties and resource identity; existing adapter's extra modern GET is not API parity |
 | B15 | [Task monitor][tasks] models 202/Location/Retry-After, progress and final response | No task API | Accepted ≠ completed; scripted clock, missing task body, cancel, monitor errors, final resource/header semantics |
 | B16 | [Dell ExecuteWithRetry][dell] retries selected failures and optionally resets iDRAC | No automatic control retry/reset | Timeout-after-acceptance/duplicate action cases; explicit decision before copying retry/reset behavior; D-SAFE |
 | B17 | Generic update helpers compute diffs, allowed fields, embedded values, ETag headers; actions may use legacy and new task wrappers | No general mutation/update helper | Exact payload omission/null/zero, headers, method/URI, result/error and no unintended replay; P4/P5 gate |
-| B18 | User-Agent, default headers, custom headers, raw bodies, multipart boundary and request ordering are observable | Different headers/encoding, fixed request options | D-API defines whether these bytes are part of parity; ignored fields must be approved explicitly, not silently normalized |
+| B18 | User-Agent, default headers, custom headers, raw bodies, multipart boundary and request ordering are observable | Native default headers/encoding and bounded custom GET headers; no arbitrary-method raw body or multipart API | D-API defines whether these bytes are part of parity; ignored fields must be approved explicitly, not silently normalized |
 
 A stricter behavior is still a difference. An optional compatibility entry point could
 preserve today's strict interface, but would not make the **entire library** behavior
@@ -170,20 +166,31 @@ by this plan; do not implement a second framework before D-API/D-SAFE are decide
 “更严格”仍然是差异。增加兼容入口可保留现有严格接口，但不能因此声称整个库零差异；
 替换默认行为又影响现有调用方。本计划不擅自选择其中之一，也不先做双套框架。
 
-## 5. Decisions needed before implementation / 开发前待审核决策
+## 5. Approved P1-A contract / P1-A 已批准契约
 
-| Decision | Concrete proposal / 建议审核内容 | Consequence / 影响 |
+Decision record: **2026-11-18**. The user approved MoonBit-native semantic mapping with
+public safety exceptions. This is not Go source/ABI compatibility and does not satisfy a
+literal zero-difference claim while exceptions remain. Unresolved rows block only their
+affected implementations; they are not silently excluded from the long-term target.
+
+决策记录：用户已批准“MoonBit 原生语义映射＋公开安全例外”。这不是 Go 源码/ABI 兼容；
+例外保留期间不宣称字面零差异。未决行只阻塞受影响实现，不悄然退出长期目标。
+
+| Decision | Approved contract / 已批准契约 | Consequence / 影响 |
 | --- | --- | --- |
 | D-REF | Keep GoFish v0.27.0 + exact commit as the full target, including deprecated/public support/OEM APIs | A later version is a separate baseline change, not silent scope growth |
-| D-API | Approve **one-to-one MoonBit API translation with equivalent observable semantics**. Map Go pointers/nil, multiple returns/errors, context/channels/callbacks, raw HTTP response/client interfaces and embedding explicitly | Literal Go source/ABI compatibility is impossible for a native MoonBit API. If literal API identity is required, revise architecture to a Go-backed binding; do not call a translation identical |
-| D-SAFE | Decide B02–B04/B10–B12/B16/B18 individually: match reference semantics, or retain a documented exception | Any retained exception means the “no differences” target is not met. Compatibility profile/default migration and backward compatibility must be selected explicitly |
-| D-PLATFORM | Minimum test environments: existing Linux x86_64 + macOS arm64. Add Linux arm64, macOS x86_64 and Windows x86_64 to the proposed target; assess all other requested Go OS/architecture targets before declaring universal parity | Existing two-platform CI does not imply all Go platforms. Missing build/runtime evidence stays U |
-| D-HARDWARE | Approve simulator-based semantic implementation first; keep physical interoperability as a separate pending gate with exact models, firmware, versions and permissions | No physical BMC/storage/PDU access is authorized now. Simulator success cannot satisfy the physical gate |
-| D-CONTROL | Review P4/P5/P6 action list and side-effect classification before authorizing control development; any later physical execution needs separate target-specific authority | Approval of this planning document alone never runs an action or authorizes all device changes |
+| D-API | Use one-to-one MoonBit-native semantic mapping. Translate pointers/nil, multiple returns/errors, context/cancellation, callbacks/task groups, raw HTTP response/client interfaces and embedding explicitly; public result types remain in the public facade | No Go source/ABI identity claim. Each affected row records its native shape and observable contract before V |
+| D-SAFE | Retain public safety exceptions S01–S06 in [the consolidated register](gofish/DECISIONS.md): verified TLS except explicit loopback HTTP, no redirects/per-request close, bounded work, strict session validation and visible logout errors, minimized diagnostics, and the `/redfish/v1` path allowlist | These are approved compatibility exceptions, not verified GoFish defects; affected rows cannot establish literal parity. Other B05/B09/B13/B18 behavior remains open |
+| D-PLATFORM | Use existing Linux x86_64 + macOS arm64 as the minimum for this batch. Add Linux arm64, macOS x86_64 and Windows x86_64 before broader platform claims | Two-platform evidence does not imply all Go platforms; missing evidence stays U |
+| D-HARDWARE | Use synthetic/simulator semantics first; keep physical interoperability as a separate pending gate with exact models, firmware, versions and permissions | No physical access is authorized; simulator success cannot satisfy the physical gate |
+| D-CONTROL | P1-A remains read-only. P4/P5/P6 action classification and control development require separate approval; physical actions require target-specific authority | This contract and plan approval do not authorize device-mutating development or execution |
 
-中文审核要点：固定参考版本；确认“API 一致”是跨语言一对一语义映射还是 Go 源码/ABI
-兼容；逐项决定安全行为冲突，不能用保留差异冒充零差异；明确平台与硬件验收边界；
-控制开发及实机操作分开授权。用户已要求继续无歧义的只读差分和修复；受未决契约影响的实现保持开放。
+P0 therefore has an explicit baseline for unaffected P1-A work, not an assertion that every
+API/safety conflict is resolved. The matrix keeps every unresolved item visible with its
+acceptance requirements.
+
+P0 仅为不受影响的 P1-A 工作提供明确基线，不表示全部 API/安全冲突已经解决。矩阵继续
+保留每个未决项及验收要求。
 
 ## 6. Staged delivery / 分阶段交付
 
@@ -289,7 +296,7 @@ go mod verify
 go list -m -f '{{.Dir}}' github.com/stmcginnis/gofish
 cd ../..
 # Supply the module directory printed above; parses local source only.
-go run tools/gofish_inventory.go /path/to/gofish@v0.27.0 > /tmp/gofish-source-index.json
+go run tools/gofish_inventory.go /path/to/gofish@v0.27.0 > gofish-source-index.json
 ```
 
 Inventory validation on 2026-11-11: `go mod verify` passed; Go's package loader listed

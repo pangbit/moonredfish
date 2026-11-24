@@ -36,19 +36,50 @@ fn parse_message(value : Json) -> Message raise RedfishError {
 /// Read-only reported TaskService data; raw JSON is retained.
 pub struct TaskService {
   resource : Resource
-  completed_task_overwrite_policy : Field[String]
+  completed_task_overwrite_policy : Field[TaskServiceOverWritePolicy]
   date_time : Field[String]
   life_cycle_event_on_task_state_change : Field[Bool]
   service_enabled : Field[Bool]
   task_auto_delete_timeout_minutes : Field[Int32]
   task_monitor_auto_expiry_seconds : Field[Int32]
   status : Field[Health]
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[Json]
+  priv tasks_path : String
 }
 
 ///|
+/// Decodes TaskService metadata while preserving existing Int32 and Field behavior.
+///
+/// ```mbt check
+/// test {
+///   let service = @moonredfish.parse_resource("/redfish/v1/TaskService", {
+///     "@odata.type": "#TaskService.v1_3_0.TaskService",
+///     "CompletedTaskOverWritePolicy": "Manual",
+///     "Tasks": { "@odata.id": "/redfish/v1/TaskService/Tasks" },
+///   }).task_service()
+///   assert_eq(service.odata_type.value(), Some("#TaskService.v1_3_0.TaskService"))
+///   assert_eq(
+///     service.completed_task_overwrite_policy.value(),
+///     Some(@moonredfish.ManualTaskServiceOverWritePolicy),
+///   )
+///   assert_eq(@moonredfish.OldestTaskServiceOverWritePolicy, "Oldest")
+///   let read = async fn(client : @moonredfish.Client, uri : String) {
+///     ignore(client.get_task_service(uri))
+///     ignore(client.list_referenced_task_services(uri).failures)
+///     ignore(service.tasks(client).items)
+///   }
+///   ignore(read)
+/// }
+/// ```
 pub fn Resource::task_service(
   self : Resource,
 ) -> TaskService raise RedfishError {
+  let tasks_path = match self.json {
+    { "Tasks": value, .. } => collection_link(value)
+    _ => ""
+  }
   {
     resource: self,
     completed_task_overwrite_policy: read_field(
@@ -74,6 +105,10 @@ pub fn Resource::task_service(
       count_value,
     ),
     status: read_field(self.json, "Status", parse_health),
+    odata_context: model_string(self.json, "@odata.context"),
+    odata_type: model_string(self.json, "@odata.type"),
+    oem: read_field(self.json, "Oem", value => value),
+    tasks_path,
   }
 }
 
@@ -85,15 +120,47 @@ pub struct Task {
   estimated_duration : Field[String]
   start_time : Field[String]
   task_monitor : Field[String]
-  task_state : Field[String]
+  task_state : Field[TaskState]
   task_status : Field[String]
   hide_payload : Field[Bool]
   percent_complete : Field[Int32]
   messages : Field[Array[Message]]
+  payload : Payload
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[Json]
+  priv sub_tasks_path : String
 }
 
 ///|
+/// Decodes Task metadata without polling or executing it. Payload exposes only
+/// HTTPOperation and TargetURI; HTTPHeaders and JSONBody remain untyped.
+///
+/// ```mbt check
+/// test {
+///   let task = @moonredfish.parse_resource("/redfish/v1/TaskService/Tasks/1", {
+///     "@odata.type": "#Task.v1_7_4.Task",
+///     "TaskState": "Completed",
+///     "Payload": { "HttpOperation": "POST", "TargetUri": "/redfish/v1/Systems/1" },
+///   }).task()
+///   assert_eq(task.task_state.value(), Some(@moonredfish.CompletedTaskState))
+///   assert_eq(task.payload.http_operation.value(), Some("POST"))
+///   assert_eq(task.payload.target_uri.value(), Some("/redfish/v1/Systems/1"))
+///   let read = async fn(client : @moonredfish.Client, uri : String) {
+///     ignore(client.get_task(uri))
+///     ignore(client.list_referenced_tasks(uri).failures)
+///     ignore(task.sub_tasks(client).items)
+///     ignore(task.created_resources(client).items)
+///   }
+///   ignore(read)
+/// }
+/// ```
 pub fn Resource::task(self : Resource) -> Task raise RedfishError {
+  let sub_tasks_path = match self.json {
+    { "SubTasks": value, .. } => collection_link(value)
+    _ => ""
+  }
+  let payload = model_object(self.json, "Payload")
   {
     resource: self,
     end_time: read_field(self.json, "EndTime", string_value),
@@ -105,5 +172,13 @@ pub fn Resource::task(self : Resource) -> Task raise RedfishError {
     hide_payload: read_field(self.json, "HidePayload", bool_value),
     percent_complete: read_field(self.json, "PercentComplete", count_value),
     messages: read_array(self.json, "Messages", parse_message),
+    payload: {
+      http_operation: model_string(payload, "HttpOperation"),
+      target_uri: model_string(payload, "TargetUri"),
+    },
+    odata_context: model_string(self.json, "@odata.context"),
+    odata_type: model_string(self.json, "@odata.type"),
+    oem: read_field(self.json, "Oem", value => value),
+    sub_tasks_path,
   }
 }

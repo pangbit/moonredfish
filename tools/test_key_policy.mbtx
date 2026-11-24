@@ -1,0 +1,387 @@
+----
+import {
+  "moonbitlang/core/async", "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http", "moonbitlang/core/async/shell",
+  "moonbitlang/core/async/socket", "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env", "moonbitlang/core/json",
+}
+----
+
+// KeyPolicy reads against pinned GoFish. Synthetic GET-only loopback data.
+// Usage: moon run tools/test_key_policy.mbtx [report.json]
+struct Case {
+  id : String
+  operation : String
+  uri : String
+  input : Json
+  expected : Map[String, Json]
+  prefix : Map[String, Array[String]]
+  members : Map[String, Array[String]]
+  sort_members : Bool
+}
+
+fn add_case(
+  cases : Array[Case], id : String, operation : String, uri : String, input : Json,
+  native : Json, go : Json, prefix : Array[String], go_prefix? : Array[String],
+  members~ : Array[String] = [], go_members? : Array[String], sort_members~ : Bool = false,
+) -> Unit {
+  let go_prefix = go_prefix.unwrap_or(prefix)
+  let go_members = go_members.unwrap_or(members)
+  cases.push({
+    id, operation, uri, input,
+    expected: Map([("moonredfish", native), ("gofish", go)]),
+    prefix: Map([("moonredfish", prefix), ("gofish", go_prefix)]),
+    members: Map([("moonredfish", members), ("gofish", go_members)]),
+    sort_members,
+  })
+}
+
+fn route(routes : Map[String, (Int, String)], uri : String, body : Json, status~ : Int = 200) -> Unit {
+  routes[uri] = (status, body.stringify())
+}
+fn link(uri : String) -> Json { { "@odata.id": @json.to_json(uri) } }
+fn success(value : Json) -> Json { { "ok": true, "error": "", "value": value } }
+fn failure(kind : String) -> Json { { "ok": false, "error": @json.to_json(kind), "value": null } }
+fn scalar(fields : Map[String, Json], key : String) -> Json {
+  let value : Json = match fields.get(key) {
+    None | Some(Null) => ""
+    Some(String(value)) => @json.to_json(value)
+    _ => abort("invalid expected scalar")
+  }
+  { "state": "value", "value": value }
+}
+fn boolean(fields : Map[String, Json], key : String) -> Json {
+  let value = match fields.get(key) {
+    None | Some(Null) => false
+    Some(True) => true
+    Some(False) => false
+    _ => abort("invalid expected boolean")
+  }
+  { "state": "value", "value": @json.to_json(value) }
+}
+fn object(fields : Map[String, Json], key : String) -> Map[String, Json] {
+  match fields.get(key) {
+    None | Some(Null) => Map([])
+    Some(Object(value)) => value
+    _ => abort("invalid expected object")
+  }
+}
+fn string_list(fields : Map[String, Json], key : String) -> Json {
+  match fields.get(key) {
+    None | Some(Null) => { "state": "nil" }
+    Some(Array(items)) => {
+      let values = items.map(item => if item is Null { @json.to_json("") } else { item })
+      { "state": "value", "value": @json.to_json(values) }
+    }
+    _ => abort("invalid expected list")
+  }
+}
+fn policy_projection(input : Json, uri : String, id : String) -> Json {
+  guard input is Object(fields) else { abort("expected policy object") }
+  let nvmeof = object(fields, "NVMeoF")
+  let oem : Json = match fields.get("Oem") {
+    None => { "state": "missing" }
+    Some(Null) => { "state": "nil" }
+    Some(value) => { "state": "value", "value": value }
+  }
+  {
+    "uri": @json.to_json(uri), "id": @json.to_json(id),
+    "fields": {
+      "IsDefault": boolean(fields, "IsDefault"),
+      "KeyPolicyType": scalar(fields, "KeyPolicyType"),
+      "ODataContext": scalar(fields, "@odata.context"),
+      "ODataType": scalar(fields, "@odata.type"),
+      "Oem": oem,
+      "NVMeoF": {
+        "CipherSuiteAllowList": string_list(nvmeof, "CipherSuiteAllowList"),
+        "DHGroupAllowList": string_list(nvmeof, "DHGroupAllowList"),
+        "OEMSecurityProtocolAllowList": string_list(nvmeof, "OEMSecurityProtocolAllowList"),
+        "SecureHashAllowList": string_list(nvmeof, "SecureHashAllowList"),
+        "SecurityProtocolAllowList": string_list(nvmeof, "SecurityProtocolAllowList"),
+        "SecurityTransportAllowList": string_list(nvmeof, "SecurityTransportAllowList"),
+      },
+    },
+  }
+}
+fn collection_observation(items : Array[Json], failures : Map[String, Json]) -> Json {
+  {
+    "ok": failures.is_empty(), "error": @json.to_json(if failures.is_empty() { "" } else { "collection" }),
+    "value": {
+      "items": if items.is_empty() { { "state": "nil" } } else { { "state": "value", "value": @json.to_json(items) } },
+      "failures": @json.to_json(failures),
+    },
+  }
+}
+
+fn add_direct(cases : Array[Case], id : String, body : Json, error? : String = "") -> Unit {
+  let uri = if id == "outside" { "/outside/key-policy" } else { "/redfish/v1/KeyPolicyReads/" + id }
+  let fields : Map[String, Json] = { "@odata.id": @json.to_json(uri), "Id": @json.to_json(id), "Name": "Synthetic policy" }
+  guard body is Object(body) else { abort("policy body must be an object") }
+  for key, value in body { fields[key] = value }
+  let input = @json.to_json(fields)
+  let native = if error == "json_type" {
+    failure("invalid_response")
+  } else if error == "http" {
+    failure("http")
+  } else if id == "outside" {
+    failure("invalid_path")
+  } else {
+    success(policy_projection(input, uri, id))
+  }
+  let go = if error == "json_type" {
+    failure("json_type")
+  } else if id == "outside" {
+    success(policy_projection(input, uri, id))
+  } else {
+    native
+  }
+  add_case(cases, id, "get", uri, input, native, go, if id == "outside" { [] } else { [uri] }, go_prefix=[uri])
+}
+
+fn full_policy() -> Json {
+  {
+    "@odata.context": "/redfish/v1/$metadata#KeyPolicy.KeyPolicy",
+    "@odata.type": "#KeyPolicy.v1_0_1.KeyPolicy",
+    "Oem": { "Synthetic": true }, "IsDefault": true, "KeyPolicyType": "NVMeoF",
+    "NVMeoF": {
+      "CipherSuiteAllowList": ["TLS_AES_128_GCM_SHA256", "TLS_AES_256_GCM_SHA384", "TLS_AES_128_GCM_SHA256"],
+      "DHGroupAllowList": ["FFDHE2048", "FFDHE3072", "FFDHE4096", "FFDHE6144", "FFDHE8192"],
+      "OEMSecurityProtocolAllowList": ["vendor", null, "vendor"],
+      "SecureHashAllowList": ["SHA256", "SHA512"],
+      "SecurityProtocolAllowList": ["DHHC", "TLS_PSK", "OEM"],
+      "SecurityTransportAllowList": ["TLSv2", "TLSv3"],
+    },
+  }
+}
+fn list_body(values : Array[Json]) -> Json {
+  let fields : Map[String, Json] = Map([])
+  for name in ["CipherSuiteAllowList", "DHGroupAllowList", "OEMSecurityProtocolAllowList", "SecureHashAllowList", "SecurityProtocolAllowList", "SecurityTransportAllowList"] {
+    fields[name] = @json.to_json(values)
+  }
+  { "NVMeoF": @json.to_json(fields) }
+}
+
+fn direct_fixtures(cases : Array[Case]) -> Unit {
+  add_direct(cases, "full", full_policy())
+  add_direct(cases, "missing", {})
+  add_direct(cases, "null", {
+    "IsDefault": null, "KeyPolicyType": null, "NVMeoF": null, "Oem": null,
+  })
+  add_direct(cases, "empty_lists", list_body([]))
+  add_direct(cases, "null_list_members", list_body([null]))
+  add_direct(cases, "future", {
+    "KeyPolicyType": "FuturePolicy",
+    "NVMeoF": {
+      "CipherSuiteAllowList": ["FutureCipher"], "DHGroupAllowList": ["FutureGroup"],
+      "OEMSecurityProtocolAllowList": ["FutureOEM"], "SecureHashAllowList": ["FutureHash"],
+      "SecurityProtocolAllowList": ["FutureProtocol"], "SecurityTransportAllowList": ["FutureTransport"],
+    },
+  })
+  add_direct(cases, "malformed_default", { "IsDefault": "true" }, error="json_type")
+  add_direct(cases, "malformed_type", { "KeyPolicyType": 1 }, error="json_type")
+  add_direct(cases, "malformed_nested", { "NVMeoF": true }, error="json_type")
+  add_direct(cases, "malformed_list", { "NVMeoF": { "CipherSuiteAllowList": [false] } }, error="json_type")
+  add_direct(cases, "denied", {}, error="http")
+  add_direct(cases, "outside", {})
+}
+
+fn collection_fixtures(cases : Array[Case], routes : Map[String, (Int, String)]) -> Unit {
+  let nil = collection_observation([], Map([]))
+  add_case(cases, "collection_nil", "list", "", null, nil, nil, [])
+  for shape in ["empty", "missing_members", "null_members"] {
+    let uri = "/redfish/v1/KeyPolicyCollections/" + shape
+    let body : Json = if shape == "empty" { { "Members": [] } } else if shape == "missing_members" { {} } else { { "Members": null } }
+    route(routes, uri, body)
+    add_case(cases, "collection_" + shape, "list", uri, body, nil, nil, [uri])
+  }
+  let a = "/redfish/v1/KeyPolicyItems/a"
+  let b = "/redfish/v1/KeyPolicyItems/b"
+  let denied = "/redfish/v1/KeyPolicyItems/denied"
+  let a_body : Json = { "Id": "a", "@odata.id": @json.to_json(a), "IsDefault": true, "KeyPolicyType": "NVMeoF" }
+  let b_body : Json = { "Id": "b", "@odata.id": @json.to_json(b) }
+  let inline_body : Json = { "Id": "inline", "IsDefault": true, "KeyPolicyType": "NVMeoF" }
+  route(routes, a, a_body)
+  route(routes, b, b_body)
+  route(routes, denied, {}, status=403)
+  let pa = policy_projection(a_body, a, "a")
+  let pb = policy_projection(b_body, b, "b")
+  let pi = policy_projection(inline_body, "", "inline")
+  let paged = "/redfish/v1/KeyPolicyCollections/paged"
+  let next = paged + "?page=2&opaque=a%2Fb"
+  route(routes, paged, { "Members": [link(b), inline_body, link(a)], "Members@odata.nextLink": @json.to_json(next) })
+  route(routes, next, { "Members": [link(a)] })
+  let paged_expected = collection_observation([pb, pi, pa, pa], Map([]))
+  add_case(cases, "collection_paged", "list", paged, null, paged_expected, paged_expected, [paged, next], members=[b, a, a], sort_members=true)
+  let partial = "/redfish/v1/KeyPolicyCollections/partial"
+  route(routes, partial, { "Members": [link(a), link(denied), link(b)] })
+  let partial_expected = collection_observation([pa, pb], Map([(denied, "http")]))
+  add_case(cases, "collection_partial", "list", partial, null, partial_expected, partial_expected, [partial], members=[a, denied, b], sort_members=true)
+  let later = "/redfish/v1/KeyPolicyCollections/later"
+  let later_next = later + "?page=2"
+  route(routes, later, { "Members": [inline_body, link(b)], "Members@odata.nextLink": @json.to_json(later_next) })
+  route(routes, later_next, {}, status=403)
+  let later_expected = collection_observation([pi, pb], Map([(later, "http")]))
+  add_case(cases, "collection_later", "list", later, null, later_expected, later_expected, [later, later_next], members=[b], sort_members=true)
+  let denied_page = "/redfish/v1/KeyPolicyCollections/denied"
+  route(routes, denied_page, {}, status=403)
+  let denied_expected = collection_observation([], Map([(denied_page, "http")]))
+  add_case(cases, "collection_denied", "list", denied_page, null, denied_expected, denied_expected, [denied_page])
+}
+
+fn fixtures() -> (Array[Case], Map[String, (Int, String)]) raise {
+  let cases = []
+  let routes : Map[String, (Int, String)] = Map([])
+  route(routes, "/redfish/v1/", { "Id": "RootService" })
+  direct_fixtures(cases)
+  for case in cases { route(routes, case.uri, case.input, status=if case.id == "denied" { 403 } else { 200 }) }
+  collection_fixtures(cases, routes)
+  assert_eq(cases.length(), 20)
+  (cases, routes)
+}
+
+async fn command(program : String, args : Array[String], cwd : String) -> String {
+  let result = @shell.Cmd(program, args, cwd~, env={ "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" }).output(timeout_ms=180000)
+  errdefer {
+    println("command failed: " + program + " " + @json.to_json(args).stringify())
+    println(result.stdout())
+    println(result.stderr())
+  }
+  result.check()
+  result.stdout().trim().to_owned()
+}
+
+async fn main {
+  let args = @env.args()
+  guard args.length() <= 2 else { fail("expected optional report path") }
+  let root = @shell.Cmd("git", ["rev-parse", "--show-toplevel"]).output(); root.check()
+  let repo = root.stdout().trim().to_owned()
+  let (cases, routes) = fixtures()
+  let manifest = "/redfish/v1/KeyPolicyTests"
+  route(routes, manifest, { "Cases": @json.to_json(cases.map(c => ({ "ID": @json.to_json(c.id), "URI": @json.to_json(c.uri), "Operation": @json.to_json(c.operation) } : Json))) })
+  let tmp = @fs.tmpdir(prefix="moonredfish-key-policy-")
+  defer @fs.rmdir(tmp, recursive=true)
+  let go_build = ["build", "-mod=readonly", "-o", tmp + "/gofish-compare", "."]
+  let native_build = ["build", "--target", "native", "--release", "--deny-warn", "--frozen", "examples/compare"]
+  ignore(command("go", go_build, repo + "/tools/gofish"))
+  ignore(command("moon", native_build, repo))
+  let builds : Json = [
+    { "program": "go", "args": @json.to_json(go_build), "cwd": @json.to_json(repo + "/tools/gofish") },
+    { "program": "moon", "args": @json.to_json(native_build), "cwd": @json.to_json(repo) },
+  ]
+  let adapters : Map[String, Json] = Map([])
+  for client in ["moonredfish", "gofish"] {
+    let binary = if client == "moonredfish" { repo + "/_build/native/release/build/examples/compare/compare.exe" } else { tmp + "/gofish-compare" }
+    let before = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+    let go_info = if client == "gofish" { command("go", ["version", "-m", binary], repo) } else { "" }
+    let server = @http.Server(@socket.Addr::new(0x7f000001, 0))
+    defer server.close()
+    let requests : Array[String] = []
+    let unexpected : Array[String] = []
+    @async.with_task_group(async fn(group) {
+      group.spawn_bg(async fn() {
+        server.run_forever(async fn(request, conn) {
+          if request.meth != Get || !routes.contains(request.path) { unexpected.push(request.path) }
+          requests.push(request.path)
+          let (status, body) = routes.get(request.path).unwrap_or((405, "{}"))
+          conn.send_response(status, "Synthetic", extra_headers={ "Content-Type": "application/json", "Content-Length": @utf8.encode(body).length().to_string(), "Connection": "close" })
+          conn.write_string(body)
+          conn.end_response()
+        })
+      })
+      let argv = ["key-policy", "http://127.0.0.1:" + server.addr.port().to_string(), "-"]
+      guard @json.parse(command(binary, argv, repo)) is { "cases": Object(values), .. } else { fail("adapter output") }
+      let after = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+      assert_eq(before, after)
+      assert_eq(values.length(), 20)
+      let startup = if client == "gofish" { ["/redfish/v1/", manifest] } else { [manifest] }
+      assert_eq(requests[:startup.length()].to_owned(), startup)
+      let mut offset = startup.length()
+      for case in cases {
+        assert_eq(values[case.id], case.expected[client], msg=client + ": " + case.id)
+        let prefix = case.prefix[client]
+        assert_eq(requests[offset:offset + prefix.length()].to_owned(), prefix, msg=client + ": prefix " + case.id)
+        offset += prefix.length()
+        let observed = requests[offset:offset + case.members[client].length()].to_owned()
+        let expected = case.members[client].copy()
+        if client == "gofish" && case.sort_members { observed.sort(); expected.sort() }
+        assert_eq(observed, expected, msg=client + ": members " + case.id)
+        offset += expected.length()
+      }
+      assert_eq(offset, requests.length())
+      assert_eq(unexpected, [])
+      adapters[client] = {
+        "observations": @json.to_json(values), "request_sequence": @json.to_json(requests),
+        "execution": { "program": @json.to_json(binary), "args": @json.to_json(argv), "cwd": @json.to_json(repo), "sha256_before": @json.to_json(before), "sha256_after": @json.to_json(after), "go_build_info": @json.to_json(go_info) },
+      }
+      group.return_immediately()
+    })
+    println(client + ": 20 key policy observations and GET sequences verified; executed binary digest stable")
+  }
+  let summary : Map[String, Int] = Map([])
+  let observations = []
+  for case in cases {
+    let native = case.expected["moonredfish"]
+    let go = case.expected["gofish"]
+    let relation = if native == go {
+      "same_selected_observation"
+    } else if native is { "ok": false, .. } && go is { "ok": false, .. } {
+      "both_reject"
+    } else {
+      "known_difference"
+    }
+    summary[relation] = summary.get(relation).unwrap_or(0) + 1
+    observations.push({
+      "id": @json.to_json(case.id), "operation": @json.to_json(case.operation), "uri": @json.to_json(case.uri), "input": case.input,
+      "expected": @json.to_json(case.expected), "expected_request_prefix": @json.to_json(case.prefix),
+      "expected_member_requests": @json.to_json(case.members), "relation": @json.to_json(relation),
+    })
+  }
+  assert_eq(summary.get("same_selected_observation"), Some(15))
+  assert_eq(summary.get("both_reject"), Some(4))
+  assert_eq(summary.get("known_difference"), Some(1))
+  let paths = [
+    "key_policy.mbt", "key_policy_test.mbt", "key_types.mbt", "key_inventory.mbt", "resource_metadata.mbt", "typed_collections.mbt", "service_links.mbt", "model_decode.mbt", "inventory_fields.mbt", "moonredfish.mbt", "diagnostics.mbt", "moon.mod", "moon.pkg", "pkg.generated.mbti",
+    "examples/compare/key_policy.mbt", "examples/compare/key.mbt", "examples/compare/typed_collections.mbt", "examples/compare/account.mbt", "examples/compare/main.mbt", "examples/compare/moon.pkg",
+    "tools/gofish/key_policy.go", "tools/gofish/key.go", "tools/gofish/typed_collections.go", "tools/gofish/boot.go", "tools/gofish/main.go", "tools/gofish/go.mod", "tools/gofish/go.sum", "tools/test_key_policy.mbtx", ".github/workflows/ci.yml",
+  ]
+  let source : Map[String, Json] = Map([])
+  for path in paths { source[path] = @json.to_json(command("shasum", ["-a", "256", repo + "/" + path], repo)[0:64].to_owned()) }
+  let wire : Map[String, Json] = Map([])
+  let hashes : Map[String, Json] = Map([])
+  for uri, (status, body) in routes {
+    let digest = @shell.Cmd("shasum", ["-a", "256"], stdin=Text(body)).output(); digest.check()
+    hashes[uri] = @json.to_json(digest.stdout()[0:64].to_owned())
+    wire[uri] = { "status": @json.to_json(status), "body": @json.to_json(body) }
+  }
+  let matrix = @json.parse(@fs.read_text(repo + "/docs/gofish/api-v0.27.0.json"))
+  guard matrix is { "reference": reference, .. } else { fail("reference") }
+  let cache = command("go", ["env", "GOMODCACHE"], repo + "/tools/gofish")
+  let reference_sha = command("shasum", ["-a", "256", cache + "/github.com/stmcginnis/gofish@v0.27.0/schemas/keypolicy.go"], repo)[0:64].to_owned()
+  assert_eq(reference_sha, "4eec79562c18928bb46edca9d8914fc4dfa5e95ba917d9c29701ca128b032cec")
+  let item_ids = [
+    "schemas::method::*KeyPolicy.UnmarshalJSON", "schemas::function::GetKeyPolicy", "schemas::function::ListReferencedKeyPolicys",
+    "schemas::type::KeyPolicy", "schemas::embed::KeyPolicy.Entity", "schemas::field::KeyPolicy.IsDefault", "schemas::field::KeyPolicy.KeyPolicyType", "schemas::field::KeyPolicy.NVMeoF",
+    "schemas::field::KeyPolicy.ODataContext", "schemas::field::KeyPolicy.ODataType", "schemas::field::KeyPolicy.OEM", "schemas::field::KeyPolicy.RawData",
+    "schemas::type::KeyPolicyType", "schemas::type::NVMeoF", "schemas::field::NVMeoF.CipherSuiteAllowList", "schemas::field::NVMeoF.DHGroupAllowList",
+    "schemas::field::NVMeoF.OEMSecurityProtocolAllowList", "schemas::field::NVMeoF.SecureHashAllowList", "schemas::field::NVMeoF.SecurityProtocolAllowList", "schemas::field::NVMeoF.SecurityTransportAllowList",
+    "schemas::type::NVMeoFCipherSuiteType", "schemas::type::NVMeoFDHGroupType", "schemas::type::NVMeoFSecurityTransportType",
+    "schemas::const::NVMeoFKeyPolicyType", "schemas::const::TLSAES128GCMSHA256NVMeoFCipherSuiteType", "schemas::const::TLSAES256GCMSHA384NVMeoFCipherSuiteType",
+    "schemas::const::FFDHE2048NVMeoFDHGroupType", "schemas::const::FFDHE3072NVMeoFDHGroupType", "schemas::const::FFDHE4096NVMeoFDHGroupType", "schemas::const::FFDHE6144NVMeoFDHGroupType", "schemas::const::FFDHE8192NVMeoFDHGroupType",
+    "schemas::const::TLSv2NVMeoFSecurityTransportType", "schemas::const::TLSv3NVMeoFSecurityTransportType",
+  ]
+  let report : Json = {
+    "reference": reference,
+    "reference_source": { "path": "schemas/keypolicy.go", "sha256": @json.to_json(reference_sha), "schema": "KeyPolicy.v1_0_1", "release": "2021.2" },
+    "subject_commit": @json.to_json(command("git", ["rev-parse", "HEAD"], repo)),
+    "subject_parent_commit": @json.to_json(command("git", ["rev-parse", "HEAD^"], repo)),
+    "subject_worktree_status": @json.to_json(command("git", ["status", "--porcelain=v1"], repo)),
+    "environment": { "os": @json.to_json(command("uname", ["-s"], repo)), "arch": @json.to_json(command("uname", ["-m"], repo)), "go": @json.to_json(command("go", ["version"], repo)), "moon": @json.to_json(command("moon", ["version", "--all"], repo)) },
+    "build_commands": builds,
+    "execution_environment": { "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" },
+    "scope": "Complete KeyPolicy read-only model: direct bounded GET, ListReferencedKeyPolicys, six typed allow lists, OData/OEM, Resource raw bytes and all ten remaining enum constants. Twenty direct/collection cases cover defaults, null/empty arrays, null members, unknown strings, inline/paged/duplicate members and partial HTTP failures. Native sequential requests exact; Go concurrent member requests by multiplicity. One /outside path retains native safety behavior. Update, policy application, key operations, full JSON/error/scheduling and hardware remain outside scope; zero DMTF exceptions.",
+    "item_ids": @json.to_json(item_ids), "summary": @json.to_json(summary), "cases": @json.to_json(observations), "adapters": @json.to_json(adapters),
+    "source_sha256": @json.to_json(source), "wire_fixtures": @json.to_json(wire), "fixtures_sha256": @json.to_json(hashes),
+  }
+  if args.length() == 2 { @fs.write_text(args[1], report.stringify(indent=2) + "\n") }
+  println("20 key policy cases: 15 selected agreements, four both reject, one retained path difference; zero exceptions")
+}

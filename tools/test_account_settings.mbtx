@@ -1,0 +1,206 @@
+----
+import {
+  "moonbitlang/core/async", "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http", "moonbitlang/core/async/shell",
+  "moonbitlang/core/async/socket", "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env", "moonbitlang/core/json",
+}
+----
+// Role nil/Link navigation and the complete six-field SNMPUserInfo read view.
+// Synthetic GET-only loopback; keys are null, no credentials or SNMP operations.
+// Usage: moon run tools/test_account_settings.mbtx [report.json]
+struct Case {
+  id : String
+  kind : String
+  uri : String
+  input : Json
+  expected : Map[String, Json]
+  prefix : Array[String]
+  members : Array[String]
+}
+fn route(routes : Map[String, (Int, String)], uri : String, body : Json, status~ : Int = 200) -> Unit { routes[uri] = (status, body.stringify()) }
+fn link(uri : String) -> Json { { "@odata.id": @json.to_json(uri) } }
+fn ok(value : Json) -> Json { { "ok": true, "error": "", "value": value } }
+fn error(category : String) -> Json { { "ok": false, "error": @json.to_json(category), "value": null } }
+fn both(value : Json) -> Map[String, Json] { Map([("moonredfish", value), ("gofish", value)]) }
+fn role(uri : String) -> Json {
+  { "uri": @json.to_json(uri), "id": "Fetched", "fields": {
+    "AlternateRoleId": { "state": "value", "value": "DoNotFollowAlternate" },
+    "RoleId": { "state": "value", "value": "FetchedRole" },
+    "IsPredefined": { "state": "value", "value": false },
+    "Restricted": { "state": "value", "value": true },
+    "AssignedPrivileges": { "state": "value", "value": ["Login", "FuturePrivilege", "Login"] },
+    "OemPrivileges": { "state": "value", "value": [] },
+  } }
+}
+fn snmp_projection(uri : String, id : String, raw : Json) -> Json {
+  let snmp = match raw { { "SNMP": Object(fields), .. } => @json.to_json(fields); _ => ({} : Json) }
+  let fields : Map[String, Json] = Map([])
+  for key in ["AuthenticationKey", "AuthenticationProtocol", "EncryptionKey", "EncryptionProtocol"] {
+    let value = match snmp { Object(fields) => match fields.get(key) { Some(String(value)) => value; _ => "" }; _ => "" }
+    fields[key] = { "state": "value", "value": @json.to_json(value) }
+  }
+  for key in ["AuthenticationKeySet", "EncryptionKeySet"] {
+    let value = match snmp { Object(fields) => fields.get(key) == Some(@json.to_json(true)); _ => false }
+    fields[key] = { "state": "value", "value": @json.to_json(value) }
+  }
+  let types : Json = match raw { { "AccountTypes": Array(items), .. } => { "state": "value", "value": @json.to_json(items) }; _ => { "state": "nil" } }
+  { "uri": @json.to_json(uri), "id": @json.to_json(id), "AccountTypes": types, "SNMP": @json.to_json(fields) }
+}
+fn collection(items : Array[Json], failures : Map[String, Json]) -> Json {
+  { "ok": failures.is_empty(), "error": @json.to_json(if failures.is_empty() { "" } else { "collection" }),
+    "value": { "items": { "state": "value", "value": @json.to_json(items) }, "failures": @json.to_json(failures) } }
+}
+fn fixtures() -> (Array[Case], Map[String, (Int, String)]) raise {
+  let cases = []; let routes : Map[String, (Int, String)] = Map([])
+  route(routes, "/redfish/v1/", { "Id": "RootService" })
+  for shape in ["missing_links", "null_links", "missing_role", "null_role", "empty_id", "empty_both", "href", "empty_id_href", "uri", "inline_uri", "inline_without_uri", "denied", "outside"] {
+    let id = "role_" + shape
+    let uri = "/redfish/v1/AccountSettingsOwners/" + id
+    let target = if shape == "outside" { "/outside" } else { "/redfish/v1/AccountSettingsRoles/" + id }
+    let owner : Map[String, Json] = Map([("@odata.id", @json.to_json(uri)), ("Id", "Account"), ("RoleId", "MustNotInferURI")])
+    owner["Actions"] = { "#ManagerAccount.GenerateSecretKey": { "target": "/redfish/v1/MustNotGenerateKey" } }
+    let requests = [uri]
+    let mut expected = both(ok({ "state": "nil" }))
+    match shape {
+      "missing_links" => ()
+      "null_links" => owner["Links"] = @json.null
+      "missing_role" => owner["Links"] = { "Keys": link("/redfish/v1/MustNotInferRole") }
+      "null_role" => owner["Links"] = { "Role": null }
+      "empty_id" => owner["Links"] = { "Role": { "@odata.id": "" } }
+      "empty_both" => owner["Links"] = { "Role": { "@odata.id": "", "href": "" } }
+      "inline_without_uri" => owner["Links"] = { "Role": { "Id": "MustNotConsumeInline", "RoleId": "InlineRole" } }
+      _ => {
+        let value : Json = match shape {
+          "href" => { "href": @json.to_json(target) }
+          "empty_id_href" => { "@odata.id": "", "href": @json.to_json(target) }
+          "inline_uri" => { "@odata.id": @json.to_json(target), "Id": "MustNotConsumeInline", "RoleId": "InlineRole" }
+          _ => { "@odata.id": @json.to_json(target), "href": "/redfish/v1/MustNotUseHref" }
+        }
+        owner["Links"] = { "Role": value }
+        route(routes, target, { "@odata.id": @json.to_json(target), "Id": "Fetched", "RoleId": "FetchedRole", "AlternateRoleId": "DoNotFollowAlternate", "Restricted": true, "AssignedPrivileges": ["Login", "FuturePrivilege", "Login"], "OemPrivileges": [] })
+        expected = both(ok({ "state": "value", "value": role(target) }))
+        if shape == "denied" { route(routes, target, {}, status=403); expected = both(error("http")) }
+        if shape == "outside" { expected["moonredfish"] = error("invalid_path") } else { requests.push(target) }
+      }
+    }
+    let input = @json.to_json(owner); route(routes, uri, input)
+    cases.push({ id, kind: "role", uri, input, expected, prefix: requests, members: [] })
+  }
+  for shape in ["absent", "null", "empty", "full", "all_null", "future_protocols", "independent_flags", "unrelated_account_types", "wrong_object", "wrong_protocol", "wrong_key_set"] {
+    let id = "snmp_" + shape; let uri = "/redfish/v1/AccountSettingsOwners/" + id
+    let raw : Map[String, Json] = Map([("@odata.id", @json.to_json(uri)), ("Id", "Account"), ("AccountTypes", ["SNMP", "Redfish"])])
+    match shape {
+      "absent" => ()
+      "null" => raw["SNMP"] = @json.null
+      "empty" => raw["SNMP"] = {}
+      "all_null" => raw["SNMP"] = { "AuthenticationKey": null, "AuthenticationKeySet": null, "AuthenticationProtocol": null, "EncryptionKey": null, "EncryptionKeySet": null, "EncryptionProtocol": null }
+      "future_protocols" => raw["SNMP"] = { "AuthenticationProtocol": "FutureAuthentication", "EncryptionProtocol": "FutureEncryption" }
+      "independent_flags" => raw["SNMP"] = { "AuthenticationProtocol": "None", "AuthenticationKeySet": true, "EncryptionProtocol": "None", "EncryptionKeySet": false }
+      "wrong_object" => raw["SNMP"] = "bad"
+      "wrong_protocol" => raw["SNMP"] = { "AuthenticationProtocol": false }
+      "wrong_key_set" => raw["SNMP"] = { "EncryptionKeySet": "false" }
+      _ => raw["SNMP"] = { "AuthenticationKey": null, "AuthenticationKeySet": true, "AuthenticationProtocol": "HMAC_SHA96", "EncryptionKey": null, "EncryptionKeySet": true, "EncryptionProtocol": "CFB128_AES128", "Oem": { "Synthetic": true } }
+    }
+    if shape == "unrelated_account_types" { raw["AccountTypes"] = ["Redfish"] }
+    let input = @json.to_json(raw); route(routes, uri, input)
+    let expected = if shape.has_prefix("wrong_") { Map([("moonredfish", error("invalid_response")), ("gofish", error("json_type"))]) } else { both(ok(snmp_projection(uri, "Account", input))) }
+    cases.push({ id, kind: "account", uri, input, expected, prefix: [uri], members: [] })
+  }
+  for kind in ["direct", "accounts"] {
+    let id = kind + "_snmp_collection"; let page = "/redfish/v1/AccountSettingsPages/" + id
+    let owner = "/redfish/v1/AccountSettingsOwners/" + id; let next = page + "?page=2&opaque=a%2Fb"
+    let uri = if kind == "direct" { page } else { owner }; let a = "/redfish/v1/AccountSettingsItems/" + id; let denied = a + "/denied"
+    let inline : Json = { "Id": "Inline", "SNMP": { "AuthenticationProtocol": "FutureAuthentication", "AuthenticationKeySet": true } }
+    let item : Json = { "@odata.id": @json.to_json(a), "Id": "Fetched", "SNMP": { "AuthenticationKey": null, "EncryptionKey": null, "EncryptionProtocol": "CFB128_AES128", "EncryptionKeySet": true } }
+    route(routes, a, item)
+    let members = [a, a]; let errors : Map[String, Json] = Map([])
+    let prefix = if kind == "direct" { [page, next] } else { [owner, page, next] }
+    let page_input : Json = { "Members": [inline, link(a)], "Members@odata.nextLink": @json.to_json(next) }; route(routes, page, page_input)
+    if kind == "accounts" { route(routes, owner, { "@odata.id": @json.to_json(owner), "Id": "Service", "Accounts": link(page), "Roles": link("/redfish/v1/MustNotFollowRoles") }); route(routes, denied, {}, status=403); members.push(denied); errors[denied] = "http" }
+    route(routes, next, { "Members": if kind == "direct" { [link(a)] } else { [link(a), link(denied)] } })
+    let items = [snmp_projection("", "Inline", inline), snmp_projection(a, "Fetched", item), snmp_projection(a, "Fetched", item)]
+    cases.push({ id, kind, uri, input: if kind == "direct" { page_input } else { @json.parse(routes[owner].1) catch { _ => abort("fixture JSON") } }, expected: both(collection(items, errors)), prefix, members })
+  }
+  assert_eq(cases.length(), 26)
+  (cases, routes)
+}
+async fn command(program : String, args : Array[String], cwd : String) -> String {
+  let result = @shell.Cmd(program, args, cwd~, env={ "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" }).output(timeout_ms=180000)
+  result.check(); result.stdout().trim().to_owned()
+}
+async fn main {
+  let args = @env.args(); if args.length() == 2 && args[1] == "--help" { println("Usage: moon run tools/test_account_settings.mbtx [report.json]"); return }; guard args.length() <= 2 else { fail("expected optional report path") }
+  let root = @shell.Cmd("git", ["rev-parse", "--show-toplevel"]).output(); root.check(); let repo = root.stdout().trim().to_owned()
+  let (cases, routes) = fixtures(); let manifest = "/redfish/v1/AccountSettingsTests"
+  route(routes, manifest, { "Cases": @json.to_json(cases.map(c => ({ "ID": @json.to_json(c.id), "URI": @json.to_json(c.uri), "Kind": @json.to_json(c.kind) } : Json))) })
+  let tmp = @fs.tmpdir(prefix="moonredfish-account-settings-"); defer @fs.rmdir(tmp, recursive=true)
+  let go_build = ["build", "-mod=readonly", "-o", tmp + "/gofish-compare", "."]
+  let native_build = ["build", "--target", "native", "--release", "--deny-warn", "--frozen", "examples/compare"]
+  ignore(command("go", go_build, repo + "/tools/gofish")); ignore(command("moon", native_build, repo))
+  let builds : Json = [ { "program": "go", "args": @json.to_json(go_build), "cwd": @json.to_json(repo + "/tools/gofish") }, { "program": "moon", "args": @json.to_json(native_build), "cwd": @json.to_json(repo) } ]
+  let adapters : Map[String, Json] = Map([])
+  for client in ["moonredfish", "gofish"] {
+    let binary = if client == "moonredfish" { repo + "/_build/native/release/build/examples/compare/compare.exe" } else { tmp + "/gofish-compare" }
+    let before = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+    let go_info = if client == "gofish" { command("go", ["version", "-m", binary], repo) } else { "" }
+    let server = @http.Server(@socket.Addr::new(0x7f000001, 0)); defer server.close()
+    let requests : Array[String] = []; let unexpected : Array[String] = []
+    @async.with_task_group(async fn(group) {
+      group.spawn_bg(async fn() {
+        server.run_forever(async fn(request, conn) {
+          if request.meth != Get || !routes.contains(request.path) { unexpected.push(request.path) }
+          requests.push(request.path); let (status, body) = routes.get(request.path).unwrap_or((405, "{}"))
+          conn.send_response(status, "Synthetic", extra_headers={ "Content-Type": "application/json", "Content-Length": @utf8.encode(body).length().to_string(), "Connection": "close" })
+          conn.write_string(body); conn.end_response()
+        })
+      })
+      let argv = ["account-settings", "http://127.0.0.1:" + server.addr.port().to_string(), "-"]
+      guard @json.parse(command(binary, argv, repo)) is { "cases": Object(values), .. } else { fail("adapter output") }
+      let after = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned(); assert_eq(before, after); assert_eq(values.length(), cases.length())
+      let startup = if client == "gofish" { ["/redfish/v1/", manifest] } else { [manifest] }; assert_eq(requests[:startup.length()].to_owned(), startup)
+      let mut offset = startup.length()
+      for case in cases {
+        assert_eq(values[case.id], case.expected[client], msg=client + ": " + case.id)
+        let prefix = case.prefix.copy(); if client == "gofish" && case.id == "role_outside" { prefix.push("/outside") }
+        assert_eq(requests[offset:offset+prefix.length()].to_owned(), prefix, msg=client + ": prefix " + case.id); offset += prefix.length()
+        let actual = requests[offset:offset+case.members.length()].to_owned(); let wanted = case.members.copy()
+        if client == "gofish" { actual.sort(); wanted.sort() }; assert_eq(actual, wanted, msg=client + ": members " + case.id); offset += wanted.length()
+      }
+      assert_eq(offset, requests.length()); assert_eq(unexpected, [])
+      adapters[client] = { "observations": @json.to_json(values), "request_sequence": @json.to_json(requests), "execution": { "program": @json.to_json(binary), "args": @json.to_json(argv), "cwd": @json.to_json(repo), "sha256_before": @json.to_json(before), "sha256_after": @json.to_json(after), "go_build_info": @json.to_json(go_info) } }
+      group.return_immediately()
+    })
+    println(client + ": 26 Role/SNMP cases and exact owner/page GETs/member counts verified; runtime digest stable")
+  }
+  let summary : Map[String, Int] = Map([])
+  let observations = cases.map(c => {
+    let native = c.expected["moonredfish"]; let go = c.expected["gofish"]
+    let relation = if native == go { "same_selected_observation" } else if native is { "ok": False, .. } && go is { "ok": False, .. } { "both_reject" } else { "known_difference" }
+    summary[relation] = summary.get(relation).unwrap_or(0) + 1
+    let go_prefix = c.prefix.copy(); if c.id == "role_outside" { go_prefix.push("/outside") }
+    ({ "id": @json.to_json(c.id), "kind": @json.to_json(c.kind), "uri": @json.to_json(c.uri), "input": c.input, "expected": @json.to_json(c.expected), "expected_request_prefix": { "moonredfish": @json.to_json(c.prefix), "gofish": @json.to_json(go_prefix) }, "expected_member_requests": @json.to_json(c.members), "relation": @json.to_json(relation) } : Json)
+  })
+  assert_eq(summary.get("same_selected_observation"), Some(22)); assert_eq(summary.get("both_reject"), Some(3)); assert_eq(summary.get("known_difference"), Some(1))
+  let paths = ["account_links.mbt", "account_inventory.mbt", "account_snmp.mbt", "account_snmp_test.mbt", "account_navigation_test.mbt", "account_test.mbt", "resource_reads.mbt", "typed_collections.mbt", "typed_collections_test.mbt", "key_collection.mbt", "model_decode.mbt", "inventory.mbt", "inventory_fields.mbt", "inventory_links.mbt", "moonredfish.mbt", "diagnostics.mbt", "moon.mod", "moon.pkg", "pkg.generated.mbti", "examples/compare/account_settings.mbt", "examples/compare/account.mbt", "examples/compare/typed_collections.mbt", "examples/compare/certificate.mbt", "examples/compare/key_collection.mbt", "examples/compare/action_info.mbt", "examples/compare/pcie.mbt", "examples/compare/boot.mbt", "examples/compare/parity.mbt", "examples/compare/main.mbt", "examples/compare/moon.pkg", "tools/gofish/account_settings.go", "tools/gofish/account.go", "tools/gofish/typed_collections.go", "tools/gofish/certificate.go", "tools/gofish/key_collection.go", "tools/gofish/action_info.go", "tools/gofish/pcie.go", "tools/gofish/boot.go", "tools/gofish/parity.go", "tools/gofish/main.go", "tools/gofish/go.mod", "tools/gofish/go.sum", "tools/test_account_settings.mbtx", "tools/test_account.py", ".github/workflows/ci.yml"]
+  let source : Map[String, Json] = Map([])
+  for path in paths { source[path] = @json.to_json(command("shasum", ["-a", "256", repo + "/" + path], repo)[0:64].to_owned()) }
+  let wire : Map[String, Json] = Map([]); let hashes : Map[String, Json] = Map([])
+  for uri, (status, body) in routes {
+    let digest = @shell.Cmd("shasum", ["-a", "256"], stdin=Text(body)).output(); digest.check()
+    hashes[uri] = @json.to_json(digest.stdout()[0:64].to_owned()); wire[uri] = { "status": @json.to_json(status), "body": @json.to_json(body) }
+  }
+  let matrix = @json.parse(@fs.read_text(repo + "/docs/gofish/api-v0.27.0.json")); guard matrix is { "reference": reference, .. } else { fail("reference") }
+  let cache = command("go", ["env", "GOMODCACHE"], repo + "/tools/gofish"); let refs : Map[String, Json] = Map([])
+  for file in ["manageraccount.go", "role.go", "eventdestination.go", "accountservice.go", "types.go", "entity.go", "collection.go"] { refs["schemas/" + file] = @json.to_json(command("shasum", ["-a", "256", cache + "/github.com/stmcginnis/gofish@v0.27.0/schemas/" + file], repo)[0:64].to_owned()) }
+  let report : Json = {
+    "reference": reference, "reference_source_sha256": @json.to_json(refs), "subject_commit": @json.to_json(command("git", ["rev-parse", "HEAD"], repo)), "subject_parent_commit": @json.to_json(command("git", ["rev-parse", "HEAD^"], repo)), "subject_worktree_status": @json.to_json(command("git", ["status", "--porcelain=v1"], repo)),
+    "environment": { "os": @json.to_json(command("uname", ["-s"], repo)), "arch": @json.to_json(command("uname", ["-m"], repo)), "go": @json.to_json(command("go", ["version"], repo)), "moon": @json.to_json(command("moon", ["version", "--all"], repo)) },
+    "build_commands": builds, "execution_environment": { "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" },
+    "scope": "ManagerAccount.Role nil and Link selection, no URI inference or inline consumption; six-field SNMPUserInfo normal defaults, protocols and key-set flags via direct GET and account collections. All key fields on wire are absent/null; no credential values or SNMP operations. Selected HTTP/JSON categories only; /outside rejection, full owner/errors/raw bytes, concurrency/scheduling and limits remain different. GET-only loopback; zero DMTF exceptions; actual runtime commands and before/after executable digests, no history backfill.",
+    "item_ids": ["schemas::method::*ManagerAccount.Role", "schemas::field::ManagerAccount.SNMP", "schemas::type::SNMPUserInfo", "schemas::field::SNMPUserInfo.AuthenticationKey", "schemas::field::SNMPUserInfo.AuthenticationKeySet", "schemas::field::SNMPUserInfo.AuthenticationProtocol", "schemas::field::SNMPUserInfo.EncryptionKey", "schemas::field::SNMPUserInfo.EncryptionKeySet", "schemas::field::SNMPUserInfo.EncryptionProtocol"],
+    "summary": @json.to_json(summary), "cases": @json.to_json(observations), "adapters": @json.to_json(adapters), "source_sha256": @json.to_json(source), "wire_fixtures": @json.to_json(wire), "fixtures_sha256": @json.to_json(hashes),
+  }
+  if args.length() == 2 { @fs.write_text(args[1], report.stringify(indent=2) + "\n") }
+  println("26 Role/SNMP cases: 22 selected agreements, three both reject, one retained path difference; zero exceptions")
+}

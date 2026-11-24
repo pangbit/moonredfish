@@ -35,6 +35,27 @@ pub async fn Client::system_pcie_functions(
 }
 
 ///|
+/// Reads the system's advertised PCIe device URIs, retaining successes in array
+/// order and failures by URI.
+pub async fn SystemInfo::pcie_devices(
+  self : SystemInfo,
+  client : Client,
+) -> TypedCollection[PCIeDevice] {
+  let paths = read_array(self.resource.json, "PCIeDevices", link_uri)
+  client.get_objects(paths.value().unwrap_or([]), Resource::pcie_device)
+}
+
+///|
+/// Reads the system's advertised PCIe function URIs with per-member failures.
+pub async fn SystemInfo::pcie_functions(
+  self : SystemInfo,
+  client : Client,
+) -> TypedCollection[PCIeFunction] {
+  let paths = read_array(self.resource.json, "PCIeFunctions", link_uri)
+  client.get_objects(paths.value().unwrap_or([]), Resource::pcie_function)
+}
+
+///|
 /// Chassis prefers PCIeDevices collection over legacy Links.PCIeDevices.
 pub async fn Client::chassis_pcie_devices(
   self : Client,
@@ -59,6 +80,39 @@ pub async fn Client::chassis_pcie_devices(
         _ => self.read_link_array(paths, Resource::pcie_device)
       }
     }
+  }
+}
+
+///|
+/// Returns readable devices and per-URI failures. An advertised collection
+/// takes precedence over the legacy Links.PCIeDevices array.
+pub async fn ChassisInfo::pcie_devices(
+  self : ChassisInfo,
+  client : Client,
+) -> TypedCollection[PCIeDevice] {
+  if self.resource.link("PCIeDevices") is Some(path) {
+    return client.get_collection_objects(path, Resource::pcie_device)
+  }
+  if pcie_link_paths(self.resource, "PCIeDevices") is Value(paths) &&
+    !paths.is_empty() {
+    return client.get_objects(paths, Resource::pcie_device)
+  }
+  { items: Value([]), failures: Map([]), }
+}
+
+///|
+/// Reads the advertised collection, or legacy function links on older devices.
+/// Returns readable functions in service order and failures keyed by URI.
+pub async fn PCIeDevice::pcie_functions(
+  self : PCIeDevice,
+  client : Client,
+) -> TypedCollection[PCIeFunction] {
+  if self.resource.link("PCIeFunctions") is Some(path) {
+    return client.get_collection_objects(path, Resource::pcie_function)
+  }
+  match pcie_link_paths(self.resource, "PCIeFunctions") {
+    Value(paths) => client.get_objects(paths, Resource::pcie_function)
+    Missing | Null => { items: Null, failures: Map([]), }
   }
 }
 

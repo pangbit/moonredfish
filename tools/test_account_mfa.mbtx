@@ -1,0 +1,374 @@
+----
+import {
+  "moonbitlang/core/async", "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http", "moonbitlang/core/async/shell",
+  "moonbitlang/core/async/socket", "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env", "moonbitlang/core/json",
+}
+----
+// GET-only synthetic comparison for AccountService MFA and nested certificate links.
+struct Case {
+  id : String
+  uri : String
+  inline : Bool
+  relation : String
+  prefix : Array[String]
+  members : Array[String]
+}
+
+let manifest_path = "/redfish/v1/AccountMFAReadTests"
+let client_certs = "/redfish/v1/MFAClientCertificates"
+let securid_certs = "/redfish/v1/MFASecurIDCertificates"
+let cert_uri = "/redfish/v1/MFACertificate"
+let inline_cert_uri = "/redfish/v1/MFAInlineCertificate"
+let denied_cert_uri = "/redfish/v1/MFADeniedCertificate"
+
+fn link(uri : String) -> Json {
+  { "@odata.id": @json.to_json(uri) }
+}
+
+fn fixtures() -> (Array[Case], Map[String, (Int, String)]) {
+  let cases : Array[Case] = []
+  let routes : Map[String, (Int, String)] = Map([])
+  fn route(uri : String, body : Json) {
+    routes[uri] = (200, body.stringify())
+  }
+  fn add(id : String, body : String, relation : String, inline : Bool, pages : Array[String], members : Array[String]) {
+    let uri = "/redfish/v1/MFAReads/" + id
+    routes[uri] = (200, body)
+    cases.push({ id, uri, inline, relation, prefix: [uri] + pages, members })
+  }
+  let same = "same_selected_observation"
+  for (id, body) in [
+    ("absent", "{}"),
+    ("mfa_null", "{\"MultiFactorAuth\":null}"),
+    ("nested_null", "{\"MultiFactorAuth\":{\"ClientCertificate\":null,\"GoogleAuthenticator\":null,\"MicrosoftAuthenticator\":null,\"OneTimePasscode\":null,\"SecurID\":null,\"TimeBasedOneTimePassword\":null}}"),
+    ("totp_null", "{\"MultiFactorAuth\":{\"TimeBasedOneTimePassword\":{\"Enabled\":null,\"TimeStepSeconds\":null}}}"),
+    ("totp_zero", "{\"MultiFactorAuth\":{\"TimeBasedOneTimePassword\":{\"TimeStepSeconds\":0}}}"),
+    ("totp_max", "{\"MultiFactorAuth\":{\"TimeBasedOneTimePassword\":{\"TimeStepSeconds\":18446744073709551615}}}"),
+  ] {
+    add(id, body, same, false, [], [])
+  }
+  let populated : Json = {
+    "Id": "InlineAccounts",
+    "ServiceEnabled": true,
+    "MultiFactorAuth": {
+      "ClientCertificate": {
+        "CertificateMappingAttribute": "CommonName",
+        "Enabled": true,
+        "RespondToUnauthenticatedClients": true,
+        "Certificates": null,
+      },
+      "GoogleAuthenticator": { "Enabled": true, "SecretKey": null, "SecretKeySet": false },
+      "MicrosoftAuthenticator": { "Enabled": false, "SecretKey": null, "SecretKeySet": true },
+      "OneTimePasscode": { "Enabled": true },
+      "SecurID": {
+        "ClientId": "synthetic-client",
+        "ClientSecret": null,
+        "ClientSecretSet": true,
+        "Enabled": true,
+        "ServerURI": "https://securid.invalid",
+        "Certificates": { "@odata.id": "", "href": "" },
+      },
+      "TimeBasedOneTimePassword": { "Enabled": true, "TimeStepSeconds": 45 },
+    },
+  }
+  add("populated", populated.stringify(), same, false, [], [])
+  add("inline", ({ "AccountService": populated } : Json).stringify(), same, true, [], [])
+  for (id, body) in [
+    ("bad_settings_object", "{\"MultiFactorAuth\":[]}"),
+    ("bad_nested_object", "{\"MultiFactorAuth\":{\"OneTimePasscode\":[]}}"),
+    ("bad_enabled", "{\"MultiFactorAuth\":{\"GoogleAuthenticator\":{\"Enabled\":\"true\"}}}"),
+    ("bad_timestep", "{\"MultiFactorAuth\":{\"TimeBasedOneTimePassword\":{\"TimeStepSeconds\":30.0}}}"),
+  ] {
+    add(id, body, "both_reject", false, [], [])
+  }
+  let next = client_certs + "?$skip=2"
+  let client_owner : Json = {
+    "Certificates": link("/redfish/v1/DecoyTopLevel"),
+    "MultiFactorAuth": {
+      "ClientCertificate": { "Certificates": { "@odata.id": @json.to_json(client_certs), "href": "/redfish/v1/DecoyHref" } },
+    },
+  }
+  add("client_paged_partial", client_owner.stringify(), same, false, [client_certs, next], [cert_uri, cert_uri, denied_cert_uri])
+  route(client_certs, {
+    "Members": [{ "@odata.id": @json.to_json(inline_cert_uri), "Id": "InlineCA" }, link(cert_uri)],
+    "Members@odata.nextLink": @json.to_json(next),
+  })
+  route(next, { "Members": [link(cert_uri), link(denied_cert_uri)] })
+  route(cert_uri, { "@odata.id": @json.to_json(cert_uri), "Id": "SyntheticCA" })
+  routes[denied_cert_uri] = (403, "{\"error\":{\"code\":\"Base.1.0.InsufficientPrivilege\"}}")
+  let secur_owner : Json = {
+    "MultiFactorAuth": { "SecurID": {
+      "ServerURI": "https://securid.invalid",
+      "Certificates": { "@odata.id": "", "href": @json.to_json(securid_certs) },
+    } },
+  }
+  add("securid_href", secur_owner.stringify(), same, false, [securid_certs], [cert_uri])
+  route(securid_certs, { "Members": [link(cert_uri)] })
+  let empty_uri = securid_certs + "/Empty"
+  let empty_owner : Json = {
+    "MultiFactorAuth": { "SecurID": { "Certificates": link(empty_uri) } },
+  }
+  add("empty_collection", empty_owner.stringify(), same, false, [empty_uri], [])
+  route(empty_uri, { "Members": [] })
+  add("outside", "{\"MultiFactorAuth\":{\"ClientCertificate\":{\"Certificates\":{\"@odata.id\":\"/outside\"}}}}", "known_path_difference", false, [], [])
+  route("/outside", { "Members": [] })
+  route("/redfish/v1/", { "Id": "RootService" })
+  // Keep the wire spelling and repeated case variants in their original order.
+  let canonical =
+    #|{"MultiFactorAuth":{"ClientCertificate":{"Enabled":true,"CertificateMappingAttribute":"Whole","RespondToUnauthenticatedClients":true},"GoogleAuthenticator":{"Enabled":true,"SecretKeySet":true},"MicrosoftAuthenticator":{"Enabled":true,"SecretKeySet":true},"OneTimePasscode":{"Enabled":true},"SecurID":{"Enabled":true,"ClientId":"fixture","ClientSecretSet":true,"ServerURI":"https://example.invalid"},"TimeBasedOneTimePassword":{"Enabled":true,"TimeStepSeconds":45}}}
+  add("case_canonical", canonical, same, false, [], [])
+  let aliases =
+    #|{"multifactorauth":{"clientcertificate":{"enabled":true,"certificatemappingattribute":"Whole","respondtounauthenticatedclients":true},"googleauthenticator":{"enabled":true,"secretKeyſet":true},"microsoftauthenticator":{"enabled":true,"secretkeyset":true},"onetimepasscode":{"enabled":true},"securid":{"enabled":true,"clientid":"fixture","clientsecretset":true,"serveruri":"https://example.invalid"},"timebasedonetimepassword":{"enabled":true,"timestepseconds":45}}}
+  add("case_aliases", aliases, same, false, [], [])
+  let scalar_order =
+    #|{"MultiFactorAuth":{"GoogleAuthenticator":{"Enabled":true,"enabled":false,"SecretKeySet":true,"secretkeyset":null},"MicrosoftAuthenticator":{"enabled":false,"Enabled":true},"OneTimePasscode":{"enabled":true,"Enabled":null},"TimeBasedOneTimePassword":{"enabled":true,"TimeStepSeconds":45,"timestepseconds":null}}}
+  add("case_scalar_order", scalar_order, same, false, [], [])
+  let group_order =
+    #|{"MultiFactorAuth":{"GoogleAuthenticator":{"Enabled":true},"MicrosoftAuthenticator":{"Enabled":true},"ClientCertificate":{"Enabled":true,"CertificateMappingAttribute":"Whole"},"SecurID":{"Enabled":true,"ClientId":"fixture"},"TimeBasedOneTimePassword":{"Enabled":true,"TimeStepSeconds":45}},"multifactorauth":{"googleauthenticator":{"secretkeyset":true},"microsoftauthenticator":null,"clientcertificate":{"certificatemappingattribute":"CommonName"},"securid":null,"timebasedonetimepassword":{"timestepseconds":0}}}
+  add("case_group_order", group_order, same, false, [], [])
+  let null_groups =
+    #|{"MultiFactorAuth":{"ClientCertificate":{"Enabled":true},"clientcertificate":null,"OneTimePasscode":{"Enabled":true}},"multifactorauth":null}
+  add("case_null_groups", null_groups, same, false, [], [])
+  let invalid_earlier =
+    #|{"MultiFactorAuth":{"GoogleAuthenticator":{"enabled":1,"Enabled":true}}}
+  add("case_bad_earlier", invalid_earlier, "both_reject", false, [], [])
+  let invalid_later =
+    #|{"MultiFactorAuth":{"GoogleAuthenticator":{"enabled":true,"Enabled":1}}}
+  add("case_bad_later", invalid_later, "both_reject", false, [], [])
+  let invalid_group =
+    #|{"MultiFactorAuth":{"clientcertificate":[],"ClientCertificate":{"Enabled":true}}}
+  add("case_bad_group", invalid_group, "both_reject", false, [], [])
+  let folded_links =
+    #|{"multifactorauth":{"clientcertificate":{"Certificates":{"@odata.id":"/redfish/v1/Decoy"},"certificates":{"@ODATA.ID":"/redfish/v1/MFASecurIDCertificates/Empty","@odata.id":null,"href":"/redfish/v1/Decoy"}},"securid":{"cErTiFiCaTeS":{"@odata.id":1,"hReF":"/redfish/v1/MFAAlternateEmpty"}}}}
+  let alternate_empty_uri = "/redfish/v1/MFAAlternateEmpty"
+  add("case_folded_links", folded_links, same, false, [empty_uri, alternate_empty_uri], [])
+  route(alternate_empty_uri, { "Members": [] })
+  let clear_link =
+    #|{"MultiFactorAuth":{"ClientCertificate":{"Certificates":{"@odata.id":"/redfish/v1/Decoy"},"certificates":null}}}
+  add("case_clear_link", clear_link, same, false, [], [])
+  route(manifest_path, {
+    "Cases": @json.to_json(cases.map(c => ({
+      "ID": @json.to_json(c.id),
+      "URI": @json.to_json(c.uri),
+      "Inline": @json.to_json(c.inline),
+    } : Json))),
+  })
+  (cases, routes)
+}
+
+async fn command(program : String, args : Array[String], cwd : String) -> String {
+  let result = @shell.Cmd(program, args, cwd~).output(timeout_ms=180000)
+  result.check()
+  result.stdout().trim().to_owned()
+}
+
+async fn file_digest(path : String, cwd : String) -> String {
+  command("shasum", ["-a", "256", path], cwd)[0:64].to_owned()
+}
+
+fn check_requests(cases : Array[Case], requests : Array[String], go : Bool) -> Unit raise {
+  let startup = if go { ["/redfish/v1/", manifest_path] } else { [manifest_path] }
+  assert_eq(requests[:startup.length()].to_owned(), startup)
+  let mut offset = startup.length()
+  for c in cases {
+    let prefix = if go && c.id == "outside" { c.prefix + ["/outside"] } else { c.prefix }
+    assert_eq(requests[offset:offset+prefix.length()].to_owned(), prefix, msg=c.id)
+    offset += prefix.length()
+    let actual = requests[offset:offset+c.members.length()].to_owned()
+    let wanted = c.members.copy()
+    if go {
+      actual.sort()
+      wanted.sort()
+    }
+    assert_eq(actual, wanted, msg=c.id)
+    offset += wanted.length()
+  }
+  assert_eq(offset, requests.length())
+}
+
+fn client_certificates(observation : Json) -> Json raise {
+  guard observation is {
+    "value": { "ClientCertificate": { "Certificates": result, .. }, .. }, ..
+  } else {
+    fail("expected client certificate observation")
+  }
+  result
+}
+
+fn check_results(cases : Array[Case], native : Map[String, Json], go : Map[String, Json]) -> Map[String, Int] raise {
+  let counts : Map[String, Int] = Map([])
+  for c in cases {
+    let a = native[c.id]
+    let b = go[c.id]
+    match c.relation {
+      "same_selected_observation" => assert_eq(a, b, msg=c.id)
+      "both_reject" => {
+        assert_true(a is { "ok": False, "error": String("invalid_response"), .. }, msg=c.id)
+        assert_true(b is { "ok": False, "error": String("json_type"), .. }, msg=c.id)
+      }
+      "known_path_difference" => {
+        assert_eq(client_certificates(a), ({
+          "ok": false,
+          "error": "collection",
+          "value": { "items": { "state": "nil" }, "failures": { "/outside": "invalid_path" } },
+        } : Json))
+        assert_eq(client_certificates(b), ({
+          "ok": true,
+          "error": "",
+          "value": { "items": { "state": "nil" }, "failures": {} },
+        } : Json))
+      }
+      _ => fail("unknown relation")
+    }
+    counts[c.relation] = counts.get(c.relation).unwrap_or(0) + 1
+  }
+  let cert : Json = { "uri": @json.to_json(cert_uri), "id": "SyntheticCA" }
+  assert_eq(client_certificates(native["client_paged_partial"]), ({
+    "ok": false,
+    "error": "collection",
+    "value": {
+      "items": {
+        "state": "value",
+        "value": [{ "uri": @json.to_json(inline_cert_uri), "id": "InlineCA" }, cert, cert],
+      },
+      "failures": @json.to_json(Map([(denied_cert_uri, "http")])),
+    },
+  } : Json))
+  assert_eq(native["inline"], native["populated"])
+  assert_eq(native["case_aliases"], native["case_canonical"])
+  assert_true(native["totp_zero"] is { "value": { "TimeBasedOneTimePassword": { "TimeStepSeconds": { "decimal": String("0"), .. }, .. }, .. }, .. })
+  assert_true(native["totp_max"] is { "value": { "TimeBasedOneTimePassword": { "TimeStepSeconds": { "decimal": String("18446744073709551615"), .. }, .. }, .. }, .. })
+  counts
+}
+
+async fn compare(program : String, display_program : String, repo : String, go_info : String, cases : Array[Case], routes : Map[String, (Int, String)]) -> (Map[String, Json], Json) {
+  let requests : Array[String] = []
+  let mut comparison = None
+  let server = @http.Server(@socket.Addr::new(0x7f000001, 0))
+  defer server.close()
+  @async.with_task_group(async fn(group) {
+    group.spawn_bg(async fn() {
+      server.run_forever(async fn(request, conn) {
+        assert_true(request.meth == Get)
+        guard routes.get(request.path) is Some((status, body)) else { fail("unexpected MFA request") }
+        requests.push(request.path)
+        conn.send_response(status, "Synthetic", extra_headers={
+          "Content-Type": "application/json",
+          "Content-Length": @utf8.encode(body).length().to_string(),
+          "Connection": "close",
+        })
+        conn.write_string(body)
+        conn.end_response()
+      })
+    })
+    let args = ["account-mfa", "http://127.0.0.1:" + server.addr.port().to_string(), "-"]
+    let before = file_digest(program, repo)
+    let result = command(program, args, repo)
+    let after = file_digest(program, repo)
+    assert_eq(before, after)
+    guard @json.parse(result) is { "cases": Object(values), .. } else { fail("adapter output") }
+    assert_eq(values.length(), cases.length())
+    check_requests(cases, requests, go_info != "")
+    comparison = Some((values, ({
+      "observations": @json.to_json(values),
+      "request_sequence": @json.to_json(requests),
+      "execution": {
+        "program": @json.to_json(display_program), "args": @json.to_json(args),
+        "cwd": ".", "sha256_before": @json.to_json(before),
+        "sha256_after": @json.to_json(after), "go_build_info": @json.to_json(go_info),
+      },
+    } : Json)))
+    group.return_immediately()
+  })
+  comparison.unwrap()
+}
+
+async fn main {
+  let args = @env.args()
+  if args.length() == 2 && args[1] == "--help" {
+    println("Usage: moon run tools/test_account_mfa.mbtx [report.json]")
+    return
+  }
+  guard args.length() <= 2 else { fail("expected optional report path") }
+  let repo = command("git", ["rev-parse", "--show-toplevel"], ".")
+  let subject = command("git", ["rev-parse", "HEAD"], repo)
+  let worktree = command("git", ["status", "--porcelain=v1"], repo)
+  let (cases, routes) = fixtures()
+  let tmp = @fs.tmpdir(prefix="moonredfish-account-mfa-")
+  defer @fs.rmdir(tmp, recursive=true)
+  let go_dir = repo + "/tools/gofish"
+  let go_binary = tmp + "/gofish-compare"
+  let native_binary = repo + "/_build/native/release/build/examples/compare/compare.exe"
+  let go_build = ["build", "-mod=readonly", "-o", go_binary, "."]
+  let native_build = ["build", "--target", "native", "--release", "--deny-warn", "--frozen", "examples/compare"]
+  ignore(command("go", go_build, go_dir))
+  ignore(command("moon", native_build, repo))
+  let portable_go_binary = "$TMPDIR/gofish-compare"
+  let go_info = command("go", ["version", "-m", go_binary], repo).replace(old=go_binary, new=portable_go_binary)
+  let (native, native_evidence) = compare(native_binary, "_build/native/release/build/examples/compare/compare.exe", repo, "", cases, routes)
+  let (go, go_evidence) = compare(go_binary, portable_go_binary, repo, go_info, cases, routes)
+  let counts = check_results(cases, native, go)
+  println("AccountService MFA: " + cases.length().to_string() + " cases, " + @json.to_json(counts).stringify())
+  if args.length() == 1 { return }
+  let source : Map[String, Json] = Map([])
+  for path in [
+    "account_mfa.mbt", "account_mfa_test.mbt", "account_service.mbt", "account_service_test.mbt",
+    "external_account_provider.mbt", "external_account_provider_test.mbt", "account_links.mbt",
+    "service_links.mbt", "service_links_test.mbt", "model_decode.mbt", "inventory_fields.mbt",
+    "typed_collections.mbt", "key_collection.mbt", "certificate_inventory.mbt",
+    "moonredfish.mbt", "diagnostics.mbt", "moon.mod", "moon.pkg", "pkg.generated.mbti",
+    "examples/compare/moon.pkg", "examples/compare/main.mbt", "examples/compare/account_mfa.mbt",
+    "examples/compare/account_policy.mbt", "examples/compare/parity.mbt",
+    "examples/compare/typed_collections.mbt", "examples/compare/key_collection.mbt",
+    "tools/gofish/main.go", "tools/gofish/account_mfa.go", "tools/gofish/account_policy.go",
+    "tools/gofish/parity.go", "tools/gofish/typed_collections.go", "tools/gofish/key_collection.go",
+    "tools/gofish/go.mod", "tools/gofish/go.sum", "tools/test_account_mfa.mbtx",
+    ".github/workflows/ci.yml",
+  ] {
+    source[path] = @json.to_json(file_digest(repo + "/" + path, repo))
+  }
+  let cache = command("go", ["env", "GOMODCACHE"], go_dir)
+  let gofish = cache + "/github.com/stmcginnis/gofish@v0.27.0/"
+  let reference_hashes : Map[String, Json] = Map([])
+  for path in ["serviceroot.go", "schemas/accountservice.go", "schemas/entity.go", "schemas/types.go", "schemas/collection.go", "schemas/certificate.go"] {
+    reference_hashes[path] = @json.to_json(file_digest(gofish + path, repo))
+  }
+  let wire : Map[String, Json] = Map([])
+  let hashes : Map[String, Json] = Map([])
+  for uri, (status, body) in routes {
+    let hash = @shell.Cmd("shasum", ["-a", "256"], stdin=Text(body)).output()
+    hash.check()
+    hashes[uri] = @json.to_json(hash.stdout()[0:64].to_owned())
+    wire[uri] = { "status": @json.to_json(status), "body": @json.to_json(body) }
+  }
+  guard @json.parse(@fs.read_text(repo + "/docs/gofish/api-v0.27.0.json")) is { "reference": reference, .. } else { fail("reference") }
+  let report : Json = {
+    "reference": reference,
+    "reference_source_sha256": @json.to_json(reference_hashes),
+    "subject_commit": @json.to_json(subject),
+    "subject_worktree_status": @json.to_json(if worktree == "" { "" } else { "dirty" }),
+    "environment": {
+      "os": @json.to_json(command("uname", ["-s"], repo)),
+      "arch": @json.to_json(command("uname", ["-m"], repo)),
+      "moon": @json.to_json(command("moon", ["--version"], repo)),
+    },
+    "build_commands": [
+      { "program": "go", "args": @json.to_json(["build", "-mod=readonly", "-o", portable_go_binary, "."]), "cwd": "tools/gofish" },
+      { "program": "moon", "args": @json.to_json(native_build), "cwd": "." },
+    ],
+    "scope": "AccountService six selected non-secret MFA views and two nested certificate collections. Real GET and inline navigation, exact 64-bit time step observations, and nil/paging/order/duplicates/partial results. Synthetic loopback only. Secret values and mapping constants are outside this typed view. One path difference and error representation remain. No DMTF exception.",
+    "summary": @json.to_json(counts),
+    "cases": @json.to_json(cases.map(c => ({
+      "id": @json.to_json(c.id), "uri": @json.to_json(c.uri),
+      "inline": @json.to_json(c.inline), "relation": @json.to_json(c.relation),
+      "prefix": @json.to_json(c.prefix), "members": @json.to_json(c.members),
+    } : Json))),
+    "adapters": { "moonredfish": native_evidence, "gofish": go_evidence },
+    "source_sha256": @json.to_json(source),
+    "wire_fixtures": @json.to_json(wire),
+    "fixtures_sha256": @json.to_json(hashes),
+  }
+  @fs.write_text(args[1], report.stringify(indent=2) + "\n")
+}

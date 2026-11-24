@@ -7,19 +7,357 @@ import {
 }
 
 // Values
+pub const ACMEEnrollmentProtocolType : String = "ACME"
+
+pub const AfterUseEjectPolicy : String = "AfterUse"
+
+pub const AppletConnectedVia : String = "Applet"
+
+pub const AtMaintenanceWindowStartOperationApplyTime : String = "AtMaintenanceWindowStart"
+
+pub const AtMaintenanceWindowStartSettingsApplyTime : String = "AtMaintenanceWindowStart"
+
+pub const AuditModeSecureBootModeType : String = "AuditMode"
+
+pub const BIOSCertificateUsageType : String = "BIOS"
+
+pub const CDVirtualMediaType : String = "CD"
+
+pub const CIFSVirtualMediaTransferProtocolType : String = "CIFS"
+
+pub const CRLSigningKeyUsage : String = "CRLSigning"
+
+pub const CancelledTaskState : String = "Cancelled"
+
+pub const CancellingTaskState : String = "Cancelling"
+
+pub const ClientAuthenticationKeyUsage : String = "ClientAuthentication"
+
+pub const CodeSigningKeyUsage : String = "CodeSigning"
+
+pub const CompletedTaskState : String = "Completed"
+
+pub const DHHCNVMeoFSecurityProtocolType : String = "DHHC"
+
+pub const DNS01ACMEChallengeType : String = "Dns01"
+
+pub const DSASSHAlgoKeyType : String = "DSA"
+
+pub const DVDVirtualMediaType : String = "DVD"
+
+pub const DataEnciphermentKeyUsage : String = "DataEncipherment"
+
+pub const DecipherOnlyKeyUsage : String = "DecipherOnly"
+
+pub const DefaultServiceRoot : String = "/redfish/v1/"
+
+pub const DeleteAllKeysResetKeysType : String = "DeleteAllKeys"
+
+pub const DeleteAllKeysSecureBootDatabaseResetKeysType : String = "DeleteAllKeys"
+
+pub const DeletePKResetKeysType : String = "DeletePK"
+
+pub const DeployedModeSecureBootModeType : String = "DeployedMode"
+
+pub const DeviceCertificateUsageType : String = "Device"
+
+pub const DigitalSignatureKeyUsage : String = "DigitalSignature"
+
+pub const DisabledSecureBootCurrentBootType : String = "Disabled"
+
+pub const ECDSASSHAlgoKeyType : String = "ECDSA"
+
+pub const EKCertificateUsageType : String = "EK"
+
+pub const Ed25519SSHAlgoKeyType : String = "Ed25519"
+
+pub const EmailProtectionKeyUsage : String = "EmailProtection"
+
+pub const EnabledSecureBootCurrentBootType : String = "Enabled"
+
+pub const EncipherOnlyKeyUsage : String = "EncipherOnly"
+
+pub const ExceptionTaskState : String = "Exception"
+
+pub const ExpandNone : String = ""
+
+pub const ExpandOptionAsterisk : String = "*"
+
+pub const ExpandOptionPeriod : String = "."
+
+pub const ExpandOptionTilde : String = "~"
+
+pub const FFDHE2048NVMeoFDHGroupType : String = "FFDHE2048"
+
+pub const FFDHE3072NVMeoFDHGroupType : String = "FFDHE3072"
+
+pub const FFDHE4096NVMeoFDHGroupType : String = "FFDHE4096"
+
+pub const FFDHE6144NVMeoFDHGroupType : String = "FFDHE6144"
+
+pub const FFDHE8192NVMeoFDHGroupType : String = "FFDHE8192"
+
+pub const FTPVirtualMediaTransferProtocolType : String = "FTP"
+
+pub const FailedOperationStatus : String = "Failed"
+
+pub const FloppyVirtualMediaType : String = "Floppy"
+
+pub const HTTP01ACMEChallengeType : String = "Http01"
+
+pub const HTTPSVirtualMediaTransferProtocolType : String = "HTTPS"
+
+pub const HTTPVirtualMediaTransferProtocolType : String = "HTTP"
+
+pub const HostConsoleSessionTypes : String = "HostConsole"
+
+pub const IAKCertificateUsageType : String = "IAK"
+
+pub const IDevIDCertificateUsageType : String = "IDevID"
+
+pub const IPMISessionTypes : String = "IPMI"
+
+pub const ImmediateOperationApplyTime : String = "Immediate"
+
+pub const ImmediateSettingsApplyTime : String = "Immediate"
+
+pub const InMaintenanceWindowOnResetOperationApplyTime : String = "InMaintenanceWindowOnReset"
+
+pub const InMaintenanceWindowOnResetSettingsApplyTime : String = "InMaintenanceWindowOnReset"
+
+pub const InProgressOperationStatus : String = "InProgress"
+
+pub const InterruptedTaskState : String = "Interrupted"
+
+pub const KVMIPSessionTypes : String = "KVMIP"
+
+pub const KeyAgreementKeyUsage : String = "KeyAgreement"
+
+pub const KeyCertSignKeyUsage : String = "KeyCertSign"
+
+pub const KeyEnciphermentKeyUsage : String = "KeyEncipherment"
+
+pub const KilledTaskState : String = "Killed"
+
+pub const LAKCertificateUsageType : String = "LAK"
+
+pub const LDevIDCertificateUsageType : String = "LDevID"
+
+pub const ManagerConsoleSessionTypes : String = "ManagerConsole"
+
+pub const ManualTaskServiceOverWritePolicy : String = "Manual"
+
+pub const NFSVirtualMediaTransferProtocolType : String = "NFS"
+
+pub const NISTB233ECDSACurveType : String = "NISTB233"
+
+pub const NISTB409ECDSACurveType : String = "NISTB409"
+
+pub const NISTK163ECDSACurveType : String = "NISTK163"
+
+pub const NISTK233ECDSACurveType : String = "NISTK233"
+
+pub const NISTK283ECDSACurveType : String = "NISTK283"
+
+pub const NISTK409ECDSACurveType : String = "NISTK409"
+
+pub const NISTP192ECDSACurveType : String = "NISTP192"
+
+pub const NISTP224ECDSACurveType : String = "NISTP224"
+
+pub const NISTP256ECDSACurveType : String = "NISTP256"
+
+pub const NISTP384ECDSACurveType : String = "NISTP384"
+
+pub const NISTP521ECDSACurveType : String = "NISTP521"
+
+pub const NISTT571ECDSACurveType : String = "NISTT571"
+
+pub const NVMeoFKeyPolicyType : String = "NVMeoF"
+
+pub const NVMeoFKeyType : String = "NVMeoF"
+
+pub const NewTaskState : String = "New"
+
+pub const NonRepudiationKeyUsage : String = "NonRepudiation"
+
+pub const NotConnectedConnectedVia : String = "NotConnected"
+
+pub const OCSPSigningKeyUsage : String = "OCSPSigning"
+
+pub const OEMEnrollmentProtocolType : String = "OEM"
+
+pub const OEMNVMeoFSecurityProtocolType : String = "OEM"
+
+pub const OEMSessionTypes : String = "OEM"
+
+pub const OEMVirtualMediaTransferProtocolType : String = "OEM"
+
+pub const OemConnectedVia : String = "Oem"
+
+pub const OldestTaskServiceOverWritePolicy : String = "Oldest"
+
+pub const OnPowerOffEjectPolicy : String = "OnPowerOff"
+
+pub const OnResetOperationApplyTime : String = "OnReset"
+
+pub const OnResetSettingsApplyTime : String = "OnReset"
+
+pub const OnStartUpdateRequestOperationApplyTime : String = "OnStartUpdateRequest"
+
+pub const OnTargetResetOperationApplyTime : String = "OnTargetReset"
+
+pub const OutboundConnectionSessionTypes : String = "OutboundConnection"
+
+pub const PEMCertificateType : String = "PEM"
+
+pub const PEMchainCertificateType : String = "PEMchain"
+
+pub const PKCS12CertificateType : String = "PKCS12"
+
+pub const PKCS7CertificateType : String = "PKCS7"
+
+pub const PendingTaskState : String = "Pending"
+
+pub const PersistentEjectPolicy : String = "Persistent"
+
+pub const PlatformCertificateUsageType : String = "Platform"
+
+pub const RSASSHAlgoKeyType : String = "RSA"
+
+pub const RedfishSessionTypes : String = "Redfish"
+
+pub const RenewLastOperationType : String = "Renew"
+
+pub const ResetAllKeysToDefaultResetKeysType : String = "ResetAllKeysToDefault"
+
+pub const ResetAllKeysToDefaultSecureBootDatabaseResetKeysType : String = "ResetAllKeysToDefault"
+
+pub const RunningTaskState : String = "Running"
+
+pub const SCEPEnrollmentProtocolType : String = "SCEP"
+
+pub const SCPVirtualMediaTransferProtocolType : String = "SCP"
+
+pub const SFTPVirtualMediaTransferProtocolType : String = "SFTP"
+
+pub const SHA256NVMeoFSecureHashType : String = "SHA256"
+
+pub const SHA384NVMeoFSecureHashType : String = "SHA384"
+
+pub const SHA512NVMeoFSecureHashType : String = "SHA512"
+
+pub const SSHCertificateUsageType : String = "SSH"
+
+pub const SSHKeyType : String = "SSH"
+
+pub const ServerAuthenticationKeyUsage : String = "ServerAuthentication"
+
+pub const ServiceTaskState : String = "Service"
+
+pub const SessionEjectPolicy : String = "Session"
+
+pub const SetupModeSecureBootModeType : String = "SetupMode"
+
+pub const StartingTaskState : String = "Starting"
+
+pub const StoppingTaskState : String = "Stopping"
+
+pub const StreamTransferMethod : String = "Stream"
+
+pub const SuccessOperationStatus : String = "Success"
+
+pub const SuspendedTaskState : String = "Suspended"
+
+pub const TFTPVirtualMediaTransferProtocolType : String = "TFTP"
+
+pub const TLSAES128GCMSHA256NVMeoFCipherSuiteType : String = "TLS_AES_128_GCM_SHA256"
+
+pub const TLSAES256GCMSHA384NVMeoFCipherSuiteType : String = "TLS_AES_256_GCM_SHA384"
+
+pub const TLSPSKNVMeoFSecurityProtocolType : String = "TLS_PSK"
+
+pub const TLSv2NVMeoFSecurityTransportType : String = "TLSv2"
+
+pub const TLSv3NVMeoFSecurityTransportType : String = "TLSv3"
+
+pub const TimedEjectPolicy : String = "Timed"
+
+pub const TimestampingKeyUsage : String = "Timestamping"
+
+pub const UEFISignatureTypeRegistry : String = "UEFI"
+
+pub const URIConnectedVia : String = "URI"
+
+pub const USBStickVirtualMediaType : String = "USBStick"
+
+pub const UnknownOperationStatus : String = "Unknown"
+
+pub const UpdateAcmeEmailLastOperationType : String = "UpdateAcmeEmail"
+
+pub const UploadTransferMethod : String = "Upload"
+
+pub const UserCertificateUsageType : String = "User"
+
+pub const UserModeSecureBootModeType : String = "UserMode"
+
+pub const VirtualMediaSessionTypes : String = "VirtualMedia"
+
+pub const WebCertificateUsageType : String = "Web"
+
+pub const WebUISessionTypes : String = "WebUI"
+
+pub async fn connect(ClientConfig) -> Client
+
+pub async fn connect_context(ClientConfig) -> Client
+
+pub async fn connect_default(String, allow_loopback_http? : Bool) -> Client
+
+pub async fn connect_default_context(String, allow_loopback_http? : Bool) -> Client
+
+pub fn is_412_precondition_failed(Error) -> Bool
+
 pub fn parse_collection(@json.Json) -> Collection raise RedfishError
 
 pub fn parse_resource(String, @json.Json) -> Resource raise RedfishError
 
+pub fn resolve_link(@json.Json) -> ResolvedLink
+
+pub fn with_collection_query_opts(Array[(Query) -> Unit]) -> (QueryGroup) -> Unit
+
+pub fn with_expand(String) -> (Query) -> Unit
+
+pub fn with_expand_fallback(Bool) -> (Query) -> Unit
+
+pub fn with_expand_level(Int32) -> (Query) -> Unit
+
+pub fn with_resource_query_opts(Array[(Query) -> Unit]) -> (QueryGroup) -> Unit
+
+pub fn with_skip(Int32) -> (APIFilter) -> Unit
+
+pub fn with_top(Int32) -> (APIFilter) -> Unit
+
 // Errors
+pub suberror CollectionError {
+  Failures(Map[String, Error])
+}
+pub fn CollectionError::is_empty(Self) -> Bool
+pub fn CollectionError::new(failures? : Map[String, Error]) -> Self
+pub fn CollectionError::to_repr(Self) -> @debug.Repr
+pub fn CollectionError::to_string(Self) -> String
+pub impl @debug.Debug for CollectionError
+
 #derive(@debug.Debug)
 pub suberror RedfishError {
   InvalidEndpoint
   InvalidPath
   InvalidOptions
   InvalidResponse(String)
+  ParameterNotFound
+  ActionInfoNotSupported
   HttpStatus(Int32)
   DetailedHttpStatus(HttpDiagnostic)
+  NotModified
   ResponseTooLarge
   PageLimit
   PaginationCycle
@@ -32,7 +370,54 @@ pub suberror RedfishError {
 }
 pub fn RedfishError::to_repr(Self) -> @debug.Repr
 
+pub suberror SettingsAttributeError {
+  ExpectedNumber(String)
+}
+
 // Types and methods
+pub struct ACMEConfiguration {
+  challenge_type : Field[String]
+  eab_key_id : Field[String]
+  email : Field[String]
+}
+
+pub struct APIFilter {
+  // private fields
+}
+pub fn APIFilter::clear_filter(Self) -> Unit
+pub fn APIFilter::new() -> Self
+pub fn APIFilter::set_filter(Self, Array[(Self) -> Unit]) -> Unit
+pub fn APIFilter::to_string(Self) -> String
+
+pub struct AccountService {
+  resource : Resource
+  active_directory : ExternalAccountProvider
+  ldap : ExternalAccountProvider
+  oauth2 : ExternalAccountProvider
+  tacacsplus : ExternalAccountProvider
+  multi_factor_auth : MultiFactorAuth
+  account_lockout_counter_reset_after : Field[UInt64]
+  account_lockout_counter_reset_enabled : Field[Bool]
+  account_lockout_duration : Field[UInt64]
+  account_lockout_threshold : Field[UInt64]
+  auth_failure_logging_threshold : Field[UInt64]
+  enforce_password_history_count : Field[UInt64]
+  max_password_length : Field[UInt64]
+  min_password_length : Field[UInt64]
+  password_expiration_days : Field[Int64]
+  http_basic_auth : Field[String]
+  local_account_auth : Field[String]
+  service_enabled : Field[Bool]
+  require_change_password_action : Field[Bool]
+  password_guidance_message : Field[String]
+  password_guidance_message_id : Field[String]
+  restricted_oem_privileges : Field[Array[String]]
+  restricted_privileges : Field[Array[String]]
+  supported_account_types : Field[Array[String]]
+  supported_oem_account_types : Field[Array[String]]
+  status : Health
+}
+
 pub struct ActionInfo {
   resource : Resource
   parameters : Field[Array[ActionInfoParameter]]
@@ -51,6 +436,21 @@ pub struct ActionInfoParameter {
   allowable_values : Field[Array[String]]
   no_default_value : Field[Bool]
   required : Field[Bool]
+  array_size_maximum : Field[Int64]
+  array_size_minimum : Field[Int64]
+  maximum_value : Field[Double]
+  minimum_value : Field[Double]
+}
+
+pub struct AuthenticatorSettings {
+  enabled : Field[Bool]
+  secret_key_set : Field[Bool]
+}
+
+pub struct AutomaticCertificateEnrollment {
+  certificates_supported : Field[Array[String]]
+  enrollment_types : Field[Array[String]]
+  service_enabled : Field[Bool]
 }
 
 pub struct Bios {
@@ -84,6 +484,31 @@ pub struct BootOption {
   display_name : Field[String]
   uefi_device_path : Field[String]
   boot_option_enabled : Field[Bool]
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[@json.Json]
+  related_item_count : Field[Int64]
+}
+pub async fn BootOption::related_item(Self, Client) -> TypedCollection[Resource]
+
+pub struct CSRParameters {
+  alternative_names : Field[Array[String]]
+  city : Field[String]
+  common_name : Field[String]
+  contact_person : Field[String]
+  country : Field[String]
+  email : Field[String]
+  given_name : Field[String]
+  initials : Field[String]
+  key_bit_length : Field[Int64]
+  key_curve_id : Field[String]
+  key_pair_algorithm : Field[String]
+  key_usage : Field[Array[String]]
+  organization : Field[String]
+  organizational_unit : Field[String]
+  state : Field[String]
+  surname : Field[String]
+  unstructured_name : Field[String]
 }
 
 pub struct Certificate {
@@ -102,7 +527,29 @@ pub struct Certificate {
   issuer : Field[CertificateIdentifier]
   subject : Field[CertificateIdentifier]
   status : Field[Health]
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[@json.Json]
+  spdm : CertificateSPDM
 }
+
+pub struct CertificateEnrollment {
+  resource : Resource
+  acme : ACMEConfiguration
+  csr_parameters : CSRParameters
+  enabled : Field[Bool]
+  enrollment_state : EnrollmentState
+  enrollment_type : Field[String]
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[@json.Json]
+  renew_before_expiry_days : Field[UInt64]
+  server_uri : Field[String]
+  verify_certificate : Field[Bool]
+}
+pub async fn CertificateEnrollment::ca_certificates(Self, Client) -> TypedCollection[Certificate]
+pub async fn CertificateEnrollment::enrolled_certificate(Self, Client) -> Field[Certificate]
+pub async fn CertificateEnrollment::enrolled_certificate_location(Self, Client) -> Field[Certificate]
 
 pub struct CertificateIdentifier {
   json : @json.Json
@@ -120,6 +567,31 @@ pub struct CertificateIdentifier {
   domain_components : Field[Array[String]]
 }
 
+pub struct CertificateLocations {
+  resource : Resource
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[@json.Json]
+}
+pub async fn CertificateLocations::certificates(Self, Client) -> TypedCollection[Certificate]
+
+pub struct CertificateSPDM {
+  json : @json.Json
+  slot_id : Field[Int64]
+}
+
+pub struct CertificateService {
+  resource : Resource
+  automatic_certificate_enrollment : AutomaticCertificateEnrollment
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[@json.Json]
+  // private fields
+}
+pub async fn CertificateService::certificate_enrollments(Self, Client) -> Field[CertificateEnrollment]
+pub async fn CertificateService::certificate_locations(Self, Client) -> Field[CertificateLocations]
+pub async fn CertificateService::enrollment_ca_certificates(Self, Client) -> Field[Certificate]
+
 pub struct ChassisInfo {
   resource : Resource
   manufacturer : Field[String]
@@ -132,24 +604,83 @@ pub struct ChassisInfo {
   power_state : Field[String]
   status : Field[Health]
 }
+pub async fn ChassisInfo::network_adapters(Self, Client) -> TypedCollection[NetworkAdapter]
+pub async fn ChassisInfo::pcie_devices(Self, Client) -> TypedCollection[PCIeDevice]
+pub async fn ChassisInfo::sensors(Self, Client) -> TypedCollection[Sensor]
 
 type Client
+pub async fn Client::account_keys(Self, Resource) -> TypedCollection[Key]
+pub async fn Client::account_role(Self, Resource) -> Field[Role]
+pub async fn Client::account_service(Self, Resource) -> Field[Resource]
+pub async fn Client::accounts(Self, Resource) -> TypedCollection[ManagerAccount]
 pub async fn Client::action_info(Self, Resource, String) -> Field[ActionInfo]
+pub async fn Client::additional_external_account_providers(Self, Resource) -> TypedCollection[ExternalAccountProvider]
 pub async fn Client::bios(Self, Resource) -> Field[Bios]
-pub async fn Client::boot_certificates(Self, Resource) -> Field[Array[Certificate]]
+pub async fn Client::boot_certificates(Self, Resource) -> TypedCollection[Certificate]
 pub async fn Client::boot_options(Self, Resource) -> Field[Array[BootOption]]
-pub async fn Client::certificate_location_certificates(Self, Resource) -> Field[Array[Certificate]]
+pub fn Client::build_query(Self, String, Bool, Array[(QueryGroup) -> Unit]) -> String
+pub fn Client::build_query_group(Self, Array[(QueryGroup) -> Unit]) -> QueryGroup
+pub async fn Client::certificate_location_certificates(Self, Resource) -> TypedCollection[Certificate]
 pub async fn Client::certificate_locations(Self, Resource) -> Field[Resource]
 pub async fn Client::certificate_service(Self, Resource) -> Field[Resource]
-pub async fn Client::certificate_subjects(Self, Resource) -> Field[Array[Certificate]]
-pub async fn Client::certificates(Self, Resource) -> Field[Array[Certificate]]
+pub async fn Client::certificate_subjects(Self, Resource) -> TypedCollection[Certificate]
+pub async fn Client::certificates(Self, Resource) -> TypedCollection[Certificate]
 pub async fn Client::chassis(Self) -> Array[Resource]
 pub async fn Client::chassis_pcie_devices(Self, Resource) -> Field[Array[PCIeDevice]]
+pub async fn Client::drive_volumes(Self, Resource) -> Field[Array[Volume]]
 pub async fn Client::drives(Self, Resource) -> Field[Array[Drive]]
 pub async fn Client::ethernet_interfaces(Self, Resource) -> Field[Array[EthernetInterface]]
 pub async fn Client::fans(Self, Resource) -> Field[Array[Fan]]
 pub async fn Client::firmware_inventory(Self, Resource) -> Field[Array[SoftwareInventory]]
+pub fn Client::from_inventory(Map[String, @json.Json]) -> Self raise RedfishError
 pub async fn Client::get(Self, String) -> Resource
+pub async fn Client::get_account_service(Self, String) -> AccountService
+pub async fn Client::get_boot_option(Self, String) -> BootOption
+pub async fn Client::get_certificate(Self, String) -> Certificate
+pub async fn Client::get_certificate_enrollment(Self, String) -> CertificateEnrollment
+pub async fn Client::get_certificate_locations(Self, String) -> CertificateLocations
+pub async fn Client::get_certificate_service(Self, String) -> CertificateService
+pub async fn[T] Client::get_collection_objects(Self, String, (Resource) -> T raise RedfishError, query? : Array[(QueryGroup) -> Unit]) -> TypedCollection[T]
+pub async fn Client::get_external_account_provider(Self, String) -> ExternalAccountProvider
+pub async fn Client::get_key(Self, String) -> Key
+pub async fn Client::get_key_policy(Self, String) -> KeyPolicy
+pub async fn Client::get_key_service(Self, String) -> KeyService
+pub async fn Client::get_manager_account(Self, String) -> ManagerAccount
+pub async fn[T] Client::get_objects(Self, Array[String], (Resource) -> T raise RedfishError) -> TypedCollection[T]
+pub async fn Client::get_response(Self, String, headers? : Map[String, String]) -> HttpResult
+pub async fn Client::get_role(Self, String) -> Role
+pub async fn Client::get_secure_boot(Self, String) -> SecureBoot
+pub async fn Client::get_secure_boot_database(Self, String) -> SecureBootDatabase
+pub fn Client::get_service(Self) -> Resource?
+pub async fn Client::get_session(Self, String) -> Session
+pub async fn Client::get_session_service(Self, String) -> SessionService
+pub fn Client::get_settings(Self) -> ClientSettings
+pub async fn Client::get_signature(Self, String) -> Signature
+pub async fn Client::get_simple_storage(Self, String) -> SimpleStorage
+pub async fn Client::get_task(Self, String) -> Task
+pub async fn Client::get_task_service(Self, String) -> TaskService
+pub async fn Client::get_virtual_media(Self, String) -> VirtualMedia
+pub async fn Client::list_referenced_boot_options(Self, String) -> TypedCollection[BootOption]
+pub async fn Client::list_referenced_certificate_enrollments(Self, String) -> TypedCollection[CertificateEnrollment]
+pub async fn Client::list_referenced_certificate_locations(Self, String) -> TypedCollection[CertificateLocations]
+pub async fn Client::list_referenced_certificate_services(Self, String) -> TypedCollection[CertificateService]
+pub async fn Client::list_referenced_certificates(Self, String) -> TypedCollection[Certificate]
+pub async fn Client::list_referenced_external_account_providers(Self, String) -> TypedCollection[ExternalAccountProvider]
+pub async fn Client::list_referenced_key_policys(Self, String) -> TypedCollection[KeyPolicy]
+pub async fn Client::list_referenced_key_services(Self, String) -> TypedCollection[KeyService]
+pub async fn Client::list_referenced_keys(Self, String) -> TypedCollection[Key]
+pub async fn Client::list_referenced_manager_accounts(Self, String) -> TypedCollection[ManagerAccount]
+pub async fn Client::list_referenced_roles(Self, String) -> TypedCollection[Role]
+pub async fn Client::list_referenced_secure_boot_databases(Self, String) -> TypedCollection[SecureBootDatabase]
+pub async fn Client::list_referenced_secure_boots(Self, String) -> TypedCollection[SecureBoot]
+pub async fn Client::list_referenced_session_services(Self, String) -> TypedCollection[SessionService]
+pub async fn Client::list_referenced_sessions(Self, String) -> TypedCollection[Session]
+pub async fn Client::list_referenced_signatures(Self, String) -> TypedCollection[Signature]
+pub async fn Client::list_referenced_simple_storages(Self, String) -> TypedCollection[SimpleStorage]
+pub async fn Client::list_referenced_task_services(Self, String) -> TypedCollection[TaskService]
+pub async fn Client::list_referenced_tasks(Self, String) -> TypedCollection[Task]
+pub async fn Client::list_referenced_virtual_media(Self, String) -> TypedCollection[VirtualMedia]
+pub async fn Client::list_systems(Self, Resource) -> TypedCollection[SystemInfo]
 pub async fn Client::log_entries(Self, Resource) -> Field[Array[LogEntry]]
 pub async fn Client::log_services(Self, Resource) -> Field[Array[LogService]]
 pub async fn Client::login(Self, String, String) -> Unit
@@ -158,13 +689,15 @@ pub async fn Client::managers(Self) -> Array[Resource]
 pub async fn Client::members(Self, String) -> Array[String]
 pub async fn Client::memory(Self, Resource) -> Field[Array[Memory]]
 pub async fn Client::network_adapters(Self, Resource) -> Field[Array[NetworkAdapter]]
-pub fn Client::new(String, ca_file? : String, allow_loopback_http? : Bool, timeout_ms? : Int32, max_response_bytes? : Int32, max_pages? : Int32, detailed_errors? : Bool, max_members? : Int32, max_total_response_bytes? : Int32, operation_timeout_ms? : Int32) -> Self raise RedfishError
+pub fn Client::new(String, ca_file? : String, allow_loopback_http? : Bool, timeout_ms? : Int32, max_response_bytes? : Int32, max_pages? : Int32, detailed_errors? : Bool, max_members? : Int32, max_total_response_bytes? : Int32, operation_timeout_ms? : Int32, default_query_options? : Array[(QueryGroup) -> Unit]) -> Self raise RedfishError
 pub async fn Client::pcie_function_device(Self, Resource) -> Field[PCIeDevice]
 pub async fn Client::pcie_functions(Self, Resource) -> Field[Array[PCIeFunction]]
 pub async fn Client::power(Self, Resource) -> Field[Power]
 pub async fn Client::power_subsystem(Self, Resource) -> Field[Resource]
 pub async fn Client::power_supplies(Self, Resource) -> Field[Array[PowerSupply]]
 pub async fn Client::processors(Self, Resource) -> Field[Array[Processor]]
+pub async fn[T] Client::resolve_or_get(Self, ResolvedLink, (Resource) -> T raise RedfishError) -> Field[T]
+pub async fn Client::roles(Self, Resource) -> TypedCollection[Role]
 pub async fn Client::secure_boot(Self, Resource) -> Field[SecureBoot]
 pub async fn Client::secure_boot_databases(Self, Resource) -> Field[Array[SecureBootDatabase]]
 pub async fn Client::sensors(Self, Resource) -> Field[Array[Sensor]]
@@ -181,10 +714,53 @@ pub async fn Client::tasks(Self, Resource) -> Field[Array[Task]]
 pub async fn Client::thermal(Self, Resource) -> Field[Thermal]
 pub async fn Client::thermal_subsystem(Self, Resource) -> Field[Resource]
 pub async fn Client::update_service(Self, Resource) -> Field[Resource]
-pub async fn Client::virtual_media(Self, Resource) -> Field[Array[VirtualMedia]]
-pub async fn Client::virtual_media_client_certificates(Self, Resource) -> Field[Array[Certificate]]
+pub async fn Client::virtual_media(Self, Resource) -> TypedCollection[VirtualMedia]
+pub async fn Client::virtual_media_client_certificates(Self, Resource) -> TypedCollection[Certificate]
+pub async fn Client::volume_controllers(Self, Resource) -> Field[Array[StorageController]]
+pub async fn Client::volume_dedicated_spare_drives(Self, Resource) -> Field[Array[Drive]]
+pub async fn Client::volume_drives(Self, Resource) -> Field[Array[Drive]]
 pub async fn Client::volumes(Self, Resource) -> Field[Array[Volume]]
 pub async fn[T] Client::with_session(Self, String, String, async (Self) -> T) -> T
+
+pub struct ClientCertificate {
+  certificate_mapping_attribute : Field[String]
+  enabled : Field[Bool]
+  respond_to_unauthenticated_clients : Field[Bool]
+  // private fields
+}
+pub async fn ClientCertificate::certificates(Self, Client) -> TypedCollection[Certificate]
+
+pub struct ClientConfig {
+  endpoint : String
+  username : String
+  password : String
+  session : ClientSession?
+  basic_auth : Bool
+  auto_expand : Bool
+  auto_expand_levels : UInt64
+  ca_file : String?
+  allow_loopback_http : Bool
+  timeout_ms : Int32
+  max_response_bytes : Int32
+  max_pages : Int32
+  detailed_errors : Bool
+  max_members : Int32
+  max_total_response_bytes : Int32
+  operation_timeout_ms : Int32
+  default_query_options : Array[(QueryGroup) -> Unit]
+}
+pub fn ClientConfig::new(String, username? : String, password? : String, session? : ClientSession, basic_auth? : Bool, auto_expand? : Bool, auto_expand_levels? : UInt64, ca_file? : String, allow_loopback_http? : Bool, timeout_ms? : Int32, max_response_bytes? : Int32, max_pages? : Int32, detailed_errors? : Bool, max_members? : Int32, max_total_response_bytes? : Int32, operation_timeout_ms? : Int32, default_query_options? : Array[(QueryGroup) -> Unit]) -> Self
+
+pub struct ClientSession {
+  // private fields
+}
+pub fn ClientSession::id(Self) -> String
+pub fn ClientSession::new(String, String) -> Self
+pub fn ClientSession::token(Self) -> String
+
+pub struct ClientSettings {
+  default_query_options : Array[(QueryGroup) -> Unit]
+}
 
 pub struct Collection {
   members : Array[String]
@@ -211,6 +787,16 @@ pub struct DHCPv6Configuration {
   use_rapid_commit : Field[Bool]
 }
 
+pub struct Device {
+  json : @json.Json
+  capacity_bytes : Field[UInt64]
+  manufacturer : Field[String]
+  model : Field[String]
+  name : Field[String]
+  oem : Field[@json.Json]
+  status : Health
+}
+
 pub struct Drive {
   resource : Resource
   manufacturer : Field[String]
@@ -222,7 +808,26 @@ pub struct Drive {
   media_type : Field[String]
   capacity_bytes : Field[Double]
   failure_predicted : Field[Bool]
+  predicted_media_life_left_percent : Field[Double]
   status : Field[Health]
+}
+pub fn Drive::block_size_bytes(Self) -> Field[Int64] raise RedfishError
+pub fn Drive::capable_speed_gbps(Self) -> Field[Double] raise RedfishError
+pub fn Drive::negotiated_speed_gbps(Self) -> Field[Double] raise RedfishError
+pub async fn Drive::volumes(Self, Client) -> TypedCollection[Volume]
+
+pub struct DriveMeasurements {
+  // private fields
+}
+pub fn DriveMeasurements::block_size_bytes(Self) -> Field[Int64] raise RedfishError
+pub fn DriveMeasurements::capable_speed_gbps(Self) -> Field[Double] raise RedfishError
+pub fn DriveMeasurements::capacity_bytes(Self) -> Field[Double] raise RedfishError
+pub fn DriveMeasurements::negotiated_speed_gbps(Self) -> Field[Double] raise RedfishError
+
+pub struct EnrollmentState {
+  last_operation : Field[String]
+  last_operation_status : Field[String]
+  last_operation_time : Field[String]
 }
 
 pub struct EthernetInterface {
@@ -244,10 +849,21 @@ pub struct EthernetInterface {
   hostname : Field[String]
   fqdn : Field[String]
   interface_enabled : Field[Bool]
+  mtu_size_bytes : Field[Int64]
   speed_mbps : Field[Double]
   full_duplex : Field[Bool]
   link_status : Field[String]
   status : Field[Health]
+}
+
+pub struct ExternalAccountProvider {
+  resource : Resource
+  account_provider_type : Field[String]
+  priority : Field[UInt64]
+  retries : Field[Int64]
+  service_addresses : Field[Array[String]]
+  service_enabled : Field[Bool]
+  timeout_seconds : Field[Int64]
 }
 
 pub struct Fan {
@@ -268,6 +884,7 @@ pub enum Field[T] {
   Null
   Value(T)
 }
+pub fn Field::to_strings(Self[Array[Link]]) -> Self[Array[String]]
 pub fn[T] Field::value(Self[T]) -> T?
 
 pub struct Health {
@@ -284,6 +901,71 @@ pub struct HttpDiagnostic {
   message_ids : Array[String]
 }
 pub fn HttpDiagnostic::to_repr(Self) -> @debug.Repr
+
+pub struct HttpResponse {
+  status : Int32
+  headers : Map[String, String]
+  body : Bytes
+}
+
+pub struct HttpResult {
+  response : HttpResponse?
+  error : Error?
+}
+
+pub struct Key {
+  resource : Resource
+  key_string : Field[String]
+  key_type : Field[String]
+  user_description : Field[String]
+  nvmeof : KeyNVMeoF
+  ssh : SSHKey
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[@json.Json]
+}
+
+pub struct KeyNVMeoF {
+  host_key_id : Field[String]
+  nqn : Field[String]
+  oem_security_protocol_type : Field[String]
+  secure_hash_allow_list : Field[Array[String]]
+  security_protocol_type : Field[String]
+}
+
+pub struct KeyPolicy {
+  resource : Resource
+  is_default : Field[Bool]
+  key_policy_type : Field[String]
+  nvmeof : NVMeoF
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[@json.Json]
+}
+
+pub struct KeyService {
+  resource : Resource
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[@json.Json]
+  // private fields
+}
+pub async fn KeyService::nvmeof_key_policies(Self, Client) -> TypedCollection[KeyPolicy]
+pub async fn KeyService::nvmeof_secrets(Self, Client) -> TypedCollection[Key]
+
+pub struct Link {
+  // private fields
+}
+pub fn Link::from_json(@json.Json) -> Self
+pub fn Link::to_string(Self) -> String
+
+pub struct LinksCollection {
+  odata_count : Int64
+  count : Int64
+  members : Field[Array[Link]]
+}
+pub fn LinksCollection::from_json(@json.Json) -> Self raise RedfishError
+pub fn LinksCollection::to_strings(Self) -> Field[Array[String]]
 
 pub struct LogEntry {
   resource : Resource
@@ -302,6 +984,39 @@ pub struct LogService {
   max_number_of_records : Field[Double]
   over_write_policy : Field[String]
   status : Field[Health]
+}
+
+pub struct MFABypass {
+  json : @json.Json
+  bypass_types : Field[Array[String]]
+}
+
+pub struct MaintenanceWindow {
+  json : @json.Json
+  maintenance_window_duration_in_seconds : Field[UInt64]
+  maintenance_window_start_time : Field[String]
+}
+pub fn MaintenanceWindow::from_json(@json.Json) -> Self raise RedfishError
+
+pub struct ManagerAccount {
+  resource : Resource
+  account_expiration : Field[String]
+  email_address : Field[String]
+  one_time_passcode_delivery_address : Field[String]
+  password_expiration : Field[String]
+  phone_number : Field[String]
+  role_id : Field[String]
+  user_name : Field[String]
+  enabled : Field[Bool]
+  host_bootstrap_account : Field[Bool]
+  locked : Field[Bool]
+  password_change_required : Field[Bool]
+  secret_key_set : Field[Bool]
+  strict_account_types : Field[Bool]
+  account_types : Field[Array[String]]
+  oem_account_types : Field[Array[String]]
+  mfa_bypass : MFABypass
+  snmp : SNMPUserInfo
 }
 
 pub struct ManagerInfo {
@@ -341,6 +1056,24 @@ pub struct Message {
   related_properties : Field[Array[String]]
 }
 
+pub struct MultiFactorAuth {
+  client_certificate : ClientCertificate
+  google_authenticator : AuthenticatorSettings
+  microsoft_authenticator : AuthenticatorSettings
+  one_time_passcode : OneTimePasscode
+  secur_id : SecurID
+  time_based_one_time_password : TimeBasedOneTimePassword
+}
+
+pub struct NVMeoF {
+  cipher_suite_allow_list : Field[Array[String]]
+  dh_group_allow_list : Field[Array[String]]
+  oem_security_protocol_allow_list : Field[Array[String]]
+  secure_hash_allow_list : Field[Array[String]]
+  security_protocol_allow_list : Field[Array[String]]
+  security_transport_allow_list : Field[Array[String]]
+}
+
 pub struct NetworkAdapter {
   resource : Resource
   manufacturer : Field[String]
@@ -349,6 +1082,21 @@ pub struct NetworkAdapter {
   part_number : Field[String]
   status : Field[Health]
 }
+pub async fn NetworkAdapter::ports(Self, Client) -> TypedCollection[Port]
+
+pub struct OneTimePasscode {
+  enabled : Field[Bool]
+}
+
+pub struct OperationApplyTimeSupport {
+  json : @json.Json
+  maintenance_window_duration_in_seconds : Field[UInt64]
+  maintenance_window_start_time : Field[String]
+  supported_values : Field[Array[String]]
+  // private fields
+}
+pub fn OperationApplyTimeSupport::from_json(@json.Json) -> Self raise RedfishError
+pub async fn OperationApplyTimeSupport::maintenance_window_resource(Self, Client) -> Field[Resource]
 
 pub struct PCIeDevice {
   resource : Resource
@@ -368,6 +1116,7 @@ pub struct PCIeDevice {
   pcie_interface : Field[PCIeInterface]
   status : Field[Health]
 }
+pub async fn PCIeDevice::pcie_functions(Self, Client) -> TypedCollection[PCIeFunction]
 
 pub struct PCIeFunction {
   resource : Resource
@@ -398,6 +1147,18 @@ pub struct PCIeInterface {
   max_pcie_type : Field[String]
   pcie_type : Field[String]
 }
+
+pub struct Payload {
+  http_operation : Field[String]
+  target_uri : Field[String]
+}
+
+pub struct Port {
+  resource : Resource
+  link_status : Field[String]
+  current_speed_gbps : Field[Double]
+}
+pub fn Port::ethernet_interface_links(Self) -> Field[Array[String]] raise RedfishError
 
 pub struct Power {
   resource : Resource
@@ -431,6 +1192,14 @@ pub struct PowerSupply {
   status : Field[Health]
 }
 
+pub struct PreferredApplyTime {
+  json : @json.Json
+  apply_time : Field[String]
+  maintenance_window_duration_in_seconds : Field[UInt64]
+  maintenance_window_start_time : Field[String]
+}
+pub fn PreferredApplyTime::from_json(@json.Json) -> Self raise RedfishError
+
 pub struct Processor {
   resource : Resource
   socket : Field[String]
@@ -440,10 +1209,31 @@ pub struct Processor {
   instruction_set : Field[String]
   architecture : Field[String]
   total_cores : Field[Int32]
+  total_enabled_cores : Field[Int64]
   total_threads : Field[Int32]
   max_speed_mhz : Field[Double]
   status : Field[Health]
 }
+
+pub struct Query {
+  // private fields
+}
+
+pub struct QueryGroup {
+  query_collection : Query
+  query_resource : Query
+}
+pub fn QueryGroup::new() -> Self
+
+pub struct ReloadResult {
+  resource : Resource
+  error : Error?
+}
+
+pub struct ResolvedLink {
+  // private fields
+}
+pub fn ResolvedLink::uri(Self) -> String
 
 pub struct Resource {
   uri : String
@@ -451,34 +1241,60 @@ pub struct Resource {
   name : String?
   resource_type : String?
   json : @json.Json
+  // private fields
 }
+pub fn Resource::account_service(Self) -> AccountService raise RedfishError
 pub fn Resource::action_info(Self) -> ActionInfo raise RedfishError
 pub fn Resource::bios(Self) -> Bios raise RedfishError
 pub fn Resource::boot(Self) -> Field[Boot] raise RedfishError
 pub fn Resource::boot_option(Self) -> BootOption raise RedfishError
 pub fn Resource::certificate(Self) -> Certificate raise RedfishError
+pub fn Resource::certificate_enrollment(Self) -> CertificateEnrollment raise RedfishError
+pub fn Resource::certificate_locations(Self) -> CertificateLocations raise RedfishError
+pub fn Resource::certificate_service(Self) -> CertificateService raise RedfishError
 pub fn Resource::chassis_info(Self) -> ChassisInfo raise RedfishError
+pub fn Resource::disable_etag_match(Self, Bool) -> Unit
 pub fn Resource::drive(Self) -> Drive raise RedfishError
+pub fn Resource::drive_measurements(Self) -> DriveMeasurements
 pub fn Resource::ethernet_interface(Self) -> EthernetInterface raise RedfishError
+pub fn Resource::external_account_provider(Self) -> ExternalAccountProvider raise RedfishError
 pub fn Resource::fan(Self) -> Fan raise RedfishError
+pub fn Resource::get_etag(Self) -> String
+pub fn Resource::headers(Self) -> Map[String, String]
+pub fn Resource::is_etag_match_disabled(Self) -> Bool
+pub fn Resource::key(Self) -> Key raise RedfishError
+pub fn Resource::key_policy(Self) -> KeyPolicy raise RedfishError
+pub fn Resource::key_service(Self) -> KeyService raise RedfishError
 pub fn Resource::link(Self, String) -> String? raise RedfishError
 pub fn Resource::log_entry(Self) -> LogEntry raise RedfishError
 pub fn Resource::log_service(Self) -> LogService raise RedfishError
+pub fn Resource::manager_account(Self) -> ManagerAccount raise RedfishError
 pub fn Resource::manager_info(Self) -> ManagerInfo raise RedfishError
 pub fn Resource::memory(Self) -> Memory raise RedfishError
 pub fn Resource::network_adapter(Self) -> NetworkAdapter raise RedfishError
 pub fn Resource::pcie_device(Self) -> PCIeDevice raise RedfishError
 pub fn Resource::pcie_function(Self) -> PCIeFunction raise RedfishError
+pub fn Resource::port(Self) -> Port raise RedfishError
 pub fn Resource::power(Self) -> Power raise RedfishError
 pub fn Resource::power_supply(Self) -> PowerSupply raise RedfishError
 pub fn Resource::processor(Self) -> Processor raise RedfishError
+pub fn Resource::raw_data(Self) -> Bytes
+pub async fn Resource::refresh(Self, Client) -> ReloadResult
+pub async fn Resource::reload(Self, Client, headers? : Map[String, String]) -> ReloadResult
+pub fn Resource::role(Self) -> Role raise RedfishError
 pub fn Resource::secure_boot(Self) -> SecureBoot raise RedfishError
 pub fn Resource::secure_boot_database(Self) -> SecureBootDatabase raise RedfishError
 pub fn Resource::sensor(Self) -> Sensor raise RedfishError
+pub fn Resource::session(Self) -> Session raise RedfishError
+pub fn Resource::session_service(Self) -> SessionService raise RedfishError
+pub fn Resource::set_etag(Self, String) -> Unit
 pub fn Resource::signature(Self) -> Signature raise RedfishError
+pub fn Resource::simple_storage(Self) -> SimpleStorage raise RedfishError
 pub fn Resource::software_inventory(Self) -> SoftwareInventory raise RedfishError
 pub fn Resource::storage(Self) -> Storage raise RedfishError
+pub fn Resource::storage_controller(Self) -> StorageController raise RedfishError
 pub fn Resource::string(Self, String) -> String?
+pub fn Resource::strip_etag_quotes(Self, Bool) -> Unit
 pub fn Resource::system_info(Self) -> SystemInfo raise RedfishError
 pub fn Resource::task(Self) -> Task raise RedfishError
 pub fn Resource::task_service(Self) -> TaskService raise RedfishError
@@ -486,17 +1302,63 @@ pub fn Resource::thermal(Self) -> Thermal raise RedfishError
 pub fn Resource::virtual_media(Self) -> VirtualMedia raise RedfishError
 pub fn Resource::volume(Self) -> Volume raise RedfishError
 
+pub struct Role {
+  resource : Resource
+  alternate_role_id : Field[String]
+  role_id : Field[String]
+  is_predefined : Field[Bool]
+  restricted : Field[Bool]
+  assigned_privileges : Field[Array[String]]
+  oem_privileges : Field[Array[String]]
+}
+
+pub struct SNMPUserInfo {
+  json : @json.Json
+  authentication_key : Field[String]
+  authentication_key_set : Field[Bool]
+  authentication_protocol : Field[String]
+  encryption_key : Field[String]
+  encryption_key_set : Field[Bool]
+  encryption_protocol : Field[String]
+}
+
+pub struct SSHKey {
+  comment : Field[String]
+  fingerprint : Field[String]
+  remote_server_host_name : Field[String]
+}
+
+pub struct SecurID {
+  client_id : Field[String]
+  client_secret_set : Field[Bool]
+  enabled : Field[Bool]
+  server_uri : Field[String]
+  // private fields
+}
+pub async fn SecurID::certificates(Self, Client) -> TypedCollection[Certificate]
+
 pub struct SecureBoot {
   resource : Resource
   secure_boot_current_boot : Field[String]
   secure_boot_mode : Field[String]
   secure_boot_enable : Field[Bool]
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[@json.Json]
+  // private fields
 }
+pub async fn SecureBoot::secure_boot_databases(Self, Client) -> TypedCollection[SecureBootDatabase]
 
 pub struct SecureBootDatabase {
   resource : Resource
   database_id : Field[String]
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[@json.Json]
+  // private fields
 }
+pub async fn SecureBootDatabase::certificates(Self, Client) -> TypedCollection[Certificate]
+pub async fn SecureBootDatabase::signatures(Self, Client) -> TypedCollection[Signature]
 
 pub struct Sensor {
   resource : Resource
@@ -511,13 +1373,79 @@ pub struct SensorReading {
   reading : Field[Double]
 }
 
+pub struct Session {
+  resource : Resource
+  client_origin_ip_address : Field[String]
+  context : Field[String]
+  created_time : Field[String]
+  expiration_time : Field[String]
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[@json.Json]
+  oem_session_type : Field[String]
+  roles : Field[Array[String]]
+  session_type : Field[String]
+  user_name : Field[String]
+}
+
+pub struct SessionService {
+  resource : Resource
+  absolute_session_timeout : Field[UInt64]
+  absolute_session_timeout_enabled : Field[Bool]
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[@json.Json]
+  service_enabled : Field[Bool]
+  session_timeout : Field[UInt64]
+  status : Field[Health]
+  // private fields
+}
+pub async fn SessionService::sessions(Self, Client) -> TypedCollection[Session]
+
+pub struct Settings {
+  json : @json.Json
+  etag : Field[String]
+  messages : Field[Array[Message]]
+  settings_object : Field[String]
+  supported_apply_times : Field[Array[String]]
+  time : Field[String]
+  // private fields
+}
+pub fn Settings::from_json(@json.Json) -> Self raise RedfishError
+pub async fn Settings::maintenance_window_resource(Self, Client) -> Field[Resource]
+
+pub struct SettingsAttributes {
+  // private fields
+}
+pub fn SettingsAttributes::bool(Self, String) -> Bool
+pub fn SettingsAttributes::float64(Self, String) -> Double raise SettingsAttributeError
+pub fn SettingsAttributes::from_json(@json.Json) -> Self raise RedfishError
+pub fn SettingsAttributes::int(Self, String) -> Int64 raise SettingsAttributeError
+pub fn SettingsAttributes::string(Self, String) -> String
+
 pub struct Signature {
   resource : Resource
   signature_string : Field[String]
   signature_type : Field[String]
   signature_type_registry : Field[String]
   uefi_signature_owner : Field[String]
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[@json.Json]
 }
+
+pub struct SimpleStorage {
+  resource : Resource
+  devices : Field[Array[Device]]
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[@json.Json]
+  status : Health
+  uefi_device_path : Field[String]
+  // private fields
+}
+pub async fn SimpleStorage::chassis(Self, Client) -> Field[ChassisInfo]
+pub async fn SimpleStorage::storage(Self, Client) -> Field[Storage]
 
 pub struct SoftwareInventory {
   resource : Resource
@@ -539,6 +1467,14 @@ pub struct Storage {
   resource : Resource
   status : Field[Health]
 }
+pub async fn Storage::volumes(Self, Client) -> TypedCollection[Volume]
+
+pub struct StorageController {
+  resource : Resource
+  model : Field[String]
+  firmware_version : Field[String]
+  status : Field[Health]
+}
 
 pub struct SystemInfo {
   resource : Resource
@@ -553,8 +1489,14 @@ pub struct SystemInfo {
   power_state : Field[String]
   status : Field[Health]
   processor_count : Field[Int32]
+  logical_processor_count : Field[UInt64]
   total_memory_gib : Field[Double]
+  total_persistent_memory_gib : Field[Double]
 }
+pub async fn SystemInfo::memory(Self, Client) -> TypedCollection[Memory]
+pub async fn SystemInfo::pcie_devices(Self, Client) -> TypedCollection[PCIeDevice]
+pub async fn SystemInfo::pcie_functions(Self, Client) -> TypedCollection[PCIeFunction]
+pub async fn SystemInfo::processors(Self, Client) -> TypedCollection[Processor]
 
 pub struct Task {
   resource : Resource
@@ -567,7 +1509,14 @@ pub struct Task {
   hide_payload : Field[Bool]
   percent_complete : Field[Int32]
   messages : Field[Array[Message]]
+  payload : Payload
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[@json.Json]
+  // private fields
 }
+pub async fn Task::created_resources(Self, Client) -> TypedCollection[Resource]
+pub async fn Task::sub_tasks(Self, Client) -> TypedCollection[Self]
 
 pub struct TaskService {
   resource : Resource
@@ -578,7 +1527,12 @@ pub struct TaskService {
   task_auto_delete_timeout_minutes : Field[Int32]
   task_monitor_auto_expiry_seconds : Field[Int32]
   status : Field[Health]
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[@json.Json]
+  // private fields
 }
+pub async fn TaskService::tasks(Self, Client) -> TypedCollection[Task]
 
 pub struct Temperature {
   json : @json.Json
@@ -596,6 +1550,17 @@ pub struct Thermal {
   fans : Field[Array[Fan]]
 }
 
+pub struct TimeBasedOneTimePassword {
+  enabled : Field[Bool]
+  time_step_seconds : Field[UInt64]
+}
+
+pub struct TypedCollection[T] {
+  items : Field[Array[T]]
+  failures : Map[String, Error]
+}
+pub fn[T] TypedCollection::collection_error(Self[T]) -> CollectionError?
+
 pub struct VirtualMedia {
   resource : Resource
   connected_via : Field[String]
@@ -612,18 +1577,100 @@ pub struct VirtualMedia {
   write_protected : Field[Bool]
   media_types : Field[Array[String]]
   status : Field[Health]
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[@json.Json]
   supports_media_eject : Bool
   supports_media_insert : Bool
 }
+pub async fn VirtualMedia::certificates(Self, Client) -> TypedCollection[Certificate]
+pub async fn VirtualMedia::client_certificates(Self, Client) -> TypedCollection[Certificate]
 
 pub struct Volume {
   resource : Resource
   capacity_bytes : Field[Double]
+  optimum_io_size_bytes : Field[Int64]
   volume_type : Field[String]
   raid_type : Field[String]
   status : Field[Health]
 }
+pub async fn Volume::controllers(Self, Client) -> TypedCollection[StorageController]
+pub async fn Volume::dedicated_spare_drives(Self, Client) -> TypedCollection[Drive]
+pub async fn Volume::drives(Self, Client) -> TypedCollection[Drive]
 
 // Type aliases
+pub type ACMEChallengeType = String
+
+pub type APIFilterOption = (APIFilter) -> Unit
+
+pub type CertificateType = String
+
+pub type CertificateUsageType = String
+
+pub type ConnectedVia = String
+
+pub type ECDSACurveType = String
+
+pub type EjectPolicy = String
+
+pub type EnrollmentProtocolType = String
+
+pub type ExpandOption = String
+
+pub type KeyCollection = TypedCollection[Key]
+
+pub type KeyPolicyType = String
+
+pub type KeyType = String
+
+pub type KeyUsage = String
+
+pub type LastOperationType = String
+
+pub type Links = Field[Array[Link]]
+
+pub type NVMeoFCipherSuiteType = String
+
+pub type NVMeoFDHGroupType = String
+
+pub type NVMeoFSecureHashType = String
+
+pub type NVMeoFSecurityProtocolType = String
+
+pub type NVMeoFSecurityTransportType = String
+
+pub type OperationApplyTime = String
+
+pub type OperationStatus = String
+
+pub type QueryGroupOption = (QueryGroup) -> Unit
+
+pub type QueryOption = (Query) -> Unit
+
+pub type ResetKeysType = String
+
+pub type SSHAlgoKeyType = String
+
+pub type SecureBootCurrentBootType = String
+
+pub type SecureBootDatabaseResetKeysType = String
+
+pub type SecureBootModeType = String
+
+pub type SessionTypes = String
+
+pub type SettingsApplyTime = String
+
+pub type SignatureTypeRegistry = String
+
+pub type TaskServiceOverWritePolicy = String
+
+pub type TaskState = String
+
+pub type TransferMethod = String
+
+pub type VirtualMediaTransferProtocolType = String
+
+pub type VirtualMediaType = String
 
 // Traits

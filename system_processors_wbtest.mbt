@@ -1,0 +1,205 @@
+///|
+fn system_compute_fixture(
+  requests : Array[String],
+  missing? : String,
+) -> Client raise RedfishError {
+  let systems = "/redfish/v1/Systems"
+  let node = systems + "/node-4"
+  let processors = node + "/Processors"
+  let memory = node + "/Memory"
+  let next = processors + "?$skip=2"
+  let link = (uri : String) => ({ "@odata.id": @json.to_json(uri) } : Json)
+  let bodies : Map[String, Json] = Map([
+    ("/redfish/v1/", { "Systems": link(systems) }),
+    (systems, { "Members": [link(node)] }),
+    (
+      node,
+      { "Id": "node-4", "Processors": link(processors), "Memory": link(memory) },
+    ),
+    (
+      processors,
+      {
+        "Members": [link(processors + "/7"), link(processors + "/5")],
+        "Members@odata.nextLink": @json.to_json(next),
+      },
+    ),
+    (next, { "Members": [link(processors + "/2"), link(processors + "/gpu")] }),
+    (
+      processors + "/7",
+      {
+        "Id": "7",
+        "ProcessorType": "CPU",
+        "Model": "Demo 24",
+        "TotalCores": 24,
+      },
+    ),
+    (
+      processors + "/5",
+      {
+        "Id": "5",
+        "ProcessorType": "CPU",
+        "Model": "Demo 16",
+        "TotalCores": 16,
+      },
+    ),
+    (
+      processors + "/2",
+      { "Id": "2", "ProcessorType": "CPU", "Model": "Demo 8", "TotalCores": 8 },
+    ),
+    (
+      processors + "/gpu",
+      {
+        "Id": "gpu",
+        "ProcessorType": "GPU",
+        "Model": "Demo Graphics",
+        "TotalCores": 32,
+      },
+    ),
+    (memory, { "Members": [link(memory + "/B"), link(memory + "/A")] }),
+    (
+      memory + "/B",
+      { "Id": "B", "DeviceLocator": "DIMM B1", "CapacityMiB": 32768 },
+    ),
+    (
+      memory + "/A",
+      { "Id": "A", "DeviceLocator": "DIMM A1", "CapacityMiB": 16384 },
+    ),
+  ])
+  let replies = Map([])
+  for uri, body in bodies {
+    replies[uri] = if Some(uri) == missing {
+      (404, "{}")
+    } else {
+      (200, body.stringify())
+    }
+  }
+  drive_volume_fixture(replies, requests)
+}
+
+///|
+async test "strict processor navigation stops at the unreadable advertised CPU" {
+  let node = "/redfish/v1/Systems/node-4"
+  let page = node + "/Processors"
+  let requests = []
+  let client = system_compute_fixture(requests, missing=page + "/5")
+  guard client.systems() is [system] else {
+    fail("expected one advertised system")
+  }
+  assert_eq(requests, ["/redfish/v1/", "/redfish/v1/Systems", node])
+  requests.clear()
+  try client.processors(system) catch {
+    HttpStatus(404) => ()
+    error => raise error
+  } noraise {
+    _ => fail("expected the strict processor reader to stop")
+  }
+  assert_eq(requests, [page, page + "?$skip=2", page + "/7", page + "/5"])
+}
+
+///|
+async test "strict inventory returns all advertised processors and DIMMs on success" {
+  let client = system_compute_fixture([])
+  guard client.systems() is [system] else { fail("expected one system") }
+  guard client.processors(system) is Value(processors) else {
+    fail("expected processors")
+  }
+  assert_eq(processors.map(p => p.resource.id), [
+    Some("7"),
+    Some("5"),
+    Some("2"),
+    Some("gpu"),
+  ])
+  guard client.memory(system) is Value(modules) else { fail("expected DIMMs") }
+  assert_eq(modules.map(m => m.device_locator.value()), [
+    Some("DIMM B1"),
+    Some("DIMM A1"),
+  ])
+}
+
+///|
+async test "one advertised system retains its readable CPUs and DIMMs independently" {
+  let node = "/redfish/v1/Systems/node-4"
+  let processors = node + "/Processors"
+  let memory = node + "/Memory"
+  for missing in [None, Some(processors + "/5"), Some(memory + "/B")] {
+    let requests = []
+    let client = system_compute_fixture(requests, missing?)
+    guard client.systems() is [resource] else { fail("expected one system") }
+    let system = resource.system_info()
+    assert_eq(resource.uri, node)
+    assert_eq(requests, ["/redfish/v1/", "/redfish/v1/Systems", node])
+    requests.clear()
+    let result = system.processors(client)
+    guard result.items is Value(items) else {
+      fail("expected readable processors")
+    }
+    let cpu_readings = items
+      .filter(p => p.processor_type is Value("CPU"))
+      .map(p => (p.model.value(), p.total_cores.value()))
+    let first = (Some("Demo 24"), Some(24))
+    let middle = (Some("Demo 16"), Some(16))
+    let last = (Some("Demo 8"), Some(8))
+    if missing == Some(processors + "/5") {
+      assert_eq(cpu_readings, [first, last])
+      assert_eq(result.failures.length(), 1)
+      assert_true(
+        result.failures.get(processors + "/5") is Some(HttpStatus(404)),
+      )
+    } else {
+      assert_eq(cpu_readings, [first, middle, last])
+      assert_true(result.failures.is_empty())
+    }
+    assert_true(items.last() is Some({ processor_type: Value("GPU"), .. }))
+    assert_eq(requests, [
+      processors,
+      processors + "?$skip=2",
+      processors + "/7",
+      processors + "/5",
+      processors + "/2",
+      processors + "/gpu",
+    ])
+    requests.clear()
+    let dimms = system.memory(client)
+    guard dimms.items is Value(modules) else { fail("expected readable DIMMs") }
+    let slots = modules.map(m => {
+      (m.device_locator.value(), m.capacity_mib.value())
+    })
+    let slot_a = (Some("DIMM A1"), Some(16384.0))
+    if missing == Some(memory + "/B") {
+      assert_eq(slots, [slot_a])
+      assert_eq(dimms.failures.length(), 1)
+      assert_true(dimms.failures.get(memory + "/B") is Some(HttpStatus(404)))
+    } else {
+      assert_eq(slots, [(Some("DIMM B1"), Some(32768.0)), slot_a])
+      assert_true(dimms.failures.is_empty())
+    }
+    assert_eq(requests, [memory, memory + "/B", memory + "/A"])
+  }
+}
+
+///|
+async test "absent processor link and empty processor collection fetch only declared resources" {
+  let node = "/redfish/v1/Systems/node-4"
+  let page = node + "/Processors"
+  let requests = []
+  let client = drive_volume_fixture(
+    Map([(page, (200, "{\"Members\":[]}"))]),
+    requests,
+  )
+  let no_link = parse_resource(node, {
+    "Memory": { "@odata.id": "/redfish/v1/Systems/node-4/Memory" },
+  })
+  let absent = no_link.system_info().processors(client)
+  assert_true(absent.items is Null)
+  assert_true(absent.failures.is_empty())
+  assert_true(client.processors(no_link) is Missing)
+  assert_true(requests.is_empty())
+  let empty = parse_resource(node, {
+      "Processors": { "@odata.id": @json.to_json(page) },
+    })
+    .system_info()
+    .processors(client)
+  assert_true(empty.items is Null)
+  assert_true(empty.failures.is_empty())
+  assert_eq(requests, [page])
+}

@@ -1,0 +1,63 @@
+"""Run the packaged offline inventory example from an independent MoonBit module."""
+
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+import zipfile
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def module_version(directory):
+    manifest = (directory / "moon.mod").read_text(encoding="utf-8")
+    return re.search(r'^version = "([^"]+)"$', manifest, re.MULTILINE).group(1)
+
+
+def main():
+    subprocess.run(["moon", "package", "--frozen"], cwd=ROOT, check=True)
+    version = module_version(ROOT)
+    archive = ROOT / "_build" / "publish" / f"pangbit-moonredfish-{version}.zip"
+    with tempfile.TemporaryDirectory(prefix="moonredfish-consumer-") as temporary:
+        consumer = Path(temporary)
+        modules = consumer / ".mooncakes"
+        sdk = modules / "pangbit" / "moonredfish"
+        with zipfile.ZipFile(archive) as package:
+            package.extractall(sdk)
+        async_module = ROOT / ".mooncakes" / "moonbitlang" / "async"
+        shutil.copytree(async_module, modules / "moonbitlang" / "async")
+        (consumer / "moon.mod").write_text(
+            'name = "example/inventory-consumer"\nversion = "0.1.0"\n'
+            f'import {{ "pangbit/moonredfish@{version}", '
+            f'"moonbitlang/async@{module_version(async_module)}" }}\n',
+            encoding="utf-8",
+        )
+        example = sdk / "examples" / "inventory_snapshot"
+        for source in ("fixture.mbt", "main.mbt", "moon.pkg"):
+            shutil.copyfile(example / source, consumer / source)
+        output = subprocess.run(
+            ["moon", "run", ".", "--frozen", "--target", "native", "--deny-warn"],
+            cwd=consumer, check=True, stdout=subprocess.PIPE, text=True,
+        ).stdout
+    print(output, end="")
+    required = [
+        "System /redfish/v1/Systems/node",
+        "  CPU Demo CPU cores=16",
+        "  DIMM A1 capacity_MiB=32768",
+        "  Volume /redfish/v1/Systems/node/Storage/array/Volumes/data RAID1",
+        "    member /redfish/v1/Chassis/rack/Drives/disk0 block_bytes=4096",
+        "    spare /redfish/v1/Chassis/rack/Drives/spare block_bytes=4096",
+        "    controller Demo controller firmware=2.1",
+        "Chassis /redfish/v1/Chassis/rack health=OK",
+        "  Temperature 23.5 Cel",
+        'failed to retrieve some items: [{"link":"/redfish/v1/Systems/unavailable","error":"HTTP 404"}]',
+    ]
+    missing = [line for line in required if line not in output.splitlines()]
+    if missing or output.count("failed to retrieve some items:") != 1:
+        raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
+
+
+if __name__ == "__main__":
+    main()

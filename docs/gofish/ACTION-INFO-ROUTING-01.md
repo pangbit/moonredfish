@@ -84,8 +84,8 @@ No new compatibility decision is assumed and no control or hardware access is ne
 
 ```sh
 python3 tools/test_action_info_references.py \
-  --redfishtool /tmp/moonredfish-official-numbers/redfishtool \
-  --libredfish /tmp/moonredfish-official-numbers/libredfish \
+  --redfishtool $TMPDIR/validation-output/redfishtool \
+  --libredfish $TMPDIR/validation-output/libredfish \
   --report /tmp/action-info-routing.json
 ```
 

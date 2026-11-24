@@ -3,15 +3,33 @@
 [简体中文](README.zh-CN.md)
 
 **Release status:** Mooncakes currently provides 0.1.0. This README also describes
-Unreleased APIs and examples available only in the GitHub checkout; installing 0.1.0
-does not provide those additions. See [CHANGELOG.md](CHANGELOG.md). Subsequent registry
+Unreleased APIs and examples in source checkouts.
+Installing 0.1.0 does not provide those additions. See [CHANGELOG.md](CHANGELOG.md). Subsequent registry
 releases are published manually by the maintainer.
 
 A small Redfish inventory client for **MoonBit native** applications. An independent,
 personally maintained Apache-2.0 project, not a DMTF certification or a GoFish port.
 
 The proposed full GoFish alignment is documented in the [draft parity plan](docs/GOFISH_PARITY.md).
-Read-only differential work is underway; API/safety decisions remain open. See the
+Read-only compatibility targets the pinned GoFish version.
+See the [account repairs](docs/gofish/READONLY-10.md),
+[ActionInfo defaults/Double boundaries](docs/gofish/READONLY-11.md),
+[unsupported metadata discovery](docs/gofish/READONLY-12.md),
+[typed Key reads](docs/gofish/READONLY-13.md),
+[account Key collections](docs/gofish/READONLY-14.md),
+[typed resource GETs and certificate defaults](docs/gofish/READONLY-15.md),
+[direct typed collections](docs/gofish/READONLY-16.md),
+[account/role navigation and return-type migration](docs/gofish/READONLY-17.md),
+[service singleton inline/GET/nil lifecycle](docs/gofish/READONLY-18.md),
+[certificate owner/Boot collections and return migration](docs/gofish/READONLY-19.md),
+[certificate location/subject arrays and partial results](docs/gofish/READONLY-20.md),
+[typed VirtualMedia reads and URI contracts](docs/gofish/READONLY-21.md),
+[VirtualMedia collections and owner result migration](docs/gofish/READONLY-22.md),
+[Role nil navigation and account SNMP metadata](docs/gofish/READONLY-23.md),
+[AccountService policy reads](docs/gofish/READONLY-24.md),
+[exact numeric policy reads](docs/gofish/READONLY-25.md),
+[external provider core views and navigation](docs/gofish/READONLY-26.md),
+[MFA settings and certificate collections](docs/gofish/READONLY-27.md) and the
 [39-case evidence and concrete decisions](docs/gofish/READONLY-01.md). Current subset
 support is not complete GoFish equivalence. [Network configuration reads](docs/gofish/READONLY-02.md)
 now include DHCPv4/DHCPv6, SLAAC, DNS and interface policies under the existing Field API.
@@ -23,7 +41,8 @@ add service discovery, status/progress/messages and explicit subtask/created-res
 System/Boot/database and subject navigation. [Virtual-media reads](docs/gofish/READONLY-07.md)
 add reported media state, System/Manager collections and separate certificate sources.
 [Action metadata](docs/gofish/READONLY-08.md) adds selected parameters, allowable-value queries
-and explicit annotation reads. Open compatibility choices are in the [combined review](docs/gofish/DECISIONS.md).
+and explicit annotation reads. [Account/role reads](docs/gofish/READONLY-09.md) add reported
+identity/state/privileges and explicit links without changing accounts or inferring access. Open compatibility choices are in the [combined review](docs/gofish/DECISIONS.md).
 
 ## Scope
 
@@ -93,6 +112,15 @@ From a checkout, run the default example without any network access:
 ```sh
 moon run examples/offline --target native
 ```
+
+For a complete inventory from a synthetic service root, run
+`moon run examples/inventory_snapshot --target native` with this source candidate.
+The example uses `Client::from_inventory` to read CPU and DIMM inventory, RAID
+members and spares, and chassis temperature. Of two advertised systems, one
+returns HTTP 404. `client.list_systems(root)` reports that URI and returns the
+readable system for inventory. `client.systems()` provides strict discovery.
+With dependencies cached, `python3 tools/test_packaged_inventory.py` runs the
+same example in a separate module using the locally packaged SDK.
 
 Install version 0.1.0 with `moon add pangbit/moonredfish@0.1.0`, then import
 `pangbit/moonredfish` in the consuming package's `moon.pkg`.

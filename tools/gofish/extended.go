@@ -2,6 +2,8 @@
 package main
 
 import (
+	"encoding/json"
+
 	"github.com/stmcginnis/gofish"
 	"github.com/stmcginnis/gofish/schemas"
 )
@@ -23,6 +25,21 @@ func extendedDrive(item *schemas.Drive) map[string]any {
 	out["capacity_bytes"] = item.CapacityBytes
 	out["failure_predicted"] = item.FailurePredicted
 	return out
+}
+
+func driveMediaLifeCases(fixture string) []map[string]any {
+	var cases []json.RawMessage
+	must(json.Unmarshal([]byte(fixture), &cases), "synthetic drive cases")
+	result := make([]map[string]any, 0, len(cases))
+	for _, body := range cases {
+		var drive schemas.Drive
+		if err := json.Unmarshal(body, &drive); err != nil {
+			result = append(result, map[string]any{"ok": false})
+			continue
+		}
+		result = append(result, map[string]any{"ok": true, "value": drive.PredictedMediaLifeLeftPercent})
+	}
+	return result
 }
 
 func extendedVolume(item *schemas.Volume) map[string]any {

@@ -1,0 +1,553 @@
+----
+import {
+  "moonbitlang/core/async", "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http", "moonbitlang/core/async/shell",
+  "moonbitlang/core/async/socket", "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env", "moonbitlang/core/json",
+}
+----
+
+// Task metadata and read-only navigation against pinned GoFish.
+// Usage: moon run tools/test_task_metadata.mbtx [report.json]
+struct Case {
+  id : String
+  operation : String
+  uri : String
+  input : Json
+  expected : Map[String, Json]
+  prefix : Map[String, Array[String]]
+  members : Map[String, Array[String]]
+  sort_members : Bool
+}
+
+fn add_case(
+  cases : Array[Case], id : String, operation : String, uri : String, input : Json,
+  native : Json, go : Json, prefix : Array[String], go_prefix? : Array[String],
+  members~ : Array[String] = [], go_members? : Array[String], sort_members~ : Bool = false,
+) -> Unit {
+  let go_prefix = go_prefix.unwrap_or(prefix)
+  let go_members = go_members.unwrap_or(members)
+  cases.push({
+    id, operation, uri, input,
+    expected: Map([("moonredfish", native), ("gofish", go)]),
+    prefix: Map([("moonredfish", prefix), ("gofish", go_prefix)]),
+    members: Map([("moonredfish", members), ("gofish", go_members)]),
+    sort_members,
+  })
+}
+fn route(routes : Map[String, (Int, String)], uri : String, body : Json, status~ : Int = 200) -> Unit {
+  routes[uri] = (status, body.stringify())
+}
+fn link(uri : String) -> Json { { "@odata.id": @json.to_json(uri) } }
+fn success(value : Json) -> Json { { "ok": true, "error": "", "value": value } }
+fn failure(kind : String) -> Json { { "ok": false, "error": @json.to_json(kind), "value": null } }
+fn value(item : Json) -> Json { { "state": "value", "value": item } }
+fn scalar(fields : Map[String, Json], key : String) -> Json {
+  let item : Json = match fields.get(key) {
+    None | Some(Null) => ""
+    Some(String(item)) => @json.to_json(item)
+    _ => abort("invalid expected scalar")
+  }
+  value(item)
+}
+fn legacy_string(fields : Map[String, Json], key : String, client : String) -> Json {
+  if client == "moonredfish" {
+    match fields.get(key) {
+      None => { "state": "missing" }
+      Some(Null) => { "state": "null" }
+      Some(String(item)) => value(@json.to_json(item))
+      _ => abort("invalid legacy string")
+    }
+  } else {
+    scalar(fields, key)
+  }
+}
+fn legacy_bool(fields : Map[String, Json], key : String, client : String) -> Json {
+  if client == "moonredfish" {
+    match fields.get(key) {
+      None => { "state": "missing" }
+      Some(Null) => { "state": "null" }
+      Some(item) => value(item)
+    }
+  } else {
+    match fields.get(key) {
+      None | Some(Null) => value(false)
+      Some(item) => value(item)
+    }
+  }
+}
+fn legacy_percent(fields : Map[String, Json], client : String) -> Json {
+  let key = "PercentComplete"
+  if client == "moonredfish" {
+    match fields.get(key) {
+      None => { "state": "missing" }
+      Some(Null) => { "state": "null" }
+      Some(item) => value(item)
+    }
+  } else {
+    match fields.get(key) {
+      None | Some(Null) => { "state": "nil" }
+      Some(item) => value(item)
+    }
+  }
+}
+fn legacy_string_list(fields : Map[String, Json], key : String, client : String) -> Json {
+  if client == "moonredfish" {
+    match fields.get(key) {
+      None => { "state": "missing" }
+      Some(Null) => { "state": "null" }
+      Some(Array(items)) => value(@json.to_json(items.map(item => if item is Null { @json.to_json("") } else { item })))
+      _ => abort("invalid string list")
+    }
+  } else {
+    match fields.get(key) {
+      None | Some(Null) => { "state": "nil" }
+      Some(Array(items)) => value(@json.to_json(items.map(item => if item is Null { @json.to_json("") } else { item })))
+      _ => abort("invalid string list")
+    }
+  }
+}
+fn message_projection(value : Json, client : String) -> Json {
+  guard value is Object(fields) else { abort("expected message object") }
+  {
+    "MessageId": legacy_string(fields, "MessageId", client),
+    "Message": legacy_string(fields, "Message", client),
+    "MessageSeverity": legacy_string(fields, "MessageSeverity", client),
+    "Resolution": legacy_string(fields, "Resolution", client),
+    "Severity": legacy_string(fields, "Severity", client),
+    "UserAuthenticationSource": legacy_string(fields, "UserAuthenticationSource", client),
+    "Username": legacy_string(fields, "Username", client),
+    "MessageArgs": legacy_string_list(fields, "MessageArgs", client),
+    "RelatedProperties": legacy_string_list(fields, "RelatedProperties", client),
+  }
+}
+fn legacy_messages(fields : Map[String, Json], client : String) -> Json {
+  if client == "moonredfish" {
+    match fields.get("Messages") {
+      None => { "state": "missing" }
+      Some(Null) => { "state": "null" }
+      Some(Array(items)) => value(@json.to_json(items.map(item => message_projection(item, client))))
+      _ => abort("invalid messages")
+    }
+  } else {
+    match fields.get("Messages") {
+      None | Some(Null) => { "state": "nil" }
+      Some(Array(items)) => value(@json.to_json(items.map(item => message_projection(item, client))))
+      _ => abort("invalid messages")
+    }
+  }
+}
+fn task_projection(input : Json, uri : String, id : String, client : String) -> Json {
+  guard input is Object(fields) else { abort("expected task object") }
+  let payload = match fields.get("Payload") {
+    None | Some(Null) => Map([])
+    Some(Object(value)) => value
+    _ => abort("invalid payload")
+  }
+  let oem : Json = match fields.get("Oem") {
+    None => { "state": "missing" }
+    Some(Null) => { "state": "nil" }
+    Some(item) => value(item)
+  }
+  {
+    "uri": @json.to_json(uri), "id": @json.to_json(id),
+    "fields": {
+      "EndTime": legacy_string(fields, "EndTime", client),
+      "EstimatedDuration": legacy_string(fields, "EstimatedDuration", client),
+      "StartTime": legacy_string(fields, "StartTime", client),
+      "TaskMonitor": legacy_string(fields, "TaskMonitor", client),
+      "TaskState": legacy_string(fields, "TaskState", client),
+      "TaskStatus": legacy_string(fields, "TaskStatus", client),
+      "HidePayload": legacy_bool(fields, "HidePayload", client),
+      "PercentComplete": legacy_percent(fields, client),
+      "Messages": legacy_messages(fields, client),
+      "Payload": {
+        "HttpOperation": scalar(payload, "HttpOperation"),
+        "TargetUri": scalar(payload, "TargetUri"),
+      },
+      "ODataContext": scalar(fields, "@odata.context"),
+      "ODataType": scalar(fields, "@odata.type"), "Oem": oem,
+    },
+  }
+}
+fn collection_observation(items : Array[Json], failures : Map[String, Json]) -> Json {
+  {
+    "ok": failures.is_empty(), "error": @json.to_json(if failures.is_empty() { "" } else { "collection" }),
+    "value": {
+      "items": if items.is_empty() { { "state": "nil" } } else { value(@json.to_json(items)) },
+      "failures": @json.to_json(failures),
+    },
+  }
+}
+fn baseline_fields() -> Map[String, Json] {
+  Map([
+    ("EndTime", ""), ("EstimatedDuration", ""), ("StartTime", ""), ("TaskMonitor", ""),
+    ("TaskState", ""), ("TaskStatus", ""), ("HidePayload", false), ("PercentComplete", 0), ("Messages", []),
+    ("Payload", { "HttpOperation": "", "TargetUri": "" }),
+  ])
+}
+fn task_body(id : String, uri : String, full : Bool) -> Json {
+  let fields = baseline_fields()
+  fields["Id"] = @json.to_json(id)
+  fields["@odata.id"] = @json.to_json(uri)
+  if full {
+    fields["@odata.context"] = "/redfish/v1/$metadata#Task.Task"
+    fields["@odata.type"] = "#Task.v1_7_4.Task"
+    fields["Oem"] = { "Synthetic": true }
+    fields["EndTime"] = "2026-01-02T00:00:00Z"
+    fields["EstimatedDuration"] = "PT1M"
+    fields["StartTime"] = "2026-01-01T00:00:00Z"
+    fields["TaskState"] = "Completed"
+    fields["TaskStatus"] = "OK"
+    fields["HidePayload"] = true
+    fields["PercentComplete"] = 100
+    fields["Messages"] = [{
+      "MessageId": "Synthetic.1.0", "Message": "synthetic", "MessageSeverity": "",
+      "Resolution": "", "Severity": "OK", "UserAuthenticationSource": "", "Username": "",
+      "MessageArgs": [], "RelatedProperties": [],
+    }]
+    fields["Payload"] = {
+      "HttpOperation": "POST", "TargetUri": "/redfish/v1/Systems/1",
+      "HttpHeaders": ["Authorization: synthetic-not-for-output"], "JsonBody": "{\"Password\":\"synthetic-not-for-output\"}",
+    }
+  }
+  @json.to_json(fields)
+}
+fn entity_projection(id : String, uri : String) -> Json {
+  { "uri": @json.to_json(uri), "id": @json.to_json(id), "name": "Synthetic Resource" }
+}
+fn entity_body(id : String, uri : String) -> Json {
+  { "Id": @json.to_json(id), "Name": "Synthetic Resource", "@odata.id": @json.to_json(uri) }
+}
+
+fn add_direct(cases : Array[Case], id : String, body : Json, baseline~ : Bool = true, error? : String = "") -> Unit {
+  let uri = if id == "outside" { "/outside/task" } else { "/redfish/v1/TaskReads/" + id }
+  let fields = if baseline { baseline_fields() } else { Map([]) }
+  fields["Id"] = @json.to_json(id)
+  fields["@odata.id"] = @json.to_json(uri)
+  guard body is Object(body) else { abort("task body must be an object") }
+  for key, value in body { fields[key] = value }
+  let input = @json.to_json(fields)
+  let native = if error == "json_type" || error == "invalid_response" {
+    failure("invalid_response")
+  } else if error == "http" {
+    failure("http")
+  } else if id == "outside" {
+    failure("invalid_path")
+  } else {
+    success(task_projection(input, uri, id, "moonredfish"))
+  }
+  let go = if error == "json_type" {
+    failure("json_type")
+  } else if error == "invalid_response" {
+    success(task_projection(input, uri, id, "gofish"))
+  } else if error == "http" {
+    native
+  } else if id == "outside" {
+    success(task_projection(input, uri, id, "gofish"))
+  } else {
+    success(task_projection(input, uri, id, "gofish"))
+  }
+  add_case(cases, id, "get", uri, input, native, go, if id == "outside" { [] } else { [uri] }, go_prefix=[uri])
+}
+
+fn direct_fixtures(cases : Array[Case]) -> Unit raise {
+  add_direct(cases, "full", task_body("full", "/redfish/v1/TaskReads/full", true))
+  add_direct(cases, "missing", {}, baseline=false)
+  add_direct(cases, "null", {
+    "EndTime": null, "EstimatedDuration": null, "StartTime": null, "TaskMonitor": null,
+    "TaskState": null, "TaskStatus": null, "HidePayload": null, "PercentComplete": null,
+    "Messages": null, "Payload": null, "Oem": null,
+  }, baseline=false)
+  add_direct(cases, "future", { "TaskState": "FutureState" })
+  add_direct(cases, "malformed_type", { "@odata.type": false }, error="json_type")
+  add_direct(cases, "denied", {}, error="http")
+  add_direct(cases, "outside", {})
+  add_direct(cases, "percent_int32_max", { "PercentComplete": 2147483647 })
+  add_direct(cases, "percent_int32_overflow", { "PercentComplete": 2147483648 }, error="invalid_response")
+  add_direct(cases, "percent_uint64_max", {
+    "PercentComplete": @json.parse("18446744073709551615", preserve_number_repr=true),
+  }, error="invalid_response")
+  add_direct(cases, "percent_zero", { "PercentComplete": 0 })
+  add_direct(cases, "percent_negative", { "PercentComplete": -1 }, error="json_type")
+}
+
+fn task_collection_fixtures(cases : Array[Case], routes : Map[String, (Int, String)]) -> Unit {
+  let nil = collection_observation([], Map([]))
+  add_case(cases, "task_collection_nil", "list", "", null, nil, nil, [])
+  let a = "/redfish/v1/TaskItems/a"
+  let b = "/redfish/v1/TaskItems/b"
+  let denied = "/redfish/v1/TaskItems/denied"
+  let a_body = task_body("a", a, true)
+  let b_body = task_body("b", b, false)
+  let inline_body = task_body("inline", "", true)
+  route(routes, a, a_body)
+  route(routes, b, b_body)
+  route(routes, denied, {}, status=403)
+  let pa = task_projection(a_body, a, "a", "gofish")
+  let pb = task_projection(b_body, b, "b", "gofish")
+  let pi = task_projection(inline_body, "", "inline", "gofish")
+  let paged = "/redfish/v1/TaskCollections/paged"
+  let next = paged + "?page=2"
+  route(routes, paged, { "Members": [link(b), inline_body], "Members@odata.nextLink": @json.to_json(next) })
+  route(routes, next, { "Members": [link(a), link(a)] })
+  let expected = collection_observation([pb, pi, pa, pa], Map([]))
+  add_case(cases, "task_collection_paged", "list", paged, null, expected, expected, [paged, next], members=[b, a, a], sort_members=true)
+  let partial = "/redfish/v1/TaskCollections/partial"
+  route(routes, partial, { "Members": [link(a), link(denied), link(b)] })
+  let expected = collection_observation([pa, pb], Map([(denied, "http")]))
+  add_case(cases, "task_collection_partial", "list", partial, null, expected, expected, [partial], members=[a, denied, b], sort_members=true)
+}
+
+fn subtask_fixtures(cases : Array[Case], routes : Map[String, (Int, String)]) -> Unit {
+  for shape in ["nil", "href", "paged", "partial", "empty_id_href", "link_preference", "denied_collection"] {
+    let owner_uri = "/redfish/v1/TaskNavigation/" + shape
+    let collection = owner_uri + "/SubTasks"
+    let a = owner_uri + "/a"
+    let b = owner_uri + "/b"
+    let denied = owner_uri + "/denied"
+    let a_body = task_body("a", a, true)
+    let b_body = task_body("b", b, false)
+    let inline_body = task_body("inline", "", true)
+    route(routes, a, a_body)
+    route(routes, b, b_body)
+    route(routes, denied, {}, status=403)
+    let pa = task_projection(a_body, a, "a", "gofish")
+    let pb = task_projection(b_body, b, "b", "gofish")
+    let pi = task_projection(inline_body, "", "inline", "gofish")
+    let owner = task_body("Owner", owner_uri, false)
+    guard owner is Object(owner_fields) else { abort("owner") }
+    let expected = if shape == "nil" {
+      collection_observation([], Map([]))
+    } else if shape == "denied_collection" {
+      owner_fields["SubTasks"] = link(collection)
+      route(routes, collection, {}, status=403)
+      collection_observation([], Map([(collection, "http")]))
+    } else if shape == "paged" {
+      let next = collection + "?page=2"
+      owner_fields["SubTasks"] = link(collection)
+      route(routes, collection, { "Members": [link(b), inline_body], "Members@odata.nextLink": @json.to_json(next) })
+      route(routes, next, { "Members": [link(a)] })
+      collection_observation([pb, pi, pa], Map([]))
+    } else if shape == "partial" {
+      owner_fields["SubTasks"] = link(collection)
+      route(routes, collection, { "Members": [link(a), link(denied), link(b)] })
+      collection_observation([pa, pb], Map([(denied, "http")]))
+    } else {
+      if shape == "empty_id_href" {
+        owner_fields["SubTasks"] = { "@odata.id": "", "href": @json.to_json(collection) }
+      } else if shape == "link_preference" {
+        owner_fields["SubTasks"] = { "@odata.id": @json.to_json(collection), "href": "/redfish/v1/MustNotFetch" }
+      } else {
+        owner_fields["SubTasks"] = { "href": @json.to_json(collection) }
+      }
+      route(routes, collection, { "Members": [link(a)] })
+      collection_observation([pa], Map([]))
+    }
+    route(routes, owner_uri, @json.to_json(owner_fields))
+    let prefix = if shape == "nil" {
+      [owner_uri]
+    } else if shape == "paged" {
+      [owner_uri, collection, collection + "?page=2"]
+    } else {
+      [owner_uri, collection]
+    }
+    let members = if shape == "paged" {
+      [b, a]
+    } else if shape == "partial" {
+      [a, denied, b]
+    } else if shape == "nil" || shape == "denied_collection" {
+      []
+    } else {
+      [a]
+    }
+    add_case(cases, "subtasks_" + shape, "subtasks", owner_uri, null, expected, expected, prefix, members~, sort_members=true)
+  }
+}
+
+fn created_fixtures(cases : Array[Case], routes : Map[String, (Int, String)]) -> Unit {
+  for shape in ["nil", "ordered", "partial"] {
+    let owner_uri = "/redfish/v1/TaskCreated/" + shape
+    let a = owner_uri + "/a"
+    let b = owner_uri + "/b"
+    let denied = owner_uri + "/denied"
+    route(routes, a, entity_body("a", a))
+    route(routes, b, entity_body("b", b))
+    route(routes, denied, {}, status=403)
+    let owner = task_body("Owner", owner_uri, false)
+    guard owner is Object(owner_fields) else { abort("owner") }
+    let items = []
+    let failures : Map[String, Json] = Map([])
+    let members = []
+    if shape == "ordered" {
+      owner_fields["Links"] = { "CreatedResources": [link(b), link(a), link(a)] }
+      items.append([entity_projection("b", b), entity_projection("a", a), entity_projection("a", a)])
+      members.append([b, a, a])
+    } else if shape == "partial" {
+      owner_fields["Links"] = { "CreatedResources": [link(a), link(denied), link(b)] }
+      items.append([entity_projection("a", a), entity_projection("b", b)])
+      failures[denied] = "http"
+      members.append([a, denied, b])
+    }
+    route(routes, owner_uri, @json.to_json(owner_fields))
+    let expected = collection_observation(items, failures)
+    add_case(cases, "created_" + shape, "created", owner_uri, null, expected, expected, [owner_uri], members~, sort_members=true)
+  }
+}
+
+fn fixtures() -> (Array[Case], Map[String, (Int, String)]) raise {
+  let cases = []
+  let routes : Map[String, (Int, String)] = Map([])
+  route(routes, "/redfish/v1/", { "Id": "RootService" })
+  direct_fixtures(cases)
+  for case in cases { route(routes, case.uri, case.input, status=if case.id == "denied" { 403 } else { 200 }) }
+  task_collection_fixtures(cases, routes)
+  subtask_fixtures(cases, routes)
+  created_fixtures(cases, routes)
+  assert_eq(cases.length(), 25)
+  (cases, routes)
+}
+
+async fn command(program : String, args : Array[String], cwd : String) -> String {
+  let result = @shell.Cmd(program, args, cwd~, env={ "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" }).output(timeout_ms=180000)
+  errdefer {
+    println("command failed: " + program + " " + @json.to_json(args).stringify())
+    println(result.stdout())
+    println(result.stderr())
+  }
+  result.check()
+  result.stdout().trim().to_owned()
+}
+
+async fn main {
+  let args = @env.args()
+  guard args.length() <= 2 else { fail("expected optional report path") }
+  let root = @shell.Cmd("git", ["rev-parse", "--show-toplevel"]).output(); root.check()
+  let repo = root.stdout().trim().to_owned()
+  let (cases, routes) = fixtures()
+  let manifest = "/redfish/v1/TaskReadTests"
+  route(routes, manifest, { "Cases": @json.to_json(cases.map(c => ({ "ID": @json.to_json(c.id), "URI": @json.to_json(c.uri), "Operation": @json.to_json(c.operation) } : Json))) })
+  let tmp = @fs.tmpdir(prefix="moonredfish-task-metadata-")
+  defer @fs.rmdir(tmp, recursive=true)
+  let go_build = ["build", "-mod=readonly", "-o", tmp + "/gofish-compare", "."]
+  let native_build = ["build", "--target", "native", "--release", "--deny-warn", "--frozen", "examples/compare"]
+  ignore(command("go", go_build, repo + "/tools/gofish"))
+  ignore(command("moon", native_build, repo))
+  let builds : Json = [
+    { "program": "go", "args": @json.to_json(go_build), "cwd": @json.to_json(repo + "/tools/gofish") },
+    { "program": "moon", "args": @json.to_json(native_build), "cwd": @json.to_json(repo) },
+  ]
+  let adapters : Map[String, Json] = Map([])
+  for client in ["moonredfish", "gofish"] {
+    let binary = if client == "moonredfish" { repo + "/_build/native/release/build/examples/compare/compare.exe" } else { tmp + "/gofish-compare" }
+    let before = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+    let go_info = if client == "gofish" { command("go", ["version", "-m", binary], repo) } else { "" }
+    let server = @http.Server(@socket.Addr::new(0x7f000001, 0))
+    defer server.close()
+    let requests : Array[String] = []
+    let unexpected : Array[String] = []
+    @async.with_task_group(async fn(group) {
+      group.spawn_bg(async fn() {
+        server.run_forever(async fn(request, conn) {
+          if request.meth != Get || !routes.contains(request.path) { unexpected.push(request.path) }
+          requests.push(request.path)
+          let (status, body) = routes.get(request.path).unwrap_or((405, "{}"))
+          conn.send_response(status, "Synthetic", extra_headers={ "Content-Type": "application/json", "Content-Length": @utf8.encode(body).length().to_string(), "Connection": "close" })
+          conn.write_string(body)
+          conn.end_response()
+        })
+      })
+      let argv = ["task-read", "http://127.0.0.1:" + server.addr.port().to_string(), "-"]
+      guard @json.parse(command(binary, argv, repo)) is { "cases": Object(values), .. } else { fail("adapter output") }
+      let after = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+      assert_eq(before, after)
+      assert_eq(values.length(), 25)
+      let startup = if client == "gofish" { ["/redfish/v1/", manifest] } else { [manifest] }
+      assert_eq(requests[:startup.length()].to_owned(), startup)
+      let mut offset = startup.length()
+      for case in cases {
+        assert_eq(values[case.id], case.expected[client], msg=client + ": " + case.id + " actual=" + values[case.id].stringify() + " expected=" + case.expected[client].stringify())
+        let prefix = case.prefix[client]
+        assert_eq(requests[offset:offset + prefix.length()].to_owned(), prefix, msg=client + ": prefix " + case.id)
+        offset += prefix.length()
+        let observed = requests[offset:offset + case.members[client].length()].to_owned()
+        let expected = case.members[client].copy()
+        if client == "gofish" && case.sort_members { observed.sort(); expected.sort() }
+        assert_eq(observed, expected, msg=client + ": members " + case.id)
+        offset += expected.length()
+      }
+      assert_eq(offset, requests.length())
+      assert_eq(unexpected, [])
+      adapters[client] = {
+        "observations": @json.to_json(values), "request_sequence": @json.to_json(requests),
+        "execution": { "program": @json.to_json(binary), "args": @json.to_json(argv), "cwd": @json.to_json(repo), "sha256_before": @json.to_json(before), "sha256_after": @json.to_json(after), "go_build_info": @json.to_json(go_info) },
+      }
+      group.return_immediately()
+    })
+    println(client + ": 25 task observations and GET sequences verified; executed binary digest stable")
+  }
+  let summary : Map[String, Int] = Map([])
+  let observations = []
+  for case in cases {
+    let native = case.expected["moonredfish"]
+    let go = case.expected["gofish"]
+    let relation = if native == go {
+      "same_selected_observation"
+    } else if native is { "ok": false, .. } && go is { "ok": false, .. } {
+      "both_reject"
+    } else {
+      "known_difference"
+    }
+    summary[relation] = summary.get(relation).unwrap_or(0) + 1
+    observations.push({
+      "id": @json.to_json(case.id), "operation": @json.to_json(case.operation), "uri": @json.to_json(case.uri), "input": case.input,
+      "expected": @json.to_json(case.expected), "expected_request_prefix": @json.to_json(case.prefix),
+      "expected_member_requests": @json.to_json(case.members), "relation": @json.to_json(relation),
+    })
+  }
+  assert_eq(summary.get("same_selected_observation"), Some(18))
+  assert_eq(summary.get("both_reject"), Some(2))
+  assert_eq(summary.get("known_difference"), Some(5))
+  let paths = [
+    "task_inventory.mbt", "task_types.mbt", "task_metadata.mbt", "task_metadata_test.mbt", "task_service_metadata.mbt", "typed_collections.mbt", "certificate_links.mbt", "service_links.mbt", "model_decode.mbt", "inventory_fields.mbt", "moonredfish.mbt", "diagnostics.mbt", "moon.mod", "moon.pkg", "pkg.generated.mbti",
+    "examples/compare/task_metadata.mbt", "examples/compare/task.mbt", "examples/compare/key.mbt", "examples/compare/typed_collections.mbt", "examples/compare/account.mbt", "examples/compare/main.mbt", "examples/compare/moon.pkg",
+    "tools/gofish/task_metadata.go", "tools/gofish/task.go", "tools/gofish/key.go", "tools/gofish/typed_collections.go", "tools/gofish/boot.go", "tools/gofish/main.go", "tools/gofish/go.mod", "tools/gofish/go.sum", "tools/test_task_metadata.mbtx", "tools/test_task.py", ".github/workflows/ci.yml",
+  ]
+  let source : Map[String, Json] = Map([])
+  for path in paths { source[path] = @json.to_json(command("shasum", ["-a", "256", repo + "/" + path], repo)[0:64].to_owned()) }
+  let wire : Map[String, Json] = Map([])
+  let hashes : Map[String, Json] = Map([])
+  for uri, (status, body) in routes {
+    let digest = @shell.Cmd("shasum", ["-a", "256"], stdin=Text(body)).output(); digest.check()
+    hashes[uri] = @json.to_json(digest.stdout()[0:64].to_owned())
+    wire[uri] = { "status": @json.to_json(status), "body": @json.to_json(body) }
+  }
+  let matrix = @json.parse(@fs.read_text(repo + "/docs/gofish/api-v0.27.0.json"))
+  guard matrix is { "reference": reference, .. } else { fail("reference") }
+  let cache = command("go", ["env", "GOMODCACHE"], repo + "/tools/gofish")
+  let reference_sha = command("shasum", ["-a", "256", cache + "/github.com/stmcginnis/gofish@v0.27.0/schemas/task.go"], repo)[0:64].to_owned()
+  assert_eq(reference_sha, "634a7203e91d3b4aee37c0bb53a7c34e6d33cdf04c8d8e3fff90125b1979d18f")
+  let item_ids = [
+    "schemas::const::CancelledTaskState", "schemas::const::CancellingTaskState", "schemas::const::CompletedTaskState", "schemas::const::ExceptionTaskState",
+    "schemas::const::InterruptedTaskState", "schemas::const::KilledTaskState", "schemas::const::NewTaskState", "schemas::const::PendingTaskState",
+    "schemas::const::RunningTaskState", "schemas::const::ServiceTaskState", "schemas::const::StartingTaskState", "schemas::const::StoppingTaskState", "schemas::const::SuspendedTaskState", "schemas::type::TaskState",
+    "schemas::function::GetTask", "schemas::function::ListReferencedTasks", "schemas::type::Payload", "schemas::field::Payload.HTTPOperation", "schemas::field::Payload.TargetURI",
+    "schemas::embed::Task.Entity", "schemas::field::Task.ODataContext", "schemas::field::Task.ODataType", "schemas::field::Task.OEM", "schemas::field::Task.Payload",
+    "schemas::method::*Task.SubTasks", "schemas::method::*Task.CreatedResources",
+  ]
+  let report : Json = {
+    "reference": reference,
+    "reference_source": { "path": "schemas/task.go", "sha256": @json.to_json(reference_sha), "schema": "Task.v1_7_4", "release": "2022.3" },
+    "subject_commit": @json.to_json(command("git", ["rev-parse", "HEAD"], repo)),
+    "subject_parent_commit": @json.to_json(command("git", ["rev-parse", "HEAD^"], repo)),
+    "subject_worktree_status": @json.to_json(command("git", ["status", "--porcelain=v1"], repo)),
+    "environment": { "os": @json.to_json(command("uname", ["-s"], repo)), "arch": @json.to_json(command("uname", ["-m"], repo)), "go": @json.to_json(command("go", ["version"], repo)), "moon": @json.to_json(command("moon", ["version", "--all"], repo)) },
+    "build_commands": builds,
+    "execution_environment": { "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" },
+    "scope": "Task OData/OEM, Entity, all twelve TaskState constants, non-secret Payload type/fields, bounded direct GET, Task collections, SubTasks and CreatedResources. Twenty-five cases cover full/default/future values, malformed metadata, Int32 maximum/overflow, UInt64 maximum, zero/negative percent, collection pagination/partial results, seven SubTasks shapes and three CreatedResources shapes. HTTPHeaders and JSONBody are excluded from typed payload and observations to avoid credential exposure. Legacy Field and Int32 differences remain recorded. No monitor polling or task mutation; zero DMTF exceptions.",
+    "item_ids": @json.to_json(item_ids), "summary": @json.to_json(summary), "cases": @json.to_json(observations), "adapters": @json.to_json(adapters),
+    "source_sha256": @json.to_json(source), "wire_fixtures": @json.to_json(wire), "fixtures_sha256": @json.to_json(hashes),
+  }
+  if args.length() == 2 { @fs.write_text(args[1], report.stringify(indent=2) + "\n") }
+  println("25 task cases: 18 selected agreements, two both reject, five recorded differences; zero exceptions")
+}

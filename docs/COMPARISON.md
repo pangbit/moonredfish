@@ -161,15 +161,20 @@ PCIe 模型与导航的实际对照保留默认值、严格解码、重复和部
 GoFish is the pinned behavior reference for the full-parity goal; DMTF remains the protocol specification. Its error strings can
 retain raw response bodies, so the adapter extracts selected error fields without
 printing the original error or enabling HTTP dumps. `Logout()` returns no error;
-the server separately verifies deletion. Its collections may return partial data with
-an error, while moonredfish rejects incomplete inventory. Missing collection links,
-absent/null/zero values, duplicate members, redirects and resource limits need their own
-contract review; this small comparison does not assert equivalence for those cases.
+the server separately verifies deletion. GoFish collections may return partial data with
+an error. The original `members`/`systems`/`chassis`/`managers` and older linked readers
+reject incomplete inventory and deduplicate links, while `TypedCollection` and
+`KeyCollection` preserve duplicates, inline members and successful items alongside
+`failures`; callers must inspect both `items` and `failures`. Missing collection links,
+absent/null/zero values, redirects and resource limits need their own contract review;
+this small comparison does not assert equivalence for those cases.
 
 GoFish 是完整对齐目标的固定行为参照，DMTF 是协议规范。其错误字符串可能保留原始响应，因此适配器只提取选定字段，不输出
-原始错误或 HTTP dump。`Logout()` 没有错误返回，故由服务端另行核实删除。它允许集合
-返回部分数据加错误，moonredfish 则不返回不完整清单。缺失集合链接、缺省/null/零值、
-重复成员、重定向及资源上限需要按各自契约审阅，本对照不宣称这些行为相同。
+原始错误或 HTTP dump。`Logout()` 没有错误返回，故由服务端另行核实删除。GoFish 集合允许
+返回部分数据加错误；moonredfish 原有 `members`/`systems`/`chassis`/`managers` 及旧链接
+读取器拒绝不完整清单并去重，`TypedCollection` 和 `KeyCollection` 则保留重复、内联成员
+及成功项目，同时在 `failures` 中返回错误。调用方必须同时检查 `items` 与 `failures`。
+缺失集合链接、缺省/null/零值、重定向及资源上限需要按各自契约审阅，本对照不宣称这些行为相同。
 
 The DMTF Mockup Server's session implementation returns 204 with a fixed test token;
 it is not used as the login oracle. This test serves official **data** through a minimal
@@ -219,18 +224,26 @@ different error categories and sixteen differ. See [batch 06](gofish/READONLY-06
 
 ## Virtual-media reads / 虚拟介质读取
 
-`python3 tools/test_virtual_media.py` runs 30 synthetic cases: twelve selected observations
-agree, five both reject and thirteen differ. It compares reported states, pointer versus scalar
-booleans, derived action-advertisement flags, System/Manager pagination and separate server/client
-certificate sources. Request traces reject image/action/ActionInfo access and check duplicate,
-partial-error and path behavior. See [batch 07](gofish/READONLY-07.md).
+The read harness exercises typed GETs, query preservation and default decoding.
+The navigation harness covers explicit owner and collection links, ordered results and
+partial failures. See [typed reads](gofish/READONLY-21.md) and
+[owner navigation](gofish/READONLY-22.md).
 
-30 个场景保留默认值、null、整对象/局部解码及集合差异；不把声明的动作当成执行能力，也不
-把服务端 VerifyCertificate 报告值应用于本地 TLS。官方数值差异仍沿用上一批未决结论。
+虚拟介质对照覆盖类型化读取、查询参数、默认值、拥有者集合和部分失败。
+
+## AccountService reads / 账户服务读取
+
+The synthetic AccountService harnesses exercise [Role links and SNMP](gofish/READONLY-23.md),
+[policy fields](gofish/READONLY-24.md), [exact integers](gofish/READONLY-25.md),
+[external providers](gofish/READONLY-26.md) and [MFA settings](gofish/READONLY-27.md).
+The tests cover bounded reads, inline objects and advertised certificate links.
+
+账户服务合成对照覆盖角色和 SNMP、策略、精确整数、外部提供者及 MFA。
+用例包含有界读取、内联资源和显式证书链接。
 
 ## Action metadata / 动作元数据
 
-`python3 tools/test_action_info.py` compares 32 metadata/query/annotation cases against
+The historical batch-08 ActionInfo comparison ran 32 metadata/query/annotation cases against
 GoFish: thirteen selected observations agree (including a common HTTP error), seven both
 reject with different categories and twelve differ. Parameter selection checks first-match
 order, type filtering, wildcard types, missing/null values and case sensitivity. Annotation
@@ -241,6 +254,24 @@ it does not pretend those source audits are official runtime comparisons.
 
 32 个场景涵盖参数元数据、查询和注解读取；两个弹出链接复现另行登记。官方审阅未建立
 可比较的选择器契约，例外门槛仍未满足；不重复运行已有数值探针，不执行任何动作。
+
+## Account and role reads / 账户与角色读取
+
+The account harness compares selected fields, pagination, explicit Role links,
+certificates, duplicates, partial errors and unsafe link rejection. The account
+navigation harness checks the typed collection result and exact GET expectations.
+See [account inventory](gofish/READONLY-09.md) and [navigation](gofish/READONLY-17.md).
+
+账户与角色脚本对照已选字段、显式链接、分页、重复成员、部分错误和路径校验。
+
+## Current alignment repairs / 当前对齐修复
+
+The [public comparison summary](gofish/PUBLIC-EVIDENCE.md) lists historical platform
+results and the current reproduction commands. The [alignment decisions](gofish/DECISIONS.md)
+track the remaining differences.
+
+[公开验证记录](gofish/PUBLIC-EVIDENCE.md)汇总历史平台结果与当前复现命令。
+剩余差异见[对齐取舍](gofish/DECISIONS.md)。
 
 ## Official numeric reference checks / 官方数值参照核验
 
@@ -261,9 +292,8 @@ Adapters accept only numeric loopback endpoints. The runner permits only reads p
 creation/deletion of its own synthetic session. It checks requested routes, session
 counters and output minimization. No real credentials, devices or raw device captures
 are used. Temporary certificates, keys and the Go executable are cleaned up; public
-mockups remain in memory with their copyright fields intact. No registry publication
-or registration action is part of this command.
+mockups remain in memory with their copyright fields intact.
 
 适配器仅接受数值回环地址。runner 只允许读取和创建/删除自己的合成会话，并检查请求路径、
 会话计数与输出最小化。不使用真实账号、设备或设备抓包。临时证书、密钥与 Go 可执行文件
-自动清理，公开 mockup 仅在内存保留原始版权字段。本命令不包含发布或报名动作。
+自动清理，公开 mockup 仅在内存保留原始版权字段。

@@ -72,9 +72,37 @@ pub struct BootOption {
   display_name : Field[String]
   uefi_device_path : Field[String]
   boot_option_enabled : Field[Bool]
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[Json]
+  related_item_count : Field[Int64]
 }
 
 ///|
+/// Decodes BootOption metadata without enabling it or changing boot order.
+/// RelatedItemCount uses the fixed Go int zero default on 64-bit hosts.
+///
+/// ```mbt check
+/// test {
+///   let option = @moonredfish.parse_resource(
+///     "/redfish/v1/Systems/1/BootOptions/1",
+///     {
+///       "@odata.type": "#BootOption.v1_0_6.BootOption",
+///       "Alias": "Pxe",
+///       "RelatedItem@odata.count": 1,
+///       "RelatedItem": [{ "@odata.id": "/redfish/v1/Systems/1" }],
+///     },
+///   ).boot_option()
+///   assert_eq(option.odata_type.value(), Some("#BootOption.v1_0_6.BootOption"))
+///   assert_eq(option.related_item_count.value(), Some(1L))
+///   let read = async fn(client : @moonredfish.Client, uri : String) {
+///     ignore(client.get_boot_option(uri))
+///     ignore(client.list_referenced_boot_options(uri).failures)
+///     ignore(option.related_item(client).items)
+///   }
+///   ignore(read)
+/// }
+/// ```
 pub fn Resource::boot_option(self : Resource) -> BootOption raise RedfishError {
   {
     resource: self,
@@ -87,6 +115,14 @@ pub fn Resource::boot_option(self : Resource) -> BootOption raise RedfishError {
     display_name: read_field(self.json, "DisplayName", string_value),
     uefi_device_path: read_field(self.json, "UefiDevicePath", string_value),
     boot_option_enabled: read_field(self.json, "BootOptionEnabled", bool_value),
+    odata_context: model_string(self.json, "@odata.context"),
+    odata_type: model_string(self.json, "@odata.type"),
+    oem: read_field(self.json, "Oem", value => value),
+    related_item_count: Value(
+      read_field(self.json, "RelatedItem@odata.count", model_integer)
+      .value()
+      .unwrap_or(0L),
+    ),
   }
 }
 
@@ -94,13 +130,48 @@ pub fn Resource::boot_option(self : Resource) -> BootOption raise RedfishError {
 /// Current-boot state and next-boot enablement remain distinct reported fields.
 pub struct SecureBoot {
   resource : Resource
-  secure_boot_current_boot : Field[String]
-  secure_boot_mode : Field[String]
+  secure_boot_current_boot : Field[SecureBootCurrentBootType]
+  secure_boot_mode : Field[SecureBootModeType]
   secure_boot_enable : Field[Bool]
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[Json]
+  priv databases_path : String
 }
 
 ///|
+/// Decodes SecureBoot metadata without updating it or resetting key databases.
+///
+/// ```mbt check
+/// test {
+///   let boot = @moonredfish.parse_resource("/redfish/v1/Systems/1/SecureBoot", {
+///     "@odata.type": "#SecureBoot.v1_1_2.SecureBoot",
+///     "SecureBootCurrentBoot": "Enabled",
+///     "SecureBootMode": "UserMode",
+///     "SecureBootEnable": true,
+///   }).secure_boot()
+///   assert_eq(
+///     boot.secure_boot_current_boot.value(),
+///     Some(@moonredfish.EnabledSecureBootCurrentBootType),
+///   )
+///   assert_eq(
+///     boot.secure_boot_mode.value(),
+///     Some(@moonredfish.UserModeSecureBootModeType),
+///   )
+///   assert_eq(boot.secure_boot_enable.value(), Some(true))
+///   let read = async fn(client : @moonredfish.Client, uri : String) {
+///     ignore(client.get_secure_boot(uri))
+///     ignore(client.list_referenced_secure_boots(uri).failures)
+///     ignore(boot.secure_boot_databases(client).items)
+///   }
+///   ignore(read)
+/// }
+/// ```
 pub fn Resource::secure_boot(self : Resource) -> SecureBoot raise RedfishError {
+  let databases_path = match self.json {
+    { "SecureBootDatabases": value, .. } => collection_link(value)
+    _ => ""
+  }
   {
     resource: self,
     secure_boot_current_boot: read_field(
@@ -110,6 +181,10 @@ pub fn Resource::secure_boot(self : Resource) -> SecureBoot raise RedfishError {
     ),
     secure_boot_mode: read_field(self.json, "SecureBootMode", string_value),
     secure_boot_enable: read_field(self.json, "SecureBootEnable", bool_value),
+    odata_context: model_string(self.json, "@odata.context"),
+    odata_type: model_string(self.json, "@odata.type"),
+    oem: read_field(self.json, "Oem", value => value),
+    databases_path,
   }
 }
 
@@ -117,15 +192,69 @@ pub fn Resource::secure_boot(self : Resource) -> SecureBoot raise RedfishError {
 pub struct SecureBootDatabase {
   resource : Resource
   database_id : Field[String]
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[Json]
+  priv certificates_path : String
+  priv signatures_path : String
 }
 
 ///|
+/// Decodes SecureBootDatabase metadata without adding signatures or resetting keys.
+///
+/// ```mbt check
+/// test {
+///   let database = @moonredfish.parse_resource(
+///     "/redfish/v1/SecureBoot/Databases/PK",
+///     {
+///       "@odata.type": "#SecureBootDatabase.v1_0_3.SecureBootDatabase",
+///       "DatabaseId": "PK",
+///       "Signatures": {
+///         "@odata.id": "/redfish/v1/SecureBoot/Databases/PK/Signatures",
+///       },
+///     },
+///   ).secure_boot_database()
+///   assert_eq(database.database_id.value(), Some("PK"))
+///   assert_eq(
+///     database.odata_type.value(),
+///     Some("#SecureBootDatabase.v1_0_3.SecureBootDatabase"),
+///   )
+///   assert_eq(
+///     @moonredfish.ResetAllKeysToDefaultSecureBootDatabaseResetKeysType,
+///     "ResetAllKeysToDefault",
+///   )
+///   assert_eq(
+///     @moonredfish.DeleteAllKeysSecureBootDatabaseResetKeysType,
+///     "DeleteAllKeys",
+///   )
+///   let read = async fn(client : @moonredfish.Client, uri : String) {
+///     ignore(client.get_secure_boot_database(uri))
+///     ignore(client.list_referenced_secure_boot_databases(uri).failures)
+///     ignore(database.certificates(client).items)
+///     ignore(database.signatures(client).items)
+///   }
+///   ignore(read)
+/// }
+/// ```
 pub fn Resource::secure_boot_database(
   self : Resource,
 ) -> SecureBootDatabase raise RedfishError {
+  let certificates_path = match self.json {
+    { "Certificates": value, .. } => collection_link(value)
+    _ => ""
+  }
+  let signatures_path = match self.json {
+    { "Signatures": value, .. } => collection_link(value)
+    _ => ""
+  }
   {
     resource: self,
     database_id: read_field(self.json, "DatabaseId", string_value),
+    odata_context: model_string(self.json, "@odata.context"),
+    odata_type: model_string(self.json, "@odata.type"),
+    oem: read_field(self.json, "Oem", value => value),
+    certificates_path,
+    signatures_path,
   }
 }
 
@@ -135,11 +264,36 @@ pub struct Signature {
   resource : Resource
   signature_string : Field[String]
   signature_type : Field[String]
-  signature_type_registry : Field[String]
+  signature_type_registry : Field[SignatureTypeRegistry]
   uefi_signature_owner : Field[String]
+  odata_context : Field[String]
+  odata_type : Field[String]
+  oem : Field[Json]
 }
 
 ///|
+/// Decodes Signature metadata without verifying, parsing or applying its contents.
+///
+/// ```mbt check
+/// test {
+///   let signature = @moonredfish.parse_resource("/redfish/v1/Signatures/1", {
+///     "@odata.type": "#Signature.v1_0_3.Signature",
+///     "SignatureType": "EFI_CERT_SHA256_GUID",
+///     "SignatureTypeRegistry": "UEFI",
+///   }).signature()
+///   assert_eq(signature.signature_type.value(), Some("EFI_CERT_SHA256_GUID"))
+///   assert_eq(
+///     signature.signature_type_registry.value(),
+///     Some(@moonredfish.UEFISignatureTypeRegistry),
+///   )
+///   assert_eq(signature.odata_type.value(), Some("#Signature.v1_0_3.Signature"))
+///   let read = async fn(client : @moonredfish.Client, uri : String) {
+///     ignore(client.get_signature(uri))
+///     ignore(client.list_referenced_signatures(uri).failures)
+///   }
+///   ignore(read)
+/// }
+/// ```
 pub fn Resource::signature(self : Resource) -> Signature raise RedfishError {
   {
     resource: self,
@@ -155,5 +309,8 @@ pub fn Resource::signature(self : Resource) -> Signature raise RedfishError {
       "UefiSignatureOwner",
       string_value,
     ),
+    odata_context: model_string(self.json, "@odata.context"),
+    odata_type: model_string(self.json, "@odata.type"),
+    oem: read_field(self.json, "Oem", value => value),
   }
 }

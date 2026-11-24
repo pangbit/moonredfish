@@ -1,0 +1,210 @@
+///|
+fn chassis_sensor_fixture(
+  requests : Array[String],
+  exhaust_missing~ : Bool = false,
+) -> Client raise RedfishError {
+  let chassis = "/redfish/v1/Chassis/rack-4"
+  let page = chassis + "/Sensors"
+  let link = (uri : String) => ({ "@odata.id": @json.to_json(uri) } : Json)
+  let body : Json = {
+    "Id": "rack-4",
+    "Status": { "State": "Enabled", "Health": "OK", "HealthRollup": "Warning" },
+    "Sensors": link(page),
+    "Thermal": link(chassis + "/Thermal"),
+    "Power": link(chassis + "/Power"),
+  }
+  let sensors : Array[Json] = [
+    {
+      "Id": "inlet",
+      "ReadingType": "Temperature",
+      "ReadingUnits": "Cel",
+      "Reading": 23.5,
+      "Status": { "Health": "OK" },
+    },
+    {
+      "Id": "exhaust",
+      "ReadingType": "Temperature",
+      "ReadingUnits": "Cel",
+      "Reading": 31,
+      "Status": { "Health": "OK" },
+    },
+    {
+      "Id": "fan",
+      "ReadingType": "Rotational",
+      "ReadingUnits": "{rev}/min",
+      "Reading": 0,
+      "Status": { "Health": "Warning" },
+    },
+    {
+      "Id": "power",
+      "ReadingType": "Power",
+      "ReadingUnits": "W",
+      "Reading": 182.75,
+      "Status": { "Health": "OK" },
+    },
+    {
+      "Id": "outlet",
+      "ReadingType": "Temperature",
+      "ReadingUnits": "Cel",
+      "Reading": null,
+      "Status": { "State": "UnavailableOffline" },
+    },
+    { "Id": "board", "ReadingType": "Temperature", "ReadingUnits": "Cel" },
+  ]
+  let root : Json = { "Chassis": link("/redfish/v1/Chassis") }
+  let owners : Json = { "Members": [link(chassis)] }
+  let replies = Map([
+    ("/redfish/v1/", (200, root.stringify())),
+    ("/redfish/v1/Chassis", (200, owners.stringify())),
+    (chassis, (200, body.stringify())),
+  ])
+  let members = []
+  for sensor in sensors {
+    guard sensor is { "Id": String(id), .. } else {
+      raise InvalidResponse("missing fixture ID")
+    }
+    let uri = page + "/" + id
+    members.push(link(uri))
+    replies[uri] = if id == "exhaust" && exhaust_missing {
+      (404, "{}")
+    } else {
+      (200, sensor.stringify())
+    }
+  }
+  let collection : Json = { "Members": @json.to_json(members) }
+  replies[page] = (200, collection.stringify())
+  drive_volume_fixture(replies, requests)
+}
+
+///|
+async test "strict chassis sensor navigation stops at an unreadable sensor" {
+  let requests = []
+  let client = chassis_sensor_fixture(requests, exhaust_missing=true)
+  guard client.chassis() is [owner] else {
+    fail("expected one advertised chassis")
+  }
+  let page = owner.uri + "/Sensors"
+  assert_eq(requests, ["/redfish/v1/", "/redfish/v1/Chassis", owner.uri])
+  requests.clear()
+  try client.sensors(owner) catch {
+    HttpStatus(404) => ()
+    error => raise error
+  } noraise {
+    _ => fail("expected strict navigation to stop")
+  }
+  assert_eq(requests, [page, page + "/inlet", page + "/exhaust"])
+}
+
+///|
+async test "chassis environment preserves units, sensor health, and missing readings after a 404" {
+  let owner = "/redfish/v1/Chassis/rack-4"
+  let page = owner + "/Sensors"
+  let ids = ["inlet", "exhaust", "fan", "power", "outlet", "board"]
+  for exhaust_missing in [false, true] {
+    let requests = []
+    let client = chassis_sensor_fixture(requests, exhaust_missing~)
+    guard client.chassis() is [resource] else { fail("expected a chassis") }
+    let chassis = resource.chassis_info()
+    guard chassis.status is Value(status) else {
+      fail("missing chassis status")
+    }
+    assert_eq(status.health.value(), Some("OK"))
+    assert_eq(status.health_rollup.value(), Some("Warning"))
+    let result = chassis.sensors(client)
+    guard result.items is Value(items) else {
+      fail("expected readable sensors")
+    }
+    let readable = ids.filter(id => !exhaust_missing || id != "exhaust")
+    assert_eq(
+      items.map(s => s.resource.uri),
+      readable.map(id => page + "/" + id),
+    )
+    let temperatures = items.filter(s => s.reading_type is Value("Temperature"))
+    assert_eq(
+      temperatures.map(s => s.resource.id),
+      readable.filter(id => id != "fan" && id != "power").map(id => Some(id)),
+    )
+    assert_true(temperatures.iter().all(s => s.reading_units is Value("Cel")))
+    for sensor in items {
+      match sensor.resource.id {
+        Some("inlet") | Some("exhaust") => {
+          let expected = if sensor.resource.id == Some("inlet") {
+            23.5
+          } else {
+            31.0
+          }
+          assert_eq(sensor.reading.value(), Some(expected))
+          assert_true(sensor.status is Value({ health: Value("OK"), .. }))
+        }
+        Some("fan") => {
+          assert_true(sensor.reading_type is Value("Rotational"))
+          assert_true(sensor.reading_units is Value("{rev}/min"))
+          assert_true(sensor.reading is Value(0.0))
+          assert_true(sensor.status is Value({ health: Value("Warning"), .. }))
+        }
+        Some("power") => {
+          assert_true(sensor.reading_type is Value("Power"))
+          assert_true(sensor.reading_units is Value("W"))
+          assert_true(sensor.reading is Value(182.75))
+          assert_true(sensor.status is Value({ health: Value("OK"), .. }))
+        }
+        Some("outlet") => {
+          assert_true(sensor.reading is Null)
+          assert_true(
+            sensor.status
+            is Value(
+              { state: Value("UnavailableOffline"), health: Missing, .. }
+            ),
+          )
+        }
+        Some("board") => {
+          assert_true(sensor.reading is Missing)
+          assert_true(sensor.status is Missing)
+        }
+        _ => fail("unexpected fixture sensor")
+      }
+    }
+    if exhaust_missing {
+      assert_eq(result.failures.length(), 1)
+      assert_true(
+        result.failures.get(page + "/exhaust") is Some(HttpStatus(404)),
+      )
+    } else {
+      assert_true(result.failures.is_empty())
+    }
+    assert_eq(
+      requests,
+      ["/redfish/v1/", "/redfish/v1/Chassis", owner, page] +
+      ids.map(id => page + "/" + id),
+    )
+  }
+}
+
+///|
+async test "absent and empty chassis sensor collections leave legacy links alone" {
+  let owner = "/redfish/v1/Chassis/rack-4"
+  let page = owner + "/Sensors"
+  let requests = []
+  let client = drive_volume_fixture(
+    Map([(page, (200, "{\"Members\":[]}"))]),
+    requests,
+  )
+  let legacy : Json = { "@odata.id": @json.to_json(owner + "/Thermal") }
+  let chassis = parse_resource(owner, { "Thermal": legacy }).chassis_info()
+  let absent = chassis.sensors(client)
+  assert_true(absent.items is Null)
+  assert_true(absent.failures.is_empty())
+  assert_true(client.sensors(chassis.resource) is Missing)
+  assert_true(requests.is_empty())
+  let empty_chassis = parse_resource(owner, {
+    "Thermal": legacy,
+    "Sensors": { "@odata.id": @json.to_json(page) },
+  }).chassis_info()
+  let empty = empty_chassis.sensors(client)
+  assert_true(empty.items is Null)
+  assert_true(empty.failures.is_empty())
+  assert_eq(requests, [page])
+  requests.clear()
+  assert_true(client.sensors(empty_chassis.resource) is Value([]))
+  assert_eq(requests, [page])
+}

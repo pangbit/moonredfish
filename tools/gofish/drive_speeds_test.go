@@ -1,0 +1,46 @@
+package main
+
+import (
+	"encoding/json"
+	"strconv"
+	"testing"
+
+	"github.com/stmcginnis/gofish/schemas"
+)
+
+func TestDriveBusSpeeds(t *testing.T) {
+	speed := func(value *float64) string {
+		if value == nil {
+			return "nil"
+		}
+		return strconv.FormatFloat(*value, 'g', -1, 64)
+	}
+	cases := []struct{ body, capable, negotiated string }{
+		{`{"CapableSpeedGbs":22.5,"NegotiatedSpeedGbs":12}`, "22.5", "12"},
+		{`{"NegotiatedSpeedGbs":1.5}`, "nil", "1.5"},
+		{`{"CapableSpeedGbs":null,"NegotiatedSpeedGbs":0}`, "nil", "0"},
+		{`{"CapableSpeedGbs":6}`, "6", "nil"},
+		{`{"CapableSpeedGbs":0,"NegotiatedSpeedGbs":null}`, "0", "nil"},
+		{`{"Protocol":"SAS"}`, "nil", "nil"},
+	}
+	for _, c := range cases {
+		var drive schemas.Drive
+		if err := json.Unmarshal([]byte(c.body), &drive); err != nil {
+			t.Fatal(err)
+		}
+		capable := speed(drive.CapableSpeedGbs)
+		negotiated := speed(drive.NegotiatedSpeedGbs)
+		if capable != c.capable || negotiated != c.negotiated {
+			t.Errorf("%s: got (%s, %s), want (%s, %s)", c.body, capable, negotiated, c.capable, c.negotiated)
+		}
+	}
+	for _, body := range []string{
+		`{"CapacityBytes":4096,"CapableSpeedGbs":"12","NegotiatedSpeedGbs":6}`,
+		`{"CapableSpeedGbs":12,"NegotiatedSpeedGbs":false}`,
+	} {
+		var drive schemas.Drive
+		if json.Unmarshal([]byte(body), &drive) == nil {
+			t.Errorf("expected invalid drive speed in %s", body)
+		}
+	}
+}

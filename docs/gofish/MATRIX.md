@@ -1,18 +1,12 @@
 # GoFish file matrix / GoFish 文件级矩阵
 
-Draft for review. Reference and scope: [plan](../GOFISH_PARITY.md). Every exported declaration,
-signature, source line, initial state and acceptance template is in [the item matrix](api-v0.27.0.json).
-This table aggregates all 253 scanned files; it is not a table of passed tests.
-[Read-only batch 01](READONLY-01.md) attaches measured cases to item IDs.
-[Batch 02](READONLY-02.md) adds 29 candidate mappings for implemented network reads.
-[Batch 03](READONLY-03.md) adds 48 PCIe candidates.
-[Batch 04](READONLY-04.md) adds 42 boot/Secure Boot candidates.
-[Batch 05](READONLY-05.md) adds 34 task/message candidates.
-[Batch 06](READONLY-06.md) adds 36 certificate candidates.
-[Batch 07](READONLY-07.md) adds 22 virtual-media candidates.
-[Batch 08](READONLY-08.md) adds 17 ActionInfo candidates. Current totals:
-462 P / 11,118 U / 0 V; candidate mapping is not verified equivalence.
-待审核；逐项矩阵列出全部公开声明、签名、源码行、初始状态与验收模板。本表按 253 个文件汇总，不表示测试通过。
+The [item matrix](api-v0.27.0.json) records the exported declarations, source locations
+and candidate states for 253 source files in the pinned GoFish version. Current totals
+are **1113 P / 10,467 U / 0 V**. See the [comparison summary](PUBLIC-EVIDENCE.md) for
+the measured cases and reproduction commands.
+
+[逐项矩阵](api-v0.27.0.json)记录固定 GoFish 版本 253 个源码文件的公开声明、位置和候选状态。
+当前为 **1113 P / 10,467 U / 0 V**。实测用例和复现命令见[公开验证记录](PUBLIC-EVIDENCE.md)。
 
 `P` = overlapping subset/candidate; `U` = unmapped gap/unverified. No `V` (verified parity) rows exist.
 `P` 为已有子集/映射候选，`U` 为未映射差距/未验证，当前没有完整对齐的 `V` 项。
@@ -60,7 +54,7 @@ Phase is model/read/support allocation; all mutations require the P4/P5/P6 gate,
 | [oem/smc/updateservice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/oem/smc/updateservice.go) | OEM | 3 | 12 | 2 | 3 | U | P6 |
 | [oem/zt/eventservice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/oem/zt/eventservice.go) | OEM | 3 | 3 | 19 | 1 | U | P6 |
 | [schemas/accelerationfunction.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/accelerationfunction.go) | Redfish | 2 | 5 | 18 | 1 | U | P3 |
-| [schemas/accountservice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/accountservice.go) | Redfish | 24 | 14 | 137 | 1 | U | P3 |
+| [schemas/accountservice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/accountservice.go) | Redfish | 24 | 14 | 137 | 1 | P | P3 |
 | [schemas/actioninfo.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/actioninfo.go) | Redfish | 3 | 3 | 25 | 1 | P | P3 |
 | [schemas/addresspool.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/addresspool.go) | Redfish | 23 | 5 | 137 | 1 | U | P3 |
 | [schemas/aggregate.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/aggregate.go) | Redfish | 1 | 8 | 4 | 1 | U | P3 |
@@ -79,7 +73,7 @@ Phase is model/read/support allocation; all mutations require the P4/P5/P6 gate,
 | [schemas/cable.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/cable.go) | Redfish | 4 | 11 | 59 | 1 | U | P3 |
 | [schemas/capacity.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/capacity.go) | Swordfish | 3 | 8 | 13 | 1 | U | P3 |
 | [schemas/certificate.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/certificate.go) | Redfish | 9 | 12 | 69 | 1 | P | P3 |
-| [schemas/certificateenrollment.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/certificateenrollment.go) | Redfish | 9 | 7 | 50 | 1 | U | P3 |
+| [schemas/certificateenrollment.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/certificateenrollment.go) | Redfish | 9 | 7 | 50 | 1 | P | P3 |
 | [schemas/certificatelocations.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/certificatelocations.go) | Redfish | 1 | 4 | 3 | 1 | P | P3 |
 | [schemas/certificateservice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/certificateservice.go) | Redfish | 5 | 10 | 31 | 1 | P | P3 |
 | [schemas/chassis.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/chassis.go) | Redfish | 11 | 47 | 99 | 1 | P | P2 |
@@ -117,7 +111,7 @@ Phase is model/read/support allocation; all mutations require the P4/P5/P6 gate,
 | [schemas/event.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/event.go) | Redfish | 5 | 6 | 48 | 1 | U | P3 |
 | [schemas/eventdestination.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/eventdestination.go) | Redfish | 9 | 11 | 79 | 1 | U | P3 |
 | [schemas/eventservice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/eventservice.go) | Redfish | 6 | 12 | 60 | 1 | U | P3 |
-| [schemas/externalaccountprovider.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/externalaccountprovider.go) | Redfish | 1 | 5 | 15 | 1 | U | P3 |
+| [schemas/externalaccountprovider.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/externalaccountprovider.go) | Redfish | 1 | 5 | 15 | 1 | P | P3 |
 | [schemas/fabric.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/fabric.go) | Redfish | 1 | 11 | 8 | 1 | U | P3 |
 | [schemas/fabricadapter.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/fabricadapter.go) | Redfish | 2 | 14 | 24 | 1 | U | P3 |
 | [schemas/facility.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/facility.go) | Redfish | 2 | 19 | 10 | 1 | U | P3 |
@@ -145,9 +139,9 @@ Phase is model/read/support allocation; all mutations require the P4/P5/P6 gate,
 | [schemas/jobexecutor.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/jobexecutor.go) | Redfish | 1 | 6 | 6 | 1 | U | P3 |
 | [schemas/jobservice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/jobservice.go) | Redfish | 3 | 9 | 17 | 1 | U | P3 |
 | [schemas/jsonschemafile.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/jsonschemafile.go) | Redfish | 2 | 2 | 11 | 1 | U | P3 |
-| [schemas/key.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/key.go) | Redfish | 6 | 4 | 35 | 1 | U | P3 |
-| [schemas/keypolicy.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/keypolicy.go) | Redfish | 8 | 4 | 29 | 1 | U | P3 |
-| [schemas/keyservice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/keyservice.go) | Redfish | 1 | 5 | 3 | 1 | U | P3 |
+| [schemas/key.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/key.go) | Redfish | 6 | 4 | 35 | 1 | P | P3 |
+| [schemas/keypolicy.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/keypolicy.go) | Redfish | 8 | 4 | 29 | 1 | P | P3 |
+| [schemas/keyservice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/keyservice.go) | Redfish | 1 | 5 | 3 | 1 | P | P3 |
 | [schemas/leakdetection.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/leakdetection.go) | Redfish | 2 | 4 | 10 | 1 | U | P3 |
 | [schemas/leakdetector.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/leakdetector.go) | Redfish | 6 | 4 | 41 | 1 | U | P3 |
 | [schemas/license.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/license.go) | Redfish | 4 | 5 | 31 | 1 | U | P3 |
@@ -156,7 +150,7 @@ Phase is model/read/support allocation; all mutations require the P4/P5/P6 gate,
 | [schemas/logentry.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/logentry.go) | Redfish | 8 | 7 | 172 | 1 | P | P2 |
 | [schemas/logservice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/logservice.go) | Redfish | 13 | 13 | 98 | 1 | P | P2 |
 | [schemas/manager.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/manager.go) | Redfish | 12 | 37 | 85 | 1 | P | P2 |
-| [schemas/manageraccount.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/manageraccount.go) | Redfish | 4 | 11 | 39 | 1 | U | P3 |
+| [schemas/manageraccount.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/manageraccount.go) | Redfish | 4 | 11 | 39 | 1 | P | P3 |
 | [schemas/managerdiagnosticdata.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/managerdiagnosticdata.go) | Redfish | 7 | 4 | 37 | 1 | U | P3 |
 | [schemas/managernetworkprotocol.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/managernetworkprotocol.go) | Redfish | 12 | 4 | 80 | 1 | U | P3 |
 | [schemas/manifest.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/manifest.go) | Redfish | 6 | 0 | 18 | 0 | U | P3 |
@@ -190,7 +184,7 @@ Phase is model/read/support allocation; all mutations require the P4/P5/P6 gate,
 | [schemas/pciefunction.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/pciefunction.go) | Redfish | 4 | 12 | 49 | 1 | P | P3 |
 | [schemas/pcieslots.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/pcieslots.go) | Redfish | 4 | 5 | 24 | 1 | U | P3 |
 | [schemas/physicalcontext.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/physicalcontext.go) | Redfish | 3 | 0 | 62 | 0 | U | P3 |
-| [schemas/port.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/port.go) | Redfish | 34 | 23 | 228 | 1 | U | P3 |
+| [schemas/port.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/port.go) | Redfish | 34 | 23 | 228 | 1 | P | P3 |
 | [schemas/portmetrics.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/portmetrics.go) | Redfish | 8 | 4 | 90 | 1 | U | P3 |
 | [schemas/power.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/power.go) | Redfish | 11 | 24 | 98 | 4 | P | P2 |
 | [schemas/powerdistribution.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powerdistribution.go) | Redfish | 6 | 18 | 54 | 1 | U | P3 |
@@ -213,7 +207,7 @@ Phase is model/read/support allocation; all mutations require the P4/P5/P6 gate,
 | [schemas/resolvedlink.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/resolvedlink.go) | Core/support | 1 | 3 | 0 | 0 | U | P1 |
 | [schemas/resource.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/resource.go) | Redfish | 22 | 6 | 159 | 1 | P | P2 |
 | [schemas/resourceblock.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/resourceblock.go) | Redfish | 6 | 16 | 54 | 1 | U | P3 |
-| [schemas/role.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/role.go) | Redfish | 1 | 4 | 10 | 1 | U | P3 |
+| [schemas/role.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/role.go) | Redfish | 1 | 4 | 10 | 1 | P | P3 |
 | [schemas/routeentry.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/routeentry.go) | Redfish | 1 | 5 | 6 | 1 | U | P3 |
 | [schemas/routesetentry.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/routesetentry.go) | Redfish | 1 | 4 | 8 | 1 | U | P3 |
 | [schemas/schedule.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/schedule.go) | Redfish | 3 | 0 | 30 | 0 | U | P3 |
@@ -224,8 +218,8 @@ Phase is model/read/support allocation; all mutations require the P4/P5/P6 gate,
 | [schemas/serialinterface.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/serialinterface.go) | Redfish | 11 | 4 | 59 | 1 | U | P3 |
 | [schemas/serviceconditions.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/serviceconditions.go) | Redfish | 1 | 2 | 5 | 1 | U | P3 |
 | [schemas/session.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/session.go) | Redfish | 3 | 6 | 27 | 1 | P | P1 |
-| [schemas/sessionservice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/sessionservice.go) | Redfish | 1 | 5 | 9 | 1 | U | P1 |
-| [schemas/settings.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/settings.go) | Redfish | 7 | 8 | 23 | 0 | U | P2 |
+| [schemas/sessionservice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/sessionservice.go) | Redfish | 1 | 5 | 9 | 1 | P | P1 |
+| [schemas/settings.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/settings.go) | Redfish | 7 | 8 | 23 | 0 | P | P2 |
 | [schemas/sflocation.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/sflocation.go) | Swordfish | 1 | 0 | 16 | 0 | U | P3 |
 | [schemas/sfschedule.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/sfschedule.go) | Swordfish | 3 | 0 | 28 | 0 | U | P3 |
 | [schemas/sfvolume.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/sfvolume.go) | Swordfish | 20 | 33 | 163 | 1 | U | P3 |

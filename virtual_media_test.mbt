@@ -37,7 +37,7 @@ test "virtual media retains independent reported states and raw metadata" {
 }
 
 ///|
-test "virtual media preserves field presence and derives only advertised action support" {
+test "virtual media follows Go defaults and derives only advertised action support" {
   let item = @moonredfish.parse_resource("/redfish/v1/VirtualMedia/demo", {
     "Image": null,
     "Inserted": null,
@@ -49,17 +49,17 @@ test "virtual media preserves field presence and derives only advertised action 
       "#VirtualMedia.InsertMedia": null,
     },
   }).virtual_media()
-  assert_true(item.image is Null)
-  assert_true(item.image_name is Missing)
+  assert_eq(item.image.value(), Some(""))
+  assert_eq(item.image_name.value(), Some(""))
   assert_true(item.inserted is Null)
-  assert_true(item.verify_certificate is Null)
+  assert_eq(item.verify_certificate.value(), Some(false))
   assert_eq(item.write_protected.value(), Some(false))
   assert_eq(item.media_types.value(), Some([]))
   assert_false(item.supports_media_insert)
   assert_false(item.supports_media_eject)
   let absent = @moonredfish.parse_resource("/redfish/v1/VirtualMedia/demo", {}).virtual_media()
-  assert_true(absent.inserted is Missing)
-  assert_true(absent.verify_certificate is Missing)
+  assert_true(absent.inserted is Null)
+  assert_eq(absent.verify_certificate.value(), Some(false))
   assert_false(absent.supports_media_insert)
 }
 
@@ -71,7 +71,6 @@ test "virtual media rejects malformed selected values and action targets" {
         { "Inserted": 0 },
         { "VerifyCertificate": "false" },
         { "Image": false },
-        { "MediaTypes": [null] },
         { "Actions": [] },
         { "Actions": { "#VirtualMedia.EjectMedia": { "target": true } } },
       ] : Array[Json]) {
@@ -87,4 +86,22 @@ test "virtual media rejects malformed selected values and action targets" {
       },
     )
   }
+}
+
+///|
+test "virtual media nil lists nullable pointers and zero Status retain raw presence" {
+  let raw : Json = {
+    "Inserted": false,
+    "Status": null,
+    "MediaTypes": [null, "FutureMedia", "DVD", "DVD"],
+  }
+  let media = @moonredfish.parse_resource("/redfish/v1/VirtualMedia/demo", raw).virtual_media()
+  assert_eq(media.resource.json, raw)
+  assert_eq(media.media_types.value(), Some(["", "FutureMedia", "DVD", "DVD"]))
+  assert_eq(media.inserted.value(), Some(false))
+  assert_true(media.write_protected is Null)
+  assert_eq(media.status.value().unwrap().health.value(), Some(""))
+  let absent = @moonredfish.parse_resource("/redfish/v1/VirtualMedia/demo", {}).virtual_media()
+  assert_true(absent.media_types is Null)
+  assert_eq(absent.status.value().unwrap().state.value(), Some(""))
 }

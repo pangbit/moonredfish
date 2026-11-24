@@ -1,0 +1,443 @@
+----
+import {
+  "moonbitlang/core/async", "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http", "moonbitlang/core/async/shell",
+  "moonbitlang/core/async/socket", "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env", "moonbitlang/core/json",
+}
+----
+
+// SessionService reads against pinned GoFish. Synthetic GET-only loopback data.
+// Usage: moon run tools/test_session_service.mbtx [report.json]
+struct Case {
+  id : String
+  operation : String
+  uri : String
+  input : Json
+  expected : Map[String, Json]
+  prefix : Map[String, Array[String]]
+  members : Map[String, Array[String]]
+  sort_members : Bool
+}
+
+fn add_case(
+  cases : Array[Case], id : String, operation : String, uri : String, input : Json,
+  native : Json, go : Json, prefix : Array[String], go_prefix? : Array[String],
+  members~ : Array[String] = [], go_members? : Array[String], sort_members~ : Bool = false,
+) -> Unit {
+  let go_prefix = go_prefix.unwrap_or(prefix)
+  let go_members = go_members.unwrap_or(members)
+  cases.push({
+    id, operation, uri, input,
+    expected: Map([("moonredfish", native), ("gofish", go)]),
+    prefix: Map([("moonredfish", prefix), ("gofish", go_prefix)]),
+    members: Map([("moonredfish", members), ("gofish", go_members)]),
+    sort_members,
+  })
+}
+fn route(routes : Map[String, (Int, String)], uri : String, body : Json, status~ : Int = 200) -> Unit {
+  routes[uri] = (status, body.stringify())
+}
+fn link(uri : String) -> Json { { "@odata.id": @json.to_json(uri) } }
+fn success(value : Json) -> Json { { "ok": true, "error": "", "value": value } }
+fn failure(kind : String) -> Json { { "ok": false, "error": @json.to_json(kind), "value": null } }
+fn scalar(fields : Map[String, Json], key : String) -> Json {
+  let value : Json = match fields.get(key) {
+    None | Some(Null) => ""
+    Some(String(value)) => @json.to_json(value)
+    _ => abort("invalid expected scalar")
+  }
+  { "state": "value", "value": value }
+}
+fn boolean(fields : Map[String, Json], key : String) -> Json {
+  let value = match fields.get(key) {
+    None | Some(Null) => false
+    Some(True) => true
+    Some(False) => false
+    _ => abort("invalid expected boolean")
+  }
+  { "state": "value", "value": @json.to_json(value) }
+}
+fn uint_field(fields : Map[String, Json], key : String) -> Json {
+  let decimal = match fields.get(key) {
+    None | Some(Null) => "0"
+    Some(value) => if value is Number(_) { value.stringify() } else { abort("invalid expected unsigned") }
+  }
+  { "state": "value", "decimal": @json.to_json(decimal) }
+}
+fn object(fields : Map[String, Json], key : String) -> Map[String, Json] {
+  match fields.get(key) {
+    None | Some(Null) => Map([])
+    Some(Object(value)) => value
+    _ => abort("invalid expected object")
+  }
+}
+fn string_list(fields : Map[String, Json], key : String) -> Json {
+  match fields.get(key) {
+    None | Some(Null) => { "state": "nil" }
+    Some(Array(items)) => {
+      let values = items.map(item => if item is Null { @json.to_json("") } else { item })
+      { "state": "value", "value": @json.to_json(values) }
+    }
+    _ => abort("invalid expected list")
+  }
+}
+fn service_projection(input : Json, uri : String, id : String) -> Json {
+  guard input is Object(fields) else { abort("expected service object") }
+  let status = object(fields, "Status")
+  let oem : Json = match fields.get("Oem") {
+    None => { "state": "missing" }
+    Some(Null) => { "state": "nil" }
+    Some(value) => { "state": "value", "value": value }
+  }
+  {
+    "uri": @json.to_json(uri), "id": @json.to_json(id),
+    "AbsoluteSessionTimeout": uint_field(fields, "AbsoluteSessionTimeout"),
+    "AbsoluteSessionTimeoutEnabled": boolean(fields, "AbsoluteSessionTimeoutEnabled"),
+    "ODataContext": scalar(fields, "@odata.context"),
+    "ODataType": scalar(fields, "@odata.type"), "Oem": oem,
+    "ServiceEnabled": boolean(fields, "ServiceEnabled"),
+    "SessionTimeout": uint_field(fields, "SessionTimeout"),
+    "Status": {
+      "state": "value",
+      "value": {
+        "State": scalar(status, "State"), "Health": scalar(status, "Health"), "HealthRollup": scalar(status, "HealthRollup"),
+      },
+    },
+  }
+}
+fn session_projection(input : Json, uri : String, id : String) -> Json {
+  guard input is Object(fields) else { abort("expected session object") }
+  {
+    "uri": @json.to_json(uri), "id": @json.to_json(id),
+    "UserName": scalar(fields, "UserName"), "SessionType": scalar(fields, "SessionType"), "Roles": string_list(fields, "Roles"),
+  }
+}
+fn collection_observation(items : Array[Json], failures : Map[String, Json]) -> Json {
+  {
+    "ok": failures.is_empty(), "error": @json.to_json(if failures.is_empty() { "" } else { "collection" }),
+    "value": {
+      "items": if items.is_empty() { { "state": "nil" } } else { { "state": "value", "value": @json.to_json(items) } },
+      "failures": @json.to_json(failures),
+    },
+  }
+}
+fn service_body(id : String, uri : String, full : Bool) -> Json {
+  let fields : Map[String, Json] = { "Id": @json.to_json(id), "@odata.id": @json.to_json(uri) }
+  if full {
+    fields["@odata.context"] = "/redfish/v1/$metadata#SessionService.SessionService"
+    fields["@odata.type"] = "#SessionService.v1_2_0.SessionService"
+    fields["Oem"] = { "Synthetic": true }
+    fields["AbsoluteSessionTimeout"] = 3600
+    fields["AbsoluteSessionTimeoutEnabled"] = true
+    fields["ServiceEnabled"] = true
+    fields["SessionTimeout"] = 600
+    fields["Status"] = { "State": "Enabled", "Health": "OK", "HealthRollup": "Warning" }
+  }
+  @json.to_json(fields)
+}
+fn session_body(id : String, uri : String, full : Bool) -> Json {
+  let fields : Map[String, Json] = {
+    "Id": @json.to_json(id), "@odata.id": @json.to_json(uri), "Password": null, "Token": null,
+  }
+  if full {
+    fields["UserName"] = @json.to_json("synthetic-" + id)
+    fields["SessionType"] = "Redfish"
+    fields["Roles"] = ["Administrator", "Operator", "Administrator"]
+  }
+  @json.to_json(fields)
+}
+
+fn add_direct(cases : Array[Case], id : String, body : Json, error? : String = "") -> Unit {
+  let uri = if id == "outside" { "/outside/session-service" } else { "/redfish/v1/SessionServiceReads/" + id }
+  let fields : Map[String, Json] = { "Id": @json.to_json(id), "@odata.id": @json.to_json(uri) }
+  guard body is Object(body) else { abort("service body must be an object") }
+  for key, value in body { fields[key] = value }
+  let input = @json.to_json(fields)
+  let native = if error == "json_type" {
+    failure("invalid_response")
+  } else if error == "http" {
+    failure("http")
+  } else if id == "outside" {
+    failure("invalid_path")
+  } else {
+    success(service_projection(input, uri, id))
+  }
+  let go = if error == "json_type" {
+    failure("json_type")
+  } else if id == "outside" {
+    success(service_projection(input, uri, id))
+  } else {
+    native
+  }
+  add_case(cases, id, "get", uri, input, native, go, if id == "outside" { [] } else { [uri] }, go_prefix=[uri])
+}
+
+fn direct_fixtures(cases : Array[Case]) -> Unit raise {
+  add_direct(cases, "full", service_body("full", "/redfish/v1/SessionServiceReads/full", true))
+  add_direct(cases, "max_uint", {
+    "AbsoluteSessionTimeout": @json.parse("18446744073709551615", preserve_number_repr=true),
+    "SessionTimeout": @json.parse("18446744073709551615", preserve_number_repr=true),
+  })
+  add_direct(cases, "missing", {})
+  add_direct(cases, "null", {
+    "AbsoluteSessionTimeout": null, "AbsoluteSessionTimeoutEnabled": null,
+    "ServiceEnabled": null, "SessionTimeout": null, "Status": null, "Oem": null,
+  })
+  add_direct(cases, "negative_timeout", { "SessionTimeout": -1 }, error="json_type")
+  add_direct(cases, "overflow_timeout", {
+    "SessionTimeout": @json.parse("18446744073709551616", preserve_number_repr=true),
+  }, error="json_type")
+  add_direct(cases, "fraction_timeout", { "SessionTimeout": 1.5 }, error="json_type")
+  add_direct(cases, "invalid_enabled", { "ServiceEnabled": 1 }, error="json_type")
+  add_direct(cases, "denied", {}, error="http")
+  add_direct(cases, "outside", {})
+}
+
+fn service_collection_fixtures(cases : Array[Case], routes : Map[String, (Int, String)]) -> Unit {
+  let nil = collection_observation([], Map([]))
+  add_case(cases, "service_collection_nil", "list", "", null, nil, nil, [])
+  let a = "/redfish/v1/SessionServiceItems/a"
+  let b = "/redfish/v1/SessionServiceItems/b"
+  let denied = "/redfish/v1/SessionServiceItems/denied"
+  let a_body = service_body("a", a, true)
+  let b_body = service_body("b", b, false)
+  let inline_body = service_body("inline", "", true)
+  route(routes, a, a_body)
+  route(routes, b, b_body)
+  route(routes, denied, {}, status=403)
+  let pa = service_projection(a_body, a, "a")
+  let pb = service_projection(b_body, b, "b")
+  let pi = service_projection(inline_body, "", "inline")
+  let paged = "/redfish/v1/SessionServiceCollections/paged"
+  let next = paged + "?page=2"
+  route(routes, paged, { "Members": [link(b), inline_body], "Members@odata.nextLink": @json.to_json(next) })
+  route(routes, next, { "Members": [link(a), link(a)] })
+  let expected = collection_observation([pb, pi, pa, pa], Map([]))
+  add_case(cases, "service_collection_paged", "list", paged, null, expected, expected, [paged, next], members=[b, a, a], sort_members=true)
+  let partial = "/redfish/v1/SessionServiceCollections/partial"
+  route(routes, partial, { "Members": [link(a), link(denied), link(b)] })
+  let expected = collection_observation([pa, pb], Map([(denied, "http")]))
+  add_case(cases, "service_collection_partial", "list", partial, null, expected, expected, [partial], members=[a, denied, b], sort_members=true)
+}
+
+fn navigation_fixtures(cases : Array[Case], routes : Map[String, (Int, String)]) -> Unit {
+  for shape in ["nil", "href", "paged", "partial", "empty_id_href", "link_preference", "denied_collection"] {
+    let owner_uri = "/redfish/v1/SessionServiceNavigation/" + shape
+    let collection = owner_uri + "/Sessions"
+    let a = owner_uri + "/a"
+    let b = owner_uri + "/b"
+    let denied = owner_uri + "/denied"
+    let a_body = session_body("a", a, true)
+    let b_body = session_body("b", b, false)
+    let inline_body = session_body("inline", "", true)
+    route(routes, a, a_body)
+    route(routes, b, b_body)
+    route(routes, denied, {}, status=403)
+    let pa = session_projection(a_body, a, "a")
+    let pb = session_projection(b_body, b, "b")
+    let pi = session_projection(inline_body, "", "inline")
+    let owner = service_body("Owner", owner_uri, false)
+    guard owner is Object(owner_fields) else { abort("owner") }
+    let expected = if shape == "nil" {
+      collection_observation([], Map([]))
+    } else if shape == "denied_collection" {
+      owner_fields["Sessions"] = link(collection)
+      route(routes, collection, {}, status=403)
+      collection_observation([], Map([(collection, "http")]))
+    } else if shape == "paged" {
+      let next = collection + "?page=2"
+      owner_fields["Sessions"] = link(collection)
+      route(routes, collection, { "Members": [link(b), inline_body], "Members@odata.nextLink": @json.to_json(next) })
+      route(routes, next, { "Members": [link(a)] })
+      collection_observation([pb, pi, pa], Map([]))
+    } else if shape == "partial" {
+      owner_fields["Sessions"] = link(collection)
+      route(routes, collection, { "Members": [link(a), link(denied), link(b)] })
+      collection_observation([pa, pb], Map([(denied, "http")]))
+    } else {
+      if shape == "empty_id_href" {
+        owner_fields["Sessions"] = { "@odata.id": "", "href": @json.to_json(collection) }
+      } else if shape == "link_preference" {
+        owner_fields["Sessions"] = { "@odata.id": @json.to_json(collection), "href": "/redfish/v1/MustNotFetch" }
+      } else {
+        owner_fields["Sessions"] = { "href": @json.to_json(collection) }
+      }
+      route(routes, collection, { "Members": [link(a)] })
+      collection_observation([pa], Map([]))
+    }
+    route(routes, owner_uri, @json.to_json(owner_fields))
+    let prefix = if shape == "nil" {
+      [owner_uri]
+    } else if shape == "paged" {
+      [owner_uri, collection, collection + "?page=2"]
+    } else {
+      [owner_uri, collection]
+    }
+    let members = if shape == "paged" {
+      [b, a]
+    } else if shape == "partial" {
+      [a, denied, b]
+    } else if shape == "nil" || shape == "denied_collection" {
+      []
+    } else {
+      [a]
+    }
+    add_case(cases, "sessions_" + shape, "sessions", owner_uri, null, expected, expected, prefix, members~, sort_members=true)
+  }
+}
+
+fn fixtures() -> (Array[Case], Map[String, (Int, String)]) raise {
+  let cases = []
+  let routes : Map[String, (Int, String)] = Map([])
+  route(routes, "/redfish/v1/", { "Id": "RootService" })
+  direct_fixtures(cases)
+  for case in cases { route(routes, case.uri, case.input, status=if case.id == "denied" { 403 } else { 200 }) }
+  service_collection_fixtures(cases, routes)
+  navigation_fixtures(cases, routes)
+  assert_eq(cases.length(), 20)
+  (cases, routes)
+}
+
+async fn command(program : String, args : Array[String], cwd : String) -> String {
+  let result = @shell.Cmd(program, args, cwd~, env={ "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" }).output(timeout_ms=180000)
+  errdefer {
+    println("command failed: " + program + " " + @json.to_json(args).stringify())
+    println(result.stdout())
+    println(result.stderr())
+  }
+  result.check()
+  result.stdout().trim().to_owned()
+}
+
+async fn main {
+  let args = @env.args()
+  guard args.length() <= 2 else { fail("expected optional report path") }
+  let root = @shell.Cmd("git", ["rev-parse", "--show-toplevel"]).output(); root.check()
+  let repo = root.stdout().trim().to_owned()
+  let (cases, routes) = fixtures()
+  let manifest = "/redfish/v1/SessionServiceTests"
+  route(routes, manifest, { "Cases": @json.to_json(cases.map(c => ({ "ID": @json.to_json(c.id), "URI": @json.to_json(c.uri), "Operation": @json.to_json(c.operation) } : Json))) })
+  let tmp = @fs.tmpdir(prefix="moonredfish-session-service-")
+  defer @fs.rmdir(tmp, recursive=true)
+  let go_build = ["build", "-mod=readonly", "-o", tmp + "/gofish-compare", "."]
+  let native_build = ["build", "--target", "native", "--release", "--deny-warn", "--frozen", "examples/compare"]
+  ignore(command("go", go_build, repo + "/tools/gofish"))
+  ignore(command("moon", native_build, repo))
+  let builds : Json = [
+    { "program": "go", "args": @json.to_json(go_build), "cwd": @json.to_json(repo + "/tools/gofish") },
+    { "program": "moon", "args": @json.to_json(native_build), "cwd": @json.to_json(repo) },
+  ]
+  let adapters : Map[String, Json] = Map([])
+  for client in ["moonredfish", "gofish"] {
+    let binary = if client == "moonredfish" { repo + "/_build/native/release/build/examples/compare/compare.exe" } else { tmp + "/gofish-compare" }
+    let before = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+    let go_info = if client == "gofish" { command("go", ["version", "-m", binary], repo) } else { "" }
+    let server = @http.Server(@socket.Addr::new(0x7f000001, 0))
+    defer server.close()
+    let requests : Array[String] = []
+    let unexpected : Array[String] = []
+    @async.with_task_group(async fn(group) {
+      group.spawn_bg(async fn() {
+        server.run_forever(async fn(request, conn) {
+          if request.meth != Get || !routes.contains(request.path) { unexpected.push(request.path) }
+          requests.push(request.path)
+          let (status, body) = routes.get(request.path).unwrap_or((405, "{}"))
+          conn.send_response(status, "Synthetic", extra_headers={ "Content-Type": "application/json", "Content-Length": @utf8.encode(body).length().to_string(), "Connection": "close" })
+          conn.write_string(body)
+          conn.end_response()
+        })
+      })
+      let argv = ["session-service", "http://127.0.0.1:" + server.addr.port().to_string(), "-"]
+      guard @json.parse(command(binary, argv, repo)) is { "cases": Object(values), .. } else { fail("adapter output") }
+      let after = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+      assert_eq(before, after)
+      assert_eq(values.length(), 20)
+      let startup = if client == "gofish" { ["/redfish/v1/", manifest] } else { [manifest] }
+      assert_eq(requests[:startup.length()].to_owned(), startup)
+      let mut offset = startup.length()
+      for case in cases {
+        assert_eq(values[case.id], case.expected[client], msg=client + ": " + case.id)
+        let prefix = case.prefix[client]
+        assert_eq(requests[offset:offset + prefix.length()].to_owned(), prefix, msg=client + ": prefix " + case.id)
+        offset += prefix.length()
+        let observed = requests[offset:offset + case.members[client].length()].to_owned()
+        let expected = case.members[client].copy()
+        if client == "gofish" && case.sort_members { observed.sort(); expected.sort() }
+        assert_eq(observed, expected, msg=client + ": members " + case.id)
+        offset += expected.length()
+      }
+      assert_eq(offset, requests.length())
+      assert_eq(unexpected, [])
+      adapters[client] = {
+        "observations": @json.to_json(values), "request_sequence": @json.to_json(requests),
+        "execution": { "program": @json.to_json(binary), "args": @json.to_json(argv), "cwd": @json.to_json(repo), "sha256_before": @json.to_json(before), "sha256_after": @json.to_json(after), "go_build_info": @json.to_json(go_info) },
+      }
+      group.return_immediately()
+    })
+    println(client + ": 20 session service observations and GET sequences verified; executed binary digest stable")
+  }
+  let summary : Map[String, Int] = Map([])
+  let observations = []
+  for case in cases {
+    let native = case.expected["moonredfish"]
+    let go = case.expected["gofish"]
+    let relation = if native == go {
+      "same_selected_observation"
+    } else if native is { "ok": false, .. } && go is { "ok": false, .. } {
+      "both_reject"
+    } else {
+      "known_difference"
+    }
+    summary[relation] = summary.get(relation).unwrap_or(0) + 1
+    observations.push({
+      "id": @json.to_json(case.id), "operation": @json.to_json(case.operation), "uri": @json.to_json(case.uri), "input": case.input,
+      "expected": @json.to_json(case.expected), "expected_request_prefix": @json.to_json(case.prefix),
+      "expected_member_requests": @json.to_json(case.members), "relation": @json.to_json(relation),
+    })
+  }
+  assert_eq(summary.get("same_selected_observation"), Some(15))
+  assert_eq(summary.get("both_reject"), Some(4))
+  assert_eq(summary.get("known_difference"), Some(1))
+  let paths = [
+    "session_service.mbt", "session_service_test.mbt", "session_inventory.mbt", "sessions.mbt", "typed_collections.mbt", "service_links.mbt", "model_decode.mbt", "inventory_fields.mbt", "moonredfish.mbt", "diagnostics.mbt", "moon.mod", "moon.pkg", "pkg.generated.mbti",
+    "examples/compare/session_service.mbt", "examples/compare/key.mbt", "examples/compare/account_policy.mbt", "examples/compare/pcie.mbt", "examples/compare/typed_collections.mbt", "examples/compare/account.mbt", "examples/compare/main.mbt", "examples/compare/moon.pkg",
+    "tools/gofish/session_service.go", "tools/gofish/key.go", "tools/gofish/account_policy.go", "tools/gofish/pcie.go", "tools/gofish/typed_collections.go", "tools/gofish/boot.go", "tools/gofish/main.go", "tools/gofish/go.mod", "tools/gofish/go.sum", "tools/test_session_service.mbtx", ".github/workflows/ci.yml",
+  ]
+  let source : Map[String, Json] = Map([])
+  for path in paths { source[path] = @json.to_json(command("shasum", ["-a", "256", repo + "/" + path], repo)[0:64].to_owned()) }
+  let wire : Map[String, Json] = Map([])
+  let hashes : Map[String, Json] = Map([])
+  for uri, (status, body) in routes {
+    let digest = @shell.Cmd("shasum", ["-a", "256"], stdin=Text(body)).output(); digest.check()
+    hashes[uri] = @json.to_json(digest.stdout()[0:64].to_owned())
+    wire[uri] = { "status": @json.to_json(status), "body": @json.to_json(body) }
+  }
+  let matrix = @json.parse(@fs.read_text(repo + "/docs/gofish/api-v0.27.0.json"))
+  guard matrix is { "reference": reference, .. } else { fail("reference") }
+  let cache = command("go", ["env", "GOMODCACHE"], repo + "/tools/gofish")
+  let reference_sha = command("shasum", ["-a", "256", cache + "/github.com/stmcginnis/gofish@v0.27.0/schemas/sessionservice.go"], repo)[0:64].to_owned()
+  assert_eq(reference_sha, "c8050c039662e5d154e72f7daea105629482c808d0448cbbbbc3854c4537d7f1")
+  let item_ids = [
+    "schemas::method::*SessionService.Sessions", "schemas::method::*SessionService.UnmarshalJSON",
+    "schemas::function::GetSessionService", "schemas::function::ListReferencedSessionServices", "schemas::type::SessionService", "schemas::embed::SessionService.Entity",
+    "schemas::field::SessionService.AbsoluteSessionTimeout", "schemas::field::SessionService.AbsoluteSessionTimeoutEnabled",
+    "schemas::field::SessionService.ODataContext", "schemas::field::SessionService.ODataType", "schemas::field::SessionService.OEM", "schemas::field::SessionService.RawData",
+    "schemas::field::SessionService.ServiceEnabled", "schemas::field::SessionService.SessionTimeout", "schemas::field::SessionService.Status",
+  ]
+  let report : Json = {
+    "reference": reference,
+    "reference_source": { "path": "schemas/sessionservice.go", "sha256": @json.to_json(reference_sha), "schema": "SessionService.v1_2_0", "release": "2024.4" },
+    "subject_commit": @json.to_json(command("git", ["rev-parse", "HEAD"], repo)),
+    "subject_parent_commit": @json.to_json(command("git", ["rev-parse", "HEAD^"], repo)),
+    "subject_worktree_status": @json.to_json(command("git", ["status", "--porcelain=v1"], repo)),
+    "environment": { "os": @json.to_json(command("uname", ["-s"], repo)), "arch": @json.to_json(command("uname", ["-m"], repo)), "go": @json.to_json(command("go", ["version"], repo)), "moon": @json.to_json(command("moon", ["version", "--all"], repo)) },
+    "build_commands": builds,
+    "execution_environment": { "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" },
+    "scope": "SessionService metadata, exact uint timeouts, selected Status, bounded direct GET, service collections and explicit Sessions navigation. Twenty cases cover full/default/null values, UInt64 maximum, negative/overflow/fraction rejection, malformed enabled, HTTP 403, /outside, service collection pagination/partial results and seven Sessions navigation shapes. Session projections omit Password and Token; no ServiceRoot fallback or session mutation. Native sequential requests exact; Go concurrent member requests by multiplicity. Update, full Status/JSON/error/scheduling and hardware remain outside scope; zero DMTF exceptions.",
+    "item_ids": @json.to_json(item_ids), "summary": @json.to_json(summary), "cases": @json.to_json(observations), "adapters": @json.to_json(adapters),
+    "source_sha256": @json.to_json(source), "wire_fixtures": @json.to_json(wire), "fixtures_sha256": @json.to_json(hashes),
+  }
+  if args.length() == 2 { @fs.write_text(args[1], report.stringify(indent=2) + "\n") }
+  println("20 session service cases: 15 selected agreements, four both reject, one retained path difference; zero exceptions")
+}

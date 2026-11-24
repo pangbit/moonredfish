@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"github.com/stmcginnis/gofish"
 	"github.com/stmcginnis/gofish/schemas"
+	"math"
+	"strconv"
 	"strings"
 )
 
@@ -20,7 +22,23 @@ func actionParameterJSON(p schemas.ActionInfoParameter) any {
 		"AllowableValues":            bootStrings(p.AllowableValues),
 		"NoDefaultValue":             parityValue(p.NoDefaultValue),
 		"Required":                   parityValue(p.Required),
+		"ArraySizeMaximum":           actionOptional(p.ArraySizeMaximum),
+		"ArraySizeMinimum":           actionOptional(p.ArraySizeMinimum),
+		"MaximumValue":               actionDouble(p.MaximumValue),
+		"MinimumValue":               actionDouble(p.MinimumValue),
 	}
+}
+func actionDouble(value *float64) any {
+	if value == nil {
+		return map[string]any{"state": "nil"}
+	}
+	return map[string]any{"state": "value", "value": *value, "bits": strconv.FormatUint(math.Float64bits(*value), 10)}
+}
+func actionOptional[T any](value *T) any {
+	if value == nil {
+		return map[string]any{"state": "nil"}
+	}
+	return parityValue(*value)
 }
 func actionInfoJSON(info *schemas.ActionInfo) any {
 	var parameters any = map[string]any{"state": "nil"}

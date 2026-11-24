@@ -2,6 +2,114 @@
 
 ## Unreleased
 
+- Add the SimpleStorage read model with Devices, exact nullable UInt64 capacities,
+  direct/collection reads and independent Chassis/Storage navigation. / 新增 SimpleStorage
+  只读模型，包含 Devices、精确可空 UInt64 容量、直接/集合读取及独立 Chassis/Storage 导航。
+
+- Add Signature OData/OEM, the UEFI registry enum, direct/collection reads and exact response
+  bytes without interpreting or applying signature contents. / 新增 Signature OData/OEM、
+  UEFI 注册表枚举、直接/集合读取和原始响应字节，不解释或应用签名内容。
+
+- Add SecureBootDatabase OData/OEM, two reset enum constants, direct/collection reads and
+  typed certificate/signature navigation; key and certificate writes remain unimplemented.
+  / 新增 SecureBootDatabase OData/OEM、两个重置枚举常量、直接/集合读取及类型化证书/签名导航；
+  密钥与证书写操作仍未实现。
+
+- Add SecureBoot OData/OEM, three enum types and nine constants, plus direct/collection and
+  typed SecureBootDatabases navigation. / 新增 SecureBoot OData/OEM、三个枚举类型和九个常量，
+  以及直接/集合和类型化 SecureBootDatabases 导航。
+- Add BootOption OData/OEM, RelatedItemCount, direct/collection reads and RelatedItem
+  navigation. / 新增 BootOption OData/OEM、RelatedItemCount、直接/集合读取和 RelatedItem 导航。
+- Add VirtualMedia OData/OEM, five enum types and all 24 associated constants, plus typed
+  server/client certificate navigation. / 新增 VirtualMedia OData/OEM、五个枚举类型和全部
+  24 个关联常量，以及类型化服务器/客户端证书导航。
+- Add Task OData/OEM, all 13 TaskState constants, non-secret Payload metadata and direct,
+  collection, SubTasks and CreatedResources reads. / 新增 Task OData/OEM、全部 13 个
+  TaskState 常量、非秘密 Payload 元数据，以及直接、集合、SubTasks 和 CreatedResources 读取。
+- Add TaskService OData/OEM, overwrite-policy enums, direct/collection reads and typed Tasks
+  navigation while retaining legacy numeric and Field contracts. / 新增 TaskService OData/OEM、
+  覆盖策略枚举、直接/集合读取和类型化 Tasks 导航，保留既有数值与 Field 契约。
+- Add SettingsAttributes String/Float64/Int/Bool helpers with Go-compatible formatting,
+  UTF-8 map ordering, numeric conversion and checked type errors. / 新增 SettingsAttributes
+  String/Float64/Int/Bool 辅助方法，对齐格式化、UTF-8 映射键序、数值转换和受检类型错误。
+- Add Settings, MaintenanceWindow, OperationApplyTimeSupport and PreferredApplyTime read models,
+  ten apply-time constants and maintenance-window navigation. / 新增 Settings、MaintenanceWindow、
+  OperationApplyTimeSupport 和 PreferredApplyTime 只读模型、十个应用时间常量和维护窗口导航。
+- Add SessionService timeouts, enable flags, Status and OData/OEM reads, plus direct/collection
+  and explicit Sessions navigation. / 新增 SessionService 超时、启用标志、Status 和
+  OData/OEM 读取，以及直接/集合和显式 Sessions 导航。
+- Add KeyService metadata, direct/collection reads and NVMe-oF policy/secret collection
+  navigation using the existing typed models. / 新增 KeyService 元数据、直接/集合读取及
+  基于既有类型模型的 NVMe-oF 策略/秘密集合导航。
+- Add the complete read-only KeyPolicy model, six typed allow lists, direct/collection reads
+  and all ten remaining enum constants. / 新增完整 KeyPolicy 只读模型、六类类型化允许列表、
+  直接/集合读取及全部十个剩余枚举常量。
+- Complete Key OData/OEM metadata and enum domains with 24 constants, typed NVMe-oF fields
+  and exact response bytes. / 补全 Key OData/OEM 元数据和包含 24 个常量的枚举域，
+  使用类型化 NVMe-oF 字段并保留原始响应字节。
+- Read all three non-secret ACME fields and 17 non-secret CSR fields, including nullable Int64
+  key length and enum/string arrays, without exposing key or password material. / 新增 ACME
+  三项及 CSR 十七项非秘密字段读取，包含可空 Int64 密钥长度和枚举/字符串数组，不暴露密钥或密码材料。
+- Add typed CertificateService, CertificateLocations and non-secret CertificateEnrollment reads,
+  direct collections, resolved singleton links and certificate navigation. / 新增类型化
+  CertificateService、CertificateLocations 和非秘密 CertificateEnrollment 读取、直接集合、
+  已解析单链接及证书导航。
+- Complete Certificate OData/OEM metadata and all 30 format/usage/key-usage constants, and
+  preserve exact response bytes through `Resource::raw_data()`. / 补全证书 OData/OEM 元数据
+  及全部 30 个格式/用途/密钥用途常量，并通过 Resource::raw_data() 保留原始响应字节。
+- Add eager `ClientConfig` connection with imported sessions, service-capability AutoExpand,
+  cached ServiceRoot and native context entry points. / 新增基于 ClientConfig 的 eager 连接，
+  支持导入会话、服务能力 AutoExpand、ServiceRoot 缓存和原生 context 入口。
+- Add typed session metadata and direct/collection reads with all nine SessionTypes constants,
+  without exposing password or token fields. / 新增会话元数据及单资源/集合读取和全部九种
+  SessionTypes 常量，不暴露密码或令牌字段。
+- Add bounded raw GET responses with custom headers, ServiceRoot defaults, exact success
+  statuses and 304 response preservation. / 新增有界原始 GET 响应，支持自定义请求头、
+  ServiceRoot 默认值、精确成功状态及 304 响应保留。
+- Add API filters, grouped query options and collection expand/fallback with client defaults
+  and baseline continuation behavior. / 新增 API 查询过滤、分组查询选项和集合展开/回退，
+  保留客户端默认值及基线 continuation 行为。
+- Add conditional reload/refresh with `If-None-Match`, original-resource preservation, 304
+  `NotModified` handling and 412 classification. / 新增条件 reload/refresh，支持
+  If-None-Match、保留原资源、304 NotModified 处理和 412 分类。
+- Capture JSON/HTTP ETags and expose quote stripping, match flags and conditional `If-Match`
+  headers without changing parsed JSON. / 捕获 JSON/HTTP ETag，支持去引号、匹配开关和
+  If-Match 条件头，同时保持原始 JSON 不变。
+- Add `Link`, `Links` and `LinksCollection` with permissive parsing, ordered conversion and
+  exact Int64 counts, shared with existing collection navigation. / 新增 Link、Links 和
+  LinksCollection，提供宽松解析、顺序转换和精确 Int64 计数，并复用到现有集合导航。
+- Add public `ResolvedLink` and generic consume-once singleton resolution, sharing one bounded
+  implementation across AccountService, CertificateService and CertificateLocations. /
+  新增公开 ResolvedLink 和通用 consume-once 单链接解析，三个服务单链接共享同一有界实现。
+- Add native `CollectionError`, generic typed-object/collection readers and a compatibility
+  alias for `KeyCollection`, removing its duplicate paginator. / 新增原生 CollectionError、
+  通用对象/集合读取和 KeyCollection 兼容别名，移除重复分页器。
+- Record the approved native semantic-mapping contract and S01–S06 compatibility safety
+  exceptions. / 记录已批准的原生语义映射契约及 S01–S06 兼容安全例外。
+- Restore aggregate response-byte and operation-deadline enforcement for service singleton GETs,
+  and clarify whole-call versus partial collection result contracts. / 恢复服务单链接 GET 的
+  累计响应正文与操作期限限制，并澄清整体失败与部分集合结果契约。
+- Add typed read-only account and role inventory, Key reads and Key collection navigation.
+  / 新增类型化账户、角色、Key 只读清单和 Key 集合导航。
+- Align selected ActionInfo defaults, number decoding and unsupported-annotation errors with GoFish.
+  / 对齐选定 ActionInfo 默认值、数值解码和不支持注解的错误行为。
+- Add typed resource GETs and direct account, role and certificate collection readers.
+  / 新增类型化资源 GET 及账户、角色、证书的直接集合读取。
+- Preserve partial results in account, role, certificate and VirtualMedia navigation.
+  Align inline service discovery and selected singleton lifecycles with GoFish.
+  / 保留账户、角色、证书和虚拟介质导航的部分结果，对齐内联服务发现与选定单链接生命周期。
+- Add typed VirtualMedia reads and SNMP metadata. Enforce aggregate byte and operation deadline
+  limits when reading an account's role. / 新增虚拟介质类型化读取与 SNMP 元数据，
+  账户角色读取继续受累计响应字节和操作期限限制。
+- Read account policy fields and external account provider settings, including exact 64-bit
+  numeric fields and inline AccountService resources. / 新增账户策略与外部账户提供者只读视图，
+  包含精确 64 位数值字段和内联 AccountService 资源。
+- Read six MFA settings views and two certificate collections. Match GoFish's case-folded names,
+  input order and null behavior for the selected fields. / 新增六个 MFA 只读视图和两处证书集合，
+  对齐选定字段的大小写匹配、输入顺序与 null 语义。
+- Record historical comparison results and reproduction commands in the [public evidence summary](docs/gofish/PUBLIC-EVIDENCE.md).
+  / 在[公开验证记录](docs/gofish/PUBLIC-EVIDENCE.md)汇总历史对照结果与复现命令。
+
 - Add selected ActionInfo/parameter metadata, first-match allowable-value queries and bounded
   reads of explicitly named action annotations. Compare 32 cases against pinned GoFish.
   Reproduce EjectMediaActionInfo routing in two read-only cases; audit both fixed DMTF sources

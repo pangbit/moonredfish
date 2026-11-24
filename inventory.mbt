@@ -40,7 +40,9 @@ pub struct SystemInfo {
   power_state : Field[String]
   status : Field[Health]
   processor_count : Field[Int32]
+  logical_processor_count : Field[UInt64]
   total_memory_gib : Field[Double]
+  total_persistent_memory_gib : Field[Double]
 }
 
 ///|
@@ -83,13 +85,15 @@ pub struct Processor {
   instruction_set : Field[String]
   architecture : Field[String]
   total_cores : Field[Int32]
+  total_enabled_cores : Field[Int64]
   total_threads : Field[Int32]
   max_speed_mhz : Field[Double]
   status : Field[Health]
 }
 
 ///|
-/// Common Memory inventory. Capacity is MiB, speed is MHz, without conversion.
+/// Capacity is reported in MiB. OperatingSpeedMhz uses MT/s for DDR and MHz
+/// for devices that transfer at the bus clock rate.
 pub struct Memory {
   resource : Resource
   manufacturer : Field[String]
@@ -205,8 +209,18 @@ pub fn Resource::system_info(self : Resource) -> SystemInfo raise RedfishError {
     processor_count: nested_field(
       value, "ProcessorSummary", "Count", count_value,
     ),
+    logical_processor_count: model_optional(
+      nested_field(
+        value, "ProcessorSummary", "LogicalProcessorCount", model_unsigned,
+      ),
+    ),
     total_memory_gib: nested_field(
       value, "MemorySummary", "TotalSystemMemoryGiB", number_value,
+    ),
+    total_persistent_memory_gib: model_optional(
+      nested_field(
+        value, "MemorySummary", "TotalSystemPersistentMemoryGiB", number_value,
+      ),
     ),
   }
 }
@@ -260,8 +274,11 @@ pub fn Resource::processor(self : Resource) -> Processor raise RedfishError {
     instruction_set: read_field(value, "InstructionSet", string_value),
     architecture: read_field(value, "ProcessorArchitecture", string_value),
     total_cores: read_field(value, "TotalCores", count_value),
+    total_enabled_cores: model_optional(
+      read_field(value, "TotalEnabledCores", model_integer),
+    ),
     total_threads: read_field(value, "TotalThreads", count_value),
-    max_speed_mhz: read_field(value, "MaxSpeedMHz", number_value),
+    max_speed_mhz: read_field(value, "MaxSpeedMHz", whole_number_value),
     status: read_field(value, "Status", parse_health),
   }
 }
@@ -276,8 +293,10 @@ pub fn Resource::memory(self : Resource) -> Memory raise RedfishError {
     part_number: read_field(value, "PartNumber", string_value),
     device_locator: read_field(value, "DeviceLocator", string_value),
     memory_device_type: read_field(value, "MemoryDeviceType", string_value),
-    capacity_mib: read_field(value, "CapacityMiB", number_value),
-    operating_speed_mhz: read_field(value, "OperatingSpeedMhz", number_value),
+    capacity_mib: read_field(value, "CapacityMiB", whole_number_value),
+    operating_speed_mhz: read_field(
+      value, "OperatingSpeedMhz", whole_number_value,
+    ),
     status: read_field(value, "Status", parse_health),
   }
 }
@@ -307,7 +326,10 @@ fn parse_sensorreading(value : Json) -> SensorReading raise RedfishError {
 }
 
 ///|
-fn parse_fan(value : Json) -> Fan raise RedfishError {
+fn parse_fan(
+  value : Json,
+  decode_reading : (Json) -> Double raise RedfishError,
+) -> Fan raise RedfishError {
   require_object(value)
   {
     json: value,
@@ -316,7 +338,7 @@ fn parse_fan(value : Json) -> Fan raise RedfishError {
     id: read_field(value, "Id", string_value),
     member_id: read_field(value, "MemberId", string_value),
     name: read_field(value, "Name", string_value),
-    reading: read_field(value, "Reading", number_value),
+    reading: read_field(value, "Reading", decode_reading),
     reading_units: read_field(value, "ReadingUnits", string_value),
     speed_percent: read_field(value, "SpeedPercent", parse_sensorreading),
     status: read_field(value, "Status", parse_health),

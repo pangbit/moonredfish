@@ -1,0 +1,221 @@
+----
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/async/shell",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+// Typed VirtualMedia GET and all thirty historical batch-07 logical inputs.
+// Original reports/inputs are read, never rewritten. Only synthetic loopback GETs.
+struct Case {
+  id : String
+  uri : String
+  kind : String
+  input : Json
+  expected : Map[String, Json]
+  gets : Map[String, Array[String]]
+}
+fn copy(value : Json) -> Json raise { @json.parse(value.stringify()) }
+fn text(value : Json) -> String { guard value is String(s) else { abort("string") }; s }
+fn link(uri : String) -> Json { { "@odata.id": @json.to_json(uri) } }
+fn route(routes : Map[String, (Int, String)], uri : String, value : Json, status~ : Int = 200) -> Unit { routes[uri] = (status, value.stringify()) }
+fn resource(uri : String, body : Json) -> Json raise {
+  guard copy(body) is Object(fields) else { fail("resource") }
+  fields["@odata.id"] = @json.to_json(uri); fields["Id"] = @json.to_json(uri.split("/").last().unwrap().to_owned()); fields["Name"] = "Synthetic resource"
+  @json.to_json(fields)
+}
+fn ok(value : Json) -> Json { { "ok": true, "error": "", "value": value } }
+fn error(category : String) -> Json { { "ok": false, "error": @json.to_json(category), "value": null } }
+fn scalar(body : Map[String, Json], key : String, fallback : Json) -> Json {
+  { "state": "value", "value": match body.get(key) { Some(value) if value != @json.null => value; _ => fallback } }
+}
+fn projection(uri : String, body : Json) -> Json raise {
+  guard body is Object(raw) else { fail("body") }
+  let fields : Map[String, Json] = Map([])
+  for key in ["ConnectedVia", "EjectPolicy", "EjectTimeout", "Image", "ImageName", "MediaType", "TransferMethod", "TransferProtocolType", "UserName"] { fields[key] = scalar(raw, key, "") }
+  fields["VerifyCertificate"] = scalar(raw, "VerifyCertificate", false)
+  for key in ["Inserted", "WriteProtected"] {
+    fields[key] = match raw.get(key) { Some(True) => ({ "state": "value", "value": true } : Json); Some(False) => { "state": "value", "value": false }; _ => { "state": "nil" } }
+  }
+  fields["MediaTypes"] = match raw.get("MediaTypes") {
+    Some(Array(values)) => { "state": "value", "value": @json.to_json(values.map(v => if v == @json.null { ("" : Json) } else { v })) }
+    _ => { "state": "nil" }
+  }
+  let status = match raw.get("Status") { Some(Object(fields)) => fields; _ => Map([]) }
+  fields["Status"] = { "state": "value", "value": { "State": scalar(status, "State", ""), "Health": scalar(status, "Health", ""), "HealthRollup": scalar(status, "HealthRollup", "") } }
+  fields["SupportsMediaEject"] = false; fields["SupportsMediaInsert"] = false
+  { "uri": @json.to_json(uri), "id": raw["Id"], "fields": @json.to_json(fields) }
+}
+fn fixtures(old : Json, cert : Json) -> (Array[Case], Map[String, (Int, String)]) raise {
+  guard old is { "cases": Array(previous), "adapters": { "moonredfish": { "observations": Object(native), .. }, "gofish": { "observations": Object(go), .. }, .. }, .. } else { fail("media baseline") }
+  let cases = []
+  let routes : Map[String, (Int, String)] = Map([])
+  route(routes, "/redfish/v1/", { "Id": "RootService" })
+  let mut full : Json = null
+  for probe in previous {
+    guard probe is { "id": String(id), "uri": String(uri), "kind": String(kind), "input": input, "gets": { "moonredfish": Array(n), "gofish": Array(g), .. }, .. } else { fail("historic input") }
+    if id == "media_full" { full = input }
+    let repaired = ["system_absent", "manager_null", "client_certificates_absent", "manager_empty", "media_duplicates", "media_partial_failure"].contains(id)
+    let current = if (kind == "media" && go[id] is { "ok": True, .. }) || repaired { go[id] } else if id == "unsafe_client_collection" { { "ok": false, "error": "collection", "value": { "state": "nil" } } } else { native[id] }
+    cases.push({ id, uri, kind, input, expected: { "moonredfish": current, "gofish": go[id] }, gets: { "moonredfish": (if repaired { g } else { n }).map(text), "gofish": g.map(text) } })
+    route(routes, uri, input)
+  }
+  assert_eq(cases.length(), 30)
+  let prefix = "/redfish/v1/VirtualMediaTests"
+  let m0 = prefix + "/Objects/M0"; let m1 = prefix + "/Objects/M1"
+  let c0 = prefix + "/Objects/ServerCertificate"; let c1 = prefix + "/Objects/ClientCertificate"
+  route(routes, m0, resource(m0, full))
+  guard resource(m1, full) is Object(second) else { fail("media") }
+  second["MediaType"] = "DVD"; second["Inserted"] = false; route(routes, m1, @json.to_json(second))
+  guard cert is { "cases": Array(cert_cases), .. } else { fail("certificate baseline") }
+  for probe in cert_cases {
+    if probe is { "id": String("certificate_full"), "input": certificate, .. } {
+      route(routes, c0, resource(c0, certificate))
+      guard resource(c1, certificate) is Object(client) else { fail("client certificate") }
+      client["Fingerprint"] = "bb:11"; route(routes, c1, @json.to_json(client))
+    }
+  }
+  let page = prefix + "/Pages/Media"; let page2 = page + "?$skip=1"
+  route(routes, page, { "Members": [link(m1)], "Members@odata.nextLink": @json.to_json(page2) }); route(routes, page2, { "Members": [link(m0)] })
+  route(routes, prefix + "/Pages/Empty", { "Members": [] })
+  route(routes, prefix + "/Pages/ClientCertificates", { "Members": [link(c1)] }); route(routes, prefix + "/Pages/ServerCertificates", { "Members": [link(c0)] })
+  route(routes, prefix + "/Pages/Duplicate", { "Members": [link(m0), link(m0)] })
+  route(routes, prefix + "/Denied", {}, status=403)
+  route(routes, prefix + "/Pages/Partial", { "Members": [link(m0), link(prefix + "/Denied")] })
+  route(routes, "/outside", { "Members": [link(c1)] })
+  for (id, fields) in ([
+    ("query_uri", { "ImageName": "query-result" }),
+    ("pointer_false", { "Inserted": false, "WriteProtected": false, "VerifyCertificate": true }),
+    ("mixed_media_types", { "MediaTypes": [null, "FutureMedia", "DVD", "DVD"] }),
+    ("status_zero", { "Status": {} }),
+    ("status_null_fields", { "Status": { "State": null, "Health": null, "HealthRollup": null } }),
+    ("image_action_decoys", { "Image": "https://media.example.invalid/MustNotFetch", "Actions": { "#VirtualMedia.InsertMedia": { "@Redfish.ActionInfo": "/redfish/v1/MustNotFetchActionInfo" } } }),
+  ] : Array[(String, Json)]) {
+    let uri = "/redfish/v1/VirtualMediaReadCases/" + id + (if id == "query_uri" { "?view=full&opaque=a%2Fb" } else { "" })
+    let input = resource(uri, fields); let expected = ok(projection(uri, input))
+    route(routes, uri, input)
+    cases.push({ id, uri, kind: "media", input, expected: { "moonredfish": expected, "gofish": expected }, gets: { "moonredfish": [uri], "gofish": [uri] } })
+  }
+  for status in [403, 404] {
+    let id = "typed_http_" + status.to_string(); let uri = "/redfish/v1/VirtualMediaReadCases/" + id
+    route(routes, uri, {}, status~)
+    cases.push({ id, uri, kind: "media", input: {}, expected: { "moonredfish": error("http"), "gofish": error("http") }, gets: { "moonredfish": [uri], "gofish": [uri] } })
+  }
+  assert_eq(cases.length(), 38)
+  (cases, routes)
+}
+
+async fn command(program : String, args : Array[String], cwd : String) -> String {
+  let result = @shell.Cmd(program, args, cwd~, env={ "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" }).output(timeout_ms=180000)
+  result.check()
+  result.stdout().trim().to_owned()
+}
+
+async fn main {
+  let args = @env.args()
+  if args.length() == 2 && ["--help", "-h"].contains(args[1]) { println("Usage: moon run tools/test_virtual_media_reads.mbtx [report.json | --report report.json]"); return }
+  let report_path = if args.length() == 1 { None } else if args.length() == 2 { Some(args[1]) } else if args.length() == 3 && args[1] == "--report" { Some(args[2]) } else { fail("expected optional report path") }
+  let root = @shell.Cmd("git", ["rev-parse", "--show-toplevel"]).output(); root.check()
+  let repo = root.stdout().trim().to_owned()
+  let media = @json.parse(@fs.read_text(repo + "/docs/gofish/readonly-07.json"))
+  let cert = @json.parse(@fs.read_text(repo + "/docs/gofish/readonly-06.json"))
+  let (cases, routes) = fixtures(media, cert)
+  let manifest = "/redfish/v1/VirtualMediaReadTests"
+  route(routes, manifest, { "Cases": @json.to_json(cases.map(c => ({ "ID": @json.to_json(c.id), "URI": @json.to_json(c.uri), "Kind": @json.to_json(c.kind) } : Json))) })
+  let tmp = @fs.tmpdir(prefix="moonredfish-virtual-media-reads-")
+  defer @fs.rmdir(tmp, recursive=true)
+  let go_build = ["build", "-mod=readonly", "-o", tmp + "/gofish-compare", "."]
+  let native_build = ["build", "--target", "native", "--release", "--deny-warn", "--frozen", "examples/compare"]
+  ignore(command("go", go_build, repo + "/tools/gofish"))
+  ignore(command("moon", native_build, repo))
+  let builds : Json = [{ "program": "go", "args": @json.to_json(go_build), "cwd": @json.to_json(repo + "/tools/gofish") }, { "program": "moon", "args": @json.to_json(native_build), "cwd": @json.to_json(repo) }]
+  let adapters : Map[String, Json] = Map([])
+  for client in ["moonredfish", "gofish"] {
+    let binary = if client == "moonredfish" { repo + "/_build/native/release/build/examples/compare/compare.exe" } else { tmp + "/gofish-compare" }
+    let before = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+    let go_info = if client == "gofish" { command("go", ["version", "-m", binary], repo) } else { "" }
+    let server = @http.Server(@socket.Addr::new(0x7f000001, 0))
+    defer server.close()
+    let requests : Array[String] = []
+    let unexpected : Array[String] = []
+    @async.with_task_group(async fn(group) {
+      group.spawn_bg(async fn() {
+        server.run_forever(async fn(request, conn) {
+          if request.meth != Get || !routes.contains(request.path) { unexpected.push(request.path) }
+          requests.push(request.path)
+          let (status, body) = routes.get(request.path).unwrap_or((405, "{}"))
+          conn.send_response(status, "Synthetic", extra_headers={ "Content-Type": "application/json", "Content-Length": @utf8.encode(body).length().to_string(), "Connection": "close" })
+          conn.write_string(body); conn.end_response()
+        })
+      })
+      let endpoint = "http://127.0.0.1:" + server.addr.port().to_string()
+      let argv = ["virtual-media-read", endpoint, "-"]
+      let output = command(binary, argv, repo)
+      let after = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+      assert_eq(before, after)
+      guard @json.parse(output) is { "cases": Object(values), .. } else { fail("adapter output") }
+      assert_eq(values.length(), 38)
+      let startup = if client == "gofish" { ["/redfish/v1/", manifest] } else { [manifest] }
+      assert_eq(requests[:startup.length()].to_owned(), startup)
+      let mut offset = startup.length()
+      for case in cases {
+        assert_eq(values[case.id], case.expected[client], msg=client + ": " + case.id)
+        let expected = case.gets[client].copy()
+        let prefix = expected.filter(uri => uri == case.uri || uri.contains("/Pages/"))
+        assert_eq(requests[offset:offset + prefix.length()].to_owned(), prefix)
+        let actual = requests[offset:offset + expected.length()].to_owned()
+        actual.sort(); expected.sort()
+        assert_eq(actual, expected, msg=client + ": GETs " + case.id)
+        offset += expected.length()
+      }
+      assert_eq(offset, requests.length()); assert_eq(unexpected, [])
+      adapters[client] = { "observations": @json.to_json(values), "request_sequence": @json.to_json(requests), "execution": { "program": @json.to_json(binary), "args": @json.to_json(argv), "cwd": @json.to_json(repo), "sha256_before": @json.to_json(before), "sha256_after": @json.to_json(after), "go_build_info": @json.to_json(go_info) } }
+      group.return_immediately()
+    })
+    println(client + ": typed VirtualMedia GETs and all thirty prior logical fixture inputs verified")
+  }
+  let summary : Map[String, Int] = Map([])
+  let observations : Array[Json] = []
+  for case in cases {
+    let n = case.expected["moonredfish"]
+    let g = case.expected["gofish"]
+    let relation = if n == g { "same_selected_observation" } else if n is { "ok": False, "value": nv, .. } && g is { "ok": False, "value": gv, .. } && nv == gv { "both_reject" } else { "known_difference" }
+    summary[relation] = summary.get(relation).unwrap_or(0) + 1
+    observations.push({ "id": @json.to_json(case.id), "kind": @json.to_json(case.kind), "uri": @json.to_json(case.uri), "input": case.input, "expected_gets": @json.to_json(case.gets), "relation": @json.to_json(relation) })
+  }
+  assert_eq(summary.get("same_selected_observation"), Some(30)); assert_eq(summary.get("both_reject"), Some(5)); assert_eq(summary.get("known_difference"), Some(3))
+  let paths = ["virtual_media_inventory.mbt", "virtual_media_test.mbt", "virtual_media_links.mbt", "model_decode.mbt", "inventory.mbt", "inventory_fields.mbt", "inventory_links.mbt", "moonredfish.mbt", "diagnostics.mbt", "certificate_inventory.mbt", "certificate_links.mbt", "typed_collections.mbt", "key_collection.mbt", "account_inventory.mbt", "action_info.mbt", "moon.mod", "moon.pkg", "pkg.generated.mbti", "examples/compare/virtual_media.mbt", "examples/compare/certificate.mbt", "examples/compare/account.mbt", "examples/compare/key_collection.mbt", "examples/compare/action_info.mbt", "examples/compare/pcie.mbt", "examples/compare/boot.mbt", "examples/compare/parity.mbt", "examples/compare/main.mbt", "examples/compare/moon.pkg", "tools/gofish/virtual_media.go", "tools/gofish/certificate.go", "tools/gofish/account.go", "tools/gofish/key_collection.go", "tools/gofish/action_info.go", "tools/gofish/pcie.go", "tools/gofish/boot.go", "tools/gofish/parity.go", "tools/gofish/main.go", "tools/gofish/go.mod", "tools/gofish/go.sum", "tools/test_virtual_media_reads.mbtx", "virtual_media_navigation_test.mbt", "examples/compare/virtual_media_navigation.mbt", "tools/gofish/virtual_media_navigation.go", "docs/gofish/readonly-07.json", "docs/gofish/readonly-06.json", "tools/test_virtual_media.py", ".github/workflows/ci.yml"]
+  let source : Map[String, Json] = Map([])
+  for path in paths { source[path] = @json.to_json(command("shasum", ["-a", "256", repo + "/" + path], repo)[0:64].to_owned()) }
+  let wire : Map[String, Json] = Map([])
+  let fixtures : Map[String, Json] = Map([])
+  for uri, (status, body) in routes {
+    let digest = @shell.Cmd("shasum", ["-a", "256"], stdin=Text(body)).output(); digest.check()
+    fixtures[uri] = @json.to_json(digest.stdout()[0:64].to_owned())
+    wire[uri] = { "status": @json.to_json(status), "body": @json.to_json(body) }
+  }
+  let matrix = @json.parse(@fs.read_text(repo + "/docs/gofish/api-v0.27.0.json"))
+  guard matrix is { "reference": reference, .. } else { fail("matrix reference") }
+  let cache = command("go", ["env", "GOMODCACHE"], repo + "/tools/gofish")
+  let references : Map[String, Json] = Map([])
+  for file in ["virtualmedia.go", "manageraccount.go", "odata.go", "entity.go", "resource.go", "computersystem.go", "manager.go", "certificate.go", "collection.go", "types.go"] { references["schemas/" + file] = @json.to_json(command("shasum", ["-a", "256", cache + "/github.com/stmcginnis/gofish@v0.27.0/schemas/" + file], repo)[0:64].to_owned()) }
+  references["client.go"] = @json.to_json(command("shasum", ["-a", "256", cache + "/github.com/stmcginnis/gofish@v0.27.0/client.go"], repo)[0:64].to_owned())
+  let report : Json = {
+    "reference": reference, "reference_source_sha256": @json.to_json(references),
+    "subject_commit": @json.to_json(command("git", ["rev-parse", "HEAD"], repo)), "subject_parent_commit": @json.to_json(command("git", ["rev-parse", "HEAD^"], repo)), "subject_worktree_status": @json.to_json(command("git", ["status", "--porcelain=v1"], repo)),
+    "environment": { "os": @json.to_json(command("uname", ["-s"], repo)), "arch": @json.to_json(command("uname", ["-m"], repo)), "go": @json.to_json(command("go", ["version"], repo)), "moon": @json.to_json(command("moon", ["version", "--all"], repo)) },
+    "build_commands": builds, "execution_environment": { "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" },
+    "scope": "Typed VirtualMedia GET using existing bounded transport and parser. Selected scalar/struct, optional bool and nil/slice defaults, unknown strings, duplicate/null MediaTypes, query URI preservation, HTTP errors, and all thirty batch-07 logical inputs. Batch 21 repaired four model observations; batch 22 repairs six selected navigation observations. Five error representations and three known unselected-field/path cases remain. Complete Entity/Status, Password/action metadata/raw/error APIs, full collection APIs, paths/limits and scheduling remain gaps. client.go/ManagerAccount/odata source hashes support a source-only URI investigation; no new auth/cross-origin claim. Actual execution commands and before/after binary hashes; no historical identity backfill. Synthetic loopback GET only; zero approved DMTF exceptions.",
+    "item_ids": ["schemas::function::GetVirtualMedia", "schemas::type::VirtualMedia", "schemas::method::*VirtualMedia.UnmarshalJSON"],
+    "repaired_observations": ["system_absent", "manager_null", "client_certificates_absent", "manager_empty", "media_duplicates", "media_partial_failure"],
+    "summary": @json.to_json(summary), "cases": @json.to_json(observations), "adapters": @json.to_json(adapters), "source_sha256": @json.to_json(source), "wire_fixtures": @json.to_json(wire), "fixtures_sha256": @json.to_json(fixtures),
+  }
+  if report_path is Some(path) { @fs.write_text(path, report.stringify(indent=2) + "\n") }
+  println("38 VirtualMedia reads: 30 selected agreements, five both reject, three retained unselected-field/path differences; zero exceptions")
+}

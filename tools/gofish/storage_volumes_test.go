@@ -1,0 +1,119 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/stmcginnis/gofish/schemas"
+)
+
+func volumeFixtureResponse(code int, body string) *http.Response {
+	return &http.Response{StatusCode: code, Body: io.NopCloser(strings.NewReader(body))}
+}
+
+func TestStorageVolumesRetainsReadableMembers(t *testing.T) {
+	const page = "/redfish/v1/Systems/Synthetic/Storage/1/Volumes"
+	const next = page + "?$skip=2"
+	const missing = page + "/missing"
+	client := &schemas.TestClient{
+		CustomReturnForActions: map[string][]any{
+			http.MethodGet: {
+				volumeFixtureResponse(200, `{"Members":[{"Id":"first","RAIDType":"RAID1"},{"@odata.id":"`+missing+`"}],"Members@odata.nextLink":"`+next+`"}`),
+				volumeFixtureResponse(200, `{"Members":[{"Id":"second","RAIDType":"RAID5"}]}`),
+				volumeFixtureResponse(404, `{}`),
+			},
+		},
+	}
+	var storage schemas.Storage
+	if err := json.Unmarshal([]byte(`{"Volumes":{"@odata.id":"`+page+`"}}`), &storage); err != nil {
+		t.Fatal("could not decode synthetic storage")
+	}
+	storage.SetClient(client)
+	volumes, err := storage.Volumes()
+	if len(volumes) != 2 || volumes[0].ID != "first" || volumes[1].ID != "second" ||
+		volumes[0].RAIDType != "RAID1" || volumes[1].RAIDType != "RAID5" {
+		t.Fatal("expected both readable volumes in service order")
+	}
+	var partial *schemas.CollectionError
+	if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[missing]) != http.StatusNotFound {
+		t.Fatal("expected one HTTP 404 for the missing member URI")
+	}
+	calls := client.CapturedCalls()
+	want := []string{page, next, missing}
+	if len(calls) != len(want) {
+		t.Fatalf("got %d requests, want %d", len(calls), len(want))
+	}
+	for i, uri := range want {
+		if calls[i].URL != uri || calls[i].Action != http.MethodGet {
+			t.Fatalf("unexpected request at position %d", i)
+		}
+	}
+}
+
+func TestVolumeOptimumIOSize(t *testing.T) {
+	if strconv.IntSize != 64 {
+		t.Skip("the comparison uses the 64-bit Go int contract")
+	}
+	cases := []struct {
+		name string
+		body string
+		want string
+	}{
+		{"missing", `{}`, "null"},
+		{"null", `{"OptimumIOSizeBytes":null}`, "null"},
+		{"zero", `{"OptimumIOSizeBytes":0}`, "0"},
+		{"stripe_size", `{"OptimumIOSizeBytes":131072}`, "131072"},
+		{"beyond_double_precision", `{"OptimumIOSizeBytes":9007199254740993}`, "9007199254740993"},
+		{"int64_max", `{"OptimumIOSizeBytes":9223372036854775807}`, "9223372036854775807"},
+		{"overflow", `{"OptimumIOSizeBytes":9223372036854775808}`, "invalid"},
+		{"decimal", `{"OptimumIOSizeBytes":131072.0}`, "invalid"},
+		{"string", `{"OptimumIOSizeBytes":"131072"}`, "invalid"},
+	}
+	for _, probe := range cases {
+		t.Run(probe.name, func(t *testing.T) {
+			var volume schemas.Volume
+			got := "null"
+			if err := json.Unmarshal([]byte(probe.body), &volume); err != nil {
+				got = "invalid"
+			} else if volume.OptimumIOSizeBytes != nil {
+				got = strconv.Itoa(*volume.OptimumIOSizeBytes)
+			}
+			if got != probe.want {
+				t.Fatalf("got %s, want %s", got, probe.want)
+			}
+		})
+	}
+	t.Run("linked_member", func(t *testing.T) {
+		const page = "/redfish/v1/Systems/Synthetic/Storage/1/Volumes"
+		const member = page + "/stripe"
+		client := &schemas.TestClient{
+			CustomReturnForActions: map[string][]any{
+				http.MethodGet: {
+					volumeFixtureResponse(200, `{"Members":[{"@odata.id":"`+member+`"}]}`),
+					volumeFixtureResponse(200, `{"Id":"stripe","BlockSizeBytes":4096,"OptimumIOSizeBytes":9007199254740993}`),
+				},
+			},
+		}
+		var storage schemas.Storage
+		if err := json.Unmarshal([]byte(`{"Volumes":{"@odata.id":"`+page+`"}}`), &storage); err != nil {
+			t.Fatal("could not decode synthetic storage")
+		}
+		storage.SetClient(client)
+		volumes, err := storage.Volumes()
+		if err != nil || len(volumes) != 1 || volumes[0].ID != "stripe" {
+			t.Fatal("expected one linked volume")
+		}
+		if size := volumes[0].OptimumIOSizeBytes; size == nil || int64(*size) != 9007199254740993 {
+			t.Fatal("expected the exact optimum I/O size")
+		}
+		calls := client.CapturedCalls()
+		if len(calls) != 2 || calls[0].URL != page || calls[1].URL != member {
+			t.Fatal("expected the collection and linked volume requests")
+		}
+	})
+}

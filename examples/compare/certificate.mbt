@@ -17,12 +17,12 @@ fn certificate_identifier_json(
           "Organization": parity_value(item.organization),
           "OrganizationalUnit": parity_value(item.organizational_unit),
           "State": parity_value(item.state),
-          "AdditionalCommonNames": parity_value(item.additional_common_names),
-          "AdditionalOrganizationalUnits": parity_value(
+          "AdditionalCommonNames": account_strings(item.additional_common_names),
+          "AdditionalOrganizationalUnits": account_strings(
             item.additional_organizational_units,
           ),
-          "AlternativeNames": parity_value(item.alternative_names),
-          "DomainComponents": parity_value(item.domain_components),
+          "AlternativeNames": account_strings(item.alternative_names),
+          "DomainComponents": account_strings(item.domain_components),
         },
       }
   }
@@ -43,8 +43,8 @@ fn certificate_json(item : @moonredfish.Certificate) -> Json {
       "UefiSignatureOwner": parity_value(item.uefi_signature_owner),
       "ValidNotAfter": parity_value(item.valid_not_after),
       "ValidNotBefore": parity_value(item.valid_not_before),
-      "CertificateUsageTypes": parity_value(item.certificate_usage_types),
-      "KeyUsage": parity_value(item.key_usage),
+      "CertificateUsageTypes": account_strings(item.certificate_usage_types),
+      "KeyUsage": account_strings(item.key_usage),
       "Issuer": certificate_identifier_json(item.issuer),
       "Subject": certificate_identifier_json(item.subject),
       "Status": pcie_health(item.status),
@@ -58,8 +58,20 @@ fn certificate_resource(
 ) -> Json {
   match field {
     Missing => { "state": "missing" }
-    Null => { "state": "null" }
+    Null => { "state": "nil" }
     Value(item) => { "state": "value", "value": task_entity_json(item) }
+  }
+}
+
+///|
+// Legacy projections keep their old item/error shape; the new navigation adapter
+// observes the complete TypedCollection including per-URI failures.
+fn certificate_collection_items(
+  result : @moonredfish.TypedCollection[@moonredfish.Certificate],
+) -> Json {
+  match result.items {
+    Null => { "state": "nil" }
+    items => boot_items(items, certificate_json)
   }
 }
 
@@ -77,24 +89,42 @@ async fn certificate_inventory(c : @moonredfish.Client) -> Json {
     }
     out[id] = try {
       let owner = c.get(uri)
+      let mut collection_failed = false
       let result = match kind {
         "certificate" => certificate_json(owner.certificate())
         "service" => certificate_resource(c.certificate_service(owner))
         "locations" => certificate_resource(c.certificate_locations(owner))
-        "system_certificates" | "database_certificates" =>
-          boot_items(c.certificates(owner), certificate_json)
-        "boot_certificates" =>
-          boot_items(c.boot_certificates(owner), certificate_json)
-        "located" =>
-          boot_items(
-            c.certificate_location_certificates(owner),
-            certificate_json,
-          )
-        "subjects" =>
-          boot_items(c.certificate_subjects(owner), certificate_json)
+        "system_certificates" | "database_certificates" | "boot_certificates" => {
+          let result = if kind == "boot_certificates" {
+            c.boot_certificates(owner)
+          } else {
+            c.certificates(owner)
+          }
+          collection_failed = !result.failures.is_empty()
+          certificate_collection_items(result)
+        }
+        "located" | "subjects" => {
+          let result = if kind == "located" {
+            c.certificate_location_certificates(owner)
+          } else {
+            c.certificate_subjects(owner)
+          }
+          collection_failed = !result.failures.is_empty()
+          certificate_collection_items(result)
+        }
         _ => fail("invalid certificate operation")
       }
-      { "ok": true, "error": "", "value": result }
+      {
+        "ok": !collection_failed,
+        "error": @json.to_json(
+          if collection_failed {
+            "collection"
+          } else {
+            ""
+          },
+        ),
+        "value": result,
+      }
     } catch {
       @moonredfish.InvalidResponse(_) =>
         { "ok": false, "error": "invalid_response", "value": @json.null }

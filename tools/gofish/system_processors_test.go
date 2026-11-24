@@ -1,0 +1,149 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"net/http"
+	"slices"
+	"testing"
+
+	"github.com/stmcginnis/gofish"
+	"github.com/stmcginnis/gofish/schemas"
+)
+
+func TestSystemCPUAndDIMMInventory(t *testing.T) {
+	const systems = "/redfish/v1/Systems"
+	const node = systems + "/node-4"
+	const p = node + "/Processors"
+	const memory = node + "/Memory"
+	const next = p + "?$skip=2"
+	type resource = map[string]any
+	link := func(uri string) resource { return resource{"@odata.id": uri} }
+	cpu := func(id, model string, cores int) resource {
+		return resource{"Id": id, "ProcessorType": "CPU", "Model": model, "TotalCores": cores}
+	}
+	bodies := map[string]resource{
+		schemas.DefaultServiceRoot: {"Systems": link(systems)},
+		systems:                    {"Members": []resource{link(node)}},
+		node:                       {"Id": "node-4", "Processors": link(p), "Memory": link(memory)},
+		p:                          {"Members": []resource{link(p + "/7"), link(p + "/5")}, "Members@odata.nextLink": next},
+		next:                       {"Members": []resource{link(p + "/2"), link(p + "/gpu")}},
+		p + "/7":                   cpu("7", "Demo 24", 24), p + "/5": cpu("5", "Demo 16", 16), p + "/2": cpu("2", "Demo 8", 8),
+		p + "/gpu":    {"Id": "gpu", "ProcessorType": "GPU", "Model": "Demo Graphics", "TotalCores": 32},
+		memory:        {"Members": []resource{link(memory + "/B"), link(memory + "/A")}},
+		memory + "/B": {"Id": "B", "DeviceLocator": "DIMM B1", "CapacityMiB": 32768},
+		memory + "/A": {"Id": "A", "DeviceLocator": "DIMM A1", "CapacityMiB": 16384},
+	}
+	for _, tc := range []struct{ name, processor404, memory404 string }{
+		{"success", "", ""}, {"cpu_404", p + "/5", ""}, {"dimm_404", "", memory + "/B"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
+			for uri, body := range bodies {
+				data, err := json.Marshal(body)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if uri == tc.processor404 || uri == tc.memory404 {
+					f.routes[uri] = driveVolumeReply(404, `{}`)
+				} else {
+					f.routes[uri] = driveVolumeReply(200, string(data))
+				}
+			}
+			root, err := gofish.ServiceRoot(f)
+			if err != nil {
+				t.Fatal(err)
+			}
+			nodes, err := root.Systems()
+			if err != nil || len(nodes) != 1 || nodes[0].ID != "node-4" {
+				t.Fatalf("unexpected system result: %v", err)
+			}
+			checkError := func(err error, missing string) {
+				t.Helper()
+				if missing == "" {
+					if err != nil {
+						t.Fatal(err)
+					}
+					return
+				}
+				var partial *schemas.CollectionError
+				if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[missing]) != http.StatusNotFound {
+					t.Fatalf("expected a single 404 at %s, got %v", missing, err)
+				}
+			}
+			processors, err := nodes[0].Processors()
+			checkError(err, tc.processor404)
+			type reading struct {
+				label string
+				value int
+			}
+			var cpus, dimms []reading
+			var ids []string
+			for _, proc := range processors {
+				ids = append(ids, proc.ID)
+				if proc.ProcessorType == schemas.CPUProcessorType {
+					if proc.TotalCores == nil {
+						t.Fatal("missing core count")
+					}
+					cpus = append(cpus, reading{proc.Model, *proc.TotalCores})
+				}
+			}
+			wantIDs := []string{"7", "5", "2", "gpu"}
+			wantCPUs := []reading{{"Demo 24", 24}, {"Demo 16", 16}, {"Demo 8", 8}}
+			if tc.processor404 != "" {
+				wantIDs = []string{"7", "2", "gpu"}
+				wantCPUs = []reading{{"Demo 24", 24}, {"Demo 8", 8}}
+			}
+			if !slices.Equal(ids, wantIDs) || !slices.Equal(cpus, wantCPUs) {
+				t.Fatalf("unexpected processors %v, CPU readings %v", ids, cpus)
+			}
+			modules, err := nodes[0].Memory()
+			checkError(err, tc.memory404)
+			for _, module := range modules {
+				if module.CapacityMiB == nil {
+					t.Fatal("missing DIMM capacity")
+				}
+				dimms = append(dimms, reading{module.DeviceLocator, *module.CapacityMiB})
+			}
+			wantDIMMs := []reading{{"DIMM B1", 32768}, {"DIMM A1", 16384}}
+			if tc.memory404 != "" {
+				wantDIMMs = wantDIMMs[1:]
+			}
+			if !slices.Equal(dimms, wantDIMMs) {
+				t.Fatalf("unexpected DIMMs %v", dimms)
+			}
+			var wantGETs []string
+			for uri := range bodies {
+				wantGETs = append(wantGETs, uri)
+			}
+			slices.Sort(wantGETs)
+			slices.Sort(f.calls)
+			if !slices.Equal(f.calls, wantGETs) {
+				t.Fatalf("GETs = %v, want %v", f.calls, wantGETs)
+			}
+		})
+	}
+}
+
+func TestRootSystemsRetainsReadableMember(t *testing.T) {
+	const collection = "/redfish/v1/Systems"
+	const missing = collection + "/unavailable"
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+		schemas.DefaultServiceRoot: driveVolumeReply(200, `{"Systems":{"@odata.id":"/redfish/v1/Systems"}}`),
+		collection:                 driveVolumeReply(200, `{"Members":[{"@odata.id":"/redfish/v1/Systems/unavailable"},{"@odata.id":"/redfish/v1/Systems/node"}]}`),
+		missing:                    driveVolumeReply(404, `{}`),
+		collection + "/node":       driveVolumeReply(200, `{"Id":"node"}`),
+	}}
+	root, err := gofish.ServiceRoot(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nodes, err := root.Systems()
+	if len(nodes) != 1 || nodes[0].ID != "node" {
+		t.Fatalf("unexpected systems: %v", nodes)
+	}
+	var partial *schemas.CollectionError
+	if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[missing]) != http.StatusNotFound {
+		t.Fatalf("expected a single error for the unavailable system: %v", err)
+	}
+}

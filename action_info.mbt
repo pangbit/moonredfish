@@ -12,27 +12,45 @@ pub struct ActionInfoParameter {
   allowable_values : Field[Array[String]]
   no_default_value : Field[Bool]
   required : Field[Bool]
+  array_size_maximum : Field[Int64]
+  array_size_minimum : Field[Int64]
+  maximum_value : Field[Double]
+  minimum_value : Field[Double]
 }
 
 ///|
 fn parse_action_info_parameter(
   json : Json,
 ) -> ActionInfoParameter raise RedfishError {
-  require_object(json)
+  // A null element in Go's []ActionInfoParameter is a zero-valued struct.
+  let fields : Json = if json is Null { {} } else { json }
+  require_object(fields)
   {
     json,
-    name: read_field(json, "Name", string_value),
-    data_type: read_field(json, "DataType", string_value),
-    default_value: read_field(json, "DefaultValue", string_value),
-    object_data_type: read_field(json, "ObjectDataType", string_value),
-    allowable_pattern: read_field(json, "AllowablePattern", string_value),
-    allowable_numbers: read_array(json, "AllowableNumbers", string_value),
-    allowable_value_descriptions: read_array(
-      json, "AllowableValueDescriptions", string_value,
+    name: model_string(fields, "Name"),
+    data_type: model_string(fields, "DataType"),
+    default_value: model_string(fields, "DefaultValue"),
+    object_data_type: model_string(fields, "ObjectDataType"),
+    allowable_pattern: model_string(fields, "AllowablePattern"),
+    allowable_numbers: model_strings(fields, "AllowableNumbers"),
+    allowable_value_descriptions: model_strings(
+      fields, "AllowableValueDescriptions",
     ),
-    allowable_values: read_array(json, "AllowableValues", string_value),
-    no_default_value: read_field(json, "NoDefaultValue", bool_value),
-    required: read_field(json, "Required", bool_value),
+    allowable_values: model_strings(fields, "AllowableValues"),
+    no_default_value: model_bool(fields, "NoDefaultValue"),
+    required: model_bool(fields, "Required"),
+    array_size_maximum: model_optional(
+      read_field(fields, "ArraySizeMaximum", model_integer),
+    ),
+    array_size_minimum: model_optional(
+      read_field(fields, "ArraySizeMinimum", model_integer),
+    ),
+    maximum_value: model_optional(
+      read_field(fields, "MaximumValue", number_value),
+    ),
+    minimum_value: model_optional(
+      read_field(fields, "MinimumValue", number_value),
+    ),
   }
 }
 
@@ -46,13 +64,15 @@ pub struct ActionInfo {
 pub fn Resource::action_info(self : Resource) -> ActionInfo raise RedfishError {
   {
     resource: self,
-    parameters: read_array(self.json, "Parameters", parse_action_info_parameter),
+    parameters: model_optional(
+      read_array(self.json, "Parameters", parse_action_info_parameter),
+    ),
   }
 }
 
 ///|
-/// First matching name/type, with an absent/null/empty reported type acting as a wildcard.
-/// Returns the selected AllowableValues presence unchanged; never synthesizes defaults.
+/// First matching name/type; an empty decoded type acts as a wildcard.
+/// Returns that parameter's values, including Null for a Go nil slice.
 pub fn ActionInfo::param_values(
   self : ActionInfo,
   name : String,
@@ -67,5 +87,5 @@ pub fn ActionInfo::param_values(
       }
     }
   }
-  raise InvalidResponse("no matching ActionInfo parameter")
+  raise ParameterNotFound
 }

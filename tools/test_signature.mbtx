@@ -1,0 +1,297 @@
+----
+import {
+  "moonbitlang/core/async", "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http", "moonbitlang/core/async/shell",
+  "moonbitlang/core/async/socket", "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env", "moonbitlang/core/json",
+}
+----
+
+// Signature metadata reads against pinned GoFish; no verification or mutations.
+// Usage: moon run tools/test_signature.mbtx [report.json]
+struct Case {
+  id : String
+  operation : String
+  uri : String
+  input : Json
+  expected : Map[String, Json]
+  prefix : Map[String, Array[String]]
+  members : Map[String, Array[String]]
+  sort_members : Bool
+}
+fn add_case(
+  cases : Array[Case], id : String, operation : String, uri : String, input : Json,
+  native : Json, go : Json, prefix : Array[String], go_prefix? : Array[String],
+  members~ : Array[String] = [], go_members? : Array[String], sort_members~ : Bool = false,
+) -> Unit {
+  cases.push({ id, operation, uri, input,
+    expected: Map([("moonredfish", native), ("gofish", go)]),
+    prefix: Map([("moonredfish", prefix), ("gofish", go_prefix.unwrap_or(prefix))]),
+    members: Map([("moonredfish", members), ("gofish", go_members.unwrap_or(members))]), sort_members,
+  })
+}
+fn route(routes : Map[String, (Int, String)], uri : String, body : Json, status~ : Int = 200) -> Unit {
+  routes[uri] = (status, body.stringify())
+}
+fn link(uri : String) -> Json { { "@odata.id": @json.to_json(uri) } }
+fn success(value : Json) -> Json { { "ok": true, "error": "", "value": value } }
+fn failure(kind : String) -> Json { { "ok": false, "error": @json.to_json(kind), "value": null } }
+fn value(item : Json) -> Json { { "state": "value", "value": item } }
+fn scalar(fields : Map[String, Json], key : String) -> Json {
+  value(match fields.get(key) {
+    None | Some(Null) => ""
+    Some(String(item)) => @json.to_json(item)
+    _ => abort("invalid expected scalar")
+  })
+}
+fn legacy_string(fields : Map[String, Json], key : String, client : String) -> Json {
+  if client == "gofish" { return scalar(fields, key) }
+  match fields.get(key) {
+    None => { "state": "missing" }
+    Some(Null) => { "state": "null" }
+    Some(String(item)) => value(@json.to_json(item))
+    _ => abort("invalid legacy string")
+  }
+}
+fn signature_projection(input : Json, uri : String, id : String, client : String) -> Json {
+  guard input is Object(fields) else { abort("expected signature object") }
+  let oem : Json = match fields.get("Oem") {
+    None => { "state": "missing" }
+    Some(Null) => { "state": "nil" }
+    Some(item) => value(item)
+  }
+  {
+    "uri": @json.to_json(uri), "id": @json.to_json(id),
+    "fields": {
+      "SignatureString": legacy_string(fields, "SignatureString", client),
+      "SignatureType": legacy_string(fields, "SignatureType", client),
+      "SignatureTypeRegistry": legacy_string(fields, "SignatureTypeRegistry", client),
+      "UefiSignatureOwner": legacy_string(fields, "UefiSignatureOwner", client),
+      "ODataContext": scalar(fields, "@odata.context"),
+      "ODataType": scalar(fields, "@odata.type"), "Oem": oem,
+    },
+  }
+}
+fn collection_observation(items : Array[Json], failures : Map[String, Json]) -> Json {
+  {
+    "ok": failures.is_empty(), "error": @json.to_json(if failures.is_empty() { "" } else { "collection" }),
+    "value": { "items": if items.is_empty() { { "state": "nil" } } else { value(@json.to_json(items)) }, "failures": @json.to_json(failures) },
+  }
+}
+fn signature_body(id : String, uri : String, full : Bool) -> Json {
+  let fields : Map[String, Json] = {
+    "Id": @json.to_json(id), "@odata.id": @json.to_json(uri),
+    "SignatureString": "", "SignatureType": "", "SignatureTypeRegistry": "", "UefiSignatureOwner": "",
+  }
+  if full {
+    fields["@odata.context"] = "/redfish/v1/$metadata#Signature.Signature"
+    fields["@odata.type"] = "#Signature.v1_0_3.Signature"
+    fields["Oem"] = { "Synthetic": true }
+    fields["SignatureString"] = @json.to_json("synthetic-" + id)
+    fields["SignatureType"] = "EFI_CERT_SHA256_GUID"
+    fields["SignatureTypeRegistry"] = "UEFI"
+    fields["UefiSignatureOwner"] = "synthetic-owner"
+  }
+  @json.to_json(fields)
+}
+fn add_direct(cases : Array[Case], id : String, body : Json, error? : String = "") -> Unit {
+  let uri = if id == "outside" { "/outside/signature" } else { "/redfish/v1/SignatureReads/" + id }
+  guard signature_body(id, uri, false) is Object(defaults) else { abort("signature defaults") }
+  guard body is Object(body) else { abort("signature body") }
+  for key, value in body { defaults[key] = value }
+  let input = @json.to_json(defaults)
+  let native = if error == "json_type" { failure("invalid_response") } else if error == "http" { failure("http") } else if id == "outside" { failure("invalid_path") } else { success(signature_projection(input, uri, id, "moonredfish")) }
+  let go = if error == "json_type" { failure("json_type") } else if error == "http" { native } else { success(signature_projection(input, uri, id, "gofish")) }
+  add_case(cases, id, "get", uri, input, native, go, if id == "outside" { [] } else { [uri] }, go_prefix=[uri])
+}
+fn fixtures() -> (Array[Case], Map[String, (Int, String)]) raise {
+  let cases = []
+  let routes : Map[String, (Int, String)] = Map([])
+  route(routes, "/redfish/v1/", { "Id": "RootService" })
+  add_direct(cases, "full", signature_body("full", "/redfish/v1/SignatureReads/full", true))
+  add_direct(cases, "default", {})
+  add_direct(cases, "null", { "SignatureString": null, "Oem": null })
+  add_direct(cases, "future", { "SignatureTypeRegistry": "FutureRegistry" })
+  add_direct(cases, "malformed_type", { "@odata.type": false }, error="json_type")
+  add_direct(cases, "malformed_registry", { "SignatureTypeRegistry": 1 }, error="json_type")
+  add_direct(cases, "denied", {}, error="http")
+  add_direct(cases, "outside", {})
+  for case in cases { route(routes, case.uri, case.input, status=if case.id == "denied" { 403 } else { 200 }) }
+  add_case(cases, "collection_nil", "list", "", null, collection_observation([], Map([])), collection_observation([], Map([])), [])
+  let a = "/redfish/v1/SignatureItems/a"
+  let b = "/redfish/v1/SignatureItems/b"
+  let denied = "/redfish/v1/SignatureItems/denied"
+  let a_body = signature_body("a", a, true)
+  let b_body = signature_body("b", b, false)
+  let inline_body = signature_body("inline", "", true)
+  route(routes, a, a_body)
+  route(routes, b, b_body)
+  route(routes, denied, {}, status=403)
+  let pa = signature_projection(a_body, a, "a", "gofish")
+  let pb = signature_projection(b_body, b, "b", "gofish")
+  let pi = signature_projection(inline_body, "", "inline", "gofish")
+  let paged = "/redfish/v1/SignatureCollections/paged"
+  let next = paged + "?page=2"
+  route(routes, paged, { "Members": [link(b), inline_body], "Members@odata.nextLink": @json.to_json(next) })
+  route(routes, next, { "Members": [link(a), link(a)] })
+  let expected = collection_observation([pb, pi, pa, pa], Map([]))
+  add_case(cases, "collection_paged", "list", paged, null, expected, expected, [paged, next], members=[b, a, a], sort_members=true)
+  let partial = "/redfish/v1/SignatureCollections/partial"
+  route(routes, partial, { "Members": [link(a), link(denied), link(b)] })
+  let expected = collection_observation([pa, pb], Map([(denied, "http")]))
+  add_case(cases, "collection_partial", "list", partial, null, expected, expected, [partial], members=[a, denied, b], sort_members=true)
+  assert_eq(cases.length(), 11)
+  (cases, routes)
+}
+async fn command(program : String, args : Array[String], cwd : String) -> String {
+  let result = @shell.Cmd(program, args, cwd~, env={ "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" }).output(timeout_ms=180000)
+  errdefer {
+    println("command failed: " + program + " " + @json.to_json(args).stringify())
+    println(result.stdout())
+    println(result.stderr())
+  }
+  result.check()
+  result.stdout().trim().to_owned()
+}
+async fn main {
+  let args = @env.args()
+  guard args.length() <= 2 else { fail("expected optional report path") }
+  let root = @shell.Cmd("git", ["rev-parse", "--show-toplevel"]).output(); root.check()
+  let repo = root.stdout().trim().to_owned()
+  let (cases, routes) = fixtures()
+  route(routes, "/redfish/v1/SignatureReadTests", { "Cases": @json.to_json(cases.map(c => ({ "ID": @json.to_json(c.id), "URI": @json.to_json(c.uri), "Operation": @json.to_json(c.operation) } : Json))) })
+  let tmp = @fs.tmpdir(prefix="moonredfish-signature-")
+  defer @fs.rmdir(tmp, recursive=true)
+  let go_build = ["build", "-mod=readonly", "-o", tmp + "/gofish-compare", "."]
+  let native_build = ["build", "--target", "native", "--release", "--deny-warn", "--frozen", "examples/compare"]
+  ignore(command("go", go_build, repo + "/tools/gofish"))
+  ignore(command("moon", native_build, repo))
+  let builds : Json = [
+    { "program": "go", "args": @json.to_json(go_build), "cwd": @json.to_json(repo + "/tools/gofish") },
+    { "program": "moon", "args": @json.to_json(native_build), "cwd": @json.to_json(repo) },
+  ]
+  let adapters : Map[String, Json] = Map([])
+  for client in ["moonredfish", "gofish"] {
+    let binary = if client == "moonredfish" { repo + "/_build/native/release/build/examples/compare/compare.exe" } else { tmp + "/gofish-compare" }
+    let before = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+    let go_info = if client == "gofish" { command("go", ["version", "-m", binary], repo) } else { "" }
+    let server = @http.Server(@socket.Addr::new(0x7f000001, 0))
+    defer server.close()
+    let requests : Array[String] = []
+    let unexpected : Array[String] = []
+    @async.with_task_group(async fn(group) {
+      group.spawn_bg(async fn() {
+        server.run_forever(async fn(request, conn) {
+          if request.meth != Get || !routes.contains(request.path) { unexpected.push(request.path) }
+          requests.push(request.path)
+          let (status, body) = routes.get(request.path).unwrap_or((405, "{}"))
+          conn.send_response(status, "Synthetic", extra_headers={ "Content-Type": "application/json", "Content-Length": @utf8.encode(body).length().to_string(), "Connection": "close" })
+          conn.write_string(body)
+          conn.end_response()
+        })
+      })
+      let argv = ["signature-metadata", "http://127.0.0.1:" + server.addr.port().to_string(), "-"]
+      guard @json.parse(command(binary, argv, repo)) is { "cases": Object(values), .. } else { fail("adapter output") }
+      let after = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+      assert_eq(before, after)
+      assert_eq(values.length(), 11)
+      let startup = if client == "gofish" { ["/redfish/v1/", "/redfish/v1/SignatureReadTests"] } else { ["/redfish/v1/SignatureReadTests"] }
+      assert_eq(requests[:startup.length()].to_owned(), startup)
+      let mut offset = startup.length()
+      for case in cases {
+        assert_eq(values[case.id], case.expected[client], msg=client + ": " + case.id + " actual=" + values[case.id].stringify() + " expected=" + case.expected[client].stringify())
+        let prefix = case.prefix[client]
+        assert_eq(requests[offset:offset + prefix.length()].to_owned(), prefix, msg=client + ": prefix " + case.id)
+        offset += prefix.length()
+        let observed = requests[offset:offset + case.members[client].length()].to_owned()
+        let expected = case.members[client].copy()
+        if client == "gofish" && case.sort_members { observed.sort(); expected.sort() }
+        assert_eq(observed, expected, msg=client + ": members " + case.id)
+        offset += expected.length()
+      }
+      assert_eq(offset, requests.length())
+      assert_eq(unexpected, [])
+      adapters[client] = {
+        "observations": @json.to_json(values), "request_sequence": @json.to_json(requests),
+        "execution": { "program": @json.to_json(binary), "args": @json.to_json(argv), "cwd": @json.to_json(repo), "sha256_before": @json.to_json(before), "sha256_after": @json.to_json(after), "go_build_info": @json.to_json(go_info) },
+      }
+      group.return_immediately()
+    })
+    println(client + ": 11 signature observations and GET sequences verified; executed binary digest stable")
+  }
+  let summary : Map[String, Int] = Map([])
+  let observations = []
+  for case in cases {
+    let native = case.expected["moonredfish"]
+    let go = case.expected["gofish"]
+    let relation = if native == go { "same_selected_observation" } else if native is { "ok": false, .. } && go is { "ok": false, .. } { "both_reject" } else { "known_difference" }
+    summary[relation] = summary.get(relation).unwrap_or(0) + 1
+    observations.push({ "id": @json.to_json(case.id), "operation": @json.to_json(case.operation), "uri": @json.to_json(case.uri), "input": case.input,
+      "expected": @json.to_json(case.expected), "expected_request_prefix": @json.to_json(case.prefix), "expected_member_requests": @json.to_json(case.members), "relation": @json.to_json(relation) })
+  }
+  assert_eq(summary.get("same_selected_observation"), Some(7))
+  assert_eq(summary.get("both_reject"), Some(2))
+  assert_eq(summary.get("known_difference"), Some(2))
+  let paths = [
+    "boot_inventory.mbt", "signature_types.mbt", "signature_metadata.mbt", "signature_metadata_test.mbt", "typed_collections.mbt", "resource_metadata.mbt", "model_decode.mbt", "inventory_fields.mbt", "moonredfish.mbt", "diagnostics.mbt", "moon.mod", "moon.pkg", "pkg.generated.mbti",
+    "examples/compare/signature_metadata.mbt", "examples/compare/key.mbt", "examples/compare/typed_collections.mbt", "examples/compare/main.mbt", "examples/compare/moon.pkg",
+    "tools/gofish/signature_metadata.go", "tools/gofish/key.go", "tools/gofish/typed_collections.go", "tools/gofish/main.go", "tools/gofish/go.mod", "tools/gofish/go.sum", "tools/test_signature.mbtx", ".github/workflows/ci.yml",
+  ]
+  let source : Map[String, Json] = Map([])
+  for path in paths { source[path] = @json.to_json(command("shasum", ["-a", "256", repo + "/" + path], repo)[0:64].to_owned()) }
+  let wire : Map[String, Json] = Map([])
+  let hashes : Map[String, Json] = Map([])
+  for uri, (status, body) in routes {
+    let digest = @shell.Cmd("shasum", ["-a", "256"], stdin=Text(body)).output(); digest.check()
+    hashes[uri] = @json.to_json(digest.stdout()[0:64].to_owned())
+    wire[uri] = { "status": @json.to_json(status), "body": @json.to_json(body) }
+  }
+  let matrix = @json.parse(@fs.read_text(repo + "/docs/gofish/api-v0.27.0.json"))
+  guard matrix is { "reference": reference, "files": Array(files), "counts": { "states": Object(declared), .. }, .. } else { fail("matrix") }
+  let cache = command("go", ["env", "GOMODCACHE"], repo + "/tools/gofish")
+  let reference_sha = command("shasum", ["-a", "256", cache + "/github.com/stmcginnis/gofish@v0.27.0/schemas/signature.go"], repo)[0:64].to_owned()
+  assert_eq(reference_sha, "eaa5ecee91b37a98ac42c97e616446b28f3ba038e3bbbdb1455d0edf15c0fae8")
+  let item_ids = [
+    "schemas::function::GetSignature", "schemas::function::ListReferencedSignatures",
+    "schemas::type::Signature", "schemas::embed::Signature.Entity",
+    "schemas::field::Signature.ODataContext", "schemas::field::Signature.ODataType", "schemas::field::Signature.OEM",
+    "schemas::field::Signature.SignatureString", "schemas::field::Signature.SignatureType", "schemas::field::Signature.SignatureTypeRegistry", "schemas::field::Signature.UefiSignatureOwner",
+    "schemas::type::SignatureTypeRegistry", "schemas::const::UEFISignatureTypeRegistry",
+  ]
+  let rows : Map[String, Json] = Map([])
+  let states : Map[String, Int] = Map([])
+  for file in files {
+    guard file is { "package": String(pkg), "path": String(path), "symbols": Array(symbols), .. } else { fail("matrix file") }
+    for symbol in symbols {
+      guard symbol is { "kind": String(kind), "name": String(name), "state": String(state), .. } else { fail("matrix symbol") }
+      let id = pkg + "::" + kind + "::" + name
+      assert_true(!rows.contains(id), msg="duplicate matrix ID: " + id)
+      rows[id] = symbol
+      states[state] = states.get(state).unwrap_or(0) + 1
+      if path == "schemas/signature.go" { assert_eq(state, "P", msg="all signature declarations have read-only candidates") }
+    }
+  }
+  assert_eq(rows.length(), 11580)
+  assert_eq(states.get("V").unwrap_or(0), 0)
+  assert_eq(declared["P"], @json.to_json(states["P"]))
+  assert_eq(declared["U"], @json.to_json(states["U"]))
+  for id in item_ids {
+    guard rows.get(id) is Some({ "state": "P", "evidence": String(evidence), .. }) else { fail("missing P evidence: " + id) }
+    assert_true(evidence.split(",").any(batch => batch == "readonly-42"), msg=id)
+  }
+  let report : Json = {
+    "reference": reference,
+    "reference_source": { "path": "schemas/signature.go", "sha256": @json.to_json(reference_sha), "schema": "Signature.v1_0_3", "release": "2020.1" },
+    "subject_commit": @json.to_json(command("git", ["rev-parse", "HEAD"], repo)),
+    "subject_parent_commit": @json.to_json(command("git", ["rev-parse", "HEAD^"], repo)),
+    "subject_worktree_status": @json.to_json(command("git", ["status", "--porcelain=v1"], repo)),
+    "environment": { "os": @json.to_json(command("uname", ["-s"], repo)), "arch": @json.to_json(command("uname", ["-m"], repo)), "go": @json.to_json(command("go", ["version"], repo)), "moon": @json.to_json(command("moon", ["version", "--all"], repo)) },
+    "build_commands": builds,
+    "execution_environment": { "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" },
+    "scope": "Signature OData/OEM, Entity/RawData through Resource, registry enum and UEFI constant, bounded direct GET and collections. Eleven cases cover full/default/future values, nulls, malformed fields, HTTP 403, /outside, collection pagination/inline/duplicates/partial results. Signature bytes remain caller data and are not verified, decoded or installed. Native sequential requests exact; Go concurrent member requests by multiplicity; zero DMTF exceptions.",
+    "item_ids": @json.to_json(item_ids), "summary": @json.to_json(summary), "cases": @json.to_json(observations), "adapters": @json.to_json(adapters),
+    "source_sha256": @json.to_json(source), "wire_fixtures": @json.to_json(wire), "fixtures_sha256": @json.to_json(hashes),
+  }
+  if args.length() == 2 { @fs.write_text(args[1], report.stringify(indent=2) + "\n") }
+  println("11 signature cases: 7 selected agreements, two both reject, two recorded differences; zero exceptions")
+}

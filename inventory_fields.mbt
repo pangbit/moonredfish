@@ -56,6 +56,16 @@ fn number_value(value : Json) -> Double raise RedfishError {
 }
 
 ///|
+fn whole_number_value(value : Json) -> Double raise RedfishError {
+  require_exact_integer(value)
+  let number = number_value(value)
+  guard number == number.trunc() else {
+    raise InvalidResponse("expected an integer measurement")
+  }
+  number
+}
+
+///|
 fn count_value(value : Json) -> Int32 raise RedfishError {
   require_exact_integer(value)
   let value = number_value(value)

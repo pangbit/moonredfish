@@ -117,6 +117,10 @@ func protocol(ctx context.Context, config gofish.ClientConfig) any {
 }
 
 func main() {
+	if len(os.Args) == 3 && os.Args[1] == "drive-media-life" {
+		must(json.NewEncoder(os.Stdout).Encode(driveMediaLifeCases(os.Args[2])), "drive media life comparison")
+		return
+	}
 	if len(os.Args) != 4 {
 		panic("run via python3 tools/test_gofish.py")
 	}
@@ -151,18 +155,109 @@ func main() {
 		if os.Args[1] == "reject_tls" {
 			var untrusted x509.UnknownAuthorityError
 			result = map[string]bool{"tls_rejected": errors.As(err, &untrusted)}
+		} else if os.Args[1] == "account-service" {
+			must(err, "service root")
+			result = accountServiceInventory(c)
+		} else if os.Args[1] == "account-policy" {
+			must(err, "service root")
+			result = accountPolicyInventory(c)
+		} else if os.Args[1] == "account-mfa" {
+			must(err, "service root")
+			result = accountMFAInventory(c)
+		} else if os.Args[1] == "external-provider" {
+			must(err, "service root")
+			result = externalProviderInventory(c)
+		} else if os.Args[1] == "account-settings" {
+			must(err, "service root")
+			result = accountSettingsInventory(c)
+		} else if os.Args[1] == "account" {
+			must(err, "service root")
+			result = accountInventory(c)
+		} else if os.Args[1] == "key" {
+			must(err, "service root")
+			result = keyInventory(c)
+
+		} else if os.Args[1] == "key-policy" {
+			must(err, "service root")
+			result = keyPolicyInventory(c)
+		} else if os.Args[1] == "key-service" {
+			must(err, "service root")
+			result = keyServiceInventory(c)
+		} else if os.Args[1] == "session-service" {
+			must(err, "service root")
+			result = sessionServiceInventory(c)
+		} else if os.Args[1] == "settings" {
+			must(err, "service root")
+			result = settingsInventory(c)
+		} else if os.Args[1] == "settings-attributes" {
+			must(err, "service root")
+			result = settingsAttributesInventory(c)
+		} else if os.Args[1] == "key-collection" {
+			must(err, "service root")
+			result = keyCollectionInventory(c)
 		} else if os.Args[1] == "action-info" {
 			must(err, "service root")
 			result = actionInfoInventory(c, "/redfish/v1/ActionInfoTests")
 		} else if os.Args[1] == "action-info-routing" {
 			must(err, "service root")
 			result = actionInfoInventory(c, "/redfish/v1/ActionInfoRoutingTests")
+		} else if os.Args[1] == "virtual-media-navigation" {
+			must(err, "service root")
+			result = virtualMediaNavigationInventory(c)
+		} else if os.Args[1] == "virtual-media-read" {
+			must(err, "service root")
+			result = virtualMediaInventoryAt(c, "/redfish/v1/VirtualMediaReadTests")
+		} else if os.Args[1] == "virtual-media-metadata" {
+			must(err, "service root")
+			result = virtualMediaMetadataInventory(c)
 		} else if os.Args[1] == "virtual-media" {
 			must(err, "service root")
 			result = virtualMediaInventory(c)
+		} else if os.Args[1] == "task-service" {
+			must(err, "service root")
+			result = taskServiceMetadataInventory(c)
+		} else if os.Args[1] == "task-read" {
+			must(err, "service root")
+			result = taskMetadataInventory(c)
 		} else if os.Args[1] == "certificate" {
 			must(err, "service root")
 			result = certificateInventory(c)
+		} else if os.Args[1] == "certificate-service" {
+			must(err, "service root")
+			result = certificateServiceInventory(c)
+		} else if os.Args[1] == "certificate-link-arrays" {
+			must(err, "service root")
+			result = certificateLinkArrayInventory(c)
+		} else if os.Args[1] == "certificate-navigation" {
+			must(err, "service root")
+			result = certificateNavigationInventory(c)
+		} else if os.Args[1] == "service-links" {
+			must(err, "service root")
+			result = serviceLinkInventory(c)
+		} else if os.Args[1] == "account-navigation" {
+			must(err, "service root")
+			result = accountNavigationInventory(c)
+		} else if os.Args[1] == "typed-collection" {
+			must(err, "service root")
+			result = typedCollectionInventory(c)
+		} else if os.Args[1] == "resource-read" {
+			must(err, "service root")
+			result = resourceReadInventory(c)
+		} else if os.Args[1] == "boot-option" {
+			must(err, "service root")
+			result = bootOptionMetadataInventory(c)
+		} else if os.Args[1] == "secure-boot" {
+			must(err, "service root")
+			result = secureBootMetadataInventory(c)
+		} else if os.Args[1] == "secure-boot-database" {
+			must(err, "service root")
+			result = secureBootDatabaseMetadataInventory(c)
+		} else if os.Args[1] == "signature-metadata" {
+			must(err, "service root")
+			result = signatureMetadataInventory(c)
+		} else if os.Args[1] == "simple-storage" {
+			must(err, "service root")
+			result = simpleStorageInventory(c)
 		} else if os.Args[1] == "task" {
 			must(err, "service root")
 			result = taskInventory(c)

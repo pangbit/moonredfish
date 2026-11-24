@@ -1,0 +1,723 @@
+----
+import {
+  "moonbitlang/core/async", "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http", "moonbitlang/core/async/shell",
+  "moonbitlang/core/async/socket", "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env", "moonbitlang/core/json",
+}
+----
+
+// CertificateService/Locations/Enrollment reads against pinned GoFish.
+// Usage: moon run tools/test_certificate_service.mbtx [report.json]
+struct Case {
+  id : String
+  kind : String
+  uri : String
+  expected : Map[String, Json]
+  prefix : Map[String, Array[String]]
+  members : Map[String, Array[String]]
+  sort_members : Bool
+}
+
+fn add_case(
+  cases : Array[Case],
+  id : String,
+  kind : String,
+  uri : String,
+  native : Json,
+  go : Json,
+  prefix : Array[String],
+  go_prefix? : Array[String],
+  members~ : Array[String] = [],
+  go_members? : Array[String],
+  sort_members~ : Bool = false,
+) -> Unit {
+  let go_prefix = go_prefix.unwrap_or(prefix)
+  let go_members = go_members.unwrap_or(members)
+  cases.push({
+    id, kind, uri,
+    expected: Map([("moonredfish", native), ("gofish", go)]),
+    prefix: Map([("moonredfish", prefix), ("gofish", go_prefix)]),
+    members: Map([("moonredfish", members), ("gofish", go_members)]),
+    sort_members,
+  })
+}
+
+fn route(routes : Map[String, (Int, String)], uri : String, body : Json, status~ : Int = 200) -> Unit {
+  routes[uri] = (status, body.stringify())
+}
+fn link(uri : String) -> Json { { "@odata.id": @json.to_json(uri) } }
+fn value(item : Json) -> Json { { "state": "value", "value": item } }
+fn success(item : Json) -> Json { { "ok": true, "error": "", "value": item } }
+fn failure(kind : String) -> Json { { "ok": false, "error": @json.to_json(kind), "value": null } }
+fn nil_value() -> Json { { "state": "nil" } }
+fn strings(items : Array[String]?) -> Json {
+  match items {
+    None => nil_value()
+    Some(items) => value(@json.to_json(items))
+  }
+}
+fn oem(full : Bool) -> Json {
+  if full { value({ "Synthetic": true }) } else { { "state": "missing" } }
+}
+
+fn service_projection(id : String, uri : String, full : Bool) -> Json {
+  {
+    "uri": @json.to_json(uri), "id": @json.to_json(id),
+    "ODataContext": value(@json.to_json(if full { "/redfish/v1/$metadata#CertificateService.CertificateService" } else { "" })),
+    "ODataType": value(@json.to_json(if full { "#CertificateService.v1_2_1.CertificateService" } else { "" })),
+    "Oem": oem(full),
+    "AutomaticCertificateEnrollment": {
+      "CertificatesSupported": strings(if full { Some(["Web", "BIOS", "Web"]) } else { None }),
+      "EnrollmentTypes": strings(if full { Some(["ACME", "OEM"]) } else { None }),
+      "ServiceEnabled": value(@json.to_json(full)),
+    },
+  }
+}
+
+fn locations_projection(id : String, uri : String, full : Bool) -> Json {
+  {
+    "uri": @json.to_json(uri), "id": @json.to_json(id),
+    "ODataContext": value(@json.to_json(if full { "/redfish/v1/$metadata#CertificateLocations.CertificateLocations" } else { "" })),
+    "ODataType": value(@json.to_json(if full { "#CertificateLocations.v1_0_4.CertificateLocations" } else { "" })),
+    "Oem": oem(full),
+  }
+}
+
+fn signed_decimal(decimal : String?) -> Json {
+  match decimal {
+    None => nil_value()
+    Some(decimal) => { "state": "value", "decimal": @json.to_json(decimal) }
+  }
+}
+
+fn acme_projection(mode : String) -> Json {
+  let full = mode == "full"
+  let future = mode == "nested_future"
+  {
+    "ChallengeType": value(@json.to_json(if full { "Http01" } else if future { "FutureChallenge" } else { "" })),
+    "EABKeyId": value(@json.to_json(if full { "synthetic-key-id" } else if future { "future-key-id" } else { "" })),
+    "Email": value(@json.to_json(if full { "acme@example.invalid" } else if future { "future@example.invalid" } else { "" })),
+  }
+}
+
+fn csr_projection(mode : String) -> Json {
+  let full = mode == "full"
+  let future = mode == "nested_future"
+  let key_bit = match mode {
+    "full" => Some("4096")
+    "nested_empty" => Some("0")
+    "nested_future" => Some("-2048")
+    "key_bit_min" => Some("-9223372036854775808")
+    "key_bit_max" => Some("9223372036854775807")
+    _ => None
+  }
+  let alternative_names = if full {
+    Some(["host.example.invalid", "", "host.example.invalid"])
+  } else if mode == "nested_empty" {
+    Some([])
+  } else if mode == "key_usage_nulls" {
+    Some(["", "host.example.invalid"])
+  } else {
+    None
+  }
+  let key_usage = if full {
+    Some(["DigitalSignature", "", "FutureUsage"])
+  } else if mode == "nested_empty" {
+    Some([])
+  } else if future {
+    Some(["FutureUsage"])
+  } else if mode == "key_usage_nulls" {
+    Some(["", "DigitalSignature", ""])
+  } else {
+    None
+  }
+  {
+    "AlternativeNames": strings(alternative_names),
+    "City": value(@json.to_json(if full { "Synthetic City" } else { "" })),
+    "CommonName": value(@json.to_json(if full || future { "host.example.invalid" } else { "" })),
+    "ContactPerson": value(@json.to_json(if full { "Synthetic Contact" } else { "" })),
+    "Country": value(@json.to_json(if full { "ZZ" } else { "" })),
+    "Email": value(@json.to_json(if full { "csr@example.invalid" } else { "" })),
+    "GivenName": value(@json.to_json(if full { "Synthetic" } else { "" })),
+    "Initials": value(@json.to_json(if full { "SC" } else { "" })),
+    "KeyBitLength": signed_decimal(key_bit),
+    "KeyCurveId": value(@json.to_json(if full { "synthetic-curve" } else if future { "FutureCurve" } else { "" })),
+    "KeyPairAlgorithm": value(@json.to_json(if full { "synthetic-algorithm" } else if future { "FutureAlgorithm" } else { "" })),
+    "KeyUsage": strings(key_usage),
+    "Organization": value(@json.to_json(if full { "Synthetic Org" } else { "" })),
+    "OrganizationalUnit": value(@json.to_json(if full { "Synthetic Unit" } else { "" })),
+    "State": value(@json.to_json(if full { "Synthetic State" } else { "" })),
+    "Surname": value(@json.to_json(if full { "Contact" } else { "" })),
+    "UnstructuredName": value(@json.to_json(if full { "synthetic-unstructured" } else { "" })),
+  }
+}
+
+fn enrollment_projection(id : String, uri : String, mode : String) -> Json {
+  let full = mode == "full"
+  {
+    "uri": @json.to_json(uri), "id": @json.to_json(id),
+    "ODataContext": value(@json.to_json(if full { "/redfish/v1/$metadata#CertificateEnrollment.CertificateEnrollment" } else { "" })),
+    "ODataType": value(@json.to_json(if full { "#CertificateEnrollment.v1_0_1.CertificateEnrollment" } else { "" })),
+    "Oem": oem(full), "Enabled": value(@json.to_json(full)),
+    "EnrollmentType": value(@json.to_json(if full { "ACME" } else { "" })),
+    "ACME": acme_projection(mode),
+    "CSRParameters": csr_projection(mode),
+    "EnrollmentState": {
+      "LastOperation": value(@json.to_json(if full { "UpdateAcmeEmail" } else { "" })),
+      "LastOperationStatus": value(@json.to_json(if full { "InProgress" } else { "" })),
+      "LastOperationTime": value(@json.to_json(if full { "2026-01-02T03:04:05Z" } else { "" })),
+    },
+    "RenewBeforeExpiryDays": if full {
+      signed_decimal(Some("18446744073709551615"))
+    } else if mode == "zero" {
+      signed_decimal(Some("0"))
+    } else {
+      nil_value()
+    },
+    "ServerURI": value(@json.to_json(if full { "https://enrollment.invalid" } else { "" })),
+    "VerifyCertificate": value(@json.to_json(full)),
+  }
+}
+
+fn certificate_projection(id : String, uri : String, full : Bool) -> Json {
+  {
+    "uri": @json.to_json(uri), "id": @json.to_json(id),
+    "CertificateString": value(@json.to_json(if full { "synthetic-" + id } else { "" })),
+  }
+}
+
+fn base_entity(id : String, uri : String) -> Map[String, Json] {
+  Map([("Id", @json.to_json(id)), ("@odata.id", @json.to_json(uri))])
+}
+
+fn service_body(id : String, uri : String, full : Bool) -> Json {
+  let fields = base_entity(id, uri)
+  if full {
+    fields["@odata.context"] = "/redfish/v1/$metadata#CertificateService.CertificateService"
+    fields["@odata.type"] = "#CertificateService.v1_2_1.CertificateService"
+    fields["Oem"] = { "Synthetic": true }
+    fields["AutomaticCertificateEnrollment"] = {
+      "CertificatesSupported": ["Web", "BIOS", "Web"], "EnrollmentTypes": ["ACME", "OEM"], "ServiceEnabled": true,
+    }
+  }
+  @json.to_json(fields)
+}
+
+fn locations_body(id : String, uri : String, full : Bool) -> Json {
+  let fields = base_entity(id, uri)
+  if full {
+    fields["@odata.context"] = "/redfish/v1/$metadata#CertificateLocations.CertificateLocations"
+    fields["@odata.type"] = "#CertificateLocations.v1_0_4.CertificateLocations"
+    fields["Oem"] = { "Synthetic": true }
+  }
+  @json.to_json(fields)
+}
+
+fn acme_body(mode : String) -> Json {
+  if mode == "full" {
+    {
+      "ChallengeType": "Http01",
+      "EABKey": null,
+      "EABKeyId": "synthetic-key-id",
+      "Email": "acme@example.invalid",
+    }
+  } else if mode == "nested_future" {
+    {
+      "ChallengeType": "FutureChallenge",
+      "EABKeyId": "future-key-id",
+      "Email": "future@example.invalid",
+    }
+  } else {
+    { "ChallengeType": null, "EABKey": null, "EABKeyId": null, "Email": null }
+  }
+}
+
+fn csr_body(mode : String) -> Json raise {
+  if mode == "full" {
+    {
+      "AlternativeNames": ["host.example.invalid", null, "host.example.invalid"],
+      "ChallengePassword": null,
+      "City": "Synthetic City",
+      "CommonName": "host.example.invalid",
+      "ContactPerson": "Synthetic Contact",
+      "Country": "ZZ",
+      "Email": "csr@example.invalid",
+      "GivenName": "Synthetic",
+      "Initials": "SC",
+      "KeyBitLength": 4096,
+      "KeyCurveId": "synthetic-curve",
+      "KeyPairAlgorithm": "synthetic-algorithm",
+      "KeyUsage": ["DigitalSignature", null, "FutureUsage"],
+      "Organization": "Synthetic Org",
+      "OrganizationalUnit": "Synthetic Unit",
+      "State": "Synthetic State",
+      "Surname": "Contact",
+      "UnstructuredName": "synthetic-unstructured",
+    }
+  } else if mode == "nested_future" {
+    {
+      "CommonName": "host.example.invalid",
+      "KeyBitLength": -2048,
+      "KeyCurveId": "FutureCurve",
+      "KeyPairAlgorithm": "FutureAlgorithm",
+      "KeyUsage": ["FutureUsage"],
+    }
+  } else {
+    let fields : Map[String, Json] = Map([])
+    if mode == "nested_empty" {
+      fields["AlternativeNames"] = []
+      fields["ChallengePassword"] = null
+      fields["KeyBitLength"] = 0
+      fields["KeyUsage"] = []
+    } else if mode == "key_usage_nulls" {
+      fields["AlternativeNames"] = [null, "host.example.invalid"]
+      fields["KeyUsage"] = [null, "DigitalSignature", null]
+    } else if mode == "key_bit_min" {
+      fields["KeyBitLength"] = @json.parse("-9223372036854775808", preserve_number_repr=true)
+    } else if mode == "key_bit_max" {
+      fields["KeyBitLength"] = @json.parse("9223372036854775807", preserve_number_repr=true)
+    }
+    @json.to_json(fields)
+  }
+}
+
+fn enrollment_body(id : String, uri : String, mode : String) -> Json raise {
+  let fields = base_entity(id, uri)
+  if mode == "full" {
+    fields["@odata.context"] = "/redfish/v1/$metadata#CertificateEnrollment.CertificateEnrollment"
+    fields["@odata.type"] = "#CertificateEnrollment.v1_0_1.CertificateEnrollment"
+    fields["Oem"] = { "Synthetic": true }
+    fields["Enabled"] = true
+    fields["EnrollmentType"] = "ACME"
+    fields["EnrollmentState"] = { "LastOperation": "UpdateAcmeEmail", "LastOperationStatus": "InProgress", "LastOperationTime": "2026-01-02T03:04:05Z" }
+    fields["RenewBeforeExpiryDays"] = @json.parse("18446744073709551615", preserve_number_repr=true)
+    fields["ServerURI"] = "https://enrollment.invalid"
+    fields["VerifyCertificate"] = true
+  } else if mode == "zero" {
+    fields["RenewBeforeExpiryDays"] = 0
+  }
+  if ["full", "nested_empty", "nested_future", "key_usage_nulls", "key_bit_min", "key_bit_max"].contains(mode) {
+    fields["ACME"] = acme_body(mode)
+    fields["CSRParameters"] = csr_body(mode)
+  } else if mode == "nested_null" {
+    fields["ACME"] = null
+    fields["CSRParameters"] = null
+  }
+  @json.to_json(fields)
+}
+
+fn certificate_body(id : String, uri : String, full : Bool) -> Json {
+  let fields = base_entity(id, uri)
+  if full { fields["CertificateString"] = @json.to_json("synthetic-" + id) }
+  @json.to_json(fields)
+}
+
+fn resource_body(kind : String, id : String, uri : String, full : Bool) -> Json raise {
+  match kind {
+    "service" | "service_collection" => service_body(id, uri, full)
+    "locations" | "locations_collection" => locations_body(id, uri, full)
+    "enrollment" | "enrollment_collection" => enrollment_body(id, uri, if full { "full" } else { "default" })
+    _ => fail("unexpected resource body kind")
+  }
+}
+
+fn resource_projection(kind : String, id : String, uri : String, full : Bool) -> Json raise {
+  match kind {
+    "service" | "service_collection" => service_projection(id, uri, full)
+    "locations" | "locations_collection" => locations_projection(id, uri, full)
+    "enrollment" | "enrollment_collection" => enrollment_projection(id, uri, if full { "full" } else { "default" })
+    _ => fail("unexpected resource projection kind")
+  }
+}
+
+fn collection_observation(items : Array[Json], failures : Map[String, Json]) -> Json {
+  {
+    "ok": failures.is_empty(), "error": @json.to_json(if failures.is_empty() { "" } else { "collection" }),
+    "value": { "items": if items.is_empty() { nil_value() } else { value(@json.to_json(items)) }, "failures": @json.to_json(failures) },
+  }
+}
+
+fn singleton(item : Json) -> Json { success(value(item)) }
+fn singleton_nil() -> Json { success(nil_value()) }
+
+fn direct_fixtures(cases : Array[Case], routes : Map[String, (Int, String)]) -> Unit raise {
+  for kind in ["service", "locations", "enrollment"] {
+    for shape in ["default", "full", "malformed", "forbidden", "outside"] {
+      let id = kind + "_" + shape
+      let uri = if shape == "outside" { "/outside/" + kind } else { "/redfish/v1/CertificateServiceReads/" + id }
+      let body : Json = if shape == "malformed" {
+        match kind {
+          "service" => { "AutomaticCertificateEnrollment": { "ServiceEnabled": 1 } }
+          "locations" => { "@odata.type": false }
+          _ => { "Enabled": "true" }
+        }
+      } else {
+        resource_body(kind, id, uri, shape == "full")
+      }
+      route(routes, uri, body, status=if shape == "forbidden" { 403 } else { 200 })
+      let native = if shape == "malformed" {
+        failure("invalid_response")
+      } else if shape == "forbidden" {
+        failure("http")
+      } else if shape == "outside" {
+        failure("invalid_path")
+      } else {
+        success(resource_projection(kind, id, uri, shape == "full"))
+      }
+      let go = if shape == "malformed" {
+        failure("json_type")
+      } else if shape == "outside" {
+        success(resource_projection(kind, id, uri, false))
+      } else {
+        native
+      }
+      add_case(cases, id, kind, uri, native, go, if shape == "outside" { [] } else { [uri] }, go_prefix=[uri])
+    }
+  }
+  for (shape, literal) in [("zero", "0"), ("negative", "-1"), ("overflow", "18446744073709551616")] {
+    let id = "enrollment_" + shape
+    let uri = "/redfish/v1/CertificateServiceReads/" + id
+    let fields = base_entity(id, uri)
+    fields["RenewBeforeExpiryDays"] = @json.parse(literal, preserve_number_repr=true)
+    route(routes, uri, @json.to_json(fields))
+    let native = if shape == "zero" { success(enrollment_projection(id, uri, "zero")) } else { failure("invalid_response") }
+    let go = if shape == "zero" { native } else { failure("json_type") }
+    add_case(cases, id, "enrollment", uri, native, go, [uri])
+  }
+  for mode in ["nested_empty", "nested_null", "nested_future", "key_usage_nulls", "key_bit_min", "key_bit_max"] {
+    let id = "enrollment_" + mode
+    let uri = "/redfish/v1/CertificateServiceReads/" + id
+    route(routes, uri, enrollment_body(id, uri, mode))
+    let expected = success(enrollment_projection(id, uri, mode))
+    add_case(cases, id, "enrollment", uri, expected, expected, [uri])
+  }
+  for shape in ["key_bit_underflow", "key_bit_overflow", "key_bit_fraction", "malformed_acme", "malformed_csr"] {
+    let id = "enrollment_" + shape
+    let uri = "/redfish/v1/CertificateServiceReads/" + id
+    let literal = match shape {
+      "key_bit_underflow" => "-9223372036854775809"
+      "key_bit_overflow" => "9223372036854775808"
+      "key_bit_fraction" => "1.5"
+      _ => ""
+    }
+    let body : Json = if literal != "" {
+      { "CSRParameters": { "KeyBitLength": @json.parse(literal, preserve_number_repr=true) } }
+    } else if shape == "malformed_acme" {
+      { "ACME": { "Email": 1 } }
+    } else {
+      { "CSRParameters": { "AlternativeNames": "invalid" } }
+    }
+    route(routes, uri, body)
+    add_case(cases, id, "enrollment", uri, failure("invalid_response"), failure("json_type"), [uri])
+  }
+}
+
+fn collection_fixtures(cases : Array[Case], routes : Map[String, (Int, String)]) -> Unit raise {
+  for kind in ["service_collection", "locations_collection", "enrollment_collection"] {
+    add_case(cases, kind + "_nil", kind, "", collection_observation([], Map([])), collection_observation([], Map([])), [])
+    let base = "/redfish/v1/CertificateServiceCollections/" + kind + "/"
+    let a = base + "a"
+    let b = base + "b"
+    let denied = base + "denied"
+    route(routes, a, resource_body(kind, "a-" + kind, a, true))
+    route(routes, b, resource_body(kind, "b-" + kind, b, false))
+    route(routes, denied, {}, status=403)
+    let pa = resource_projection(kind, "a-" + kind, a, true)
+    let pb = resource_projection(kind, "b-" + kind, b, false)
+    let inline = resource_body(kind, "inline-" + kind, "", true)
+    let pi = resource_projection(kind, "inline-" + kind, "", true)
+    let paged = base + "paged"
+    let next = paged + "?page=2&opaque=a%2Fb"
+    route(routes, paged, { "Members": [link(b), inline], "Members@odata.nextLink": @json.to_json(next) })
+    route(routes, next, { "Members": [link(a)] })
+    add_case(cases, kind + "_paged", kind, paged, collection_observation([pb, pi, pa], Map([])), collection_observation([pb, pi, pa], Map([])), [paged, next], members=[b, a], sort_members=true)
+    let partial = base + "partial"
+    route(routes, partial, { "Members": [link(a), link(denied), link(b)] })
+    let expected = collection_observation([pa, pb], Map([(denied, "http")]))
+    add_case(cases, kind + "_partial", kind, partial, expected, expected, [partial], members=[a, denied, b], sort_members=true)
+  }
+}
+
+fn linked_body(kind : String, id : String, uri : String) -> Json raise {
+  if kind == "service_enrollments" { enrollment_body(id, uri, "full") } else if kind == "service_locations" { locations_body(id, uri, true) } else { certificate_body(id, uri, true) }
+}
+fn linked_projection(kind : String, id : String, uri : String) -> Json {
+  if kind == "service_enrollments" { enrollment_projection(id, uri, "full") } else if kind == "service_locations" { locations_projection(id, uri, true) } else { certificate_projection(id, uri, true) }
+}
+fn service_link_key(kind : String) -> String {
+  match kind {
+    "service_enrollments" => "CertificateEnrollments"
+    "service_locations" => "CertificateLocations"
+    _ => "EnrollmentCACertificates"
+  }
+}
+
+fn resolved_fixtures(cases : Array[Case], routes : Map[String, (Int, String)]) -> Unit raise {
+  for kind in ["service_enrollments", "service_locations", "service_ca"] {
+    for shape in ["nil", "inline", "uri"] {
+      let id = kind + "_" + shape
+      let uri = "/redfish/v1/CertificateServiceResolved/" + id
+      let owner = base_entity("Owner", uri)
+      let first = if shape == "nil" {
+        singleton_nil()
+      } else if shape == "inline" {
+        let raw = linked_body(kind, "Inline", "")
+        owner[service_link_key(kind)] = raw
+        singleton(linked_projection(kind, "Inline", ""))
+      } else {
+        let target = uri + "/target"
+        owner[service_link_key(kind)] = link(target)
+        route(routes, target, linked_body(kind, "Fetched", target))
+        singleton(linked_projection(kind, "Fetched", target))
+      }
+      let second = if shape == "uri" { first } else { singleton_nil() }
+      route(routes, uri, @json.to_json(owner))
+      let expected : Json = { "calls": [first, second] }
+      add_case(cases, id, kind, uri, expected, expected, if shape == "uri" { [uri, uri + "/target", uri + "/target"] } else { [uri] })
+    }
+  }
+}
+
+fn enrollment_link_key(kind : String) -> String {
+  match kind {
+    "enrollment_ca" => "CACertificates"
+    "enrolled_certificate" => "EnrolledCertificate"
+    _ => "EnrolledCertificateLocation"
+  }
+}
+
+fn enrollment_link_fixtures(cases : Array[Case], routes : Map[String, (Int, String)]) -> Unit {
+  for kind in ["enrollment_ca", "enrolled_certificate", "enrolled_location"] {
+    for shape in ["nil", "inline", "uri"] {
+      let id = kind + "_" + shape
+      let uri = "/redfish/v1/CertificateEnrollmentLinks/" + id
+      let target = uri + "/certificate"
+      let owner = base_entity("Enrollment", uri)
+      let expected = if shape == "nil" {
+        if kind == "enrollment_ca" { collection_observation([], Map([])) } else { singleton_nil() }
+      } else {
+        route(routes, target, certificate_body("Fetched", target, true))
+        let selected = if shape == "inline" {
+          let fields = base_entity("MustNotUseInline", target)
+          fields["CertificateString"] = "MustNotUseInline"
+          @json.to_json(fields)
+        } else { link(target) }
+        let links : Map[String, Json] = Map([])
+        links[enrollment_link_key(kind)] = if kind == "enrollment_ca" {
+          @json.to_json([selected])
+        } else {
+          selected
+        }
+        owner["Links"] = @json.to_json(links)
+        if kind == "enrollment_ca" {
+          collection_observation([certificate_projection("Fetched", target, true)], Map([]))
+        } else {
+          singleton(certificate_projection("Fetched", target, true))
+        }
+      }
+      route(routes, uri, @json.to_json(owner))
+      add_case(cases, id, kind, uri, expected, expected, if shape == "nil" { [uri] } else { [uri, target] })
+    }
+  }
+  let uri = "/redfish/v1/CertificateEnrollmentLinks/enrollment_ca_partial"
+  let a = uri + "/a"
+  let b = uri + "/b"
+  let denied = uri + "/denied"
+  route(routes, a, certificate_body("a", a, true))
+  route(routes, b, certificate_body("b", b, false))
+  route(routes, denied, {}, status=403)
+  route(routes, uri, { "Id": "Enrollment", "@odata.id": @json.to_json(uri), "Links": { "CACertificates": [link(a), link(denied), link(b)] } })
+  let expected = collection_observation([certificate_projection("a", a, true), certificate_projection("b", b, false)], Map([(denied, "http")]))
+  add_case(cases, "enrollment_ca_partial", "enrollment_ca", uri, expected, expected, [uri], members=[a, denied, b], sort_members=true)
+}
+
+fn location_link_fixtures(cases : Array[Case], routes : Map[String, (Int, String)]) -> Unit {
+  for shape in ["nil", "ordered", "partial"] {
+    let id = "located_" + shape
+    let uri = "/redfish/v1/CertificateLocationViews/" + shape
+    let a = uri + "/a"
+    let b = uri + "/b"
+    let denied = uri + "/denied"
+    route(routes, a, certificate_body("a", a, true))
+    route(routes, b, certificate_body("b", b, false))
+    route(routes, denied, {}, status=403)
+    let owner = base_entity("Locations", uri)
+    let items = []
+    let failures : Map[String, Json] = Map([])
+    let members = []
+    if shape == "ordered" {
+      owner["Links"] = { "Certificates": [link(b), link(a), link(a)] }
+      items.append([certificate_projection("b", b, false), certificate_projection("a", a, true), certificate_projection("a", a, true)])
+      members.append([b, a, a])
+    } else if shape == "partial" {
+      owner["Links"] = { "Certificates": [link(a), link(denied), link(b)] }
+      items.append([certificate_projection("a", a, true), certificate_projection("b", b, false)])
+      failures[denied] = "http"
+      members.append([a, denied, b])
+    }
+    route(routes, uri, @json.to_json(owner))
+    let expected = collection_observation(items, failures)
+    add_case(cases, id, "located", uri, expected, expected, [uri], members~, sort_members=true)
+  }
+}
+
+fn fixtures() -> (Array[Case], Map[String, (Int, String)]) raise {
+  let cases = []
+  let routes : Map[String, (Int, String)] = Map([])
+  route(routes, "/redfish/v1/", { "Id": "RootService" })
+  direct_fixtures(cases, routes)
+  collection_fixtures(cases, routes)
+  resolved_fixtures(cases, routes)
+  enrollment_link_fixtures(cases, routes)
+  location_link_fixtures(cases, routes)
+  assert_eq(cases.length(), 60)
+  (cases, routes)
+}
+
+async fn command(program : String, args : Array[String], cwd : String) -> String {
+  let result = @shell.Cmd(program, args, cwd~, env={ "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" }).output(timeout_ms=180000)
+  errdefer {
+    println("command failed: " + program + " " + @json.to_json(args).stringify())
+    println(result.stdout())
+    println(result.stderr())
+  }
+  result.check()
+  result.stdout().trim().to_owned()
+}
+
+async fn main {
+  let args = @env.args()
+  guard args.length() <= 2 else { fail("expected optional report path") }
+  let root = @shell.Cmd("git", ["rev-parse", "--show-toplevel"]).output(); root.check()
+  let repo = root.stdout().trim().to_owned()
+  let (cases, routes) = fixtures()
+  let manifest = "/redfish/v1/CertificateServiceReadTests"
+  route(routes, manifest, { "Cases": @json.to_json(cases.map(c => ({ "ID": @json.to_json(c.id), "URI": @json.to_json(c.uri), "Kind": @json.to_json(c.kind) } : Json))) })
+  let tmp = @fs.tmpdir(prefix="moonredfish-certificate-service-")
+  defer @fs.rmdir(tmp, recursive=true)
+  let go_build = ["build", "-mod=readonly", "-o", tmp + "/gofish-compare", "."]
+  let native_build = ["build", "--target", "native", "--release", "--deny-warn", "--frozen", "examples/compare"]
+  ignore(command("go", go_build, repo + "/tools/gofish"))
+  ignore(command("moon", native_build, repo))
+  let builds : Json = [
+    { "program": "go", "args": @json.to_json(go_build), "cwd": @json.to_json(repo + "/tools/gofish") },
+    { "program": "moon", "args": @json.to_json(native_build), "cwd": @json.to_json(repo) },
+  ]
+  let adapters : Map[String, Json] = Map([])
+  for client in ["moonredfish", "gofish"] {
+    let binary = if client == "moonredfish" { repo + "/_build/native/release/build/examples/compare/compare.exe" } else { tmp + "/gofish-compare" }
+    let before = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+    let go_info = if client == "gofish" { command("go", ["version", "-m", binary], repo) } else { "" }
+    let server = @http.Server(@socket.Addr::new(0x7f000001, 0))
+    defer server.close()
+    let requests : Array[String] = []
+    let unexpected : Array[String] = []
+    @async.with_task_group(async fn(group) {
+      group.spawn_bg(async fn() {
+        server.run_forever(async fn(request, conn) {
+          if request.meth != Get || !routes.contains(request.path) { unexpected.push(request.path) }
+          requests.push(request.path)
+          let (status, body) = routes.get(request.path).unwrap_or((405, "{}"))
+          conn.send_response(status, "Synthetic", extra_headers={ "Content-Type": "application/json", "Content-Length": @utf8.encode(body).length().to_string(), "Connection": "close" })
+          conn.write_string(body)
+          conn.end_response()
+        })
+      })
+      let argv = ["certificate-service", "http://127.0.0.1:" + server.addr.port().to_string(), "-"]
+      guard @json.parse(command(binary, argv, repo)) is { "cases": Object(values), .. } else { fail("adapter output") }
+      let after = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+      assert_eq(before, after)
+      assert_eq(values.length(), 60)
+      let startup = if client == "gofish" { ["/redfish/v1/", manifest] } else { [manifest] }
+      assert_eq(requests[:startup.length()].to_owned(), startup)
+      let mut offset = startup.length()
+      for case in cases {
+        assert_eq(values[case.id], case.expected[client], msg=client + ": " + case.id)
+        let prefix = case.prefix[client]
+        assert_eq(requests[offset:offset + prefix.length()].to_owned(), prefix, msg=client + ": prefix " + case.id)
+        offset += prefix.length()
+        let observed = requests[offset:offset + case.members[client].length()].to_owned()
+        let expected = case.members[client].copy()
+        if client == "gofish" && case.sort_members { observed.sort(); expected.sort() }
+        assert_eq(observed, expected, msg=client + ": members " + case.id)
+        offset += expected.length()
+      }
+      assert_eq(offset, requests.length())
+      assert_eq(unexpected, [])
+      adapters[client] = {
+        "observations": @json.to_json(values), "request_sequence": @json.to_json(requests),
+        "execution": { "program": @json.to_json(binary), "args": @json.to_json(argv), "cwd": @json.to_json(repo), "sha256_before": @json.to_json(before), "sha256_after": @json.to_json(after), "go_build_info": @json.to_json(go_info) },
+      }
+      group.return_immediately()
+    })
+    println(client + ": 60 certificate service observations and GET sequences verified; executed binary digest stable")
+  }
+  let summary : Map[String, Int] = Map([])
+  let observations = []
+  for case in cases {
+    let native = case.expected["moonredfish"]
+    let go = case.expected["gofish"]
+    let relation = if native == go {
+      "same_selected_observation"
+    } else if native is { "ok": false, .. } && go is { "ok": false, .. } {
+      "both_reject"
+    } else {
+      "known_difference"
+    }
+    summary[relation] = summary.get(relation).unwrap_or(0) + 1
+    observations.push({
+      "id": @json.to_json(case.id), "kind": @json.to_json(case.kind), "uri": @json.to_json(case.uri),
+      "expected": @json.to_json(case.expected), "expected_request_prefix": @json.to_json(case.prefix),
+      "expected_member_requests": @json.to_json(case.members), "relation": @json.to_json(relation),
+    })
+  }
+  assert_eq(summary.get("same_selected_observation"), Some(47))
+  assert_eq(summary.get("both_reject"), Some(10))
+  assert_eq(summary.get("known_difference"), Some(3))
+  let paths = [
+    "certificate_service.mbt", "certificate_locations.mbt", "certificate_enrollment.mbt", "certificate_enrollment_config.mbt", "certificate_enrollment_config_test.mbt", "certificate_enrollment_links.mbt", "certificate_service_test.mbt",
+    "certificate_links.mbt", "certificate_inventory.mbt", "certificate_types.mbt", "resource_metadata.mbt", "typed_collections.mbt", "resolved_link.mbt", "service_links.mbt", "model_decode.mbt", "inventory_fields.mbt", "moonredfish.mbt", "diagnostics.mbt", "moon.mod", "moon.pkg", "pkg.generated.mbti",
+    "examples/compare/certificate_service.mbt", "examples/compare/main.mbt", "examples/compare/moon.pkg", "tools/gofish/certificate_service.go", "tools/gofish/main.go", "tools/gofish/go.mod", "tools/gofish/go.sum", "tools/test_certificate_service.mbtx", ".github/workflows/ci.yml",
+  ]
+  let source : Map[String, Json] = Map([])
+  for path in paths { source[path] = @json.to_json(command("shasum", ["-a", "256", repo + "/" + path], repo)[0:64].to_owned()) }
+  let wire : Map[String, Json] = Map([])
+  let hashes : Map[String, Json] = Map([])
+  for uri, (status, body) in routes {
+    let digest = @shell.Cmd("shasum", ["-a", "256"], stdin=Text(body)).output()
+    digest.check()
+    hashes[uri] = @json.to_json(digest.stdout()[0:64].to_owned())
+    wire[uri] = { "status": @json.to_json(status), "body": @json.to_json(body) }
+  }
+  let matrix = @json.parse(@fs.read_text(repo + "/docs/gofish/api-v0.27.0.json"))
+  guard matrix is { "reference": reference, .. } else { fail("reference") }
+  let cache = command("go", ["env", "GOMODCACHE"], repo + "/tools/gofish")
+  let refs : Map[String, Json] = Map([])
+  for file in ["schemas/certificateservice.go", "schemas/certificatelocations.go", "schemas/certificateenrollment.go", "schemas/certificate.go", "schemas/collection.go", "schemas/entity.go", "schemas/types.go"] {
+    refs[file] = @json.to_json(command("shasum", ["-a", "256", cache + "/github.com/stmcginnis/gofish@v0.27.0/" + file], repo)[0:64].to_owned())
+  }
+  let report : Json = {
+    "reference": reference, "reference_source_sha256": @json.to_json(refs),
+    "subject_commit": @json.to_json(command("git", ["rev-parse", "HEAD"], repo)),
+    "subject_parent_commit": @json.to_json(command("git", ["rev-parse", "HEAD^"], repo)),
+    "subject_worktree_status": @json.to_json(command("git", ["status", "--porcelain=v1"], repo)),
+    "environment": { "os": @json.to_json(command("uname", ["-s"], repo)), "arch": @json.to_json(command("uname", ["-m"], repo)), "go": @json.to_json(command("go", ["version"], repo)), "moon": @json.to_json(command("moon", ["version", "--all"], repo)) },
+    "build_commands": builds,
+    "execution_environment": { "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" },
+    "scope": "CertificateService, CertificateLocations and non-secret CertificateEnrollment direct reads, collections, three resolved singleton links, enrollment certificate links and location link arrays. Includes all three non-secret ACME and seventeen non-secret CSR fields, unknown strings, null/empty arrays, signed Int64 KeyBitLength and unsigned UInt64 renewal boundaries. Same synthetic GET-only inputs; selected scalar/OEM/slice/pointer observations, nil and consume-once behavior, pagination/duplicates/inline items and partial failures. Native sequential requests exact; Go concurrent member requests checked by multiplicity. EABKey, ChallengePassword, SCEP configuration, updates, GenerateCSR, replacement, full errors/scheduling and complete A-DATA remain open. Three /outside paths retain native safety differences; zero DMTF exceptions; actual binaries hashed before and after execution.",
+    "item_ids": [
+      "schemas::function::GetCertificateService", "schemas::function::ListReferencedCertificateServices",
+      "schemas::method::*CertificateService.CertificateEnrollments", "schemas::method::*CertificateService.CertificateLocations", "schemas::method::*CertificateService.EnrollmentCACertificates",
+      "schemas::function::GetCertificateLocations", "schemas::function::ListReferencedCertificateLocations", "schemas::method::*CertificateLocations.Certificates",
+      "schemas::function::GetCertificateEnrollment", "schemas::function::ListReferencedCertificateEnrollments",
+      "schemas::type::ACMEConfiguration", "schemas::type::CSRParameters",
+      "schemas::field::CertificateEnrollment.ACME", "schemas::field::CertificateEnrollment.CSRParameters", "schemas::field::CSRParameters.KeyBitLength",
+      "schemas::method::*CertificateEnrollment.CACertificates", "schemas::method::*CertificateEnrollment.EnrolledCertificate", "schemas::method::*CertificateEnrollment.EnrolledCertificateLocation",
+    ],
+    "summary": @json.to_json(summary), "cases": @json.to_json(observations), "adapters": @json.to_json(adapters),
+    "source_sha256": @json.to_json(source), "wire_fixtures": @json.to_json(wire), "fixtures_sha256": @json.to_json(hashes),
+  }
+  if args.length() == 2 { @fs.write_text(args[1], report.stringify(indent=2) + "\n") }
+  println("60 certificate service cases: 47 selected agreements, ten both reject, three retained path differences; zero exceptions")
+}

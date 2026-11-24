@@ -1,0 +1,68 @@
+///|
+fn[T : Show] reported(field : @moonredfish.Field[T]) -> String {
+  match field {
+    Value(value) => value.to_string()
+    Missing => "not reported"
+    Null => "null"
+  }
+}
+
+///|
+fn[T] readable(result : @moonredfish.TypedCollection[T]) -> Array[T] {
+  if result.collection_error() is Some(error) {
+    println(error.to_string())
+  }
+  result.items.value().unwrap_or([])
+}
+
+///|
+async fn main {
+  let client = @moonredfish.Client::from_inventory(inventory_snapshot())
+  let root = client.service_root()
+  for system in readable(client.list_systems(root)) {
+    println("System " + system.resource.uri)
+    for cpu in readable(system.processors(client)) {
+      if cpu.processor_type is Value("CPU") {
+        println(
+          "  CPU \{reported(cpu.model)} cores=\{reported(cpu.total_cores)}",
+        )
+      }
+    }
+    for dimm in readable(system.memory(client)) {
+      println(
+        "  DIMM \{reported(dimm.device_locator)} capacity_MiB=\{reported(dimm.capacity_mib)}",
+      )
+    }
+    for storage in client.storage(system.resource).value().unwrap_or([]) {
+      for volume in readable(storage.volumes(client)) {
+        println("  Volume \{volume.resource.uri} \{reported(volume.raid_type)}")
+        for disk in readable(volume.drives(client)) {
+          println(
+            "    member \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
+          )
+        }
+        for disk in readable(volume.dedicated_spare_drives(client)) {
+          println(
+            "    spare \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
+          )
+        }
+        for controller in readable(volume.controllers(client)) {
+          println(
+            "    controller \{reported(controller.model)} firmware=\{reported(controller.firmware_version)}",
+          )
+        }
+      }
+    }
+  }
+  for resource in client.chassis() {
+    let chassis = resource.chassis_info()
+    if chassis.status is Value(status) {
+      println("Chassis \{resource.uri} health=\{reported(status.health)}")
+    }
+    for sensor in readable(chassis.sensors(client)) {
+      println(
+        "  \{reported(sensor.reading_type)} \{reported(sensor.reading)} \{reported(sensor.reading_units)}",
+      )
+    }
+  }
+}

@@ -1,0 +1,202 @@
+----
+import {
+  "moonbitlang/core/async", "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http", "moonbitlang/core/async/shell",
+  "moonbitlang/core/async/socket", "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env", "moonbitlang/core/json",
+}
+----
+
+// Two actual GetObjects-based certificate link-array navigations. Synthetic GETs only.
+// Usage: moon run tools/test_certificate_link_arrays.mbtx [report.json]
+struct Case {
+  id : String
+  kind : String
+  uri : String
+  input : Json
+  expected : Map[String, Json]
+  prefix : Array[String]
+  members : Map[String, Array[String]]
+}
+
+fn route(routes : Map[String, (Int, String)], uri : String, body : Json, status~ : Int = 200) -> Unit {
+  routes[uri] = (status, body.stringify())
+}
+fn link(uri : String) -> Json { { "@odata.id": @json.to_json(uri) } }
+fn certificate(id : String, uri : String, full : Bool) -> Json {
+  let fields : Map[String, Json] = Map([("Id", @json.to_json(id)), ("@odata.id", @json.to_json(uri))])
+  if full {
+    fields["CertificateString"] = @json.to_json("synthetic-" + id)
+    fields["Fingerprint"] = "aa:01"
+    fields["CertificateUsageTypes"] = ["Web", "BIOS", "Web"]
+    fields["SPDM"] = { "SlotId": 3 }
+  }
+  fields["Links"] = { "Subjects": [link("/redfish/v1/MustNotRecurse")] }
+  @json.to_json(fields)
+}
+fn projection(id : String, uri : String, full : Bool) -> Json {
+  {
+    "uri": @json.to_json(uri), "id": @json.to_json(id),
+    "CertificateString": { "state": "value", "value": @json.to_json(if full { "synthetic-" + id } else { "" }) },
+    "Fingerprint": { "state": "value", "value": @json.to_json(if full { "aa:01" } else { "" }) },
+    "CertificateUsageTypes": if full { { "state": "value", "value": ["Web", "BIOS", "Web"] } } else { { "state": "nil" } },
+    "SPDM.SlotId": if full { { "state": "value", "value": 3 } } else { { "state": "nil" } },
+  }
+}
+fn observation(items : Array[Json], errors : Map[String, Json]) -> Json {
+  {
+    "ok": errors.is_empty(), "error": @json.to_json(if errors.is_empty() { "" } else { "collection" }),
+    "value": { "items": if items.is_empty() { { "state": "nil" } } else { { "state": "value", "value": @json.to_json(items) } }, "failures": @json.to_json(errors) },
+  }
+}
+
+fn fixtures() -> (Array[Case], Map[String, (Int, String)]) raise {
+  let cases = []
+  let routes : Map[String, (Int, String)] = Map([])
+  route(routes, "/redfish/v1/", { "Id": "RootService" })
+  route(routes, "/outside", certificate("outside", "/outside", false))
+  for kind in ["located", "subjects"] {
+    let key = if kind == "located" { "Certificates" } else { "Subjects" }
+    for shape in ["missing_links", "null_links", "missing_array", "null_array", "empty", "ordered_duplicates", "href", "empty_id_href", "inline_requires_get", "partial", "all_failed", "duplicate_failed", "nonrecursive", "rejected_path"] {
+      let id = kind + "_" + shape
+      let uri = "/redfish/v1/CertificateArrayOwners/" + id
+      let a = "/redfish/v1/CertificateArrayItems/" + id + "/a"
+      let b = "/redfish/v1/CertificateArrayItems/" + id + "/b"
+      let denied = "/redfish/v1/CertificateArrayItems/" + id + "/denied"
+      let owner : Map[String, Json] = Map([("@odata.id", @json.to_json(uri)), ("Id", "Owner"), ("Certificates", link("/redfish/v1/MustNotUseCollection"))])
+      let links : Map[String, Json] = Map([])
+      let selected = []
+      let items = []
+      let errors : Map[String, Json] = Map([])
+      let members = []
+      route(routes, a, certificate("a", a, true)); route(routes, b, certificate("b", b, false)); route(routes, denied, {}, status=403)
+      match shape {
+        "missing_links" | "null_links" | "missing_array" | "null_array" | "empty" => ()
+        "ordered_duplicates" => {
+          selected.append([link(b), link(a), link(a)])
+          members.append([b, a, a]); items.append([projection("b", b, false), projection("a", a, true), projection("a", a, true)])
+        }
+        "href" => { selected.push({ "href": @json.to_json(a) }); members.push(a); items.push(projection("a", a, true)) }
+        "empty_id_href" => { selected.push({ "@odata.id": "", "href": @json.to_json(a) }); members.push(a); items.push(projection("a", a, true)) }
+        "inline_requires_get" => {
+          selected.push({ "@odata.id": @json.to_json(a), "Id": "MustNotUseInline", "CertificateString": "MustNotUseInline" })
+          members.push(a); items.push(projection("a", a, true))
+        }
+        "partial" => {
+          selected.append([link(a), link(denied), link(b)])
+          members.append([a, denied, b]); items.append([projection("a", a, true), projection("b", b, false)]); errors[denied] = "http"
+        }
+        "all_failed" | "duplicate_failed" => {
+          selected.push(link(denied)); members.push(denied); errors[denied] = "http"
+          if shape == "duplicate_failed" { selected.push(link(denied)); members.push(denied) }
+        }
+        "nonrecursive" => { selected.push(link(a)); members.push(a); items.push(projection("a", a, true)) }
+        "rejected_path" => {
+          selected.append([link(a), link("/outside")]); members.push(a); items.push(projection("a", a, true)); errors["/outside"] = "invalid_path"
+        }
+        _ => fail("unknown shape")
+      }
+      if shape == "null_array" { links[key] = @json.null } else if !["missing_links", "null_links", "missing_array"].contains(shape) { links[key] = @json.to_json(selected) }
+      links[if kind == "located" { "Subjects" } else { "Certificates" }] = [link("/redfish/v1/MustNotUseOtherArray")]
+      if shape == "null_links" { owner["Links"] = @json.null } else if shape != "missing_links" { owner["Links"] = @json.to_json(links) }
+      let input = @json.to_json(owner)
+      route(routes, uri, input)
+      let native = observation(items, errors)
+      let go_items = items.copy(); let go_members = members.copy()
+      if shape == "rejected_path" { go_items.push(projection("outside", "/outside", false)); go_members.push("/outside") }
+      let go = if shape == "rejected_path" { observation(go_items, Map([])) } else { native }
+      cases.push({ id, kind, uri, input, expected: { "moonredfish": native, "gofish": go }, prefix: [uri], members: { "moonredfish": members, "gofish": go_members } })
+    }
+  }
+  assert_eq(cases.length(), 28)
+  (cases, routes)
+}
+
+async fn command(program : String, args : Array[String], cwd : String) -> String {
+  let result = @shell.Cmd(program, args, cwd~, env={ "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" }).output(timeout_ms=180000)
+  result.check()
+  result.stdout().trim().to_owned()
+}
+
+async fn main {
+  let args = @env.args()
+  guard args.length() <= 2 else { fail("expected optional report path") }
+  let root = @shell.Cmd("git", ["rev-parse", "--show-toplevel"]).output(); root.check()
+  let repo = root.stdout().trim().to_owned()
+  let (cases, routes) = fixtures()
+  let manifest = "/redfish/v1/CertificateLinkArrayTests"
+  route(routes, manifest, { "Cases": @json.to_json(cases.map(c => ({ "ID": @json.to_json(c.id), "URI": @json.to_json(c.uri), "Kind": @json.to_json(c.kind) } : Json))) })
+  let tmp = @fs.tmpdir(prefix="moonredfish-certificate-link-arrays-")
+  defer @fs.rmdir(tmp, recursive=true)
+  let go_build = ["build", "-mod=readonly", "-o", tmp + "/gofish-compare", "."]
+  let native_build = ["build", "--target", "native", "--release", "--deny-warn", "--frozen", "examples/compare"]
+  ignore(command("go", go_build, repo + "/tools/gofish")); ignore(command("moon", native_build, repo))
+  let builds : Json = [ { "program": "go", "args": @json.to_json(go_build), "cwd": @json.to_json(repo + "/tools/gofish") }, { "program": "moon", "args": @json.to_json(native_build), "cwd": @json.to_json(repo) } ]
+  let adapters : Map[String, Json] = Map([])
+  for client in ["moonredfish", "gofish"] {
+    let binary = if client == "moonredfish" { repo + "/_build/native/release/build/examples/compare/compare.exe" } else { tmp + "/gofish-compare" }
+    let before = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+    let go_info = if client == "gofish" { command("go", ["version", "-m", binary], repo) } else { "" }
+    let server = @http.Server(@socket.Addr::new(0x7f000001, 0)); defer server.close()
+    let requests : Array[String] = []
+    let unexpected : Array[String] = []
+    @async.with_task_group(async fn(group) {
+      group.spawn_bg(async fn() {
+        server.run_forever(async fn(request, conn) {
+          if request.meth != Get || !routes.contains(request.path) { unexpected.push(request.path) }
+          requests.push(request.path)
+          let (status, body) = routes.get(request.path).unwrap_or((405, "{}"))
+          conn.send_response(status, "Synthetic", extra_headers={ "Content-Type": "application/json", "Content-Length": @utf8.encode(body).length().to_string(), "Connection": "close" })
+          conn.write_string(body); conn.end_response()
+        })
+      })
+      let argv = ["certificate-link-arrays", "http://127.0.0.1:" + server.addr.port().to_string(), "-"]
+      guard @json.parse(command(binary, argv, repo)) is { "cases": Object(values), .. } else { fail("adapter output") }
+      let after = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned(); assert_eq(before, after)
+      assert_eq(values.length(), 28)
+      let startup = if client == "gofish" { ["/redfish/v1/", manifest] } else { [manifest] }
+      assert_eq(requests[:startup.length()].to_owned(), startup)
+      let mut offset = startup.length()
+      for case in cases {
+        assert_eq(values[case.id], case.expected[client], msg=client + ": " + case.id)
+        assert_eq(requests[offset:offset + case.prefix.length()].to_owned(), case.prefix)
+        offset += case.prefix.length()
+        let observed = requests[offset:offset + case.members[client].length()].to_owned()
+        let expected = case.members[client].copy()
+        if client == "gofish" { observed.sort(); expected.sort() }
+        assert_eq(observed, expected, msg=client + ": member requests " + case.id)
+        offset += expected.length()
+      }
+      assert_eq(offset, requests.length()); assert_eq(unexpected, [])
+      adapters[client] = { "observations": @json.to_json(values), "request_sequence": @json.to_json(requests), "execution": { "program": @json.to_json(binary), "args": @json.to_json(argv), "cwd": @json.to_json(repo), "sha256_before": @json.to_json(before), "sha256_after": @json.to_json(after), "go_build_info": @json.to_json(go_info) } }
+      group.return_immediately()
+    })
+    println(client + ": 28 certificate link-array observations, owner GETs and member GET multiplicities verified; executed binary digest stable")
+  }
+  let observations = cases.map(c => ({ "id": @json.to_json(c.id), "kind": @json.to_json(c.kind), "uri": @json.to_json(c.uri), "input": c.input, "expected": @json.to_json(c.expected), "expected_request_prefix": @json.to_json(c.prefix), "expected_member_requests": @json.to_json(c.members), "relation": @json.to_json(if c.expected["moonredfish"] == c.expected["gofish"] { "same_selected_observation" } else { "known_difference" }) } : Json))
+  let paths = ["certificate_link_array_test.mbt", "examples/compare/certificate_link_arrays.mbt", "tools/gofish/certificate_link_arrays.go", "tools/test_certificate_link_arrays.mbtx", "certificate_links.mbt", "certificate_navigation_test.mbt", "certificate_inventory.mbt", "certificate_test.mbt", "typed_collections.mbt", "typed_collections_test.mbt", "key_collection.mbt", "resource_reads.mbt", "service_links.mbt", "model_decode.mbt", "inventory_fields.mbt", "inventory_links.mbt", "moonredfish.mbt", "diagnostics.mbt", "account_inventory.mbt", "account_links.mbt", "virtual_media_links.mbt", "moon.mod", "moon.pkg", "pkg.generated.mbti", "examples/compare/certificate_navigation.mbt", "examples/compare/typed_collections.mbt", "examples/compare/certificate.mbt", "examples/compare/resource_reads.mbt", "examples/compare/account.mbt", "examples/compare/virtual_media.mbt", "examples/compare/key_collection.mbt", "examples/compare/action_info.mbt", "examples/compare/pcie.mbt", "examples/compare/boot.mbt", "examples/compare/parity.mbt", "examples/compare/main.mbt", "examples/compare/moon.pkg", "tools/gofish/certificate_navigation.go", "tools/gofish/typed_collections.go", "tools/gofish/certificate.go", "tools/gofish/resource_reads.go", "tools/gofish/account.go", "tools/gofish/virtual_media.go", "tools/gofish/key_collection.go", "tools/gofish/action_info.go", "tools/gofish/pcie.go", "tools/gofish/boot.go", "tools/gofish/parity.go", "tools/gofish/main.go", "tools/gofish/go.mod", "tools/gofish/go.sum", "tools/test_certificate_navigation.mbtx", "tools/test_resource_reads.mbtx", ".github/workflows/ci.yml"]
+  let source : Map[String, Json] = Map([])
+  for path in paths { source[path] = @json.to_json(command("shasum", ["-a", "256", repo + "/" + path], repo)[0:64].to_owned()) }
+  let wire : Map[String, Json] = Map([])
+  let hashes : Map[String, Json] = Map([])
+  for uri, (status, body) in routes {
+    let digest = @shell.Cmd("shasum", ["-a", "256"], stdin=Text(body)).output(); digest.check()
+    hashes[uri] = @json.to_json(digest.stdout()[0:64].to_owned()); wire[uri] = { "status": @json.to_json(status), "body": @json.to_json(body) }
+  }
+  let matrix = @json.parse(@fs.read_text(repo + "/docs/gofish/api-v0.27.0.json"))
+  guard matrix is { "reference": reference, .. } else { fail("reference") }
+  let cache = command("go", ["env", "GOMODCACHE"], repo + "/tools/gofish")
+  let refs : Map[String, Json] = Map([])
+  for file in ["schemas/certificatelocations.go", "schemas/computersystem.go", "schemas/securebootdatabase.go", "schemas/manageraccount.go", "schemas/virtualmedia.go", "schemas/certificate.go", "schemas/collection.go", "schemas/entity.go", "schemas/types.go"] { refs[file] = @json.to_json(command("shasum", ["-a", "256", cache + "/github.com/stmcginnis/gofish@v0.27.0/" + file], repo)[0:64].to_owned()) }
+  let report : Json = {
+    "reference": reference, "reference_source_sha256": @json.to_json(refs),
+    "subject_commit": @json.to_json(command("git", ["rev-parse", "HEAD"], repo)), "subject_parent_commit": @json.to_json(command("git", ["rev-parse", "HEAD^"], repo)), "subject_worktree_status": @json.to_json(command("git", ["status", "--porcelain=v1"], repo)),
+    "environment": { "os": @json.to_json(command("uname", ["-s"], repo)), "arch": @json.to_json(command("uname", ["-m"], repo)), "go": @json.to_json(command("go", ["version"], repo)), "moon": @json.to_json(command("moon", ["version", "--all"], repo)) },
+    "build_commands": builds, "execution_environment": { "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" },
+    "scope": "Two existing GetObjects certificate link-array mappings: nil/order/duplicate GETs, href fallback, ignored inline fields, partial items and per-URI HTTP failures. Two non-Redfish path cases retain deliberate scope differences without an approved exception. Owner GET first; MoonBit members sequential, Go member multiplicities checked with actual order recorded. Full typed owner validation, empty URI/nil pointers, malformed Link decoding, complete errors/raw bytes, concurrency/scheduling and paths/limits remain gaps. Synthetic loopback GET only; zero DMTF exceptions; actual executable commands and before/after hashes; no historical identity backfill.",
+    "item_ids": ["schemas::method::*CertificateLocations.Certificates", "schemas::method::*Certificate.Subjects"],
+    "summary": { "same_selected_observation": 26, "known_difference": 2 }, "cases": @json.to_json(observations), "adapters": @json.to_json(adapters), "source_sha256": @json.to_json(source), "wire_fixtures": @json.to_json(wire), "fixtures_sha256": @json.to_json(hashes),
+  }
+  if args.length() == 2 { @fs.write_text(args[1], report.stringify(indent=2) + "\n") }
+  println("28 certificate link-array cases: 26 selected agreements, two retained path differences; full APIs and scheduling remain; zero exceptions")
+}

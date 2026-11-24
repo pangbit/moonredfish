@@ -25,6 +25,8 @@ jobs:
       - run: moon check --target native --deny-warn
       - run: moon test --target native --deny-warn
       - run: moon build --target native --release --deny-warn
+      - name: Run the packaged inventory example from a separate module
+        run: python3 tools/test_packaged_inventory.py
       - run: moon run examples/offline --target native
       - run: moon run examples/hardware --target native
       - run: moon run examples/extended --target native
@@ -45,9 +47,37 @@ jobs:
           python3 tools/test_pcie.py
           python3 tools/test_boot.py
           python3 tools/test_task.py
-          python3 tools/test_certificate.py
-          python3 tools/test_virtual_media.py
+          moon run tools/test_resource_reads.mbtx
+          moon run tools/test_typed_collections.mbtx
+          moon run tools/test_account_navigation.mbtx
+          moon run tools/test_account_settings.mbtx
+          moon run tools/test_account_service.mbtx
+          moon run tools/test_account_policy.mbtx
+          moon run tools/test_account_mfa.mbtx
+          moon run tools/test_external_account_provider.mbtx
+          moon run tools/test_service_links.mbtx
+          moon run tools/test_certificate_navigation.mbtx
+          moon run tools/test_certificate_link_arrays.mbtx
+          moon run tools/test_certificate_service.mbtx
+          moon run tools/test_virtual_media_navigation.mbtx
+          moon run tools/test_virtual_media_reads.mbtx
           python3 tools/test_action_info.py
+          python3 tools/test_account.py
+          moon run tools/test_key.mbtx
+          moon run tools/test_key_policy.mbtx
+          moon run tools/test_key_service.mbtx
+          moon run tools/test_session_service.mbtx
+          moon run tools/test_settings.mbtx
+          moon run tools/test_settings_attributes.mbtx
+          moon run tools/test_task_service.mbtx
+          moon run tools/test_task_metadata.mbtx
+          moon run tools/test_virtual_media_metadata.mbtx
+          moon run tools/test_boot_option.mbtx
+          moon run tools/test_secure_boot.mbtx
+          moon run tools/test_secure_boot_database.mbtx
+          moon run tools/test_signature.mbtx
+          moon run tools/test_simple_storage.mbtx
+          moon run tools/test_key_collection.mbtx
       - run: moon info --target native
       - run: moon fmt --check
       - run: git diff --exit-code

@@ -1,0 +1,228 @@
+----
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/async/shell",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+// Actual direct collection reads against pinned GoFish. Synthetic loopback only.
+// Usage: moon run tools/test_typed_collections.mbtx [report.json]
+struct Case {
+  id : String
+  kind : String
+  uri : String
+  items : Array[Json]
+  failures : Map[String, (String, String)]
+  requests : Array[String]
+}
+
+fn clone_object(value : Json) -> Map[String, Json] raise {
+  guard @json.parse(value.stringify()) is Object(fields) else { fail("object") }
+  fields
+}
+
+fn entity(body : Json, id : String, uri : String) -> Json raise {
+  let fields = clone_object(body)
+  fields["Id"] = @json.to_json(id)
+  fields["Name"] = "Synthetic resource"
+  if uri == "" { fields.remove("@odata.id") } else { fields["@odata.id"] = @json.to_json(uri) }
+  @json.to_json(fields)
+}
+
+fn projection(value : Json, id : String, uri : String, kind : String, full : Bool) -> Json raise {
+  let fields = clone_object(value)
+  fields["id"] = @json.to_json(id)
+  fields["uri"] = @json.to_json(uri)
+  if kind == "certificate" { fields["SPDM.SlotId"] = if full { { "state": "value", "value": 3 } } else { { "state": "nil" } } }
+  @json.to_json(fields)
+}
+
+fn route(routes : Map[String, (Int, String)], uri : String, body : Json, status~ : Int = 200) -> Unit { routes[uri] = (status, body.stringify()) }
+fn link(uri : String) -> Json { { "@odata.id": @json.to_json(uri) } }
+
+fn fixtures(baseline : Json) -> (Array[Case], Map[String, (Int, String)]) raise {
+  guard baseline is { "cases": Array(old), "adapters": { "gofish": { "observations": Object(go), .. }, .. }, .. } else { fail("baseline") }
+  let bodies : Map[String, Json] = Map([])
+  for case in old { guard case is { "id": String(id), "input": input, .. } else { fail("baseline case") }; bodies[id] = input }
+  let cases = []
+  let routes : Map[String, (Int, String)] = Map([])
+  route(routes, "/redfish/v1/", { "Id": "RootService" })
+  for kind in ["account", "role", "certificate"] {
+    let full = bodies[kind + "_full"]
+    let defaults = bodies[kind + "_null"]
+    guard go[kind + "_full"] is { "value": full_value, .. } && go[kind + "_null"] is { "value": null_value, .. } else { fail("baseline value") }
+    let base = "/redfish/v1/TypedCollections/" + kind + "/"
+    let members = "/redfish/v1/TypedItems/" + kind + "/"
+    let a = members + "a"
+    let b = members + "b"
+    route(routes, a, entity(full, "a", a))
+    route(routes, b, entity(defaults, "b", b))
+    let pa = projection(full_value, "a", a, kind, true)
+    let pb = projection(null_value, "b", b, kind, false)
+    let inline = entity(full, "inline", "")
+    let pi = projection(full_value, "inline", "", kind, true)
+    cases.push({ id: kind + "_empty_link", kind, uri: "", items: [], failures: Map([]), requests: [] })
+    for (name, body) in ([ ("empty", { "Members": [] }), ("missing_members", {}), ("null_members", { "Members": null }) ] : Array[(String, Json)]) {
+      let uri = base + name
+      route(routes, uri, body)
+      cases.push({ id: kind + "_" + name, kind, uri, items: [], failures: Map([]), requests: [uri] })
+    }
+    let uri = base + "ordered_inline_duplicates"
+    route(routes, uri, { "Members": [inline, null, {}, link(b), link(a), link(a)] })
+    cases.push({ id: kind + "_ordered_inline_duplicates", kind, uri, items: [pi, pb, pa, pa], failures: Map([]), requests: [uri, b, a, a] })
+    let uri = base + "pagination"
+    let next = uri + "?page=2&opaque=a%2Fb"
+    route(routes, uri, { "Members": [link(b), inline], "Members@odata.nextLink": @json.to_json(next) })
+    route(routes, next, { "Members": [link(a), link(b)] })
+    cases.push({ id: kind + "_pagination", kind, uri, items: [pb, pi, pa, pb], failures: Map([]), requests: [uri, next, b, a, b] })
+    let denied = members + "denied"
+    let malformed = members + "malformed"
+    route(routes, denied, {}, status=403)
+    let invalid_fields : Map[String, Json] = Map([])
+    invalid_fields[if kind == "account" { "UserName" } else if kind == "role" { "RoleId" } else { "CertificateString" }] = 7
+    let invalid = @json.to_json(invalid_fields)
+    route(routes, malformed, entity(invalid, "malformed", malformed))
+    let uri = base + "member_failure"
+    route(routes, uri, { "Members": [link(a), link(denied), link(malformed), link(b)] })
+    cases.push({ id: kind + "_member_failure", kind, uri, items: [pa, pb], failures: Map([(denied, ("http", "http")), (malformed, ("invalid_response", "json_type"))]), requests: [uri, a, denied, malformed, b] })
+    let uri = base + "later_page_failure"
+    let next = uri + "?page=2"
+    route(routes, uri, { "Members": [inline, link(a)], "Members@odata.nextLink": @json.to_json(next) })
+    route(routes, next, {}, status=403)
+    cases.push({ id: kind + "_later_page_failure", kind, uri, items: [pi, pa], failures: Map([(uri, ("http", "http"))]), requests: [uri, next, a] })
+    let uri = base + "malformed_page"
+    route(routes, uri, { "Members": [inline, invalid] })
+    cases.push({ id: kind + "_malformed_page", kind, uri, items: [], failures: Map([(uri, ("invalid_response", "json_type"))]), requests: [uri] })
+    let uri = base + "inline_error"
+    let error_uri = members + "inline-error"
+    let errored = clone_object(entity(full, "inline-error", error_uri))
+    errored["@Message.ExtendedInfo"] = [{ "MessageId": "Synthetic.1.Error", "Message": "Synthetic fixture" }]
+    route(routes, uri, { "Members": [inline, @json.to_json(errored)] })
+    cases.push({ id: kind + "_inline_error", kind, uri, items: [pi], failures: Map([(error_uri, ("invalid_response", "redfish"))]), requests: [uri] })
+    let uri = base + "pagination_loop"
+    route(routes, uri, { "Members": [inline], "Members@odata.nextLink": @json.to_json(uri) })
+    cases.push({ id: kind + "_pagination_loop", kind, uri, items: [pi], failures: Map([(uri, ("pagination_cycle", "other"))]), requests: [uri] })
+  }
+  assert_eq(cases.length(), 33)
+  (cases, routes)
+}
+
+async fn command(program : String, args : Array[String], cwd : String) -> String {
+  let result = @shell.Cmd(program, args, cwd~, env={ "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" }).output(timeout_ms=180000)
+  result.check()
+  result.stdout().trim().to_owned()
+}
+
+fn verify(case : Case, observation : Json, client : String) -> Unit raise {
+  let errors : Map[String, Json] = Map([])
+  for uri, (native, go) in case.failures { errors[uri] = @json.to_json(if client == "moonredfish" { native } else { go }) }
+  let expected : Json = {
+    "ok": errors.is_empty(), "error": @json.to_json(if errors.is_empty() { "" } else { "collection" }),
+    "value": { "items": if case.items.is_empty() { { "state": "nil" } } else { { "state": "value", "value": @json.to_json(case.items) } }, "failures": @json.to_json(errors) },
+  }
+  assert_eq(observation, expected, msg=client + ": " + case.id)
+}
+
+async fn main {
+  let args = @env.args()
+  guard args.length() <= 2 else { fail("expected optional report path") }
+  let root = @shell.Cmd("git", ["rev-parse", "--show-toplevel"]).output(); root.check()
+  let repo = root.stdout().trim().to_owned()
+  let baseline = @json.parse(@fs.read_text(repo + "/tools/fixtures/typed-collection-items.json"))
+  let (cases, routes) = fixtures(baseline)
+  let manifest = "/redfish/v1/TypedCollectionTests"
+  route(routes, manifest, { "Cases": @json.to_json(cases.map(c => ({ "ID": @json.to_json(c.id), "URI": @json.to_json(c.uri), "Kind": @json.to_json(c.kind) } : Json))) })
+  let tmp = @fs.tmpdir(prefix="moonredfish-typed-collections-")
+  defer @fs.rmdir(tmp, recursive=true)
+  let go_build = ["build", "-mod=readonly", "-o", tmp + "/gofish-compare", "."]
+  let native_build = ["build", "--target", "native", "--release", "--deny-warn", "--frozen", "examples/compare"]
+  ignore(command("go", go_build, repo + "/tools/gofish"))
+  ignore(command("moon", native_build, repo))
+  let builds : Json = [ { "program": "go", "args": @json.to_json(go_build), "cwd": @json.to_json(repo + "/tools/gofish") }, { "program": "moon", "args": @json.to_json(native_build), "cwd": @json.to_json(repo) } ]
+  let adapters : Map[String, Json] = Map([])
+  for client in ["moonredfish", "gofish"] {
+    let binary = if client == "moonredfish" { repo + "/_build/native/release/build/examples/compare/compare.exe" } else { tmp + "/gofish-compare" }
+    let before = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+    let go_info = if client == "gofish" { command("go", ["version", "-m", binary], repo) } else { "" }
+    let server = @http.Server(@socket.Addr::new(0x7f000001, 0))
+    defer server.close()
+    let requests : Array[String] = []
+    let unexpected : Array[String] = []
+    @async.with_task_group(async fn(group) {
+      group.spawn_bg(async fn() {
+        server.run_forever(async fn(request, conn) {
+          if request.meth != Get || !routes.contains(request.path) { unexpected.push(request.path) }
+          requests.push(request.path)
+          let (status, body) = routes.get(request.path).unwrap_or((405, "{}"))
+          conn.send_response(status, "Synthetic", extra_headers={ "Content-Type": "application/json", "Content-Length": @utf8.encode(body).length().to_string(), "Connection": "close" })
+          conn.write_string(body); conn.end_response()
+        })
+      })
+      let endpoint = "http://127.0.0.1:" + server.addr.port().to_string()
+      let argv = ["typed-collection", endpoint, "-"]
+      guard @json.parse(command(binary, argv, repo)) is { "cases": Object(values), .. } else { fail("adapter output") }
+      let after = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+      assert_eq(before, after)
+      assert_eq(values.length(), 33)
+      let startup = if client == "gofish" { ["/redfish/v1/", manifest] } else { [manifest] }
+      assert_eq(requests[:startup.length()].to_owned(), startup)
+      let mut offset = startup.length()
+      for case in cases {
+        verify(case, values[case.id], client)
+        let prefix = case.requests.filter(uri => uri.has_prefix("/redfish/v1/TypedCollections/"))
+        assert_eq(requests[offset:offset + prefix.length()].to_owned(), prefix)
+        let observed = requests[offset:offset + case.requests.length()].to_owned()
+        let expected = case.requests.copy()
+        observed.sort(); expected.sort(); assert_eq(observed, expected)
+        offset += expected.length()
+      }
+      assert_eq(offset, requests.length()); assert_eq(unexpected, [])
+      adapters[client] = { "observations": @json.to_json(values), "request_sequence": @json.to_json(requests), "execution": { "program": @json.to_json(binary), "args": @json.to_json(argv), "cwd": @json.to_json(repo), "sha256_before": @json.to_json(before), "sha256_after": @json.to_json(after), "go_build_info": @json.to_json(go_info) } }
+      group.return_immediately()
+    })
+    println(client + ": 33 direct typed collection observations and GET counts verified; executed binary digest stable")
+  }
+  guard adapters["moonredfish"] is { "observations": Object(native), .. } && adapters["gofish"] is { "observations": Object(go), .. } else { fail("observations") }
+  let summary : Map[String, Int] = Map([])
+  let observations : Array[Json] = []
+  for case in cases {
+    guard native[case.id] is { "value": { "items": ni, .. }, .. } && go[case.id] is { "value": { "items": gi, .. }, .. } else { fail("items") }
+    assert_eq(ni, gi)
+    let relation = if native[case.id] == go[case.id] { "same_selected_observation" } else { "error_representation_difference" }
+    summary[relation] = summary.get(relation).unwrap_or(0) + 1
+    observations.push({ "id": @json.to_json(case.id), "kind": @json.to_json(case.kind), "uri": @json.to_json(case.uri), "expected_items": @json.to_json(case.items), "expected_failures": @json.to_json(case.failures), "expected_requests": @json.to_json(case.requests), "relation": @json.to_json(relation) })
+  }
+  assert_eq(summary.get("same_selected_observation"), Some(21)); assert_eq(summary.get("error_representation_difference"), Some(12))
+  let paths = ["typed_collections.mbt", "typed_collections_test.mbt", "resource_reads.mbt", "account_inventory.mbt", "account_test.mbt", "certificate_inventory.mbt", "certificate_test.mbt", "model_decode.mbt", "inventory_fields.mbt", "moonredfish.mbt", "diagnostics.mbt", "moon.mod", "moon.pkg", "pkg.generated.mbti", "examples/compare/typed_collections.mbt", "examples/compare/certificate.mbt", "examples/compare/account.mbt", "examples/compare/key_collection.mbt", "examples/compare/action_info.mbt", "examples/compare/pcie.mbt", "examples/compare/parity.mbt", "examples/compare/main.mbt", "examples/compare/moon.pkg", "tools/gofish/typed_collections.go", "tools/gofish/certificate.go", "tools/gofish/account.go", "tools/gofish/key_collection.go", "tools/gofish/action_info.go", "tools/gofish/pcie.go", "tools/gofish/parity.go", "tools/gofish/boot.go", "tools/gofish/main.go", "tools/gofish/go.mod", "tools/gofish/go.sum", "tools/test_typed_collections.mbtx", "tools/fixtures/typed-collection-items.json", ".github/workflows/ci.yml"]
+  let source : Map[String, Json] = Map([])
+  for path in paths { source[path] = @json.to_json(command("shasum", ["-a", "256", repo + "/" + path], repo)[0:64].to_owned()) }
+  let wire : Map[String, Json] = Map([])
+  let hashes : Map[String, Json] = Map([])
+  for uri, (status, body) in routes {
+    let digest = @shell.Cmd("shasum", ["-a", "256"], stdin=Text(body)).output(); digest.check()
+    hashes[uri] = @json.to_json(digest.stdout()[0:64].to_owned())
+    wire[uri] = { "status": @json.to_json(status), "body": @json.to_json(body) }
+  }
+  let matrix = @json.parse(@fs.read_text(repo + "/docs/gofish/api-v0.27.0.json"))
+  guard matrix is { "reference": reference, .. } else { fail("reference") }
+  let cache = command("go", ["env", "GOMODCACHE"], repo + "/tools/gofish")
+  let refs : Map[String, Json] = Map([])
+  for file in ["manageraccount.go", "role.go", "certificate.go", "collection.go", "types.go", "entity.go"] { refs["schemas/" + file] = @json.to_json(command("shasum", ["-a", "256", cache + "/github.com/stmcginnis/gofish@v0.27.0/schemas/" + file], repo)[0:64].to_owned()) }
+  let report : Json = {
+    "reference": reference, "reference_source_sha256": @json.to_json(refs),
+    "subject_commit": @json.to_json(command("git", ["rev-parse", "HEAD"], repo)), "subject_parent_commit": @json.to_json(command("git", ["rev-parse", "HEAD^"], repo)), "subject_worktree_status": @json.to_json(command("git", ["status", "--porcelain=v1"], repo)),
+    "environment": { "os": @json.to_json(command("uname", ["-s"], repo)), "arch": @json.to_json(command("uname", ["-m"], repo)), "go": @json.to_json(command("go", ["version"], repo)), "moon": @json.to_json(command("moon", ["version", "--all"], repo)) },
+    "build_commands": builds, "execution_environment": { "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" },
+    "scope": "Three direct ListReferenced collection entry points with existing selected Account/Role/Certificate decoding. Source order, duplicates, inline members, pagination and partial results plus URI failures; sequential native resolution, existing path/budget/full decoder/error gaps retained. Existing owner navigation unchanged; synthetic GET-only loopback; zero DMTF exceptions. Executed native release and Go binaries hashed immediately before and after these actual commands; no historical hash backfill.",
+    "item_ids": ["schemas::function::ListReferencedManagerAccounts", "schemas::function::ListReferencedRoles", "schemas::function::ListReferencedCertificates"],
+    "summary": @json.to_json(summary), "cases": @json.to_json(observations), "adapters": @json.to_json(adapters), "source_sha256": @json.to_json(source), "wire_fixtures": @json.to_json(wire), "fixtures_sha256": @json.to_json(hashes),
+  }
+  if args.length() == 2 { @fs.write_text(args[1], report.stringify(indent=2) + "\n") }
+  println("33 direct collection cases: 21 selected agreements, 12 retained error representations; zero exceptions")
+}

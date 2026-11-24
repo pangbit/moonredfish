@@ -9,6 +9,134 @@ fn[T] count(field : @moonredfish.Field[Array[T]]) -> String {
 }
 
 ///|
+fn[T : Show] field_text(field : @moonredfish.Field[T]) -> String {
+  match field {
+    Missing => "missing"
+    Null => "null"
+    Value(value) => value.to_string()
+  }
+}
+
+///|
+fn offline_compute_inventory() -> Unit raise @moonredfish.RedfishError {
+  let fixtures : Array[(Json, Array[Json])] = [
+    (
+      {
+        "ProcessorSummary": { "Count": 2, "LogicalProcessorCount": 64 },
+        "MemorySummary": {
+          "TotalSystemMemoryGiB": 192.5,
+          "TotalSystemPersistentMemoryGiB": 32.25,
+        },
+      },
+      [
+        { "TotalCores": 32, "TotalEnabledCores": 24 },
+        { "TotalCores": 32, "TotalEnabledCores": 8 },
+      ],
+    ),
+    ({ "ProcessorSummary": { "Count": 1 } }, [{ "TotalCores": 16 }]),
+  ]
+  for index, fixture in fixtures {
+    let (system_body, processors) = fixture
+    let system_number = index + 1
+    let path = "/redfish/v1/Systems/demo-\{system_number}"
+    let system = @moonredfish.parse_resource(path, system_body).system_info()
+    println("offline synthetic system \{system_number}")
+    println(
+      "  physical processors=\{field_text(system.processor_count)}, logical processors=\{field_text(system.logical_processor_count)}",
+    )
+    println(
+      "  memory (GiB) volatile=\{field_text(system.total_memory_gib)}, persistent=\{field_text(system.total_persistent_memory_gib)}",
+    )
+    for index, body in processors {
+      let processor_number = index + 1
+      let processor = @moonredfish.parse_resource(
+        "\{path}/Processors/\{processor_number}",
+        body,
+      ).processor()
+      println(
+        "  processor \{processor_number} total cores=\{field_text(processor.total_cores)}, enabled cores=\{field_text(processor.total_enabled_cores)}",
+      )
+    }
+  }
+}
+
+///|
+fn offline_network_inventory() -> Unit raise @moonredfish.RedfishError {
+  let base = "/redfish/v1/Systems/demo/EthernetInterfaces"
+  let first = base + "/1"
+  let second = base + "/2"
+  let absent = base + "/unavailable"
+  let disconnected = base + "/3"
+  let unreported = base + "/4"
+  let inventory : Map[String, Json] = Map([
+    (first, { "MTUSize": 1500, "SpeedMbps": 2500 }),
+    (second, { "MTUSize": 9000, "SpeedMbps": 10000 }),
+    (disconnected, { "MTUSize": 9000, "SpeedMbps": 0 }),
+    (unreported, { "MTUSize": null }),
+  ])
+  let ports : Array[Json] = [
+    {
+      "LinkStatus": "LinkUp",
+      "CurrentSpeedGbps": 2.5,
+      "Links": {
+        "EthernetInterfaces": [
+          { "@odata.id": Json::string(second) },
+          { "@odata.id": Json::string(absent) },
+          { "@odata.id": Json::string(first) },
+        ],
+      },
+    },
+    {
+      "LinkStatus": "LinkDown",
+      "CurrentSpeedGbps": 0,
+      "Links": {
+        "EthernetInterfaces": [{ "@odata.id": Json::string(disconnected) }],
+      },
+    },
+    {
+      "CurrentSpeedGbps": null,
+      "Links": {
+        "EthernetInterfaces": [{ "@odata.id": Json::string(unreported) }],
+      },
+    },
+  ]
+  for index, port_body in ports {
+    let port_number = index + 1
+    let port = @moonredfish.parse_resource(
+      "/redfish/v1/Chassis/demo/NetworkAdapters/1/Ports/\{port_number}",
+      port_body,
+    ).port()
+    let advertised = port.ethernet_interface_links()
+    let interfaces : Array[@moonredfish.EthernetInterface] = []
+    let unavailable : Array[String] = []
+    for uri in advertised.value().unwrap_or([]) {
+      match inventory.get(uri) {
+        Some(body) =>
+          interfaces.push(
+            @moonredfish.parse_resource(uri, body).ethernet_interface(),
+          )
+        None => unavailable.push(uri)
+      }
+    }
+    println("offline synthetic network port \{port_number}")
+    println(
+      "  port link status=\{field_text(port.link_status)}, current speed (Gbps)=\{field_text(port.current_speed_gbps)}",
+    )
+    for ethernet in interfaces {
+      println(
+        "  interface \{ethernet.resource.uri}: MTU (bytes)=\{field_text(ethernet.mtu_size_bytes)}, speed (Mbps)=\{field_text(ethernet.speed_mbps)}",
+      )
+    }
+    for uri in unavailable {
+      println("  interface \{uri}: unavailable in fixture")
+    }
+    println(
+      "  advertised interfaces=\{count(advertised)}, read=\{interfaces.length()}, unavailable=\{unavailable.length()}",
+    )
+  }
+}
+
+///|
 async fn inventory(client : @moonredfish.Client) -> Unit {
   for system in client.systems() {
     let info = system.system_info()
@@ -78,6 +206,8 @@ async fn main {
       Null => println("temperature: null")
       Value(value) => println("temperature: \{value} Celsius")
     }
+    offline_compute_inventory()
+    offline_network_inventory()
   } else {
     guard args.length() == 2 else {
       fail("usage: hardware [https://authorized-bmc.example.invalid]")

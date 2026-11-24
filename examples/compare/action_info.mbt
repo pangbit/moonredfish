@@ -1,4 +1,40 @@
 ///|
+fn action_double_json(field : @moonredfish.Field[Double]) -> Json {
+  match field {
+    Missing => { "state": "missing" }
+    Null => { "state": "nil" }
+    Value(value) =>
+      {
+        "state": "value",
+        "value": @json.to_json(value),
+        "bits": @json.to_json(value.reinterpret_as_uint64().to_string()),
+      }
+  }
+}
+
+///|
+fn action_integer_json(field : @moonredfish.Field[Int64]) -> Json {
+  match field {
+    Missing => { "state": "missing" }
+    Null => { "state": "nil" }
+    Value(value) =>
+      {
+        "state": "value",
+        "value": Json::number(value.to_double(), repr=value.to_string()),
+      }
+  }
+}
+
+///|
+fn action_strings(field : @moonredfish.Field[Array[String]]) -> Json {
+  match field {
+    Missing => { "state": "missing" }
+    Null => { "state": "nil" }
+    Value(values) => { "state": "value", "value": @json.to_json(values) }
+  }
+}
+
+///|
 fn action_parameter_json(p : @moonredfish.ActionInfoParameter) -> Json {
   {
     "Name": parity_value(p.name),
@@ -6,11 +42,15 @@ fn action_parameter_json(p : @moonredfish.ActionInfoParameter) -> Json {
     "DefaultValue": parity_value(p.default_value),
     "ObjectDataType": parity_value(p.object_data_type),
     "AllowablePattern": parity_value(p.allowable_pattern),
-    "AllowableNumbers": parity_value(p.allowable_numbers),
-    "AllowableValueDescriptions": parity_value(p.allowable_value_descriptions),
-    "AllowableValues": parity_value(p.allowable_values),
+    "AllowableNumbers": action_strings(p.allowable_numbers),
+    "AllowableValueDescriptions": action_strings(p.allowable_value_descriptions),
+    "AllowableValues": action_strings(p.allowable_values),
     "NoDefaultValue": parity_value(p.no_default_value),
     "Required": parity_value(p.required),
+    "ArraySizeMaximum": action_integer_json(p.array_size_maximum),
+    "ArraySizeMinimum": action_integer_json(p.array_size_minimum),
+    "MaximumValue": action_double_json(p.maximum_value),
+    "MinimumValue": action_double_json(p.minimum_value),
   }
 }
 
@@ -20,7 +60,15 @@ fn action_info_json(info : @moonredfish.ActionInfo) -> Json {
     "uri": @json.to_json(info.resource.uri),
     "id": optional(info.resource.id),
     "fields": {
-      "Parameters": boot_items(info.parameters, action_parameter_json),
+      "Parameters": match info.parameters {
+        Missing => { "state": "missing" }
+        Null => { "state": "nil" }
+        Value(parameters) =>
+          {
+            "state": "value",
+            "value": @json.to_json(parameters.map(action_parameter_json)),
+          }
+      },
     },
   }
 }
@@ -61,13 +109,17 @@ async fn action_info_inventory(c : @moonredfish.Client) -> Json {
       let result = match kind {
         "info" => action_info_json(owner.action_info())
         "query" =>
-          parity_value(owner.action_info().param_values(name, data_type))
+          action_strings(owner.action_info().param_values(name, data_type))
         "system_reset" | "manager_reset" | "insert_info" =>
           action_info_result(c.action_info(owner, action))
         _ => fail("invalid action info operation")
       }
       { "ok": true, "error": "", "value": result }
     } catch {
+      @moonredfish.ActionInfoNotSupported =>
+        { "ok": false, "error": "unsupported", "value": @json.null }
+      @moonredfish.ParameterNotFound =>
+        { "ok": false, "error": "parameter_not_found", "value": @json.null }
       @moonredfish.InvalidResponse(_) =>
         { "ok": false, "error": "invalid_response", "value": @json.null }
       @moonredfish.InvalidPath =>

@@ -195,3 +195,40 @@ test "malformed embedded arrays and readings fail closed" {
     )
   }
 }
+
+///|
+test "processor maximum MHz requires a whole number" {
+  let uri = "/redfish/v1/Systems/Synthetic/Processors/1"
+  for value in ["3600.5", "3600.0000000000000001"] {
+    let raw = @json.parse(
+      "{\"MaxSpeedMHz\":\{value}}",
+      preserve_number_repr=true,
+    )
+    try @moonredfish.parse_resource(uri, raw).processor() catch {
+      @moonredfish.InvalidResponse(_) => ()
+      error => raise error
+    } noraise {
+      _ => fail("expected a fractional maximum clock speed to be rejected")
+    }
+  }
+  let zero = @moonredfish.parse_resource(uri, { "MaxSpeedMHz": 0 }).processor()
+  assert_eq(zero.max_speed_mhz.value(), Some(0.0))
+}
+
+///|
+test "legacy fan readings require integers and modern fan percent keeps fractions" {
+  let uri = "/redfish/v1/Chassis/Synthetic/Thermal"
+  let raw : Json = { "Fans": [{ "Reading": 1400.5, "ReadingUnits": "RPM" }] }
+  try @moonredfish.parse_resource(uri, raw).thermal() catch {
+    @moonredfish.InvalidResponse(_) => ()
+    error => raise error
+  } noraise {
+    _ => fail("expected a fractional legacy fan reading to be rejected")
+  }
+  let modern = @moonredfish.parse_resource(
+    "/redfish/v1/Chassis/Synthetic/ThermalSubsystem/Fans/1",
+    { "SpeedPercent": { "Reading": 42.5 } },
+  ).fan()
+  guard modern.speed_percent is Value(speed) else { fail("missing fan speed") }
+  assert_eq(speed.reading.value(), Some(42.5))
+}

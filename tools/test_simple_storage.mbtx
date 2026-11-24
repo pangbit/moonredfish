@@ -1,0 +1,368 @@
+----
+import {
+  "moonbitlang/core/async", "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http", "moonbitlang/core/async/shell",
+  "moonbitlang/core/async/socket", "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env", "moonbitlang/core/json",
+}
+----
+
+// SimpleStorage model, links and collection reads against pinned GoFish.
+// Usage: moon run tools/test_simple_storage.mbtx [report.json]
+struct Case {
+  id : String
+  operation : String
+  uri : String
+  input : Json
+  expected : Map[String, Json]
+  prefix : Map[String, Array[String]]
+  members : Map[String, Array[String]]
+  sort_members : Bool
+}
+fn add_case(
+  cases : Array[Case], id : String, operation : String, uri : String, input : Json,
+  native : Json, go : Json, prefix : Array[String], go_prefix? : Array[String],
+  members~ : Array[String] = [], go_members? : Array[String], sort_members~ : Bool = false,
+) -> Unit {
+  cases.push({ id, operation, uri, input,
+    expected: Map([("moonredfish", native), ("gofish", go)]),
+    prefix: Map([("moonredfish", prefix), ("gofish", go_prefix.unwrap_or(prefix))]),
+    members: Map([("moonredfish", members), ("gofish", go_members.unwrap_or(members))]), sort_members,
+  })
+}
+fn route(routes : Map[String, (Int, String)], uri : String, body : Json, status~ : Int = 200) -> Unit {
+  routes[uri] = (status, body.stringify())
+}
+fn link(uri : String) -> Json { { "@odata.id": @json.to_json(uri) } }
+fn success(value : Json) -> Json { { "ok": true, "error": "", "value": value } }
+fn failure(kind : String) -> Json { { "ok": false, "error": @json.to_json(kind), "value": null } }
+fn value(item : Json) -> Json { { "state": "value", "value": item } }
+fn scalar(fields : Map[String, Json], key : String) -> Json {
+  value(match fields.get(key) {
+    None | Some(Null) => ""
+    Some(String(item)) => @json.to_json(item)
+    _ => abort("invalid expected scalar")
+  })
+}
+fn oem(fields : Map[String, Json], _client : String) -> Json {
+  match fields.get("Oem") {
+    None => { "state": "missing" }
+    Some(Null) => { "state": "nil" }
+    Some(item) => value(item)
+  }
+}
+fn health(fields : Map[String, Json]) -> Json {
+  let status = match fields.get("Status") {
+    Some(Object(value)) => value
+    None | Some(Null) => Map([])
+    _ => abort("invalid expected status")
+  }
+  { "State": scalar(status, "State"), "Health": scalar(status, "Health"), "HealthRollup": scalar(status, "HealthRollup") }
+}
+fn capacity(fields : Map[String, Json]) -> Json {
+  match fields.get("CapacityBytes") {
+    None | Some(Null) => { "state": "nil" }
+    Some(Number(number, repr~)) => {
+      let decimal = match repr {
+        Some(text) => text
+        None => number.to_uint64().to_string()
+      }
+      { "state": "value", "decimal": @json.to_json(decimal) }
+    }
+    _ => abort("invalid expected capacity")
+  }
+}
+fn device_projection(input : Json, client : String) -> Json {
+  if input is Null { return device_projection({}, client) }
+  guard input is Object(fields) else { abort("expected device object") }
+  {
+    "CapacityBytes": capacity(fields), "Manufacturer": scalar(fields, "Manufacturer"),
+    "Model": scalar(fields, "Model"), "Name": scalar(fields, "Name"),
+    "Oem": oem(fields, client), "Status": health(fields),
+  }
+}
+fn devices_projection(fields : Map[String, Json], client : String) -> Json {
+  match fields.get("Devices") {
+    None | Some(Null) => { "state": "nil" }
+    Some(Array(items)) => value(@json.to_json(items.map(item => device_projection(item, client))))
+    _ => abort("invalid expected devices")
+  }
+}
+fn simple_projection(input : Json, uri : String, id : String, client : String) -> Json {
+  guard input is Object(fields) else { abort("expected simple storage object") }
+  {
+    "uri": @json.to_json(uri), "id": @json.to_json(id),
+    "fields": {
+      "Devices": devices_projection(fields, client),
+      "ODataContext": scalar(fields, "@odata.context"), "ODataType": scalar(fields, "@odata.type"),
+      "Oem": oem(fields, client), "Status": health(fields), "UefiDevicePath": scalar(fields, "UefiDevicePath"),
+    },
+  }
+}
+fn collection_observation(items : Array[Json], failures : Map[String, Json]) -> Json {
+  {
+    "ok": failures.is_empty(), "error": @json.to_json(if failures.is_empty() { "" } else { "collection" }),
+    "value": { "items": if items.is_empty() { { "state": "nil" } } else { value(@json.to_json(items)) }, "failures": @json.to_json(failures) },
+  }
+}
+fn simple_body(id : String, uri : String, full : Bool) -> Json {
+  let fields : Map[String, Json] = { "Id": @json.to_json(id), "@odata.id": @json.to_json(uri), "UefiDevicePath": "" }
+  if full {
+    fields["@odata.context"] = "/redfish/v1/$metadata#SimpleStorage.SimpleStorage"
+    fields["@odata.type"] = "#SimpleStorage.v1_3_2.SimpleStorage"
+    fields["Oem"] = { "Synthetic": true }
+    fields["UefiDevicePath"] = "PciRoot(0x0)/Pci(0x1,0x0)"
+    fields["Status"] = { "State": "Enabled", "Health": "OK", "HealthRollup": "Warning" }
+    fields["Devices"] = [
+      { "Name": "Disk", "Manufacturer": "Synthetic", "Model": "Future", "CapacityBytes": 1024, "Oem": { "Device": true }, "Status": { "State": "Absent", "Health": "Critical", "HealthRollup": "Critical" } },
+      null,
+    ]
+  }
+  @json.to_json(fields)
+}
+fn add_direct(cases : Array[Case], id : String, body : Json, error? : String = "") -> Unit {
+  let uri = if id == "outside" { "/outside/simple-storage" } else { "/redfish/v1/SimpleStorageReads/" + id }
+  guard simple_body(id, uri, false) is Object(defaults) else { abort("simple storage defaults") }
+  guard body is Object(body) else { abort("simple storage body") }
+  for key, value in body { defaults[key] = value }
+  let input = @json.to_json(defaults)
+  let native = if error == "json_type" { failure("invalid_response") } else if error == "http" { failure("http") } else if id == "outside" { failure("invalid_path") } else { success(simple_projection(input, uri, id, "moonredfish")) }
+  let go = if error == "json_type" { failure("json_type") } else if error == "http" { native } else { success(simple_projection(input, uri, id, "gofish")) }
+  add_case(cases, id, "get", uri, input, native, go, if id == "outside" { [] } else { [uri] }, go_prefix=[uri])
+}
+fn navigation_value(kind : String, uri : String, id : String) -> Json {
+  if kind == "chassis" {
+    success(value({ "uri": @json.to_json(uri), "id": @json.to_json(id), "Manufacturer": value("Synthetic") }))
+  } else {
+    success(value({ "uri": @json.to_json(uri), "id": @json.to_json(id), "Status": value({ "State": value("Enabled"), "Health": value("OK"), "HealthRollup": value("OK") }) }))
+  }
+}
+fn add_navigation(cases : Array[Case], routes : Map[String, (Int, String)], id : String, kind : String) -> Unit {
+  let owner = "/redfish/v1/SimpleStorageNavigation/" + id
+  let target = if id.contains("outside") { "/outside/" + kind } else { owner + "/" + kind }
+  let body = simple_body("Owner", owner, false)
+  guard body is Object(fields) else { abort("navigation owner") }
+  let link : Json = if id == "chassis_href" { { "@odata.id": "", "href": @json.to_json(target) } } else { { "@odata.id": @json.to_json(target), "href": "/redfish/v1/MustNotFetch" } }
+  if kind == "chassis" { fields["Links"] = { "Chassis": link } } else { fields["Links"] = { "Storage": link } }
+  let input = @json.to_json(fields)
+  route(routes, owner, input)
+  let native_nil = success({ "state": "nil" })
+  if id == "chassis_nil" {
+    fields["Links"] = null
+    let input = @json.to_json(fields)
+    route(routes, owner, input)
+    add_case(cases, id, kind, owner, input, native_nil, native_nil, [owner])
+    return
+  }
+  let target_body : Json = if kind == "chassis" {
+    { "Id": @json.to_json(kind), "@odata.id": @json.to_json(target), "Manufacturer": "Synthetic" }
+  } else {
+    { "Id": @json.to_json(kind), "@odata.id": @json.to_json(target), "Status": { "State": "Enabled", "Health": "OK", "HealthRollup": "OK" } }
+  }
+  let denied = id == "chassis_denied"
+  route(routes, target, target_body, status=if denied { 403 } else { 200 })
+  let native = if denied { failure("http") } else if id.contains("outside") { failure("invalid_path") } else { navigation_value(kind, target, kind) }
+  let go = if denied { native } else { navigation_value(kind, target, kind) }
+  add_case(cases, id, kind, owner, input, native, go, if id.contains("outside") { [owner] } else { [owner, target] }, go_prefix=[owner, target])
+}
+fn fixtures() -> (Array[Case], Map[String, (Int, String)]) raise {
+  let cases = []
+  let routes : Map[String, (Int, String)] = Map([])
+  route(routes, "/redfish/v1/", { "Id": "RootService" })
+  add_direct(cases, "full", simple_body("full", "/redfish/v1/SimpleStorageReads/full", true))
+  add_direct(cases, "default", {})
+  add_direct(cases, "null", { "UefiDevicePath": null, "Oem": null, "Status": null, "Devices": null })
+  add_direct(cases, "zero", { "Devices": [{ "CapacityBytes": 0 }] })
+  add_direct(cases, "max", { "Devices": [{ "CapacityBytes": @json.parse("18446744073709551615", preserve_number_repr=true) }] })
+  add_direct(cases, "null_devices", { "Devices": null })
+  add_direct(cases, "empty_devices", { "Devices": [] })
+  add_direct(cases, "null_device", { "Devices": [null] })
+  add_direct(cases, "future_status", { "Status": { "State": "FutureState", "Health": "FutureHealth", "HealthRollup": "FutureRollup" } })
+  add_direct(cases, "malformed_type", { "@odata.type": false }, error="json_type")
+  add_direct(cases, "malformed_capacity", { "Devices": [{ "CapacityBytes": "1024" }] }, error="json_type")
+  add_direct(cases, "negative_capacity", { "Devices": [{ "CapacityBytes": -1 }] }, error="json_type")
+  add_direct(cases, "overflow_capacity", { "Devices": [{ "CapacityBytes": @json.parse("18446744073709551616", preserve_number_repr=true) }] }, error="json_type")
+  add_direct(cases, "exponent_capacity", { "Devices": [{ "CapacityBytes": @json.parse("1e3", preserve_number_repr=true) }] }, error="json_type")
+  add_direct(cases, "denied", {}, error="http")
+  add_direct(cases, "outside", {})
+  for case in cases { route(routes, case.uri, case.input, status=if case.id == "denied" { 403 } else { 200 }) }
+  add_case(cases, "collection_nil", "list", "", null, collection_observation([], Map([])), collection_observation([], Map([])), [])
+  let a = "/redfish/v1/SimpleStorageItems/a"
+  let b = "/redfish/v1/SimpleStorageItems/b"
+  let denied = "/redfish/v1/SimpleStorageItems/denied"
+  let a_body = simple_body("a", a, true)
+  let b_body = simple_body("b", b, false)
+  let inline_body = simple_body("inline", "", true)
+  route(routes, a, a_body)
+  route(routes, b, b_body)
+  route(routes, denied, {}, status=403)
+  let pa = simple_projection(a_body, a, "a", "gofish")
+  let pb = simple_projection(b_body, b, "b", "gofish")
+  let pi = simple_projection(inline_body, "", "inline", "gofish")
+  let paged = "/redfish/v1/SimpleStorageCollections/paged"
+  let next = paged + "?page=2"
+  route(routes, paged, { "Members": [link(b), inline_body], "Members@odata.nextLink": @json.to_json(next) })
+  route(routes, next, { "Members": [link(a), link(a)] })
+  let expected = collection_observation([pb, pi, pa, pa], Map([]))
+  add_case(cases, "collection_paged", "list", paged, null, expected, expected, [paged, next], members=[b, a, a], sort_members=true)
+  let partial = "/redfish/v1/SimpleStorageCollections/partial"
+  route(routes, partial, { "Members": [link(a), link(denied), link(b)] })
+  let expected = collection_observation([pa, pb], Map([(denied, "http")]))
+  add_case(cases, "collection_partial", "list", partial, null, expected, expected, [partial], members=[a, denied, b], sort_members=true)
+  for id in ["chassis_nil", "chassis_href", "chassis_denied", "chassis_outside"] { add_navigation(cases, routes, id, "chassis") }
+  for id in ["storage_href", "storage_outside"] { add_navigation(cases, routes, id, "storage") }
+  assert_eq(cases.length(), 25)
+  (cases, routes)
+}
+async fn command(program : String, args : Array[String], cwd : String) -> String {
+  let result = @shell.Cmd(program, args, cwd~, env={ "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" }).output(timeout_ms=180000)
+  errdefer {
+    println("command failed: " + program + " " + @json.to_json(args).stringify())
+    println(result.stdout())
+    println(result.stderr())
+  }
+  result.check()
+  result.stdout().trim().to_owned()
+}
+async fn main {
+  let args = @env.args()
+  guard args.length() <= 2 else { fail("expected optional report path") }
+  let root = @shell.Cmd("git", ["rev-parse", "--show-toplevel"]).output(); root.check()
+  let repo = root.stdout().trim().to_owned()
+  let (cases, routes) = fixtures()
+  route(routes, "/redfish/v1/SimpleStorageReadTests", { "Cases": @json.to_json(cases.map(c => ({ "ID": @json.to_json(c.id), "URI": @json.to_json(c.uri), "Operation": @json.to_json(c.operation) } : Json))) })
+  let tmp = @fs.tmpdir(prefix="moonredfish-simple-storage-")
+  defer @fs.rmdir(tmp, recursive=true)
+  let go_build = ["build", "-mod=readonly", "-o", tmp + "/gofish-compare", "."]
+  let native_build = ["build", "--target", "native", "--release", "--deny-warn", "--frozen", "examples/compare"]
+  ignore(command("go", go_build, repo + "/tools/gofish"))
+  ignore(command("moon", native_build, repo))
+  let builds : Json = [
+    { "program": "go", "args": @json.to_json(go_build), "cwd": @json.to_json(repo + "/tools/gofish") },
+    { "program": "moon", "args": @json.to_json(native_build), "cwd": @json.to_json(repo) },
+  ]
+  let adapters : Map[String, Json] = Map([])
+  for client in ["moonredfish", "gofish"] {
+    let binary = if client == "moonredfish" { repo + "/_build/native/release/build/examples/compare/compare.exe" } else { tmp + "/gofish-compare" }
+    let before = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+    let go_info = if client == "gofish" { command("go", ["version", "-m", binary], repo) } else { "" }
+    let server = @http.Server(@socket.Addr::new(0x7f000001, 0))
+    defer server.close()
+    let requests : Array[String] = []
+    let unexpected : Array[String] = []
+    @async.with_task_group(async fn(group) {
+      group.spawn_bg(async fn() {
+        server.run_forever(async fn(request, conn) {
+          if request.meth != Get || !routes.contains(request.path) { unexpected.push(request.path) }
+          requests.push(request.path)
+          let (status, body) = routes.get(request.path).unwrap_or((405, "{}"))
+          conn.send_response(status, "Synthetic", extra_headers={ "Content-Type": "application/json", "Content-Length": @utf8.encode(body).length().to_string(), "Connection": "close" })
+          conn.write_string(body)
+          conn.end_response()
+        })
+      })
+      let argv = ["simple-storage", "http://127.0.0.1:" + server.addr.port().to_string(), "-"]
+      guard @json.parse(command(binary, argv, repo)) is { "cases": Object(values), .. } else { fail("adapter output") }
+      let after = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+      assert_eq(before, after)
+      assert_eq(values.length(), 25)
+      let startup = if client == "gofish" { ["/redfish/v1/", "/redfish/v1/SimpleStorageReadTests"] } else { ["/redfish/v1/SimpleStorageReadTests"] }
+      assert_eq(requests[:startup.length()].to_owned(), startup)
+      let mut offset = startup.length()
+      for case in cases {
+        assert_eq(values[case.id], case.expected[client], msg=client + ": " + case.id + " actual=" + values[case.id].stringify() + " expected=" + case.expected[client].stringify())
+        let prefix = case.prefix[client]
+        assert_eq(requests[offset:offset + prefix.length()].to_owned(), prefix, msg=client + ": prefix " + case.id)
+        offset += prefix.length()
+        let observed = requests[offset:offset + case.members[client].length()].to_owned()
+        let expected = case.members[client].copy()
+        if client == "gofish" && case.sort_members { observed.sort(); expected.sort() }
+        assert_eq(observed, expected, msg=client + ": members " + case.id)
+        offset += expected.length()
+      }
+      assert_eq(offset, requests.length())
+      assert_eq(unexpected, [])
+      adapters[client] = {
+        "observations": @json.to_json(values), "request_sequence": @json.to_json(requests),
+        "execution": { "program": @json.to_json(binary), "args": @json.to_json(argv), "cwd": @json.to_json(repo), "sha256_before": @json.to_json(before), "sha256_after": @json.to_json(after), "go_build_info": @json.to_json(go_info) },
+      }
+      group.return_immediately()
+    })
+    println(client + ": 25 simple storage observations and GET sequences verified; executed binary digest stable")
+  }
+  let summary : Map[String, Int] = Map([])
+  let observations = []
+  for case in cases {
+    let native = case.expected["moonredfish"]
+    let go = case.expected["gofish"]
+    let relation = if native == go { "same_selected_observation" } else if native is { "ok": false, .. } && go is { "ok": false, .. } { "both_reject" } else { "known_difference" }
+    summary[relation] = summary.get(relation).unwrap_or(0) + 1
+    observations.push({ "id": @json.to_json(case.id), "operation": @json.to_json(case.operation), "uri": @json.to_json(case.uri), "input": case.input,
+      "expected": @json.to_json(case.expected), "expected_request_prefix": @json.to_json(case.prefix), "expected_member_requests": @json.to_json(case.members), "relation": @json.to_json(relation) })
+  }
+  assert_eq(summary.get("same_selected_observation"), Some(17))
+  assert_eq(summary.get("both_reject"), Some(5))
+  assert_eq(summary.get("known_difference"), Some(3))
+  let paths = [
+    "simple_storage.mbt", "simple_storage_test.mbt", "inventory.mbt", "extended_inventory.mbt", "typed_collections.mbt", "json_links.mbt", "resource_metadata.mbt", "model_decode.mbt", "inventory_fields.mbt", "moonredfish.mbt", "diagnostics.mbt", "moon.mod", "moon.pkg", "pkg.generated.mbti",
+    "examples/compare/simple_storage.mbt", "examples/compare/account_policy.mbt", "examples/compare/key.mbt", "examples/compare/pcie.mbt", "examples/compare/typed_collections.mbt", "examples/compare/main.mbt", "examples/compare/moon.pkg",
+    "tools/gofish/simple_storage.go", "tools/gofish/account_policy.go", "tools/gofish/key.go", "tools/gofish/pcie.go", "tools/gofish/typed_collections.go", "tools/gofish/main.go", "tools/gofish/go.mod", "tools/gofish/go.sum", "tools/test_simple_storage.mbtx", ".github/workflows/ci.yml",
+  ]
+  let source : Map[String, Json] = Map([])
+  for path in paths { source[path] = @json.to_json(command("shasum", ["-a", "256", repo + "/" + path], repo)[0:64].to_owned()) }
+  let wire : Map[String, Json] = Map([])
+  let hashes : Map[String, Json] = Map([])
+  for uri, (status, body) in routes {
+    let digest = @shell.Cmd("shasum", ["-a", "256"], stdin=Text(body)).output(); digest.check()
+    hashes[uri] = @json.to_json(digest.stdout()[0:64].to_owned())
+    wire[uri] = { "status": @json.to_json(status), "body": @json.to_json(body) }
+  }
+  let matrix = @json.parse(@fs.read_text(repo + "/docs/gofish/api-v0.27.0.json"))
+  guard matrix is { "reference": reference, "files": Array(files), "counts": { "states": Object(declared), .. }, .. } else { fail("matrix") }
+  let cache = command("go", ["env", "GOMODCACHE"], repo + "/tools/gofish")
+  let reference_sha = command("shasum", ["-a", "256", cache + "/github.com/stmcginnis/gofish@v0.27.0/schemas/simplestorage.go"], repo)[0:64].to_owned()
+  assert_eq(reference_sha, "7829d0b6ff818f9dc80c5b1e2b7321355e48bc572a7207b842d07bc631ee77dc")
+  let item_ids = [
+    "schemas::method::*SimpleStorage.Chassis", "schemas::method::*SimpleStorage.Storage", "schemas::method::*SimpleStorage.UnmarshalJSON",
+    "schemas::type::Device", "schemas::field::Device.CapacityBytes", "schemas::field::Device.Manufacturer", "schemas::field::Device.Model", "schemas::field::Device.Name", "schemas::field::Device.OEM", "schemas::field::Device.Status",
+    "schemas::function::GetSimpleStorage", "schemas::function::ListReferencedSimpleStorages",
+    "schemas::type::SimpleStorage", "schemas::field::SimpleStorage.Devices", "schemas::embed::SimpleStorage.Entity", "schemas::field::SimpleStorage.ODataContext", "schemas::field::SimpleStorage.ODataType", "schemas::field::SimpleStorage.OEM", "schemas::field::SimpleStorage.Status", "schemas::field::SimpleStorage.UefiDevicePath",
+  ]
+  let rows : Map[String, Json] = Map([])
+  let states : Map[String, Int] = Map([])
+  for file in files {
+    guard file is { "package": String(pkg), "path": String(path), "symbols": Array(symbols), .. } else { fail("matrix file") }
+    for symbol in symbols {
+      guard symbol is { "kind": String(kind), "name": String(name), "state": String(state), .. } else { fail("matrix symbol") }
+      let id = pkg + "::" + kind + "::" + name
+      assert_true(!rows.contains(id), msg="duplicate matrix ID: " + id)
+      rows[id] = symbol
+      states[state] = states.get(state).unwrap_or(0) + 1
+      if path == "schemas/simplestorage.go" { assert_eq(state, "P", msg="all simple storage declarations have read-only candidates") }
+    }
+  }
+  assert_eq(rows.length(), 11580)
+  assert_eq(states.get("V").unwrap_or(0), 0)
+  assert_eq(declared["P"], @json.to_json(states["P"]))
+  assert_eq(declared["U"], @json.to_json(states["U"]))
+  assert_eq(item_ids.length(), 20)
+  for id in item_ids {
+    guard rows.get(id) is Some({ "state": "P", "evidence": String(evidence), .. }) else { fail("missing P evidence: " + id) }
+    assert_true(evidence.split(",").any(batch => batch == "readonly-43"), msg=id)
+  }
+  let report : Json = {
+    "reference": reference,
+    "reference_source": { "path": "schemas/simplestorage.go", "sha256": @json.to_json(reference_sha), "schema": "SimpleStorage.v1_3_2", "release": "2020.3" },
+    "subject_commit": @json.to_json(command("git", ["rev-parse", "HEAD"], repo)),
+    "subject_parent_commit": @json.to_json(command("git", ["rev-parse", "HEAD^"], repo)),
+    "subject_worktree_status": @json.to_json(command("git", ["status", "--porcelain=v1"], repo)),
+    "environment": { "os": @json.to_json(command("uname", ["-s"], repo)), "arch": @json.to_json(command("uname", ["-m"], repo)), "go": @json.to_json(command("go", ["version"], repo)), "moon": @json.to_json(command("moon", ["version", "--all"], repo)) },
+    "build_commands": builds,
+    "execution_environment": { "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" },
+    "scope": "Complete simplestorage.go read model, Entity/RawData through Resource, Devices including null zero structs and optional exact uint64 capacities, selected Status strings, bounded direct GET/collections and independent Chassis/Storage links. Twenty-five cases cover full/default/null/zero/max/future values, malformed and overflowing capacities, HTTP 403, /outside, collection pagination/inline/duplicates/partial results and six navigation shapes. Chassis and Storage return existing selected views, not complete model parity. No device mutation. Native sequential requests exact; Go concurrent member requests by multiplicity; zero DMTF exceptions.",
+    "item_ids": @json.to_json(item_ids), "summary": @json.to_json(summary), "cases": @json.to_json(observations), "adapters": @json.to_json(adapters),
+    "source_sha256": @json.to_json(source), "wire_fixtures": @json.to_json(wire), "fixtures_sha256": @json.to_json(hashes),
+  }
+  if args.length() == 2 { @fs.write_text(args[1], report.stringify(indent=2) + "\n") }
+  println("25 simple storage cases: 17 selected agreements, five both reject, three recorded differences; zero exceptions")
+}

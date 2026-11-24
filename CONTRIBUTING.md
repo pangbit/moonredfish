@@ -26,13 +26,22 @@ moon fmt --check
 moon package --list
 ```
 
+The GoFish harnesses use the version pinned in `tools/gofish/go.mod`. Prepare the Go
+module cache before running the standalone MoonBit harnesses.
+GoFish 对照使用 `tools/gofish/go.mod` 的固定版本。单独运行 MoonBit 对照前需准备 Go 模块缓存。
+
 Use synthetic fixtures only. Review the staged diff and packaged file list for passwords,
 tokens, private hosts, local paths, hardware identifiers, and unrelated files. Do not
 commit raw device captures, environment files, private keys, build outputs or agent notes.
+Keep verbose validation logs local. Commit short commands and results with relative
+paths. Historical comparisons have a [public summary](docs/gofish/PUBLIC-EVIDENCE.md)
+with reproduction commands.
 Contributions are distributed under Apache-2.0. Be respectful; there is no promised SLA.
 
 只使用合成测试数据。检查暂存 diff 和打包文件清单，确保无密码、令牌、内部地址、本机路径、
 硬件标识和无关文件。禁止提交设备原始抓包、环境文件、私钥、构建产物或私人代理笔记。
+详细验收日志留在本机。公开证据只记录精简命令和结果，使用相对路径。
+历史对照结果与复现命令见[公开验证记录](docs/gofish/PUBLIC-EVIDENCE.md)。
 贡献按 Apache-2.0 分发。请保持友善；个人项目不承诺响应时限。
 
 ## Releases / 发布

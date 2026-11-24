@@ -1,0 +1,226 @@
+----
+import {
+  "moonbitlang/core/async", "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http", "moonbitlang/core/async/shell",
+  "moonbitlang/core/async/socket", "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env", "moonbitlang/core/json",
+}
+----
+
+// SettingsAttributes helpers against pinned GoFish. Synthetic JSON values only.
+// Usage: moon run tools/test_settings_attributes.mbtx [report.json]
+struct Case {
+  id : String
+  operation : String
+  name : String
+  uri : String
+  input : Json
+  expected : Json
+}
+
+fn success(value : Json) -> Json { { "ok": true, "error": "", "value": value } }
+fn type_error() -> Json { { "ok": false, "error": "type", "value": null } }
+fn expected_positive_overflow(os : String) -> String {
+  if os == "Linux" {
+    "-9223372036854775808"
+  } else {
+    "9223372036854775807"
+  }
+}
+fn add(cases : Array[Case], id : String, operation : String, input : Json, expected : Json) -> Unit {
+  let id = operation + "_" + id
+  cases.push({
+    id, operation, name: "value", uri: "/redfish/v1/SettingsAttributeValues/" + id,
+    input, expected,
+  })
+}
+fn add_value(cases : Array[Case], id : String, operation : String, value : Json, expected : Json) -> Unit {
+  add(cases, id, operation, { "value": value }, expected)
+}
+fn route(routes : Map[String, (Int, String)], uri : String, body : Json, status~ : Int = 200) -> Unit {
+  routes[uri] = (status, body.stringify())
+}
+
+fn fixtures(host_os : String) -> (Array[Case], Map[String, (Int, String)]) raise {
+  let cases = []
+  let routes : Map[String, (Int, String)] = Map([])
+  routes["/redfish/v1/"] = (200, "{\"Id\":\"RootService\"}")
+  add(cases, "missing", "string", { "other": 1 }, success(""))
+  for (id, value, expected) in ([
+    ("text", "Enabled", "Enabled"),
+    ("true", true, "true"),
+    ("false", false, "false"),
+    ("null", null, "<nil>"),
+    ("integer", 1, "1"),
+    ("fraction", 1.5, "1.5"),
+    ("fixed", 100000, "100000"),
+    ("exponent", 1000000, "1e+06"),
+    ("large", 1.0e20, "1e+20"),
+    ("small", 0.00001, "1e-05"),
+    ("smaller", 0.000001, "1e-06"),
+    ("safe", 9007199254740991.0, "9.007199254740991e+15"),
+    ("short", 1.2345678901234567, "1.2345678901234567"),
+    ("subnormal", 2.2250738585072014e-308, "2.2250738585072014e-308"),
+    ("max", 1.7976931348623157e308, "1.7976931348623157e+308"),
+  ] : Array[(String, Json, String)]) {
+    add_value(cases, id, "string", value, success(@json.to_json(expected)))
+  }
+  add_value(cases, "negativeZero", "string", @json.parse("-0", preserve_number_repr=true), success("-0"))
+  add_value(cases, "array", "string", ["a", 1, true, null, [2, "x"]], success("[a 1 true <nil> [2 x]]"))
+  add_value(cases, "map", "string", { "z": 1, "a": "x", "nested": { "b": true } }, success("map[a:x nested:map[b:true] z:1]"))
+  add_value(cases, "emptyArray", "string", [], success("[]"))
+  add_value(cases, "emptyMap", "string", {}, success("map[]"))
+  add_value(cases, "unicodeMap", "string", { "😀": 1, "\uFFFF": 2, "z": 3 }, success("map[z:3 \uFFFF:2 😀:1]"))
+  add(cases, "missing", "float64", { "other": 1 }, success(0))
+  add_value(cases, "fraction", "float64", 1.5, success(1.5))
+  add_value(cases, "negative", "float64", -2.25, success(-2.25))
+  add_value(cases, "text", "float64", "1", type_error())
+  add_value(cases, "null", "float64", null, type_error())
+  add_value(cases, "array", "float64", [], type_error())
+  add(cases, "missing", "int", { "other": 1 }, success("0"))
+  add_value(cases, "fraction", "int", 1.9, success("1"))
+  add_value(cases, "negativeFraction", "int", -1.9, success("-1"))
+  add_value(cases, "large", "int", 1.0e20, success(@json.to_json(expected_positive_overflow(host_os))))
+  add_value(cases, "negativeLarge", "int", -1.0e20, success("-9223372036854775808"))
+  add_value(cases, "text", "int", "1", type_error())
+  add_value(cases, "null", "int", null, type_error())
+  add_value(cases, "array", "int", [], type_error())
+  for (id, value, expected) in ([
+    ("upper", "TRUE", true),
+    ("mixed", "TrUe", true),
+    ("enabled", "ENABLED", true),
+    ("oneText", "1", true),
+    ("zero", 0, false),
+    ("space", " true", false),
+    ("null", null, false),
+  ] : Array[(String, Json, Bool)]) {
+    add_value(cases, id, "bool", value, success(@json.to_json(expected)))
+  }
+  add_value(cases, "oneNumber", "bool", 1, success(true))
+  assert_eq(cases.length(), 44)
+  for case in cases { routes[case.uri] = (200, case.input.stringify()) }
+  (cases, routes)
+}
+
+async fn command(program : String, args : Array[String], cwd : String) -> String {
+  let result = @shell.Cmd(program, args, cwd~, env={ "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" }).output(timeout_ms=180000)
+  errdefer {
+    println("command failed: " + program + " " + @json.to_json(args).stringify())
+    println(result.stdout())
+    println(result.stderr())
+  }
+  result.check()
+  result.stdout().trim().to_owned()
+}
+
+async fn main {
+  let args = @env.args()
+  guard args.length() <= 2 else { fail("expected optional report path") }
+  let root = @shell.Cmd("git", ["rev-parse", "--show-toplevel"]).output(); root.check()
+  let repo = root.stdout().trim().to_owned()
+  let host_os = command("uname", ["-s"], repo)
+  let (cases, routes) = fixtures(host_os)
+  let manifest = "/redfish/v1/SettingsAttributeTests"
+  route(routes, manifest, { "Cases": @json.to_json(cases.map(c => ({ "ID": @json.to_json(c.id), "URI": @json.to_json(c.uri), "Operation": @json.to_json(c.operation), "Name": @json.to_json(c.name) } : Json))) })
+  let tmp = @fs.tmpdir(prefix="moonredfish-settings-attributes-")
+  defer @fs.rmdir(tmp, recursive=true)
+  let go_build = ["build", "-mod=readonly", "-o", tmp + "/gofish-compare", "."]
+  let native_build = ["build", "--target", "native", "--release", "--deny-warn", "--frozen", "examples/compare"]
+  ignore(command("go", go_build, repo + "/tools/gofish"))
+  ignore(command("moon", native_build, repo))
+  let builds : Json = [
+    { "program": "go", "args": @json.to_json(go_build), "cwd": @json.to_json(repo + "/tools/gofish") },
+    { "program": "moon", "args": @json.to_json(native_build), "cwd": @json.to_json(repo) },
+  ]
+  let adapters : Map[String, Json] = Map([])
+  for client in ["moonredfish", "gofish"] {
+    let binary = if client == "moonredfish" { repo + "/_build/native/release/build/examples/compare/compare.exe" } else { tmp + "/gofish-compare" }
+    let before = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+    let go_info = if client == "gofish" { command("go", ["version", "-m", binary], repo) } else { "" }
+    let server = @http.Server(@socket.Addr::new(0x7f000001, 0))
+    defer server.close()
+    let requests : Array[String] = []
+    let unexpected : Array[String] = []
+    @async.with_task_group(async fn(group) {
+      group.spawn_bg(async fn() {
+        server.run_forever(async fn(request, conn) {
+          if request.meth != Get || !routes.contains(request.path) { unexpected.push(request.path) }
+          requests.push(request.path)
+          let (status, body) = routes.get(request.path).unwrap_or((405, "{}"))
+          conn.send_response(status, "Synthetic", extra_headers={ "Content-Type": "application/json", "Content-Length": @utf8.encode(body).length().to_string(), "Connection": "close" })
+          conn.write_string(body)
+          conn.end_response()
+        })
+      })
+      let argv = ["settings-attributes", "http://127.0.0.1:" + server.addr.port().to_string(), "-"]
+      guard @json.parse(command(binary, argv, repo)) is { "cases": Object(values), .. } else { fail("adapter output") }
+      let after = command("shasum", ["-a", "256", binary], repo)[0:64].to_owned()
+      assert_eq(before, after)
+      assert_eq(values.length(), 44)
+      let startup = if client == "gofish" { ["/redfish/v1/", manifest] } else { [manifest] }
+      assert_eq(requests[:startup.length()].to_owned(), startup)
+      let mut offset = startup.length()
+      for case in cases {
+        assert_eq(values[case.id], case.expected, msg=client + ": " + case.id + " actual=" + values[case.id].stringify() + " expected=" + case.expected.stringify())
+        assert_eq(requests[offset], case.uri)
+        offset += 1
+      }
+      assert_eq(offset, requests.length())
+      assert_eq(unexpected, [])
+      adapters[client] = {
+        "observations": @json.to_json(values), "request_sequence": @json.to_json(requests),
+        "execution": { "program": @json.to_json(binary), "args": @json.to_json(argv), "cwd": @json.to_json(repo), "sha256_before": @json.to_json(before), "sha256_after": @json.to_json(after), "go_build_info": @json.to_json(go_info) },
+      }
+      group.return_immediately()
+    })
+    println(client + ": 44 settings attribute observations and exact GET sequences verified; executed binary digest stable")
+  }
+  let summary : Map[String, Int] = Map([])
+  let observations = []
+  for case in cases {
+    let relation = if case.expected is { "ok": false, .. } { "both_reject" } else { "same_selected_observation" }
+    summary[relation] = summary.get(relation).unwrap_or(0) + 1
+    observations.push({
+      "id": @json.to_json(case.id), "operation": @json.to_json(case.operation), "name": @json.to_json(case.name),
+      "uri": @json.to_json(case.uri), "input": case.input, "expected": case.expected, "relation": @json.to_json(relation),
+    })
+  }
+  assert_eq(summary.get("same_selected_observation"), Some(38))
+  assert_eq(summary.get("both_reject"), Some(6))
+  assert_eq(summary.get("known_difference"), None)
+  let paths = [
+    "settings_attributes.mbt", "settings_attributes_test.mbt", "moon.mod", "moon.pkg", "pkg.generated.mbti",
+    "examples/compare/settings_attributes.mbt", "examples/compare/main.mbt", "examples/compare/moon.pkg",
+    "tools/gofish/settings_attributes.go", "tools/gofish/settings.go", "tools/gofish/main.go", "tools/gofish/go.mod", "tools/gofish/go.sum", "tools/test_settings_attributes.mbtx", ".github/workflows/ci.yml",
+  ]
+  let source : Map[String, Json] = Map([])
+  for path in paths { source[path] = @json.to_json(command("shasum", ["-a", "256", repo + "/" + path], repo)[0:64].to_owned()) }
+  let wire : Map[String, Json] = Map([])
+  let hashes : Map[String, Json] = Map([])
+  for uri, (status, body) in routes {
+    let digest = @shell.Cmd("shasum", ["-a", "256"], stdin=Text(body)).output(); digest.check()
+    hashes[uri] = @json.to_json(digest.stdout()[0:64].to_owned())
+    wire[uri] = { "status": @json.to_json(status), "body": @json.to_json(body) }
+  }
+  let matrix = @json.parse(@fs.read_text(repo + "/docs/gofish/api-v0.27.0.json"))
+  guard matrix is { "reference": reference, .. } else { fail("reference") }
+  let cache = command("go", ["env", "GOMODCACHE"], repo + "/tools/gofish")
+  let reference_sha = command("shasum", ["-a", "256", cache + "/github.com/stmcginnis/gofish@v0.27.0/schemas/settings.go"], repo)[0:64].to_owned()
+  assert_eq(reference_sha, "5701ce4668d0d395e9cf4f81810971b58fdb77aa0cffe301196fe2c62a6bc1ed")
+  let item_ids = ["schemas::type::SettingsAttributes", "schemas::method::SettingsAttributes.Bool", "schemas::method::SettingsAttributes.Float64", "schemas::method::SettingsAttributes.Int", "schemas::method::SettingsAttributes.String"]
+  let report : Json = {
+    "reference": reference,
+    "reference_source": { "path": "schemas/settings.go", "sha256": @json.to_json(reference_sha), "schema": "Settings.v1_4_0", "release": "2024.1" },
+    "subject_commit": @json.to_json(command("git", ["rev-parse", "HEAD"], repo)),
+    "subject_parent_commit": @json.to_json(command("git", ["rev-parse", "HEAD^"], repo)),
+    "subject_worktree_status": @json.to_json(command("git", ["status", "--porcelain=v1"], repo)),
+    "environment": { "os": @json.to_json(command("uname", ["-s"], repo)), "arch": @json.to_json(command("uname", ["-m"], repo)), "go": @json.to_json(command("go", ["version"], repo)), "moon": @json.to_json(command("moon", ["version", "--all"], repo)) },
+    "build_commands": builds,
+    "execution_environment": { "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" },
+    "scope": "SettingsAttributes String/Float64/Int/Bool on identical JSON-backed maps: missing keys, scalar/null/array/map values, nested UTF-8 key ordering, Go float exponent thresholds, negative zero, numeric truncation, host-specific positive overflow (Linux Int64 min, macOS Int64 max), negative overflow and recovered type assertions translated to ExpectedNumber. Forty-four cases with exact GETs and executable hashes. Non-JSON Go values and complete arbitrary fmt behavior remain outside scope; no settings operation or DMTF exception.",
+    "item_ids": @json.to_json(item_ids), "summary": @json.to_json(summary), "cases": @json.to_json(observations), "adapters": @json.to_json(adapters),
+    "source_sha256": @json.to_json(source), "wire_fixtures": @json.to_json(wire), "fixtures_sha256": @json.to_json(hashes),
+  }
+  if args.length() == 2 { @fs.write_text(args[1], report.stringify(indent=2) + "\n") }
+  println("44 settings attribute cases: 38 selected agreements, six both reject, zero recorded differences")
+}

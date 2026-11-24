@@ -1,0 +1,100 @@
+///|
+fn link(uri : String) -> Json {
+  { "@odata.id": @json.to_json(uri) }
+}
+
+///|
+fn collection(uris : Array[String]) -> Json {
+  { "Members": @json.to_json(uris.map(link)) }
+}
+
+///|
+fn inventory_snapshot() -> Map[String, Json] {
+  let systems = "/redfish/v1/Systems"
+  let system = systems + "/node"
+  let cpus = system + "/Processors"
+  let memory = system + "/Memory"
+  let storage = system + "/Storage"
+  let array = storage + "/array"
+  let volumes = array + "/Volumes"
+  let disk = "/redfish/v1/Chassis/rack/Drives/disk"
+  let spare = "/redfish/v1/Chassis/rack/Drives/spare"
+  let controller = array + "/Controllers/primary"
+  let chassis = "/redfish/v1/Chassis"
+  let rack = chassis + "/rack"
+  let sensors = rack + "/Sensors"
+  Map([
+    ("/redfish/v1/", { "Systems": link(systems), "Chassis": link(chassis) }),
+    (systems, collection([systems + "/unavailable", system])),
+    (
+      system,
+      {
+        "Id": "node",
+        "Processors": link(cpus),
+        "Memory": link(memory),
+        "Storage": link(storage),
+      },
+    ),
+    (cpus, collection([cpus + "/cpu0"])),
+    (
+      cpus + "/cpu0",
+      {
+        "Id": "cpu0",
+        "ProcessorType": "CPU",
+        "Model": "Demo CPU",
+        "TotalCores": 16,
+      },
+    ),
+    (memory, collection([memory + "/dimm0"])),
+    (
+      memory + "/dimm0",
+      { "Id": "dimm0", "DeviceLocator": "A1", "CapacityMiB": 32768 },
+    ),
+    (storage, collection([array])),
+    (array, { "Id": "array", "Volumes": link(volumes) }),
+    (volumes, collection([volumes + "/data"])),
+    (
+      volumes + "/data",
+      {
+        "Id": "data",
+        "RAIDType": "RAID1",
+        "Links": {
+          "Drives": [link(disk + "0"), link(disk + "1")],
+          "DedicatedSpareDrives": [link(spare)],
+          "Controllers": [link(controller)],
+        },
+      },
+    ),
+    (
+      disk + "0",
+      { "Id": "disk0", "CapacityBytes": 1073741824, "BlockSizeBytes": 4096 },
+    ),
+    (
+      disk + "1",
+      { "Id": "disk1", "CapacityBytes": 1073741824, "BlockSizeBytes": 4096 },
+    ),
+    (
+      spare,
+      { "Id": "spare", "CapacityBytes": 1073741824, "BlockSizeBytes": 4096 },
+    ),
+    (
+      controller,
+      { "Id": "primary", "Model": "Demo controller", "FirmwareVersion": "2.1" },
+    ),
+    (chassis, collection([rack])),
+    (
+      rack,
+      { "Id": "rack", "Status": { "Health": "OK" }, "Sensors": link(sensors) },
+    ),
+    (sensors, collection([sensors + "/inlet"])),
+    (
+      sensors + "/inlet",
+      {
+        "Id": "inlet",
+        "ReadingType": "Temperature",
+        "Reading": 23.5,
+        "ReadingUnits": "Cel",
+      },
+    ),
+  ])
+}

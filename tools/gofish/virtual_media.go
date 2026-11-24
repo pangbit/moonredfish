@@ -34,7 +34,11 @@ func virtualMediaJSON(item *schemas.VirtualMedia) any {
 	}}
 }
 func virtualMediaInventory(c *gofish.APIClient) any {
-	resp, err := c.Get("/redfish/v1/VirtualMediaTests")
+	return virtualMediaInventoryAt(c, "/redfish/v1/VirtualMediaTests")
+}
+
+func virtualMediaInventoryAt(c *gofish.APIClient, manifestURI string) any {
+	resp, err := c.Get(manifestURI)
 	must(err, "virtual media manifest")
 	defer schemas.DeferredCleanupHTTPResponse(resp)
 	var manifest struct {

@@ -101,12 +101,12 @@ rule, with normal functional work continuing against pinned GoFish.
 ## Reproduce / 复现
 
 Use clean source checkouts at the commits above. In this run `numeric_refs` was
-`/tmp/moonredfish-official-numbers`; the build directories were outside the source trees.
+`$TMPDIR/validation-output`; the build directories were outside the source trees.
 Install Python dependencies into a venv, not the user's system environment. The report
 records the resolved transitive versions for an exact rerun. The key local build commands:
 
 ```sh
-numeric_refs=/tmp/moonredfish-official-numbers
+numeric_refs=$TMPDIR/validation-output
 cmake -S "$numeric_refs/jansson" -B "$numeric_refs/jansson-build" \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$numeric_refs/deps" \
   -DJANSSON_BUILD_SHARED_LIBS=ON -DJANSSON_BUILD_DOCS=OFF \

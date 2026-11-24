@@ -11,6 +11,27 @@ pub fn Resource::storage(self : Resource) -> Storage raise RedfishError {
 }
 
 ///|
+/// Model, firmware and reported health of an individual storage controller.
+pub struct StorageController {
+  resource : Resource
+  model : Field[String]
+  firmware_version : Field[String]
+  status : Field[Health]
+}
+
+///|
+pub fn Resource::storage_controller(
+  self : Resource,
+) -> StorageController raise RedfishError {
+  {
+    resource: self,
+    model: read_field(self.json, "Model", string_value),
+    firmware_version: read_field(self.json, "FirmwareVersion", string_value),
+    status: read_field(self.json, "Status", parse_health),
+  }
+}
+
+///|
 /// Selected physical drive inventory, without conflating it with a volume.
 pub struct Drive {
   resource : Resource
@@ -23,6 +44,7 @@ pub struct Drive {
   media_type : Field[String]
   capacity_bytes : Field[Double]
   failure_predicted : Field[Bool]
+  predicted_media_life_left_percent : Field[Double]
   status : Field[Health]
 }
 
@@ -37,10 +59,35 @@ pub fn Resource::drive(self : Resource) -> Drive raise RedfishError {
     revision: read_field(self.json, "Revision", string_value),
     protocol: read_field(self.json, "Protocol", string_value),
     media_type: read_field(self.json, "MediaType", string_value),
-    capacity_bytes: read_field(self.json, "CapacityBytes", safe_integer_value),
+    capacity_bytes: self.drive_measurements().capacity_bytes(),
     failure_predicted: read_field(self.json, "FailurePredicted", bool_value),
+    predicted_media_life_left_percent: model_optional(
+      read_field(self.json, "PredictedMediaLifeLeftPercent", number_value),
+    ),
     status: read_field(self.json, "Status", parse_health),
   }
+}
+
+///|
+/// The smallest addressable block reported by the drive, in bytes.
+pub fn Drive::block_size_bytes(self : Drive) -> Field[Int64] raise RedfishError {
+  self.resource.drive_measurements().block_size_bytes()
+}
+
+///|
+/// Fastest bus speed the drive reports it can support, in Gbit/s.
+pub fn Drive::capable_speed_gbps(
+  self : Drive,
+) -> Field[Double] raise RedfishError {
+  self.resource.drive_measurements().capable_speed_gbps()
+}
+
+///|
+/// Current bus speed the drive reports for its controller link, in Gbit/s.
+pub fn Drive::negotiated_speed_gbps(
+  self : Drive,
+) -> Field[Double] raise RedfishError {
+  self.resource.drive_measurements().negotiated_speed_gbps()
 }
 
 ///|
@@ -48,6 +95,7 @@ pub fn Resource::drive(self : Resource) -> Drive raise RedfishError {
 pub struct Volume {
   resource : Resource
   capacity_bytes : Field[Double]
+  optimum_io_size_bytes : Field[Int64]
   volume_type : Field[String]
   raid_type : Field[String]
   status : Field[Health]
@@ -58,6 +106,9 @@ pub fn Resource::volume(self : Resource) -> Volume raise RedfishError {
   {
     resource: self,
     capacity_bytes: read_field(self.json, "CapacityBytes", safe_integer_value),
+    optimum_io_size_bytes: model_optional(
+      read_field(self.json, "OptimumIOSizeBytes", model_integer),
+    ),
     volume_type: read_field(self.json, "VolumeType", string_value),
     raid_type: read_field(self.json, "RAIDType", string_value),
     status: read_field(self.json, "Status", parse_health),
@@ -85,6 +136,7 @@ pub struct EthernetInterface {
   hostname : Field[String]
   fqdn : Field[String]
   interface_enabled : Field[Bool]
+  mtu_size_bytes : Field[Int64]
   speed_mbps : Field[Double]
   full_duplex : Field[Bool]
   link_status : Field[String]
@@ -134,6 +186,7 @@ pub fn Resource::ethernet_interface(
     hostname: read_field(self.json, "HostName", string_value),
     fqdn: read_field(self.json, "FQDN", string_value),
     interface_enabled: read_field(self.json, "InterfaceEnabled", bool_value),
+    mtu_size_bytes: read_field(self.json, "MTUSize", model_integer),
     speed_mbps: read_field(self.json, "SpeedMbps", safe_integer_value),
     full_duplex: read_field(self.json, "FullDuplex", bool_value),
     link_status: read_field(self.json, "LinkStatus", string_value),
@@ -163,6 +216,23 @@ pub fn Resource::network_adapter(
     serial_number: read_field(self.json, "SerialNumber", string_value),
     part_number: read_field(self.json, "PartNumber", string_value),
     status: read_field(self.json, "Status", parse_health),
+  }
+}
+
+///|
+/// Selected read-only link status and current speed for a Redfish Port resource.
+pub struct Port {
+  resource : Resource
+  link_status : Field[String]
+  current_speed_gbps : Field[Double]
+}
+
+///|
+pub fn Resource::port(self : Resource) -> Port raise RedfishError {
+  {
+    resource: self,
+    link_status: read_field(self.json, "LinkStatus", string_value),
+    current_speed_gbps: read_field(self.json, "CurrentSpeedGbps", number_value),
   }
 }
 

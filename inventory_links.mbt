@@ -19,7 +19,9 @@ pub fn Resource::thermal(self : Resource) -> Thermal raise RedfishError {
   {
     resource: self,
     temperatures: read_array(self.json, "Temperatures", parse_temperature),
-    fans: read_array(self.json, "Fans", parse_fan),
+    fans: read_array(self.json, "Fans", fan => {
+      parse_fan(fan, whole_number_value)
+    }),
   }
 }
 
@@ -34,7 +36,7 @@ pub fn Resource::power(self : Resource) -> Power raise RedfishError {
 
 ///|
 pub fn Resource::fan(self : Resource) -> Fan raise RedfishError {
-  let fan = parse_fan(self.json)
+  let fan = parse_fan(self.json, number_value)
   { ..fan, resource: Some(self), }
 }
 
@@ -99,6 +101,18 @@ async fn Client::linked_resource(
 }
 
 ///|
+/// Reads the Systems collection advertised by a previously fetched service root.
+/// Items follow service order. Failed members are keyed by their declared URI.
+/// A missing or null Systems link yields an empty result.
+pub async fn Client::list_systems(
+  self : Client,
+  root : Resource,
+) -> TypedCollection[SystemInfo] {
+  let path = root.link("Systems").unwrap_or("")
+  self.get_collection_objects(path, Resource::system_info)
+}
+
+///|
 /// Follows ComputerSystem.Processors. Does not guess a conventional URI.
 pub async fn Client::processors(
   self : Client,
@@ -112,6 +126,16 @@ pub async fn Client::processors(
 }
 
 ///|
+/// Lists readable processors in service order and reports failures by URI.
+pub async fn SystemInfo::processors(
+  self : SystemInfo,
+  client : Client,
+) -> TypedCollection[Processor] {
+  let path = self.resource.link("Processors").unwrap_or("")
+  client.get_collection_objects(path, Resource::processor)
+}
+
+///|
 /// Follows ComputerSystem.Memory; incomplete collections are never returned.
 pub async fn Client::memory(
   self : Client,
@@ -122,6 +146,16 @@ pub async fn Client::memory(
     Null => Null
     Value(items) => Value(items.map(Resource::memory))
   }
+}
+
+///|
+/// Lists readable DIMMs in service order and reports member failures by URI.
+pub async fn SystemInfo::memory(
+  self : SystemInfo,
+  client : Client,
+) -> TypedCollection[Memory] {
+  let path = self.resource.link("Memory").unwrap_or("")
+  client.get_collection_objects(path, Resource::memory)
 }
 
 ///|
@@ -158,6 +192,16 @@ pub async fn Client::sensors(
     Null => Null
     Value(items) => Value(items.map(Resource::sensor))
   }
+}
+
+///|
+/// Reads the chassis sensor collection in service order, retaining per-URI errors.
+pub async fn ChassisInfo::sensors(
+  self : ChassisInfo,
+  client : Client,
+) -> TypedCollection[Sensor] {
+  let path = self.resource.link("Sensors").unwrap_or("")
+  client.get_collection_objects(path, Resource::sensor)
 }
 
 ///|

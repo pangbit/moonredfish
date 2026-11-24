@@ -1,0 +1,457 @@
+# Public verification evidence / 公开验证记录
+
+The results below summarize historical synthetic loopback comparisons with GoFish
+v0.27.0 (`4cc897fb5c172996e8f34a31a5d1012b45a287a7`). Each result belongs to
+the batch that produced it. The maintainer keeps the original reports and logs
+with their source and execution records.
+
+下表汇总各批次针对固定 GoFish v0.27.0 的合成回环对照。每项结果归属实际运行批次。
+完整报告、日志及当次源码和执行记录由维护者留存。
+
+## Historical comparisons / 历史对照
+
+Counts are **selected agreements / both reject / recorded differences**. Error types
+can differ when both clients reject. Recorded differences include selected result,
+error representation and request-path differences. Shared rows combine identical
+counts from repeated comparisons.
+
+计数依次为**选定观测一致 / 双方拒绝 / 已记录差异**。双方拒绝时仍可能有不同错误类型。
+已记录差异包括返回值、错误表示和请求路径。结果计数一致的重复对照共用一行。
+
+| Batch / 批次 | Scope and current harness / 范围与现有脚本 | Recorded platform / 平台 | Counts / 计数 |
+| --- | --- | --- | ---: |
+| [09](READONLY-09.md) | [Account and role inventory](../../tools/test_account.py) | macOS arm64 | 13 / 3 / 15 |
+| [10](READONLY-10.md), [11](READONLY-11.md) | [Account defaults](../../tools/test_account.py) | macOS arm64 and Linux x86_64 | 21 / 5 / 8 |
+| [10](READONLY-10.md) | [ActionInfo numeric fields](../../tools/test_action_info.py) | macOS arm64 | 19 / 7 / 11 |
+| [11](READONLY-11.md) | [ActionInfo defaults and Double boundaries](../../tools/test_action_info.py) | macOS arm64 and Linux x86_64 | 34 / 10 / 3 |
+| [12](READONLY-12.md) | [Unsupported ActionInfo discovery](../../tools/test_action_info.py) | macOS arm64 and Linux x86_64 | 50 / 12 / 1 |
+| [13](READONLY-13.md) | [Key reads](../../tools/test_key.mbtx) | macOS arm64 and Linux x86_64 | 11 / 4 / 0 |
+| [14](READONLY-14.md) | [Account Key collections](../../tools/test_key_collection.mbtx) | macOS arm64 and Linux x86_64 | 15 / 0 / 4 |
+| [15](READONLY-15.md) | [Typed GETs and certificate reads](../../tools/test_resource_reads.mbtx) | macOS arm64 and Linux x86_64 | 30 / 4 / 10 |
+| [16](READONLY-16.md) | [Direct typed collections](../../tools/test_typed_collections.mbtx) | macOS arm64 and Linux x86_64 | 21 / 0 / 12 |
+| [17](READONLY-17.md), [23](READONLY-23.md) | [Account and role navigation](../../tools/test_account_navigation.mbtx) | macOS arm64 and Linux x86_64 | 22 / 0 / 0 |
+| [18](READONLY-18.md) | [Service singleton lifecycle](../../tools/test_service_links.mbtx) | macOS arm64 and Linux x86_64 | 36 / 0 / 0 |
+| [19](READONLY-19.md), [20](READONLY-20.md) | [Certificate owner and Boot collections](../../tools/test_certificate_navigation.mbtx) | macOS arm64 and Linux x86_64 | 52 / 0 / 0 |
+| [19](READONLY-19.md) | [Certificate reads after owner navigation changes](../../tools/test_resource_reads.mbtx) | macOS arm64 and Linux x86_64 | 37 / 4 / 3 |
+| [20](READONLY-20.md) | [Certificate link arrays](../../tools/test_certificate_link_arrays.mbtx) | macOS arm64 and Linux x86_64 | 26 / 0 / 2 |
+| [20](READONLY-20.md) | [Certificate reads after link-array changes](../../tools/test_resource_reads.mbtx) | macOS arm64 and Linux x86_64 | 39 / 4 / 1 |
+| [21](READONLY-21.md) | [VirtualMedia reads](../../tools/test_virtual_media_reads.mbtx) | macOS arm64 and Linux x86_64 | 24 / 5 / 9 |
+| [22](READONLY-22.md) | [VirtualMedia owner collections](../../tools/test_virtual_media_navigation.mbtx) | macOS arm64 and Linux x86_64 | 41 / 0 / 0 |
+| [22](READONLY-22.md) | [VirtualMedia reads after owner navigation changes](../../tools/test_virtual_media_reads.mbtx) | macOS arm64 and Linux x86_64 | 30 / 5 / 3 |
+| [23](READONLY-23.md) | [Role links and SNMP settings, including budget repair](../../tools/test_account_settings.mbtx) | macOS arm64 and Linux x86_64 | 22 / 3 / 1 |
+| [24](READONLY-24.md), [25](READONLY-25.md), [26](READONLY-26.md) | [AccountService policy and navigation](../../tools/test_account_service.mbtx) | macOS arm64 and Linux x86_64 | 13 / 4 / 1 |
+| [25](READONLY-25.md) | [AccountService numeric policy](../../tools/test_account_policy.mbtx) | macOS arm64 and Linux x86_64 | 14 / 12 / 1 |
+| [26](READONLY-26.md), [26-FIX](READONLY-26-FIX.md) | [External providers, including inline owner repair](../../tools/test_external_account_provider.mbtx) | macOS arm64 and Linux x86_64 | 29 / 7 / 1 |
+| [27](READONLY-27.md) | [MFA settings and certificate links](../../tools/test_account_mfa.mbtx) | macOS arm64 and Linux x86_64 | 11 / 4 / 1 |
+| [27 casing repair](READONLY-27-FIX.md) | [MFA casing and certificate links](../../tools/test_account_mfa.mbtx) | macOS arm64 and Linux x86_64 | 18 / 7 / 1 |
+| [28](READONLY-28.md) | [CertificateService, Locations and Enrollment reads](../../tools/test_certificate_service.mbtx) | Linux x86_64 | 41 / 5 / 3 |
+| [29](READONLY-29.md) | [Non-secret ACME/CSR enrollment metadata](../../tools/test_certificate_service.mbtx) | Linux x86_64 | 47 / 10 / 3 |
+| [30](READONLY-30.md) | [Key metadata and enum domain](../../tools/test_key.mbtx) | Linux x86_64 | 12 / 6 / 0 |
+| [31](READONLY-31.md) | [KeyPolicy reads and remaining enum constants](../../tools/test_key_policy.mbtx) | Linux x86_64 | 15 / 4 / 1 |
+| [32](READONLY-32.md) | [KeyService reads and NVMe-oF navigation](../../tools/test_key_service.mbtx) | Linux x86_64 | 14 / 1 / 1 |
+| [33](READONLY-33.md) | [SessionService reads and Sessions navigation](../../tools/test_session_service.mbtx) | Linux x86_64 | 15 / 4 / 1 |
+| [34](READONLY-34.md) | [Settings models and maintenance links](../../tools/test_settings.mbtx) | Linux x86_64 | 17 / 6 / 1 |
+| [35](READONLY-35.md) | [SettingsAttributes helpers](../../tools/test_settings_attributes.mbtx) | Linux x86_64 | 38 / 6 / 0 |
+| [36](READONLY-36.md) | [TaskService metadata and Tasks navigation](../../tools/test_task_service.mbtx) | Linux x86_64 | 15 / 1 / 6 |
+| [37](READONLY-37.md) | [Task metadata, SubTasks and CreatedResources](../../tools/test_task_metadata.mbtx) | Linux x86_64 | 18 / 2 / 5 |
+| [38](READONLY-38.md) | [VirtualMedia metadata and certificate navigation](../../tools/test_virtual_media_metadata.mbtx) | Linux x86_64 | 17 / 2 / 1 |
+| [39](READONLY-39.md) | [BootOption metadata and RelatedItem navigation](../../tools/test_boot_option.mbtx) | Linux x86_64 | 11 / 3 / 3 |
+| [40](READONLY-40.md) | [SecureBoot metadata and database navigation](../../tools/test_secure_boot.mbtx) | Linux x86_64 | 13 / 2 / 3 |
+| [41](READONLY-41.md) | [SecureBootDatabase metadata and signature navigation](../../tools/test_secure_boot_database.mbtx) | Linux x86_64 | 14 / 2 / 2 |
+| [42](READONLY-42.md) | [Signature metadata and collections](../../tools/test_signature.mbtx) | Linux x86_64 | 7 / 2 / 2 |
+| [43](READONLY-43.md) | [SimpleStorage model and links](../../tools/test_simple_storage.mbtx) | Linux x86_64 | 17 / 5 / 3 |
+
+The MFA and certificate-service comparisons keep `/outside` fixtures. MoonRedfish rejects
+those same-host paths before sending the GET. GoFish follows them. The
+[alignment decisions](DECISIONS.md) describe other open differences.
+
+MFA 与证书服务对照保留 `/outside` 用例。MoonRedfish 在发送 GET 前拒绝这些同主机路径，
+GoFish 会继续请求。其他已知差异见[对齐取舍](DECISIONS.md)。
+
+For batches 28 onward, the table records the platform identified in the archived report.
+Their checked-in harnesses construct the synthetic inputs independently.
+第 28 批起，表中平台取自留存报告。检出中的脚本独立构造合成输入。
+
+## Offline drive media life
+
+Batch 44 compared `Drive.PredictedMediaLifeLeftPercent` with GoFish v0.27.0 on macOS
+arm64. Five selected values agreed and both decoders rejected strings and booleans.
+The fixture passes synthetic JSON directly to the decoders.
+
+第 44 批在 macOS arm64 离线对照磁盘介质剩余寿命字段。5 项选定返回值一致，两端都拒绝
+字符串和布尔值。夹具将合成 JSON 直接交给解码器。
+
+```sh
+python3 tools/test_drive_media_life.py
+```
+
+## Offline storage volume collection
+
+Batch 45 used two synthetic volume pages and one missing member. The MoonBit
+typed reader and GoFish v0.27.0's `Storage.Volumes` both retained two volumes in
+service order and associated an HTTP 404 with the missing member URI. A
+separate MoonBit test exercised the public method with absent, empty and unsafe
+links. Both checks ran on macOS arm64 with in-memory inputs.
+
+第 45 批用两页合成卷和一个缺失成员对照。MoonBit 类型化读取器和 GoFish v0.27.0 都按服务
+顺序保留两个卷，并将 404 记在缺失成员的 URI 上。另一项 MoonBit 测试通过公开方法验证
+缺失、空链接和不安全路径。两端均在 macOS arm64 使用内存输入复验。
+
+```sh
+moon test --frozen --target native --deny-warn ./storage_volumes_wbtest.mbt
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageVolumesRetainsReadableMembers$' .
+```
+
+## Offline volume IO size
+
+Batch 46 compared `Volume.OptimumIOSizeBytes` with GoFish v0.27.0 on macOS
+arm64. Both decoders agreed on nine synthetic JSON inputs. A separate linked
+volume fixture used in-memory responses and retained `9007199254740993` exactly
+on both sides.
+
+第 46 批在 macOS arm64 离线对照卷的最佳 I/O 大小。两端对 9 项合成 JSON 输入的
+结果一致，另经内存响应读取链接卷，两端都精确保留 `9007199254740993`。
+
+```sh
+moon test --frozen --target native --deny-warn ./volume_io_size_wbtest.mbt
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolumeOptimumIOSize$' .
+```
+
+## Offline processor enabled cores
+
+Batch 47 compared `Processor.TotalEnabledCores` with GoFish v0.27.0 on macOS
+arm64. Both decoders agreed on eight synthetic inputs, including 24 enabled
+cores out of 32 and the nullable and integer boundaries.
+
+第 47 批在 macOS arm64 对照处理器启用核数。两端在 8 项合成输入上的结果一致，覆盖
+总核数 32、启用核数 24，以及可空行为和整数边界。
+
+```sh
+moon test --frozen --target native --deny-warn ./processor_enabled_cores_test.mbt
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestProcessorEnabledCores$' .
+```
+
+## Offline system logical processor count
+
+Batch 48 compared `ProcessorSummary.LogicalProcessorCount` with GoFish v0.27.0 on
+macOS arm64. Both decoders agreed on ten synthetic inputs, including two physical
+processors and 64 logical processors, missing and null data, and UInt64 boundaries.
+
+第 48 批在 macOS arm64 对照系统逻辑处理器汇总。两端在 10 项合成输入上结果一致，覆盖
+2 个物理处理器与 64 个逻辑处理器、缺失和 null 值及 UInt64 边界。
+
+```sh
+moon test --frozen --target native --deny-warn ./system_logical_processors_test.mbt
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestSystemLogicalProcessorCount$' .
+```
+
+## Offline system persistent memory capacity
+
+Batch 49 compared `MemorySummary.TotalSystemPersistentMemoryGiB` with GoFish
+v0.27.0 on macOS arm64. Eight synthetic inputs covered separate volatile and
+persistent capacities, missing and null data, zero and invalid types.
+
+第 49 批在 macOS arm64 对照持久内存容量。8 项合成输入覆盖独立的易失性与持久容量、
+缺失、null、零和错误类型。
+
+```sh
+moon test --frozen --target native --deny-warn ./system_persistent_memory_test.mbt
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestSystemPersistentMemory$' .
+```
+
+## Offline Ethernet interface MTU
+
+Batch 50 compared `EthernetInterface.MTUSize` with GoFish v0.27.0 on macOS
+arm64. Ten synthetic inputs covered reported MTUs, the Int64 bounds and
+invalid inputs. MoonRedfish preserves omitted and null fields separately.
+GoFish decodes both to nil.
+
+第 50 批在 macOS arm64 对照以太网接口 MTU。10 项合成输入覆盖报告值、Int64 边界和
+错误输入。MoonRedfish 区分字段缺失与显式 null，GoFish 对两者均返回 nil。
+
+```sh
+moon test --frozen --target native --deny-warn ./ethernet_mtu_test.mbt
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestEthernetMTU$' .
+```
+
+## Offline port link status
+
+Batch 51 compared `Port.LinkStatus` with GoFish v0.27.0 on macOS arm64.
+Eight synthetic inputs covered reported states, unknown and empty strings,
+omission, null and invalid numeric zero. GoFish uses the empty string for
+omission and null. MoonRedfish preserves those two states separately.
+
+第 51 批在 macOS arm64 对照端口链路状态。8 项合成输入覆盖报告状态、未知字符串、
+空字符串、缺失、null 和无效的数字零。GoFish 对缺失和 null 使用空字符串，
+MoonRedfish 分别保留这两种状态。
+
+```sh
+moon test --frozen --target native --deny-warn ./port_link_status_test.mbt
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestPortLinkStatus$' .
+```
+
+## Offline port current speed
+
+Batch 52 reused the synthetic port fixture to compare `CurrentSpeedGbps` with
+GoFish v0.27.0 on macOS arm64. Six inputs covered fractional and whole Gbps,
+zero, omission, null and an invalid string. MoonRedfish retains an omitted
+speed as `Missing`. GoFish uses nil for omission and null.
+
+第 52 批复用合成端口夹具对照当前速率。6 项输入覆盖小数和整数 Gbps、零、缺失、
+null 和错误字符串。MoonRedfish 将省略的速率保留为 `Missing`，GoFish 对缺失和
+null 均返回 nil。
+
+```sh
+moon test --frozen --target native --deny-warn ./port_link_status_test.mbt --index 1
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestPortCurrentSpeed$' .
+```
+
+## Offline port Ethernet interfaces
+
+Batch 53 used a synthetic port linking two Ethernet interfaces in reverse
+inventory order. GoFish v0.27.0 followed the linked URIs with an in-memory
+client. MoonRedfish resolved the URIs returned by the accessor against the
+synthetic inventory. Both selected the two advertised interfaces and kept
+their Mbps and MTU values with the corresponding interfaces. The port's own
+speed remained in Gbps. MoonRedfish also checked missing, null, empty and
+invalid links. HTTP transport was untested in this batch.
+
+第 53 批使用合成端口，以与资产清单相反的顺序关联两张网卡。GoFish v0.27.0 通过内存
+客户端按 URI 读取，MoonRedfish 按访问器返回的 URI 查找合成清单。两者都选中所声明的两张
+网卡，并保留各自的 Mbps 和 MTU，端口速率仍为 Gbps。MoonRedfish 另测了缺失、null、
+空数组和无效链接。本批未运行实际 HTTP。
+
+```sh
+moon test --frozen --target native --deny-warn ./port_link_status_test.mbt --index 2-4
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestPortEthernetInterfaceLinks$' .
+```
+
+## Offline drive bus speeds
+
+Six synthetic drive bodies cover distinct capable and negotiated speeds,
+fractional Gbit/s, zero, omission and explicit null. MoonRedfish preserves
+`Missing` and `Null`. GoFish v0.27.0 returns nil for both. Two further bodies
+contain an invalid speed. GoFish rejects the drive during decoding. MoonRedfish
+reports the error when that speed is requested and can still read the other one.
+
+六个合成磁盘输入核对最高速率和协商速率的独立取值。另两例核对类型错误；
+MoonRedfish 在读取相应字段时报告错误。以下测试均使用内存数据。
+
+```sh
+moon test --frozen --target native --deny-warn drive_speeds_test.mbt
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestDriveBusSpeeds$' .
+```
+
+## Offline drive block size
+
+DMTF defines `BlockSizeBytes` as a read-only, nullable integer measured in bytes.
+The pinned GoFish model declares the field as `*int`. [DMTF Drive v1.22.0](https://redfish.dmtf.org/schemas/v1/Drive.v1_22_0.json) · [GoFish v0.27.0 Drive](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/drive.go#L210-L212)
+
+Twelve synthetic payloads pair a drive's capacity and both bus speeds with an
+omitted, null, zero, 512-byte, 4096-byte, large or malformed block size.
+MoonRedfish and 64-bit GoFish v0.27.0 retain the integer 9007199254740993
+and reject overflow, decimal tokens and wrong types. GoFish represents both
+omission and null as nil. MoonRedfish distinguishes them. Three more cases
+each give a different sibling measurement a wrong type. The independent
+MoonRedfish view retains the other readings. GoFish reports a decode error for
+the drive. A MoonRedfish-only case checks a large value after its JSON spelling
+has been discarded.
+
+同一份合成磁盘清单同时提供容量、块大小和两种速率。64 位 GoFish 和 MoonRedfish
+均精确保留超过 2^53 的整数字面值。MoonRedfish 另测了字段错误隔离和数字原文丢失的情况。
+
+```sh
+moon test --frozen --target native --deny-warn drive_block_size_test.mbt
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestDriveBlockSize$' .
+```
+
+## Offline drive associated volumes
+
+The in-memory GET for disk `disk` returns 1,048,576 bytes of capacity,
+a 4,096-byte block, a capable bus speed of 22.5 Gbit/s and a negotiated
+speed of 12 Gbit/s. Its `Links.Volumes` lists volumes `7`, `5` and `2`.
+Volume `5` returns HTTP 404. MoonRedfish's `drive.volumes(client)` and GoFish
+v0.27.0's `Drive.Volumes()` return `7` (RAID1) and `2` (RAID5) in that order.
+Both report one failure keyed by the full URI for `5`. The fixtures record
+GETs for the drive and all three advertised volumes. GoFish schedules the
+volume requests concurrently. [GoFish Drive.Volumes](https://github.com/stmcginnis/gofish/blob/v0.27.0/schemas/drive.go#L771-L775)
+
+Both partial readers return no items, errors or volume requests when the
+association is absent or empty, including a drive that advertises only its
+storage subsystem. The MoonRedfish strict reader stops at the
+404 before requesting `2`. Its no-association cases preserve field presence.
+A repeated-link case checks that strictly reading a drive deduplicates the
+link and that partial reading retains both entries. All responses are in memory.
+
+磁盘容量、块大小和两种速率从同一份清单读取。三个声明的卷中，第二个返回 404。
+两端都按原顺序返回首尾卷，并将 404 归到中间卷的完整 URI。缺失关联和空数组均未触发卷请求。
+
+```sh
+moon test --frozen --target native --deny-warn drive_volumes_wbtest.mbt
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestDrive(AssociatedVolumes|WithoutAssociatedVolumes)$' .
+```
+
+## Offline RAID volume drive roles
+
+MoonRedfish and GoFish v0.27.0 read the same synthetic RAID5 volume. It lists
+three current members in the order `m3, m1, m2` and two dedicated spares in
+the order `s2, s1`. Every readable drive reports its capacity and a 4096-byte
+block size. Two runs return HTTP 404 for one advertised drive each.
+
+| Missing drive | Readable members | Readable dedicated spares | Sole failure |
+| --- | --- | --- | --- |
+| `m1` | `m3, m2` | `s2, s1` | Member `/redfish/v1/Drives/m1` |
+| `s2` | `m3, m1, m2` | `s1` | Dedicated spare `/redfish/v1/Drives/s2` |
+
+Both clients check the capacities and block sizes of the readable drives and
+follow one drive's declared volume link back to the original RAID volume. The
+strict MoonRedfish methods stop at the missing drive in its role and can
+still read the healthy role. With either link array omitted or empty, both
+clients issue zero GETs for that role. Responses come from the in-memory GET
+fixtures. [GoFish Volume navigation](https://github.com/stmcginnis/gofish/blob/v0.27.0/schemas/volume.go#L1018-L1026)
+
+分别让一块成员盘和一块专用热备盘返回 404。两端均保留同角色中的其余盘及另一角色的清单，
+按各盘读取容量和块大小，并从可读盘返回原卷。
+
+```sh
+moon test --frozen --target native --deny-warn volume_drives_wbtest.mbt
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(DriveRoles|WithoutDriveRoles)$' .
+```
+
+## Offline RAID volume controllers
+
+One RAID1 volume declares two member drives, one dedicated spare and three
+controllers in the order `7, 5, 2`. Controller `5` returns HTTP 404.
+MoonRedfish and GoFish v0.27.0 retain the two readable controllers in order.
+The only failure is keyed by the URI for `5`. Both drive inventories remain
+readable with their own capacities and block sizes. Missing or empty controller
+links issue zero controller GETs. The strict MoonRedfish entry stops at `5`.
+[GoFish Volume.Controllers](https://github.com/stmcginnis/gofish/blob/v0.27.0/schemas/volume.go#L1013-L1016)
+
+| Controller | Model | FirmwareVersion | Status.Health | Status.HealthRollup |
+| --- | --- | --- | --- | --- |
+| `7` | Demo-A | 2.4 | OK | Warning |
+| `2` | Demo-B | 1.8 | Warning | Warning |
+
+The [public inventory example](../INVENTORY.md) ran against the in-memory GET
+fixture and printed the two drive roles, controller model, firmware and health,
+and the URI of the 404. The MoonRedfish decoder also checks missing and null
+strings. The pinned Go model uses strings for model and firmware.
+
+```sh
+moon test --frozen --target native --deny-warn volume_controllers_wbtest.mbt
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(RAIDVolumeControllers|VolumeWithoutControllers)$' .
+```
+
+## Offline system memory inventory
+
+The synthetic ComputerSystem advertises a two-page Memory collection.
+The first page links DIMM B1 and a missing member. The second links DIMM A1.
+MoonRedfish's strict `client.memory(system)` stops on the missing member's 404.
+Its `system.system_info().memory(client)` and GoFish v0.27.0's
+`ComputerSystem.Memory()` keep B1 (32768 MiB, OK) and A1 (16384 MiB, Warning)
+in that order. The reported `OperatingSpeedMhz` values are 3200 and 2933.
+Each partial result contains one 404 keyed by the missing DIMM's URI. Both
+clients issue zero GETs for an unadvertised collection and one page GET for
+an empty collection. [GoFish ComputerSystem.Memory](https://github.com/stmcginnis/gofish/blob/v0.27.0/schemas/computersystem.go#L1483-L1489)
+
+```sh
+moon test --frozen --target native --deny-warn system_memory_collection_wbtest.mbt
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestSystemMemory(RetainsReadableDIMMs|EmptyOrUnadvertised)$' .
+```
+
+## Offline system CPU and DIMM inventory
+
+Both clients start at the service root and follow its Systems collection to
+`node-4`. The system advertises separate processor and memory collections.
+The two processor pages list `7, 5, 2, gpu`, with three CPUs (24, 16 and
+8 total cores) and a GPU. The DIMMs are at B1 (32768 MiB) and A1 (16384 MiB).
+MoonRedfish and fixed GoFish v0.27.0 read the same three scenarios.
+
+| Response | Readable CPU IDs, in order | Readable DIMM slots, in order | Sole failure under the system URI |
+| --- | --- | --- | --- |
+| All members available | 7, 5, 2 | B1, A1 | None |
+| CPU 5 returns 404 | 7, 2 | B1, A1 | `Processors/5` |
+| DIMM B returns 404 | 7, 5, 2 | A1 | `Memory/B` |
+
+Both partial readers return the GPU as a processor. The user example selects
+only reported CPUs. Each failure is keyed by its full member URI in the
+corresponding result. MoonRedfish's strict processor reader stops on CPU 5
+before fetching the remaining members. An absent processor link issues no
+GET and an empty advertised collection requires just its page. All responses
+come from memory. [GoFish ComputerSystem.Processors](https://github.com/stmcginnis/gofish/blob/v0.27.0/schemas/computersystem.go#L1522-L1529)
+
+```sh
+moon test --frozen --target native --deny-warn system_processors_wbtest.mbt system_compute_example_wbtest.mbt
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestSystemCPUAndDIMMInventory$' .
+```
+
+## Offline chassis environmental sensors
+
+MoonRedfish and GoFish v0.27.0 follow the root's Chassis link, its declared
+`rack-4` member and the chassis's Sensors collection. The chassis reports
+health `OK` and rollup `Warning`. The six synthetic sensors are returned in
+the following order when all member GETs succeed.
+
+| Sensor | ReadingType | Reading | ReadingUnits | Sensor health |
+| --- | --- | --- | --- | --- |
+| inlet | Temperature | 23.5 | Cel | OK |
+| exhaust | Temperature | 31 | Cel | OK |
+| fan | Rotational | 0 | {rev}/min | Warning |
+| power | Power | 182.75 | W | OK |
+| outlet | Temperature | null | Cel | omitted |
+| board | Temperature | omitted | Cel | omitted |
+
+When the exhaust GET returns HTTP 404, both partial readers retain the other
+five members in order. The sole failure is keyed by
+`/redfish/v1/Chassis/rack-4/Sensors/exhaust`. MoonRedfish preserves `Null`
+and `Missing` readings. GoFish decodes both as nil. The strict MoonRedfish
+reader stops at the exhaust sensor. With only the legacy Thermal link,
+sensor navigation issues zero GETs. An advertised empty collection needs
+one page GET. No fixture opens a listener. [GoFish Chassis.Sensors](https://github.com/stmcginnis/gofish/blob/v0.27.0/schemas/chassis.go#L1054-L1060)
+
+```sh
+moon test --frozen --target native --deny-warn chassis_sensors_wbtest.mbt chassis_environment_example_wbtest.mbt
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestChassis(EnvironmentSensors|SensorsEmptyOrUnadvertised)$' .
+```
+
+## Offline service root system discovery
+
+The service root advertises a `Systems` collection with two system URIs. The
+first returns HTTP 404. MoonRedfish `client.list_systems(root)` and GoFish
+`Service.Systems()` return the readable system and attribute the failure to
+`/redfish/v1/Systems/unavailable`. MoonRedfish also checks service order over
+two pages, the page limit, and strict discovery through `client.systems()`.
+[DMTF ServiceRoot v1.20.0](https://redfish.dmtf.org/schemas/v1/ServiceRoot.v1_20_0.json) · [GoFish v0.27.0 Service.Systems](https://github.com/stmcginnis/gofish/blob/v0.27.0/serviceroot.go#L539-L545)
+
+```sh
+moon test --frozen --target native --deny-warn root_systems_wbtest.mbt
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestRootSystemsRetainsReadableMember$' .
+python3 tools/test_packaged_inventory.py
+```
+
+## Reproduce with synthetic fixtures / 使用合成夹具复现
+
+From the checkout root, run any harness linked in the table with the MoonBit
+toolchain and pinned Go dependencies described in [CONTRIBUTING](../../CONTRIBUTING.md).
+The current harnesses may cover more cases than the historical result for a batch.
+The three replay inputs under [tools/fixtures](../../tools/fixtures) contain the
+synthetic cases, wire responses and expected observations the harnesses read.
+
+在检出根目录运行表中脚本。工具链与固定 Go 依赖见[贡献指南](../../CONTRIBUTING.md)。
+现行脚本可能包含比历史批次更多的用例。三个重放输入仅包含脚本使用的合成用例、响应与预期观测。
+
+```sh
+python3 tools/test_account.py
+moon run tools/test_account_navigation.mbtx
+moon run tools/test_account_mfa.mbtx
+moon run tools/test_typed_collections.mbtx
+moon run tools/test_key_collection.mbtx
+moon run tools/test_certificate_navigation.mbtx
+moon run tools/test_service_links.mbtx
+```
+
+Use `--report FILE` with the Python harnesses or pass `FILE` to the MoonBit
+harnesses to save a local run. Reports can contain local execution metadata.
+
+Python 脚本用 `--report FILE`，MoonBit 脚本用位置参数 `FILE` 保存本次结果。报告可能包含本机执行元数据。

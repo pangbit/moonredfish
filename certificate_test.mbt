@@ -41,7 +41,7 @@ test "certificate identifiers retain reported order text and raw metadata" {
 }
 
 ///|
-test "certificate presence differs from empty identifiers and lists" {
+test "certificate defaults follow Go structs while retaining empty lists" {
   let cert = @moonredfish.parse_resource("/redfish/v1/Certificates/demo", {
     "CertificateString": "",
     "Issuer": null,
@@ -50,23 +50,25 @@ test "certificate presence differs from empty identifiers and lists" {
     "Status": { "Health": null },
   }).certificate()
   assert_eq(cert.certificate_string.value(), Some(""))
-  assert_true(cert.certificate_type is Missing)
-  assert_true(cert.issuer is Null)
-  assert_true(cert.subject.value().unwrap().common_name is Null)
-  assert_true(cert.subject.value().unwrap().country is Missing)
+  assert_eq(cert.certificate_type.value(), Some(""))
+  assert_eq(cert.issuer.value().unwrap().common_name.value(), Some(""))
+  assert_eq(cert.subject.value().unwrap().common_name.value(), Some(""))
+  assert_eq(cert.subject.value().unwrap().country.value(), Some(""))
   assert_eq(cert.subject.value().unwrap().alternative_names.value(), Some([]))
   assert_eq(cert.key_usage.value(), Some([]))
-  assert_true(cert.status.value().unwrap().health is Null)
+  assert_eq(cert.status.value().unwrap().health.value(), Some(""))
+  assert_true(cert.spdm.slot_id is Null)
 }
 
 ///|
-test "certificate readers reject malformed selected fields and null array elements" {
+test "certificate readers reject wrong field and SPDM types" {
   for
     raw in (
       [
         { "Issuer": [] },
-        { "Subject": { "AlternativeNames": [null] } },
-        { "KeyUsage": [null] },
+        { "Subject": { "AlternativeNames": [false] } },
+        { "SPDM": "not-an-object" },
+        { "SPDM": { "SlotId": 1.5 } },
         { "CertificateUsageTypes": "Web" },
         { "CertificateString": false },
         { "ValidNotAfter": 123 },
@@ -82,5 +84,121 @@ test "certificate readers reject malformed selected fields and null array elemen
         _ => false
       },
     )
+  }
+}
+
+///|
+test "certificate nil slices and null string members use Go defaults" {
+  let raw : Json = {
+    "CertificateUsageTypes": [null, "FutureUsage", null],
+    "KeyUsage": null,
+    "Subject": { "AlternativeNames": [null, "second", "second"] },
+    "SPDM": { "SlotId": 7 },
+  }
+  let cert = @moonredfish.parse_resource("/redfish/v1/Certificates/demo", raw).certificate()
+  assert_eq(cert.resource.json, raw)
+  assert_eq(cert.certificate_usage_types.value(), Some(["", "FutureUsage", ""]))
+  assert_true(cert.key_usage is Null)
+  assert_eq(
+    cert.subject.value().unwrap().alternative_names.value(),
+    Some(["", "second", "second"]),
+  )
+  assert_true(cert.issuer.value().unwrap().domain_components is Null)
+  assert_eq(cert.spdm.slot_id.value(), Some(7L))
+}
+
+///|
+fn certificate_rejected(raw : Json) -> Bool {
+  try {
+    ignore(
+      @moonredfish.parse_resource("/redfish/v1/Certificates/demo", raw).certificate(),
+    )
+    false
+  } catch {
+    @moonredfish.InvalidResponse(_) => true
+    _ => false
+  }
+}
+
+///|
+test "certificate rejects every selected scalar and list wrong type" {
+  for
+    key in [
+      "CertificateString", "CertificateType", "Fingerprint", "FingerprintHashAlgorithm",
+      "SerialNumber", "SignatureAlgorithm", "UefiSignatureOwner", "ValidNotAfter",
+      "ValidNotBefore",
+    ] {
+    let raw : Map[String, Json] = Map([])
+    raw[key] = false
+    assert_true(certificate_rejected(@json.to_json(raw)), msg=key)
+  }
+  for key in ["CertificateUsageTypes", "KeyUsage"] {
+    let raw : Map[String, Json] = Map([])
+    raw[key] = [false]
+    assert_true(certificate_rejected(@json.to_json(raw)), msg=key)
+  }
+  for key in ["State", "Health", "HealthRollup"] {
+    let status : Map[String, Json] = Map([])
+    status[key] = 1
+    assert_true(
+      certificate_rejected({ "Status": @json.to_json(status) }),
+      msg="Status." + key,
+    )
+  }
+}
+
+///|
+test "certificate nested identifiers reject every selected wrong field type" {
+  for parent in ["Issuer", "Subject"] {
+    for
+      key in [
+        "City", "CommonName", "Country", "DisplayString", "Email", "Organization",
+        "OrganizationalUnit", "State",
+      ] {
+      let identifier : Map[String, Json] = Map([])
+      identifier[key] = false
+      let raw : Map[String, Json] = Map([])
+      raw[parent] = @json.to_json(identifier)
+      assert_true(
+        certificate_rejected(@json.to_json(raw)),
+        msg=parent + "." + key,
+      )
+    }
+    for
+      key in [
+        "AdditionalCommonNames", "AdditionalOrganizationalUnits", "AlternativeNames",
+        "DomainComponents",
+      ] {
+      let identifier : Map[String, Json] = Map([])
+      identifier[key] = [false]
+      let raw : Map[String, Json] = Map([])
+      raw[parent] = @json.to_json(identifier)
+      assert_true(
+        certificate_rejected(@json.to_json(raw)),
+        msg=parent + "." + key,
+      )
+    }
+  }
+}
+
+///|
+test "certificate SPDM preserves signed 64 bit boundaries and lexical rules" {
+  for text in ["-9223372036854775808", "0", "9223372036854775807"] {
+    let raw = @json.parse(
+      "{\"SPDM\":{\"SlotId\":" + text + "}}",
+      preserve_number_repr=true,
+    )
+    let cert = @moonredfish.parse_resource("/redfish/v1/Certificates/demo", raw).certificate()
+    assert_eq(cert.spdm.slot_id.value().unwrap().to_string(), text)
+    guard raw is { "SPDM": spdm, .. } else { fail("SPDM fixture") }
+    assert_eq(cert.spdm.json, spdm)
+  }
+  for
+    text in ["-9223372036854775809", "9223372036854775808", "1.0", "1e2", "1.5"] {
+    let raw = @json.parse(
+      "{\"SPDM\":{\"SlotId\":" + text + "}}",
+      preserve_number_repr=true,
+    )
+    assert_true(certificate_rejected(raw), msg=text)
   }
 }

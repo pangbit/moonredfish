@@ -1,0 +1,240 @@
+----
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/async/shell",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+// Actual native/GoFish typed GETs against synthetic numeric loopback data only.
+// Usage from the repository: moon run tools/test_key.mbtx [report.json]
+
+struct Case {
+  id : String
+  uri : String
+  input : Json
+  error : String
+}
+
+fn add_case(cases : Array[Case], id : String, body : Json, error? : String = "") -> Unit {
+  let uri = "/redfish/v1/KeyTests/" + id
+  let fields : Map[String, Json] = {
+    "@odata.id": @json.to_json(uri),
+    "Id": @json.to_json(id),
+    "Name": "Synthetic key",
+  }
+  guard body is Object(body) else { abort("fixture body must be an object") }
+  for key, value in body { fields[key] = value }
+  cases.push({ id, uri, input: @json.to_json(fields), error })
+}
+
+fn fixtures() -> Array[Case] {
+  let cases = []
+  add_case(cases, "ssh", {
+    "KeyString": "synthetic ssh data, not parsed\n",
+    "KeyType": "SSH",
+    "UserDescription": "read-only SSH description",
+    "SSH": { "Comment": "synthetic user@host", "Fingerprint": "reported:00:ff", "RemoteServerHostName": "example.invalid" },
+    "Actions": { "#Key.MustNotExecute": { "target": "/redfish/v1/MustNotExecute" } },
+  })
+  add_case(cases, "nvmeof", {
+    "KeyString": "synthetic nvme data, not parsed",
+    "KeyType": "NVMeoF",
+    "UserDescription": "read-only NVMe description",
+    "NVMeoF": { "HostKeyId": "host-key-id", "NQN": "nqn.2026-11.invalid:synthetic", "OEMSecurityProtocolType": "vendor-protocol", "SecureHashAllowList": ["SHA256", "SHA512", "SHA256"], "SecurityProtocolType": "DHHC" },
+  })
+  add_case(cases, "metadata", {
+    "@odata.context": "/redfish/v1/$metadata#Key.Key",
+    "@odata.type": "#Key.v1_4_1.Key",
+    "Oem": { "Synthetic": true },
+  })
+  add_case(cases, "future_both_models", {
+    "KeyString": "synthetic future-format data",
+    "KeyType": "FutureType",
+    "NVMeoF": { "HostKeyId": "reported-id", "NQN": "future-nqn", "OEMSecurityProtocolType": "future-oem", "SecureHashAllowList": ["FutureHash", "SHA384", "FutureHash"], "SecurityProtocolType": "FutureProtocol" },
+    "SSH": { "Comment": "reported comment", "Fingerprint": "unverified", "RemoteServerHostName": "future-host" },
+    "Oem": { "Synthetic": 7 },
+  })
+  add_case(cases, "missing", {})
+  add_case(cases, "null", { "KeyString": null, "KeyType": null, "UserDescription": null, "NVMeoF": null, "SSH": null, "Oem": null })
+  add_case(cases, "nested_null_fields", {
+    "NVMeoF": { "HostKeyId": null, "NQN": null, "OEMSecurityProtocolType": null, "SecurityProtocolType": null, "SecureHashAllowList": null },
+    "SSH": { "Comment": null, "Fingerprint": null, "RemoteServerHostName": null },
+  })
+  add_case(cases, "empty_hash_list", { "KeyType": "NVMeoF", "NVMeoF": { "SecureHashAllowList": [] } })
+  add_case(cases, "null_hash_members", { "NVMeoF": { "SecureHashAllowList": [null, "FutureHash", null] } })
+  add_case(cases, "ssh_without_ssh_object", { "KeyType": "SSH", "KeyString": "" })
+  add_case(cases, "empty_nested_models", { "NVMeoF": {}, "SSH": {} })
+  add_case(cases, "key_string_wrong_type", { "KeyString": 7 }, error="json_type")
+  add_case(cases, "nvmeof_wrong_type_with_ssh", { "KeyType": "SSH", "NVMeoF": true }, error="json_type")
+  add_case(cases, "ssh_field_wrong_type_with_nvmeof", { "KeyType": "NVMeoF", "SSH": { "Comment": [] } }, error="json_type")
+  add_case(cases, "hash_member_wrong_type", { "NVMeoF": { "SecureHashAllowList": [false] } }, error="json_type")
+  add_case(cases, "context_wrong_type", { "@odata.context": 7 }, error="json_type")
+  add_case(cases, "type_wrong_type", { "@odata.type": false }, error="json_type")
+  add_case(cases, "denied", {}, error="http")
+  return cases
+}
+
+fn scalar(fields : Map[String, Json], key : String) -> Json {
+  let value : Json = match fields.get(key) {
+    None | Some(Null) => ""
+    Some(String(value)) => @json.to_json(value)
+    _ => abort("invalid expected scalar")
+  }
+  return { "state": "value", "value": value }
+}
+
+fn model(fields : Map[String, Json], key : String) -> Map[String, Json] {
+  match fields.get(key) {
+    None | Some(Null) => Map([])
+    Some(Object(value)) => value
+    _ => abort("invalid expected object")
+  }
+}
+
+fn expected(case : Case, client : String) -> Json {
+  if case.error != "" {
+    return { "ok": false, "value": null, "error": @json.to_json(if case.error == "json_type" && client == "moonredfish" { "invalid_response" } else { case.error }) }
+  }
+  guard case.input is Object(fields) else { abort("invalid fixture") }
+  let nvmeof = model(fields, "NVMeoF")
+  let ssh = model(fields, "SSH")
+  let oem : Json = match fields.get("Oem") {
+    None => { "state": "missing" }
+    Some(Null) => { "state": "nil" }
+    Some(value) => { "state": "value", "value": value }
+  }
+  let hashes : Json = match nvmeof.get("SecureHashAllowList") {
+    None | Some(Null) => { "state": "nil" }
+    Some(Array(items)) => {
+      let values = items.map(item => if item is Null { @json.to_json("") } else { item })
+      { "state": "value", "value": @json.to_json(values) }
+    }
+    _ => abort("invalid expected slice")
+  }
+  return {
+    "ok": true, "error": "", "value": {
+      "uri": @json.to_json(case.uri), "id": @json.to_json(case.id),
+      "fields": {
+        "KeyString": scalar(fields, "KeyString"), "KeyType": scalar(fields, "KeyType"), "UserDescription": scalar(fields, "UserDescription"),
+        "ODataContext": scalar(fields, "@odata.context"), "ODataType": scalar(fields, "@odata.type"), "Oem": oem,
+        "NVMeoF": { "HostKeyId": scalar(nvmeof, "HostKeyId"), "NQN": scalar(nvmeof, "NQN"), "OEMSecurityProtocolType": scalar(nvmeof, "OEMSecurityProtocolType"), "SecurityProtocolType": scalar(nvmeof, "SecurityProtocolType"), "SecureHashAllowList": hashes },
+        "SSH": { "Comment": scalar(ssh, "Comment"), "Fingerprint": scalar(ssh, "Fingerprint"), "RemoteServerHostName": scalar(ssh, "RemoteServerHostName") },
+      },
+    },
+  }
+}
+
+async fn command(program : String, args : Array[String], cwd : String) -> String {
+  let result = @shell.Cmd(program, args, cwd~, env={ "RUST_LOG": "error", "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local" }).output(timeout_ms=180000)
+  result.check()
+  return result.stdout().trim().to_owned()
+}
+
+async fn main {
+  let args = @env.args()
+  let root = @shell.Cmd("git", ["rev-parse", "--show-toplevel"]).output()
+  root.check()
+  let repo = root.stdout().trim().to_owned()
+  let cases = fixtures()
+  let routes : Map[String, (Int, String)] = Map([])
+  routes["/redfish/v1/"] = (200, "{\"Id\":\"RootService\"}")
+  let manifest : Json = { "Cases": @json.to_json(cases.map(c => ({ "ID": @json.to_json(c.id), "URI": @json.to_json(c.uri) } : Json))) }
+  routes["/redfish/v1/KeyTests"] = (200, manifest.stringify())
+  for case in cases {
+    routes[case.uri] = (if case.error == "http" { 403 } else { 200 }, case.input.stringify())
+  }
+  let tmp = @fs.tmpdir(prefix="moonredfish-key-")
+  defer @fs.rmdir(tmp, recursive=true)
+  ignore(command("go", ["build", "-mod=readonly", "-o", tmp + "/gofish-compare", "."], repo + "/tools/gofish"))
+  let adapters : Map[String, Json] = Map([])
+  for client in ["moonredfish", "gofish"] {
+    let server = @http.Server(@socket.Addr::new(0x7f000001, 0))
+    defer server.close()
+    let requests : Array[String] = []
+    let unexpected : Array[String] = []
+    @async.with_task_group(async fn(group) {
+      group.spawn_bg(async fn() {
+        server.run_forever(async fn(request, conn) {
+          if request.meth != Get || !routes.contains(request.path) { unexpected.push(request.path) }
+          requests.push(request.path)
+          let (status, body) = routes.get(request.path).unwrap_or((405, "{}"))
+          conn.send_response(status, "Synthetic", extra_headers={ "Content-Type": "application/json", "Content-Length": @utf8.encode(body).length().to_string(), "Connection": "close" })
+          conn.write_string(body)
+          conn.end_response()
+        })
+      })
+      let endpoint = "http://127.0.0.1:" + server.addr.port().to_string()
+      let result = if client == "moonredfish" {
+        command("moon", ["run", "examples/compare", "--target", "native", "--", "key", endpoint, "-"], repo)
+      } else {
+        command(tmp + "/gofish-compare", ["key", endpoint, "-"], repo)
+      }
+      guard @json.parse(result) is { "cases": Object(values), .. } else { fail("invalid adapter output") }
+      assert_eq(values.length(), cases.length())
+      for case in cases { assert_eq(values[case.id], expected(case, client)) }
+      let expected_requests = if client == "gofish" { ["/redfish/v1/", "/redfish/v1/KeyTests"] } else { ["/redfish/v1/KeyTests"] }
+      for case in cases { expected_requests.push(case.uri) }
+      assert_eq(requests, expected_requests)
+      assert_eq(unexpected, [])
+      adapters[client] = { "observations": @json.to_json(values), "request_sequence": @json.to_json(requests) }
+      group.return_immediately()
+    })
+    println(client + ": typed Key GET, SSH/NVMe-oF data and exact GET-only sequence verified")
+  }
+  let matrix = @json.parse(@fs.read_text(repo + "/docs/gofish/api-v0.27.0.json"))
+  guard matrix is { "reference": reference, "files": Array(files), .. } else { fail("invalid matrix") }
+  let item_ids = ["schemas::function::GetKey", "schemas::method::*Key.UnmarshalJSON", "schemas::type::Key", "schemas::field::Key.KeyString", "schemas::field::Key.KeyType", "schemas::field::Key.UserDescription", "schemas::field::Key.NVMeoF", "schemas::field::Key.SSH", "schemas::type::KeyNVMeoF", "schemas::field::KeyNVMeoF.HostKeyID", "schemas::field::KeyNVMeoF.NQN", "schemas::field::KeyNVMeoF.OEMSecurityProtocolType", "schemas::field::KeyNVMeoF.SecureHashAllowList", "schemas::field::KeyNVMeoF.SecurityProtocolType", "schemas::type::SSHType", "schemas::field::SSHType.Comment", "schemas::field::SSHType.Fingerprint", "schemas::field::SSHType.RemoteServerHostName"]
+  item_ids.append([
+    "schemas::embed::Key.Entity", "schemas::field::Key.ODataContext", "schemas::field::Key.ODataType", "schemas::field::Key.OEM", "schemas::field::Key.RawData",
+    "schemas::type::ECDSACurveType", "schemas::type::KeyType", "schemas::type::SSHAlgoKeyType", "schemas::type::NVMeoFSecureHashType", "schemas::type::NVMeoFSecurityProtocolType",
+  ])
+  for name in ["NISTP256ECDSACurveType", "NISTP384ECDSACurveType", "NISTP521ECDSACurveType", "NISTK163ECDSACurveType", "NISTP192ECDSACurveType", "NISTP224ECDSACurveType", "NISTK233ECDSACurveType", "NISTB233ECDSACurveType", "NISTK283ECDSACurveType", "NISTK409ECDSACurveType", "NISTB409ECDSACurveType", "NISTT571ECDSACurveType", "NVMeoFKeyType", "SSHKeyType", "RSASSHAlgoKeyType", "DSASSHAlgoKeyType", "ECDSASSHAlgoKeyType", "Ed25519SSHAlgoKeyType", "SHA256NVMeoFSecureHashType", "SHA384NVMeoFSecureHashType", "SHA512NVMeoFSecureHashType", "DHHCNVMeoFSecurityProtocolType", "TLSPSKNVMeoFSecurityProtocolType", "OEMNVMeoFSecurityProtocolType"] {
+    item_ids.push("schemas::const::" + name)
+  }
+  let ids : Map[String, Bool] = Map([])
+  for file in files {
+    guard file is { "package": String(pkg), "symbols": Array(symbols), .. } else { fail("invalid inventory file") }
+    for symbol in symbols {
+      guard symbol is { "kind": String(kind), "name": String(name), .. } else { fail("invalid symbol") }
+      ids[pkg + "::" + kind + "::" + name] = true
+    }
+  }
+  for id in item_ids { assert_true(ids.contains(id)) }
+  let cache = command("go", ["env", "GOMODCACHE"], repo + "/tools/gofish")
+  let reference_sha = command("shasum", ["-a", "256", cache + "/github.com/stmcginnis/gofish@v0.27.0/schemas/key.go"], repo)[0:64].to_owned()
+  assert_eq(reference_sha, "2945d98d76f46d8d7f73682be8fb4048c672df10610d395438934e429a21eab8")
+  let policy_reference_sha = command("shasum", ["-a", "256", cache + "/github.com/stmcginnis/gofish@v0.27.0/schemas/keypolicy.go"], repo)[0:64].to_owned()
+  assert_eq(policy_reference_sha, "4eec79562c18928bb46edca9d8914fc4dfa5e95ba917d9c29701ca128b032cec")
+  let paths = ["key_inventory.mbt", "key_types.mbt", "key_test.mbt", "key_metadata_test.mbt", "resource_metadata.mbt", "model_decode.mbt", "inventory_fields.mbt", "moonredfish.mbt", "moon.mod", "moon.pkg", "pkg.generated.mbti", "examples/compare/key.mbt", "examples/compare/main.mbt", "examples/compare/parity.mbt", "examples/compare/account.mbt", "examples/compare/moon.pkg", "tools/gofish/key.go", "tools/gofish/main.go", "tools/gofish/parity.go", "tools/gofish/boot.go", "tools/gofish/go.mod", "tools/gofish/go.sum", "tools/test_key.mbtx"]
+  let hashes : Map[String, Json] = Map([])
+  for path in paths { hashes[path] = @json.to_json(command("shasum", ["-a", "256", repo + "/" + path], repo)[0:64].to_owned()) }
+  let fixture_hashes : Map[String, Json] = Map([])
+  for uri, (_, body) in routes {
+    let result = @shell.Cmd("shasum", ["-a", "256"], stdin=Text(body)).output()
+    result.check()
+    fixture_hashes[uri] = @json.to_json(result.stdout()[0:64].to_owned())
+  }
+  let report : Json = {
+    "reference": reference,
+    "subject_commit": @json.to_json(command("git", ["rev-parse", "HEAD"], repo)),
+    "subject_parent_commit": @json.to_json(command("git", ["rev-parse", "HEAD^"], repo)),
+    "subject_worktree_status": @json.to_json(command("git", ["status", "--porcelain=v1"], repo)),
+    "subject_source_state": "actual checkout and source_sha256 identify tested code; subject_commit describes the checkout, with any uncommitted paths recorded separately",
+    "reference_source": { "path": "schemas/key.go", "sha256": @json.to_json(reference_sha), "schema": "Key.v1_4_1", "release": "2023.3" },
+    "reference_companion_source": { "path": "schemas/keypolicy.go", "sha256": @json.to_json(policy_reference_sha), "reason": "NVMeoFSecureHashType and NVMeoFSecurityProtocolType declarations used by KeyNVMeoF" },
+    "item_ids": @json.to_json(item_ids),
+    "environment": { "os": @json.to_json(command("uname", ["-s"], repo)), "arch": @json.to_json(command("uname", ["-m"], repo)), "go": @json.to_json(command("go", ["version"], repo)), "moon": @json.to_json(command("moon", ["version", "--all"], repo)) },
+    "scope": "Typed single-resource Key GET, all 13 Key/KeyNVMeoF/SSHType domain properties, OData context/type, OEM, Resource raw bytes, five enum types and all 24 associated constants. Go scalar/struct defaults, raw OEM states and string slices. Synthetic GET-only fixtures; no account Keys collection, key validation/use, Update, controls, exception or physical device. Error categories remain language-specific.",
+    "summary": { "same_selected_observation": 12, "both_reject": 6, "known_difference": 0 },
+    "cases": @json.to_json(cases.map(c => ({ "id": @json.to_json(c.id), "uri": @json.to_json(c.uri), "input": c.input, "status": @json.to_json(if c.error == "http" { 403 } else { 200 }), "relation": @json.to_json(if c.error == "json_type" { "both_reject" } else { "same_selected_observation" }) } : Json))),
+    "adapters": @json.to_json(adapters), "source_sha256": @json.to_json(hashes), "fixtures_sha256": @json.to_json(fixture_hashes),
+  }
+  if args.length() > 1 { @fs.write_text(args[1], report.stringify(indent=2) + "\n") }
+  println("17 Key cases verified; 12 selected agreements, six both reject; no full API equivalence claim")
+}
