@@ -116,9 +116,12 @@ moon run examples/offline --target native
 For a complete inventory from a synthetic service root, run
 `moon run examples/inventory_snapshot --target native` with this source candidate.
 The example uses `Client::from_inventory` to read CPU and DIMM inventory, RAID
-members and spares, and chassis temperature. Of two advertised systems, one
-returns HTTP 404. `client.list_systems(root)` reports that URI and returns the
-readable system for inventory. `client.systems()` provides strict discovery.
+members and spares, and chassis temperature. One advertised system and one
+chassis return HTTP 404. `client.list_systems(root)` and `client.list_chassis(root)`
+report each failure by URI and return the readable members. The example prints
+the inlet temperature of the remaining chassis.
+With dependencies cached, `python3 tools/test_packaged_inventory.py` runs the
+same example in a separate module using the locally packaged SDK.
 
 If you need to identify a missing DIMM page, keep the complete, unchanged map
 you pass to `Client::from_inventory`. The [missing-page example](examples/inventory_snapshot/continuation_wbtest.mbt)

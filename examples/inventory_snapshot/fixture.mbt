@@ -81,7 +81,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       controller,
       { "Id": "primary", "Model": "Demo controller", "FirmwareVersion": "2.1" },
     ),
-    (chassis, collection([rack])),
+    (chassis, collection([chassis + "/unavailable", rack])),
     (
       rack,
       { "Id": "rack", "Status": { "Health": "OK" }, "Sensors": link(sensors) },

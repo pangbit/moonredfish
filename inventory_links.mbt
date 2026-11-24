@@ -113,6 +113,18 @@ pub async fn Client::list_systems(
 }
 
 ///|
+/// Reads the Chassis collection advertised by the service root. Readable chassis
+/// stay in service order, with errors keyed by URI. An absent or null link
+/// yields an empty result.
+pub async fn Client::list_chassis(
+  self : Client,
+  root : Resource,
+) -> TypedCollection[ChassisInfo] {
+  let path = root.link("Chassis").unwrap_or("")
+  self.get_collection_objects(path, Resource::chassis_info)
+}
+
+///|
 /// Follows ComputerSystem.Processors. Does not guess a conventional URI.
 pub async fn Client::processors(
   self : Client,

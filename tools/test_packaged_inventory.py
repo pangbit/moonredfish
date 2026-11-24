@@ -63,9 +63,10 @@ def main():
         "Chassis /redfish/v1/Chassis/rack health=OK",
         "  Temperature 23.5 Cel",
         'failed to retrieve some items: [{"link":"/redfish/v1/Systems/unavailable","error":"HTTP 404"}]',
+        'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/unavailable","error":"HTTP 404"}]',
     ]
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 1:
+    if missing or output.count("failed to retrieve some items:") != 2:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
 
 

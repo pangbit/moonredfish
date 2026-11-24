@@ -54,10 +54,11 @@ async fn main {
       }
     }
   }
-  for resource in client.chassis() {
-    let chassis = resource.chassis_info()
+  for chassis in readable(client.list_chassis(root)) {
     if chassis.status is Value(status) {
-      println("Chassis \{resource.uri} health=\{reported(status.health)}")
+      println(
+        "Chassis \{chassis.resource.uri} health=\{reported(status.health)}",
+      )
     }
     for sensor in readable(chassis.sensors(client)) {
       println(

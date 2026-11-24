@@ -98,8 +98,10 @@ moon run examples/offline --target native
 
 在当前源码候选中运行 `moon run examples/inventory_snapshot --target native`，可从合成服务根
 盘点 CPU 和 DIMM、RAID 成员盘与热备盘，以及机箱温度。示例通过
-`Client::from_inventory` 读取内存快照。服务根声明的两台系统中有一台返回 404，
-`client.list_systems(root)` 报告该 URI，另一台继续完成清单。`client.systems()` 提供严格读取。
+`Client::from_inventory` 读取内存快照。一个已声明的系统和一个机箱分别返回 404。
+`client.list_systems(root)` 和 `client.list_chassis(root)` 各自报告失败 URI。
+示例继续读取可用系统的硬件和可用机箱的进风温度。
+依赖已缓存时，可用 `python3 tools/test_packaged_inventory.py` 在独立模块中用本地打包的 SDK 运行该示例。
 
 如果需要定位 DIMM 的缺页，请保留传给 `Client::from_inventory` 的完整原始映射，并保持其内容不变。
 [缺页示例](examples/inventory_snapshot/continuation_wbtest.mbt) 先检查 Memory 集合起始 URI 对应的

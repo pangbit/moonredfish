@@ -430,6 +430,26 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestRootSystemsRetainsRead
 python3 tools/test_packaged_inventory.py
 ```
 
+## Offline multi-chassis discovery
+
+DMTF defines `ServiceRoot.Chassis` as a link to a Chassis collection.
+MoonRedfish and GoFish v0.27.0 read two synthetic pages. The first advertised
+member returns HTTP 404. Both partial readers return chassis B and A in that
+order and record only the unavailable member's URI. Chassis B reports health
+`OK` and an inlet temperature of 23.5 `Cel`.
+[DMTF ServiceRoot v1.20.0](https://redfish.dmtf.org/schemas/v1/ServiceRoot.v1_20_0.json) · [GoFish Service.Chassis](https://github.com/stmcginnis/gofish/blob/v0.27.0/serviceroot.go#L395-L401)
+
+An absent or null Chassis link produces zero collection GETs. An advertised
+empty collection produces one GET and an empty result. A missing collection
+reports the 404 at the collection URI. MoonRedfish also checks bounded
+pagination and strict discovery through `client.chassis()`.
+
+```sh
+moon test --frozen --target native --deny-warn root_chassis_wbtest.mbt
+go -C tools/gofish test -mod=readonly -count=1 -run '^(TestChassisDiscoveryRetainsEnvironment|TestRootChassisCollectionAvailability)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

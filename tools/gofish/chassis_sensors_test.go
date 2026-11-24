@@ -129,3 +129,81 @@ func TestChassisSensorsEmptyOrUnadvertised(t *testing.T) {
 		}
 	}
 }
+
+func TestChassisDiscoveryRetainsEnvironment(t *testing.T) {
+	const chassis = "/redfish/v1/Chassis"
+	const missing = chassis + "/unavailable"
+	const sensors = chassis + "/B/Sensors"
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+		schemas.DefaultServiceRoot: driveVolumeReply(200, `{"Chassis":{"@odata.id":"/redfish/v1/Chassis"}}`),
+		chassis:                    driveVolumeReply(200, `{"Members":[{"@odata.id":"/redfish/v1/Chassis/unavailable"},{"@odata.id":"/redfish/v1/Chassis/B"}],"Members@odata.nextLink":"/redfish/v1/Chassis?$skip=2"}`),
+		chassis + "?$skip=2":       driveVolumeReply(200, `{"Members":[{"@odata.id":"/redfish/v1/Chassis/A"}]}`),
+		missing:                    driveVolumeReply(404, `{}`),
+		chassis + "/B":             driveVolumeReply(200, `{"Id":"B","Status":{"Health":"OK"},"Sensors":{"@odata.id":"/redfish/v1/Chassis/B/Sensors"}}`),
+		chassis + "/A":             driveVolumeReply(200, `{"Id":"A"}`),
+		sensors:                    driveVolumeReply(200, `{"Members":[{"@odata.id":"/redfish/v1/Chassis/B/Sensors/inlet"}]}`),
+		sensors + "/inlet":         driveVolumeReply(200, `{"Id":"inlet","ReadingType":"Temperature","Reading":23.5,"ReadingUnits":"Cel"}`),
+	}}
+	root, err := gofish.ServiceRoot(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	items, err := root.Chassis()
+	var partial *schemas.CollectionError
+	if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[missing]) != http.StatusNotFound {
+		t.Fatalf("expected a 404 at the unavailable chassis: %v", err)
+	}
+	if len(items) != 2 || items[0].ID != "B" || items[1].ID != "A" || items[0].Status.Health != "OK" {
+		t.Fatalf("unexpected chassis inventory: %v", items)
+	}
+	readings, err := items[0].Sensors()
+	if err != nil || len(readings) != 1 {
+		t.Fatalf("unexpected sensor inventory: %v, %v", readings, err)
+	}
+	inlet := readings[0]
+	if inlet.ID != "inlet" || inlet.ReadingType != "Temperature" || inlet.Reading == nil || *inlet.Reading != 23.5 || inlet.ReadingUnits != "Cel" {
+		t.Fatalf("unexpected inlet reading: %v", inlet)
+	}
+}
+
+func TestRootChassisCollectionAvailability(t *testing.T) {
+	const collection = "/redfish/v1/Chassis"
+	const advertised = `{"Chassis":{"@odata.id":"/redfish/v1/Chassis"}}`
+	for _, tc := range []struct {
+		name string
+		root string
+		code int
+	}{
+		{"absent", `{}`, 0},
+		{"null", `{"Chassis":null}`, 0},
+		{"empty", advertised, http.StatusOK},
+		{"unavailable", advertised, http.StatusNotFound},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+				schemas.DefaultServiceRoot: driveVolumeReply(200, tc.root),
+			}}
+			wantGETs := []string{schemas.DefaultServiceRoot}
+			if tc.code != 0 {
+				f.routes[collection] = driveVolumeReply(tc.code, `{"Members":[]}`)
+				wantGETs = append(wantGETs, collection)
+			}
+			root, err := gofish.ServiceRoot(f)
+			if err != nil {
+				t.Fatal(err)
+			}
+			items, err := root.Chassis()
+			if tc.code == http.StatusNotFound {
+				var partial *schemas.CollectionError
+				if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[collection]) != http.StatusNotFound {
+					t.Fatalf("expected a collection URI failure: %v", err)
+				}
+			} else if err != nil {
+				t.Fatal(err)
+			}
+			if len(items) != 0 || !slices.Equal(f.calls, wantGETs) {
+				t.Fatalf("unexpected items %v or GETs %v", items, f.calls)
+			}
+		})
+	}
+}

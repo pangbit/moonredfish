@@ -333,6 +333,11 @@
       "summary": "PUBLIC-EVIDENCE.md#offline-service-root-system-discovery",
       "review": "../INVENTORY.md",
       "scope": "A declared system returning 404 leaves the other system available. The partial reader reports the failed URI. Strict discovery retains its existing error contract."
+    },
+    "readonly-63": {
+      "summary": "PUBLIC-EVIDENCE.md#offline-multi-chassis-discovery",
+      "review": "../INVENTORY.md",
+      "scope": "The advertised Chassis collection spans two pages. A first member returning 404 leaves both readable chassis in service order, and the next chassis supplies health and temperature. Absent, null, empty and unavailable collections are compared separately."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -12380,7 +12385,7 @@
       {"kind": "method", "name": "*Service.AutomationNodes", "signature": "func() ([]*schemas.AutomationNode, error)", "line": 375, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Service.Cables", "signature": "func() ([]*schemas.Cable, error)", "line": 383, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Service.CertificateService", "signature": "func() (*schemas.CertificateService, error)", "line": 391, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::certificate_service", "evidence": "readonly-18"},
-      {"kind": "method", "name": "*Service.Chassis", "signature": "func() ([]*schemas.Chassis, error)", "line": 396, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::chassis"},
+      {"kind": "method", "name": "*Service.Chassis", "signature": "func() ([]*schemas.Chassis, error)", "line": 396, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::chassis, Client::list_chassis", "evidence": "readonly-63"},
       {"kind": "method", "name": "*Service.ComponentIntegrity", "signature": "func() ([]*schemas.ComponentIntegrity, error)", "line": 404, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Service.CompositionService", "signature": "func() (*schemas.CompositionService, error)", "line": 412, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Service.CreateSession", "signature": "func(username, password string) (*schemas.AuthToken, error)", "line": 568, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::login"},

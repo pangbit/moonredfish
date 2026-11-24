@@ -660,6 +660,7 @@ pub async fn Client::get_simple_storage(Self, String) -> SimpleStorage
 pub async fn Client::get_task(Self, String) -> Task
 pub async fn Client::get_task_service(Self, String) -> TaskService
 pub async fn Client::get_virtual_media(Self, String) -> VirtualMedia
+pub async fn Client::list_chassis(Self, Resource) -> TypedCollection[ChassisInfo]
 pub async fn Client::list_referenced_boot_options(Self, String) -> TypedCollection[BootOption]
 pub async fn Client::list_referenced_certificate_enrollments(Self, String) -> TypedCollection[CertificateEnrollment]
 pub async fn Client::list_referenced_certificate_locations(Self, String) -> TypedCollection[CertificateLocations]

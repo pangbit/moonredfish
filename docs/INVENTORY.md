@@ -337,9 +337,13 @@ moon test --frozen --target native --deny-warn system_compute_example_wbtest.mbt
 
 ### Chassis environmental readings / 机箱环境读数
 
-Start with `client.chassis()`. For each returned resource, call
-`resource.chassis_info()` to read its reported health and health rollup, then
-`chassis.sensors(client)` to follow its advertised `Sensors` collection.
+Fetch the service root and pass it to `client.list_chassis(root)`. Its `items`
+contain the readable chassis in service order. Its `failures` map identifies
+each unreadable member by URI. For strict discovery use `client.chassis()`.
+[Offline multi-chassis comparison](gofish/PUBLIC-EVIDENCE.md#offline-multi-chassis-discovery)
+
+On each readable chassis, inspect the reported health and health rollup, then
+call `chassis.sensors(client)` to follow its advertised `Sensors` collection.
 Each sensor supplies its own `ReadingType`, `Reading`, `ReadingUnits` and
 `Status`. Read `items` for observations in service order and `failures` for
 unreadable members keyed by URI. For a strict result, `client.sensors(resource)`
