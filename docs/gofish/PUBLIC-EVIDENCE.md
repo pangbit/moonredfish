@@ -605,6 +605,29 @@ moon test fan_inventory_wbtest.mbt --frozen --target native --deny-warn
 python3 tools/test_packaged_inventory.py
 ```
 
+## Declared power supply redundancy groups
+
+PowerSubsystem embeds the same RedundantGroup structure used for fans. Its
+member links identify power supplies. GoFish v0.27.0 exposes the group name
+and status. The reference test inspects the same response body with the GoFish
+link decoder to read member URIs locally.
+[DMTF PowerSubsystem v1.1.3](https://github.com/DMTF/Redfish-Publications/blob/main/json-schema/PowerSubsystem.v1_1_3.json) ·
+[DMTF Redundancy v1.7.0](https://github.com/DMTF/Redfish-Publications/blob/main/json-schema/Redundancy.v1_7_0.json) ·
+[GoFish PowerSubsystem](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powersubsystem.go#L42-L47)
+
+The Main group reports OK. In declaration order the packaged consumer shows
+A (Warning), a member with HTTP 404, B (OK) and C (declared only by the group).
+It matches these URIs against a single power supply inventory. The native test
+checks every read, including pagination, and distinguishes missing, null and
+empty group and member arrays. In GoFish an absent or null group list decodes
+to a nil slice, while an explicit empty list yields a non-nil empty slice.
+
+```sh
+moon test power_supply_inventory_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^(TestChassisPowerSupplyInventory|TestPowerSupplyRedundancyPresence)$' .)
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

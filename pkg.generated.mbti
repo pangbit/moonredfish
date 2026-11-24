@@ -1299,6 +1299,7 @@ pub fn Resource::pcie_function(Self) -> PCIeFunction raise RedfishError
 pub fn Resource::port(Self) -> Port raise RedfishError
 pub fn Resource::power(Self) -> Power raise RedfishError
 pub fn Resource::power_supply(Self) -> PowerSupply raise RedfishError
+pub fn Resource::power_supply_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
 pub fn Resource::processor(Self) -> Processor raise RedfishError
 pub fn Resource::raw_data(Self) -> Bytes
 pub async fn Resource::refresh(Self, Client) -> ReloadResult

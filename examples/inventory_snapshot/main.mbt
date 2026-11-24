@@ -25,6 +25,38 @@ fn[T] readable(result : @moonredfish.TypedCollection[T]) -> Array[T] {
 }
 
 ///|
+fn print_redundancy_groups(
+  kind : String,
+  groups : @moonredfish.Field[Array[@moonredfish.RedundantGroup]],
+  health_by_uri : Map[String, String],
+  failures : Map[String, Error],
+) -> Unit {
+  for group in groups.value().unwrap_or([]) {
+    println(
+      "  \{kind} group \{reported(group.group_name)} health=\{reported_health(group.status)}",
+    )
+    match group.member_links {
+      Missing => println("    members not reported")
+      Null => println("    members null")
+      Value([]) => println("    no declared members")
+      Value(uris) =>
+        for uri in uris {
+          let observation = match (health_by_uri.get(uri), failures.get(uri)) {
+            (Some(health), _) => "health=" + health
+            (None, Some(@moonredfish.HttpStatus(code))) =>
+              "HTTP " + code.to_string()
+            (None, Some(@moonredfish.DetailedHttpStatus(info))) =>
+              "HTTP " + info.status.to_string()
+            (None, Some(_)) => "unreadable"
+            (None, None) => "not returned by " + kind.to_lower() + " inventory"
+          }
+          println("    \{uri} \{observation}")
+        }
+    }
+  }
+}
+
+///|
 async fn main {
   let client = @moonredfish.Client::from_inventory(inventory_snapshot())
   let root = client.service_root()
@@ -81,18 +113,31 @@ async fn main {
       )
     }
     if client.power_subsystem(chassis.resource) is Value(power) {
-      for supply in readable(client.list_power_supplies(power)) {
+      let inventory = client.list_power_supplies(power)
+      let health_by_uri : Map[String, String] = Map([])
+      for supply in readable(inventory) {
+        let health = reported_health(supply.status)
+        if supply.resource is Some(source) {
+          health_by_uri[source.uri] = health
+        }
         println(
-          "  PSU \{reported(supply.id)} rated_W=\{reported(supply.power_capacity_watts)} health=\{reported_health(supply.status)}",
+          "  PSU \{reported(supply.id)} rated_W=\{reported(supply.power_capacity_watts)} health=\{health}",
         )
       }
+      print_redundancy_groups(
+        "Power supply",
+        power.power_supply_redundancy(),
+        health_by_uri,
+        inventory.failures,
+      )
     }
     if client.thermal_subsystem(chassis.resource) is Value(thermal) {
       let inventory = client.list_fans(thermal)
-      let fans_by_uri : Map[String, @moonredfish.Fan] = Map([])
+      let health_by_uri : Map[String, String] = Map([])
       for fan in readable(inventory) {
+        let health = reported_health(fan.status)
         if fan.resource is Some(source) {
-          fans_by_uri[source.uri] = fan
+          health_by_uri[source.uri] = health
         }
         let speed = match fan.speed_percent {
           Value(excerpt) => reported(excerpt.reading)
@@ -100,35 +145,15 @@ async fn main {
           Null => "null"
         }
         println(
-          "  Fan \{reported(fan.id)} speed_percent=\{speed} health=\{reported_health(fan.status)}",
+          "  Fan \{reported(fan.id)} speed_percent=\{speed} health=\{health}",
         )
       }
-      for group in thermal.fan_redundancy().value().unwrap_or([]) {
-        println(
-          "  Fan group \{reported(group.group_name)} health=\{reported_health(group.status)}",
-        )
-        match group.member_links {
-          Missing => println("    members not reported")
-          Null => println("    members null")
-          Value([]) => println("    no declared members")
-          Value(uris) =>
-            for uri in uris {
-              let observation = match fans_by_uri.get(uri) {
-                Some(fan) => "health=" + reported_health(fan.status)
-                None =>
-                  match inventory.failures.get(uri) {
-                    Some(@moonredfish.HttpStatus(code)) =>
-                      "HTTP " + code.to_string()
-                    Some(@moonredfish.DetailedHttpStatus(info)) =>
-                      "HTTP " + info.status.to_string()
-                    Some(_) => "unreadable"
-                    None => "not returned by fan inventory"
-                  }
-              }
-              println("    \{uri} \{observation}")
-            }
-        }
-      }
+      print_redundancy_groups(
+        "Fan",
+        thermal.fan_redundancy(),
+        health_by_uri,
+        inventory.failures,
+      )
     }
     for sensor in readable(chassis.sensors(client)) {
       println(

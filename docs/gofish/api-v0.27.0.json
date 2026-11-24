@@ -373,6 +373,11 @@
       "summary": "PUBLIC-EVIDENCE.md#declared-fan-redundancy-groups",
       "review": "../INVENTORY.md",
       "scope": "Embedded fan group names, member URI order and group status. Consumers correlate a paginated fan inventory and its URI errors locally, including members declared only by the group."
+    },
+    "readonly-71": {
+      "summary": "PUBLIC-EVIDENCE.md#declared-power-supply-redundancy-groups",
+      "review": "../INVENTORY.md",
+      "scope": "Power supply group membership and reported group health are read locally. A single supply inventory provides member health and attributes the member 404."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -398,8 +403,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10453,
-      "P": 1127
+      "U": 10452,
+      "P": 1128
     }
   },
   "files": [
@@ -8703,7 +8708,7 @@
       {"kind": "field", "name": "PowerSubsystem.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 32, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerSubsystem.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 34, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerSubsystem.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 38, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerSubsystem.PowerSupplyRedundancy", "signature": "[]RedundantGroup", "line": 45, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "PowerSubsystem.PowerSupplyRedundancy", "signature": "[]RedundantGroup", "line": 45, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Resource::power_supply_redundancy", "evidence": "readonly-71"},
       {"kind": "field", "name": "PowerSubsystem.Status", "signature": "Status", "line": 47, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
     {"path": "schemas/powersupply.go", "package": "schemas", "sha256": "27522ca980f58e75437c146d106442433cf932b0090fed20aaaab866df22f717", "schema": "http://redfish.dmtf.org/schemas/v1/PowerSupply.v1_6_0.json", "release": "2024.1", "phase": "P2", "track": "Redfish", "state": "P", "symbols": [

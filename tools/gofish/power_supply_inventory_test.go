@@ -1,9 +1,11 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"testing"
 
 	"github.com/stmcginnis/gofish/schemas"
@@ -15,9 +17,16 @@ func TestChassisPowerSupplyInventory(t *testing.T) {
 	const supplies = subsystem + "/PowerSupplies"
 	const next = supplies + "?$skip=2"
 	const first, missing, last = supplies + "/B", supplies + "/unavailable", supplies + "/A"
+	const unlisted = supplies + "/C"
+	subsystemBody := fmt.Sprintf(`{
+	  "Id":"PowerSubsystem","PowerSupplies":{"@odata.id":%q},
+	  "PowerSupplyRedundancy":[{
+	    "GroupName":"Main","RedundancyType":"NPlusM","MinNeededInGroup":2,"Status":{"Health":"OK"},
+	    "RedundancyGroup":[{"@odata.id":%q},{"@odata.id":%q},{"@odata.id":%q},{"@odata.id":%q}]
+	  }]}`, supplies, last, missing, first, unlisted)
 	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
 		chassis:   driveVolumeReply(200, fmt.Sprintf(`{"Id":"rack","PowerSubsystem":{"@odata.id":%q}}`, subsystem)),
-		subsystem: driveVolumeReply(200, fmt.Sprintf(`{"Id":"PowerSubsystem","PowerSupplies":{"@odata.id":%q}}`, supplies)),
+		subsystem: driveVolumeReply(200, subsystemBody),
 		supplies:  driveVolumeReply(200, fmt.Sprintf(`{"Members":[{"@odata.id":%q},{"@odata.id":%q}],"Members@odata.nextLink":%q}`, first, missing, next)),
 		next:      driveVolumeReply(200, fmt.Sprintf(`{"Members":[{"@odata.id":%q}]}`, last)),
 		first:     driveVolumeReply(200, `{"Id":"B","PowerCapacityWatts":1600,"Status":{"State":"Enabled","Health":"OK"}}`),
@@ -31,6 +40,21 @@ func TestChassisPowerSupplyInventory(t *testing.T) {
 	power, err := rack.PowerSubsystem()
 	if err != nil || power == nil {
 		t.Fatalf("power subsystem: %v, %v", power, err)
+	}
+	groups := power.PowerSupplyRedundancy
+	if len(groups) != 1 || groups[0].GroupName != "Main" || groups[0].Status.Health != "OK" {
+		t.Fatalf("unexpected power supply group metadata: %+v", groups)
+	}
+	// Inspect the fixture body with the same link decoder used by RedundantGroup.
+	var declared struct {
+		PowerSupplyRedundancy []struct{ RedundancyGroup schemas.Links }
+	}
+	if err := json.Unmarshal([]byte(subsystemBody), &declared); err != nil {
+		t.Fatal(err)
+	}
+	if len(declared.PowerSupplyRedundancy) != 1 ||
+		!slices.Equal(declared.PowerSupplyRedundancy[0].RedundancyGroup.ToStrings(), []string{last, missing, first, unlisted}) {
+		t.Fatal("unexpected declared power supply membership")
 	}
 	items, err := power.PowerSupplies()
 	var partial *schemas.CollectionError
@@ -49,6 +73,25 @@ func TestChassisPowerSupplyInventory(t *testing.T) {
 		if got.ID != want.id || got.PowerCapacityWatts == nil || *got.PowerCapacityWatts != want.watts ||
 			got.Status.State != "Enabled" || got.Status.Health != want.health {
 			t.Fatalf("supply %d: id=%q capacity=%v status=%+v", i, got.ID, got.PowerCapacityWatts, got.Status)
+		}
+	}
+}
+
+func TestPowerSupplyRedundancyPresence(t *testing.T) {
+	for _, tc := range []struct {
+		body    string
+		wantNil bool
+	}{
+		{`{}`, true},
+		{`{"PowerSupplyRedundancy":null}`, true},
+		{`{"PowerSupplyRedundancy":[]}`, false},
+	} {
+		var power schemas.PowerSubsystem
+		if err := json.Unmarshal([]byte(tc.body), &power); err != nil {
+			t.Fatal(err)
+		}
+		if len(power.PowerSupplyRedundancy) != 0 || (power.PowerSupplyRedundancy == nil) != tc.wantNil {
+			t.Fatalf("%s: unexpected group slice", tc.body)
 		}
 	}
 }

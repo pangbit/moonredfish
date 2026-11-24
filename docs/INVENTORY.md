@@ -228,15 +228,15 @@ The strict `fans(subsystem)` method raises a member error.
 仓外示例展示了一台风扇读取失败时其余风扇和电源的结果。
 [分页风扇清单的离线对照](gofish/PUBLIC-EVIDENCE.md#modern-chassis-fan-inventory)
 
-`subsystem.fan_redundancy()` reads embedded groups from the same thermal
-subsystem. Match each group's `member_links` against the source URI of each
-readable fan and the URI keys in the fan inventory's `failures`. A group can
+`thermal.fan_redundancy()` and `power.power_supply_redundancy()` read embedded
+groups from the respective subsystems. Match each group's `member_links` against
+the source URIs and `failures` from one call to `list_fans` or `list_power_supplies`. A group can
 declare a member for which neither result is available. Its membership is still
 known. The group's own `status` supplies its reported health.
 
-风扇组成员按声明顺序列出。用成员 URI 关联已有风扇清单，一次 404 仍可保留组归属。
+风扇组与电源组成员按声明顺序列出。用成员 URI 关联对应清单，一次 404 仍可保留组归属。
 组健康取自组的 `Status`，读取组声明无需追加请求。
-[冗余组与风扇的仓外对照](gofish/PUBLIC-EVIDENCE.md#declared-fan-redundancy-groups)
+[风扇组对照](gofish/PUBLIC-EVIDENCE.md#declared-fan-redundancy-groups) · [电源组对照](gofish/PUBLIC-EVIDENCE.md#declared-power-supply-redundancy-groups)
 
 For a slot-by-slot memory inventory, call `system.system_info().memory(client)`
 on the ComputerSystem resource. `items` contains readable DIMMs in service
@@ -287,14 +287,14 @@ Thermal/Power arrays are bounded by the response body limit, not `max_members`.
 这些预算按方法调用计算，不覆盖应用自行串联的整次全资产扫描。嵌入数组受正文大小限制，
 不使用集合成员数上限。
 
-The modern subset covers Sensors, Fan SpeedPercent, declared fan redundancy groups
-and PowerSupply asset/capacity/status fields. PowerSupplyMetrics, thermal metrics,
-power supply redundancy and other resource families
+The modern subset covers Sensors, Fan SpeedPercent, declared fan and power supply
+redundancy groups, and PowerSupply asset/capacity/status fields. PowerSupplyMetrics, thermal metrics
+and other resource families
 remain accessible as raw resources through validated links and `get()`; they are not
 claimed as dedicated typed capabilities in this phase.
 
-现代资源子集包含 Sensor、Fan 速度百分比、声明的风扇冗余组及 PowerSupply 资产/容量/状态。
-PowerSupplyMetrics、热指标、电源冗余和其他资源族仍可经安全链接及 get() 读取原始资源，
+现代资源子集包含 Sensor、Fan 速度百分比、声明的风扇与电源冗余组及 PowerSupply 资产/容量/状态。
+PowerSupplyMetrics、热指标和其他资源族仍可经安全链接及 get() 读取原始资源，
 本阶段不宣称提供这些专门类型化能力。
 
 ## Runnable example / 可运行示例

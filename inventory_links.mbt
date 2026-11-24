@@ -49,15 +49,28 @@ pub struct RedundantGroup {
 }
 
 ///|
+fn parse_redundant_group(group : Json) -> RedundantGroup raise RedfishError {
+  {
+    group_name: read_field(group, "GroupName", string_value),
+    member_links: read_array(group, "RedundancyGroup", link_uri),
+    status: read_field(group, "Status", parse_health),
+  }
+}
+
+///|
 /// Reads the embedded groups in ThermalSubsystem.FanRedundancy without fetching members.
 pub fn Resource::fan_redundancy(
   self : Resource,
 ) -> Field[Array[RedundantGroup]] raise RedfishError {
-  read_array(self.json, "FanRedundancy", group => {
-    group_name: read_field(group, "GroupName", string_value),
-    member_links: read_array(group, "RedundancyGroup", link_uri),
-    status: read_field(group, "Status", parse_health),
-  })
+  read_array(self.json, "FanRedundancy", parse_redundant_group)
+}
+
+///|
+/// Reads the embedded groups in PowerSubsystem.PowerSupplyRedundancy without fetching members.
+pub fn Resource::power_supply_redundancy(
+  self : Resource,
+) -> Field[Array[RedundantGroup]] raise RedfishError {
+  read_array(self.json, "PowerSupplyRedundancy", parse_redundant_group)
 }
 
 ///|

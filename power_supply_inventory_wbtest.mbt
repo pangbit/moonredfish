@@ -11,7 +11,27 @@ async test "modern power inventory retains rated watts and health around a pagin
   let snapshot = Client::from_inventory(
     Map([
       (chassis, { "Id": "rack", "PowerSubsystem": link(subsystem) }),
-      (subsystem, { "Id": "PowerSubsystem", "PowerSupplies": link(supplies) }),
+      (
+        subsystem,
+        {
+          "Id": "PowerSubsystem",
+          "PowerSupplies": link(supplies),
+          "PowerSupplyRedundancy": [
+            {
+              "GroupName": "Main",
+              "RedundancyType": "NPlusM",
+              "MinNeededInGroup": 2,
+              "Status": { "Health": "OK" },
+              "RedundancyGroup": [
+                link(last),
+                link(missing),
+                link(first),
+                link(supplies + "/C"),
+              ],
+            },
+          ],
+        },
+      ),
       (
         supplies,
         {
@@ -51,6 +71,18 @@ async test "modern power inventory retains rated watts and health around a pagin
     fail("expected the advertised subsystem")
   }
   let found = client.list_power_supplies(power)
+  guard power.power_supply_redundancy() is Value([group]) else {
+    fail("expected the declared power supply group")
+  }
+  assert_true(group.group_name is Value("Main"))
+  guard group.status is Value(group_status) else {
+    fail("expected reported group status")
+  }
+  assert_true(group_status.health is Value("OK"))
+  assert_eq(
+    group.member_links.value(),
+    Some([last, missing, first, supplies + "/C"]),
+  )
   guard found.items is Value([b, a]) else { fail("expected two supplies") }
   assert_eq(found.failures.length(), 1)
   assert_true(found.failures.get(missing) is Some(HttpStatus(404)))
@@ -79,6 +111,36 @@ async test "modern power inventory retains rated watts and health around a pagin
     _ =>
       fail("strict power supply inventory must raise the missing member error")
   }
+}
+
+///|
+test "power supply redundancy distinguishes unreported and empty groups and member links" {
+  let power = "/redfish/v1/Chassis/rack/PowerSubsystem"
+  assert_true(parse_resource(power, {}).power_supply_redundancy() is Missing)
+  assert_true(
+    parse_resource(power, { "PowerSupplyRedundancy": null }).power_supply_redundancy()
+    is Null,
+  )
+  assert_true(
+    parse_resource(power, { "PowerSupplyRedundancy": [] }).power_supply_redundancy()
+    is Value([]),
+  )
+  let resource = parse_resource(power, {
+    "PowerSupplyRedundancy": [
+      {},
+      { "RedundancyGroup": null },
+      { "RedundancyGroup": [] },
+    ],
+  })
+  guard resource.power_supply_redundancy()
+    is Value([missing, unavailable, empty]) else {
+    fail("expected three distinct reported groups")
+  }
+  assert_true(
+    missing.member_links is Missing &&
+    unavailable.member_links is Null &&
+    empty.member_links is Value([]),
+  )
 }
 
 ///|

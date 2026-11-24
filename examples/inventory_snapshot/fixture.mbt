@@ -119,7 +119,27 @@ fn inventory_snapshot() -> Map[String, Json] {
         "LogServices": link(logs),
       },
     ),
-    (power, { "Id": "PowerSubsystem", "PowerSupplies": link(supplies) }),
+    (
+      power,
+      {
+        "Id": "PowerSubsystem",
+        "PowerSupplies": link(supplies),
+        "PowerSupplyRedundancy": [
+          {
+            "GroupName": "Main",
+            "RedundancyType": "NPlusM",
+            "MinNeededInGroup": 2,
+            "Status": { "Health": "OK" },
+            "RedundancyGroup": [
+              link(supplies + "/A"),
+              link(supplies + "/unavailable"),
+              link(supplies + "/B"),
+              link(supplies + "/C"),
+            ],
+          },
+        ],
+      },
+    ),
     (
       supplies,
       collection([supplies + "/B", supplies + "/unavailable", supplies + "/A"]),

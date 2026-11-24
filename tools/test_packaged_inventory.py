@@ -83,6 +83,11 @@ def main():
         'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/unavailable","error":"HTTP 404"}]',
         "  PSU B rated_W=1600 health=OK",
         "  PSU A rated_W=750.5 health=Warning",
+        "  Power supply group Main health=OK",
+        "    /redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/A health=Warning",
+        "    /redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/unavailable HTTP 404",
+        "    /redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/B health=OK",
+        "    /redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/C not returned by power supply inventory",
     ]
     if "\n".join(power_inventory) + "\n" not in output:
         raise SystemExit("Unexpected power supply inventory or missing member URI")
