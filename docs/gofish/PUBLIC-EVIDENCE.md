@@ -577,6 +577,34 @@ moon test fan_inventory_wbtest.mbt --frozen --target native --deny-warn
 python3 tools/test_packaged_inventory.py
 ```
 
+## Declared fan redundancy groups
+
+`ThermalSubsystem.FanRedundancy` embeds groups. Each group's
+`RedundancyGroup` identifies its members by URI and `Status` describes
+the group itself. GoFish exposes the group name and status. Its member
+navigation performs reads, so the comparison uses GoFish's link decoder on
+the subsystem's retained JSON to inspect the declarations locally.
+[DMTF ThermalSubsystem](https://github.com/DMTF/Redfish-Publications/blob/main/json-schema/ThermalSubsystem.v1_5_0.json) ·
+[DMTF Redundancy](https://github.com/DMTF/Redfish-Publications/blob/main/json-schema/Redundancy.v1_7_0.json) ·
+[GoFish v0.27.0 groups](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/redundancy.go#L172-L258)
+
+The packaged consumer joins the Exhaust group's declared URIs to paginated fan
+results. In declaration order it displays A (Warning), the unreadable member
+(HTTP 404), then B (OK). The group reports OK. The Intake group declares C, which the fan collection
+did not return. Each association uses data already read.
+
+GoFish decodes an absent or null `FanRedundancy` as a nil slice and an empty
+array as a non-nil, empty slice. MoonRedfish preserves absence, explicit null
+and empty arrays for both groups and member links. This describes the inventory
+decoder's treatment of incomplete data. The DMTF group schema requires a
+`RedundancyGroup` array.
+
+```sh
+moon test fan_inventory_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^(TestChassisFanInventory|TestFanRedundancyPresence)$' .)
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

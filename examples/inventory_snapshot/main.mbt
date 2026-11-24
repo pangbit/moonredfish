@@ -88,7 +88,12 @@ async fn main {
       }
     }
     if client.thermal_subsystem(chassis.resource) is Value(thermal) {
-      for fan in readable(client.list_fans(thermal)) {
+      let inventory = client.list_fans(thermal)
+      let fans_by_uri : Map[String, @moonredfish.Fan] = Map([])
+      for fan in readable(inventory) {
+        if fan.resource is Some(source) {
+          fans_by_uri[source.uri] = fan
+        }
         let speed = match fan.speed_percent {
           Value(excerpt) => reported(excerpt.reading)
           Missing => "not reported"
@@ -97,6 +102,32 @@ async fn main {
         println(
           "  Fan \{reported(fan.id)} speed_percent=\{speed} health=\{reported_health(fan.status)}",
         )
+      }
+      for group in thermal.fan_redundancy().value().unwrap_or([]) {
+        println(
+          "  Fan group \{reported(group.group_name)} health=\{reported_health(group.status)}",
+        )
+        match group.member_links {
+          Missing => println("    members not reported")
+          Null => println("    members null")
+          Value([]) => println("    no declared members")
+          Value(uris) =>
+            for uri in uris {
+              let observation = match fans_by_uri.get(uri) {
+                Some(fan) => "health=" + reported_health(fan.status)
+                None =>
+                  match inventory.failures.get(uri) {
+                    Some(@moonredfish.HttpStatus(code)) =>
+                      "HTTP " + code.to_string()
+                    Some(@moonredfish.DetailedHttpStatus(info)) =>
+                      "HTTP " + info.status.to_string()
+                    Some(_) => "unreadable"
+                    None => "not returned by fan inventory"
+                  }
+              }
+              println("    \{uri} \{observation}")
+            }
+        }
       }
     }
     for sensor in readable(chassis.sensors(client)) {

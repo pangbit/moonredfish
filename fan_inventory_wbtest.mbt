@@ -11,7 +11,26 @@ async test "paginated fan inventory keeps unavailable readings and reports a mis
   let snapshot = Client::from_inventory(
     Map([
       (rack, { "ThermalSubsystem": link(thermal) }),
-      (thermal, { "Fans": link(fans) }),
+      (
+        thermal,
+        {
+          "Fans": link(fans),
+          "FanRedundancy": [
+            {
+              "GroupName": "Exhaust",
+              "RedundancyType": "NPlusM",
+              "MinNeededInGroup": 2,
+              "Status": { "Health": "OK" },
+              "RedundancyGroup": [
+                link(last),
+                link(missing),
+                link(first),
+                link(fans + "/C"),
+              ],
+            },
+          ],
+        },
+      ),
       (
         fans,
         {
@@ -46,6 +65,18 @@ async test "paginated fan inventory keeps unavailable readings and reports a mis
     fail("expected the chassis thermal subsystem")
   }
   let result = client.list_fans(subsystem)
+  guard subsystem.fan_redundancy() is Value([group]) else {
+    fail("expected the declared group")
+  }
+  assert_eq(group.group_name.value(), Some("Exhaust"))
+  assert_eq(
+    group.member_links.value(),
+    Some([last, missing, first, fans + "/C"]),
+  )
+  guard group.status is Value(group_status) else {
+    fail("expected group status")
+  }
+  assert_eq(group_status.health.value(), Some("OK"))
   guard result.items is Value([b, a]) else {
     fail("expected two readable fans")
   }
@@ -68,6 +99,48 @@ async test "paginated fan inventory keeps unavailable readings and reports a mis
   } noraise {
     _ => fail("expected the strict reader to raise 404")
   }
+}
+
+///|
+test "fan redundancy preserves unreported and empty membership independently of group metadata" {
+  let thermal = "/redfish/v1/Chassis/rack/ThermalSubsystem"
+  assert_true(parse_resource(thermal, {}).fan_redundancy() is Missing)
+  assert_true(
+    parse_resource(thermal, { "FanRedundancy": null }).fan_redundancy() is Null,
+  )
+  assert_true(
+    parse_resource(thermal, { "FanRedundancy": [] }).fan_redundancy()
+    is Value([]),
+  )
+  let subsystem = parse_resource(thermal, {
+    "FanRedundancy": [
+      {
+        "ActiveRedundancyGroup": [
+          { "@odata.id": "/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/1" },
+        ],
+      },
+      { "RedundancyGroup": null, "Status": null },
+      {
+        "GroupName": "Intake",
+        "RedundancyGroup": [],
+        "Status": { "State": "Enabled" },
+      },
+    ],
+  })
+  guard subsystem.fan_redundancy() is Value([missing, unavailable, empty]) else {
+    fail("expected three groups")
+  }
+  assert_true(
+    missing.member_links is Missing &&
+    missing.group_name is Missing &&
+    missing.status is Missing,
+  )
+  assert_true(unavailable.member_links is Null && unavailable.status is Null)
+  assert_true(
+    empty.member_links is Value([]) && empty.group_name is Value("Intake"),
+  )
+  guard empty.status is Value(status) else { fail("expected status") }
+  assert_true(status.health is Missing && status.state is Value("Enabled"))
 }
 
 ///|

@@ -90,6 +90,12 @@ def main():
         'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/unavailable","error":"HTTP 404"}]',
         "  Fan B speed_percent=42.5 health=OK",
         "  Fan A speed_percent=0 health=Warning",
+        "  Fan group Exhaust health=OK",
+        "    /redfish/v1/Chassis/rack/ThermalSubsystem/Fans/A health=Warning",
+        "    /redfish/v1/Chassis/rack/ThermalSubsystem/Fans/unavailable HTTP 404",
+        "    /redfish/v1/Chassis/rack/ThermalSubsystem/Fans/B health=OK",
+        "  Fan group Intake health=not reported",
+        "    /redfish/v1/Chassis/rack/ThermalSubsystem/Fans/C not returned by fan inventory",
     ]
     if "\n".join(fan_inventory) + "\n" not in output:
         raise SystemExit("Unexpected fan inventory or missing member URI")

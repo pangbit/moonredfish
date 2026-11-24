@@ -41,6 +41,26 @@ pub fn Resource::fan(self : Resource) -> Fan raise RedfishError {
 }
 
 ///|
+/// Reported group identity, member URIs and group status.
+pub struct RedundantGroup {
+  group_name : Field[String]
+  member_links : Field[Array[String]]
+  status : Field[Health]
+}
+
+///|
+/// Reads the embedded groups in ThermalSubsystem.FanRedundancy without fetching members.
+pub fn Resource::fan_redundancy(
+  self : Resource,
+) -> Field[Array[RedundantGroup]] raise RedfishError {
+  read_array(self.json, "FanRedundancy", group => {
+    group_name: read_field(group, "GroupName", string_value),
+    member_links: read_array(group, "RedundancyGroup", link_uri),
+    status: read_field(group, "Status", parse_health),
+  })
+}
+
+///|
 pub fn Resource::power_supply(
   self : Resource,
 ) -> PowerSupply raise RedfishError {

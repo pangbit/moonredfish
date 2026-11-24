@@ -1240,6 +1240,12 @@ pub struct QueryGroup {
 }
 pub fn QueryGroup::new() -> Self
 
+pub struct RedundantGroup {
+  group_name : Field[String]
+  member_links : Field[Array[String]]
+  status : Field[Health]
+}
+
 pub struct ReloadResult {
   resource : Resource
   error : Error?
@@ -1274,6 +1280,7 @@ pub fn Resource::drive_measurements(Self) -> DriveMeasurements
 pub fn Resource::ethernet_interface(Self) -> EthernetInterface raise RedfishError
 pub fn Resource::external_account_provider(Self) -> ExternalAccountProvider raise RedfishError
 pub fn Resource::fan(Self) -> Fan raise RedfishError
+pub fn Resource::fan_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
 pub fn Resource::get_etag(Self) -> String
 pub fn Resource::headers(Self) -> Map[String, String]
 pub fn Resource::is_etag_match_disabled(Self) -> Bool

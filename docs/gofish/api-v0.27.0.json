@@ -368,6 +368,11 @@
       "summary": "PUBLIC-EVIDENCE.md#modern-chassis-fan-inventory",
       "review": "../INVENTORY.md",
       "scope": "The thermal subsystem's paginated fan collection retains ordered members and health around a member 404. The modern Fan decoder supplies the reported speed percentage."
+    },
+    "readonly-70": {
+      "summary": "PUBLIC-EVIDENCE.md#declared-fan-redundancy-groups",
+      "review": "../INVENTORY.md",
+      "scope": "Embedded fan group names, member URI order and group status. Consumers correlate a paginated fan inventory and its URI errors locally, including members declared only by the group."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -393,8 +398,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10457,
-      "P": 1123
+      "U": 10453,
+      "P": 1127
     }
   },
   "files": [
@@ -9202,7 +9207,7 @@
       {"kind": "type", "name": "PumpMode", "signature": "string", "line": 14, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "PumpType", "signature": "string", "line": 27, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/redundancy.go", "package": "schemas", "sha256": "0eb6b9f95aa3698beaccc38341aee4cf0f3ebc7d2429241913e7e4b77a4f4c80", "schema": "http://redfish.dmtf.org/schemas/v1/Redundancy.v1_7_0.json", "release": "2025.3", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/redundancy.go", "package": "schemas", "sha256": "0eb6b9f95aa3698beaccc38341aee4cf0f3ebc7d2429241913e7e4b77a4f4c80", "schema": "http://redfish.dmtf.org/schemas/v1/Redundancy.v1_7_0.json", "release": "2025.3", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*Redundancy.ActiveRedundancySet", "signature": "func() ([]*Resource, error)", "line": 161, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Redundancy.RedundancySet", "signature": "func(client Client) ([]*Resource, error)", "line": 166, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Redundancy.UnmarshalJSON", "signature": "func(b []byte) error", "line": 114, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -9233,15 +9238,15 @@
       {"kind": "field", "name": "Redundancy.Status", "signature": "Status", "line": 108, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "RedundancyMode", "signature": "string", "line": 14, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "RedundancyType", "signature": "string", "line": 35, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "RedundantGroup", "signature": "struct", "line": 172, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "RedundantGroup", "signature": "struct", "line": 172, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "RedundantGroup", "evidence": "readonly-70"},
       {"kind": "field", "name": "RedundantGroup.ActiveRedundancyGroupCount", "signature": "int `json:\"ActiveRedundancyGroup@odata.count\"`", "line": 185, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "RedundantGroup.GroupName", "signature": "string", "line": 191, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "RedundantGroup.GroupName", "signature": "string", "line": 191, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "RedundantGroup.group_name", "evidence": "readonly-70"},
       {"kind": "field", "name": "RedundantGroup.MaxSupportedInGroup", "signature": "*int `json:\",omitempty\"`", "line": 196, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "RedundantGroup.MinNeededForFaultTolerance", "signature": "*int `json:\",omitempty\"`", "line": 202, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "RedundantGroup.MinNeededInGroup", "signature": "*int `json:\",omitempty\"`", "line": 208, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "RedundantGroup.RedundancyGroupCount", "signature": "int `json:\"RedundancyGroup@odata.count\"`", "line": 215, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "RedundantGroup.RedundancyType", "signature": "RedundancyType", "line": 220, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "RedundantGroup.Status", "signature": "Status", "line": 224, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "RedundantGroup.Status", "signature": "Status", "line": 224, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "RedundantGroup.status", "evidence": "readonly-70"},
       {"kind": "const", "name": "SharingRedundancyMode", "signature": "RedundancyMode = \"Sharing\"", "line": 25, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "SharingRedundancyType", "signature": "RedundancyType = \"Sharing\"", "line": 48, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "SparingRedundancyMode", "signature": "RedundancyMode = \"Sparing\"", "line": 28, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -11697,7 +11702,7 @@
       {"kind": "type", "name": "ThermalSubsystem", "signature": "struct", "line": 16, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Resource"},
       {"kind": "field", "name": "ThermalSubsystem.CoolantConnectorRedundancy", "signature": "[]RedundantGroup", "line": 24, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "embed", "name": "ThermalSubsystem.Entity", "signature": "Entity", "line": 17, "state": "U", "acceptance": "A-API,A-EMBED"},
-      {"kind": "field", "name": "ThermalSubsystem.FanRedundancy", "signature": "[]RedundantGroup", "line": 33, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "ThermalSubsystem.FanRedundancy", "signature": "[]RedundantGroup", "line": 33, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Resource::fan_redundancy", "evidence": "readonly-70"},
       {"kind": "field", "name": "ThermalSubsystem.FansFullSpeedOverrideEnable", "signature": "bool", "line": 40, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ThermalSubsystem.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 62, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ThermalSubsystem.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 64, "state": "U", "acceptance": "A-API,A-DATA"},

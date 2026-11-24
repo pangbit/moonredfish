@@ -140,7 +140,33 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Status": { "State": "Enabled", "Health": "Warning" },
       },
     ),
-    (thermal, { "Id": "ThermalSubsystem", "Fans": link(fans) }),
+    (
+      thermal,
+      {
+        "Id": "ThermalSubsystem",
+        "Fans": link(fans),
+        "FanRedundancy": [
+          {
+            "GroupName": "Exhaust",
+            "RedundancyType": "NPlusM",
+            "MinNeededInGroup": 2,
+            "Status": { "Health": "OK" },
+            "RedundancyGroup": [
+              link(fans + "/A"),
+              link(fans + "/unavailable"),
+              link(fans + "/B"),
+            ],
+          },
+          {
+            "GroupName": "Intake",
+            "RedundancyType": "NotRedundant",
+            "MinNeededInGroup": 1,
+            "Status": { "State": "Enabled" },
+            "RedundancyGroup": [link(fans + "/C")],
+          },
+        ],
+      },
+    ),
     (
       fans,
       {
