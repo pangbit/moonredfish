@@ -1,0 +1,101 @@
+///|
+fn paged_dimm_client(
+  requests : Array[String],
+  middle_page_missing~ : Bool = false,
+) -> Client raise RedfishError {
+  let systems = "/redfish/v1/Systems"
+  let host = systems + "/demo"
+  let page = host + "/Memory"
+  let middle = page + "?cursor=middle"
+  let last = page + "?cursor=last"
+  let link = (uri : String) => ({ "@odata.id": @json.to_json(uri) } : Json)
+  let routes : Map[String, Json] = Map([
+    ("/redfish/v1/", { "Systems": link(systems) }),
+    (systems, { "Members": [link(host)] }),
+    (host, { "Id": "demo", "Memory": link(page) }),
+    (
+      page,
+      {
+        "Members": [link(page + "/A"), link(page + "/B")],
+        "Members@odata.nextLink": @json.to_json(middle),
+      },
+    ),
+    (last, { "Members": [link(page + "/E")] }),
+    (page + "/A", { "Id": "A", "CapacityMiB": 8192 }),
+    (page + "/C", { "Id": "C", "CapacityMiB": 16384 }),
+    (page + "/E", { "Id": "E", "CapacityMiB": 32768 }),
+  ])
+  if !middle_page_missing {
+    routes[middle] = {
+      "Members": [link(page + "/C"), link(page + "/D")],
+      "Members@odata.nextLink": @json.to_json(last),
+    }
+  }
+  let snapshot = Client::from_inventory(routes)
+  {
+    ..snapshot,
+    resource_get: (c, uri, headers, budget) => {
+      requests.push(uri)
+      (snapshot.resource_get)(c, uri, headers, budget)
+    },
+  }
+}
+
+///|
+async test "two missing DIMMs on different pages retain the other slots in service order" {
+  let requests = []
+  let client = paged_dimm_client(requests)
+  guard client.systems() is [system] else { fail("expected one system") }
+  let page = system.link("Memory").unwrap()
+  let pages = [page, page + "?cursor=middle", page + "?cursor=last"]
+  requests.clear()
+  let result = system.system_info().memory(client)
+  guard result.items is Value(slots) else { fail("expected readable DIMMs") }
+  assert_eq(slots.map(slot => (slot.resource.uri, slot.capacity_mib.value())), [
+    (page + "/A", Some(8192.0)),
+    (page + "/C", Some(16384.0)),
+    (page + "/E", Some(32768.0)),
+  ])
+  assert_eq(result.failures.length(), 2)
+  for failed in [page + "/B", page + "/D"] {
+    assert_true(result.failures.get(failed) is Some(HttpStatus(404)))
+  }
+  assert_eq(
+    requests,
+    pages + ["A", "B", "C", "D", "E"].map(id => page + "/" + id),
+  )
+  requests.clear()
+  try client.memory(system) catch {
+    HttpStatus(404) => ()
+    error => raise error
+  } noraise {
+    _ => fail("expected the strict reader to stop at DIMM B")
+  }
+  assert_eq(requests, pages + [page + "/A", page + "/B"])
+}
+
+///|
+async test "an unreadable middle DIMM page preserves earlier member results and marks the collection incomplete" {
+  let requests = []
+  let client = paged_dimm_client(requests, middle_page_missing=true)
+  guard client.systems() is [system] else { fail("expected one system") }
+  let page = system.link("Memory").unwrap()
+  let middle = page + "?cursor=middle"
+  requests.clear()
+  let result = system.system_info().memory(client)
+  guard result.items is Value([slot]) else { fail("expected only DIMM A") }
+  assert_eq(slot.resource.uri, page + "/A")
+  assert_eq(slot.capacity_mib.value(), Some(8192.0))
+  assert_eq(result.failures.length(), 2)
+  assert_true(result.failures.get(page) is Some(HttpStatus(404)))
+  assert_true(result.failures.get(page + "/B") is Some(HttpStatus(404)))
+  assert_eq(requests, [page, middle, page + "/A", page + "/B"])
+  requests.clear()
+  try client.memory(system) catch {
+    HttpStatus(404) => ()
+    error => raise error
+  } noraise {
+    _ => fail("expected the strict reader to stop at the middle page")
+  }
+  assert_eq(requests, [page, middle])
+}

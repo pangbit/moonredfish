@@ -208,16 +208,22 @@ either or both explicitly. The library does not combine readings or double-count
 新旧资源可共存，由调用方明确选择；库不自动合并读数或重复计数。
 
 For a slot-by-slot memory inventory, call `system.system_info().memory(client)`
-on the ComputerSystem resource. Check `items` for readable DIMMs in service
-order and `failures` for the URIs of missing modules. Each DIMM reports its
+on the ComputerSystem resource. `items` contains readable DIMMs in service
+order. Each unreadable member has its own URI in `failures`. If a continuation
+page fails, `failures` also contains the initial Memory collection URI. The
+reader still processes members declared on earlier pages. Slots on pages it
+could not reach remain unknown. The strict `client.memory(system)` reads the
+pages first and stops at the first page or member error. Each DIMM reports its
 device locator, capacity in MiB, operating speed and health. The method follows
 the declared Memory collection and its pagination links. An unadvertised
 collection requires zero GETs, and an advertised empty collection requires
 only the collection page. [ComputerSystem v1.27.0](https://redfish.dmtf.org/schemas/v1/ComputerSystem.v1_27_0.json)
 
 按插槽盘点内存时，`system.system_info().memory(client)` 在某块 DIMM 读取失败后仍保留
-其他插槽的容量、速率和健康信息。调用者可从 `failures` 查到失败成员的 URI。
-[两页内存清单的离线验收](gofish/PUBLIC-EVIDENCE.md#offline-system-memory-inventory)
+其他已读插槽的容量、速率和健康信息。`failures` 逐项记录读取失败的 DIMM URI。
+如果后续页读取失败，该表还会记录 Memory 集合的起始 URI；读取器继续处理此前页面
+已声明的成员，尚未枚举到的插槽状态未知。严格入口 `client.memory(system)` 先读取分页，
+遇到首个页面或成员错误即停止。[两页内存清单的离线验收](gofish/PUBLIC-EVIDENCE.md#offline-system-memory-inventory) · [三页清单的回归测试](../system_memory_pagination_wbtest.mbt)
 
 Each collection method shares the existing total-byte, unique-member, per-page and
 operation-time budgets across its collection pages and member GETs. Each single linked
