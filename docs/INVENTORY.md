@@ -452,6 +452,33 @@ from the separate inventory read.
 true、false、未报告及 null；严重级别为 OK 时忽略该标记。关联条目时不会再次读取目标。
 [Historical log relationships](gofish/PUBLIC-EVIDENCE.md#historical-log-relationships)
 
+## Comparing drive snapshots
+
+Run `python3 tools/test_packaged_inventory.py --drive-diff` to execute the
+packaged example from an independent module, or run
+`moon run examples/drive_snapshot_diff --frozen --target native` from this checkout.
+
+Compare the same service and storage subsystem URI in both snapshots.
+`Storage.Drives` declares membership. `storage.drives(client)` supplies the
+observed drive resources and read failures keyed by URI. The example checks for
+an explicit array in each owner, matches full origin-relative URIs, then displays
+the read result next to each membership change. A new name or a different list
+position does not change the URI match.
+[DMTF Storage v1.21.0](https://redfish.dmtf.org/schemas/v1/Storage.v1_21_0.json) ·
+[GoFish v0.27.0 Storage.Drives](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storage.go#L741-L744) ·
+[GoFish per-URI results](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/entity.go#L573-L612)
+
+In the example the old drive remains readable at its URI in the later fixture
+after the shelf drops its link. A different, still-declared URI returns 404.
+A drive on a second chassis has the same name and local Id as the first.
+An explicit empty array reports zero members. Omission or null leaves membership
+unknown. The comparison describes the shelf's declarations at the two observation
+times. Physical removal or replacement at a reused URI requires separate evidence.
+
+The pinned GoFish comparison checks the two declaration lists, names, local IDs,
+404 attribution and requested URIs with an in-memory client. Reproduce it with
+`(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestDriveSnapshotMembership$' .)`.
+
 ## Verification boundary / 验证边界
 
 Native tests cover three-state values, unknown enums, units and malformed fields.

@@ -1,5 +1,6 @@
-"""Run the packaged offline inventory example from an independent MoonBit module."""
+"""Run a packaged offline inventory example from an independent MoonBit module."""
 
+import argparse
 from pathlib import Path
 import re
 import shutil
@@ -16,7 +17,7 @@ def module_version(directory):
     return re.search(r'^version = "([^"]+)"$', manifest, re.MULTILINE).group(1)
 
 
-def main():
+def run_packaged_example(name, sources, test_file):
     subprocess.run(["moon", "package", "--frozen"], cwd=ROOT, check=True)
     version = module_version(ROOT)
     archive = ROOT / "_build" / "publish" / f"pangbit-moonredfish-{version}.zip"
@@ -35,10 +36,10 @@ def main():
             f'"moonbitlang/async@{module_version(async_module)}" }}\n',
             encoding="utf-8",
         )
-        example = sdk / "examples" / "inventory_snapshot"
-        for source in ("fixture.mbt", "log_origins.mbt", "main.mbt", "moon.pkg", "continuation_wbtest.mbt"):
+        example = sdk / "examples" / name
+        for source in (*sources, test_file):
             shutil.copyfile(example / source, consumer / source)
-        # Resolve the SDK import to the extracted ZIP, including for unpublished versions.
+        # Resolve to the extracted ZIP even when the candidate version is unpublished.
         subprocess.run(
             ["moon", "work", "init", "consumer", "sdk"], cwd=workspace, check=True
         )
@@ -47,11 +48,11 @@ def main():
             ["moon", "run", ".", *native_flags],
             cwd=consumer, check=True, stdout=subprocess.PIPE, text=True,
         ).stdout
-        subprocess.run(
-            ["moon", "test", "continuation_wbtest.mbt", *native_flags],
-            cwd=consumer, check=True,
-        )
-    print(output, end="")
+        subprocess.run(["moon", "test", test_file, *native_flags], cwd=consumer, check=True)
+        return output
+
+
+def check_inventory(output):
     required = [
         "System /redfish/v1/Systems/node",
         "  CPU Demo CPU cores=16",
@@ -193,5 +194,33 @@ def main():
         raise SystemExit(f"Unexpected log entry order, origin or history: {traces}")
 
 
+def check_drive_diff(output):
+    prefix = "/redfish/v1/Chassis/"
+    expected = [
+        f"{prefix}A/Drives/1 | no longer declared | previously read, id=1 name=Data disk",
+        f"{prefix}A/Drives/2 | still declared | previously read, id=2 name=Data disk | now HTTP 404",
+        f"{prefix}A/Drives/3 | still declared | read, id=3 name=Data disk",
+        f"{prefix}B/Drives/1 | newly declared | read, id=1 name=Data disk",
+    ]
+    if output.splitlines() != expected:
+        raise SystemExit("Unexpected drive snapshot comparison")
+
+
+def main(drive_diff=False):
+    if drive_diff:
+        output = run_packaged_example(
+            "drive_snapshot_diff", ("main.mbt", "moon.pkg"), "membership_wbtest.mbt"
+        )
+        print(output, end="")
+        check_drive_diff(output)
+    else:
+        sources = ("fixture.mbt", "log_origins.mbt", "main.mbt", "moon.pkg")
+        output = run_packaged_example("inventory_snapshot", sources, "continuation_wbtest.mbt")
+        print(output, end="")
+        check_inventory(output)
+
+
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--drive-diff", action="store_true", help="compare two disk shelf snapshots")
+    main(drive_diff=parser.parse_args().drive_diff)

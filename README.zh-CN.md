@@ -108,7 +108,6 @@ moon run examples/offline --target native
 `client.list_systems(root)` 和 `client.list_chassis(root)` 各自报告失败 URI。
 示例继续读取可用系统的硬件和可用机箱的进风温度，再沿机箱链接读取两页合成事件日志。
 一个条目缺失时，仍会显示告警与恢复记录的创建时间、级别和摘要。
-依赖已缓存时，可用 `python3 tools/test_packaged_inventory.py` 在独立模块中用本地打包的 SDK 运行该示例。
 
 如果需要定位 DIMM 的缺页，请保留传给 `Client::from_inventory` 的完整原始映射，并保持其内容不变。
 [缺页示例](examples/inventory_snapshot/continuation_wbtest.mbt) 先检查 Memory 集合起始 URI 对应的
@@ -117,6 +116,10 @@ moon run examples/offline --target native
 
 依赖已缓存时，在源码目录运行 `python3 tools/test_packaged_inventory.py`。该命令从本地 ZIP 解出示例和 SDK，
 在独立的调用方模块中运行清单程序和缺页测试。
+
+用 `python3 tools/test_packaged_inventory.py --drive-diff` 可在仓外比对同一存储子系统的
+两份合成快照。示例按完整 URI 区分撤销声明、仍被声明但返回 404 的盘，以及同名同局部 Id 的新增盘。
+[快照比对与判读边界](docs/INVENTORY.md#comparing-drive-snapshots)
 
 使用 `moon add pangbit/moonredfish@0.1.0` 安装 0.1.0，在调用方的 `moon.pkg` 中
 导入 `pangbit/moonredfish`。

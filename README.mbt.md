@@ -131,8 +131,6 @@ report each failure by URI and return the readable members. The example prints
 the inlet temperature of the remaining chassis, then follows its event log
 across two pages. A missing entry leaves the warning and recovery messages
 visible with their creation times and severities. All log text is synthetic.
-With dependencies cached, `python3 tools/test_packaged_inventory.py` runs the
-same example in a separate module using the locally packaged SDK.
 
 If you need to identify a missing DIMM page, keep the complete, unchanged map
 you pass to `Client::from_inventory`. The [missing-page example](examples/inventory_snapshot/continuation_wbtest.mbt)
@@ -143,6 +141,13 @@ SDK error or a partial capture alone cannot tell you which continuation URI fail
 With dependencies cached, run `python3 tools/test_packaged_inventory.py` from the
 checkout. It runs the inventory program and the missing-page tests in a separate
 consumer module using the examples and SDK extracted from the local ZIP.
+
+To compare two snapshots of the same storage subsystem, run
+`python3 tools/test_packaged_inventory.py --drive-diff` with cached dependencies.
+The packaged example matches full drive URIs. It shows a withdrawn declaration,
+a still-declared drive returning HTTP 404, and a newly declared drive with the
+same name and local ID as the withdrawn one.
+[Drive snapshot comparison](docs/INVENTORY.md#comparing-drive-snapshots)
 
 Install version 0.1.0 with `moon add pangbit/moonredfish@0.1.0`, then import
 `pangbit/moonredfish` in the consuming package's `moon.pkg`.
