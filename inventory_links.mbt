@@ -217,7 +217,7 @@ pub async fn ChassisInfo::sensors(
 }
 
 ///|
-/// Discovers a modern subsystem. Call fans on the returned resource if present.
+/// Reads the modern thermal subsystem advertised by a chassis.
 pub async fn Client::thermal_subsystem(
   self : Client,
   chassis : Resource,
@@ -245,6 +245,16 @@ pub async fn Client::fans(
     Null => Null
     Value(items) => Value(items.map(Resource::fan))
   }
+}
+
+///|
+/// Lists readable fans in service order, with failures keyed by URI.
+pub async fn Client::list_fans(
+  self : Client,
+  subsystem : Resource,
+) -> TypedCollection[Fan] {
+  let path = subsystem.link("Fans").unwrap_or("")
+  self.get_collection_objects(path, Resource::fan)
 }
 
 ///|

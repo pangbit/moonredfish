@@ -218,6 +218,16 @@ retain their presence information. Reading this inventory requires no metrics GE
 并记录失败 URI。每个电源的额定输出功率以瓦为单位，健康状态来自该电源的 `Status`。
 [离线示例与固定版本对照](gofish/PUBLIC-EVIDENCE.md#modern-chassis-power-supply-inventory)
 
+For fans in the same chassis, pass the resource from `thermal_subsystem(chassis)`
+to `list_fans(subsystem)`. Read each fan's `speed_percent.reading` for the
+reported percentage and `status.health` for its health. The paginated result
+keeps readable fans in service order and identifies failed members by URI.
+The strict `fans(subsystem)` method raises a member error.
+
+同一机箱的风扇和电源可分别盘点。风扇的转速百分比和健康状态取自成员响应。
+仓外示例展示了一台风扇读取失败时其余风扇和电源的结果。
+[分页风扇清单的离线对照](gofish/PUBLIC-EVIDENCE.md#modern-chassis-fan-inventory)
+
 For a slot-by-slot memory inventory, call `system.system_info().memory(client)`
 on the ComputerSystem resource. `items` contains readable DIMMs in service
 order. Each unreadable member has its own URI in `failures`. If a continuation

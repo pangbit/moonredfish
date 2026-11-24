@@ -661,6 +661,7 @@ pub async fn Client::get_task(Self, String) -> Task
 pub async fn Client::get_task_service(Self, String) -> TaskService
 pub async fn Client::get_virtual_media(Self, String) -> VirtualMedia
 pub async fn Client::list_chassis(Self, Resource) -> TypedCollection[ChassisInfo]
+pub async fn Client::list_fans(Self, Resource) -> TypedCollection[Fan]
 pub async fn Client::list_firmware_inventory(Self, Resource) -> TypedCollection[SoftwareInventory]
 pub async fn Client::list_log_services(Self, Resource) -> TypedCollection[LogService]
 pub async fn Client::list_power_supplies(Self, Resource) -> TypedCollection[PowerSupply]

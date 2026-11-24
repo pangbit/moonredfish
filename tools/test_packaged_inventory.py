@@ -86,8 +86,15 @@ def main():
     ]
     if "\n".join(power_inventory) + "\n" not in output:
         raise SystemExit("Unexpected power supply inventory or missing member URI")
+    fan_inventory = [
+        'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/unavailable","error":"HTTP 404"}]',
+        "  Fan B speed_percent=42.5 health=OK",
+        "  Fan A speed_percent=0 health=Warning",
+    ]
+    if "\n".join(fan_inventory) + "\n" not in output:
+        raise SystemExit("Unexpected fan inventory or missing member URI")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 5:
+    if missing or output.count("failed to retrieve some items:") != 6:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
 
 

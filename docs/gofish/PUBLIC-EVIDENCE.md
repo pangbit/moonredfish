@@ -553,6 +553,30 @@ moon test power_supply_inventory_wbtest.mbt --frozen --target native --deny-warn
 python3 tools/test_packaged_inventory.py
 ```
 
+## Modern chassis fan inventory
+
+Follow the chassis's declared thermal subsystem and its `Fans` collection.
+Each modern fan's `SpeedPercent.Reading` reports speed as a percentage, while
+`RatedSpeedRPM` describes its rated maximum rotational speed. The example
+displays the reported percentage and the fan's own `Status.Health`.
+[DMTF ThermalSubsystem v1.5.0](https://github.com/DMTF/Redfish-Publications/blob/main/json-schema/ThermalSubsystem.v1_5_0.json) ·
+[DMTF Fan v1.6.0](https://github.com/DMTF/Redfish-Publications/blob/main/json-schema/Fan.v1_6_0.json)
+
+Across two pages, the GoFish and packaged MoonRedfish fixtures retain B (42.5%, OK)
+and A (0%, Warning) around an unavailable fan and return the 404 at its declared URI.
+GoFish's subsystem method returns `ThermalFan` records for membership and status.
+Its modern `Fan` type decodes the percentage from those same response bodies.
+The MoonRedfish reader also preserves an explicitly null reading and an absent
+speed excerpt, and its read trace ends at the declared members.
+[GoFish subsystem reader](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermalsubsystem.go#L149-L154) ·
+[GoFish modern fan](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/fan.go#L101-L108)
+
+```sh
+moon test fan_inventory_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestChassisFanInventory$' .)
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

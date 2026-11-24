@@ -26,6 +26,9 @@ fn inventory_snapshot() -> Map[String, Json] {
   let functions = device + "/PCIeFunctions"
   let power = rack + "/PowerSubsystem"
   let supplies = power + "/PowerSupplies"
+  let thermal = rack + "/ThermalSubsystem"
+  let fans = thermal + "/Fans"
+  let next_fans = fans + "?$skip=2"
   let sensors = rack + "/Sensors"
   let logs = rack + "/LogServices"
   let environment = logs + "/environment"
@@ -111,6 +114,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "rack",
         "Status": { "Health": "OK" },
         "PowerSubsystem": link(power),
+        "ThermalSubsystem": link(thermal),
         "Sensors": link(sensors),
         "LogServices": link(logs),
       },
@@ -134,6 +138,31 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "A",
         "PowerCapacityWatts": 750.5,
         "Status": { "State": "Enabled", "Health": "Warning" },
+      },
+    ),
+    (thermal, { "Id": "ThermalSubsystem", "Fans": link(fans) }),
+    (
+      fans,
+      {
+        "Members": [link(fans + "/B"), link(fans + "/unavailable")],
+        "Members@odata.nextLink": Json::string(next_fans),
+      },
+    ),
+    (next_fans, collection([fans + "/A"])),
+    (
+      fans + "/B",
+      {
+        "Id": "B",
+        "SpeedPercent": { "Reading": 42.5 },
+        "Status": { "Health": "OK" },
+      },
+    ),
+    (
+      fans + "/A",
+      {
+        "Id": "A",
+        "SpeedPercent": { "Reading": 0 },
+        "Status": { "Health": "Warning" },
       },
     ),
     (logs, collection([environment])),

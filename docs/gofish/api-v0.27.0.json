@@ -363,6 +363,11 @@
       "summary": "PUBLIC-EVIDENCE.md#modern-chassis-power-supply-inventory",
       "review": "../INVENTORY.md",
       "scope": "The advertised chassis power subsystem lists supplies across two pages. Readable supplies retain service order, rated output in watts and health, with the missing supply's 404 keyed by its URI."
+    },
+    "readonly-69": {
+      "summary": "PUBLIC-EVIDENCE.md#modern-chassis-fan-inventory",
+      "review": "../INVENTORY.md",
+      "scope": "The thermal subsystem's paginated fan collection retains ordered members and health around a member 404. The modern Fan decoder supplies the reported speed percentage."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -11679,7 +11684,7 @@
     ]},
     {"path": "schemas/thermalsubsystem.go", "package": "schemas", "sha256": "b3f0acb9264e353033dc60a829d29707f385daebc3756f77dfc2250df45e8222", "schema": "http://redfish.dmtf.org/schemas/v1/ThermalSubsystem.v1_5_0.json", "release": "2025.3", "phase": "P2", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*ThermalSubsystem.CoolantConnectors", "signature": "func() ([]*CoolantConnector, error)", "line": 141, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*ThermalSubsystem.Fans", "signature": "func() ([]*ThermalFan, error)", "line": 149, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::fans"},
+      {"kind": "method", "name": "*ThermalSubsystem.Fans", "signature": "func() ([]*ThermalFan, error)", "line": 149, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::fans and Client::list_fans", "evidence": "readonly-69"},
       {"kind": "method", "name": "*ThermalSubsystem.Filters", "signature": "func() ([]*Filter, error)", "line": 157, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*ThermalSubsystem.Heaters", "signature": "func() ([]*Heater, error)", "line": 165, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*ThermalSubsystem.LeakDetection", "signature": "func() (*LeakDetection, error)", "line": 173, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

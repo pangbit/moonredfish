@@ -8,6 +8,15 @@ fn[T : Show] reported(field : @moonredfish.Field[T]) -> String {
 }
 
 ///|
+fn reported_health(status : @moonredfish.Field[@moonredfish.Health]) -> String {
+  match status {
+    Value(value) => reported(value.health)
+    Missing => "not reported"
+    Null => "null"
+  }
+}
+
+///|
 fn[T] readable(result : @moonredfish.TypedCollection[T]) -> Array[T] {
   if result.collection_error() is Some(error) {
     println(error.to_string())
@@ -73,13 +82,20 @@ async fn main {
     }
     if client.power_subsystem(chassis.resource) is Value(power) {
       for supply in readable(client.list_power_supplies(power)) {
-        let health = match supply.status {
-          Value(status) => reported(status.health)
+        println(
+          "  PSU \{reported(supply.id)} rated_W=\{reported(supply.power_capacity_watts)} health=\{reported_health(supply.status)}",
+        )
+      }
+    }
+    if client.thermal_subsystem(chassis.resource) is Value(thermal) {
+      for fan in readable(client.list_fans(thermal)) {
+        let speed = match fan.speed_percent {
+          Value(excerpt) => reported(excerpt.reading)
           Missing => "not reported"
           Null => "null"
         }
         println(
-          "  PSU \{reported(supply.id)} rated_W=\{reported(supply.power_capacity_watts)} health=\{health}",
+          "  Fan \{reported(fan.id)} speed_percent=\{speed} health=\{reported_health(fan.status)}",
         )
       }
     }
