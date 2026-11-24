@@ -530,6 +530,29 @@ moon run examples/version_inventory --frozen --target native
 (cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestUpdateServiceVersionInventory$' .)
 ```
 
+## Modern chassis power supply inventory
+
+The chassis advertises a power subsystem with a paginated supply collection.
+Each supply reports its own health and rated output capacity in watts.
+[DMTF PowerSubsystem v1.1.3](https://github.com/DMTF/Redfish-Publications/blob/main/json-schema/PowerSubsystem.v1_1_3.json)
+and [PowerSupply v1.6.0](https://redfish.dmtf.org/schemas/v1/PowerSupply.v1_6_0.json).
+
+In both in-memory tests B (1600 W, OK) and A (750.5 W, Warning) survive a middle
+member 404 in declaration order. The failure identifies the missing supply URI.
+The [GoFish v0.27.0 subsystem reader](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powersubsystem.go#L141-L146)
+returns `PowerSupply` records. MoonRedfish reuses its existing `PowerSupply` fields.
+The strict reader raises the member error. The partial reader makes zero requests
+for an absent or null collection link and reads only the page for an empty collection.
+
+两端均保留了顺序、额定瓦数、健康状态及中间成员的 404 归属。仓外用户可以从服务根
+经机箱找到这两台可读电源。夹具完全存于内存。
+
+```sh
+moon test power_supply_inventory_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestChassisPowerSupplyInventory$' .)
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

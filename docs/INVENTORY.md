@@ -207,6 +207,17 @@ either or both explicitly. The library does not combine readings or double-count
 和成员读取失败均报错。不猜路径、不自动回退、不返回不完整集合、不绕过权限、不自动重试。
 新旧资源可共存，由调用方明确选择；库不自动合并读数或重复计数。
 
+To inventory a chassis with several power supplies, obtain its advertised subsystem
+with `power_subsystem(chassis)`, then call `list_power_supplies(subsystem)`. Its
+`items` retain readable supplies in service order across pages. Check `failures`
+for the URI of each unreadable member. Each supply reports its own
+`power_capacity_watts` (rated output in W) and `status`. Missing and null fields
+retain their presence information. Reading this inventory requires no metrics GET.
+
+按机箱盘点电源时，`list_power_supplies` 会在某个成员返回 404 后保留其他电源，
+并记录失败 URI。每个电源的额定输出功率以瓦为单位，健康状态来自该电源的 `Status`。
+[离线示例与固定版本对照](gofish/PUBLIC-EVIDENCE.md#modern-chassis-power-supply-inventory)
+
 For a slot-by-slot memory inventory, call `system.system_info().memory(client)`
 on the ComputerSystem resource. `items` contains readable DIMMs in service
 order. Each unreadable member has its own URI in `failures`. If a continuation

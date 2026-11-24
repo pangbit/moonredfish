@@ -79,8 +79,15 @@ def main():
     ]
     if "\n".join(pcie_chain) + "\n" not in output:
         raise SystemExit("Unexpected PCIe device, function, or associated drive order")
+    power_inventory = [
+        'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/unavailable","error":"HTTP 404"}]',
+        "  PSU B rated_W=1600 health=OK",
+        "  PSU A rated_W=750.5 health=Warning",
+    ]
+    if "\n".join(power_inventory) + "\n" not in output:
+        raise SystemExit("Unexpected power supply inventory or missing member URI")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 4:
+    if missing or output.count("failed to retrieve some items:") != 5:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
 
 

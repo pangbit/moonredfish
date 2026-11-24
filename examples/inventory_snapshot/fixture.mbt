@@ -24,6 +24,8 @@ fn inventory_snapshot() -> Map[String, Json] {
   let rack = chassis + "/rack"
   let device = rack + "/PCIeDevices/card"
   let functions = device + "/PCIeFunctions"
+  let power = rack + "/PowerSubsystem"
+  let supplies = power + "/PowerSupplies"
   let sensors = rack + "/Sensors"
   let logs = rack + "/LogServices"
   let environment = logs + "/environment"
@@ -108,8 +110,30 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "rack",
         "Status": { "Health": "OK" },
+        "PowerSubsystem": link(power),
         "Sensors": link(sensors),
         "LogServices": link(logs),
+      },
+    ),
+    (power, { "Id": "PowerSubsystem", "PowerSupplies": link(supplies) }),
+    (
+      supplies,
+      collection([supplies + "/B", supplies + "/unavailable", supplies + "/A"]),
+    ),
+    (
+      supplies + "/B",
+      {
+        "Id": "B",
+        "PowerCapacityWatts": 1600,
+        "Status": { "State": "Enabled", "Health": "OK" },
+      },
+    ),
+    (
+      supplies + "/A",
+      {
+        "Id": "A",
+        "PowerCapacityWatts": 750.5,
+        "Status": { "State": "Enabled", "Health": "Warning" },
       },
     ),
     (logs, collection([environment])),

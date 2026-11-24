@@ -71,6 +71,18 @@ async fn main {
         "Chassis \{chassis.resource.uri} health=\{reported(status.health)}",
       )
     }
+    if client.power_subsystem(chassis.resource) is Value(power) {
+      for supply in readable(client.list_power_supplies(power)) {
+        let health = match supply.status {
+          Value(status) => reported(status.health)
+          Missing => "not reported"
+          Null => "null"
+        }
+        println(
+          "  PSU \{reported(supply.id)} rated_W=\{reported(supply.power_capacity_watts)} health=\{health}",
+        )
+      }
+    }
     for sensor in readable(chassis.sensors(client)) {
       println(
         "  \{reported(sensor.reading_type)} \{reported(sensor.reading)} \{reported(sensor.reading_units)}",

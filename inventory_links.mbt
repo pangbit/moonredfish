@@ -226,7 +226,7 @@ pub async fn Client::thermal_subsystem(
 }
 
 ///|
-/// Discovers a modern subsystem. Call power_supplies on the returned resource if present.
+/// Reads the modern power subsystem advertised by a chassis.
 pub async fn Client::power_subsystem(
   self : Client,
   chassis : Resource,
@@ -258,6 +258,16 @@ pub async fn Client::power_supplies(
     Null => Null
     Value(items) => Value(items.map(Resource::power_supply))
   }
+}
+
+///|
+/// Lists readable supplies in service order, with failures keyed by URI.
+pub async fn Client::list_power_supplies(
+  self : Client,
+  subsystem : Resource,
+) -> TypedCollection[PowerSupply] {
+  let path = subsystem.link("PowerSupplies").unwrap_or("")
+  self.get_collection_objects(path, Resource::power_supply)
 }
 
 ///|
