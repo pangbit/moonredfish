@@ -1530,6 +1530,7 @@ pub async fn SystemInfo::memory(Self, Client) -> TypedCollection[Memory]
 pub async fn SystemInfo::pcie_devices(Self, Client) -> TypedCollection[PCIeDevice]
 pub async fn SystemInfo::pcie_functions(Self, Client) -> TypedCollection[PCIeFunction]
 pub async fn SystemInfo::processors(Self, Client) -> TypedCollection[Processor]
+pub async fn SystemInfo::storage(Self, Client) -> TypedCollection[Storage]
 
 pub struct Task {
   resource : Resource

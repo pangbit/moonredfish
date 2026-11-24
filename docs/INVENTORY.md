@@ -676,6 +676,18 @@ Malformed links, 403/404 and failed member GETs fail the whole method.
 返回 Bios。遵循显式链接而非惯例路径；缺失/null 不猜路径、不切换模型、不发请求。
 畸形链接、403/404、任一成员读取失败均使整个方法失败。
 
+For a system returned by `client.list_systems(root)`, call `system.storage(client)`
+to obtain a `TypedCollection[Storage]`. Check `failures` even when `items` contains
+readable subsystems. The method follows the declared collection link, its pages and
+members. Disk and volume reads are separate calls. A missing or null system link
+requires zero reads. An advertised empty collection requires one read. Both yield
+`Null` items and an empty failure map.
+
+同一系统可以声明多套存储。示例先列出可读子系统和失败 URI，再从磁盘柜读取直接声明的
+`Drives`，或从 RAID 阵列读取卷、成员盘、热备盘和控制器。原有严格入口
+`client.storage(system.resource)` 在成员读取失败时抛错。
+[Two-page storage inventory](gofish/PUBLIC-EVIDENCE.md#system-storage-inventory)
+
 From a drive returned by `client.get(drive_uri).drive()`, read
 `drive.capacity_bytes`, `drive.block_size_bytes()`, `drive.capable_speed_gbps()`
 and `drive.negotiated_speed_gbps()`. Then call `drive.volumes(client)`.

@@ -12,6 +12,16 @@ pub async fn Client::storage(
 }
 
 ///|
+/// Lists readable storage subsystems in service order, with failures keyed by URI.
+pub async fn SystemInfo::storage(
+  self : SystemInfo,
+  client : Client,
+) -> TypedCollection[Storage] {
+  let path = self.resource.link("Storage").unwrap_or("")
+  client.get_collection_objects(path, Resource::storage)
+}
+
+///|
 /// Follows Storage.Volumes within one bounded collection operation.
 pub async fn Client::volumes(
   self : Client,

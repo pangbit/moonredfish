@@ -115,19 +115,36 @@ async fn main {
         }
       }
     }
-    for storage in client.storage(system.resource).value().unwrap_or([]) {
-      context.record(storage.resource.uri, "read")
+    for
+      storage in context.members(system.storage(client), storage => {
+        Some(storage.resource)
+      }) {
+      println("  Storage " + storage.resource.uri)
+      let disks = client.drives(storage.resource).value().unwrap_or([]) catch {
+          error => {
+            println("    direct drive inventory: " + inventory_error(error))
+            []
+          }
+        }
+      for disk in disks {
+        context.record(disk.resource.uri, "read")
+        println(
+          "    direct drive \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
+        )
+      }
       for
         volume in context.members(storage.volumes(client), volume => {
           Some(volume.resource)
         }) {
-        println("  Volume \{volume.resource.uri} \{reported(volume.raid_type)}")
+        println(
+          "    Volume \{volume.resource.uri} \{reported(volume.raid_type)}",
+        )
         for
           disk in context.members(volume.drives(client), disk => {
             Some(disk.resource)
           }) {
           println(
-            "    member \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
+            "      member \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
           )
         }
         for
@@ -135,7 +152,7 @@ async fn main {
             Some(disk.resource)
           }) {
           println(
-            "    spare \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
+            "      spare \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
           )
         }
         for
@@ -143,7 +160,7 @@ async fn main {
             Some(controller.resource)
           }) {
           println(
-            "    controller \{reported(controller.model)} firmware=\{reported(controller.firmware_version)}",
+            "      controller \{reported(controller.model)} firmware=\{reported(controller.firmware_version)}",
           )
         }
       }

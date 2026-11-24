@@ -56,11 +56,6 @@ def main():
         "System /redfish/v1/Systems/node",
         "  CPU Demo CPU cores=16",
         "  DIMM A1 capacity_MiB=32768",
-        "  Volume /redfish/v1/Systems/node/Storage/array/Volumes/data RAID1",
-        "    member /redfish/v1/Chassis/rack/Drives/disk0 block_bytes=4096",
-        "    member /redfish/v1/Chassis/rack/Drives/disk1 block_bytes=4096",
-        "    spare /redfish/v1/Chassis/rack/Drives/spare block_bytes=4096",
-        "    controller Demo controller firmware=2.1",
         "Chassis /redfish/v1/Chassis/rack health=OK",
         "  Temperature 23.5 Cel",
         "Historical log /redfish/v1/Chassis/rack/LogServices/environment",
@@ -79,6 +74,21 @@ def main():
     ]
     if "\n".join(pcie_chain) + "\n" not in output:
         raise SystemExit("Unexpected PCIe device, function, or associated drive order")
+    systems_storage = "/redfish/v1/Systems/node/Storage"
+    storage_inventory = [
+        f'failed to retrieve some items: [{{"link":"{systems_storage}/unavailable","error":"HTTP 404"}}]',
+        f"  Storage {systems_storage}/shelf",
+        "    direct drive /redfish/v1/Chassis/rack/Drives/bay2 block_bytes=512",
+        "    direct drive /redfish/v1/Chassis/rack/Drives/bay1 block_bytes=4096",
+        f"  Storage {systems_storage}/array",
+        "    Volume /redfish/v1/Systems/node/Storage/array/Volumes/data RAID1",
+        "      member /redfish/v1/Chassis/rack/Drives/disk0 block_bytes=4096",
+        "      member /redfish/v1/Chassis/rack/Drives/disk1 block_bytes=4096",
+        "      spare /redfish/v1/Chassis/rack/Drives/spare block_bytes=4096",
+        "      controller Demo controller firmware=2.1",
+    ]
+    if "\n".join(storage_inventory) + "\n" not in output:
+        raise SystemExit("Unexpected storage order, failure URI or disk and RAID associations")
     power_inventory = [
         'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/unavailable","error":"HTTP 404"}]',
         "  PSU B rated_W=1600 health=OK",
@@ -132,7 +142,7 @@ def main():
         if [line for line in sections[header] if line.startswith("  PSU ")] != supplies:
             raise SystemExit(f"Incorrect power supplies for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 6:
+    if missing or output.count("failed to retrieve some items:") != 7:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

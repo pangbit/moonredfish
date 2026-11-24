@@ -698,6 +698,33 @@ moon test log_entry_history_wbtest.mbt --frozen --target native --deny-warn
 python3 tools/test_packaged_inventory.py
 ```
 
+## System storage inventory
+
+`ComputerSystem.Storage` declares one collection link. The collection advertises
+a `Members` array and an optional next page. Both SDKs read the two declared
+pages and three subsystem URIs in the synthetic case. Both return the disk shelf
+and RAID array in service order and attribute the middle HTTP 404 to its member URI.
+An omitted or null collection link requires zero reads. A declared empty
+collection requires one. A nonstandard array in `ComputerSystem.Storage` produces
+a MoonRedfish decoding error. GoFish treats it as an empty link. Neither requests
+an array element in that case.
+[DMTF ComputerSystem v1.27.0](https://redfish.dmtf.org/schemas/v1/ComputerSystem.v1_27_0.json) ·
+[DMTF StorageCollection](https://redfish.dmtf.org/schemas/v1/StorageCollection.json) ·
+[GoFish v0.27.0 ComputerSystem.Storage](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/computersystem.go#L1549-L1554)
+
+The packaged consumer reads a shelf's two declared drives in order, then follows
+the other subsystem's volume to its members, spare and controller. A separate
+fixture puts a 404 in the shelf's own `Drives` array. MoonRedfish's strict
+`client.drives` raises the error. GoFish's `Storage.Drives()` returns both
+readable disks and the failure URI.
+[GoFish v0.27.0 Storage.Drives](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storage.go#L741-L744)
+
+```sh
+moon test system_storage_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestSystemStorage(Inventory|Empty)$' .)
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

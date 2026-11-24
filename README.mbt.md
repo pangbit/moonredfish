@@ -120,8 +120,11 @@ For a complete inventory from a synthetic service root, run
 `moon run examples/inventory_snapshot --target native` with this source candidate.
 The PCIe device and function links identify two drives that also appear in the RAID volume.
 The example uses `Client::from_inventory` to read CPU and DIMM inventory, RAID
-members and spares, and chassis temperature. One advertised system and one
-chassis return HTTP 404. `client.list_systems(root)` and `client.list_chassis(root)`
+members and spares, and chassis temperature. In the two-page system storage
+collection, the middle subsystem returns HTTP 404. `system.storage(client)`
+reports its URI and returns both the disk shelf and the RAID array in service order.
+One advertised system and one chassis also return HTTP 404.
+`client.list_systems(root)` and `client.list_chassis(root)`
 report each failure by URI and return the readable members. The example prints
 the inlet temperature of the remaining chassis, then follows its event log
 across two pages. A missing entry leaves the warning and recovery messages

@@ -16,6 +16,8 @@ fn inventory_snapshot() -> Map[String, Json] {
   let cpus = system + "/Processors"
   let memory = system + "/Memory"
   let storage = system + "/Storage"
+  let shelf = storage + "/shelf"
+  let shelf_disk = "/redfish/v1/Chassis/rack/Drives/bay"
   let array = storage + "/array"
   let volumes = array + "/Volumes"
   let disk = "/redfish/v1/Chassis/rack/Drives/disk"
@@ -87,7 +89,23 @@ fn inventory_snapshot() -> Map[String, Json] {
         },
       },
     ),
-    (storage, collection([array])),
+    (
+      storage,
+      {
+        "Members": [link(shelf), link(storage + "/unavailable")],
+        "Members@odata.nextLink": @json.to_json(storage + "?$skip=2"),
+      },
+    ),
+    (storage + "?$skip=2", collection([array])),
+    (
+      shelf,
+      {
+        "Id": "shelf",
+        "Drives": [link(shelf_disk + "2"), link(shelf_disk + "1")],
+      },
+    ),
+    (shelf_disk + "2", { "Id": "bay2", "BlockSizeBytes": 512 }),
+    (shelf_disk + "1", { "Id": "bay1", "BlockSizeBytes": 4096 }),
     (array, { "Id": "array", "Volumes": link(volumes) }),
     (volumes, collection([volumes + "/data"])),
     (
