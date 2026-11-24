@@ -18,7 +18,7 @@ moon test --target native --deny-warn
 python3 tools/test_mock.py
 moon run examples/hardware --target native
 moon run examples/extended --target native
-# Optional locally; required on Linux CI / 本地可选，Linux CI 必跑
+# Optional local GoFish comparisons / 可选的本地 GoFish 对照
 python3 tools/test_gofish.py
 python3 tools/test_extended.py
 moon info --target native

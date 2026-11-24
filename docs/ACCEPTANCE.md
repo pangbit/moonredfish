@@ -4,6 +4,16 @@ This is an engineering review of the documented inventory subset, not a Redfish
 certification, vendor compatibility claim, or an organizer's acceptance decision.
 以下是已声明清单子集的工程验收，不代表 Redfish 认证、厂商兼容或赛事主办方的审核结论。
 
+## Automated SDK review / SDK 自动审阅
+
+Pushes to `release/sdk-review-ci` and pull requests targeting that branch run the
+native review workflow in the source checkout (`.github/workflows/ci.yml`). It checks and builds the SDK,
+runs two in-memory test files, and exercises the packaged inventory example from a
+separate module. The sections below describe additional local checks and historical results.
+
+向 `release/sdk-review-ci` 推送或以它为目标的拉取请求会触发上述工作流。工作流检查并构建
+SDK，运行两份内存测试文件，并在仓外模块中运行包内清单示例。以下各节记录其他本地检查和历史结果。
+
 ## One local review / 一次本地验证
 
 Use the toolchain and native dependencies documented in the README. Python 3 and
@@ -164,20 +174,19 @@ python3 tools/test_reference.py
 ```
 
 This optional local check downloads seven pinned DMTF public mockups, verifies SHA-256,
-and serves them only on loopback. Linux CI covers the same fixtures through the comparison
-below. See [REFERENCE.md](REFERENCE.md)
+and serves them only on loopback. The comparison below uses the same fixtures. See [REFERENCE.md](REFERENCE.md)
 for provenance, copyright and the narrow interoperability claim.
 本地可选步骤会下载 7 个固定的 DMTF 公开样例，校验 SHA-256，仅在回环服务上使用。
-Linux CI 通过下方对照覆盖同一批样例；来源、版权与有限互通结论见上述说明。
+下方对照使用同一批样例。来源、版权与有限互通结论见上述说明。
 
 ## GoFish comparison / GoFish 对照
 
-With Go 1.21+ installed, run `python3 tools/test_gofish.py`. Linux CI also runs it.
+With Go 1.21+ installed, run `python3 tools/test_gofish.py`.
 This checks the common read-only subset, not full feature parity. The runner verifies
 each client's selected output against pinned inputs and explicit synthetic expectations;
 it does not treat either client as the sole oracle. See [COMPARISON.md](COMPARISON.md).
 
-安装 Go 1.21+ 后运行上述命令；Linux CI 也会执行。仅验证共同的只读子集，不追求全量
+安装 Go 1.21+ 后可在本地运行上述命令。仅验证共同的只读子集，不追求全量
 功能对等。两个客户端的选定输出分别对照固定输入与明确的合成预期，不以任一客户端
 作为唯一正确性标准，详细边界见对照说明。
 
@@ -252,14 +261,12 @@ The existing native tests and mock runner additionally cover selected storage, n
 log, firmware and BIOS fields; missing/null/empty links; drive deduplication and
 prevalidation; and shared byte, member, page and time limits. With Go installed,
 `python3 tools/test_extended.py` checks both typed clients against 30 unchanged,
-hash-pinned DMTF inputs and a separate 26-route synthetic graph. Linux CI runs this
-comparison; both native CI platforms run the unit tests, example and mocks.
+hash-pinned DMTF inputs and a separate 26-route synthetic graph.
 
 运行上述扩展示例可查看离线的数量/存在状态输出。现有原生测试与 mock 另覆盖新增字段、
 链接缺失/null/空值、磁盘去重与预校验，以及共享字节、成员、页数和时间限制。安装 Go 后
 运行 `python3 tools/test_extended.py`，用 30 个固定哈希的未修改 DMTF 输入和独立的
-26 路由合成图分别检查两个类型化客户端。Linux CI 执行该对照，两种 native CI 平台均执行
-单测、示例和 mock。具体选定字段及日志读取差异见 [COMPARISON.md](COMPARISON.md)。
+26 路由合成图分别检查两个类型化客户端。具体选定字段及日志读取差异见 [COMPARISON.md](COMPARISON.md)。
 
 The 2026-11-11 local macOS arm64 run passed all 31 native tests, the mock runner and
 both GoFish comparison commands. These are selected-field results, not complete

@@ -8,11 +8,12 @@ python3 tools/test_gofish.py
 
 Requires the README's native toolchain, Python 3.9+, OpenSSL and Go 1.21+ (verified with
 Go 1.24.0). First use downloads GoFish through Go modules and eighteen public DMTF JSON
-files from GitHub. Linux CI runs this test; Go is not a library/runtime dependency.
+files from GitHub. Go is a local comparison dependency. Earlier Linux CI workflows
+included this comparison.
 
 需要 README 所列 native 工具链、Python 3.9+、OpenSSL 和 Go 1.21+（已验证 Go 1.24.0）。
 首次运行通过 Go modules 下载 GoFish，并从 GitHub 下载 18 份公开 DMTF JSON。
-Linux CI 执行该测试；MoonBit 库本身不依赖 Go。
+Go 用于本地对照。此前的 Linux CI 工作流也配置了这项对照。
 
 - Reference client: [GoFish v0.27.0](https://github.com/stmcginnis/gofish/tree/v0.27.0),
   commit `4cc897fb5c172996e8f34a31a5d1012b45a287a7`, BSD-3-Clause. Version and module
@@ -29,9 +30,8 @@ Linux CI 执行该测试；MoonBit 库本身不依赖 Go。
 ## Checked result / 验证结果
 
 The first local run on 2026-11-10 passed for both clients on macOS arm64. Re-run the
-command or inspect the exact commit's Linux CI for current evidence.
-2026-11-10 首次 macOS arm64 本地对照中两端均通过。当前证据以重跑命令或具体提交的
-Linux CI 为准，不将静态说明当作未来版本必然通过的承诺。
+command on the commit under review for a current comparison.
+2026-11-10 首次 macOS arm64 本地对照中两端均通过。可在待审阅的提交上重跑该命令，取得该版本的对照结果。
 
 | Check / 检查 | Expectation / 预期 |
 | --- | --- |
@@ -130,8 +130,7 @@ Run `python3 tools/test_parity.py` for 39 bounded synthetic cases covering numer
 spelling/ranges, missing/null/defaults, JSON decoding and collection order/duplicates/
 embedded/partial results. [Batch 01](gofish/READONLY-01.md) records 7 matching selected
 observations, 10 both-reject cases and 22 open differences. The adapters preserve Field
-states and partial results. Linux CI runs this batch; current committed evidence is local
-macOS arm64. Neither result closes full API/model acceptance.
+states and partial results. The recorded macOS arm64 run covers these 39 cases.
 
 运行上述命令可复核 39 个细粒度合成场景，保留缺失/null/默认值、数组顺序、重复、部分结果
 和请求记录。证据 01 中 7 个选定观测相同、10 个两端拒绝、22 个差异；矩阵保持未完成。

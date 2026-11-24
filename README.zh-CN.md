@@ -194,7 +194,8 @@ HTTP 错误、正文/页数/时间限制、不可信证书、主机名不匹配�
 该脚本的所有凭据与设备信息均为合成数据。脚本不访问真实设备或外部测试服务。
 请通过 Python 脚本运行，不要单独启动 `examples/integration`。
 
-CI 配置面向 Linux x86_64 与 macOS arm64；配置文件存在不代表远端运行已通过。
+SDK 审阅工作流在 Linux x86_64 和 macOS arm64 上检查并构建 native 代码，运行内存中的
+系统发现和快照测试，再由独立模块运行包内清单示例。远端结果请查看对应提交的工作流记录。
 真实设备互通、其他平台和 Redfish 完整符合性均需独立验证。
 
 ## 对照项目与设计取舍
@@ -210,15 +211,15 @@ CI 配置面向 Linux x86_64 与 macOS arm64；配置文件存在不代表远端
 缺失 API；后续按对齐计划分批实施和审阅。
 
 独立格式检查可运行 `python3 tools/test_reference.py`：下载 7 个 SHA-256 固定的
-DMTF 公开 mockup，在本机回环服务上测试。该步骤本地可选、需要联网；Linux CI 通过
-下方 GoFish 对照验证同一批输入。
+DMTF 公开 mockup，在本机回环服务上测试。这是需要联网的可选本地检查。
+下方 GoFish 对照使用同一批输入。
 范围与版权归属见 [docs/REFERENCE.md](docs/REFERENCE.md)，不代表真实设备验证。
 
 小范围同场对照可运行 `python3 tools/test_gofish.py`，需要 Go 1.21+（已验证 Go 1.24.0）。
 它将选定资产字段同时对照 GoFish v0.27.0 和固定原始样例，再在合成回环服务上验证共同的
 分页、错误、会话与 TLS 行为。GoFish 仅是测试依赖，不是 MoonBit 库的运行时依赖。
 第二阶段另运行 `python3 tools/test_extended.py`，对照存储、网络、日志、固件和 BIOS 字段。
-Linux CI 执行两项对照；结果、刻意保留的差异和局限见 [docs/COMPARISON.md](docs/COMPARISON.md)。
+对照结果、刻意保留的差异和局限见 [docs/COMPARISON.md](docs/COMPARISON.md)。
 
 精简的可复现审阅步骤见 [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)。
 

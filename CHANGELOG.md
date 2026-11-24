@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- When upgrading from 0.1.0, update exhaustive matches on `RedfishError` for the new
+  variants, or add a fallback arm. / 从 0.1.0 升级时，请为穷举 `RedfishError` 的匹配
+  补上新增变体，或添加兜底分支。
+
 - Add the SimpleStorage read model with Devices, exact nullable UInt64 capacities,
   direct/collection reads and independent Chassis/Storage navigation. / 新增 SimpleStorage
   只读模型，包含 Devices、精确可空 UInt64 容量、直接/集合读取及独立 Chassis/Storage 导航。
