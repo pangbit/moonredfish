@@ -21,13 +21,14 @@ def main():
     version = module_version(ROOT)
     archive = ROOT / "_build" / "publish" / f"pangbit-moonredfish-{version}.zip"
     with tempfile.TemporaryDirectory(prefix="moonredfish-consumer-") as temporary:
-        consumer = Path(temporary)
-        modules = consumer / ".mooncakes"
-        sdk = modules / "pangbit" / "moonredfish"
+        workspace = Path(temporary)
+        consumer = workspace / "consumer"
+        consumer.mkdir()
+        sdk = workspace / "sdk"
         with zipfile.ZipFile(archive) as package:
             package.extractall(sdk)
         async_module = ROOT / ".mooncakes" / "moonbitlang" / "async"
-        shutil.copytree(async_module, modules / "moonbitlang" / "async")
+        shutil.copytree(async_module, workspace / ".mooncakes" / "moonbitlang" / "async")
         (consumer / "moon.mod").write_text(
             'name = "example/inventory-consumer"\nversion = "0.1.0"\n'
             f'import {{ "pangbit/moonredfish@{version}", '
@@ -35,12 +36,21 @@ def main():
             encoding="utf-8",
         )
         example = sdk / "examples" / "inventory_snapshot"
-        for source in ("fixture.mbt", "main.mbt", "moon.pkg"):
+        for source in ("fixture.mbt", "main.mbt", "moon.pkg", "continuation_wbtest.mbt"):
             shutil.copyfile(example / source, consumer / source)
+        # Resolve the SDK import to the extracted ZIP, including for unpublished versions.
+        subprocess.run(
+            ["moon", "work", "init", "consumer", "sdk"], cwd=workspace, check=True
+        )
+        native_flags = ["--frozen", "--target", "native", "--deny-warn"]
         output = subprocess.run(
-            ["moon", "run", ".", "--frozen", "--target", "native", "--deny-warn"],
+            ["moon", "run", ".", *native_flags],
             cwd=consumer, check=True, stdout=subprocess.PIPE, text=True,
         ).stdout
+        subprocess.run(
+            ["moon", "test", "continuation_wbtest.mbt", *native_flags],
+            cwd=consumer, check=True,
+        )
     print(output, end="")
     required = [
         "System /redfish/v1/Systems/node",

@@ -100,7 +100,14 @@ moon run examples/offline --target native
 盘点 CPU 和 DIMM、RAID 成员盘与热备盘，以及机箱温度。示例通过
 `Client::from_inventory` 读取内存快照。服务根声明的两台系统中有一台返回 404，
 `client.list_systems(root)` 报告该 URI，另一台继续完成清单。`client.systems()` 提供严格读取。
-依赖已缓存时，可用 `python3 tools/test_packaged_inventory.py` 在独立模块中用本地打包的 SDK 运行该示例。
+
+如果需要定位 DIMM 的缺页，请保留传给 `Client::from_inventory` 的完整原始映射，并保持其内容不变。
+[缺页示例](examples/inventory_snapshot/continuation_wbtest.mbt) 先检查 Memory 集合起始 URI 对应的
+404，再沿映射中已声明的 `next_link` 找到缺少的页，全程无需再发 GET。仅凭实时 SDK 错误或部分响应记录，
+无法确定失败的续页 URI。
+
+依赖已缓存时，在源码目录运行 `python3 tools/test_packaged_inventory.py`。该命令从本地 ZIP 解出示例和 SDK，
+在独立的调用方模块中运行清单程序和缺页测试。
 
 使用 `moon add pangbit/moonredfish@0.1.0` 安装 0.1.0，在调用方的 `moon.pkg` 中
 导入 `pangbit/moonredfish`。

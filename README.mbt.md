@@ -119,8 +119,16 @@ The example uses `Client::from_inventory` to read CPU and DIMM inventory, RAID
 members and spares, and chassis temperature. Of two advertised systems, one
 returns HTTP 404. `client.list_systems(root)` reports that URI and returns the
 readable system for inventory. `client.systems()` provides strict discovery.
-With dependencies cached, `python3 tools/test_packaged_inventory.py` runs the
-same example in a separate module using the locally packaged SDK.
+
+If you need to identify a missing DIMM page, keep the complete, unchanged map
+you pass to `Client::from_inventory`. The [missing-page example](examples/inventory_snapshot/continuation_wbtest.mbt)
+checks for a 404 under the initial Memory collection URI, then follows the saved
+`next_link` values to the first page absent from the map without another GET. A live
+SDK error or a partial capture alone cannot tell you which continuation URI failed.
+
+With dependencies cached, run `python3 tools/test_packaged_inventory.py` from the
+checkout. It runs the inventory program and the missing-page tests in a separate
+consumer module using the examples and SDK extracted from the local ZIP.
 
 Install version 0.1.0 with `moon add pangbit/moonredfish@0.1.0`, then import
 `pangbit/moonredfish` in the consuming package's `moon.pkg`.
