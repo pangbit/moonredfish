@@ -1,10 +1,25 @@
 # Changelog / 变更记录
 
-## Unreleased
+## 0.2.0 (unreleased / 未发布)
 
-- When upgrading from 0.1.0, update exhaustive matches on `RedfishError` for the new
-  variants, or add a fallback arm. / 从 0.1.0 升级时，请为穷举 `RedfishError` 的匹配
-  补上新增变体，或添加兜底分支。
+All 10 `RedfishError` variants from 0.1.0 remain. Version 0.2.0 adds
+`ParameterNotFound`, `ActionInfoNotSupported`, `DetailedHttpStatus`, `NotModified`,
+`MemberLimit`, `TotalResponseTooLarge`, `OperationTimeout` and `SessionBusy`.
+Update exhaustive matches when upgrading. A consumer handling a general `Error`
+can handle a particular status and rethrow the original error in both fallback arms.
+
+0.1.0 的 10 个错误变体全部保留。升级时请更新穷举匹配。处理通用 `Error` 的调用方可单独
+处理所需状态，再分别原样抛出其余 SDK 错误和其他来源的错误，保留类型及附带数据。
+
+```mbt
+fn inventory_error(err : Error) -> String raise {
+  match err {
+    @moonredfish.HttpStatus(404) => "resource unavailable"
+    @moonredfish.RedfishError::_ as e => raise e
+    other => raise other
+  }
+}
+```
 
 - Add the SimpleStorage read model with Devices, exact nullable UInt64 capacities,
   direct/collection reads and independent Chassis/Storage navigation. / 新增 SimpleStorage
