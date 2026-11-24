@@ -78,6 +78,7 @@ def main():
     storage_inventory = [
         f'failed to retrieve some items: [{{"link":"{systems_storage}/unavailable","error":"HTTP 404"}}]',
         f"  Storage {systems_storage}/shelf",
+        'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/rack/Drives/bay3","error":"HTTP 404"}]',
         "    direct drive /redfish/v1/Chassis/rack/Drives/bay2 block_bytes=512",
         "    direct drive /redfish/v1/Chassis/rack/Drives/bay1 block_bytes=4096",
         f"  Storage {systems_storage}/array",
@@ -142,7 +143,7 @@ def main():
         if [line for line in sections[header] if line.startswith("  PSU ")] != supplies:
             raise SystemExit(f"Incorrect power supplies for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 7:
+    if missing or output.count("failed to retrieve some items:") != 8:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

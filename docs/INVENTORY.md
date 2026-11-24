@@ -688,6 +688,16 @@ requires zero reads. An advertised empty collection requires one read. Both yiel
 `client.storage(system.resource)` 在成员读取失败时抛错。
 [Two-page storage inventory](gofish/PUBLIC-EVIDENCE.md#system-storage-inventory)
 
+For each readable subsystem, `storage.drives(client)` reads its top-level
+`Drives` array. `items` keeps readable drives in declaration order and
+`failures` records each failed URI. Missing, null or empty declarations yield
+`Null` items, an empty failure map and zero reads. The existing strict
+`client.drives(storage.resource)` stops at the first failed drive.
+
+磁盘柜直连盘和卷成员盘分别由子系统的 `Drives` 与卷的 `Links.Drives` 声明。
+调用方可在磁盘柜下报告单盘的失败 URI，并继续读取其他子系统的卷。
+[Direct storage drive comparison](gofish/PUBLIC-EVIDENCE.md#direct-storage-drives)
+
 From a drive returned by `client.get(drive_uri).drive()`, read
 `drive.capacity_bytes`, `drive.block_size_bytes()`, `drive.capable_speed_gbps()`
 and `drive.negotiated_speed_gbps()`. Then call `drive.volumes(client)`.

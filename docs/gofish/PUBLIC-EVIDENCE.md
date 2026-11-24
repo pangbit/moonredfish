@@ -712,7 +712,7 @@ an array element in that case.
 [DMTF StorageCollection](https://redfish.dmtf.org/schemas/v1/StorageCollection.json) ·
 [GoFish v0.27.0 ComputerSystem.Storage](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/computersystem.go#L1549-L1554)
 
-The packaged consumer reads a shelf's two declared drives in order, then follows
+The initial packaged fixture read a shelf's two declared drives in order, then followed
 the other subsystem's volume to its members, spare and controller. A separate
 fixture puts a 404 in the shelf's own `Drives` array. MoonRedfish's strict
 `client.drives` raises the error. GoFish's `Storage.Drives()` returns both
@@ -724,6 +724,23 @@ moon test system_storage_wbtest.mbt --frozen --target native --deny-warn
 (cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestSystemStorage(Inventory|Empty)$' .)
 python3 tools/test_packaged_inventory.py
 ```
+
+## Direct storage drives
+
+DMTF defines `Storage.Drives` as the drives attached to the controllers represented
+by that subsystem. GoFish reads these top-level links with `GetObjects`. For
+three declared disks with a middle HTTP 404, both GoFish and MoonRedfish's
+`storage.drives(client)` return the first and third in declaration order, with
+one error keyed by the middle URI. The in-memory trace contains one read of each
+of the three links. Missing, null and empty arrays issue zero reads in MoonRedfish.
+[DMTF Storage v1.21.0](https://redfish.dmtf.org/schemas/v1/Storage.v1_21_0.json) ·
+[GoFish v0.27.0 Storage.Drives](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storage.go#L741-L744)
+
+The packaged fixture combines the missing subsystem with the missing shelf disk.
+The shelf reports `bay3` and retains `bay2` (512-byte blocks) then `bay1`
+(4096-byte blocks). The second readable subsystem reports its RAID1 volume,
+members, spare and controller. The commands in [System storage inventory](#system-storage-inventory)
+exercise both levels.
 
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 

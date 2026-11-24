@@ -1499,6 +1499,7 @@ pub struct Storage {
   resource : Resource
   status : Field[Health]
 }
+pub async fn Storage::drives(Self, Client) -> TypedCollection[Drive]
 pub async fn Storage::volumes(Self, Client) -> TypedCollection[Volume]
 
 pub struct StorageController {

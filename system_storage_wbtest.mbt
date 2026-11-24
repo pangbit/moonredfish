@@ -76,6 +76,24 @@ async test "system storage preserves two-page order around a declared missing su
     _ => fail("strict direct drive read should raise its own member error")
   }
   assert_eq(requests, [drive_path + "2", drive_path + "missing"])
+  requests.clear()
+  let drives = first.drives(client)
+  guard drives.items is Value([disk2, disk1]) else {
+    fail("expected both readable drives")
+  }
+  assert_eq([disk2.resource.uri, disk1.resource.uri], [
+    drive_path + "2",
+    drive_path + "1",
+  ])
+  assert_eq(drives.failures.length(), 1)
+  assert_true(
+    drives.failures.get(drive_path + "missing") is Some(HttpStatus(404)),
+  )
+  assert_eq(requests, [
+    drive_path + "2",
+    drive_path + "missing",
+    drive_path + "1",
+  ])
 }
 
 ///|
@@ -123,6 +141,32 @@ async test "system storage requires a collection link on the system and ignores 
     error => raise error
   } noraise {
     _ => fail("expected a single storage collection link")
+  }
+  assert_true(requests.is_empty())
+}
+
+///|
+async test "direct drive inventory requires the subsystem's top-level drive declarations" {
+  let requests = []
+  let client = system_storage_snapshot({}, requests)
+  let shelf = "/redfish/v1/Storage/shelf"
+  let disk : Json = { "@odata.id": "/redfish/v1/Chassis/rack/Drives/bay1" }
+  let bodies : Array[Json] = [
+    {},
+    { "Drives": null },
+    { "Drives": [] },
+    { "Links": { "Drives": [disk] } },
+  ]
+  for body in bodies {
+    let drives = parse_resource(shelf, body).storage().drives(client)
+    assert_true(drives.items is Null && drives.failures.is_empty())
+  }
+  let malformed = parse_resource(shelf, { "Drives": [disk, {}] }).storage()
+  try malformed.drives(client) catch {
+    InvalidResponse(_) => ()
+    error => raise error
+  } noraise {
+    _ => fail("expected a malformed drive declaration to be rejected")
   }
   assert_true(requests.is_empty())
 }

@@ -103,6 +103,7 @@ moon run examples/offline --target native
 盘点 CPU 和 DIMM、RAID 成员盘与热备盘，以及机箱温度。沿 PCIe 设备及其功能的链接，还能找到同一 RAID 卷中的两块盘。示例通过
 `Client::from_inventory` 读取内存快照。系统存储集合有两页，中间一个子系统返回 404；
 `system.storage(client)` 报告其 URI，仍依次返回磁盘柜和 RAID 阵列。
+磁盘柜内另有一块盘返回 404，`storage.drives(client)` 报告该盘 URI，保留其余两块盘，示例继续盘点 RAID 卷。
 一个已声明的系统和一个机箱分别返回 404。
 `client.list_systems(root)` 和 `client.list_chassis(root)` 各自报告失败 URI。
 示例继续读取可用系统的硬件和可用机箱的进风温度，再沿机箱链接读取两页合成事件日志。

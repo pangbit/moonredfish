@@ -123,6 +123,8 @@ The example uses `Client::from_inventory` to read CPU and DIMM inventory, RAID
 members and spares, and chassis temperature. In the two-page system storage
 collection, the middle subsystem returns HTTP 404. `system.storage(client)`
 reports its URI and returns both the disk shelf and the RAID array in service order.
+The shelf also has an unreadable drive. `storage.drives(client)` reports that
+drive's URI and retains the two readable disks before the example lists the RAID volume.
 One advertised system and one chassis also return HTTP 404.
 `client.list_systems(root)` and `client.list_chassis(root)`
 report each failure by URI and return the readable members. The example prints

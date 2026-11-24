@@ -101,7 +101,11 @@ fn inventory_snapshot() -> Map[String, Json] {
       shelf,
       {
         "Id": "shelf",
-        "Drives": [link(shelf_disk + "2"), link(shelf_disk + "1")],
+        "Drives": [
+          link(shelf_disk + "2"),
+          link(shelf_disk + "3"),
+          link(shelf_disk + "1"),
+        ],
       },
     ),
     (shelf_disk + "2", { "Id": "bay2", "BlockSizeBytes": 512 }),

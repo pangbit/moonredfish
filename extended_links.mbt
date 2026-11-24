@@ -311,3 +311,13 @@ pub async fn Client::drives(
     Resource::drive,
   )
 }
+
+///|
+/// Reads the subsystem's declared drives in order and reports member failures by URI.
+pub async fn Storage::drives(
+  self : Storage,
+  client : Client,
+) -> TypedCollection[Drive] {
+  let paths = read_array(self.resource.json, "Drives", link_uri)
+  client.get_objects(paths.value().unwrap_or([]), Resource::drive)
+}

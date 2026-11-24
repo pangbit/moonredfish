@@ -120,14 +120,15 @@ async fn main {
         Some(storage.resource)
       }) {
       println("  Storage " + storage.resource.uri)
-      let disks = client.drives(storage.resource).value().unwrap_or([]) catch {
-          error => {
-            println("    direct drive inventory: " + inventory_error(error))
-            []
-          }
+      let disks = context.members(storage.drives(client), disk => {
+        Some(disk.resource)
+      }) catch {
+        error => {
+          println("    direct drive inventory: " + inventory_error(error))
+          []
         }
+      }
       for disk in disks {
-        context.record(disk.resource.uri, "read")
         println(
           "    direct drive \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
         )
