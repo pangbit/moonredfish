@@ -60,8 +60,22 @@ fn print_redundancy_groups(
 async fn main {
   let client = @moonredfish.Client::from_inventory(inventory_snapshot())
   let root = client.service_root()
+  let systems_by_chassis : Map[String, Array[String]] = Map([])
   for system in readable(client.list_systems(root)) {
     println("System " + system.resource.uri)
+    match system.chassis_links() {
+      Missing => println("  Chassis links not reported")
+      Null => println("  Chassis links null")
+      Value([]) => println("  No declared chassis")
+      Value(uris) =>
+        for uri in uris {
+          println("  Declared chassis " + uri)
+          let owners = systems_by_chassis.get_or_init(uri, () => [])
+          if !owners.contains(system.resource.uri) {
+            owners.push(system.resource.uri)
+          }
+        }
+    }
     for cpu in readable(system.processors(client)) {
       if cpu.processor_type is Value("CPU") {
         println(
@@ -107,10 +121,15 @@ async fn main {
     }
   }
   for chassis in readable(client.list_chassis(root)) {
-    if chassis.status is Value(status) {
-      println(
-        "Chassis \{chassis.resource.uri} health=\{reported(status.health)}",
-      )
+    println(
+      "Chassis \{chassis.resource.uri} health=\{reported_health(chassis.status)}",
+    )
+    match systems_by_chassis.get(chassis.resource.uri) {
+      Some(owners) =>
+        for system in owners {
+          println("  Declared by system " + system)
+        }
+      None => println("  No readable system declared this chassis")
     }
     if client.power_subsystem(chassis.resource) is Value(power) {
       let inventory = client.list_power_supplies(power)

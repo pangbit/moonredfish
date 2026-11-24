@@ -238,6 +238,17 @@ known. The group's own `status` supplies its reported health.
 组健康取自组的 `Status`，读取组声明无需追加请求。
 [风扇组对照](gofish/PUBLIC-EVIDENCE.md#declared-fan-redundancy-groups) · [电源组对照](gofish/PUBLIC-EVIDENCE.md#declared-power-supply-redundancy-groups)
 
+For physical containment, call `system.chassis_links()` on each system from
+`list_systems(root)`. It reads the declared `Links.Chassis` URIs from that
+system's response. Match those URIs against `chassis.resource.uri` from one
+`list_chassis(root)` result. Several systems can declare the same chassis.
+An unreadable chassis keeps its declared URI and can be looked up in `failures`.
+Missing, null and empty declarations preserve their respective `Field` values.
+
+仓外示例按声明 URI 标出每个机箱对应的系统。共享机箱列出两台主机，供电和散热信息
+只盘点一次。系统未声明机箱时，归属保持未知。
+[双系统与共享机箱对照](gofish/PUBLIC-EVIDENCE.md#physical-chassis-by-system)
+
 For a slot-by-slot memory inventory, call `system.system_info().memory(client)`
 on the ComputerSystem resource. `items` contains readable DIMMs in service
 order. Each unreadable member has its own URI in `failures`. If a continuation

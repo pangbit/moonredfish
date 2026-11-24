@@ -104,6 +104,31 @@ def main():
     ]
     if "\n".join(fan_inventory) + "\n" not in output:
         raise SystemExit("Unexpected fan inventory or missing member URI")
+    bay = "Chassis /redfish/v1/Chassis/bay health=OK"
+    shared = "Chassis /redfish/v1/Chassis/shared health=OK"
+    rack = "Chassis /redfish/v1/Chassis/rack health=OK"
+    node = "  Declared by system /redfish/v1/Systems/node"
+    peer = "  Declared by system /redfish/v1/Systems/peer"
+    sections = {}
+    section = None
+    for line in output.splitlines():
+        if line.startswith("Chassis "):
+            if line in sections:
+                raise SystemExit(f"Chassis listed twice: {line}")
+            section = sections[line] = []
+        elif section is not None:
+            section.append(line)
+    if list(sections) != [bay, shared, rack]:
+        raise SystemExit("Unexpected chassis inventory order")
+    for header, owners, supplies in [
+        (bay, [peer], ["  PSU C rated_W=800 health=OK"]),
+        (shared, [node, peer], []),
+        (rack, [node], power_inventory[1:3]),
+    ]:
+        if [line for line in sections[header] if line.startswith("  Declared by system ")] != owners:
+            raise SystemExit(f"Incorrect system associations for {header}")
+        if [line for line in sections[header] if line.startswith("  PSU ")] != supplies:
+            raise SystemExit(f"Incorrect power supplies for {header}")
     missing = [line for line in required if line not in output.splitlines()]
     if missing or output.count("failed to retrieve some items:") != 6:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")

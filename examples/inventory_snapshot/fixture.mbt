@@ -12,6 +12,7 @@ fn collection(uris : Array[String]) -> Json {
 fn inventory_snapshot() -> Map[String, Json] {
   let systems = "/redfish/v1/Systems"
   let system = systems + "/node"
+  let peer = systems + "/peer"
   let cpus = system + "/Processors"
   let memory = system + "/Memory"
   let storage = system + "/Storage"
@@ -22,6 +23,10 @@ fn inventory_snapshot() -> Map[String, Json] {
   let controller = array + "/Controllers/primary"
   let chassis = "/redfish/v1/Chassis"
   let rack = chassis + "/rack"
+  let bay = chassis + "/bay"
+  let shared = chassis + "/shared"
+  let bay_power = bay + "/PowerSubsystem"
+  let bay_supplies = bay_power + "/PowerSupplies"
   let device = rack + "/PCIeDevices/card"
   let functions = device + "/PCIeFunctions"
   let power = rack + "/PowerSubsystem"
@@ -35,17 +40,19 @@ fn inventory_snapshot() -> Map[String, Json] {
   let entries = environment + "/Entries"
   Map([
     ("/redfish/v1/", { "Systems": link(systems), "Chassis": link(chassis) }),
-    (systems, collection([systems + "/unavailable", system])),
+    (systems, collection([systems + "/unavailable", system, peer])),
     (
       system,
       {
         "Id": "node",
+        "Links": { "Chassis": [link(rack), link(shared)] },
         "Processors": link(cpus),
         "Memory": link(memory),
         "PCIeDevices": [link(device)],
         "Storage": link(storage),
       },
     ),
+    (peer, { "Id": "peer", "Links": { "Chassis": [link(bay), link(shared)] } }),
     (cpus, collection([cpus + "/cpu0"])),
     (
       cpus + "/cpu0",
@@ -107,7 +114,22 @@ fn inventory_snapshot() -> Map[String, Json] {
       controller,
       { "Id": "primary", "Model": "Demo controller", "FirmwareVersion": "2.1" },
     ),
-    (chassis, collection([chassis + "/unavailable", rack])),
+    (chassis, collection([chassis + "/unavailable", bay, shared, rack])),
+    (
+      bay,
+      {
+        "Id": "bay",
+        "Status": { "Health": "OK" },
+        "PowerSubsystem": link(bay_power),
+      },
+    ),
+    (bay_power, { "PowerSupplies": link(bay_supplies) }),
+    (bay_supplies, collection([bay_supplies + "/C"])),
+    (
+      bay_supplies + "/C",
+      { "Id": "C", "PowerCapacityWatts": 800, "Status": { "Health": "OK" } },
+    ),
+    (shared, { "Id": "shared", "Status": { "Health": "OK" } }),
     (
       rack,
       {

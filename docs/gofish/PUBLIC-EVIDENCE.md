@@ -628,6 +628,28 @@ moon test power_supply_inventory_wbtest.mbt --frozen --target native --deny-warn
 python3 tools/test_packaged_inventory.py
 ```
 
+## Physical chassis by system
+
+ComputerSystem declares its physical containers in the `Links.Chassis` array.
+GoFish's `Chassis()` reads the referenced chassis and returns them in declaration
+order. MoonRedfish's `SystemInfo::chassis_links` returns the declared URIs
+locally so that the caller can reuse a chassis inventory it already collected.
+[DMTF ComputerSystem v1.27.0](https://github.com/DMTF/Redfish-Publications/blob/main/json-schema/ComputerSystem.v1_27_0.json) ·
+[GoFish v0.27.0](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/computersystem.go#L1368-L1371)
+
+The two systems declare rack and shared, then bay and shared, respectively. The
+packaged consumer reads bay, shared and rack in collection order. It shows the
+bay supply under peer, the rack supply warning under node, and both systems on
+the shared chassis. The native test records one read of each advertised chassis,
+including a chassis returning 404. The GoFish test checks both systems' links
+and zero reads when links are absent or empty.
+
+```sh
+moon test system_chassis_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestSystem(ChassisLinks|WithoutChassisLinks)$' .)
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

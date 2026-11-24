@@ -1517,6 +1517,7 @@ pub struct SystemInfo {
   total_memory_gib : Field[Double]
   total_persistent_memory_gib : Field[Double]
 }
+pub fn SystemInfo::chassis_links(Self) -> Field[Array[String]] raise RedfishError
 pub async fn SystemInfo::memory(Self, Client) -> TypedCollection[Memory]
 pub async fn SystemInfo::pcie_devices(Self, Client) -> TypedCollection[PCIeDevice]
 pub async fn SystemInfo::pcie_functions(Self, Client) -> TypedCollection[PCIeFunction]

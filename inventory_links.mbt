@@ -146,6 +146,16 @@ pub async fn Client::list_systems(
 }
 
 ///|
+/// Returns the physical chassis URIs declared in ComputerSystem.Links.Chassis.
+pub fn SystemInfo::chassis_links(
+  self : SystemInfo,
+) -> Field[Array[String]] raise RedfishError {
+  nested_field(self.resource.json, "Links", "Chassis", value => {
+    typed_collection_array(value).map(link_uri)
+  })
+}
+
+///|
 /// Reads the Chassis collection advertised by the service root. Readable chassis
 /// stay in service order, with errors keyed by URI. An absent or null link
 /// yields an empty result.
