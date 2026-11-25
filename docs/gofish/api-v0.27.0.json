@@ -973,6 +973,11 @@
       "summary": "PUBLIC-EVIDENCE.md#drive-active-and-applicable-firmware-metadata",
       "review": "../INVENTORY.md",
       "scope": "Separate declared active and applicable drive SoftwareInventory metadata only; no downloads, activation or update"
+    },
+    "readonly-191": {
+      "summary": "PUBLIC-EVIDENCE.md#manager-active-and-applicable-firmware-metadata",
+      "review": "../INVENTORY.md",
+      "scope": "Separate manager active and applicable firmware metadata; no inference from FirmwareVersion or payload access"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -998,8 +1003,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9601,
-      "P": 1979
+      "U": 9599,
+      "P": 1981
     }
   },
   "files": [
@@ -6636,7 +6641,7 @@
       {"kind": "const", "name": "WrapsWhenFullLogServiceOverWritePolicy", "signature": "LogServiceOverWritePolicy = \"WrapsWhenFull\"", "line": 103, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
     {"path": "schemas/manager.go", "package": "schemas", "sha256": "39bbec5209a7d35edad67fe99d239d773a5337bc75f14c2026add0b755c9207c", "schema": "http://redfish.dmtf.org/schemas/v1/Manager.v1_24_0.json", "release": "2025.4", "phase": "P2", "track": "Redfish", "state": "P", "symbols": [
-      {"kind": "method", "name": "*Manager.ActiveSoftwareImage", "signature": "func() (*SoftwareInventory, error)", "line": 774, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Manager.ActiveSoftwareImage", "signature": "func() (*SoftwareInventory, error)", "line": 774, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ManagerInfo.active_software_image and ManagerInfo.active_software_image_uri", "evidence": "readonly-191"},
       {"kind": "method", "name": "*Manager.Certificates", "signature": "func() ([]*Certificate, error)", "line": 833, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Manager.DedicatedNetworkPorts", "signature": "func() ([]*Port, error)", "line": 841, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Manager.EthernetInterfaces", "signature": "func() ([]*EthernetInterface, error)", "line": 849, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::ethernet_interfaces"},
@@ -6665,7 +6670,7 @@
       {"kind": "method", "name": "*Manager.SelectedNetworkPort", "signature": "func() (*Port, error)", "line": 820, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Manager.SerialInterfaces", "signature": "func() ([]*SerialInterface, error)", "line": 898, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Manager.SharedNetworkPorts", "signature": "func() ([]*Port, error)", "line": 906, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Manager.SoftwareImages", "signature": "func() ([]*SoftwareInventory, error)", "line": 828, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Manager.SoftwareImages", "signature": "func() ([]*SoftwareInventory, error)", "line": 828, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ManagerInfo.software_images and ManagerInfo.software_image_uris", "evidence": "readonly-191"},
       {"kind": "method", "name": "*Manager.USBPorts", "signature": "func() ([]*Port, error)", "line": 914, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Manager.UnmarshalJSON", "signature": "func(b []byte) error", "line": 452, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ManagerInfo selected-field decoding"},
       {"kind": "method", "name": "*Manager.Update", "signature": "func() error", "line": 555, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

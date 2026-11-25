@@ -708,6 +708,24 @@ async fn main {
           println("Manager \{manager.resource.uri} located in chassis \{path}")
         Missing | Null => ()
       }
+      try manager.active_software_image(client) catch {
+        error =>
+          println(
+            "Manager \{manager.resource.uri} active firmware " +
+            inventory_error(error),
+          )
+      } noraise {
+        Value(image) =>
+          println(
+            "Manager \{manager.resource.uri} active firmware \{image.resource.uri} version=\{reported(image.version)} reported_manager_version=\{reported(manager.firmware_version)}",
+          )
+        Missing | Null => ()
+      }
+      print_declared_role_uris(
+        "",
+        "manager \{manager.resource.uri} applicable firmware",
+        () => manager.software_image_uris(),
+      )
       try manager.diagnostic_data(client) catch {
         error => println("Manager diagnostics " + inventory_error(error))
       } noraise {

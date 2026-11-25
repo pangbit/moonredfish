@@ -2790,6 +2790,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestDrive(DeclaredActiveAn
 python3 tools/test_packaged_inventory.py
 ```
 
+## Manager active and applicable firmware metadata
+
+[DMTF Manager v1.24.0](https://redfish.dmtf.org/schemas/v1/Manager.v1_24_0.json)
+defines separate active and applicable firmware metadata links.
+MoonRedfish and the pinned [active](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/manager.go#L773-L780)
+and [applicable GoFish readers](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/manager.go#L827-L831)
+retain the independent manager version string, active reported version,
+declared order, and the full URI of a middle 404. Neither the version
+string nor the available list fills a missing active link. The metadata
+read does not open diagnostics, related items, or firmware payloads,
+and no activation or update is performed.
+
+```sh
+moon test manager_software_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestManager(DeclaredActiveAndApplicableSoftwareImages|FirmwareDoesNotInferActiveImage)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

@@ -135,6 +135,16 @@ def check_inventory(output):
         or output.count("  Declared managing manager ") != 2
     ):
         raise SystemExit("Unexpected per-resource managing declarations")
+    manager_firmware = [
+        line for line in output.splitlines()
+        if (line.startswith("Manager ") and " active firmware " in line)
+        or (line.startswith("Declared manager ") and " applicable firmware " in line)
+    ]
+    if manager_firmware != [
+        "Manager /redfish/v1/Managers/demo active firmware /redfish/v1/UpdateService/FirmwareInventory/manager-current version=07.009 reported_manager_version=vendor-man-01",
+        "Declared manager /redfish/v1/Managers/demo applicable firmware /redfish/v1/UpdateService/FirmwareInventory/manager-available",
+    ] or "unreported-manager-firmware-payload" in output:
+        raise SystemExit("Unexpected manager firmware metadata, version inference or payload URL output")
     manager_diagnostics = [
         "Manager diagnostics /redfish/v1/Managers/demo/Telemetry/diagnostics",
         "  service_root_uptime_s=3600.25 free_storage_KiB=524288",

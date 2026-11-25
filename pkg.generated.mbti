@@ -1547,6 +1547,8 @@ pub struct ManagerInfo {
   power_state : Field[String]
   status : Field[Health]
 }
+pub async fn ManagerInfo::active_software_image(Self, Client) -> Field[SoftwareInventory]
+pub fn ManagerInfo::active_software_image_uri(Self) -> Field[String] raise RedfishError
 pub async fn ManagerInfo::containing_chassis(Self, Client) -> Field[ChassisInfo]
 pub fn ManagerInfo::containing_chassis_uri(Self) -> Field[String] raise RedfishError
 pub async fn ManagerInfo::diagnostic_data(Self, Client) -> Field[ManagerDiagnosticData]
@@ -1554,6 +1556,8 @@ pub async fn ManagerInfo::managed_chassis(Self, Client) -> TypedCollection[Chass
 pub fn ManagerInfo::managed_chassis_uris(Self) -> Field[Array[String]] raise RedfishError
 pub fn ManagerInfo::managed_system_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn ManagerInfo::managed_systems(Self, Client) -> TypedCollection[SystemInfo]
+pub fn ManagerInfo::software_image_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn ManagerInfo::software_images(Self, Client) -> TypedCollection[SoftwareInventory]
 
 pub struct ManagerMemoryECCStatistics {
   correctable_ecc_error_count : Field[Int64]

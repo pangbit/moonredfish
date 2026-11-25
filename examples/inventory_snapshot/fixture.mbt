@@ -18,6 +18,8 @@ fn inventory_snapshot() -> Map[String, Json] {
   let managers = "/redfish/v1/Managers"
   let manager = managers + "/demo"
   let manager_diagnostics = manager + "/Telemetry/diagnostics"
+  let manager_active = "/redfish/v1/UpdateService/FirmwareInventory/manager-current"
+  let manager_applicable = "/redfish/v1/UpdateService/FirmwareInventory/manager-available"
   let storage_services = "/redfish/v1/StorageServices/catalog"
   let service_metrics = storage_services + "/B/Telemetry/current"
   let service_media = storage_services + "/B/Media"
@@ -308,7 +310,24 @@ fn inventory_snapshot() -> Map[String, Json] {
     (facility_domains + "/A", {"Id":"A","Name":"Demo secondary domain","Status":{"Health":null,"State":"VendorStandby"},"Links":{"ManagedBy":[link(manager)]}}),
     (facilities + "/A", {"Id":"A","Name":"Demo room","FacilityType":"Room","Status":{"Health":null},"Links":{"ContainedByFacility":link(facilities + "/B")}}),
     (managers, collection([manager])),
-    (manager, {"Id":"demo","ManagerType":"BMC","ManagerDiagnosticData":link(manager_diagnostics),"Links":{"ManagerForServers":[link(system)],"ManagerForChassis":[link(rack),link(shared)],"ManagerInChassis":link(shared)}}),
+    (
+      manager,
+      {
+        "Id": "demo",
+        "ManagerType": "BMC",
+        "FirmwareVersion": "vendor-man-01",
+        "ManagerDiagnosticData": link(manager_diagnostics),
+        "Links": {
+          "ManagerForServers": [link(system)],
+          "ManagerForChassis": [link(rack), link(shared)],
+          "ManagerInChassis": link(shared),
+          "ActiveSoftwareImage": link(manager_active),
+          "SoftwareImages": [link(manager_applicable)],
+        },
+      },
+    ),
+    (manager_active, {"Id":"manager-current","Version":"07.009","Updateable":false,"ImageURI":"https://example.invalid/unreported-manager-firmware-payload"}),
+    (manager_applicable, {"Id":"manager-available","Version":"08.0","Updateable":true}),
     (
       manager_diagnostics,
       {

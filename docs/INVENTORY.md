@@ -1071,6 +1071,17 @@ The snapshot shows the active version and applicable declarations apart.
 只读元数据，不下载、激活、更新或跟随关联资源。快照分别显示活动版本和适用地址。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#drive-active-and-applicable-firmware-metadata)
 
+Manager firmware supports the same separate active and applicable image
+metadata reads: `manager.active_software_image(client)` and
+`manager.software_images(client)`. The manager's `FirmwareVersion`
+remains an independent reported string, never a fallback or a way to
+select an image. Example output distinguishes both values and does not
+show or fetch a firmware payload link.
+
+管理器的活动和适用固件只按各自明示链接读取元数据；原 `FirmwareVersion` 是独立报告值，
+不作补值或镜像选择。示例分别展示，不显示或查询固件文件地址。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#manager-active-and-applicable-firmware-metadata)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These
