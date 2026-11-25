@@ -555,6 +555,17 @@ connectors, sensor sources and control properties are not followed by this read.
 猜测资源，也不会自动访问管理器、接头、传感器或控制接口。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#thermal-equipment-cooling-loop-inventory)
 
+Use `cooling.primary_coolant_connectors(client)` and
+`cooling.secondary_coolant_connectors(client)` to read the two sides
+independently. Neither call substitutes the other collection. Keep readings
+identified by resource URI: distinct connectors can report the same local ID.
+The readers follow only that side's declared collection and members, not the
+manager application or measurement sources.
+
+主侧、次侧接头清单分别读取，不互相补值。两侧的接头可以有相同的本地 ID，按资源 URI 区分。
+只读取声明的清单与成员，不访问管理器或测量来源。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#cooling-loop-connector-sides)
+
 For physical containment, call `system.chassis_links()` on each system from
 `list_systems(root)`. It reads the declared `Links.Chassis` URIs from that
 system's response. Match those URIs against `chassis.resource.uri` from one

@@ -72,3 +72,39 @@ pub async fn ThermalEquipment::cooling_loops(
   let path = self.resource.link("CoolingLoops").unwrap_or("")
   client.get_collection_objects(path, Resource::cooling_loop)
 }
+
+///|
+/// Reads only the declared primary connectors, raising on any collection error.
+pub async fn Client::primary_coolant_connectors(
+  self : Client,
+  cooling_loop : Resource,
+) -> Field[Array[CoolantConnector]] {
+  self.coolant_connector_members(cooling_loop, "PrimaryCoolantConnectors")
+}
+
+///|
+/// Reads only the declared secondary connectors, raising on any collection error.
+pub async fn Client::secondary_coolant_connectors(
+  self : Client,
+  cooling_loop : Resource,
+) -> Field[Array[CoolantConnector]] {
+  self.coolant_connector_members(cooling_loop, "SecondaryCoolantConnectors")
+}
+
+///|
+/// Lists all readable primary connectors and retains per-URI errors.
+pub async fn CoolingLoop::primary_coolant_connectors(
+  self : CoolingLoop,
+  client : Client,
+) -> TypedCollection[CoolantConnector] {
+  client.collect_coolant_connectors(self.resource, "PrimaryCoolantConnectors")
+}
+
+///|
+/// Lists all readable secondary connectors independently of the primary side.
+pub async fn CoolingLoop::secondary_coolant_connectors(
+  self : CoolingLoop,
+  client : Client,
+) -> TypedCollection[CoolantConnector] {
+  client.collect_coolant_connectors(self.resource, "SecondaryCoolantConnectors")
+}

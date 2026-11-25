@@ -12,6 +12,8 @@ fn collection(uris : Array[String]) -> Json {
 fn inventory_snapshot() -> Map[String, Json] {
   let equipment = "/redfish/v1/ThermalEquipment/plant"
   let equipment_loops = equipment + "/CoolingLoops"
+  let primary_ports = equipment_loops + "/B/SupplyPorts"
+  let secondary_ports = equipment_loops + "/B/ReturnPorts"
   let systems = "/redfish/v1/Systems"
   let system = systems + "/node"
   let peer = systems + "/peer"
@@ -262,6 +264,9 @@ fn inventory_snapshot() -> Map[String, Json] {
         "CoolantQuality": "Warning",
         "RatedFlowLitersPerMinute": 12.5,
         "RatedPressurekPa": 100,
+        "PrimaryCoolantConnectors": link(primary_ports),
+        "SecondaryCoolantConnectors": link(secondary_ports),
+        "CoolingManagerURI": "https://cooling-manager.example.invalid",
         "Status": { "Health": "OK" },
       },
     ),
@@ -272,6 +277,34 @@ fn inventory_snapshot() -> Map[String, Json] {
         "CoolingLoopType": "RowTCS",
         "CoolantLevelPercent": null,
         "RatedFlowLitersPerMinute": 0,
+        "Status": { "Health": "Warning" },
+      },
+    ),
+    (
+      primary_ports,
+      {
+        "Members": [link(primary_ports + "/0"), link(primary_ports + "/unavailable")],
+        "Members@odata.nextLink": Json::string(primary_ports + "?$skiptoken=second"),
+      },
+    ),
+    (primary_ports + "?$skiptoken=second", collection([primary_ports + "/1"])),
+    (secondary_ports, collection([secondary_ports + "/0"])),
+    (
+      primary_ports + "/0",
+      {
+        "Id": "0",
+        "FlowLitersPerMinute": { "Reading": 7.25 },
+        "HeatRemovedkW": { "Reading": 1.5 },
+        "Status": { "Health": "OK" },
+      },
+    ),
+    (primary_ports + "/1", { "Id": "1", "FlowLitersPerMinute": null }),
+    (
+      secondary_ports + "/0",
+      {
+        "Id": "0",
+        "FlowLitersPerMinute": { "Reading": 0 },
+        "HeatRemovedkW": null,
         "Status": { "Health": "Warning" },
       },
     ),

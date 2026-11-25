@@ -1216,6 +1216,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestThermalEquipmentCoolin
 python3 tools/test_packaged_inventory.py
 ```
 
+## Cooling loop connector sides
+
+[Redfish CoolingLoop v1.1.0](https://redfish.dmtf.org/schemas/v1/CoolingLoop.v1_1_0.json)
+declares separate primary and secondary connector collections. Both synthetic
+readers retain two primary items across pages and one unavailable URI. The
+secondary item shares local ID `0` with a primary item but has a distinct URI
+and zero flow versus 7.25 L/min on the primary item. Null and missing readings
+remain distinct in MoonRedfish, and neither reader fetches manager or sensor
+data. The opposite side is not needed by either read.
+[GoFish v0.27.0 CoolingLoop connector getters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/coolingloop.go#L196-L210)
+
+```sh
+moon test cooling_loop_connectors_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestCoolingLoopConnectorSides$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

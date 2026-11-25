@@ -538,6 +538,11 @@
       "summary": "PUBLIC-EVIDENCE.md#thermal-equipment-cooling-loop-inventory",
       "review": "../INVENTORY.md",
       "scope": "Explicit paginated ThermalEquipment.CoolingLoops with selected reported level, quality, ratings, names and per-URI failure; no manager, connector or sensor reads."
+    },
+    "readonly-104": {
+      "summary": "PUBLIC-EVIDENCE.md#cooling-loop-connector-sides",
+      "review": "../INVENTORY.md",
+      "scope": "Primary and secondary advertised coolant connector collections remain independent, with separate reported readings and per-URI failures; no manager or sensor requests."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -563,8 +568,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10089,
-      "P": 1491
+      "U": 10087,
+      "P": 1493
     }
   },
   "files": [
@@ -3855,8 +3860,8 @@
       {"kind": "method", "name": "*CoolingLoop.Chassis", "signature": "func() (*Chassis, error)", "line": 176, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*CoolingLoop.Facility", "signature": "func() (*Facility, error)", "line": 184, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*CoolingLoop.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 192, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*CoolingLoop.PrimaryCoolantConnectors", "signature": "func() ([]*CoolantConnector, error)", "line": 197, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*CoolingLoop.SecondaryCoolantConnectors", "signature": "func() ([]*CoolantConnector, error)", "line": 205, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*CoolingLoop.PrimaryCoolantConnectors", "signature": "func() ([]*CoolantConnector, error)", "line": 197, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::primary_coolant_connectors; CoolingLoop::primary_coolant_connectors", "evidence": "readonly-104"},
+      {"kind": "method", "name": "*CoolingLoop.SecondaryCoolantConnectors", "signature": "func() ([]*CoolantConnector, error)", "line": 205, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::secondary_coolant_connectors; CoolingLoop::secondary_coolant_connectors", "evidence": "readonly-104"},
       {"kind": "method", "name": "*CoolingLoop.UnmarshalJSON", "signature": "func(b []byte) error", "line": 116, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*CoolingLoop.Update", "signature": "func() error", "line": 151, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "type", "name": "Coolant", "signature": "struct", "line": 213, "state": "U", "acceptance": "A-API,A-DATA"},

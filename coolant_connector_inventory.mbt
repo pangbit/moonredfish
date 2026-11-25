@@ -54,7 +54,16 @@ pub async fn Client::coolant_connectors(
   self : Client,
   subsystem : Resource,
 ) -> Field[Array[CoolantConnector]] {
-  match self.linked_members(subsystem, "CoolantConnectors") {
+  self.coolant_connector_members(subsystem, "CoolantConnectors")
+}
+
+///|
+async fn Client::coolant_connector_members(
+  self : Client,
+  owner : Resource,
+  link_name : String,
+) -> Field[Array[CoolantConnector]] {
+  match self.linked_members(owner, link_name) {
     Missing => Missing
     Null => Null
     Value(items) => Value(items.map(Resource::coolant_connector))
@@ -67,6 +76,15 @@ pub async fn Client::list_coolant_connectors(
   self : Client,
   subsystem : Resource,
 ) -> TypedCollection[CoolantConnector] {
-  let path = subsystem.link("CoolantConnectors").unwrap_or("")
+  self.collect_coolant_connectors(subsystem, "CoolantConnectors")
+}
+
+///|
+async fn Client::collect_coolant_connectors(
+  self : Client,
+  owner : Resource,
+  link_name : String,
+) -> TypedCollection[CoolantConnector] {
+  let path = owner.link(link_name).unwrap_or("")
   self.get_collection_objects(path, Resource::coolant_connector)
 }

@@ -200,6 +200,18 @@ fn[T] record_once(
 }
 
 ///|
+fn print_loop_connectors(
+  side : String,
+  inventory : @moonredfish.TypedCollection[@moonredfish.CoolantConnector],
+) -> Unit {
+  for port in readable(inventory) {
+    println(
+      "    \{side} coolant connector \{port.resource.uri} flow_L_per_min=\{reported_reading(port.flow_liters_per_minute)} heat_removed_kW=\{reported_reading(port.heat_removed_kw)} health=\{reported_health(port.status)}",
+    )
+  }
+}
+
+///|
 async fn main {
   let client = @moonredfish.Client::from_inventory(inventory_snapshot())
   let root = client.service_root()
@@ -224,6 +236,14 @@ async fn main {
         )
         println(
           "    level_percent=\{reported_reading(cooling.coolant_level_percent)} level_status=\{reported(cooling.coolant_level_status)} quality=\{reported(cooling.coolant_quality)} rated_flow_L_per_min=\{reported(cooling.rated_flow_liters_per_minute)} rated_pressure_kPa=\{reported(cooling.rated_pressure_kpa)}",
+        )
+        print_loop_connectors(
+          "primary",
+          cooling.primary_coolant_connectors(client),
+        )
+        print_loop_connectors(
+          "secondary",
+          cooling.secondary_coolant_connectors(client),
         )
       }
     }
