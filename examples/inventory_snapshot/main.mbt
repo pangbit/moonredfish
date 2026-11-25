@@ -1602,6 +1602,12 @@ async fn main {
         }
       Missing | Null => ()
     }
+    print_declared_role_uris("", "drive \{uri} PCIe function", () => {
+      drive.pcie_function_uris()
+    })
+    print_declared_role_uris("", "drive \{uri} network function", () => {
+      drive.network_device_function_uris()
+    })
     try drive.metrics(client) catch {
       error => println("Drive metrics \{uri} " + inventory_error(error))
     } noraise {

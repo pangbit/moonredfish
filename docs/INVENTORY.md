@@ -1049,6 +1049,16 @@ on-hand spares and replacement sets; there are no provisioning operations.
 区分缺失、空值与 false。不显示存放位置，不跟随实物或替换组，不执行分配。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#storage-pool-spare-resource-set-summaries)
 
+`drive.pcie_function_uris()` and
+`drive.network_device_function_uris()` are separate reported arrays.
+Their explicit summary reads do not consult endpoints, a function's own
+other associations, metrics, or settings. The snapshot labels these
+drive declarations without reading the functions again.
+
+磁盘声明的 PCIe 功能与网络设备功能各自保留；读取摘要不跟端点、反向关系、指标或设置。
+快照只展示磁盘自己的声明，不重复读取功能。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#drive-pcie-and-network-function-declarations)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

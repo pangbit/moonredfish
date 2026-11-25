@@ -963,6 +963,11 @@
       "summary": "PUBLIC-EVIDENCE.md#storage-pool-spare-resource-set-summaries",
       "review": "../INVENTORY.md",
       "scope": "Declared spare-set summaries, reported type/availability/duration, no physical details or replacement traversal"
+    },
+    "readonly-189": {
+      "summary": "PUBLIC-EVIDENCE.md#drive-pcie-and-network-function-declarations",
+      "review": "../INVENTORY.md",
+      "scope": "Independent direct drive PCIe and network function summaries; no endpoint or settings traversal"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -988,8 +993,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9605,
-      "P": 1975
+      "U": 9603,
+      "P": 1977
     }
   },
   "files": [
@@ -4603,8 +4608,8 @@
       {"kind": "method", "name": "*Drive.FreezePersonality", "signature": "func(personality uint) (*TaskMonitorInfo, error)", "line": 564, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Drive.GetPersonalityNonce", "signature": "func() (*GetPersonalityNonceResponse, error)", "line": 576, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Drive.Metrics", "signature": "func() (*DriveMetrics, error)", "line": 795, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Drive::metrics", "evidence": "readonly-82"},
-      {"kind": "method", "name": "*Drive.NetworkDeviceFunctions", "signature": "func() ([]*NetworkDeviceFunction, error)", "line": 744, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Drive.PCIeFunctions", "signature": "func() ([]*PCIeFunction, error)", "line": 749, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Drive.NetworkDeviceFunctions", "signature": "func() ([]*NetworkDeviceFunction, error)", "line": 744, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Drive.network_device_functions and Drive.network_device_function_uris", "evidence": "readonly-189"},
+      {"kind": "method", "name": "*Drive.PCIeFunctions", "signature": "func() ([]*PCIeFunction, error)", "line": 749, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Drive.pcie_functions and Drive.pcie_function_uris", "evidence": "readonly-189"},
       {"kind": "method", "name": "*Drive.Reset", "signature": "func(resetType ResetType) (*TaskMonitorInfo, error)", "line": 604, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Drive.RevertPersonalitiesToDefaults", "signature": "func() (*TaskMonitorInfo, error)", "line": 618, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Drive.RevertToOriginalFactoryState", "signature": "func(physicalSecureID string) (*TaskMonitorInfo, error)", "line": 635, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

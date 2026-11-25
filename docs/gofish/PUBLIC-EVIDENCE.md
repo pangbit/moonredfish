@@ -2755,6 +2755,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestStoragePool(DeclaredSp
 python3 tools/test_packaged_inventory.py
 ```
 
+## Drive PCIe and network function declarations
+
+[DMTF Drive v1.22.0](https://redfish.dmtf.org/schemas/v1/Drive.v1_22_0.json)
+defines separate `Links.PCIeFunctions` and `Links.NetworkDeviceFunctions`.
+MoonRedfish and the [pinned GoFish readers](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/drive.go#L743-L752)
+retain exact role URI, available PCIe function ordering and a middle 404.
+Different function roles with the same short ID remain separate.
+The fixture preserves class code and explicit false availability,
+and does not open endpoints, unrelated function links, metrics or
+configuration. The snapshot prints only the declared addresses.
+
+```sh
+moon test drive_function_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestDrive(DeclaredPCIeAndNetworkFunctions|FunctionLinksDoNotFallbackToEndpoints)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

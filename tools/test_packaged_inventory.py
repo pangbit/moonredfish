@@ -486,6 +486,12 @@ def check_inventory(output):
     drive_pools = [line for line in output.splitlines() if line.startswith("Drive ") and " declared storage pool " in line]
     if drive_pools != [f"Drive {drives}/disk0 declared storage pool {systems_storage}/array/Pools/B"]:
         raise SystemExit("Unexpected drive pool membership")
+    drive_functions = [line for line in output.splitlines() if line.startswith("Declared drive ")]
+    if drive_functions != [
+        f"Declared drive {drives}/disk0 PCIe function /redfish/v1/Chassis/rack/PCIeDevices/card/PCIeFunctions/0",
+        f"Declared drive {drives}/disk0 network function /redfish/v1/Chassis/rack/NetworkAdapters/0/Functions/1",
+    ]:
+        raise SystemExit("Unexpected independent drive function declarations")
     drive_metrics = [
         f"Drive metrics {drives}/disk0 via {drives}/disk0/Telemetry/counters",
         f"Drive metrics {drives}/bay1 HTTP 404",
