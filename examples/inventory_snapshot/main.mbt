@@ -579,6 +579,11 @@ async fn main {
           println(
             "    reported_temperature_count=\{reported(metrics.temperature_readings_count)} airflow_m3_per_min=\{reported_reading(metrics.airflow_cubic_meters_per_minute)}",
           )
+          if metrics.heater_summary is Value(totals) {
+            println(
+              "    reported_heater_totals pre_power_on_s=\{reported(totals.pre_power_on_seconds)} runtime_s=\{reported(totals.runtime_seconds)}",
+            )
+          }
         }
         Missing | Null => ()
       }
@@ -631,6 +636,18 @@ async fn main {
         println(
           "  Heater \{heater.resource.uri} model=\{reported(heater.model)} part_number=\{reported(heater.part_number)} context=\{reported(heater.physical_context)} health=\{reported_health(heater.status)}",
         )
+        try heater.metrics(client) catch {
+          error => println("    Heater metrics " + inventory_error(error))
+        } noraise {
+          Value(metrics) => {
+            context.record(metrics.resource.uri, "read")
+            println("    Heater metrics " + metrics.resource.uri)
+            println(
+              "      pre_power_on_s=\{reported(metrics.pre_power_on_seconds)} runtime_s=\{reported(metrics.runtime_seconds)} power_W=\{reported_reading(metrics.power_watts)} reported_temperature_count=\{reported(metrics.temperature_readings_count)}",
+            )
+          }
+          Missing | Null => ()
+        }
       }
     }
     for

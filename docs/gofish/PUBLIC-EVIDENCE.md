@@ -1113,6 +1113,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestThermalSubsystemHeater
 python3 tools/test_packaged_inventory.py
 ```
 
+## Individual heater measurements
+
+The [DMTF Redfish Data Model Specification, HeaterMetrics v1.0.2](https://redfish.dmtf.org/schemas/v1/DSP0268_2025.3.pdf)
+defines per-heater observations. The synthetic readers preserve zero
+pre-power-on seconds and the exact 9,007,199,254,740,993 runtime seconds from
+the fixture, measured power 24.75 W and ordered temperature readings without
+fetching the excerpt sources. The packaged snapshot displays separate
+service-reported subsystem totals and individual metrics. Neither reader
+runs a reset action in these cases.
+[GoFish v0.27.0 Heater.Metrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/heater.go#L170-L174)
+
+```sh
+moon test heater_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestHeaterMeasurements$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

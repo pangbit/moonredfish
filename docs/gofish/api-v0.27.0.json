@@ -508,6 +508,11 @@
       "summary": "PUBLIC-EVIDENCE.md#thermal-heater-inventory",
       "review": "../INVENTORY.md",
       "scope": "ThermalSubsystem.Heaters paginated read and selected reported identity, location context and condition. No related hardware, telemetry, assembly or control request is implicit."
+    },
+    "readonly-98": {
+      "summary": "PUBLIC-EVIDENCE.md#individual-heater-measurements",
+      "review": "../INVENTORY.md",
+      "scope": "Explicit Heater.Metrics, exact reported active durations, measured power and ordered temperature excerpts. Separate from subsystem totals; no source requests, resets or actions."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -533,8 +538,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10160,
-      "P": 1420
+      "U": 10152,
+      "P": 1428
     }
   },
   "files": [
@@ -5177,7 +5182,7 @@
       {"kind": "method", "name": "*Heater.Assembly", "signature": "func() (*Assembly, error)", "line": 166, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Heater.Managers", "signature": "func() ([]*Manager, error)", "line": 141, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Heater.Memory", "signature": "func() ([]*Memory, error)", "line": 146, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Heater.Metrics", "signature": "func() (*HeaterMetrics, error)", "line": 171, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Heater.Metrics", "signature": "func() (*HeaterMetrics, error)", "line": 171, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Heater::metrics", "evidence": "readonly-98"},
       {"kind": "method", "name": "*Heater.NetworkAdapters", "signature": "func() ([]*NetworkAdapter, error)", "line": 151, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Heater.Processors", "signature": "func() ([]*Processor, error)", "line": 156, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Heater.StorageControllers", "signature": "func() ([]*StorageController, error)", "line": 161, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -5202,20 +5207,20 @@
       {"kind": "field", "name": "Heater.Status", "signature": "Status", "line": 65, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Heater.status (selected health fields)", "evidence": "readonly-97"},
       {"kind": "function", "name": "ListReferencedHeaters", "signature": "func(c Client, link string) ([]*Heater, error)", "line": 136, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"}
     ]},
-    {"path": "schemas/heatermetrics.go", "package": "schemas", "sha256": "c26504ba85bd68958760bf67661c0ca06fd0851e77ea25068c59c0624e8c3f02", "schema": "http://redfish.dmtf.org/schemas/v1/HeaterMetrics.v1_0_2.json", "release": "2022.3", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/heatermetrics.go", "package": "schemas", "sha256": "c26504ba85bd68958760bf67661c0ca06fd0851e77ea25068c59c0624e8c3f02", "schema": "http://redfish.dmtf.org/schemas/v1/HeaterMetrics.v1_0_2.json", "release": "2022.3", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*HeaterMetrics.ResetMetrics", "signature": "func() (*TaskMonitorInfo, error)", "line": 87, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*HeaterMetrics.UnmarshalJSON", "signature": "func(b []byte) error", "line": 49, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "function", "name": "GetHeaterMetrics", "signature": "func(c Client, uri string) (*HeaterMetrics, error)", "line": 73, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "type", "name": "HeaterMetrics", "signature": "struct", "line": 16, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "function", "name": "GetHeaterMetrics", "signature": "func(c Client, uri string) (*HeaterMetrics, error)", "line": 73, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::get_heater_metrics", "evidence": "readonly-98"},
+      {"kind": "type", "name": "HeaterMetrics", "signature": "struct", "line": 16, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "HeaterMetrics", "evidence": "readonly-98"},
       {"kind": "embed", "name": "HeaterMetrics.Entity", "signature": "Entity", "line": 17, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "HeaterMetrics.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 19, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "HeaterMetrics.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 21, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "HeaterMetrics.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 25, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "HeaterMetrics.PowerWatts", "signature": "SensorPowerExcerpt", "line": 30, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "HeaterMetrics.PrePowerOnHeatingTimeSeconds", "signature": "*int `json:\",omitempty\"`", "line": 33, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "HeaterMetrics.RuntimeHeatingTimeSeconds", "signature": "*int `json:\",omitempty\"`", "line": 36, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "HeaterMetrics.TemperatureReadingsCelsius", "signature": "[]SensorArrayExcerpt", "line": 41, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "HeaterMetrics.TemperatureReadingsCelsiusCount", "signature": "int `json:\"TemperatureReadingsCelsius@odata.count\"`", "line": 43, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "HeaterMetrics.PowerWatts", "signature": "SensorPowerExcerpt", "line": 30, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "HeaterMetrics.power_watts (selected excerpt)", "evidence": "readonly-98"},
+      {"kind": "field", "name": "HeaterMetrics.PrePowerOnHeatingTimeSeconds", "signature": "*int `json:\",omitempty\"`", "line": 33, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "HeaterMetrics.pre_power_on_seconds", "evidence": "readonly-98"},
+      {"kind": "field", "name": "HeaterMetrics.RuntimeHeatingTimeSeconds", "signature": "*int `json:\",omitempty\"`", "line": 36, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "HeaterMetrics.runtime_seconds", "evidence": "readonly-98"},
+      {"kind": "field", "name": "HeaterMetrics.TemperatureReadingsCelsius", "signature": "[]SensorArrayExcerpt", "line": 41, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "HeaterMetrics.temperature_readings_celsius (selected excerpts)", "evidence": "readonly-98"},
+      {"kind": "field", "name": "HeaterMetrics.TemperatureReadingsCelsiusCount", "signature": "int `json:\"TemperatureReadingsCelsius@odata.count\"`", "line": 43, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "HeaterMetrics.temperature_readings_count", "evidence": "readonly-98"},
       {"kind": "function", "name": "ListReferencedHeaterMetricss", "signature": "func(c Client, link string) ([]*HeaterMetrics, error)", "line": 79, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"}
     ]},
     {"path": "schemas/hostedstorageservices.go", "package": "schemas", "sha256": "fd0ff7bf6dcff804037144bee204059ba8d2e338544d1cb11fb9877635391250", "phase": "P3", "track": "Swordfish", "state": "U", "symbols": [

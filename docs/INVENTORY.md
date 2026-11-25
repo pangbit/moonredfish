@@ -280,6 +280,17 @@ the heater's related hardware, metrics, assembly or controls.
 热插拔标记保留原始状态，不作为操作建议。清单读取不隐式访问部件、指标或控制资源。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#thermal-heater-inventory)
 
+Use `heater.metrics(client)` to read the explicitly advertised measurements
+for one heater. Its exact seconds describe activity before power-on and during
+runtime separately. The measured power (W), ordered temperature excerpts (°C)
+and announced temperature count are reported as received. These readings are
+not the `ThermalMetrics` subsystem totals. The SDK does not sum, follow excerpt
+sources or reset any counters.
+
+`heater.metrics(client)` 只读取单个加热器已声明的指标。关机时加热与运行时加热秒数
+分别保留，和子系统汇总不相加；不跟读温度或功率传感器，也不重置计数。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#individual-heater-measurements)
+
 `thermal.fan_redundancy()` and `power.power_supply_redundancy()` read embedded
 groups from the respective subsystems. Match each group's `member_links` against
 the source URIs and `failures` from one call to `list_fans` or `list_power_supplies`. A group can

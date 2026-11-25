@@ -285,6 +285,8 @@ def check_inventory(output):
     heater_inventory = [
         f'failed to retrieve some items: [{{"link":"{heaters}/unavailable","error":"HTTP 404"}}]',
         f"  Heater {heaters}/B model=Demo CPU heater part_number=DEMO-HEATER-B context=CPU health=OK",
+        f"    Heater metrics {heaters}/B/Telemetry/heating",
+        "      pre_power_on_s=12 runtime_s=0 power_W=24.75 reported_temperature_count=2",
         f"  Heater {heaters}/A model=Demo board heater part_number=not reported context=SystemBoard health=Warning",
     ]
     if "\n".join(heater_inventory) not in "\n".join(sections[rack]):
@@ -307,6 +309,7 @@ def check_inventory(output):
         "  Thermal metrics /redfish/v1/Chassis/rack/ThermalSubsystem/Telemetry/summary",
         "    intake_C=23.5 exhaust_C=null",
         "    reported_temperature_count=2 airflow_m3_per_min=4.25",
+        "    reported_heater_totals pre_power_on_s=32 runtime_s=47",
     ]
     for header, lines in sections.items():
         metrics = [line for line in lines if line.startswith("  Thermal metrics ")]

@@ -67,6 +67,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let filters = thermal + "/LiquidFilters/current"
   let pumps = thermal + "/CoolingPumps/current"
   let heaters = thermal + "/LocalHeaters/current"
+  let heater_metrics = heaters + "/B/Telemetry/heating"
   let next_fans = fans + "?$skip=2"
   let sensors = rack + "/Sensors"
   let logs = rack + "/LogServices"
@@ -684,6 +685,10 @@ fn inventory_snapshot() -> Map[String, Json] {
           },
         ],
         "TemperatureReadingsCelsius@odata.count": 2,
+        "HeaterSummary": {
+          "TotalPrePowerOnHeatingTimeSeconds": 32,
+          "TotalRuntimeHeatingTimeSeconds": 47,
+        },
         "AirFlowCubicMetersPerMinute": { "Reading": 4.25 },
       },
     ),
@@ -700,6 +705,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "B",
         "Model": "Demo CPU heater",
+        "Metrics": link(heater_metrics),
         "PartNumber": "DEMO-HEATER-B",
         "PhysicalContext": "CPU",
         "HotPluggable": false,
@@ -714,6 +720,20 @@ fn inventory_snapshot() -> Map[String, Json] {
         "PhysicalContext": "SystemBoard",
         "HotPluggable": null,
         "Status": { "Health": "Warning" },
+      },
+    ),
+    (
+      heater_metrics,
+      {
+        "Id": "heat",
+        "PrePowerOnHeatingTimeSeconds": 12,
+        "RuntimeHeatingTimeSeconds": 0,
+        "PowerWatts": { "Reading": 24.75 },
+        "TemperatureReadingsCelsius": [
+          { "Reading": 25.25 },
+          { "Reading": null },
+        ],
+        "TemperatureReadingsCelsius@odata.count": 2,
       },
     ),
     (

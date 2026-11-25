@@ -723,6 +723,7 @@ pub async fn Client::get_environment_metrics(Self, String) -> EnvironmentMetrics
 pub async fn Client::get_external_account_provider(Self, String) -> ExternalAccountProvider
 pub async fn Client::get_filter(Self, String) -> Filter
 pub async fn Client::get_heater(Self, String) -> Heater
+pub async fn Client::get_heater_metrics(Self, String) -> HeaterMetrics
 pub async fn Client::get_key(Self, String) -> Key
 pub async fn Client::get_key_policy(Self, String) -> KeyPolicy
 pub async fn Client::get_key_service(Self, String) -> KeyService
@@ -1059,6 +1060,16 @@ pub struct Heater {
   physical_context : Field[String]
   hot_pluggable : Field[Bool]
   status : Field[Health]
+}
+pub async fn Heater::metrics(Self, Client) -> Field[HeaterMetrics]
+
+pub struct HeaterMetrics {
+  resource : Resource
+  power_watts : Field[SensorReading]
+  pre_power_on_seconds : Field[Int64]
+  runtime_seconds : Field[Int64]
+  temperature_readings_celsius : Field[Array[SensorReading]]
+  temperature_readings_count : Field[Int32]
 }
 
 pub struct HeaterSummary {
@@ -1617,6 +1628,7 @@ pub fn Resource::filter(Self) -> Filter raise RedfishError
 pub fn Resource::get_etag(Self) -> String
 pub fn Resource::headers(Self) -> Map[String, String]
 pub fn Resource::heater(Self) -> Heater raise RedfishError
+pub fn Resource::heater_metrics(Self) -> HeaterMetrics raise RedfishError
 pub fn Resource::is_etag_match_disabled(Self) -> Bool
 pub fn Resource::key(Self) -> Key raise RedfishError
 pub fn Resource::key_policy(Self) -> KeyPolicy raise RedfishError
