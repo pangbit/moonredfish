@@ -681,6 +681,16 @@ async fn main {
     println(
       "Facility \{facility.resource.uri} type=\{reported(facility.facility_type)} health=\{reported_health(facility.status)} rollup=\{rollup} state=\{state}",
     )
+    try facility.contained_chassis_uris() catch {
+      error =>
+        println("  Facility chassis declarations " + inventory_error(error))
+    } noraise {
+      Value(paths) =>
+        for path in paths {
+          println("  Declared directly contained chassis " + path)
+        }
+      Missing | Null => ()
+    }
   }
   for registry in readable(client.list_message_registry_files(root)) {
     let languages = match registry.languages {
@@ -1461,6 +1471,12 @@ async fn main {
         for path in paths {
           println("  Declared directly contained system " + path)
         }
+      Missing | Null => ()
+    }
+    try chassis.facility_uri() catch {
+      error => println("  Facility declaration " + inventory_error(error))
+    } noraise {
+      Value(path) => println("  Declared containing facility " + path)
       Missing | Null => ()
     }
     print_chassis_cooling_links(chassis, cooling_snapshot)

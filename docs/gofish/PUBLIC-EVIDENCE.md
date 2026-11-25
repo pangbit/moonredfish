@@ -2409,6 +2409,26 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^Test(DeclaredFacilityColle
 python3 tools/test_packaged_inventory.py
 ```
 
+## Facility and chassis placement
+
+[DMTF Chassis v1.27.0](https://redfish.dmtf.org/schemas/v1/Chassis.v1_27_0.json)
+declares the immediate facility separately from a parent chassis; the
+[DMTF Facility v1.4.0](https://redfish.dmtf.org/schemas/v1/Facility.v1_4_0.json)
+chassis array is separate from its contained facilities. MoonRedfish and
+the pinned [chassis getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/chassis.go#L878-L884)
+and [facility getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/facility.go#L171-L175)
+only read the requested direction and retain readable order and a middle
+chassis 404 by full URI. The two directions are never used to fill one
+another, nor do they imply traversals through parent chassis or child
+facilities. The example shows an explicit rack declaration and does
+not assign a facility to the rack's child implicitly.
+
+```sh
+moon test facility_chassis_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestFacility(AndChassisDeclarePlacementSeparately|LinksDoNotFollowParentOrDescendantFallbacks)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

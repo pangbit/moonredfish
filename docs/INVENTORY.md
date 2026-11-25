@@ -839,6 +839,17 @@ expanding or opening a facility's equipment, location details, or metrics.
 类型和各状态字段按报告值保留；只跟标准续页，不自动展开，也不跟随设备、位置细节或指标。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-facility-collection-summary)
 
+`chassis.facility_uri()` and `facility.contained_chassis_uris()` expose
+the two separately declared directions. `chassis.facility(client)` and
+`facility.contained_chassis(client)` only read the requested immediate
+declaration. A chassis without its own facility link does not inherit
+the parent's facility, and a facility does not gather a child facility's
+chassis. The snapshot labels links without refetching peers.
+
+机箱与设施各自声明归属关系；显式读取也只读取所选方向的直接目标。机箱不会继承父机箱
+的设施，设施不会沿子设施汇总机箱。快照仅打印声明，不重复读取。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#facility-and-chassis-placement)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

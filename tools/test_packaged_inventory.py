@@ -77,6 +77,7 @@ def check_inventory(output):
     facility_lines = [
         'failed to retrieve some items: [{"link":"/redfish/v1/Facilities/catalog/unavailable","error":"HTTP 404"}]',
         "Facility /redfish/v1/Facilities/catalog/B type=Building health=OK rollup=Warning state=Enabled",
+        "  Declared directly contained chassis /redfish/v1/Chassis/rack",
         "Facility /redfish/v1/Facilities/catalog/A type=Room health=null rollup=not reported state=not reported",
     ]
     if "\n".join(facility_lines) + "\n" not in output:
@@ -562,6 +563,11 @@ def check_inventory(output):
         direct_node = "  Declared directly contained system /redfish/v1/Systems/node"
         if systems_in_chassis != ([direct_node] if header == rack else []):
             raise SystemExit(f"Unexpected directly contained systems for {header}")
+    for header in (bay, shared, rack):
+        facilities = [line for line in sections[header] if line.startswith("  Declared containing facility ")]
+        placed = ["  Declared containing facility /redfish/v1/Facilities/catalog/B"] if header == rack else []
+        if facilities != placed:
+            raise SystemExit(f"Unexpected declared facility for {header}")
     assembly = [
         "  Assembly /redfish/v1/Chassis/rack/Parts/catalog reported_count=2",
         "    Part member=0 model=Demo system board part_number=DEMO-B-1 sku=DEMO-BOARD-SKU health=OK",

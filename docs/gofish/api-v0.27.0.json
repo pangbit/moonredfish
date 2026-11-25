@@ -868,6 +868,11 @@
       "summary": "PUBLIC-EVIDENCE.md#declared-facility-collection-summary",
       "review": "../INVENTORY.md",
       "scope": "Selected facility type and status, declared collection pagination and direct reads; no contained equipment or location traversal"
+    },
+    "readonly-170": {
+      "summary": "PUBLIC-EVIDENCE.md#facility-and-chassis-placement",
+      "review": "../INVENTORY.md",
+      "scope": "Direct chassis-to-facility and facility-to-chassis declarations only; no transitive or reverse inference"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -893,8 +898,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9660,
-      "P": 1920
+      "U": 9658,
+      "P": 1922
     }
   },
   "files": [
@@ -2902,7 +2907,7 @@
       {"kind": "method", "name": "*Chassis.Drives", "signature": "func() ([]*Drive, error)", "line": 863, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Chassis.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 966, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::environment_metrics", "evidence": "readonly-78"},
       {"kind": "method", "name": "*Chassis.FabricAdapters", "signature": "func() ([]*FabricAdapter, error)", "line": 971, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Chassis.Facility", "signature": "func() (*Facility, error)", "line": 879, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Chassis.Facility", "signature": "func() (*Facility, error)", "line": 879, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ChassisInfo.facility and ChassisInfo.facility_uri", "evidence": "readonly-170"},
       {"kind": "method", "name": "*Chassis.Fans", "signature": "func() ([]*Fan, error)", "line": 887, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Chassis.GetSupportedResetTypes", "signature": "func() ([]ResetType, error)", "line": 766, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Chassis.LeakDetectors", "signature": "func() ([]*LeakDetector, error)", "line": 979, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::leak_detectors; ChassisInfo::leak_detectors", "evidence": "readonly-100"},
@@ -5285,7 +5290,7 @@
       {"kind": "method", "name": "*Facility.AmbientMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 227, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Facility.CDUs", "signature": "func() ([]*CoolingUnit, error)", "line": 159, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Facility.ContainedByFacility", "signature": "func() (*Facility, error)", "line": 164, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Facility.ContainsChassis", "signature": "func() ([]*Chassis, error)", "line": 172, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Facility.ContainsChassis", "signature": "func() ([]*Chassis, error)", "line": 172, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Facility.contained_chassis and Facility.contained_chassis_uris", "evidence": "readonly-170"},
       {"kind": "method", "name": "*Facility.ContainsFacilities", "signature": "func() ([]*Facility, error)", "line": 177, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Facility.CoolingLoops", "signature": "func() ([]*CoolingLoop, error)", "line": 182, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Facility.ElectricalBuses", "signature": "func() ([]*PowerDistribution, error)", "line": 187, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

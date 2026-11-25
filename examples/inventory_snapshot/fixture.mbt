@@ -1367,6 +1367,7 @@ fn inventory_snapshot() -> Map[String, Json] {
           "ManagedBy": [link(manager)],
           "Contains": [link(shared)],
           "ComputerSystems": [link(system)],
+          "Facility": link(facilities + "/B"),
         },
         "PowerSubsystem": link(power),
         "ThermalSubsystem": link(thermal),

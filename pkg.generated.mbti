@@ -683,6 +683,8 @@ pub fn ChassisInfo::contained_system_uris(Self) -> Field[Array[String]] raise Re
 pub async fn ChassisInfo::contained_systems(Self, Client) -> TypedCollection[SystemInfo]
 pub fn ChassisInfo::cooling_unit_links(Self) -> Field[Array[String]] raise RedfishError
 pub async fn ChassisInfo::cooling_units(Self, Client) -> TypedCollection[CoolingUnit]
+pub async fn ChassisInfo::facility(Self, Client) -> Field[Facility]
+pub fn ChassisInfo::facility_uri(Self) -> Field[String] raise RedfishError
 pub async fn ChassisInfo::leak_detectors(Self, Client) -> TypedCollection[LeakDetector]
 pub fn ChassisInfo::managing_manager_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn ChassisInfo::managing_managers(Self, Client) -> TypedCollection[ManagerInfo]
@@ -1166,6 +1168,8 @@ pub struct Facility {
   facility_type : Field[String]
   status : Field[Health]
 }
+pub async fn Facility::contained_chassis(Self, Client) -> TypedCollection[ChassisInfo]
+pub fn Facility::contained_chassis_uris(Self) -> Field[Array[String]] raise RedfishError
 
 pub struct Fan {
   json : @json.Json
