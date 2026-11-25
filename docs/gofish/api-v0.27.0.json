@@ -793,6 +793,11 @@
       "summary": "PUBLIC-EVIDENCE.md#network-function-declared-pcie-association",
       "review": "../INVENTORY.md",
       "scope": "Explicit single PCIe association declared by a NetworkDeviceFunction. Pure URI accessor and guarded one-resource GET; no fallback or reverse traversal."
+    },
+    "readonly-155": {
+      "summary": "PUBLIC-EVIDENCE.md#pcie-function-declared-network-devices",
+      "review": "../INVENTORY.md",
+      "scope": "Explicit PCIe function's direct network-function links, separate from adapter collections. Ordered partial result and metadata without recursion or writes."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -818,8 +823,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9745,
-      "P": 1835
+      "U": 9744,
+      "P": 1836
     }
   },
   "files": [
@@ -8274,7 +8279,7 @@
       {"kind": "method", "name": "*PCIeFunction.Drives", "signature": "func() ([]*Drive, error)", "line": 264, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PCIeFunction::drives", "evidence": "readonly-66"},
       {"kind": "method", "name": "*PCIeFunction.EthernetInterfaces", "signature": "func() ([]*EthernetInterface, error)", "line": 269, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PCIeFunction.MemoryDomains", "signature": "func() ([]*MemoryDomain, error)", "line": 274, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*PCIeFunction.NetworkDeviceFunctions", "signature": "func() ([]*NetworkDeviceFunction, error)", "line": 279, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*PCIeFunction.NetworkDeviceFunctions", "signature": "func() ([]*NetworkDeviceFunction, error)", "line": 279, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PCIeFunction.network_device_functions and PCIeFunction.network_device_function_uris", "evidence": "readonly-155"},
       {"kind": "method", "name": "*PCIeFunction.PCIeDevice", "signature": "func() (*PCIeDevice, error)", "line": 284, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::pcie_function_device", "evidence": "readonly-03"},
       {"kind": "method", "name": "*PCIeFunction.Processor", "signature": "func() (*Processor, error)", "line": 292, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PCIeFunction.StorageControllers", "signature": "func() ([]*StorageController, error)", "line": 300, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

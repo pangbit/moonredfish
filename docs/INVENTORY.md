@@ -1493,6 +1493,17 @@ short IDs in network and PCIe collections do not establish an association.
 不同集合内相同的短 ID 不能建立关联。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#network-function-declared-pcie-association)
 
+A PCIe function can independently advertise network functions in
+`Links.NetworkDeviceFunctions`. `pcie.network_device_function_uris()`
+shows those declarations; `pcie.network_device_functions(client)` reads
+the linked members in order and retains per-URI failures. This is a direct
+link array, not the adapter's paginated collection or proof of a reciprocal
+link. No reverse lookup or additional relationship is followed.
+
+PCIe 功能也可独立声明关联的网络功能。读取的是直接链接数组，保留顺序和失败 URI，
+不是网卡分页集合，也不证明存在反向关联。不会自动回读反向或其他关系。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#pcie-function-declared-network-devices)
+
 For one function, `function.metrics(client)` reads its explicitly declared
 traffic and queue observations, not the whole adapter's. Total frames,
 unicast and multicast frames, bytes, queue depth percentages, full queue

@@ -177,3 +177,64 @@ func TestNetworkFunctionNoPCIeAssociationFallback(t *testing.T) {
 		}
 	}
 }
+
+func TestPCIeFunctionDeclaredNetworkDevices(t *testing.T) {
+	const owner = "/redfish/v1/Chassis/rack/PCIeDevices/card/PCIeFunctions/0"
+	const first = "/redfish/v1/Chassis/rack/NetworkAdapters/A/Functions/0"
+	const unavailable = "/redfish/v1/Chassis/rack/NetworkAdapters/A/Functions/unavailable"
+	const last = "/redfish/v1/Chassis/rack/NetworkAdapters/B/Functions/0"
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+		owner: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{"Links":{
+			"NetworkDeviceFunctions":[{"@odata.id":%q},{"@odata.id":%q},{"@odata.id":%q}],
+			"Drives":[{"@odata.id":"/redfish/v1/Drives/unrequested"}],
+			"EthernetInterfaces":[{"@odata.id":"/redfish/v1/Chassis/rack/EthernetInterfaces/0"}]
+		}}`, first, unavailable, last)),
+		first: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{
+			"@odata.id":%q,"Id":"0","NetDevFuncType":"Ethernet",
+			"Links":{"PCIeFunction":{"@odata.id":%q}},"Metrics":{"@odata.id":%q}
+		}`, first, owner, first+"/Telemetry/live")),
+		unavailable: driveVolumeReply(http.StatusNotFound, `{}`),
+		last: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{
+			"@odata.id":%q,"Id":"0","NetDevFuncType":"InfiniBand"
+		}`, last)),
+	}}
+	pcie, err := schemas.GetPCIeFunction(f, owner)
+	if err != nil {
+		t.Fatal(err)
+	}
+	items, err := pcie.NetworkDeviceFunctions()
+	var partial *schemas.CollectionError
+	if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[unavailable]) != http.StatusNotFound ||
+		len(items) != 2 || items[0].ODataID != first || items[1].ODataID != last || items[0].ID != items[1].ID ||
+		items[0].NetDevFuncType != "Ethernet" || items[1].NetDevFuncType != "InfiniBand" {
+		t.Fatalf("unexpected direct link order, identity or failure: %+v %v", items, err)
+	}
+	actual := slices.Clone(f.calls)
+	expected := []string{owner, first, unavailable, last}
+	slices.Sort(actual)
+	slices.Sort(expected)
+	if !slices.Equal(actual, expected) {
+		t.Fatalf("unexpected collection, reverse, drive, interface or metrics lookup: %v", f.calls)
+	}
+}
+
+func TestPCIeFunctionMissingNetworkDevices(t *testing.T) {
+	const owner = "/redfish/v1/Chassis/rack/PCIeDevices/card/PCIeFunctions/0"
+	for _, body := range []string{
+		`{"NetworkDeviceFunctions":{"@odata.id":"/redfish/v1/Chassis/rack/NetworkAdapters/A/Functions"}}`,
+		`{"Links":{"NetworkDeviceFunctions":null}}`,
+		`{"Links":{"NetworkDeviceFunctions":[]}}`,
+	} {
+		f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+			owner: driveVolumeReply(http.StatusOK, body),
+		}}
+		pcie, err := schemas.GetPCIeFunction(f, owner)
+		if err != nil {
+			t.Fatal(err)
+		}
+		items, err := pcie.NetworkDeviceFunctions()
+		if err != nil || len(items) != 0 || !slices.Equal(f.calls, []string{owner}) {
+			t.Fatalf("unexpected probe for unreported or empty associations: %+v %v %v", items, err, f.calls)
+		}
+	}
+}

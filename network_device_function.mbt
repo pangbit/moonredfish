@@ -103,3 +103,23 @@ pub async fn NetworkDeviceFunction::pcie_function(
     Value(uri) => Value(client.read_service_resource(uri).pcie_function())
   }
 }
+
+///|
+/// Returns the declared network-function link array, not an adapter collection.
+pub fn PCIeFunction::network_device_function_uris(
+  self : PCIeFunction,
+) -> Field[Array[String]] raise RedfishError {
+  nested_field(self.resource.json, "Links", "NetworkDeviceFunctions", value => {
+    typed_collection_array(value).map(link_uri)
+  })
+}
+
+///|
+/// Reads the network functions declared by this PCIe function, without recursion.
+pub async fn PCIeFunction::network_device_functions(
+  self : PCIeFunction,
+  client : Client,
+) -> TypedCollection[NetworkDeviceFunction] {
+  let paths = self.network_device_function_uris()
+  client.get_objects(paths.value().unwrap_or([]), Resource::network_device_function)
+}

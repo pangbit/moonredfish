@@ -339,6 +339,8 @@ def check_inventory(output):
     pcie_chain = [
         "  PCIe device /redfish/v1/Chassis/rack/PCIeDevices/card",
         "    PCIe function /redfish/v1/Chassis/rack/PCIeDevices/card/PCIeFunctions/0",
+        "      Declared network device function /redfish/v1/Chassis/rack/NetworkAdapters/0/Functions/0",
+        "      Declared network device function /redfish/v1/Chassis/rack/NetworkAdapters/0/Functions/1",
         'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/rack/Drives/unavailable","error":"HTTP 404"}]',
         "      drive /redfish/v1/Chassis/rack/Drives/disk1 block_bytes=4096",
         "      drive /redfish/v1/Chassis/rack/Drives/disk0 block_bytes=4096",

@@ -2133,6 +2133,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestNetworkFunction(Declar
 python3 tools/test_packaged_inventory.py
 ```
 
+## PCIe function declared network devices
+
+[DMTF PCIeFunction v1.7.0](https://redfish.dmtf.org/schemas/v1/PCIeFunction.v1_7_0.json)
+defines the direct `Links.NetworkDeviceFunctions` array.
+[GoFish v0.27.0 PCIeFunction.NetworkDeviceFunctions](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/pciefunction.go#L278-L281)
+and MoonRedfish return two readable functions in declared order with full
+URIs, equal short IDs and a preserved HTTP 404 for the intervening member.
+One function links back, but its reverse declaration is not followed
+or required. Missing, null or empty lists do not request an adapter or
+other resources. The inventory example shows the declarations only.
+
+```sh
+moon test pcie_function_network_devices_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestPCIeFunction(DeclaredNetworkDevices|MissingNetworkDevices)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

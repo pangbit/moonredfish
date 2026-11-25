@@ -1003,6 +1003,18 @@ async fn main {
           Some(func.resource)
         }) {
         println("    PCIe function " + func.resource.uri)
+        try func.network_device_function_uris() catch {
+          error =>
+            println(
+              "      Declared network functions " + inventory_error(error),
+            )
+        } noraise {
+          Value(uris) =>
+            for uri in uris {
+              println("      Declared network device function " + uri)
+            }
+          Missing | Null => ()
+        }
         for
           disk in context.members(func.drives(client), disk => {
             Some(disk.resource)

@@ -1093,6 +1093,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "0",
         "Links": {
+          "NetworkDeviceFunctions": [link(nic_functions + "/0"), link(nic_functions + "/1")],
           "Drives": [
             link(disk + "1"),
             link(rack + "/Drives/unavailable"),

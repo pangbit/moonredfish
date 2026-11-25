@@ -1767,6 +1767,8 @@ pub struct PCIeFunction {
   status : Field[Health]
 }
 pub async fn PCIeFunction::drives(Self, Client) -> TypedCollection[Drive]
+pub fn PCIeFunction::network_device_function_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn PCIeFunction::network_device_functions(Self, Client) -> TypedCollection[NetworkDeviceFunction]
 
 pub struct PCIeInterface {
   json : @json.Json
