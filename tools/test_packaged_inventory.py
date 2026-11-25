@@ -56,11 +56,9 @@ def run_packaged_example(name, sources, test_file, additional_tests=()):
 def check_inventory(output):
     required = [
         "System /redfish/v1/Systems/node",
-        "  CPU Demo CPU cores=16",
         "    Processor metrics /redfish/v1/Systems/node/Processors/cpu0/Telemetry/current",
         "      operating_MHz=2850 average_MHz=2675.5 rated_max_MHz=3300",
         "      throttle_headroom_C=6.5 power_limit_duration=PT2.5S thermal_limit_duration=PT0S",
-        "  DIMM A1 capacity_MiB=32768",
         "    Memory metrics /redfish/v1/Systems/node/Memory/dimm0/Telemetry/summary",
         "      bandwidth_percent=36.5 operating_speed_reported=4800",
         "      current_period correctable_ECC=3 uncorrectable_ECC=0",
@@ -73,6 +71,18 @@ def check_inventory(output):
         'failed to retrieve some items: [{"link":"/redfish/v1/Systems/unavailable","error":"HTTP 404"}]',
         'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/unavailable","error":"HTTP 404"}]',
     ]
+    node = "/redfish/v1/Systems/node"
+    node_section = output.partition(f"System {node}\n")[2].partition("\nSystem /redfish/v1/Systems/peer\n")[0]
+    compute = [line for line in node_section.splitlines() if line.startswith(("  CPU ", "  DIMM "))]
+    if compute != [
+        f'  CPU inventory: failed to retrieve some items: [{{"link":"{node}/Processors/cpu-unavailable","error":"HTTP 404"}}]',
+        f"  CPU Demo CPU cores=16 uri={node}/Processors/cpu0",
+        f"  CPU Demo CPU second page cores=8 uri={node}/Processors/cpu2",
+        f'  DIMM inventory: failed to retrieve some items: [{{"link":"{node}/Memory/dimm-unavailable","error":"HTTP 404"}}]',
+        f"  DIMM A1 capacity_MiB=32768 uri={node}/Memory/dimm0",
+        f"  DIMM B2 capacity_MiB=16384 uri={node}/Memory/dimm2",
+    ]:
+        raise SystemExit("Unexpected paged CPU or DIMM inventory, member order or failed URI")
     facility_lines = [
         'failed to retrieve some items: [{"link":"/redfish/v1/Facilities/catalog/unavailable","error":"HTTP 404"}]',
         "Facility /redfish/v1/Facilities/catalog/B type=Building health=OK rollup=Warning state=Enabled",
@@ -1022,7 +1032,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 40:
+    if missing or output.count("failed to retrieve some items:") != 42:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

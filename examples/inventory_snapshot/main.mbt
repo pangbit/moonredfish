@@ -2075,12 +2075,14 @@ async fn main {
         }
     }
     for
-      cpu in context.members(system.processors(client), cpu => {
-        Some(cpu.resource)
-      }) {
+      cpu in context.members(
+        system.processors(client),
+        cpu => Some(cpu.resource),
+        error_prefix="  CPU inventory: ",
+      ) {
       if cpu.processor_type is Value("CPU") {
         println(
-          "  CPU \{reported(cpu.model)} cores=\{reported(cpu.total_cores)}",
+          "  CPU \{reported(cpu.model)} cores=\{reported(cpu.total_cores)} uri=\{cpu.resource.uri}",
         )
         try cpu.metrics(client) catch {
           error => println("    Processor metrics " + inventory_error(error))
@@ -2106,9 +2108,13 @@ async fn main {
       }
     }
     for
-      dimm in context.members(system.memory(client), dimm => Some(dimm.resource)) {
+      dimm in context.members(
+        system.memory(client),
+        dimm => Some(dimm.resource),
+        error_prefix="  DIMM inventory: ",
+      ) {
       println(
-        "  DIMM \{reported(dimm.device_locator)} capacity_MiB=\{reported(dimm.capacity_mib)}",
+        "  DIMM \{reported(dimm.device_locator)} capacity_MiB=\{reported(dimm.capacity_mib)} uri=\{dimm.resource.uri}",
       )
       try dimm.metrics(client) catch {
         error => println("    Memory metrics " + inventory_error(error))

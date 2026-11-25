@@ -1147,7 +1147,15 @@ fn inventory_snapshot() -> Map[String, Json] {
       },
     ),
     (peer, { "Id": "peer", "Links": { "Chassis": [link(bay), link(shared)] } }),
-    (cpus, collection([cpus + "/cpu0"])),
+    (
+      cpus,
+      {
+        "Members": [link(cpus + "/cpu0"), link(cpus + "/cpu-unavailable")],
+        "Members@odata.nextLink": Json::string(cpus + "?cursor=cpu-next"),
+      },
+    ),
+    (cpus + "?cursor=cpu-next", collection([cpus + "/cpu2"])),
+    (cpus + "/cpu2", { "Id": "cpu2", "ProcessorType": "CPU", "Model": "Demo CPU second page", "TotalCores": 8 }),
     (
       cpus + "/cpu0",
       {
@@ -1174,7 +1182,15 @@ fn inventory_snapshot() -> Map[String, Json] {
         "UncorrectableCoreErrorCount": 0,
       },
     ),
-    (memory, collection([memory + "/dimm0"])),
+    (
+      memory,
+      {
+        "Members": [link(memory + "/dimm0"), link(memory + "/dimm-unavailable")],
+        "Members@odata.nextLink": Json::string(memory + "?cursor=dimm-next"),
+      },
+    ),
+    (memory + "?cursor=dimm-next", collection([memory + "/dimm2"])),
+    (memory + "/dimm2", { "Id": "dimm2", "DeviceLocator": "B2", "CapacityMiB": 16384 }),
     (
       memory + "/dimm0",
       {

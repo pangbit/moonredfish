@@ -23,6 +23,16 @@ the packaged SDK in separate consumer modules for both use cases:
 模块中验证本地打包的 SDK：
 默认命令验证清单快照、DIMM 续页和磁盘、逻辑卷容量精确读取，`--drive-diff` 验证磁盘成员比对及其回归用例。
 
+For the node's paged CPU and DIMM collections, the packaged snapshot
+asserts the full `Processors/cpu-unavailable` and `Memory/dimm-unavailable`
+resource URIs with HTTP 404, plus the readable `cpu0` / `cpu2` and
+`dimm0` / `dimm2` URIs in the advertised order. The second readable
+resource in each collection is on its second page. Output retains CPU
+core counts and DIMM capacity in MiB.
+
+独立包快照断言 CPU、DIMM 各自分页，在一个成员 HTTP 404 时仍显示两页可读成员的完整 URI、
+CPU 核数或 DIMM 容量（MiB），并分别打印两个失败成员的完整 URI 和状态。
+
 The packaged snapshot asserts the rack chassis's `health=OK` and
 `Health rollup=Warning`. Ordered sensor rows at their resource URIs show
 `23.5 Cel`, `0 Cel`, `not reported Cel` and `null Cel`. The separate
