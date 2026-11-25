@@ -20,6 +20,8 @@ fn inventory_snapshot() -> Map[String, Json] {
   let metric_defs = telemetry + "/MetricCatalog/current"
   let equipment = "/redfish/v1/ThermalEquipment/plant"
   let power_equipment = "/redfish/v1/PowerEquipment/site"
+  let rack_pdus = power_equipment + "/Rack"
+  let floor_pdus = power_equipment + "/Floor"
   let equipment_loops = equipment + "/CoolingLoops"
   let cdus = equipment + "/LiquidModules"
   let exchangers = equipment + "/AirRejectors"
@@ -407,12 +409,30 @@ fn inventory_snapshot() -> Map[String, Json] {
       power_equipment,
       {
         "Id": "site", "Status": { "Health": "OK", "HealthRollup": "Warning" },
-        "RackPDUs": link(power_equipment + "/Rack"),
+        "RackPDUs": link(rack_pdus),
         "PowerShelves": link(power_equipment + "/Shelves"),
-        "FloorPDUs": link(power_equipment + "/Floor"),
+        "FloorPDUs": link(floor_pdus),
         "TransferSwitches": null,
       },
     ),
+    (
+      rack_pdus,
+      {
+        "Members": [link(rack_pdus + "/B"), link(rack_pdus + "/unavailable")],
+        "Members@odata.nextLink": Json::string(rack_pdus + "?$skiptoken=second"),
+      },
+    ),
+    (rack_pdus + "?$skiptoken=second", collection([rack_pdus + "/A"])),
+    (floor_pdus, collection([floor_pdus + "/B"])),
+    (
+      rack_pdus + "/B",
+      {
+        "Id": "B", "EquipmentType": "RackPDU", "Manufacturer": "Demo Power", "Model": "Rack-6", "FirmwareVersion": "1.1",
+        "PowerCapacityVA": 6000, "Status": {"Health":"Warning"},
+      },
+    ),
+    (rack_pdus + "/A", { "Id": "A", "PowerCapacityVA": null }),
+    (floor_pdus + "/B", { "Id": "B", "EquipmentType": "FloorPDU", "PowerCapacityVA": 0 }),
     (
       equipment,
       {

@@ -1554,6 +1554,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestServiceRootRegistryLoc
 python3 tools/test_packaged_inventory.py
 ```
 
+## Rack and floor power distribution
+
+[Redfish PowerDistribution v1.6.0](https://redfish.dmtf.org/schemas/v1/PowerDistribution.v1_6_0.json)
+defines the reported unit identity and rated apparent capacity in VA.
+Both readers retain the two ordered rack PDUs and one unavailable URI
+across pages, then read the floor collection separately. Two resources
+have the same local ID but are not joined. On 64-bit hosts the synthetic
+9,007,199,254,740,993 VA rating is read exactly; zero, null and absent remain
+distinct in MoonRedfish. Neither reader fetches metrics, circuits, outlets,
+other categories or transfer controls from these reads.
+[GoFish v0.27.0 PowerEquipment PDU getters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powerequipment.go#L115-L143)
+
+```sh
+moon test power_distribution_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestDeclaredPDUInventories$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

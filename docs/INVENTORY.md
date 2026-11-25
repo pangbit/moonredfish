@@ -635,6 +635,16 @@ manager or chassis power subsystem, and it does not operate power equipment.
 六类设备只显示声明地址；不猜测未上报项，不访问配电单元、管理器或机箱电源子系统，不控制供电。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#service-root-power-equipment-summary)
 
+`power.rack_pdus(client)` and `power.floor_pdus(client)` separately read the
+advertised distribution units. Device type is the unit's own declared value,
+not inferred from the collection label. `PowerCapacityVA` is the exact rated
+apparent capacity in volt-amperes, not measured watts or current. These reads
+do not access circuits, outlets, metric sources or transfer controls.
+
+机架和楼层 PDU 分别按声明清单读取，清单类别不代替设备报告的类型。保留 VA 视在额定容量，
+不转换成实测瓦数或电流，不访问电路、插座、指标来源或转换控制。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#rack-and-floor-power-distribution)
+
 `client.list_message_registry_files(root)` reads the advertised registry
 locator resources. The registry name and version text, languages and
 colocated, publication and archive locations are shown without selecting a

@@ -144,6 +144,13 @@ def check_inventory(output):
         "Power equipment /redfish/v1/PowerEquipment/site health=OK health_rollup=Warning",
         "  declared_rack_pdus=/redfish/v1/PowerEquipment/site/Rack declared_floor_pdus=/redfish/v1/PowerEquipment/site/Floor declared_power_shelves=/redfish/v1/PowerEquipment/site/Shelves",
         "  declared_electrical_buses=not reported declared_switchgear=not reported declared_transfer_switches=null",
+        'failed to retrieve some items: [{"link":"/redfish/v1/PowerEquipment/site/Rack/unavailable","error":"HTTP 404"}]',
+        "  Power distribution /redfish/v1/PowerEquipment/site/Rack/B collection=RackPDUs type=RackPDU health=Warning",
+        "    rated_capacity_VA=6000 model=Rack-6 firmware=1.1",
+        "  Power distribution /redfish/v1/PowerEquipment/site/Rack/A collection=RackPDUs type=not reported health=not reported",
+        "    rated_capacity_VA=null model=not reported firmware=not reported",
+        "  Power distribution /redfish/v1/PowerEquipment/site/Floor/B collection=FloorPDUs type=FloorPDU health=not reported",
+        "    rated_capacity_VA=0 model=not reported firmware=not reported",
     ]
     if "\n".join(power_equipment) + "\n" not in output:
         raise SystemExit("Unexpected service power equipment summary or collection declarations")
@@ -487,7 +494,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 24:
+    if missing or output.count("failed to retrieve some items:") != 25:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

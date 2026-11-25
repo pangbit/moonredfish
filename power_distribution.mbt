@@ -1,0 +1,71 @@
+///|
+/// Reported distribution-unit identity, health and rated apparent capacity.
+pub struct PowerDistribution {
+  resource : Resource
+  equipment_type : Field[String]
+  manufacturer : Field[String]
+  model : Field[String]
+  part_number : Field[String]
+  serial_number : Field[String]
+  firmware_version : Field[String]
+  power_capacity_va : Field[UInt64]
+  status : Field[Health]
+}
+
+///|
+/// Decodes reported data without fetching circuits, metrics, outlets or controls.
+pub fn Resource::power_distribution(
+  self : Resource,
+) -> PowerDistribution raise RedfishError {
+  let json = self.json
+  {
+    resource: self,
+    equipment_type: read_field(json, "EquipmentType", string_value),
+    manufacturer: read_field(json, "Manufacturer", string_value),
+    model: read_field(json, "Model", string_value),
+    part_number: read_field(json, "PartNumber", string_value),
+    serial_number: read_field(json, "SerialNumber", string_value),
+    firmware_version: read_field(json, "FirmwareVersion", string_value),
+    power_capacity_va: read_field(json, "PowerCapacityVA", model_unsigned),
+    status: read_field(json, "Status", parse_health),
+  }
+}
+
+///|
+/// Reads a power distribution resource at an already-known URI.
+pub async fn Client::get_power_distribution(
+  self : Client,
+  path : String,
+) -> PowerDistribution {
+  self.get(path).power_distribution()
+}
+
+///|
+async fn collect_power_distribution(
+  client : Client,
+  collection : Field[String],
+) -> TypedCollection[PowerDistribution] {
+  let navigation = { ..client, default_query_options: [], }
+  navigation.get_collection_objects(
+    collection.value().unwrap_or(""),
+    Resource::power_distribution,
+  )
+}
+
+///|
+/// Lists only the advertised rack-level power distribution units.
+pub async fn PowerEquipment::rack_pdus(
+  self : PowerEquipment,
+  client : Client,
+) -> TypedCollection[PowerDistribution] {
+  collect_power_distribution(client, self.rack_pdus_uri)
+}
+
+///|
+/// Lists only the advertised floor-level power distribution units.
+pub async fn PowerEquipment::floor_pdus(
+  self : PowerEquipment,
+  client : Client,
+) -> TypedCollection[PowerDistribution] {
+  collect_power_distribution(client, self.floor_pdus_uri)
+}

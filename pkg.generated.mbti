@@ -747,6 +747,7 @@ pub async fn Client::get_message_registry_file(Self, String) -> MessageRegistryF
 pub async fn Client::get_metric_definition(Self, String) -> MetricDefinition
 pub async fn Client::get_metric_report_definition(Self, String) -> MetricReportDefinition
 pub async fn[T] Client::get_objects(Self, Array[String], (Resource) -> T raise RedfishError) -> TypedCollection[T]
+pub async fn Client::get_power_distribution(Self, String) -> PowerDistribution
 pub async fn Client::get_power_equipment(Self, String) -> PowerEquipment
 pub async fn Client::get_power_supply_metrics(Self, String) -> PowerSupplyMetrics
 pub async fn Client::get_processor_metrics(Self, String) -> ProcessorMetrics
@@ -1687,6 +1688,18 @@ pub struct PowerControl {
   status : Field[Health]
 }
 
+pub struct PowerDistribution {
+  resource : Resource
+  equipment_type : Field[String]
+  manufacturer : Field[String]
+  model : Field[String]
+  part_number : Field[String]
+  serial_number : Field[String]
+  firmware_version : Field[String]
+  power_capacity_va : Field[UInt64]
+  status : Field[Health]
+}
+
 pub struct PowerEquipment {
   resource : Resource
   status : Field[Health]
@@ -1697,6 +1710,8 @@ pub struct PowerEquipment {
   switchgear_uri : Field[String]
   transfer_switches_uri : Field[String]
 }
+pub async fn PowerEquipment::floor_pdus(Self, Client) -> TypedCollection[PowerDistribution]
+pub async fn PowerEquipment::rack_pdus(Self, Client) -> TypedCollection[PowerDistribution]
 
 pub struct PowerSubsystemSummary {
   resource : Resource
@@ -1917,6 +1932,7 @@ pub fn Resource::pcie_device(Self) -> PCIeDevice raise RedfishError
 pub fn Resource::pcie_function(Self) -> PCIeFunction raise RedfishError
 pub fn Resource::port(Self) -> Port raise RedfishError
 pub fn Resource::power(Self) -> Power raise RedfishError
+pub fn Resource::power_distribution(Self) -> PowerDistribution raise RedfishError
 pub fn Resource::power_equipment(Self) -> PowerEquipment raise RedfishError
 pub fn Resource::power_subsystem_summary(Self) -> PowerSubsystemSummary raise RedfishError
 pub fn Resource::power_supply(Self) -> PowerSupply raise RedfishError

@@ -414,6 +414,21 @@ async fn print_cooling_units(
 }
 
 ///|
+fn print_distribution_inventory(
+  category : String,
+  inventory : @moonredfish.TypedCollection[@moonredfish.PowerDistribution],
+) -> Unit {
+  for item in readable(inventory) {
+    println(
+      "  Power distribution \{item.resource.uri} collection=\{category} type=\{reported(item.equipment_type)} health=\{reported_health(item.status)}",
+    )
+    println(
+      "    rated_capacity_VA=\{reported(item.power_capacity_va)} model=\{reported(item.model)} firmware=\{reported(item.firmware_version)}",
+    )
+  }
+}
+
+///|
 async fn main {
   let client = @moonredfish.Client::from_inventory(inventory_snapshot())
   let root = client.service_root()
@@ -551,6 +566,8 @@ async fn main {
       println(
         "  declared_electrical_buses=\{reported(equipment.electrical_buses_uri)} declared_switchgear=\{reported(equipment.switchgear_uri)} declared_transfer_switches=\{reported(equipment.transfer_switches_uri)}",
       )
+      print_distribution_inventory("RackPDUs", equipment.rack_pdus(client))
+      print_distribution_inventory("FloorPDUs", equipment.floor_pdus(client))
     }
     Missing | Null => ()
   }
