@@ -1320,6 +1320,10 @@ def check_inventory_archive(directory, native_flags, package="."):
     chassis = root + "Chassis"
     rack = chassis + "/rack"
     sensors = rack + "/Sensors"
+    legacy_rack = chassis + "/legacy"
+    legacy_thermal = legacy_rack + "/Cooling/observed"
+    uncaptured_rack = chassis + "/legacy-incomplete"
+    uncaptured_thermal = uncaptured_rack + "/Cooling/observed"
     root_storage = root + "Storage/catalog"
     private = "SYNTHETIC_PRIVATE_ARCHIVE_MARKER"
     large_volume = 9007199254740995
@@ -1360,11 +1364,21 @@ def check_inventory_archive(directory, native_flags, package="."):
         drives + "/member": {"CapacityBytes": large_drive, "BlockSizeBytes": 512},
         drives + "/unreadable-capacity": {"CapacityBytes": "unusable", "BlockSizeBytes": 1024},
         drives + "/spare": {"CapacityBytes": 2147483648, "BlockSizeBytes": 4096},
-        chassis: collection(rack),
+        chassis: collection(rack, legacy_rack, uncaptured_rack),
         rack: {
             "Status": {"Health": "OK", "HealthRollup": "Warning"},
             "Sensors": link(sensors), "LogServices": link(root + private),
+            "Thermal": link(rack + "/unused-legacy"),
         },
+        legacy_rack: {"Thermal": link(legacy_thermal)},
+        uncaptured_rack: {"Thermal": link(uncaptured_thermal)},
+        legacy_thermal: {"Temperatures": [
+            {"@odata.id": f"{legacy_thermal}#/Temperatures/{i}", "MemberId": str(i), **entry}
+            for i, entry in enumerate([
+                {"ReadingCelsius": 31.75, "Name": private}, {"ReadingCelsius": 0},
+                {}, {"ReadingCelsius": None},
+            ])
+        ]},
         sensors: collection(*(sensors + "/" + name for name in ("inlet", "zero", "unset", "null"))),
         sensors + "/inlet": {"ReadingType": "Temperature", "ReadingUnits": "Cel", "Reading": 23.5},
         sensors + "/zero": {"ReadingType": "Temperature", "ReadingUnits": "Cel", "Reading": 0},
@@ -1405,6 +1419,15 @@ def check_inventory_archive(directory, native_flags, package="."):
             f"Temperature {sensors}/zero reading=0 units=Cel",
             f"Temperature {sensors}/unset reading=not reported units=Cel",
             f"Temperature {sensors}/null reading=null units=Cel",
+            f"Chassis {legacy_rack} health=not reported rollup=not reported",
+            f"Sensor under {legacy_rack}: collection not declared in this archive",
+            f"Legacy temperature {legacy_thermal} entry=0 reading=31.75 units=Cel",
+            f"Legacy temperature {legacy_thermal} entry=1 reading=0 units=Cel",
+            f"Legacy temperature {legacy_thermal} entry=2 reading=not reported units=Cel",
+            f"Legacy temperature {legacy_thermal} entry=3 reading=null units=Cel",
+            f"Chassis {uncaptured_rack} health=not reported rollup=not reported",
+            f"Sensor under {uncaptured_rack}: collection not declared in this archive",
+            f"Legacy thermal under {uncaptured_rack} incomplete {uncaptured_thermal}: not captured in this snapshot",
         ]
         if (
             result.returncode != 0
@@ -1428,6 +1451,8 @@ def check_inventory_archive(directory, native_flags, package="."):
             "diagnostic", "cpu", "diagnostic", "dimm", "storage", "diagnostic",
             "storage", "volume", "diagnostic", "volume_drive", "volume_drive",
             "volume_drive", "chassis", "temperature", "temperature", "temperature", "temperature",
+            "chassis", "diagnostic", "legacy_temperature", "legacy_temperature",
+            "legacy_temperature", "legacy_temperature", "chassis", "diagnostic", "diagnostic",
         ]:
             raise SystemExit("Unexpected JSON archive report metadata or record order")
 
@@ -1457,10 +1482,22 @@ def check_inventory_archive(directory, native_flags, package="."):
             or rows[11]["role"] != "dedicated_spare"
             or rows[11]["capacity_bytes"] != value("2147483648")
             or rows[12]["rollup"] != value("Warning")
-            or [row["reading"] for row in rows[13:]] != [
+            or [row["reading"] for row in rows[13:17]] != [
                 value(23.5), value(0), {"state": "missing"}, {"state": "null"},
             ]
-            or any(row["units"] != value("Cel") for row in rows[13:])
+            or any(row["units"] != value("Cel") for row in rows[13:17])
+            or [row["reading"] for row in rows[19:23]] != [
+                value(31.75), value(0), {"state": "missing"}, {"state": "null"},
+            ]
+            or [row["entry_index"] for row in rows[19:23]] != [0, 1, 2, 3]
+            or any(
+                row["thermal_uri"] != legacy_thermal or row["chassis_uri"] != legacy_rack
+                or row["units"] != value("Cel") or "uri" in row for row in rows[19:23]
+            )
+            or rows[-1] != {
+                "record": "diagnostic", "scope": "legacy_thermal", "owner_uri": uncaptured_rack,
+                "location": "thermal_resource", "reason": "not_captured", "uri": uncaptured_thermal,
+            }
         ):
             raise SystemExit("Unexpected measurements or diagnostics in JSON archive output")
 

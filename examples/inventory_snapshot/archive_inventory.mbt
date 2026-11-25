@@ -300,6 +300,73 @@ async fn archive_storage(
 }
 
 ///|
+async fn archive_legacy_temperatures(
+  report : ArchiveReport,
+  client : @moonredfish.Client,
+  chassis : @moonredfish.Resource,
+) -> Unit {
+  let scope = ArchiveScope::{
+    kind: "Legacy thermal",
+    owner: archive_path(chassis.uri),
+  }
+  let declared = chassis.link("Thermal") catch {
+    _ => {
+      report.diagnostic(
+        scope,
+        "\{scope.text()} incomplete: unreadable Thermal link",
+        "thermal_link",
+        "unreadable",
+      )
+      return
+    }
+  }
+  guard declared is Some(uri) else { return }
+  let thermal_uri = archive_path(uri)
+  let thermal = client.get(uri).thermal() catch {
+      error => {
+        let (reason, text) = match error {
+          @moonredfish.HttpStatus(404) =>
+            ("not_captured", "not captured in this snapshot")
+          _ => ("unreadable", "unreadable")
+        }
+        report.diagnostic(
+          scope,
+          "\{scope.text()} incomplete \{thermal_uri}: \{text}",
+          "thermal_resource",
+          reason,
+          uri=thermal_uri,
+        )
+        return
+      }
+    }
+  guard thermal.temperatures is Value(readings) else {
+    report.diagnostic(
+      scope,
+      "\{scope.text()} \{thermal_uri}: temperatures not declared in this archive",
+      "temperature_array",
+      "not_declared",
+      uri=thermal_uri,
+    )
+    return
+  }
+  // These measurements are embedded observations, not Sensor requests.
+  for index, observation in readings {
+    let reading = archive_field(observation.reading_celsius, @json.to_json)
+    report.row(
+      "Legacy temperature \{thermal_uri} entry=\{index} reading=\{reading.text} units=Cel",
+      {
+        "record": "legacy_temperature",
+        "chassis_uri": archive_location(scope.owner),
+        "thermal_uri": archive_location(thermal_uri),
+        "entry_index": @json.to_json(index),
+        "reading": reading.json,
+        "units": { "state": "value", "value": "Cel" },
+      },
+    )
+  }
+}
+
+///|
 async fn print_saved_archive(path : String, json~ : Bool = false) -> Unit {
   let archive = @snapshot_archive.load(path, "Inventory") catch {
     @snapshot_archive.InputError(message) => fail(message)
@@ -421,6 +488,12 @@ async fn print_saved_archive(path : String, json~ : Bool = false) -> Unit {
           },
         )
       }
+    }
+    match chassis.resource.json {
+      { "Sensors": Null, .. } =>
+        archive_legacy_temperatures(report, client, chassis.resource)
+      { "Sensors": _, .. } => ()
+      _ => archive_legacy_temperatures(report, client, chassis.resource)
     }
   }
   report.finish()

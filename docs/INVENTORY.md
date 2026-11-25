@@ -2026,6 +2026,15 @@ invent missing links, or visit logs or configuration. Paths in the report omit
 queries. Unrecognized health/RAID strings and nonstandard temperature units are
 labeled `unrecognized`, not copied into the summary.
 
+For a chassis with no modern `Sensors` link (missing or null), the example can
+read a declared, saved `Chassis.Thermal` resource. It reports embedded
+`Temperatures` as `legacy_temperature` records with Celsius measurements,
+the source Thermal path and the zero-based array position. It does not follow
+fragments or use legacy values to replace missing modern sensors or pages.
+[DMTF Chassis v1.24.0](https://redfish.dmtf.org/schemas/v1/Chassis.v1_24_0.json) ·
+[DMTF Thermal v1.7.3](https://redfish.dmtf.org/schemas/v1/Thermal.v1_7_3.json) ·
+[GoFish v0.27.0 Chassis.Thermal](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/chassis.go#L1061-L1065)
+
 A declared resource or continuation without a saved body is an incomplete
 capture, not a response from a BMC. An incomplete collection page is identified
 by its page number and path without a query, distinct from missing members.
