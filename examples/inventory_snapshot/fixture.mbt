@@ -232,10 +232,47 @@ fn inventory_snapshot() -> Map[String, Json] {
             "Status": { "Health": "Warning" },
             "RedundancyGroup": [
               link(equipment_loops + "/B"),
+              link(equipment_loops + "/unavailable"),
               link(equipment_loops + "/A"),
             ],
           },
         ],
+      },
+    ),
+    (
+      equipment_loops,
+      {
+        "Members": [
+          link(equipment_loops + "/B"),
+          link(equipment_loops + "/unavailable"),
+        ],
+        "Members@odata.nextLink": Json::string(
+          equipment_loops + "?$skiptoken=next",
+        ),
+      },
+    ),
+    (equipment_loops + "?$skiptoken=next", collection([equipment_loops + "/A"])),
+    (
+      equipment_loops + "/B",
+      {
+        "Id": "B",
+        "CoolingLoopType": "TCS",
+        "CoolantLevelPercent": { "Reading": 89.5 },
+        "CoolantLevelStatus": "OK",
+        "CoolantQuality": "Warning",
+        "RatedFlowLitersPerMinute": 12.5,
+        "RatedPressurekPa": 100,
+        "Status": { "Health": "OK" },
+      },
+    ),
+    (
+      equipment_loops + "/A",
+      {
+        "Id": "A",
+        "CoolingLoopType": "RowTCS",
+        "CoolantLevelPercent": null,
+        "RatedFlowLitersPerMinute": 0,
+        "Status": { "Health": "Warning" },
       },
     ),
     (systems, collection([systems + "/unavailable", system, peer])),

@@ -2,11 +2,11 @@
 
 The [item matrix](api-v0.27.0.json) records the exported declarations, source locations
 and candidate states for 253 source files in the pinned GoFish version. Current totals
-are **1479 P / 10,101 U / 0 V**. See the [comparison summary](PUBLIC-EVIDENCE.md) for
+are **1491 P / 10,089 U / 0 V**. See the [comparison summary](PUBLIC-EVIDENCE.md) for
 the measured cases and reproduction commands.
 
 [逐项矩阵](api-v0.27.0.json)记录固定 GoFish 版本 253 个源码文件的公开声明、位置和候选状态。
-当前为 **1479 P / 10,101 U / 0 V**。实测用例和复现命令见[公开验证记录](PUBLIC-EVIDENCE.md)。
+当前为 **1491 P / 10,089 U / 0 V**。实测用例和复现命令见[公开验证记录](PUBLIC-EVIDENCE.md)。
 
 `P` = overlapping subset/candidate; `U` = unmapped gap/unverified. No `V` (verified parity) rows exist.
 `P` 为已有子集/映射候选，`U` 为未映射差距/未验证，当前没有完整对齐的 `V` 项。
@@ -92,7 +92,7 @@ Phase is model/read/support allocation; all mutations require the P4/P5/P6 gate,
 | [schemas/containerimage.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/containerimage.go) | Redfish | 2 | 5 | 12 | 1 | U | P3 |
 | [schemas/control.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/control.go) | Redfish | 11 | 7 | 96 | 1 | U | P3 |
 | [schemas/coolantconnector.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/coolantconnector.go) | Redfish | 4 | 8 | 44 | 1 | P | P3 |
-| [schemas/coolingloop.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/coolingloop.go) | Redfish | 4 | 9 | 32 | 1 | U | P3 |
+| [schemas/coolingloop.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/coolingloop.go) | Redfish | 4 | 9 | 32 | 1 | P | P3 |
 | [schemas/coolingunit.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/coolingunit.go) | Redfish | 4 | 17 | 35 | 1 | U | P3 |
 | [schemas/cxllogicaldevice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/cxllogicaldevice.go) | Redfish | 5 | 14 | 19 | 1 | U | P3 |
 | [schemas/dataprotectionlineofservice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/dataprotectionlineofservice.go) | Swordfish | 2 | 7 | 14 | 1 | U | P3 |

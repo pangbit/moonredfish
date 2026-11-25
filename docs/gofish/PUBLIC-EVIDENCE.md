@@ -1199,6 +1199,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestServiceThermalEquipmen
 python3 tools/test_packaged_inventory.py
 ```
 
+## Thermal equipment cooling loop inventory
+
+[Redfish CoolingLoop v1.1.0](https://redfish.dmtf.org/schemas/v1/CoolingLoop.v1_1_0.json)
+distinguishes coolant observations from rated flow and pressure. The synthetic
+readers traverse an advertised collection, keep loop B before A, and report
+the unavailable member by URI. B has 89.5% coolant level, separate level
+and quality statuses, and ordered equipment names. A has null level and zero
+rated flow. MoonRedfish retains missing/null distinctions and does not request
+equipment names, manager addresses, connector links or the sensor source.
+[GoFish v0.27.0 ThermalEquipment.CoolingLoops](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermalequipment.go#L102-L109)
+
+```sh
+moon test cooling_loop_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestThermalEquipmentCoolingLoopInventory$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

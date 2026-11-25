@@ -77,7 +77,13 @@ def check_inventory(output):
         "Thermal equipment /redfish/v1/ThermalEquipment/plant health=OK",
         "  Cooling loop group Liquid Loop A health=Warning",
         "    declared cooling loop /redfish/v1/ThermalEquipment/plant/CoolingLoops/B",
+        "    declared cooling loop /redfish/v1/ThermalEquipment/plant/CoolingLoops/unavailable",
         "    declared cooling loop /redfish/v1/ThermalEquipment/plant/CoolingLoops/A",
+        'failed to retrieve some items: [{"link":"/redfish/v1/ThermalEquipment/plant/CoolingLoops/unavailable","error":"HTTP 404"}]',
+        "  Cooling loop /redfish/v1/ThermalEquipment/plant/CoolingLoops/B type=TCS health=OK",
+        "    level_percent=89.5 level_status=OK quality=Warning rated_flow_L_per_min=12.5 rated_pressure_kPa=100",
+        "  Cooling loop /redfish/v1/ThermalEquipment/plant/CoolingLoops/A type=RowTCS health=Warning",
+        "    level_percent=null level_status=not reported quality=not reported rated_flow_L_per_min=0 rated_pressure_kPa=not reported",
     ]
     if "\n".join(thermal_equipment) + "\n" not in output:
         raise SystemExit("Unexpected reported thermal equipment or group declaration order")
@@ -357,7 +363,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 14:
+    if missing or output.count("failed to retrieve some items:") != 15:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

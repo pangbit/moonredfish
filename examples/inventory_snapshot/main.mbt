@@ -218,6 +218,14 @@ async fn main {
           println("    declared cooling loop " + uri)
         }
       }
+      for cooling in readable(equipment.cooling_loops(client)) {
+        println(
+          "  Cooling loop \{cooling.resource.uri} type=\{reported(cooling.loop_type)} health=\{reported_health(cooling.status)}",
+        )
+        println(
+          "    level_percent=\{reported_reading(cooling.coolant_level_percent)} level_status=\{reported(cooling.coolant_level_status)} quality=\{reported(cooling.coolant_quality)} rated_flow_L_per_min=\{reported(cooling.rated_flow_liters_per_minute)} rated_pressure_kPa=\{reported(cooling.rated_pressure_kpa)}",
+        )
+      }
     }
     Missing | Null => ()
   }

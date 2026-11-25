@@ -1,0 +1,150 @@
+///|
+async test "thermal equipment cooling loops retain reported capacity and condition across pages" {
+  let root = "/redfish/v1/"
+  let equipment = root + "ThermalEquipment/plant"
+  let loops = equipment + "/CoolingLoops/current"
+  let next = loops + "?$skiptoken=next"
+  let first = loops + "/B"
+  let missing = loops + "/unavailable"
+  let last = loops + "/A"
+  let source = equipment + "/Sensors/level"
+  let link = fn(uri : String) -> Json { { "@odata.id": Json::string(uri) } }
+  let snapshot = Client::from_inventory(
+    Map([
+      (root, { "ThermalEquipment": link(equipment) }),
+      (equipment, { "CoolingLoops": link(loops) }),
+      (
+        loops,
+        {
+          "Members": [link(first), link(missing)],
+          "Members@odata.nextLink": Json::string(next),
+        },
+      ),
+      (next, { "Members": [link(last)] }),
+      (
+        first,
+        {
+          "Id": "B",
+          "CoolingLoopType": "TCS",
+          "SupplyEquipmentNames": ["Demo CDU 2", "Demo CDU 1"],
+          "ConsumingEquipmentNames": ["Demo chassis B", "Demo chassis A"],
+          "CoolantLevelPercent": {
+            "Reading": 89.5,
+            "DataSourceUri": Json::string(source),
+          },
+          "CoolantLevelStatus": "OK",
+          "CoolantQuality": "Warning",
+          "RatedFlowLitersPerMinute": 12.5,
+          "RatedPressurekPa": 100,
+          "CoolingManagerURI": "https://cooling-manager.example.invalid",
+          "PrimaryCoolantConnectors": link(first + "/PrimaryCoolantConnectors"),
+          "Status": { "Health": "OK" },
+        },
+      ),
+      (
+        last,
+        {
+          "Id": "A",
+          "CoolingLoopType": "RowTCS",
+          "CoolantLevelPercent": null,
+          "RatedFlowLitersPerMinute": 0,
+          "Status": { "Health": "Warning" },
+        },
+      ),
+    ]),
+  )
+  let reads : Array[String] = []
+  let client = {
+    ..snapshot,
+    resource_get: (c, uri, headers, budget) => {
+      reads.push(uri)
+      (snapshot.resource_get)(c, uri, headers, budget)
+    },
+  }
+  guard client.thermal_equipment(client.service_root()) is Value(owner) else {
+    fail("expected advertised thermal equipment")
+  }
+  let inventory = owner.cooling_loops(client)
+  guard inventory.items is Value([b, a]) &&
+    b.coolant_level_percent is Value(level) &&
+    b.status is Value(b_health) &&
+    a.status is Value(a_health) else {
+    fail("expected reported loops and the outlet reading")
+  }
+  assert_eq([b.resource.uri, a.resource.uri], [first, last])
+  assert_eq([b.loop_type.value(), a.loop_type.value()], [
+    Some("TCS"),
+    Some("RowTCS"),
+  ])
+  assert_eq(
+    b.supply_equipment_names.value(),
+    Some(["Demo CDU 2", "Demo CDU 1"]),
+  )
+  assert_eq(
+    b.consuming_equipment_names.value(),
+    Some(["Demo chassis B", "Demo chassis A"]),
+  )
+  assert_eq(level.reading.value(), Some(89.5))
+  assert_eq(level.data_source_uri().value(), Some(source))
+  assert_eq(b.coolant_level_status.value(), Some("OK"))
+  assert_eq(b.coolant_quality.value(), Some("Warning"))
+  assert_eq(b.rated_flow_liters_per_minute.value(), Some(12.5))
+  assert_eq(b.rated_pressure_kpa.value(), Some(100.0))
+  assert_eq(a.rated_flow_liters_per_minute.value(), Some(0.0))
+  assert_true(
+    a.coolant_level_percent is Null &&
+    a.coolant_quality is Missing &&
+    a.rated_pressure_kpa is Missing,
+  )
+  assert_eq([b_health.health.value(), a_health.health.value()], [
+    Some("OK"),
+    Some("Warning"),
+  ])
+  assert_eq(inventory.failures.length(), 1)
+  assert_true(inventory.failures.get(missing) is Some(HttpStatus(404)))
+  assert_eq(reads, [root, equipment, loops, next, first, missing, last])
+  assert_eq(client.get_cooling_loop(last).resource.uri, last)
+  try client.cooling_loops(owner.resource) catch {
+    HttpStatus(404) => ()
+    error => raise error
+  } noraise {
+    _ => fail("expected strict discovery to fail on the unavailable loop")
+  }
+}
+
+///|
+async test "cooling loops honor missing, null and valid empty collection links" {
+  let equipment = "/redfish/v1/ThermalEquipment/plant"
+  let loops = equipment + "/CoolingLoops"
+  let client = Client::from_inventory(Map([(loops, { "Members": [] })]))
+  let absent = parse_resource(equipment, {})
+  let unreported = parse_resource(equipment, { "CoolingLoops": null })
+  let empty = parse_resource(equipment, {
+    "CoolingLoops": { "@odata.id": Json::string(loops) },
+  })
+  assert_true(client.cooling_loops(absent) is Missing)
+  assert_true(client.cooling_loops(unreported) is Null)
+  assert_true(client.cooling_loops(empty) is Value([]))
+  for owner in [absent, unreported, empty] {
+    let result = owner.thermal_equipment().cooling_loops(client)
+    assert_true(result.items is Null && result.failures.is_empty())
+  }
+}
+
+///|
+test "cooling loop inventory does not coerce bad ratings or equipment names" {
+  let path = "/redfish/v1/ThermalEquipment/plant/CoolingLoops/B"
+  for
+    raw in [
+      ({ "ConsumingEquipmentNames": [0] } : Json),
+      { "RatedPressurekPa": "100" },
+      { "CoolantLevelStatus": { "Health": "OK" } },
+    ] {
+    try parse_resource(path, raw).cooling_loop() catch {
+      InvalidResponse(_) => ()
+      error => raise error
+    } noraise {
+      _ => fail("expected invalid reported property to fail")
+    }
+  }
+}

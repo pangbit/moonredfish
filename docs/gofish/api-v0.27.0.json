@@ -533,6 +533,11 @@
       "summary": "PUBLIC-EVIDENCE.md#thermal-equipment-summary",
       "review": "../INVENTORY.md",
       "scope": "ServiceRoot.ThermalEquipment explicit summary, selected status and embedded cooling-loop group declarations. No loop collection, members or actions read implicitly."
+    },
+    "readonly-103": {
+      "summary": "PUBLIC-EVIDENCE.md#thermal-equipment-cooling-loop-inventory",
+      "review": "../INVENTORY.md",
+      "scope": "Explicit paginated ThermalEquipment.CoolingLoops with selected reported level, quality, ratings, names and per-URI failure; no manager, connector or sensor reads."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -558,8 +563,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10101,
-      "P": 1479
+      "U": 10089,
+      "P": 1491
     }
   },
   "files": [
@@ -3846,7 +3851,7 @@
       {"kind": "type", "name": "ValveState", "signature": "string", "line": 29, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "ValveStateReason", "signature": "string", "line": 39, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/coolingloop.go", "package": "schemas", "sha256": "bf9f68be6482b96a160ae43cf52677e4d949d02ee649b14f6b6157642ee02d7b", "schema": "http://redfish.dmtf.org/schemas/v1/CoolingLoop.v1_1_0.json", "release": "2025.3", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/coolingloop.go", "package": "schemas", "sha256": "bf9f68be6482b96a160ae43cf52677e4d949d02ee649b14f6b6157642ee02d7b", "schema": "http://redfish.dmtf.org/schemas/v1/CoolingLoop.v1_1_0.json", "release": "2025.3", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*CoolingLoop.Chassis", "signature": "func() (*Chassis, error)", "line": 176, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*CoolingLoop.Facility", "signature": "func() (*Facility, error)", "line": 184, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*CoolingLoop.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 192, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -3864,30 +3869,30 @@
       {"kind": "field", "name": "Coolant.ServicedDate", "signature": "string", "line": 234, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Coolant.SpecificHeatkJoulesPerKgK", "signature": "*float64 `json:\",omitempty\"`", "line": 238, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "CoolantType", "signature": "string", "line": 14, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "CoolingLoop", "signature": "struct", "line": 40, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CoolingLoop.ConsumingEquipmentNames", "signature": "[]string", "line": 45, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "CoolingLoop", "signature": "struct", "line": 40, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolingLoop", "evidence": "readonly-103"},
+      {"kind": "field", "name": "CoolingLoop.ConsumingEquipmentNames", "signature": "[]string", "line": 45, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolingLoop.consuming_equipment_names", "evidence": "readonly-103"},
       {"kind": "field", "name": "CoolingLoop.Coolant", "signature": "Coolant", "line": 48, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CoolingLoop.CoolantLevelPercent", "signature": "SensorExcerpt", "line": 54, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CoolingLoop.CoolantLevelStatus", "signature": "Health", "line": 57, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CoolingLoop.CoolantQuality", "signature": "Health", "line": 60, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CoolingLoop.CoolingLoopType", "signature": "CoolingLoopType", "line": 65, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "CoolingLoop.CoolantLevelPercent", "signature": "SensorExcerpt", "line": 54, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolingLoop.coolant_level_percent", "evidence": "readonly-103"},
+      {"kind": "field", "name": "CoolingLoop.CoolantLevelStatus", "signature": "Health", "line": 57, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolingLoop.coolant_level_status", "evidence": "readonly-103"},
+      {"kind": "field", "name": "CoolingLoop.CoolantQuality", "signature": "Health", "line": 60, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolingLoop.coolant_quality", "evidence": "readonly-103"},
+      {"kind": "field", "name": "CoolingLoop.CoolingLoopType", "signature": "CoolingLoopType", "line": 65, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolingLoop.loop_type", "evidence": "readonly-103"},
       {"kind": "field", "name": "CoolingLoop.CoolingManagerURI", "signature": "string", "line": 69, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "embed", "name": "CoolingLoop.Entity", "signature": "Entity", "line": 41, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "CoolingLoop.LocationIndicatorActive", "signature": "bool", "line": 72, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolingLoop.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 74, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolingLoop.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 76, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolingLoop.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 80, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CoolingLoop.RatedFlowLitersPerMinute", "signature": "*float64 `json:\",omitempty\"`", "line": 87, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CoolingLoop.RatedPressurekPa", "signature": "*float64 `json:\",omitempty\"`", "line": 90, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "CoolingLoop.RatedFlowLitersPerMinute", "signature": "*float64 `json:\",omitempty\"`", "line": 87, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolingLoop.rated_flow_liters_per_minute", "evidence": "readonly-103"},
+      {"kind": "field", "name": "CoolingLoop.RatedPressurekPa", "signature": "*float64 `json:\",omitempty\"`", "line": 90, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolingLoop.rated_pressure_kpa", "evidence": "readonly-103"},
       {"kind": "field", "name": "CoolingLoop.RawData", "signature": "[]byte", "line": 112, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CoolingLoop.Status", "signature": "Status", "line": 96, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CoolingLoop.SupplyEquipmentNames", "signature": "[]string", "line": 100, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "CoolingLoop.Status", "signature": "Status", "line": 96, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolingLoop.status", "evidence": "readonly-103"},
+      {"kind": "field", "name": "CoolingLoop.SupplyEquipmentNames", "signature": "[]string", "line": 100, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolingLoop.supply_equipment_names", "evidence": "readonly-103"},
       {"kind": "field", "name": "CoolingLoop.UserLabel", "signature": "string", "line": 104, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "CoolingLoopType", "signature": "string", "line": 27, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "DielectricCoolantType", "signature": "CoolantType = \"Dielectric\"", "line": 24, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "FWSCoolingLoopType", "signature": "CoolingLoopType = \"FWS\"", "line": 31, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "FluorocarbonCoolantType", "signature": "CoolantType = \"Fluorocarbon\"", "line": 22, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "function", "name": "GetCoolingLoop", "signature": "func(c Client, uri string) (*CoolingLoop, error)", "line": 165, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "function", "name": "GetCoolingLoop", "signature": "func(c Client, uri string) (*CoolingLoop, error)", "line": 165, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::get_cooling_loop", "evidence": "readonly-103"},
       {"kind": "const", "name": "HydrocarbonCoolantType", "signature": "CoolantType = \"Hydrocarbon\"", "line": 20, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "function", "name": "ListReferencedCoolingLoops", "signature": "func(c Client, link string) ([]*CoolingLoop, error)", "line": 171, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "const", "name": "RowTCSCoolingLoopType", "signature": "CoolingLoopType = \"RowTCS\"", "line": 36, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -11805,7 +11810,7 @@
     ]},
     {"path": "schemas/thermalequipment.go", "package": "schemas", "sha256": "4e57d461a8140eb5f34b0c8df956c5676745ec3095813d0aad2d6ffdecef0275", "schema": "http://redfish.dmtf.org/schemas/v1/ThermalEquipment.v1_2_0.json", "release": "2025.2", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*ThermalEquipment.CDUs", "signature": "func() ([]*CoolingUnit, error)", "line": 95, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*ThermalEquipment.CoolingLoops", "signature": "func() ([]*CoolingLoop, error)", "line": 103, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*ThermalEquipment.CoolingLoops", "signature": "func() ([]*CoolingLoop, error)", "line": 103, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::cooling_loops; ThermalEquipment::cooling_loops", "evidence": "readonly-103"},
       {"kind": "method", "name": "*ThermalEquipment.HeatExchangers", "signature": "func() ([]*CoolingUnit, error)", "line": 111, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*ThermalEquipment.ImmersionUnits", "signature": "func() ([]*CoolingUnit, error)", "line": 119, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*ThermalEquipment.RPUs", "signature": "func() ([]*CoolingUnit, error)", "line": 127, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

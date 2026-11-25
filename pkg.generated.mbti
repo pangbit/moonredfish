@@ -701,6 +701,7 @@ pub async fn Client::certificates(Self, Resource) -> TypedCollection[Certificate
 pub async fn Client::chassis(Self) -> Array[Resource]
 pub async fn Client::chassis_pcie_devices(Self, Resource) -> Field[Array[PCIeDevice]]
 pub async fn Client::coolant_connectors(Self, Resource) -> Field[Array[CoolantConnector]]
+pub async fn Client::cooling_loops(Self, Resource) -> Field[Array[CoolingLoop]]
 pub async fn Client::drive_volumes(Self, Resource) -> Field[Array[Volume]]
 pub async fn Client::drives(Self, Resource) -> Field[Array[Drive]]
 pub async fn Client::environment_metrics(Self, Resource) -> Field[EnvironmentMetrics]
@@ -721,6 +722,7 @@ pub async fn Client::get_certificate_locations(Self, String) -> CertificateLocat
 pub async fn Client::get_certificate_service(Self, String) -> CertificateService
 pub async fn[T] Client::get_collection_objects(Self, String, (Resource) -> T raise RedfishError, query? : Array[(QueryGroup) -> Unit]) -> TypedCollection[T]
 pub async fn Client::get_coolant_connector(Self, String) -> CoolantConnector
+pub async fn Client::get_cooling_loop(Self, String) -> CoolingLoop
 pub async fn Client::get_drive_metrics(Self, String) -> DriveMetrics
 pub async fn Client::get_environment_metrics(Self, String) -> EnvironmentMetrics
 pub async fn Client::get_external_account_provider(Self, String) -> ExternalAccountProvider
@@ -887,6 +889,19 @@ pub struct CoolantConnector {
   delta_pressure_kpa : Field[SensorReading]
   heat_removed_kw : Field[SensorReading]
   valve_position_percent : Field[SensorReading]
+  status : Field[Health]
+}
+
+pub struct CoolingLoop {
+  resource : Resource
+  loop_type : Field[String]
+  supply_equipment_names : Field[Array[String]]
+  consuming_equipment_names : Field[Array[String]]
+  coolant_level_percent : Field[SensorReading]
+  coolant_level_status : Field[String]
+  coolant_quality : Field[String]
+  rated_flow_liters_per_minute : Field[Double]
+  rated_pressure_kpa : Field[Double]
   status : Field[Health]
 }
 
@@ -1680,6 +1695,7 @@ pub fn Resource::certificate_locations(Self) -> CertificateLocations raise Redfi
 pub fn Resource::certificate_service(Self) -> CertificateService raise RedfishError
 pub fn Resource::chassis_info(Self) -> ChassisInfo raise RedfishError
 pub fn Resource::coolant_connector(Self) -> CoolantConnector raise RedfishError
+pub fn Resource::cooling_loop(Self) -> CoolingLoop raise RedfishError
 pub fn Resource::disable_etag_match(Self, Bool) -> Unit
 pub fn Resource::drive(Self) -> Drive raise RedfishError
 pub fn Resource::drive_measurements(Self) -> DriveMeasurements
@@ -2025,6 +2041,7 @@ pub struct ThermalEquipment {
   status : Field[Health]
   cooling_loop_redundancy : Field[Array[RedundantGroup]]
 }
+pub async fn ThermalEquipment::cooling_loops(Self, Client) -> TypedCollection[CoolingLoop]
 
 pub struct ThermalMetrics {
   resource : Resource

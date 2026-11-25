@@ -543,6 +543,18 @@ not verify the group's redundancy or fetch its cooling loops.
 组状态与设备状态分开，保留成员声明顺序，不自动访问回路或推断冗余是否生效。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#thermal-equipment-summary)
 
+Call `equipment.cooling_loops(client)` separately to inventory the advertised
+cooling loops. Readable loops stay in service order across pages and failures
+keep their URIs. The view reports the loop type, named equipment, coolant level
+and quality, status and rated flow and pressure. A rating is not a measured
+value. Equipment names are not treated as links. Cooling-manager addresses,
+connectors, sensor sources and control properties are not followed by this read.
+
+`equipment.cooling_loops(client)` 单独读取设备声明的冷却回路；保留分页顺序及失败 URI。
+额定流量、压力不是实测值，液位状况、冷却液质量与回路状态分别读取。不会根据设备名称
+猜测资源，也不会自动访问管理器、接头、传感器或控制接口。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#thermal-equipment-cooling-loop-inventory)
+
 For physical containment, call `system.chassis_links()` on each system from
 `list_systems(root)`. It reads the declared `Links.Chassis` URIs from that
 system's response. Match those URIs against `chassis.resource.uri` from one
