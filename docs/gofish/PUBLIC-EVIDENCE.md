@@ -3323,6 +3323,22 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReportsEncrypti
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported drive encryption metadata
+
+[DMTF Drive v1.22.0](https://redfish.dmtf.org/schemas/v1/Drive.v1_22_0.json)
+and [pinned GoFish fields](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/drive.go#L235-L240)
+keep capability and status separate. Both readers preserve the
+legacy spelling `Unecrypted` and unknown values without treating
+these as assertions of effective protection or contacting related
+resources. MoonRedfish differentiates missing and null from
+reported empty text; GoFish's string types collapse them.
+
+```sh
+moon test drive_encryption_metadata_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestDrive(ReportsSeparateEncryptionAbilityAndStatus|DoesNotInferEncryptionStatus)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

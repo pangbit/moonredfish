@@ -700,6 +700,23 @@ fn print_capacity_sources(
 }
 
 ///|
+fn print_drive_encryption(drive : @moonredfish.Drive, indent : String) -> Unit {
+  let label = indent + "Drive " + drive.resource.uri
+  try {
+    let ability = drive.encryption_ability()
+    let status = drive.encryption_status()
+    if !(ability is Missing && status is Missing) {
+      println(
+        label +
+        " encryption_ability=\{reported(ability)} encryption_status=\{reported(status)}",
+      )
+    }
+  } catch {
+    error => println(label + " encryption metadata " + inventory_error(error))
+  }
+}
+
+///|
 fn print_volume_encryption(
   volume : @moonredfish.Volume,
   indent : String,
@@ -1684,6 +1701,7 @@ async fn main {
       println(
         "  Service drive \{drive.resource.uri} capacity_bytes=\{reported(drive.capacity_bytes)} block_bytes=\{reported(drive.block_size_bytes())} protocol=\{reported(drive.protocol)} media=\{reported(drive.media_type)}",
       )
+      print_drive_encryption(drive, "    ")
     }
     for volume in readable(storage_service.volumes(client)) {
       println(
@@ -2163,6 +2181,7 @@ async fn main {
   }
   for drive in drives {
     let uri = drive.resource.uri
+    print_drive_encryption(drive, "")
     try drive.containing_chassis_uri() catch {
       error =>
         println("Drive \{uri} chassis declaration " + inventory_error(error))

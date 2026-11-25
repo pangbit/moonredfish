@@ -442,6 +442,16 @@ sensor excerpt sources.
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#battery-measurements)
 
 For a physical drive from a storage, volume or PCIe inventory,
+Drive `encryption_ability()` and `encryption_status()` expose
+separate reported names. Support for encryption does not infer a locked
+or unlocked state; legacy spellings and unrecognized names are preserved.
+These observations do not read keys or protected contents or perform
+unlocking, erasure, or encryption changes.
+
+物理盘的加密能力与状态分开读取，保留旧拼法与未识别名称。支持加密不等于已锁定或解锁；
+不访问密钥或盘内容，不解锁、擦除或更改加密。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-drive-encryption-metadata)
+
 `drive.metrics(client)` follows the drive's explicit `Metrics` link.
 `client.get_drive_metrics(uri)` reads a known metrics URI directly.
 The cumulative read and write counters are kibibytes, not transfer rates.

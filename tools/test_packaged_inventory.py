@@ -394,6 +394,7 @@ def check_inventory(output):
         "    io_read_KiB=3072 io_writes=16 non_io_requests=null write_time=PT3.25S",
         'failed to retrieve some items: [{"link":"/redfish/v1/StorageServices/catalog/B/Media/unavailable","error":"HTTP 404"}]',
         "  Service drive /redfish/v1/StorageServices/catalog/B/Media/disk0 capacity_bytes=1073741824 block_bytes=4096 protocol=NVMe media=SSD",
+        "    Drive /redfish/v1/StorageServices/catalog/B/Media/disk0 encryption_ability=SelfEncryptingDrive encryption_status=Unlocked",
         "  Service drive /redfish/v1/StorageServices/catalog/B/Media/disk1 capacity_bytes=null block_bytes=not reported protocol=not reported media=not reported",
         "  Service volume /redfish/v1/StorageServices/catalog/B/Exports/disk0 capacity_bytes=536870912 raid=RAID1 volume_type=Mirrored",
         "    block_bytes=4096 max_block_bytes=8192 strip_bytes=not reported optimum_io_bytes=32768",
@@ -609,6 +610,14 @@ def check_inventory(output):
         f"Drive {drives}/disk0 declared storage subsystem {systems_storage}/array",
     ]:
         raise SystemExit("Unexpected drive enclosure or storage-subsystem declaration")
+    physical_encryption = [
+        line for line in output.splitlines()
+        if line.startswith("Drive ") and " encryption_ability=" in line
+    ]
+    if physical_encryption != [
+        f"Drive {drives}/disk0 encryption_ability=Other encryption_status=Unecrypted",
+    ]:
+        raise SystemExit("Unexpected physical drive encryption observations")
     drive_pools = [line for line in output.splitlines() if line.startswith("Drive ") and " declared storage pool " in line]
     if drive_pools != [f"Drive {drives}/disk0 declared storage pool {systems_storage}/array/Pools/B"]:
         raise SystemExit("Unexpected drive pool membership")

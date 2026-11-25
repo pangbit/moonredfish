@@ -473,7 +473,14 @@ fn inventory_snapshot() -> Map[String, Json] {
       },
     ),
     (service_media + "?$skiptoken=second", collection([service_media + "/disk1"])),
-    (service_media + "/disk0", {"Id":"disk0", "CapacityBytes":1073741824, "BlockSizeBytes":4096, "Protocol":"NVMe", "MediaType":"SSD"}),
+    (
+      service_media + "/disk0",
+      {
+        "Id": "disk0", "CapacityBytes": 1073741824, "BlockSizeBytes": 4096,
+        "Protocol": "NVMe", "MediaType": "SSD",
+        "EncryptionAbility": "SelfEncryptingDrive", "EncryptionStatus": "Unlocked",
+      },
+    ),
     (service_media + "/disk1", {"Id":"disk1", "CapacityBytes":null}),
     (service_exports, collection([service_exports + "/disk0"])),
     (
@@ -1512,6 +1519,8 @@ fn inventory_snapshot() -> Map[String, Json] {
       disk + "0",
       {
         "Id": "disk0",
+        "EncryptionAbility": "Other",
+        "EncryptionStatus": "Unecrypted",
         "Links": {
           "Chassis": link(rack),
           "Storage": link(array),
