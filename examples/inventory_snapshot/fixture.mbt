@@ -24,6 +24,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let rack_pdu_metrics = rack_pdus + "/B/Telemetry/live"
   let rack_mains = rack_pdus + "/B/Inputs"
   let rack_branches = rack_pdus + "/B/BranchOutputs"
+  let rack_outlets = rack_pdus + "/B/Receptacles"
   let floor_pdus = power_equipment + "/Floor"
   let floor_feeders = floor_pdus + "/B/FeederOutputs"
   let floor_subfeeds = floor_pdus + "/B/AuxiliaryOutputs"
@@ -443,6 +444,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Metrics": link(rack_pdu_metrics),
         "Mains": link(rack_mains),
         "Branches": link(rack_branches),
+        "Outlets": link(rack_outlets),
       },
     ),
     (
@@ -476,6 +478,22 @@ fn inventory_snapshot() -> Map[String, Json] {
     ),
     (rack_mains + "/A", { "Id": "A", "RatedCurrentAmps": null }),
     (rack_branches + "/B", { "Id":"B", "CircuitType":"Branch", "NominalVoltage":"AC230V", "RatedCurrentAmps":0 }),
+    (
+      rack_outlets,
+      {
+        "Members": [link(rack_outlets + "/B"), link(rack_outlets + "/unavailable")],
+        "Members@odata.nextLink": Json::string(rack_outlets + "?$skiptoken=second"),
+      },
+    ),
+    (rack_outlets + "?$skiptoken=second", collection([rack_outlets + "/A"])),
+    (
+      rack_outlets + "/B",
+      {
+        "Id":"B", "OutletType":"IEC_60320_C13", "VoltageType":"AC", "NominalVoltage":"AC230V",
+        "PhaseWiringType":"OnePhase3Wire", "RatedCurrentAmps":9.5, "Status":{"Health":"Warning"},
+      },
+    ),
+    (rack_outlets + "/A", { "Id":"A", "OutletType":"VendorReceptacle", "RatedCurrentAmps":null }),
     (rack_pdus + "/A", { "Id": "A", "PowerCapacityVA": null }),
     (
       floor_pdus + "/B",

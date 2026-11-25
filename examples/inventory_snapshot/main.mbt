@@ -444,6 +444,20 @@ fn print_power_circuits(
 }
 
 ///|
+fn print_power_outlets(
+  inventory : @moonredfish.TypedCollection[@moonredfish.Outlet],
+) -> Unit {
+  for outlet in readable(inventory) {
+    println(
+      "    Outlet \{outlet.resource.uri} receptacle=\{reported(outlet.outlet_type)} voltage_type=\{reported(outlet.voltage_type)} health=\{reported_health(outlet.status)}",
+    )
+    println(
+      "      nominal_voltage=\{reported(outlet.nominal_voltage)} phase_wiring=\{reported(outlet.phase_wiring_type)} rated_current_A=\{reported(outlet.rated_current_amps)}",
+    )
+  }
+}
+
+///|
 async fn print_distribution_inventory(
   client : @moonredfish.Client,
   category : String,
@@ -471,6 +485,7 @@ async fn print_distribution_inventory(
     print_power_circuits("Branches", item.branches(client))
     print_power_circuits("Feeders", item.feeders(client))
     print_power_circuits("Subfeeds", item.subfeeds(client))
+    print_power_outlets(item.outlets(client))
   }
 }
 

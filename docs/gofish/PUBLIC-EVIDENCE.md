@@ -1656,6 +1656,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedCircuitMeasure
 python3 tools/test_packaged_inventory.py
 ```
 
+## Power distribution outlet inventory
+
+[Redfish Outlet v1.4.4](https://redfish.dmtf.org/schemas/v1/Outlet.v1_4_4.json)
+separates receptacle class, voltage type, nominal voltage and rated current.
+Both readers retain the declared page order and an unavailable member URI.
+The first outlet reports `IEC_60320_C13`, `AC230V` and 9.5 A. The second
+retains a vendor-specific receptacle name, no nominal voltage and a null
+current rating in MoonRedfish. Neither reader follows a circuit or group,
+fetches a sensor, derives a rating from a measurement or operates equipment.
+[GoFish v0.27.0 PowerDistribution.Outlets](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powerdistribution.go#L375-L382)
+
+```sh
+moon test outlet_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerDistributionDeclaredOutletInventory$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

@@ -693,6 +693,16 @@ Missing, null and zero remain distinct; source URIs are metadata only.
 不请求传感器、不以额定值补实测值、不合并各相读数；零、空值和未上报分别保留。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-circuit-measurements)
 
+`unit.outlets(client)` reads only the unit's advertised outlet collection.
+Receptacle type, voltage type and class, phase wiring, rated current and
+health remain separate properties; neither voltage nor rating is inferred
+from the receptacle or measured values. The inventory does not follow outlet
+groups or circuits, fetch sensors, or operate the outlet.
+
+配电单元的插座按其声明清单读取。插座规格、供电类型、标称电压等级、接线、额定电流和健康
+分别记录，不由外形或实测值推导，不追踪群组、电路或传感器，也不操作插座。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#power-distribution-outlet-inventory)
+
 `client.list_message_registry_files(root)` reads the advertised registry
 locator resources. The registry name and version text, languages and
 colocated, publication and archive locations are shown without selecting a

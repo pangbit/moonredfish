@@ -157,6 +157,11 @@ def check_inventory(output):
         "      nominal_voltage=not reported nominal_frequency_Hz=not reported rated_current_A=null",
         "    Circuit /redfish/v1/PowerEquipment/site/Rack/B/BranchOutputs/B collection=Branches type=Branch health=not reported",
         "      nominal_voltage=AC230V nominal_frequency_Hz=not reported rated_current_A=0",
+        'failed to retrieve some items: [{"link":"/redfish/v1/PowerEquipment/site/Rack/B/Receptacles/unavailable","error":"HTTP 404"}]',
+        "    Outlet /redfish/v1/PowerEquipment/site/Rack/B/Receptacles/B receptacle=IEC_60320_C13 voltage_type=AC health=Warning",
+        "      nominal_voltage=AC230V phase_wiring=OnePhase3Wire rated_current_A=9.5",
+        "    Outlet /redfish/v1/PowerEquipment/site/Rack/B/Receptacles/A receptacle=VendorReceptacle voltage_type=not reported health=not reported",
+        "      nominal_voltage=not reported phase_wiring=not reported rated_current_A=null",
         "  Power distribution /redfish/v1/PowerEquipment/site/Rack/A collection=RackPDUs type=not reported health=not reported",
         "    rated_capacity_VA=null model=not reported firmware=not reported",
         "  Power distribution /redfish/v1/PowerEquipment/site/Floor/B collection=FloorPDUs type=FloorPDU health=not reported",
@@ -522,7 +527,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 28:
+    if missing or output.count("failed to retrieve some items:") != 29:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

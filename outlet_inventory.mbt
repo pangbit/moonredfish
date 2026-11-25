@@ -1,0 +1,43 @@
+///|
+/// Reported outlet receptacle, voltage class, rating, and health.
+pub struct Outlet {
+  resource : Resource
+  outlet_type : Field[String]
+  voltage_type : Field[String]
+  nominal_voltage : Field[String]
+  phase_wiring_type : Field[String]
+  rated_current_amps : Field[Double]
+  status : Field[Health]
+}
+
+///|
+/// Decodes physical outlet metadata without following sources or power controls.
+pub fn Resource::outlet(self : Resource) -> Outlet raise RedfishError {
+  let json = self.json
+  {
+    resource: self,
+    outlet_type: read_field(json, "OutletType", string_value),
+    voltage_type: read_field(json, "VoltageType", string_value),
+    nominal_voltage: read_field(json, "NominalVoltage", string_value),
+    phase_wiring_type: read_field(json, "PhaseWiringType", string_value),
+    rated_current_amps: read_field(json, "RatedCurrentAmps", number_value),
+    status: read_field(json, "Status", parse_health),
+  }
+}
+
+///|
+/// Reads an outlet at its already-known URI.
+pub async fn Client::get_outlet(self : Client, path : String) -> Outlet {
+  self.get(path).outlet()
+}
+
+///|
+/// Lists only the outlet resources advertised by this distribution unit.
+pub async fn PowerDistribution::outlets(
+  self : PowerDistribution,
+  client : Client,
+) -> TypedCollection[Outlet] {
+  let uri = read_field(self.resource.json, "Outlets", link_uri).value().unwrap_or("")
+  let navigation = { ..client, default_query_options: [], }
+  navigation.get_collection_objects(uri, Resource::outlet)
+}
