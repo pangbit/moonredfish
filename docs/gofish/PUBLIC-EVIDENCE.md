@@ -3085,6 +3085,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestFileSystem(ReadsOwnDec
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported file system replica targets
+
+[Swordfish FileSystem v1.4.2](https://redfish.dmtf.org/schemas/swordfish/v1/FileSystem.v1_4_2.json)
+and [pinned GoFish fields](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/filesystem.go#L183-L195)
+expose the replication flag, target references and reported count.
+Both readers preserve the ordered local and remote URI text without
+requesting any target. The flag is not derived from the target list,
+the count is not computed, and an old `Links.ReplicaCollection` does
+not provide a fallback. MoonRedfish preserves missing and explicit null
+separately from a reported false or zero; GoFish's scalars do not.
+
+```sh
+moon test file_system_replication_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestFileSystem(ReportsReplicaTargetsWithoutReading|DoesNotDeriveReplicationMetadata)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

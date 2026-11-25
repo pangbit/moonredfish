@@ -134,6 +134,6 @@ pub fn StoragePool::capacity_sources_count(
   self : StoragePool,
 ) -> Field[Int64] raise RedfishError {
   read_field(
-    self.resource.json, "CapacitySources@odata.count", storage_capacity_source_count,
+    self.resource.json, "CapacitySources@odata.count", storage_inventory_count,
   )
 }

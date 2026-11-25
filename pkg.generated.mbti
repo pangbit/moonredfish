@@ -1290,6 +1290,9 @@ pub fn FileSystem::max_file_name_length_bytes(Self) -> Field[UInt64] raise Redfi
 pub async fn FileSystem::metrics(Self, Client) -> Field[FileSystemMetrics]
 pub fn FileSystem::remaining_capacity_percent(Self) -> Field[Int64] raise RedfishError
 pub fn FileSystem::remaining_data_capacity(Self) -> Field[StorageCapacityInfo] raise RedfishError
+pub fn FileSystem::replica_target_uris(Self) -> Field[Array[String]] raise RedfishError
+pub fn FileSystem::replica_targets_count(Self) -> Field[Int64] raise RedfishError
+pub fn FileSystem::replication_enabled(Self) -> Field[Bool] raise RedfishError
 
 pub struct FileSystemMetrics {
   resource : Resource

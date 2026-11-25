@@ -1330,6 +1330,26 @@ async fn main {
             () => fs.capacity_sources_count(),
             () => fs.capacity_sources(),
           )
+          println(
+            "    replication_enabled=\{reported(fs.replication_enabled())} replica_targets_reported_count=\{reported(fs.replica_targets_count())}",
+          ) catch {
+            error =>
+              println("    File system replication " + inventory_error(error))
+          }
+          try fs.replica_target_uris() catch {
+            error =>
+              println(
+                "    File system replica declarations " + inventory_error(error),
+              )
+          } noraise {
+            Value(uris) =>
+              for uri in uris {
+                println(
+                  "    Declared replica target \{Json::string(uri).stringify()}",
+                )
+              }
+            Missing | Null => ()
+          }
           try fs.class_of_service(client) catch {
             error =>
               println(

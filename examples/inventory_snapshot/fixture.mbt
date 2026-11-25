@@ -435,6 +435,12 @@ fn inventory_snapshot() -> Map[String, Json] {
             "ProvidingVolumes": link(service_file_systems + "/unrequested-provider-volumes"),
           },
         ],
+        "ReplicationEnabled": false,
+        "ReplicaTargets@odata.count": 2,
+        "ReplicaTargets": [
+          link(service_file_systems + "/unrequested-replica"),
+          link("https://replica.example.invalid/redfish/v1/StorageServices/target/FileSystems/demofs"),
+        ],
         "Links": { "ClassOfService": link(service_file_systems + "/Policies/assigned") },
         "ExportedShares": link(service_file_systems + "/unreported-file-share-location"),
         "Metrics": link(fs_metrics),

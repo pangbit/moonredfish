@@ -142,6 +142,35 @@ pub fn FileSystem::capacity_sources_count(
   self : FileSystem,
 ) -> Field[Int64] raise RedfishError {
   read_field(
-    self.resource.json, "CapacitySources@odata.count", storage_capacity_source_count,
+    self.resource.json, "CapacitySources@odata.count", storage_inventory_count,
   )
+}
+
+///|
+/// Returns the file system's reported replication state, without changing it.
+pub fn FileSystem::replication_enabled(
+  self : FileSystem,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "ReplicationEnabled", bool_value)
+}
+
+///|
+/// Returns reported replica reference text, including remote URIs, as data only.
+pub fn FileSystem::replica_target_uris(
+  self : FileSystem,
+) -> Field[Array[String]] raise RedfishError {
+  read_array(self.resource.json, "ReplicaTargets", value => {
+    guard optional_string(value, "@odata.id") is Some(uri) && !uri.is_empty() else {
+      raise InvalidResponse("missing replica target reference")
+    }
+    uri
+  })
+}
+
+///|
+/// Returns the reported replica target count; no inference from inline references.
+pub fn FileSystem::replica_targets_count(
+  self : FileSystem,
+) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "ReplicaTargets@odata.count", storage_inventory_count)
 }

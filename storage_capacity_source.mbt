@@ -14,10 +14,10 @@ fn parse_storage_capacity_source(value : Json) -> StorageCapacitySource raise Re
 }
 
 ///|
-fn storage_capacity_source_count(value : Json) -> Int64 raise RedfishError {
+fn storage_inventory_count(value : Json) -> Int64 raise RedfishError {
   let count = model_integer(value)
   guard count >= 0L else {
-    raise InvalidResponse("expected nonnegative capacity source count")
+    raise InvalidResponse("expected nonnegative storage inventory count")
   }
   count
 }
@@ -36,6 +36,6 @@ pub fn Volume::capacity_sources_count(
   self : Volume,
 ) -> Field[Int64] raise RedfishError {
   read_field(
-    self.resource.json, "CapacitySources@odata.count", storage_capacity_source_count,
+    self.resource.json, "CapacitySources@odata.count", storage_inventory_count,
   )
 }

@@ -1219,6 +1219,17 @@ An absent or null link makes no request.
 不借用服务默认值，不读取保护或安全细项。缺失或 null 均不额外请求。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#file-system-declared-class-of-service)
 
+For a file system, `replication_enabled()` is its reported state;
+`replica_target_uris()` and `replica_targets_count()` expose only its
+modern target declarations and separate reported count. A replica URI
+is returned as metadata, even when it names another service. None of
+these accessors reads a target, traverses a legacy replica collection,
+or changes replication.
+
+文件系统复制开关、现代目标地址和原报告数量分别呈现；即使 URI 属于远端也仅作元数据。
+不访问目标、不走弃用的副本集合、不更改复制。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-file-system-replica-targets)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These
