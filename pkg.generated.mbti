@@ -685,6 +685,8 @@ pub fn ChassisInfo::cooling_unit_links(Self) -> Field[Array[String]] raise Redfi
 pub async fn ChassisInfo::cooling_units(Self, Client) -> TypedCollection[CoolingUnit]
 pub async fn ChassisInfo::facility(Self, Client) -> Field[Facility]
 pub fn ChassisInfo::facility_uri(Self) -> Field[String] raise RedfishError
+pub fn ChassisInfo::fan_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn ChassisInfo::fans(Self, Client) -> TypedCollection[Fan]
 pub async fn ChassisInfo::leak_detectors(Self, Client) -> TypedCollection[LeakDetector]
 pub fn ChassisInfo::managing_manager_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn ChassisInfo::managing_managers(Self, Client) -> TypedCollection[ManagerInfo]
@@ -696,6 +698,8 @@ pub async fn ChassisInfo::power_distribution(Self, Client) -> Field[PowerDistrib
 pub fn ChassisInfo::power_distribution_uri(Self) -> Field[String] raise RedfishError
 pub fn ChassisInfo::power_outlet_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn ChassisInfo::power_outlets(Self, Client) -> TypedCollection[Outlet]
+pub async fn ChassisInfo::power_supplies(Self, Client) -> TypedCollection[PowerSupply]
+pub fn ChassisInfo::power_supply_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn ChassisInfo::sensors(Self, Client) -> TypedCollection[Sensor]
 
 pub struct Circuit {

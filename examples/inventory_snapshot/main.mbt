@@ -1606,6 +1606,12 @@ async fn main {
     print_declared_role_uris("  ", "supplying outlet", () => {
       chassis.power_outlet_uris()
     })
+    print_declared_role_uris("  ", "direct chassis fan", () => {
+      chassis.fan_uris()
+    })
+    print_declared_role_uris("  ", "supplying power supply", () => {
+      chassis.power_supply_uris()
+    })
     print_chassis_cooling_links(chassis, cooling_snapshot)
     try chassis.assembly(client) catch {
       error => println("  Assembly " + inventory_error(error))

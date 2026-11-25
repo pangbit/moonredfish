@@ -918,6 +918,11 @@
       "summary": "PUBLIC-EVIDENCE.md#chassis-contained-distribution-and-supplying-outlets",
       "review": "../INVENTORY.md",
       "scope": "Separate contained power distribution and supplying outlet declarations; no deprecated fallback or nested reads"
+    },
+    "readonly-180": {
+      "summary": "PUBLIC-EVIDENCE.md#chassis-direct-fan-and-power-supply-links",
+      "review": "../INVENTORY.md",
+      "scope": "Direct modern chassis fan and power supply summaries, distinct from subsystem or legacy data"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -943,8 +948,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9630,
-      "P": 1950
+      "U": 9628,
+      "P": 1952
     }
   },
   "files": [
@@ -2953,7 +2958,7 @@
       {"kind": "method", "name": "*Chassis.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 966, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::environment_metrics", "evidence": "readonly-78"},
       {"kind": "method", "name": "*Chassis.FabricAdapters", "signature": "func() ([]*FabricAdapter, error)", "line": 971, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Chassis.Facility", "signature": "func() (*Facility, error)", "line": 879, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ChassisInfo.facility and ChassisInfo.facility_uri", "evidence": "readonly-170"},
-      {"kind": "method", "name": "*Chassis.Fans", "signature": "func() ([]*Fan, error)", "line": 887, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Chassis.Fans", "signature": "func() ([]*Fan, error)", "line": 887, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ChassisInfo.fans and ChassisInfo.fan_uris", "evidence": "readonly-180"},
       {"kind": "method", "name": "*Chassis.GetSupportedResetTypes", "signature": "func() ([]ResetType, error)", "line": 766, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Chassis.LeakDetectors", "signature": "func() ([]*LeakDetector, error)", "line": 979, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::leak_detectors; ChassisInfo::leak_detectors", "evidence": "readonly-100"},
       {"kind": "method", "name": "*Chassis.LogServices", "signature": "func() ([]*LogService, error)", "line": 987, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::log_services, Client::list_log_services", "evidence": "readonly-64"},
@@ -2969,7 +2974,7 @@
       {"kind": "method", "name": "*Chassis.PowerDistribution", "signature": "func() (*PowerDistribution, error)", "line": 902, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ChassisInfo.power_distribution and ChassisInfo.power_distribution_uri", "evidence": "readonly-179"},
       {"kind": "method", "name": "*Chassis.PowerOutlets", "signature": "func() ([]*Outlet, error)", "line": 910, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ChassisInfo.power_outlets and ChassisInfo.power_outlet_uris", "evidence": "readonly-179"},
       {"kind": "method", "name": "*Chassis.PowerSubsystem", "signature": "func() (*PowerSubsystem, error)", "line": 1050, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::power_subsystem"},
-      {"kind": "method", "name": "*Chassis.PowerSupplies", "signature": "func() ([]*PowerSupply, error)", "line": 915, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Chassis.PowerSupplies", "signature": "func() ([]*PowerSupply, error)", "line": 915, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ChassisInfo.power_supplies and ChassisInfo.power_supply_uris", "evidence": "readonly-180"},
       {"kind": "method", "name": "*Chassis.PoweredBy", "signature": "func() ([]*Entity, error)", "line": 920, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Chassis.Processors", "signature": "func() ([]*Processor, error)", "line": 925, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Chassis.Reset", "signature": "func(resetType ResetType) (*TaskMonitorInfo, error)", "line": 810, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

@@ -946,6 +946,17 @@ the same equipment again.
 `PoweredBy` 补齐，也不访问电路或执行供电操作。示例分别显示声明，不重复查询。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-contained-distribution-and-supplying-outlets)
 
+`chassis.fan_uris()` and `chassis.power_supply_uris()` return modern
+standalone components only when the chassis directly declares them.
+`fans(client)` and `power_supplies(client)` can read the corresponding
+summaries; these calls do not probe the parent, the thermal or power
+subsystem, or their legacy equivalents. The snapshot labels these
+observed declarations separately from its subsystem inventory.
+
+机箱只有明确声明时才返回独立 Fan 和 PowerSupply；显式读取不向父机箱、新旧冷热/电源
+子系统推断或补查。快照将这些声明与子系统清单分别显示。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-direct-fan-and-power-supply-links)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

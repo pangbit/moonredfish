@@ -602,6 +602,17 @@ def check_inventory(output):
         ] if header == rack else []
         if power_links != expected:
             raise SystemExit(f"Unexpected chassis-contained distribution or supplying outlets for {header}")
+    for header in (bay, shared, rack):
+        component_links = [
+            line for line in sections[header]
+            if line.startswith(("  Declared direct chassis fan ", "  Declared supplying power supply "))
+        ]
+        expected = [
+            "  Declared direct chassis fan /redfish/v1/Chassis/rack/ThermalSubsystem/Fans/B",
+            "  Declared supplying power supply /redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/B",
+        ] if header == shared else []
+        if component_links != expected:
+            raise SystemExit(f"Unexpected direct fan or supply links for {header}")
     assembly = [
         "  Assembly /redfish/v1/Chassis/rack/Parts/catalog reported_count=2",
         "    Part member=0 model=Demo system board part_number=DEMO-B-1 sku=DEMO-BOARD-SKU health=OK",

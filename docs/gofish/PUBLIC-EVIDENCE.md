@@ -2590,6 +2590,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestChassis(DirectDistribu
 python3 tools/test_packaged_inventory.py
 ```
 
+## Chassis direct fan and power supply links
+
+[DMTF Chassis v1.27.0](https://redfish.dmtf.org/schemas/v1/Chassis.v1_27_0.json)
+defines optional modern `Links.Fans` and `Links.PowerSupplies` independently
+of subsystem inventories. MoonRedfish follows only the chosen array,
+as do the pinned [fan getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/chassis.go#L886-L890)
+and [power supply getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/chassis.go#L914-L918).
+A middle fan 404 retains its full URI while available fan order and
+zero/null readings remain intact. A same-ID PSU is a distinct resource.
+Absent declarations never cause a probe of a parent, subsystem, or
+deprecated inventory, and the example displays links without refetching.
+
+```sh
+moon test chassis_fan_supply_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestChassis(DirectModernFanAndPowerSupplyLinks|FanAndSupplyLinksDoNotProbeSubsystems)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
