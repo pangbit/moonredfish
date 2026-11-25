@@ -21,6 +21,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let unit_supply = cdus + "/B/Supply"
   let unit_return = cdus + "/B/Return"
   let unit_reservoirs = cdus + "/B/Vessels"
+  let reservoir_filters = unit_reservoirs + "/B/Strainers"
   let primary_ports = equipment_loops + "/B/SupplyPorts"
   let secondary_ports = equipment_loops + "/B/ReturnPorts"
   let systems = "/redfish/v1/Systems"
@@ -416,10 +417,20 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "B", "ReservoirType": "Inline", "CapacityLiters": 47.25,
         "FluidLevelPercent": { "Reading": 36.5 }, "FluidLevelStatus": "Warning",
-        "InternalPressurekPa": { "Reading": 0 }, "Status": { "Health": "OK" },
+        "InternalPressurekPa": { "Reading": 0 },
+        "Assembly": {
+          "@odata.id": Json::string(unit_reservoirs + "/B/PartCatalog"),
+          "Id": "catalog",
+          "Assemblies@odata.count": 1,
+          "Assemblies": [{ "MemberId": "0", "Model": "Demo vessel part" }],
+        },
+        "Filters": link(reservoir_filters),
+        "Status": { "Health": "OK" },
       },
     ),
     (unit_reservoirs + "/A", { "Id": "A", "CapacityLiters": 0, "FluidLevelPercent": null }),
+    (reservoir_filters, collection([reservoir_filters + "/B", reservoir_filters + "/unavailable"])),
+    (reservoir_filters + "/B", { "Id": "B", "ServiceHours": 0, "DeltaLiquidPressurekPa": { "Reading": 0.25 } }),
     (systems, collection([systems + "/unavailable", system, peer])),
     (
       system,

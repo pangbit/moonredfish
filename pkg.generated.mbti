@@ -1715,6 +1715,8 @@ pub struct Reservoir {
   internal_pressure_kpa : Field[SensorReading]
   status : Field[Health]
 }
+pub async fn Reservoir::assembly(Self, Client) -> Field[Assembly]
+pub async fn Reservoir::filters(Self, Client) -> TypedCollection[Filter]
 
 pub struct ResolvedLink {
   // private fields

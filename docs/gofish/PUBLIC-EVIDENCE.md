@@ -1325,6 +1325,22 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestDeclaredCoolingUnitCon
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reservoir declared components
+
+[Redfish Reservoir v1.0.2](https://redfish.dmtf.org/schemas/v1/Reservoir.v1_0_2.json)
+provides the reservoir's own part and filter links. Both readers use an
+expanded part catalog without a request, then retrieve its advertised URI
+on the next explicit read. The single readable filter has zero service hours
+and 0.25 kPa differential pressure. Its unavailable neighbor is retained by
+URI. Neither the part image nor the pressure sensor is requested.
+[GoFish v0.27.0 Reservoir getters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/reservoir.go#L141-L152)
+
+```sh
+moon test reservoir_components_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestReservoirDeclaredComponents$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

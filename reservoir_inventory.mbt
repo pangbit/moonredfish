@@ -50,3 +50,21 @@ pub async fn CoolingUnit::reservoirs(
   let path = self.resource.link("Reservoirs").unwrap_or("")
   client.get_collection_objects(path, Resource::reservoir)
 }
+
+///|
+/// Reads the reservoir's declared part catalog without retrieving part images.
+pub async fn Reservoir::assembly(
+  self : Reservoir,
+  client : Client,
+) -> Field[Assembly] {
+  client.linked_inventory_singleton(self.resource, "Assembly", Resource::assembly)
+}
+
+///|
+/// Lists only the filters declared by this reservoir.
+pub async fn Reservoir::filters(
+  self : Reservoir,
+  client : Client,
+) -> TypedCollection[Filter] {
+  client.list_filters(self.resource)
+}

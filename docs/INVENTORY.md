@@ -610,6 +610,15 @@ The reader does not fetch the excerpt sources, reservoir part catalog or filters
 健康分别保留，不推算现存液量，也不自动读取传感器、部件清单或滤芯。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#cooling-unit-reservoir-inventory)
 
+`reservoir.assembly(client)` and `reservoir.filters(client)` independently
+read the vessel's declared catalog and filters. An expanded catalog can be
+used on first read without a request. These records are not inherited from
+the cooling unit. Part-image and filter-sensor URIs are metadata only.
+
+储液容器的部件清单与滤芯分别按其自身声明读取，不继承上层冷却单元的记录，不请求部件图片
+或滤芯传感器。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reservoir-declared-components)
+
 Use `chassis.cooling_unit_links()` or `unit.chassis_links()` to inspect
 physical containment declarations without requests. These declarations are
 not assumed to be symmetric or equivalent to `Links.CooledBy`. The offline

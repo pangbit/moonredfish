@@ -335,6 +335,14 @@ async fn print_cooling_units(
       println(
         "      capacity_L=\{reported(vessel.capacity_liters)} fluid_level_percent=\{reported_reading(vessel.fluid_level_percent)} level_status=\{reported(vessel.fluid_level_status)} internal_pressure_kPa=\{reported_reading(vessel.internal_pressure_kpa)}",
       )
+      print_component_assembly("Reservoir assembly", "      ", async fn() {
+        vessel.assembly(client)
+      })
+      for filter in readable(vessel.filters(client)) {
+        println(
+          "      Reservoir filter \{filter.resource.uri} service_hours=\{reported(filter.service_hours)} delta_liquid_pressure_kPa=\{reported_reading(filter.delta_liquid_pressure_kpa)}",
+        )
+      }
     }
   }
 }

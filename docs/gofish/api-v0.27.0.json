@@ -568,6 +568,11 @@
       "summary": "PUBLIC-EVIDENCE.md#cooling-unit-containment",
       "review": "../INVENTORY.md",
       "scope": "Independent physical containment declarations in chassis and cooling units; local exact-URI snapshot joins and explicit typed reads with partial errors; no inferred reverse edge."
+    },
+    "readonly-110": {
+      "summary": "PUBLIC-EVIDENCE.md#reservoir-declared-components",
+      "review": "../INVENTORY.md",
+      "scope": "Reservoir-specific assembly and filters, consume-once inline catalog and independent partial filter results without binary or measurement source requests."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -593,8 +598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10049,
-      "P": 1531
+      "U": 10047,
+      "P": 1533
     }
   },
   "files": [
@@ -9474,8 +9479,8 @@
       {"kind": "field", "name": "RegisteredClient.SubContext", "signature": "string", "line": 74, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
     {"path": "schemas/reservoir.go", "package": "schemas", "sha256": "d39f13e4aac45e8f399f55f299377220b30f83b8cd96e5db2f38b417ac98c0e8", "schema": "http://redfish.dmtf.org/schemas/v1/Reservoir.v1_0_2.json", "release": "2023.1", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
-      {"kind": "method", "name": "*Reservoir.Assembly", "signature": "func() (*Assembly, error)", "line": 150, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Reservoir.Filters", "signature": "func() ([]*Filter, error)", "line": 155, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Reservoir.Assembly", "signature": "func() (*Assembly, error)", "line": 150, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Reservoir::assembly", "evidence": "readonly-110"},
+      {"kind": "method", "name": "*Reservoir.Filters", "signature": "func() ([]*Filter, error)", "line": 155, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Reservoir::filters", "evidence": "readonly-110"},
       {"kind": "method", "name": "*Reservoir.UnmarshalJSON", "signature": "func(b []byte) error", "line": 102, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Reservoir.Update", "signature": "func() error", "line": 129, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "function", "name": "GetReservoir", "signature": "func(c Client, uri string) (*Reservoir, error)", "line": 139, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::get_reservoir", "evidence": "readonly-108"},
