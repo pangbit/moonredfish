@@ -441,6 +441,17 @@ async fn main {
           println(
             "    metric=\{reported(metric.metric_id)} value=\{reported_metric_text(metric.value)} sample_timestamp=\{reported(metric.timestamp)} property=\{reported(metric.metric_property)}",
           )
+          try metric.metric_definition_link() catch {
+            error =>
+              println(
+                "      Declared legacy metric definition " +
+                inventory_error(error),
+              )
+          } noraise {
+            Value(uri) =>
+              println("      Declared legacy metric definition " + uri)
+            Missing | Null => ()
+          }
         }
       }
       for definition in readable(service.metric_report_definitions(client)) {

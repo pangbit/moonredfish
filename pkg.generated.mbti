@@ -1462,6 +1462,8 @@ pub struct MetricValue {
   value : Field[String]
   timestamp : Field[String]
 }
+pub async fn MetricValue::metric_definition(Self, Client) -> Field[MetricDefinition]
+pub fn MetricValue::metric_definition_link(Self) -> Field[String] raise RedfishError
 
 pub struct MultiFactorAuth {
   client_certificate : ClientCertificate

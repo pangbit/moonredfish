@@ -60,3 +60,25 @@ pub async fn TelemetryService::metric_definitions(
     Resource::metric_definition,
   )
 }
+
+///|
+/// Returns only the sample's explicit legacy MetricDefinition URI.
+/// MetricId and MetricProperty do not supply fallback addresses.
+pub fn MetricValue::metric_definition_link(
+  self : MetricValue,
+) -> Field[String] raise RedfishError {
+  read_field(self.json, "MetricDefinition", link_uri)
+}
+
+///|
+/// Explicitly reads a legacy-linked definition, without fetching sample data.
+pub async fn MetricValue::metric_definition(
+  self : MetricValue,
+  client : Client,
+) -> Field[MetricDefinition] {
+  match self.metric_definition_link() {
+    Missing => Missing
+    Null => Null
+    Value(uri) => Value(client.get_metric_definition(uri))
+  }
+}

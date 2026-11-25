@@ -1449,6 +1449,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestTelemetryMetricDefinit
 python3 tools/test_packaged_inventory.py
 ```
 
+## Legacy metric value definition links
+
+[Redfish MetricReport v1.5.2](https://redfish.dmtf.org/schemas/v1/MetricReport.v1_5_2.json)
+retains the deprecated explicit sample definition link separately from
+`MetricId` and `MetricProperty`. Both readers fetch only the legacy URI when
+the explicit lookup is called, even when the sample ID name differs from the
+resource ID. An explicit unavailable link retains its 404. ID-only,
+pointer-only and null link samples do not fetch anything. The snapshot just
+prints the declaration, without that optional lookup.
+[GoFish v0.27.0 MetricValue.MetricDefinition](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/metricreport.go#L131-L137)
+
+```sh
+moon test metric_value_definition_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestExplicitLegacyMetricValueDefinition$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

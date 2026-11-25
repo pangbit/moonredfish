@@ -582,6 +582,16 @@ a referenced operand. Unknown enum strings stay verbatim.
 信息按原样保留，不由样本 ID 猜测定义地址，也不解析属性模板、执行公式、访问计算输入或转换数值。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#telemetry-metric-definition-metadata)
 
+For older samples that explicitly declare `MetricValue.MetricDefinition`,
+`sample.metric_definition_link()` exposes the original URI without a request.
+Call `sample.metric_definition(client)` to explicitly read only that definition.
+The deprecated link, the sample's `MetricId` and its property pointer remain
+separate; a missing or null link never falls back to another field.
+
+旧格式样本仍可查看和显式读取声明的 `MetricDefinition` 链接。该链接、`MetricId` 和属性
+指针不互相代替，缺失或空值时不访问任何地址。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#legacy-metric-value-definition-links)
+
 A service-wide thermal equipment summary can be obtained with
 `client.thermal_equipment(root)` when the service root declares it.
 This reports equipment health and the declared cooling-loop redundancy

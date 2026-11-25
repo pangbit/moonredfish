@@ -149,6 +149,8 @@ def check_inventory(output):
         '    metric=null-text value="null" sample_timestamp=2026-01-06T09:01:00Z property=not reported',
         "    metric=json-null value=null sample_timestamp=null property=not reported",
         "    metric=not-reported value=not reported sample_timestamp=not reported property=not reported",
+        '    metric=reported-id value="21.5" sample_timestamp=not reported property=/redfish/v1/Chassis/rack/Sensors/flow#/Reading',
+        "      Declared legacy metric definition /redfish/v1/TelemetryService/MetricCatalog/legacy/source",
         "  Declared metric report /redfish/v1/TelemetryService/Archive/current/unclassified inline report not supplied",
         "  Inline metric report /redfish/v1/TelemetryService/Archive/current/A report_timestamp=null declared_definition=not reported",
         'failed to retrieve some items: [{"link":"/redfish/v1/TelemetryService/Policy/definitions/unavailable","error":"HTTP 404"}]',
