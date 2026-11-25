@@ -2519,6 +2519,22 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^Test(FacilityAndPowerDomai
 python3 tools/test_packaged_inventory.py
 ```
 
+## Direct facility enclosure links
+
+[DMTF Facility v1.4.0](https://redfish.dmtf.org/schemas/v1/Facility.v1_4_0.json)
+declares an optional direct facility parent and an independent child array.
+MoonRedfish and the [pinned GoFish getters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/facility.go#L163-L180)
+visit only the selected direct declarations, keeping readable child order
+and a middle 404 by full URI. The read neither follows a grandparent,
+grandchild, or chassis nor derives relationships from URI layout or a
+reverse declaration. The snapshot only displays reported placement.
+
+```sh
+moon test facility_enclosure_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestFacility(DeclaredImmediateParentAndChildren|DoesNotInferParentOrChildren)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

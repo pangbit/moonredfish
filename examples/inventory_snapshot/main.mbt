@@ -716,6 +716,21 @@ async fn main {
       "Facility \{facility.resource.uri} type=\{reported(facility.facility_type)} " +
       reported_health_summary(facility.status),
     )
+    try facility.parent_facility_uri() catch {
+      error => println("  Parent facility " + inventory_error(error))
+    } noraise {
+      Value(path) => println("  Declared parent facility " + path)
+      Missing | Null => ()
+    }
+    try facility.child_facility_uris() catch {
+      error => println("  Child facilities " + inventory_error(error))
+    } noraise {
+      Value(paths) =>
+        for path in paths {
+          println("  Declared child facility " + path)
+        }
+      Missing | Null => ()
+    }
     try facility.managing_manager_uris() catch {
       error => println("  Facility managing peers " + inventory_error(error))
     } noraise {

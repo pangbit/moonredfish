@@ -77,6 +77,7 @@ def check_inventory(output):
     facility_lines = [
         'failed to retrieve some items: [{"link":"/redfish/v1/Facilities/catalog/unavailable","error":"HTTP 404"}]',
         "Facility /redfish/v1/Facilities/catalog/B type=Building health=OK rollup=Warning state=Enabled",
+        "  Declared child facility /redfish/v1/Facilities/catalog/A",
         "  Declared facility manager /redfish/v1/Managers/demo",
         "  Declared directly contained chassis /redfish/v1/Chassis/rack",
         "  Facility environment /redfish/v1/Facilities/catalog/B/Telemetry/facility temperature_C=25.75 humidity_percent=40.5",
@@ -91,6 +92,7 @@ def check_inventory(output):
         "  Power domain /redfish/v1/Facilities/catalog/B/Power/Inventory/A health=null rollup=not reported state=VendorStandby",
         "    Declared power domain manager /redfish/v1/Managers/demo",
         "Facility /redfish/v1/Facilities/catalog/A type=Room health=null rollup=not reported state=not reported",
+        "  Declared parent facility /redfish/v1/Facilities/catalog/B",
     ]
     if "\n".join(facility_lines) + "\n" not in output or "unrequested-outdoor-sensor" in output:
         raise SystemExit("Unexpected facility summary order, status, environment or partial collection")

@@ -901,6 +901,17 @@ The snapshot displays only each declaring resource's addresses.
 诊断或任何管理动作。快照只展示各自的地址。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#facility-and-power-domain-managing-peers)
 
+`facility.parent_facility_uri()` and `facility.child_facility_uris()`
+show independent declarations for immediate containing and contained
+facilities. `parent_facility(client)` and `child_facilities(client)` read
+only the selected links. They do not walk the hierarchy, derive reciprocal
+relationships from URIs, or open chassis inside either location.
+The snapshot displays the observed links without rereading locations.
+
+设施可读取自身声明的直接父设施与子设施，两个方向独立；不按 URI 或反向关系推断，
+也不进入深层设施或机箱。快照仅打印声明，不重复读取设施。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#direct-facility-enclosure-links)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These
