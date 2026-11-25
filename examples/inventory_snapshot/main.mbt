@@ -262,6 +262,27 @@ fn print_chassis_cooling_links(
 }
 
 ///|
+fn print_declared_cooling_redundancy(
+  label : String,
+  read : () -> @moonredfish.Field[Array[@moonredfish.RedundantGroup]] raise @moonredfish.RedfishError,
+) -> Unit {
+  try read() catch {
+    error => println("    " + label + " redundancy " + inventory_error(error))
+  } noraise {
+    Value(groups) =>
+      for group in groups {
+        println(
+          "    \{label} redundancy group \{reported(group.group_name)} health=\{reported_health(group.status)}",
+        )
+        for uri in group.member_links.value().unwrap_or([]) {
+          println("      declared member " + uri)
+        }
+      }
+    Missing | Null => ()
+  }
+}
+
+///|
 async fn print_cooling_units(
   client : @moonredfish.Client,
   category : String,
@@ -291,6 +312,14 @@ async fn print_cooling_units(
         }
       Missing | Null => ()
     }
+    print_declared_cooling_redundancy("Cooling unit", () => {
+      unit.cooling_unit_redundancy()
+    })
+    print_declared_cooling_redundancy("Coolant connector", () => {
+      unit.coolant_connector_redundancy()
+    })
+    print_declared_cooling_redundancy("Filter", () => unit.filter_redundancy())
+    print_declared_cooling_redundancy("Pump", () => unit.pump_redundancy())
     print_component_assembly("Cooling unit assembly", "    ", async fn() {
       unit.assembly(client)
     })

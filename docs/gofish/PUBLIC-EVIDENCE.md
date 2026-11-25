@@ -1341,6 +1341,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestReservoirDeclaredCompo
 python3 tools/test_packaged_inventory.py
 ```
 
+## Cooling unit redundancy declarations
+
+[Redfish CoolingUnit v1.5.0](https://redfish.dmtf.org/schemas/v1/CoolingUnit.v1_5_0.json)
+defines separate redundancy groups for units, connectors, filters and pumps.
+Both readers report the selected case's four groups and retain `Warning`
+for the unit group independently of the unit's `OK` status. MoonRedfish
+keeps the two distinct connector member URIs, despite matching local IDs,
+and all other group declarations without member requests. The pinned Go
+comparison verifies connector order with an explicit synthetic group lookup
+only after verifying there were no member reads during decoding.
+[GoFish v0.27.0 CoolingUnit](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/coolingunit.go#L45-L138)
+
+```sh
+moon test cooling_unit_redundancy_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestCoolingUnitDeclaredRedundancy$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

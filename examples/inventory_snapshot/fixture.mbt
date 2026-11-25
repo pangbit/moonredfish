@@ -359,6 +359,18 @@ fn inventory_snapshot() -> Map[String, Json] {
         "SecondaryCoolantConnectors": link(unit_return),
         "Reservoirs": link(unit_reservoirs),
         "Links": { "Chassis": [link(shared), link(chassis + "/outside")] },
+        "CoolingUnitRedundancy": [{
+          "GroupName": "Shared load",
+          "RedundancyGroup": [link(cdus + "/B"), link(cdus + "/A")],
+          "Status": { "Health": "Warning" },
+        }],
+        "CoolantConnectorRedundancy": [{
+          "GroupName": "Liquid ports",
+          "RedundancyGroup": [link(unit_return + "/0"), link(unit_supply + "/0")],
+          "Status": { "Health": "OK" },
+        }],
+        "FilterRedundancy": [{"GroupName": "Strainers", "RedundancyGroup": [link(unit_filters + "/B")]}],
+        "PumpRedundancy": [{"GroupName": "Pump bay", "RedundancyGroup": [link(unit_pumps + "/B")]}],
         "Status": { "Health": "OK" },
       },
     ),

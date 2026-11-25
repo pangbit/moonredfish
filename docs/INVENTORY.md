@@ -601,6 +601,15 @@ Reported speed, ratings and flow stay attached to their declared member URI.
 不影响已读部件或其他清单；转速、额定值、流量以部件资源 URI 区分。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#cooling-unit-component-collections)
 
+The `CoolingUnit` redundancy accessors report cooling-unit, connector, filter
+and pump groups separately from the component lists. They expose declared
+member URIs and group health without following members, comparing local IDs,
+calculating available capacity, or testing failover.
+
+冷却单元、接头、滤芯和泵的冗余组分别查看，保留声明的成员 URI 与组健康状态。不访问成员，
+也不按本地 ID 合并、计算可用容量或测试切换。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#cooling-unit-redundancy-declarations)
+
 `unit.reservoirs(client)` lists advertised storage vessels and their own
 reported fluid level, level status, pressure and health. Rated capacity in
 liters is separate from measured fill percent; no fluid volume is inferred.
