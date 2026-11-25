@@ -290,6 +290,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Systems": link(systems),
         "Chassis": link(chassis),
         "Managers": link(managers),
+        "Links": { "ManagerProvidingService": link(manager) },
         "Facilities": link(facilities),
         "ThermalEquipment": link(equipment),
         "PowerEquipment": link(power_equipment),

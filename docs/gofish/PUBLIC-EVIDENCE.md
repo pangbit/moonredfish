@@ -2808,6 +2808,22 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestManager(DeclaredActive
 python3 tools/test_packaged_inventory.py
 ```
 
+## Declared Redfish service provider
+
+[DMTF ServiceRoot v1.19.0](https://redfish.dmtf.org/schemas/v1/ServiceRoot.v1_19_0.json)
+defines `Links.ManagerProvidingService` as a separate singleton.
+MoonRedfish and the [pinned GoFish getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/serviceroot.go#L348-L355)
+read that exact manager, not the first member of the Managers catalog.
+An explicitly declared 404 remains an error, while missing and null
+require no requests. The read does not open sessions, diagnostics or
+another manager; the snapshot displays only the provider declaration.
+
+```sh
+moon test service_providing_manager_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ServiceRootDeclaredProvidingManager|ServiceProviderIsNotInferredAndKeeps404)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

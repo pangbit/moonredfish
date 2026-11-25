@@ -108,6 +108,9 @@ def check_inventory(output):
     storage_systems = [line for line in output.splitlines() if line.startswith("Storage system ")]
     if storage_systems != ['Storage system /redfish/v1/StorageSystems/catalog/host roles=["StorageServer","VendorStorage"] health=OK']:
         raise SystemExit("Unexpected storage system catalog or reported hosting roles")
+    providers = [line for line in output.splitlines() if line.startswith("Service-providing manager ")]
+    if providers != ["Service-providing manager /redfish/v1/Managers/demo"]:
+        raise SystemExit("Unexpected declared service-providing manager")
     manager_inventory = [
         "Manager /redfish/v1/Managers/demo manages system /redfish/v1/Systems/node",
         "Manager /redfish/v1/Managers/demo manages chassis /redfish/v1/Chassis/rack",

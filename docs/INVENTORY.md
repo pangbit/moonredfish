@@ -1082,6 +1082,17 @@ show or fetch a firmware payload link.
 不作补值或镜像选择。示例分别展示，不显示或查询固件文件地址。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#manager-active-and-applicable-firmware-metadata)
 
+`root.manager_providing_service_uri()` reads the single declared service
+provider link; `client.manager_providing_service(root)` reads that
+manager's summary only. The first Managers member, a conventional ID,
+and login/session data are not fallbacks. An explicit unavailable
+provider is an error, not an absent declaration. The snapshot prints the
+role without opening the provider again.
+
+根服务提供方按唯一明示链接读取，不以管理器清单第一项、常见 ID、登录或会话补齐。
+声明目标不可读保留错误；快照仅显示地址，不重复查询管理器。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-redfish-service-provider)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

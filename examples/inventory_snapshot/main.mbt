@@ -676,6 +676,12 @@ async fn print_pool_topology(
 async fn main {
   let client = @moonredfish.Client::from_inventory(inventory_snapshot())
   let root = client.service_root()
+  try root.manager_providing_service_uri() catch {
+    error => println("Service-providing manager " + inventory_error(error))
+  } noraise {
+    Value(path) => println("Service-providing manager " + path)
+    Missing | Null => ()
+  }
   if root.link("Managers") is Some(managers) {
     for
       manager in readable(

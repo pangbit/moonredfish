@@ -978,6 +978,11 @@
       "summary": "PUBLIC-EVIDENCE.md#manager-active-and-applicable-firmware-metadata",
       "review": "../INVENTORY.md",
       "scope": "Separate manager active and applicable firmware metadata; no inference from FirmwareVersion or payload access"
+    },
+    "readonly-192": {
+      "summary": "PUBLIC-EVIDENCE.md#declared-redfish-service-provider",
+      "review": "../INVENTORY.md",
+      "scope": "Explicit service-root provider manager summary only; no Managers catalog, session or diagnostic fallback"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1003,8 +1008,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9599,
-      "P": 1981
+      "U": 9598,
+      "P": 1982
     }
   },
   "files": [
@@ -13037,7 +13042,7 @@
       {"kind": "method", "name": "*Service.JobService", "signature": "func() (*schemas.JobService, error)", "line": 446, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::job_service", "evidence": "readonly-119"},
       {"kind": "method", "name": "*Service.KeyService", "signature": "func() (*schemas.KeyService, error)", "line": 451, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Service.LicenseService", "signature": "func() (*schemas.LicenseService, error)", "line": 456, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Service.ManagerProvidingService", "signature": "func() (*schemas.Manager, error)", "line": 349, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Service.ManagerProvidingService", "signature": "func() (*schemas.Manager, error)", "line": 349, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client.manager_providing_service and Resource.manager_providing_service_uri", "evidence": "readonly-192"},
       {"kind": "method", "name": "*Service.Managers", "signature": "func() ([]*schemas.Manager, error)", "line": 461, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::managers"},
       {"kind": "method", "name": "*Service.NVMeDomains", "signature": "func() ([]*schemas.NVMeDomain, error)", "line": 469, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Service.PowerEquipment", "signature": "func() (*schemas.PowerEquipment, error)", "line": 477, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::power_equipment", "evidence": "readonly-121"},

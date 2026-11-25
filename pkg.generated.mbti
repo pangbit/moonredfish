@@ -877,6 +877,7 @@ pub async fn Client::log_entries(Self, Resource) -> Field[Array[LogEntry]]
 pub async fn Client::log_services(Self, Resource) -> Field[Array[LogService]]
 pub async fn Client::login(Self, String, String) -> Unit
 pub async fn Client::logout(Self) -> Unit
+pub async fn Client::manager_providing_service(Self, Resource) -> Field[ManagerInfo]
 pub async fn Client::managers(Self) -> Array[Resource]
 pub async fn Client::members(Self, String) -> Array[String]
 pub async fn Client::memory(Self, Resource) -> Field[Array[Memory]]
@@ -2322,6 +2323,7 @@ pub fn Resource::log_service(Self) -> LogService raise RedfishError
 pub fn Resource::manager_account(Self) -> ManagerAccount raise RedfishError
 pub fn Resource::manager_diagnostic_data(Self) -> ManagerDiagnosticData raise RedfishError
 pub fn Resource::manager_info(Self) -> ManagerInfo raise RedfishError
+pub fn Resource::manager_providing_service_uri(Self) -> Field[String] raise RedfishError
 pub fn Resource::memory(Self) -> Memory raise RedfishError
 pub fn Resource::memory_metrics(Self) -> MemoryMetrics raise RedfishError
 pub fn Resource::message_registry_file(Self) -> MessageRegistryFile raise RedfishError
