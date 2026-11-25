@@ -618,6 +618,15 @@ def check_inventory(output):
         f"Drive {drives}/disk0 encryption_ability=Other encryption_status=Unecrypted",
     ]:
         raise SystemExit("Unexpected physical drive encryption observations")
+    reported_drive_spares = [
+        line for line in output.splitlines()
+        if line.startswith("Drive ") and " hot_spare_type=" in line
+    ]
+    if sorted(reported_drive_spares) != sorted([
+        f"Drive {drives}/disk0 hot_spare_type=None status_indicator=OK",
+        f"Drive {drives}/spare hot_spare_type=Dedicated status_indicator=Hotspare",
+    ]):
+        raise SystemExit("Unexpected reported physical drive hot-spare observations")
     drive_pools = [line for line in output.splitlines() if line.startswith("Drive ") and " declared storage pool " in line]
     if drive_pools != [f"Drive {drives}/disk0 declared storage pool {systems_storage}/array/Pools/B"]:
         raise SystemExit("Unexpected drive pool membership")

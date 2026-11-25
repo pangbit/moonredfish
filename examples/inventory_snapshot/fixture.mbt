@@ -1521,6 +1521,8 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "disk0",
         "EncryptionAbility": "Other",
         "EncryptionStatus": "Unecrypted",
+        "HotspareType": "None",
+        "StatusIndicator": "OK",
         "Links": {
           "Chassis": link(rack),
           "Storage": link(array),
@@ -1562,7 +1564,10 @@ fn inventory_snapshot() -> Map[String, Json] {
     ),
     (
       spare,
-      { "Id": "spare", "CapacityBytes": 1073741824, "BlockSizeBytes": 4096 },
+      {
+        "Id": "spare", "CapacityBytes": 1073741824, "BlockSizeBytes": 4096,
+        "HotspareType": "Dedicated", "StatusIndicator": "Hotspare",
+      },
     ),
     (
       controller,

@@ -700,6 +700,23 @@ fn print_capacity_sources(
 }
 
 ///|
+fn print_drive_spare_observations(drive : @moonredfish.Drive) -> Unit {
+  let label = "Drive " + drive.resource.uri
+  try {
+    let spare_type = drive.hot_spare_type()
+    let indicator = drive.status_indicator()
+    if !(spare_type is Missing && indicator is Missing) {
+      println(
+        label +
+        " hot_spare_type=\{reported(spare_type)} status_indicator=\{reported(indicator)}",
+      )
+    }
+  } catch {
+    error => println(label + " spare metadata " + inventory_error(error))
+  }
+}
+
+///|
 fn print_drive_encryption(drive : @moonredfish.Drive, indent : String) -> Unit {
   let label = indent + "Drive " + drive.resource.uri
   try {
@@ -2182,6 +2199,7 @@ async fn main {
   for drive in drives {
     let uri = drive.resource.uri
     print_drive_encryption(drive, "")
+    print_drive_spare_observations(drive)
     try drive.containing_chassis_uri() catch {
       error =>
         println("Drive \{uri} chassis declaration " + inventory_error(error))

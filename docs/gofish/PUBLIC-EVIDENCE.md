@@ -3339,6 +3339,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestDrive(ReportsSeparateE
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported drive spare type and indicator
+
+[DMTF Drive v1.22.0](https://redfish.dmtf.org/schemas/v1/Drive.v1_22_0.json)
+and [pinned GoFish Drive](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/drive.go#L265-L404)
+declare independent hot-spare and status-indicator fields. The fixture
+preserves their original text, including new values, without adding
+a volume's missing dedicated-spare relationship. The snapshot pairs
+the existing RAID association with separate drive observations.
+MoonRedfish distinguishes missing and null from reported empty text;
+the GoFish string-based types collapse them.
+
+```sh
+moon test drive_spare_observations_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestDrive(SpareObservationsDoNotSupplyVolumeMembership|DoesNotInferStatusIndicator)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

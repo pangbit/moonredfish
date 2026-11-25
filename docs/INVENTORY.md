@@ -452,6 +452,16 @@ unlocking, erasure, or encryption changes.
 不访问密钥或盘内容，不解锁、擦除或更改加密。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-drive-encryption-metadata)
 
+`drive.hot_spare_type()` and `drive.status_indicator()` report
+separate drive observations. They do not attach the drive to a volume
+or pool's declared spare role, replace its health status, or control
+an LED. The inventory keeps the existing explicit member and spare
+relationships separate from these values.
+
+盘自己的热备类型与状态指示分别按原报告读取，不替代卷、池的显式热备关联或健康状态，
+不控制指示灯。快照将原有成员/热备拓扑与盘自报值分开。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-drive-spare-type-and-indicator)
+
 `drive.metrics(client)` follows the drive's explicit `Metrics` link.
 `client.get_drive_metrics(uri)` reads a known metrics URI directly.
 The cumulative read and write counters are kibibytes, not transfer rates.
