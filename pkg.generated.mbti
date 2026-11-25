@@ -1813,6 +1813,7 @@ pub struct PortMetrics {
   tx_errors : Field[Int64]
 }
 pub fn PortMetrics::networking(Self) -> Field[PortNetworkingMetrics] raise RedfishError
+pub fn PortMetrics::pcie_errors(Self) -> Field[PortPCIeErrors] raise RedfishError
 pub fn PortMetrics::pcie_metrics(Self) -> Field[PortPCIeMetrics] raise RedfishError
 pub fn PortMetrics::transceivers(Self) -> Field[Array[PortTransceiverMetrics]] raise RedfishError
 
@@ -1828,6 +1829,21 @@ pub struct PortNetworkingMetrics {
   rx_discards : Field[Int64]
   tx_discards : Field[Int64]
   rx_fcs_errors : Field[Int64]
+}
+
+pub struct PortPCIeErrors {
+  correctable_error_count : Field[Int64]
+  non_fatal_error_count : Field[Int64]
+  fatal_error_count : Field[Int64]
+  bad_dllp_count : Field[Int64]
+  bad_tlp_count : Field[Int64]
+  flow_control_timeout_errors : Field[Int64]
+  l0_to_recovery_count : Field[Int64]
+  nak_received_count : Field[Int64]
+  nak_sent_count : Field[Int64]
+  replay_count : Field[Int64]
+  replay_rollover_count : Field[Int64]
+  unsupported_request_count : Field[Int64]
 }
 
 pub struct PortPCIeMetrics {

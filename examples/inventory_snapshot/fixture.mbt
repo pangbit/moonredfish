@@ -998,6 +998,11 @@ fn inventory_snapshot() -> Map[String, Json] {
           "OutboundCompletionTLPBytes":256,"OutboundCompletionTLPCount":7,
           "CompletionCreditExhaustionDrops":0,"NPCreditExhaustionDrops":null,"TagUnavailabilityDrops":1,
         },
+        "PCIeErrors":{
+          "CorrectableErrorCount":11,"NonFatalErrorCount":0,"FatalErrorCount":null,
+          "BadDLLPCount":2,"BadTLPCount":1,"FlowControlTimeoutErrors":0,
+          "L0ToRecoveryCount":1,"NAKReceivedCount":3,"NAKSentCount":2,"ReplayCount":9,"ReplayRolloverCount":0,
+        },
       },
     ),
     (adapters, collection([nic])),

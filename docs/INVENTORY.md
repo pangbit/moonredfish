@@ -1577,6 +1577,15 @@ a transaction, derives rates or requests any other resource.
 以及报告的信用额度与标签不足丢弃数。不用这些数据替代通用端口流量，不发事务，不另行请求。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#physical-port-pcie-transaction-counters)
 
+`metrics.pcie_errors()` separately reads reported PCIe reliability
+counters, including error classes, recoveries, replays and timeouts.
+These are not generic port RX errors, credit/tag drops or a diagnosed
+root cause. Their validation is independent and performs no request.
+
+`metrics.pcie_errors()` 独立读取 PCIe 错误、恢复、重放与超时计数，不混同通用接收错误
+或信用与标签丢弃，不据此诊断根因，也不另行请求。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#physical-port-pcie-reliability-counters)
+
 `metrics.transceivers()` exposes each reported transceiver in source order.
 Aggregate RX input/TX output power stays in mW, bias in mA, and supply in V.
 Wavelength is the device's text in nm when reported, not a converted number

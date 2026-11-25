@@ -257,3 +257,49 @@ func TestReportedPortPCIeCounters(t *testing.T) {
 		t.Fatalf("unexpected count presence or extra request: %+v %v", result, f.calls)
 	}
 }
+
+func TestReportedPortPCIeReliabilityCounters(t *testing.T) {
+	const port = "/redfish/v1/Fabrics/pcie/Switches/root/Ports/0"
+	const metric = port + "/Telemetry/wire"
+	correctable, replay := int64(9007199254740993), int64(9007199254740992)
+	if strconv.IntSize < 64 {
+		correctable, replay = 33, 32
+	}
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+		port: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{"Metrics":{"@odata.id":%q}}`, metric)),
+		metric: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{
+			"RXErrors":4,"PCIeMetrics":{"CompletionCreditExhaustionDrops":9},
+			"PCIeErrors":{"CorrectableErrorCount":%d,"NonFatalErrorCount":0,"FatalErrorCount":null,
+				"BadDLLPCount":7,"BadTLPCount":8,"FlowControlTimeoutErrors":2,
+				"L0ToRecoveryCount":1,"NAKReceivedCount":3,"NAKSentCount":5,
+				"ReplayCount":%d,"ReplayRolloverCount":0}
+		}`, correctable, replay)),
+	}}
+	owner, err := schemas.GetPort(f, port)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := owner.Metrics()
+	if err != nil || result == nil {
+		t.Fatalf("unexpected reported PCIe port measures: %+v %v", result, err)
+	}
+	pcie := result.PCIeErrors
+	for _, v := range []struct {
+		actual *int
+		want   int64
+	}{
+		{pcie.CorrectableErrorCount, correctable}, {pcie.NonFatalErrorCount, 0},
+		{pcie.BadDLLPCount, 7}, {pcie.BadTLPCount, 8}, {pcie.FlowControlTimeoutErrors, 2},
+		{pcie.L0ToRecoveryCount, 1}, {pcie.NAKReceivedCount, 3}, {pcie.NAKSentCount, 5},
+		{pcie.ReplayCount, replay}, {pcie.ReplayRolloverCount, 0},
+		{result.RXErrors, 4}, {result.PCIeMetrics.CompletionCreditExhaustionDrops, 9},
+	} {
+		if v.actual == nil || int64(*v.actual) != v.want {
+			t.Fatalf("unexpected independent error, replay or drop count: %+v", result)
+		}
+	}
+	if pcie.FatalErrorCount != nil || pcie.UnsupportedRequestCount != nil ||
+		!slices.Equal(f.calls, []string{port, metric}) {
+		t.Fatalf("unexpected count presence or extra read: %+v %v", result, f.calls)
+	}
+}

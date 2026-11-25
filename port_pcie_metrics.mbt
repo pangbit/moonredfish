@@ -34,3 +34,46 @@ pub fn PortMetrics::pcie_metrics(
 ) -> Field[PortPCIeMetrics] raise RedfishError {
   read_field(self.resource.json, "PCIeMetrics", parse_port_pcie_metrics)
 }
+
+///|
+/// Reported PCIe reliability counts, separate from traffic and drop counts.
+pub struct PortPCIeErrors {
+  correctable_error_count : Field[Int64]
+  non_fatal_error_count : Field[Int64]
+  fatal_error_count : Field[Int64]
+  bad_dllp_count : Field[Int64]
+  bad_tlp_count : Field[Int64]
+  flow_control_timeout_errors : Field[Int64]
+  l0_to_recovery_count : Field[Int64]
+  nak_received_count : Field[Int64]
+  nak_sent_count : Field[Int64]
+  replay_count : Field[Int64]
+  replay_rollover_count : Field[Int64]
+  unsupported_request_count : Field[Int64]
+}
+
+///|
+fn parse_port_pcie_errors(json : Json) -> PortPCIeErrors raise RedfishError {
+  {
+    correctable_error_count: read_field(json, "CorrectableErrorCount", model_integer),
+    non_fatal_error_count: read_field(json, "NonFatalErrorCount", model_integer),
+    fatal_error_count: read_field(json, "FatalErrorCount", model_integer),
+    bad_dllp_count: read_field(json, "BadDLLPCount", model_integer),
+    bad_tlp_count: read_field(json, "BadTLPCount", model_integer),
+    flow_control_timeout_errors: read_field(json, "FlowControlTimeoutErrors", model_integer),
+    l0_to_recovery_count: read_field(json, "L0ToRecoveryCount", model_integer),
+    nak_received_count: read_field(json, "NAKReceivedCount", model_integer),
+    nak_sent_count: read_field(json, "NAKSentCount", model_integer),
+    replay_count: read_field(json, "ReplayCount", model_integer),
+    replay_rollover_count: read_field(json, "ReplayRolloverCount", model_integer),
+    unsupported_request_count: read_field(json, "UnsupportedRequestCount", model_integer),
+  }
+}
+
+///|
+/// Decodes this port's already reported PCIe error categories without I/O.
+pub fn PortMetrics::pcie_errors(
+  self : PortMetrics,
+) -> Field[PortPCIeErrors] raise RedfishError {
+  read_field(self.resource.json, "PCIeErrors", parse_port_pcie_errors)
+}

@@ -1042,7 +1042,7 @@ async fn main {
               error =>
                 println("      PCIe port metrics " + inventory_error(error))
             } noraise {
-              Value(metrics) =>
+              Value(metrics) => {
                 try metrics.pcie_metrics() catch {
                   error =>
                     println(
@@ -1060,6 +1060,24 @@ async fn main {
                   }
                   Missing | Null => ()
                 }
+                try metrics.pcie_errors() catch {
+                  error =>
+                    println("      PCIe port errors " + inventory_error(error))
+                } noraise {
+                  Value(counts) => {
+                    println(
+                      "        correctable_errors=\{reported(counts.correctable_error_count)} non_fatal_errors=\{reported(counts.non_fatal_error_count)} fatal_errors=\{reported(counts.fatal_error_count)}",
+                    )
+                    println(
+                      "        bad_dllps=\{reported(counts.bad_dllp_count)} bad_tlps=\{reported(counts.bad_tlp_count)} credit_timeouts=\{reported(counts.flow_control_timeout_errors)} recovery_transitions=\{reported(counts.l0_to_recovery_count)}",
+                    )
+                    println(
+                      "        nak_received=\{reported(counts.nak_received_count)} nak_sent=\{reported(counts.nak_sent_count)} replays=\{reported(counts.replay_count)} replay_rollovers=\{reported(counts.replay_rollover_count)} unsupported_requests=\{reported(counts.unsupported_request_count)}",
+                    )
+                  }
+                  Missing | Null => ()
+                }
+              }
               Missing | Null => ()
             }
           }

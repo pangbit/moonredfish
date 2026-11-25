@@ -818,6 +818,11 @@
       "summary": "PUBLIC-EVIDENCE.md#physical-port-pcie-transaction-counters",
       "review": "../INVENTORY.md",
       "scope": "Optional PCIeMetrics embedded in an already read port resource. Reported outbound transaction counts/bytes and drops only; no traffic generation, reset, extrapolation or topology reads."
+    },
+    "readonly-160": {
+      "summary": "PUBLIC-EVIDENCE.md#physical-port-pcie-reliability-counters",
+      "review": "../INVENTORY.md",
+      "scope": "Optional PCIeErrors embedded in previously read PortMetrics, with independent exact reliability counts only. No derived diagnoses, resets or additional request."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -843,8 +848,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9723,
-      "P": 1857
+      "U": 9709,
+      "P": 1871
     }
   },
   "files": [
@@ -8246,19 +8251,19 @@
       {"kind": "field", "name": "PCIeDevice.StagedVersion", "signature": "string", "line": 219, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PCIeDevice.staged_version", "evidence": "readonly-03"},
       {"kind": "field", "name": "PCIeDevice.Status", "signature": "Status", "line": 221, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PCIeDevice.status", "evidence": "readonly-03"},
       {"kind": "field", "name": "PCIeDevice.UUID", "signature": "string", "line": 226, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PCIeDevice.uuid", "evidence": "readonly-03"},
-      {"kind": "type", "name": "PCIeErrors", "signature": "struct", "line": 492, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PCIeErrors.BadDLLPCount", "signature": "*int `json:\",omitempty\"`", "line": 501, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PCIeErrors.BadTLPCount", "signature": "*int `json:\",omitempty\"`", "line": 509, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PCIeErrors.CorrectableErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 514, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PCIeErrors.FatalErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 519, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PCIeErrors.FlowControlTimeoutErrors", "signature": "*int `json:\",omitempty\"`", "line": 525, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PCIeErrors.L0ToRecoveryCount", "signature": "*int `json:\",omitempty\"`", "line": 530, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PCIeErrors.NAKReceivedCount", "signature": "*int `json:\",omitempty\"`", "line": 537, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PCIeErrors.NAKSentCount", "signature": "*int `json:\",omitempty\"`", "line": 544, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PCIeErrors.NonFatalErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 549, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PCIeErrors.ReplayCount", "signature": "*int `json:\",omitempty\"`", "line": 556, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PCIeErrors.ReplayRolloverCount", "signature": "*int `json:\",omitempty\"`", "line": 563, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PCIeErrors.UnsupportedRequestCount", "signature": "*int `json:\",omitempty\"`", "line": 568, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "PCIeErrors", "signature": "struct", "line": 492, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortPCIeErrors (embedded port context)", "evidence": "readonly-160"},
+      {"kind": "field", "name": "PCIeErrors.BadDLLPCount", "signature": "*int `json:\",omitempty\"`", "line": 501, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortPCIeErrors.bad_dllp_count", "evidence": "readonly-160"},
+      {"kind": "field", "name": "PCIeErrors.BadTLPCount", "signature": "*int `json:\",omitempty\"`", "line": 509, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortPCIeErrors.bad_tlp_count", "evidence": "readonly-160"},
+      {"kind": "field", "name": "PCIeErrors.CorrectableErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 514, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortPCIeErrors.correctable_error_count", "evidence": "readonly-160"},
+      {"kind": "field", "name": "PCIeErrors.FatalErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 519, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortPCIeErrors.fatal_error_count", "evidence": "readonly-160"},
+      {"kind": "field", "name": "PCIeErrors.FlowControlTimeoutErrors", "signature": "*int `json:\",omitempty\"`", "line": 525, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortPCIeErrors.flow_control_timeout_errors", "evidence": "readonly-160"},
+      {"kind": "field", "name": "PCIeErrors.L0ToRecoveryCount", "signature": "*int `json:\",omitempty\"`", "line": 530, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortPCIeErrors.l0_to_recovery_count", "evidence": "readonly-160"},
+      {"kind": "field", "name": "PCIeErrors.NAKReceivedCount", "signature": "*int `json:\",omitempty\"`", "line": 537, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortPCIeErrors.nak_received_count", "evidence": "readonly-160"},
+      {"kind": "field", "name": "PCIeErrors.NAKSentCount", "signature": "*int `json:\",omitempty\"`", "line": 544, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortPCIeErrors.nak_sent_count", "evidence": "readonly-160"},
+      {"kind": "field", "name": "PCIeErrors.NonFatalErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 549, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortPCIeErrors.non_fatal_error_count", "evidence": "readonly-160"},
+      {"kind": "field", "name": "PCIeErrors.ReplayCount", "signature": "*int `json:\",omitempty\"`", "line": 556, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortPCIeErrors.replay_count", "evidence": "readonly-160"},
+      {"kind": "field", "name": "PCIeErrors.ReplayRolloverCount", "signature": "*int `json:\",omitempty\"`", "line": 563, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortPCIeErrors.replay_rollover_count", "evidence": "readonly-160"},
+      {"kind": "field", "name": "PCIeErrors.UnsupportedRequestCount", "signature": "*int `json:\",omitempty\"`", "line": 568, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortPCIeErrors.unsupported_request_count", "evidence": "readonly-160"},
       {"kind": "type", "name": "PCIeInterface", "signature": "struct", "line": 573, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PCIeInterface", "evidence": "readonly-03"},
       {"kind": "field", "name": "PCIeInterface.LanesInUse", "signature": "*int `json:\",omitempty\"`", "line": 578, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PCIeInterface.lanes_in_use", "evidence": "readonly-03"},
       {"kind": "field", "name": "PCIeInterface.MaxLanes", "signature": "*int `json:\",omitempty\"`", "line": 583, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PCIeInterface.max_lanes", "evidence": "readonly-03"},
@@ -8814,7 +8819,7 @@
       {"kind": "field", "name": "PortMetrics.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 36, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PortMetrics.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 38, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PortMetrics.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 42, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PortMetrics.PCIeErrors", "signature": "PCIeErrors", "line": 46, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "PortMetrics.PCIeErrors", "signature": "PCIeErrors", "line": 46, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortMetrics.pcie_errors", "evidence": "readonly-160"},
       {"kind": "field", "name": "PortMetrics.PCIeMetrics", "signature": "PCIeMetrics", "line": 50, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortMetrics.pcie_metrics", "evidence": "readonly-159"},
       {"kind": "field", "name": "PortMetrics.RXBytes", "signature": "*int `json:\",omitempty\"`", "line": 56, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortMetrics.rx_bytes", "evidence": "readonly-148"},
       {"kind": "field", "name": "PortMetrics.RXErrors", "signature": "*int `json:\",omitempty\"`", "line": 61, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortMetrics.rx_errors", "evidence": "readonly-148"},

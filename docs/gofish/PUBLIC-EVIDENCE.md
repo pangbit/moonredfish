@@ -2223,6 +2223,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedPortPCIeCounte
 python3 tools/test_packaged_inventory.py
 ```
 
+## Physical port PCIe reliability counters
+
+[DMTF PortMetrics v1.8.1](https://redfish.dmtf.org/schemas/v1/PortMetrics.v1_8_1.json)
+references [PCIeDevice v1.21.0 PCIeErrors](https://redfish.dmtf.org/schemas/v1/PCIeDevice.v1_21_0.json)
+for distinct link error, recovery and replay counters.
+[GoFish v0.27.0 PCIeErrors](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/pciedevice.go#L492-L569)
+and MoonRedfish preserve `9007199254740993` correctable errors and
+`9007199254740992` replays on the 64-bit fixture, independently of
+general RX errors and credit drops. MoonRedfish keeps nested absence/null
+and validates optional errors separately. The model does not interpret
+a cause, reset counters or make any additional request.
+
+```sh
+moon test port_pcie_errors_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedPortPCIeReliabilityCounters$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
