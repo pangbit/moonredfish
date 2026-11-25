@@ -2042,7 +2042,10 @@ report never infers an HTTP status or prints error codes or messages.
 An incomplete collection page is identified by its page number and path
 without a query, distinct from missing members.
 [DMTF Redfish error response format](https://redfish.dmtf.org/schemas/DSP0266_1.20.1.html#error-responses)
-Earlier readable members still appear. Undeclared links are shown separately
+Earlier readable members still appear. In a saved expanded collection, an
+unreadable inventory field in one parsed member does not hide its readable
+peers on the same page. An invalid outer collection page remains a page
+failure. Undeclared links are shown separately
 from empty collections. The archive report uses the exact volume and drive
 capacity readers, not the legacy Double inventory fields. Valid nonnegative
 integer tokens through signed 64-bit range are preserved. An unreadable

@@ -114,10 +114,14 @@ async fn[T] archive_children(
     )
     return []
   }
+  // Collect and resolve under the SDK's normal budgets, then project each
+  // archived resource independently. A malformed inline member field must
+  // not discard its otherwise valid collection page.
   let (result, diagnostic) = client.get_collection_objects_with_page_diagnostic(
-    uri, decode,
+    uri,
+    resource => resource,
   )
-  if diagnostic is Some(failure) {
+  let resources = if diagnostic is Some(failure) {
     let shown = failure.path.unwrap_or("(unavailable URI)")
     let (reason, text) = match failure.reason {
       "HTTP 404" => ("not_captured", "not captured in this snapshot")
@@ -138,6 +142,24 @@ async fn[T] archive_children(
   } else {
     archive_items(report, scope, result)
   }
+  let items = []
+  for resource in resources {
+    let item = decode(resource) catch {
+      _ => {
+        let shown = archive_path(resource.uri)
+        report.diagnostic(
+          scope,
+          "\{scope.text()} incomplete \{shown}: unreadable",
+          "member",
+          "unreadable",
+          uri=shown,
+        )
+        continue
+      }
+    }
+    items.push(item)
+  }
+  items
 }
 
 ///|

@@ -1590,8 +1590,10 @@ def check_inventory_archive(directory, native_flags, package="."):
             systems: {**collection(system), "Members@odata.nextLink": lookup_page},
             lookup_page: {"error": {"code": private, "message": private}},
             system: {"Processors": link(cpus)},
-            cpus: collection(cpus + "/0"),
-            cpus + "/0": {"ProcessorType": "CPU", "TotalCores": 16},
+            cpus: {"Members": [
+                {**link(cpus + "/bad-inline"), "Id": "bad-inline", "ProcessorType": "CPU", "TotalCores": private},
+                {**link(cpus + "/0"), "Id": "0", "ProcessorType": "CPU", "TotalCores": 16},
+            ]},
         }
         path.write_text(json.dumps({"service": private, "resources": saved_error}), encoding="utf-8")
         result = run(path, as_json=True, require_captured=True)
@@ -1601,14 +1603,18 @@ def check_inventory_archive(directory, native_flags, package="."):
         ):
             raise SystemExit("Saved error page was treated as an empty collection or leaked")
         saved_report = json.loads(result.stdout)
-        if not saved_report["incomplete"] or saved_report["records"][:2] != [
+        if not saved_report["incomplete"] or saved_report["records"][:3] != [
             {
                 "record": "diagnostic", "scope": "systems", "owner_uri": root,
                 "location": "page", "reason": "unreadable", "uri": saved_error_page, "page_number": 2,
             },
+            {
+                "record": "diagnostic", "scope": "cpu", "owner_uri": system,
+                "location": "member", "reason": "unreadable", "uri": cpus + "/bad-inline",
+            },
             {"record": "cpu", "uri": cpus + "/0", "system_uri": system, "cores": value(16)},
         ]:
-            raise SystemExit("A captured error page did not retain the earlier readable page")
+            raise SystemExit("A captured error page or inline member hid readable members")
 
         path.write_text(json.dumps({"service": private, "resources": {}}), encoding="utf-8")
         result = run(path, as_json=True, require_captured=True)
