@@ -763,6 +763,16 @@ and do not trigger alerts or actions.
 字节不补算；管理器 ECC 不等于计算主机 DIMM 错误，也不据此告警或执行动作。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#manager-reported-memory-and-ecc)
 
+`processor_statistics()` and `i2c_buses()` read optional manager-level
+CPU percentages and reported bus counters from that same resource. It
+preserves repeated bus labels as separate entries in the reported order,
+without summing them or performing any bus operation. No per-process
+arguments are read into the typed view or shown in the example.
+
+同一资源可按原值读取管理器 CPU 百分比与 I²C 计数。重复总线名称按条目和原顺序保留，
+不合计、不执行总线操作，不在类型摘要或示例中显示进程参数。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#manager-reported-processor-and-bus-summary)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

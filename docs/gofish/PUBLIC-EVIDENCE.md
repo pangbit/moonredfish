@@ -2277,6 +2277,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestManagerReportedMemoryA
 python3 tools/test_packaged_inventory.py
 ```
 
+## Manager reported processor and bus summary
+
+[DMTF ManagerDiagnosticData v1.2.3](https://redfish.dmtf.org/schemas/v1/ManagerDiagnosticData.v1_2_3.json)
+describes manager-level CPU shares and per-entry I²C counters.
+[GoFish v0.27.0 ManagerDiagnosticData](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/managerdiagnosticdata.go)
+and MoonRedfish retain `0` and `12.5` percent as independent reported
+values. Same-label bus entries remain ordered and separate; the pinned
+64-bit check preserves counts `9007199254740993` and `9007199254740992`.
+MoonRedfish validates the optional CPU and bus sections independently.
+No extra GET, bus request, per-process interpretation or automated
+decision is involved.
+
+```sh
+moon test manager_diagnostic_processor_bus_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestManagerReportedProcessorAndBusSummary$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

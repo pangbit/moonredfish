@@ -298,6 +298,11 @@ fn inventory_snapshot() -> Map[String, Json] {
           "UsedBytes":671088640,"SharedBytes":null,"BuffersAndCacheBytes":268435456,
         },
         "MemoryECCStatistics":{"CorrectableECCErrorCount":3,"UncorrectableECCErrorCount":0},
+        "ProcessorStatistics":{"KernelPercent":0,"UserPercent":12.5},
+        "I2CBuses":[
+          {"I2CBusName":"shared-label","BusErrorCount":0,"NACKCount":null,"TotalTransactionCount":18},
+          {"I2CBusName":"shared-label","NACKCount":3,"TotalTransactionCount":9},
+        ],
         "TopProcesses":[{"CommandLine":"synthetic-private-process-details"}],
       },
     ),

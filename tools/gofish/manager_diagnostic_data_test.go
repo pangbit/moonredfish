@@ -112,3 +112,41 @@ func TestManagerReportedMemoryAndECCSummary(t *testing.T) {
 		t.Fatalf("unexpected computed memory, host call, or field presence: %+v %v", mem, f.calls)
 	}
 }
+
+func TestManagerReportedProcessorAndBusSummary(t *testing.T) {
+	const manager = "/redfish/v1/Managers/demo"
+	const diagnostic = manager + "/Telemetry/diagnostics"
+	first, second := int64(9007199254740993), int64(9007199254740992)
+	if strconv.IntSize < 64 {
+		first, second = 33, 32
+	}
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+		manager: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{"ManagerDiagnosticData":{"@odata.id":%q}}`, diagnostic)),
+		diagnostic: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{
+			"ProcessorStatistics":{"KernelPercent":0,"UserPercent":12.5},"I2CBuses":[
+				{"I2CBusName":"shared-label","BusErrorCount":0,"NACKCount":null,"TotalTransactionCount":%d},
+				{"I2CBusName":"shared-label","NACKCount":3,"TotalTransactionCount":%d}]
+		}`, first, second)),
+	}}
+	owner, err := schemas.GetManager(f, manager)
+	if err != nil {
+		t.Fatal(err)
+	}
+	value, err := owner.ManagerDiagnosticData()
+	if err != nil || value == nil || len(value.I2CBuses) != 2 {
+		t.Fatalf("expected reported manager CPU and bus telemetry: %+v %v", value, err)
+	}
+	cpu := value.ProcessorStatistics
+	if cpu.KernelPercent == nil || *cpu.KernelPercent != 0 || cpu.UserPercent == nil || *cpu.UserPercent != 12.5 {
+		t.Fatalf("unexpected reported CPU proportions: %+v", cpu)
+	}
+	a, b := value.I2CBuses[0], value.I2CBuses[1]
+	if a.I2CBusName != "shared-label" || b.I2CBusName != a.I2CBusName ||
+		a.BusErrorCount == nil || *a.BusErrorCount != 0 || a.NACKCount != nil ||
+		a.TotalTransactionCount == nil || int64(*a.TotalTransactionCount) != first ||
+		b.BusErrorCount != nil || b.NACKCount == nil || *b.NACKCount != 3 ||
+		b.TotalTransactionCount == nil || int64(*b.TotalTransactionCount) != second ||
+		!slices.Equal(f.calls, []string{manager, diagnostic}) {
+		t.Fatalf("unexpected bus order, counters/presence, or extra request: %+v %+v %v", a, b, f.calls)
+	}
+}

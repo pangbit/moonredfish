@@ -616,6 +616,27 @@ async fn main {
               )
             Missing | Null => ()
           }
+          try data.processor_statistics() catch {
+            error => println("  Manager processor " + inventory_error(error))
+          } noraise {
+            Value(cpu) =>
+              println(
+                "  manager_cpu_kernel_percent=\{reported(cpu.kernel_percent)} user_percent=\{reported(cpu.user_percent)}",
+              )
+            Missing | Null => ()
+          }
+          try data.i2c_buses() catch {
+            error =>
+              println("  Manager bus statistics " + inventory_error(error))
+          } noraise {
+            Value(buses) =>
+              for index, bus in buses {
+                println(
+                  "  manager_i2c_entry=\{index} name=\{reported(bus.name)} transactions=\{reported(bus.total_transaction_count)} bus_errors=\{reported(bus.bus_error_count)} nacks=\{reported(bus.nack_count)}",
+                )
+              }
+            Missing | Null => ()
+          }
         }
         Missing | Null => ()
       }

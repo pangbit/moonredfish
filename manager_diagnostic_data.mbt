@@ -118,3 +118,49 @@ pub fn ManagerDiagnosticData::memory_ecc_statistics(
     }
   })
 }
+
+///|
+/// Reported CPU time shares of this manager, not host or per-process CPU usage.
+pub struct ManagerProcessorStatistics {
+  kernel_percent : Field[Double]
+  user_percent : Field[Double]
+}
+
+///|
+/// Reported counters for one manager I2C diagnostic entry.
+pub struct ManagerI2CBusStatistics {
+  name : Field[String]
+  bus_error_count : Field[Int64]
+  nack_count : Field[Int64]
+  total_transaction_count : Field[Int64]
+}
+
+///|
+/// Reads the manager's optional reported kernel and user CPU percentages.
+pub fn ManagerDiagnosticData::processor_statistics(
+  self : ManagerDiagnosticData,
+) -> Field[ManagerProcessorStatistics] raise RedfishError {
+  read_field(self.resource.json, "ProcessorStatistics", value => {
+    {
+      kernel_percent: read_field(value, "KernelPercent", number_value),
+      user_percent: read_field(value, "UserPercent", number_value),
+    }
+  })
+}
+
+///|
+/// Reads already reported bus entries in source order, without bus or network I/O.
+pub fn ManagerDiagnosticData::i2c_buses(
+  self : ManagerDiagnosticData,
+) -> Field[Array[ManagerI2CBusStatistics]] raise RedfishError {
+  read_array(self.resource.json, "I2CBuses", value => {
+    {
+      name: read_field(value, "I2CBusName", string_value),
+      bus_error_count: read_field(value, "BusErrorCount", model_integer),
+      nack_count: read_field(value, "NACKCount", model_integer),
+      total_transaction_count: read_field(
+        value, "TotalTransactionCount", model_integer,
+      ),
+    }
+  })
+}
