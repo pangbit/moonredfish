@@ -742,6 +742,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "B",
         "CoolingLoopType": "TCS",
+        "Links": { "Chassis": link(bay), "Facility": link(facilities + "/B") },
         "SupplyEquipmentNames": ["Demo CDU 2", null, "", "Demo CDU 1"],
         "ConsumingEquipmentNames": ["Demo chassis B", "Demo chassis A"],
         "CoolantLevelPercent": { "Reading": 89.5 },
@@ -1383,6 +1384,7 @@ fn inventory_snapshot() -> Map[String, Json] {
           "Facility": link(facilities + "/B"),
           "PowerDistribution": link(rack_pdus + "/B"),
           "PowerOutlets": [link(floor_pdus + "/B/ExternalOutlets/0")],
+          "ConnectedCoolingLoops": [link(equipment_loops + "/B")],
         },
         "PowerSubsystem": link(power),
         "ThermalSubsystem": link(thermal),

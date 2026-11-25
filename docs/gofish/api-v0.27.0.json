@@ -923,6 +923,11 @@
       "summary": "PUBLIC-EVIDENCE.md#chassis-direct-fan-and-power-supply-links",
       "review": "../INVENTORY.md",
       "scope": "Direct modern chassis fan and power supply summaries, distinct from subsystem or legacy data"
+    },
+    "readonly-181": {
+      "summary": "PUBLIC-EVIDENCE.md#cooling-loop-connectivity-and-placement",
+      "review": "../INVENTORY.md",
+      "scope": "Separate direct chassis cooling-loop connections and loop-declared physical containers; no connector or recursive reads"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -948,8 +953,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9628,
-      "P": 1952
+      "U": 9625,
+      "P": 1955
     }
   },
   "files": [
@@ -2948,7 +2953,7 @@
       {"kind": "method", "name": "*Chassis.Cables", "signature": "func() ([]*Cable, error)", "line": 825, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Chassis.Certificates", "signature": "func() ([]*Certificate, error)", "line": 950, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Chassis.ComputerSystems", "signature": "func() ([]*ComputerSystem, error)", "line": 830, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ChassisInfo.contained_systems and ChassisInfo.contained_system_uris", "evidence": "readonly-168"},
-      {"kind": "method", "name": "*Chassis.ConnectedCoolingLoops", "signature": "func() ([]*CoolingLoop, error)", "line": 835, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Chassis.ConnectedCoolingLoops", "signature": "func() ([]*CoolingLoop, error)", "line": 835, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ChassisInfo.connected_cooling_loops and ChassisInfo.connected_cooling_loop_uris", "evidence": "readonly-181"},
       {"kind": "method", "name": "*Chassis.ContainedBy", "signature": "func() (*Chassis, error)", "line": 840, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ChassisInfo.parent_chassis and ChassisInfo.parent_chassis_uri", "evidence": "readonly-167"},
       {"kind": "method", "name": "*Chassis.Contains", "signature": "func() ([]*Chassis, error)", "line": 848, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ChassisInfo.child_chassis and ChassisInfo.child_chassis_uris", "evidence": "readonly-167"},
       {"kind": "method", "name": "*Chassis.Controls", "signature": "func() ([]*Control, error)", "line": 958, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -4237,8 +4242,8 @@
       {"kind": "type", "name": "ValveStateReason", "signature": "string", "line": 39, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
     {"path": "schemas/coolingloop.go", "package": "schemas", "sha256": "bf9f68be6482b96a160ae43cf52677e4d949d02ee649b14f6b6157642ee02d7b", "schema": "http://redfish.dmtf.org/schemas/v1/CoolingLoop.v1_1_0.json", "release": "2025.3", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
-      {"kind": "method", "name": "*CoolingLoop.Chassis", "signature": "func() (*Chassis, error)", "line": 176, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*CoolingLoop.Facility", "signature": "func() (*Facility, error)", "line": 184, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*CoolingLoop.Chassis", "signature": "func() (*Chassis, error)", "line": 176, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "CoolingLoop.containing_chassis and CoolingLoop.containing_chassis_uri", "evidence": "readonly-181"},
+      {"kind": "method", "name": "*CoolingLoop.Facility", "signature": "func() (*Facility, error)", "line": 184, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "CoolingLoop.containing_facility and CoolingLoop.containing_facility_uri", "evidence": "readonly-181"},
       {"kind": "method", "name": "*CoolingLoop.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 192, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*CoolingLoop.PrimaryCoolantConnectors", "signature": "func() ([]*CoolantConnector, error)", "line": 197, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::primary_coolant_connectors; CoolingLoop::primary_coolant_connectors", "evidence": "readonly-104"},
       {"kind": "method", "name": "*CoolingLoop.SecondaryCoolantConnectors", "signature": "func() ([]*CoolantConnector, error)", "line": 205, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::secondary_coolant_connectors; CoolingLoop::secondary_coolant_connectors", "evidence": "readonly-104"},

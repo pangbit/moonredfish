@@ -957,6 +957,17 @@ observed declarations separately from its subsystem inventory.
 子系统推断或补查。快照将这些声明与子系统清单分别显示。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-direct-fan-and-power-supply-links)
 
+`chassis.connected_cooling_loop_uris()` describes a direct connection.
+The loop's `containing_chassis_uri()` and `containing_facility_uri()`
+describe its separately declared physical locations. Each has a scoped
+explicit summary read. A connected chassis need not contain the loop;
+the snapshot keeps these roles separate and does not infer or traverse
+relationships from them.
+
+机箱连接的冷却回路与回路自身的物理机箱、设施是不同关系；按各自直接声明读取，
+不互相推断，也不自动查询下级设备。示例分别显示连接与物理位置。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#cooling-loop-connectivity-and-placement)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

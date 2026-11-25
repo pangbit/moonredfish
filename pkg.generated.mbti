@@ -677,6 +677,8 @@ pub struct ChassisInfo {
 pub async fn ChassisInfo::assembly(Self, Client) -> Field[Assembly]
 pub async fn ChassisInfo::child_chassis(Self, Client) -> TypedCollection[Self]
 pub fn ChassisInfo::child_chassis_uris(Self) -> Field[Array[String]] raise RedfishError
+pub fn ChassisInfo::connected_cooling_loop_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn ChassisInfo::connected_cooling_loops(Self, Client) -> TypedCollection[CoolingLoop]
 pub fn ChassisInfo::contained_manager_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn ChassisInfo::contained_managers(Self, Client) -> TypedCollection[ManagerInfo]
 pub fn ChassisInfo::contained_system_uris(Self) -> Field[Array[String]] raise RedfishError
@@ -993,6 +995,10 @@ pub struct CoolingLoop {
   status : Field[Health]
 }
 pub fn CoolingLoop::consuming_equipment_name_entries(Self) -> Field[Array[Field[String]]] raise RedfishError
+pub async fn CoolingLoop::containing_chassis(Self, Client) -> Field[ChassisInfo]
+pub fn CoolingLoop::containing_chassis_uri(Self) -> Field[String] raise RedfishError
+pub async fn CoolingLoop::containing_facility(Self, Client) -> Field[Facility]
+pub fn CoolingLoop::containing_facility_uri(Self) -> Field[String] raise RedfishError
 pub async fn CoolingLoop::primary_coolant_connectors(Self, Client) -> TypedCollection[CoolantConnector]
 pub async fn CoolingLoop::secondary_coolant_connectors(Self, Client) -> TypedCollection[CoolantConnector]
 pub fn CoolingLoop::supply_equipment_name_entries(Self) -> Field[Array[Field[String]]] raise RedfishError

@@ -1006,6 +1006,20 @@ async fn main {
         println(
           "    supply_equipment=\{reported_nullable_names(cooling.supply_equipment_name_entries())} consuming_equipment=\{reported_nullable_names(cooling.consuming_equipment_name_entries())}",
         )
+        try cooling.containing_chassis_uri() catch {
+          error =>
+            println("    Loop physical chassis " + inventory_error(error))
+        } noraise {
+          Value(path) => println("    Declared loop enclosure chassis " + path)
+          Missing | Null => ()
+        }
+        try cooling.containing_facility_uri() catch {
+          error =>
+            println("    Loop physical facility " + inventory_error(error))
+        } noraise {
+          Value(path) => println("    Declared loop enclosure facility " + path)
+          Missing | Null => ()
+        }
         print_connectors("primary", cooling.primary_coolant_connectors(client))
         print_connectors(
           "secondary",
@@ -1611,6 +1625,9 @@ async fn main {
     })
     print_declared_role_uris("  ", "supplying power supply", () => {
       chassis.power_supply_uris()
+    })
+    print_declared_role_uris("  ", "connected cooling loop", () => {
+      chassis.connected_cooling_loop_uris()
     })
     print_chassis_cooling_links(chassis, cooling_snapshot)
     try chassis.assembly(client) catch {

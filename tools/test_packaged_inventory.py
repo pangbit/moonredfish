@@ -188,6 +188,8 @@ def check_inventory(output):
         "  Cooling loop /redfish/v1/ThermalEquipment/plant/CoolingLoops/B type=TCS health=OK",
         "    level_percent=89.5 level_status=OK quality=Warning rated_flow_L_per_min=12.5 rated_pressure_kPa=100",
         '    supply_equipment=["Demo CDU 2",null,"","Demo CDU 1"] consuming_equipment=["Demo chassis B","Demo chassis A"]',
+        "    Declared loop enclosure chassis /redfish/v1/Chassis/bay",
+        "    Declared loop enclosure facility /redfish/v1/Facilities/catalog/B",
         'failed to retrieve some items: [{"link":"/redfish/v1/ThermalEquipment/plant/CoolingLoops/B/SupplyPorts/unavailable","error":"HTTP 404"}]',
         "    primary coolant connector /redfish/v1/ThermalEquipment/plant/CoolingLoops/B/SupplyPorts/0 flow_L_per_min=7.25 heat_removed_kW=1.5 health=OK",
         "    primary coolant connector /redfish/v1/ThermalEquipment/plant/CoolingLoops/B/SupplyPorts/1 flow_L_per_min=null heat_removed_kW=not reported health=not reported",
@@ -613,6 +615,11 @@ def check_inventory(output):
         ] if header == shared else []
         if component_links != expected:
             raise SystemExit(f"Unexpected direct fan or supply links for {header}")
+    for header in (bay, shared, rack):
+        loop_edges = [line for line in sections[header] if line.startswith("  Declared connected cooling loop ")]
+        expected = ["  Declared connected cooling loop /redfish/v1/ThermalEquipment/plant/CoolingLoops/B"] if header == rack else []
+        if loop_edges != expected:
+            raise SystemExit(f"Unexpected linked cooling loops for {header}")
     assembly = [
         "  Assembly /redfish/v1/Chassis/rack/Parts/catalog reported_count=2",
         "    Part member=0 model=Demo system board part_number=DEMO-B-1 sku=DEMO-BOARD-SKU health=OK",

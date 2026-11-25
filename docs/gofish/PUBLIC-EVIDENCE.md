@@ -2608,6 +2608,26 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestChassis(DirectModernFa
 python3 tools/test_packaged_inventory.py
 ```
 
+## Cooling loop connectivity and placement
+
+[DMTF Chassis v1.27.0](https://redfish.dmtf.org/schemas/v1/Chassis.v1_27_0.json)
+and [DMTF CoolingLoop v1.1.0](https://redfish.dmtf.org/schemas/v1/CoolingLoop.v1_1_0.json)
+distinguish connecting a chassis from the loop's own physical chassis
+and facility. MoonRedfish and the pinned
+[chassis getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/chassis.go#L834-L838)
+and [loop getters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/coolingloop.go#L175-L190)
+read only the requested scope. The fixture has two different chassis,
+independent facility placement, a middle loop 404 by URI, and an observed
+zero. Null and absent containers yield no inferred request. No connector
+or transitive links are traversed by these getters; the example prints
+declared addresses.
+
+```sh
+moon test cooling_loop_placement_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestCoolingLoop(ConnectivityAndPhysicalPlacement|PlacementDoesNotFallback)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
