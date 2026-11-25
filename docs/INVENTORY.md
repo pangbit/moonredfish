@@ -1240,6 +1240,15 @@ allocated volumes or metrics.
 不访问容量来源、后端设备、已分配卷或指标。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-storage-pool-capacities)
 
+`pool.remaining_capacity_percent()` reads the integer reported on that
+pool, independently of capacity bytes and the presence of metrics. Missing,
+null and zero are distinct; it does not calculate a fallback, inspect backing
+capacity sources, or check available storage.
+
+池的剩余百分比按该池原报告读取，独立于容量字节和指标。未报告、null、零分别保留；
+不推算、不查询容量来源或检查可用空间。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-pool-remaining-percentage)
+
 A computer system's storage subsystem can separately declare pools.
 `storage.storage_pools_uri()` reports that subsystem's own collection URI
 and `storage.storage_pools(client)` returns the same typed pool summaries.

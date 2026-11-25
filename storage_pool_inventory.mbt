@@ -111,3 +111,11 @@ pub async fn Storage::storage_pools(
     Resource::storage_pool,
   )
 }
+
+///|
+/// Returns the storage pool's reported remaining percentage without deriving it.
+pub fn StoragePool::remaining_capacity_percent(
+  self : StoragePool,
+) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "RemainingCapacityPercent", model_integer)
+}

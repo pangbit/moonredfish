@@ -460,13 +460,14 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id":"B", "Status":{"Health":"Warning"}, "AllocatedVolumes":link(pool_volumes),
         "Metrics":link(pool_metrics),
+        "RemainingCapacityPercent": 50,
         "Capacity": {
           "Data": {"AllocatedBytes":1073741824, "ConsumedBytes":536870912, "GuaranteedBytes":0, "ProvisionedBytes":null},
           "Metadata": {"ConsumedBytes":32}, "Snapshot":null, "IsThinProvisioned":false,
         },
       },
     ),
-    (service_pools + "/A", {"Id":"A", "Capacity":null, "AllocatedVolumes":null}),
+    (service_pools + "/A", {"Id":"A", "Capacity":null, "RemainingCapacityPercent":null, "AllocatedVolumes":null}),
     (
       pool_metrics,
       {
@@ -1341,6 +1342,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id":"B", "Status":{"Health":"OK"},
         "Capacity":{"Data":{"AllocatedBytes":3221225472,"ConsumedBytes":1073741824}},
+        "RemainingCapacityPercent": 67,
         "Links": {
           "DedicatedSpareDrives": [link(rack + "/Drives/pool-spare")],
           "SpareResourceSets": [link(local_spare_sets + "/B"), link(local_spare_sets + "/A")],

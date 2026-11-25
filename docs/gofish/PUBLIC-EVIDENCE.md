@@ -2997,6 +2997,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestFileSystem(ReportsAcce
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported storage pool remaining percentage
+
+[Swordfish StoragePool v1.9.0](https://redfish.dmtf.org/schemas/swordfish/v1/StoragePool.v1_9_0.json)
+and [pinned GoFish](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storagepool.go#L204-L209)
+describe the pool's separate, integer `RemainingCapacityPercent`.
+The synthetic read keeps the reported zero and does not compute a fallback
+from available byte counters. MoonRedfish distinguishes missing from null;
+the GoFish pointer reads both as nil. The SDK only reads the requested pool,
+not its metric, backing-source or allocation links. The snapshot shows the
+reported percentage under the declaring service and system subsystem pools.
+
+```sh
+moon test storage_pool_remaining_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStoragePool(UsesReportedRemainingPercent|DoesNotDeriveRemainingPercent)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

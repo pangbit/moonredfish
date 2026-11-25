@@ -646,6 +646,20 @@ fn print_spare_resource_set_summary(
 }
 
 ///|
+fn print_pool_remaining_capacity(
+  pool : @moonredfish.StoragePool,
+  indentation : String,
+) -> Unit {
+  println(
+    indentation +
+    "remaining_capacity_percent=\{reported(pool.remaining_capacity_percent())}",
+  ) catch {
+    error =>
+      println(indentation + "Pool remaining capacity " + inventory_error(error))
+  }
+}
+
+///|
 async fn print_pool_topology(
   client : @moonredfish.Client,
   pool : @moonredfish.StoragePool,
@@ -1333,6 +1347,7 @@ async fn main {
         Missing => println("    capacity not reported")
         Null => println("    capacity null")
       }
+      print_pool_remaining_capacity(pool, "    ")
       try pool.metrics(client) catch {
         error => println("    Pool metrics " + inventory_error(error))
       } noraise {
@@ -1722,6 +1737,7 @@ async fn main {
               pool.dedicated_spare_drive_uris()
             })
             print_pool_topology(client, pool, "      ")
+            print_pool_remaining_capacity(pool, "      ")
           }
       }
     }
