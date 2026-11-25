@@ -3271,6 +3271,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReadsOnlyCurren
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported volume capacity breakdown
+
+[Swordfish Volume v1.10.2](https://redfish.dmtf.org/schemas/swordfish/v1/Volume.v1_10_2.json)
+and the [pinned GoFish fields](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/volume.go#L394-L405)
+report allocated-capacity categories separately from raw size;
+the [percentage field](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/volume.go#L543-L548)
+is also a separate observation. The fixture retains exact raw category
+bytes (including beyond 2^53) and a reported remaining percent rather
+than deriving either from the other. MoonRedfish distinguishes missing
+and null where GoFish reports zero-valued objects or nil pointers.
+Neither client visits sources or metrics to fill missing data.
+
+```sh
+moon test volume_capacity_breakdown_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReportsCapacityBreakdownAndPercent|DoesNotDeriveRemainingCapacity)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

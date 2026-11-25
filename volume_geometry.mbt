@@ -26,3 +26,19 @@ pub fn Resource::volume_capacity_bytes_exact(
 ) -> Field[Int64] raise RedfishError {
   read_field(self.json, "CapacityBytes", exact_capacity_byte_count)
 }
+
+///|
+/// Returns the volume's reported capacity categories, independent of its raw size.
+pub fn Volume::capacity_breakdown(
+  self : Volume,
+) -> Field[StoragePoolCapacity] raise RedfishError {
+  read_field(self.resource.json, "Capacity", parse_storage_pool_capacity)
+}
+
+///|
+/// Returns the reported remaining percentage, without computing a fallback.
+pub fn Volume::remaining_capacity_percent(
+  self : Volume,
+) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "RemainingCapacityPercent", model_integer)
+}

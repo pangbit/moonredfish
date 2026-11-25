@@ -2914,6 +2914,7 @@ pub struct Volume {
   status : Field[Health]
 }
 pub fn Volume::block_size_bytes(Self) -> Field[Int64] raise RedfishError
+pub fn Volume::capacity_breakdown(Self) -> Field[StoragePoolCapacity] raise RedfishError
 pub fn Volume::capacity_sources(Self) -> Field[Array[StorageCapacitySource]] raise RedfishError
 pub fn Volume::capacity_sources_count(Self) -> Field[Int64] raise RedfishError
 pub async fn Volume::class_of_service(Self, Client) -> Field[ClassOfService]
@@ -2929,6 +2930,7 @@ pub fn Volume::operation_observations(Self) -> Field[Array[VolumeOperationObserv
 pub async fn Volume::providing_storage_pool(Self, Client) -> Field[StoragePool]
 pub fn Volume::providing_storage_pool_uri(Self) -> Field[String] raise RedfishError
 pub fn Volume::read_cache_policy(Self) -> Field[String] raise RedfishError
+pub fn Volume::remaining_capacity_percent(Self) -> Field[Int64] raise RedfishError
 pub fn Volume::remote_replica_target_uris(Self) -> Field[Array[Field[String]]] raise RedfishError
 pub fn Volume::replica_target_uris(Self) -> Field[Array[String]] raise RedfishError
 pub fn Volume::replica_targets_count(Self) -> Field[Int64] raise RedfishError

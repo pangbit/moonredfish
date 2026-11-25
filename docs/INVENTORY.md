@@ -1449,6 +1449,16 @@ format a namespace.
 不用可选格式清单、旧格式代码或卷块大小补值，不选择格式或执行格式化。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-active-nvme-lba-format)
 
+`volume.capacity_breakdown()` reports Data, Metadata and Snapshot
+categories and the thin-provisioning flag independently of the
+volume's raw `CapacityBytes`. `remaining_capacity_percent()` reads a
+separate reported percent without calculating used or available space.
+Neither read opens sources, pools or metrics to replace missing fields.
+
+卷容量分类（数据、元数据、快照、精简配置状态）与容量大小和剩余百分比分别取原报告。
+不计算或补齐，也不访问容量来源、池或指标。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-capacity-breakdown)
+
 `volume.metrics(client)` reads the selected logical volume's declared
 metrics independently of any pool, controller or drive. It exposes reported
 lifetime I/O errors, current saved bytes and optional nested I/O totals as

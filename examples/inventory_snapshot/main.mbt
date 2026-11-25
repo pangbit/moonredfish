@@ -730,6 +730,36 @@ fn print_volume_nvme_namespace(
 }
 
 ///|
+fn print_volume_capacity_breakdown(
+  volume : @moonredfish.Volume,
+  indent : String,
+) -> Unit {
+  try volume.capacity_breakdown() catch {
+    error =>
+      println(indent + "Volume capacity breakdown " + inventory_error(error))
+  } noraise {
+    Value(capacity) => {
+      println(
+        indent +
+        "volume_capacity thin_provisioned=\{reported(capacity.is_thin_provisioned)}",
+      )
+      print_pool_capacity_bucket(indent + "  ", "data", capacity.data)
+      print_pool_capacity_bucket(indent + "  ", "metadata", capacity.metadata)
+      print_pool_capacity_bucket(indent + "  ", "snapshot", capacity.snapshot)
+    }
+    Null => println(indent + "volume_capacity=null")
+    Missing => ()
+  }
+  try volume.remaining_capacity_percent() catch {
+    error =>
+      println(indent + "Volume remaining capacity " + inventory_error(error))
+  } noraise {
+    Missing => ()
+    value => println(indent + "remaining_capacity_percent=\{reported(value)}")
+  }
+}
+
+///|
 fn print_volume_geometry(volume : @moonredfish.Volume, indent : String) -> Unit {
   try {
     let block = volume.block_size_bytes()
@@ -1614,6 +1644,7 @@ async fn main {
         "  Service volume \{volume.resource.uri} capacity_bytes=\{reported(volume.capacity_bytes)} raid=\{reported(volume.raid_type)} volume_type=\{reported(volume.volume_type)}",
       )
       print_volume_geometry(volume, "    ")
+      print_volume_capacity_breakdown(volume, "    ")
       print_volume_nvme_namespace(volume, "    ")
       print_volume_providing_pool(volume, "    ")
       print_volume_class_of_service(client, volume, "    ")
@@ -1971,6 +2002,7 @@ async fn main {
           "    Volume \{volume.resource.uri} \{reported(volume.raid_type)}",
         )
         print_volume_geometry(volume, "      ")
+        print_volume_capacity_breakdown(volume, "      ")
         print_volume_nvme_namespace(volume, "      ")
         print_volume_providing_pool(volume, "      ")
         print_volume_class_of_service(client, volume, "      ")

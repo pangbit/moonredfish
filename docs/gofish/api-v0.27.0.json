@@ -1113,6 +1113,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-active-nvme-lba-format",
       "review": "../INVENTORY.md",
       "scope": "Reported current LBAFormat data and metadata bytes, without capability fallback"
+    },
+    "readonly-219": {
+      "summary": "PUBLIC-EVIDENCE.md#reported-volume-capacity-breakdown",
+      "review": "../INVENTORY.md",
+      "scope": "Reported volume capacity categories and independent remaining percentage"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1138,8 +1143,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9522,
-      "P": 2058
+      "U": 9520,
+      "P": 2060
     }
   },
   "files": [
@@ -13034,7 +13039,7 @@
       {"kind": "field", "name": "Volume.ALUA", "signature": "ALUA", "line": 381, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Volume.AccessCapabilities", "signature": "[]StorageAccessCapability", "line": 385, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Volume.BlockSizeBytes", "signature": "*int `json:\",omitempty\"`", "line": 393, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::block_size_bytes", "evidence": "readonly-215"},
-      {"kind": "field", "name": "Volume.Capacity", "signature": "Capacity", "line": 398, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Volume.Capacity", "signature": "Capacity", "line": 398, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::capacity_breakdown", "evidence": "readonly-219"},
       {"kind": "field", "name": "Volume.CapacityBytes", "signature": "*int `json:\",omitempty\"`", "line": 400, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume.capacity_bytes; Resource::volume_capacity_bytes_exact", "evidence": "readonly-216"},
       {"kind": "field", "name": "Volume.CapacitySources", "signature": "[]CapacitySource", "line": 406, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::capacity_sources", "evidence": "readonly-206"},
       {"kind": "field", "name": "Volume.CapacitySourcesCount", "signature": "int `json:\"CapacitySources@odata.count\"`", "line": 408, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::capacity_sources_count", "evidence": "readonly-206"},
@@ -13067,7 +13072,7 @@
       {"kind": "field", "name": "Volume.RawData", "signature": "[]byte", "line": 657, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Volume.ReadCachePolicy", "signature": "ReadCachePolicyType", "line": 536, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::read_cache_policy", "evidence": "readonly-213"},
       {"kind": "field", "name": "Volume.RecoverableCapacitySourceCount", "signature": "*int `json:\",omitempty\"`", "line": 542, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Volume.RemainingCapacityPercent", "signature": "*int `json:\",omitempty\"`", "line": 548, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Volume.RemainingCapacityPercent", "signature": "*int `json:\",omitempty\"`", "line": 548, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::remaining_capacity_percent", "evidence": "readonly-219"},
       {"kind": "field", "name": "Volume.RemoteReplicaTargets", "signature": "[]string", "line": 554, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::remote_replica_target_uris", "evidence": "readonly-209"},
       {"kind": "field", "name": "Volume.ReplicaInfo", "signature": "ReplicaInfo", "line": 559, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Volume.ReplicaTargets", "signature": "[]Entity", "line": 564, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::replica_target_uris", "evidence": "readonly-209"},
