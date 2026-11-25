@@ -676,6 +676,9 @@ def check_inventory(output):
     capability_line = f'Controller {controller} controller_protocols=["PCIe"] device_protocols=["SAS","SATA"] raid_types=["RAID1",null,"RAID5"]'
     if output.splitlines().count(capability_line) != 1:
         raise SystemExit("Unexpected storage controller capability observations")
+    cache_line = f"Controller {controller} cache_total_MiB=2048 cache_persistent_MiB=0 cache_health=Warning"
+    if output.splitlines().count(cache_line) != 1:
+        raise SystemExit("Unexpected storage controller cache observations")
     controller_metrics = [
         f"Controller metrics {controller} via {controller}/Telemetry/errors",
         "  correctable_ECC=19 uncorrectable_ECC=0",

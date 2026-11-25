@@ -3390,6 +3390,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageController(Repo
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported storage controller cache summary
+
+[DMTF StorageController v1.11.0](https://redfish.dmtf.org/schemas/v1/StorageController.v1_11_0.json)
+and the [pinned GoFish cache type](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storage.go#L798-L814)
+provide total and persistent mebibytes and separate status. The
+example retains zero persistent MiB with nonzero total, and the
+synthetic check keeps different controller and cache health values.
+MoonRedfish preserves separate missing and null states; GoFish's
+unsigned pointers and status object do not. No device or volume is
+read to supply these values.
+
+```sh
+moon test storage_controller_cache_summary_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageController(ReportsCacheSizesAndHealth|CacheSummaryDoesNotDeriveFields)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

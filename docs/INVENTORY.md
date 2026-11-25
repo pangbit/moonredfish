@@ -495,6 +495,15 @@ or a legacy embedded controller to fill missing values.
 不访问设备或借旧内嵌控制器补值。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-controller-protocols-and-raid-capabilities)
 
+`controller.cache_summary()` reads the inline total and persistent
+cache sizes in MiB and the cache's own health. It does not calculate a
+size, assume persistence, replace the controller's health, or change
+caching. Missing, null and reported zero remain separate.
+
+控制器缓存总量、持久部分（MiB）及缓存健康各取报告，不推算、不替代控制器健康、不修改策略；
+未报告、null 和零分别保留。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-controller-cache-summary)
+
 Use `controller.metrics(client)` on a controller from `volume.controllers(client)`
 to follow that controller's advertised metrics resource. ECC and parity counts
 describe controller memory, not attached drive media. State-change count is

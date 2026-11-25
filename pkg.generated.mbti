@@ -2653,11 +2653,18 @@ pub struct StorageController {
   status : Field[Health]
 }
 pub async fn StorageController::assembly(Self, Client) -> Field[Assembly]
+pub fn StorageController::cache_summary(Self) -> Field[StorageControllerCacheSummary] raise RedfishError
 pub async fn StorageController::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub async fn StorageController::metrics(Self, Client) -> Field[StorageControllerMetrics]
 pub fn StorageController::supported_controller_protocols(Self) -> Field[Array[String]] raise RedfishError
 pub fn StorageController::supported_device_protocols(Self) -> Field[Array[String]] raise RedfishError
 pub fn StorageController::supported_raid_types(Self) -> Field[Array[Field[String]]] raise RedfishError
+
+pub struct StorageControllerCacheSummary {
+  total_size_mib : Field[UInt64]
+  persistent_size_mib : Field[UInt64]
+  status : Field[Health]
+}
 
 pub struct StorageControllerMetrics {
   resource : Resource

@@ -1585,6 +1585,10 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Metrics": link(controller_metrics),
         "SupportedControllerProtocols": ["PCIe"],
         "SupportedDeviceProtocols": ["SAS", "SATA"],
+        "CacheSummary": {
+          "TotalCacheSizeMiB": 2048, "PersistentCacheSizeMiB": 0,
+          "Status": { "Health": "Warning" },
+        },
         "SupportedRAIDTypes": ["RAID1", null, "RAID5"],
         "EnvironmentMetrics": link(controller_environment),
         "Assembly": link(controller_assembly),
