@@ -402,6 +402,16 @@ Location and other unsupported member fields are preserved in the member JSON.
 服务端顺序保留，报告总数不由数组长度推断。二进制数据 URI 只保留为元数据，不下载或写入。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-assembly-parts)
 
+Processors, memory modules, drives and storage controllers also expose
+`component.assembly(client)` for their own declared catalog. A missing
+component catalog does not fall back to the chassis catalog. The example
+keeps reported part identifiers grouped by the exact catalog URI and reads
+no binary image.
+
+处理器、DIMM、磁盘或存储控制器可分别读取自己明确声明的部件清单。不用机箱清单推断单个
+部件的件号，也不跟读声明的二进制 URI。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#compute-and-storage-assembly-catalogs)
+
 For physical containment, call `system.chassis_links()` on each system from
 `list_systems(root)`. It reads the declared `Links.Chassis` URIs from that
 system's response. Match those URIs against `chassis.resource.uri` from one

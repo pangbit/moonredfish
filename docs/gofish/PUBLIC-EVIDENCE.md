@@ -995,6 +995,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestChassisAssemblyInvento
 python3 tools/test_packaged_inventory.py
 ```
 
+## Compute and storage assembly catalogs
+
+The pinned [processor](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/processor.go#L757-L761),
+[memory](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/memory.go#L928-L932),
+[drive](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/drive.go#L776-L780)
+and [controller](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storagecontroller.go#L434-L438)
+read their own advertised Assembly resources. Both synthetic readers retain
+each owner's distinct part record and declared binary-data URI, with no image
+request. The MoonRedfish fixture separately checks unreported catalogs and
+one-time expanded data. The packaged snapshot shows each catalog's own part
+number, without substituting chassis assembly data.
+
+```sh
+moon test component_assembly_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestComputeStorageComponentAssembly$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

@@ -133,6 +133,17 @@ def check_inventory(output):
     ]:
         if output.count(head) != 1 or f"{head}\n{readings}\n" not in output:
             raise SystemExit(f"Missing independent environment readings for {head}")
+    for head, indent, model, part in [
+        ("    CPU assembly /redfish/v1/Systems/node/Processors/cpu0/Parts/catalog", "      ", "Demo CPU package", "DEMO-CPU-FRU"),
+        ("    DIMM assembly /redfish/v1/Systems/node/Memory/dimm0/Parts/catalog", "      ", "Demo DIMM board", "DEMO-DIMM-FRU"),
+        (f"Drive assembly {drives}/disk0/Parts/catalog", "  ", "Demo drive FRU", "DEMO-DISK-FRU"),
+        (f"Controller assembly {controller}/Parts/catalog", "  ", "Demo cache board", "DEMO-CACHE-FRU"),
+    ]:
+        record = f"{indent}Part member=0 model={model} part_number={part} sku=not reported health=not reported"
+        if output.count(head) != 1 or f"{head} reported_count=1\n{record}\n" not in output:
+            raise SystemExit(f"Unexpected component assembly for {head}")
+    if "/Parts/image" in output:
+        raise SystemExit("Inventory printed a component binary image reference")
     power_inventory = [
         'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/unavailable","error":"HTTP 404"}]',
         "  PSU B rated_W=1600 health=OK",

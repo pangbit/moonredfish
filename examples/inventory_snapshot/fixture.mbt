@@ -16,9 +16,11 @@ fn inventory_snapshot() -> Map[String, Json] {
   let cpus = system + "/Processors"
   let cpu_metrics = cpus + "/cpu0/Telemetry/current"
   let cpu_environment = cpus + "/cpu0/Telemetry/environment"
+  let cpu_assembly = cpus + "/cpu0" + "/Parts/catalog"
   let memory = system + "/Memory"
   let memory_metrics = memory + "/dimm0/Telemetry/summary"
   let memory_environment = memory + "/dimm0/Telemetry/environment"
+  let memory_assembly = memory + "/dimm0" + "/Parts/catalog"
   let storage = system + "/Storage"
   let shelf = storage + "/shelf"
   let shelf_disk = "/redfish/v1/Chassis/rack/Drives/bay"
@@ -28,9 +30,11 @@ fn inventory_snapshot() -> Map[String, Json] {
   let spare = "/redfish/v1/Chassis/rack/Drives/spare"
   let drive_metrics = disk + "0/Telemetry/counters"
   let drive_environment = disk + "0/Telemetry/environment"
+  let drive_assembly = disk + "0" + "/Parts/catalog"
   let controller = array + "/Controllers/primary"
   let controller_metrics = controller + "/Telemetry/errors"
   let controller_environment = controller + "/Telemetry/environment"
+  let controller_assembly = controller + "/Parts/catalog"
   let chassis = "/redfish/v1/Chassis"
   let rack = chassis + "/rack"
   let bay = chassis + "/bay"
@@ -59,6 +63,66 @@ fn inventory_snapshot() -> Map[String, Json] {
   let environment = logs + "/environment"
   let entries = environment + "/Entries"
   Map([
+    (
+      cpu_assembly,
+      {
+        "Id": "catalog",
+        "Assemblies@odata.count": 1,
+        "Assemblies": [
+          {
+            "MemberId": "0",
+            "Model": "Demo CPU package",
+            "PartNumber": "DEMO-CPU-FRU",
+            "BinaryDataURI": Json::string(cpus + "/cpu0" + "/Parts/image"),
+          },
+        ],
+      },
+    ),
+    (
+      memory_assembly,
+      {
+        "Id": "catalog",
+        "Assemblies@odata.count": 1,
+        "Assemblies": [
+          {
+            "MemberId": "0",
+            "Model": "Demo DIMM board",
+            "PartNumber": "DEMO-DIMM-FRU",
+            "BinaryDataURI": Json::string(memory + "/dimm0" + "/Parts/image"),
+          },
+        ],
+      },
+    ),
+    (
+      drive_assembly,
+      {
+        "Id": "catalog",
+        "Assemblies@odata.count": 1,
+        "Assemblies": [
+          {
+            "MemberId": "0",
+            "Model": "Demo drive FRU",
+            "PartNumber": "DEMO-DISK-FRU",
+            "BinaryDataURI": Json::string(disk + "0" + "/Parts/image"),
+          },
+        ],
+      },
+    ),
+    (
+      controller_assembly,
+      {
+        "Id": "catalog",
+        "Assemblies@odata.count": 1,
+        "Assemblies": [
+          {
+            "MemberId": "0",
+            "Model": "Demo cache board",
+            "PartNumber": "DEMO-CACHE-FRU",
+            "BinaryDataURI": Json::string(controller + "/Parts/image"),
+          },
+        ],
+      },
+    ),
     (
       cpu_environment,
       {
@@ -111,6 +175,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "MaxSpeedMHz": 3300,
         "Metrics": link(cpu_metrics),
         "EnvironmentMetrics": link(cpu_environment),
+        "Assembly": link(cpu_assembly),
         "TotalCores": 16,
       },
     ),
@@ -136,6 +201,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "CapacityMiB": 32768,
         "Metrics": link(memory_metrics),
         "EnvironmentMetrics": link(memory_environment),
+        "Assembly": link(memory_assembly),
       },
     ),
     (
@@ -217,6 +283,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "disk0",
         "Metrics": link(drive_metrics),
         "EnvironmentMetrics": link(drive_environment),
+        "Assembly": link(drive_assembly),
         "CapacityBytes": 1073741824,
         "BlockSizeBytes": 4096,
       },
@@ -254,6 +321,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "FirmwareVersion": "2.1",
         "Metrics": link(controller_metrics),
         "EnvironmentMetrics": link(controller_environment),
+        "Assembly": link(controller_assembly),
       },
     ),
     (

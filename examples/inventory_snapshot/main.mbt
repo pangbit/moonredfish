@@ -117,6 +117,40 @@ fn print_power_budget(power : @moonredfish.Resource) -> Unit {
 }
 
 ///|
+fn print_assembly_catalog(
+  label : String,
+  indentation : String,
+  assembly : @moonredfish.Assembly,
+) -> Unit {
+  println(
+    indentation +
+    "\{label} \{assembly.resource.uri} reported_count=\{reported(assembly.reported_count)}",
+  )
+  if assembly.members is Value(parts) {
+    for part in parts {
+      println(
+        indentation +
+        "  Part member=\{reported(part.member_id)} model=\{reported(part.model)} part_number=\{reported(part.part_number)} sku=\{reported(part.sku)} health=\{reported_health(part.status)}",
+      )
+    }
+  }
+}
+
+///|
+async fn print_component_assembly(
+  label : String,
+  indentation : String,
+  read : async () -> @moonredfish.Field[@moonredfish.Assembly],
+) -> Unit {
+  try read() catch {
+    error => println(indentation + label + " " + inventory_error(error))
+  } noraise {
+    Value(assembly) => print_assembly_catalog(label, indentation, assembly)
+    Missing | Null => ()
+  }
+}
+
+///|
 async fn print_component_environment(
   label : String,
   indentation : String,
@@ -222,6 +256,9 @@ async fn main {
         print_component_environment("CPU", "    ", async fn() {
           cpu.environment_metrics(client)
         })
+        print_component_assembly("CPU assembly", "    ", async fn() {
+          cpu.assembly(client)
+        })
       }
     }
     for
@@ -253,6 +290,9 @@ async fn main {
       }
       print_component_environment("DIMM", "    ", async fn() {
         dimm.environment_metrics(client)
+      })
+      print_component_assembly("DIMM assembly", "    ", async fn() {
+        dimm.assembly(client)
       })
     }
     for
@@ -357,6 +397,9 @@ async fn main {
     print_component_environment("Drive", "", async fn() {
       drive.environment_metrics(client)
     })
+    print_component_assembly("Drive assembly", "", async fn() {
+      drive.assembly(client)
+    })
   }
   for controller in controllers {
     let uri = controller.resource.uri
@@ -377,6 +420,9 @@ async fn main {
     }
     print_component_environment("Controller", "", async fn() {
       controller.environment_metrics(client)
+    })
+    print_component_assembly("Controller assembly", "", async fn() {
+      controller.assembly(client)
     })
   }
   let chassis_items = readable(client.list_chassis(root))
@@ -404,16 +450,7 @@ async fn main {
     } noraise {
       Value(assembly) => {
         context.record(assembly.resource.uri, "read")
-        println(
-          "  Assembly \{assembly.resource.uri} reported_count=\{reported(assembly.reported_count)}",
-        )
-        if assembly.members is Value(parts) {
-          for part in parts {
-            println(
-              "    Part member=\{reported(part.member_id)} model=\{reported(part.model)} part_number=\{reported(part.part_number)} sku=\{reported(part.sku)} health=\{reported_health(part.status)}",
-            )
-          }
-        }
+        print_assembly_catalog("Assembly", "  ", assembly)
       }
       Missing | Null => ()
     }

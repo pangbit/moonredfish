@@ -83,3 +83,52 @@ pub async fn ChassisInfo::assembly(
     Resource::assembly,
   )
 }
+
+///|
+/// Reads the assembly catalog explicitly declared by this processor.
+pub async fn Processor::assembly(
+  self : Processor,
+  client : Client,
+) -> Field[Assembly] {
+  client.linked_inventory_singleton(
+    self.resource,
+    "Assembly",
+    Resource::assembly,
+  )
+}
+
+///|
+/// Reads the assembly catalog explicitly declared by this memory module.
+pub async fn Memory::assembly(
+  self : Memory,
+  client : Client,
+) -> Field[Assembly] {
+  client.linked_inventory_singleton(
+    self.resource,
+    "Assembly",
+    Resource::assembly,
+  )
+}
+
+///|
+/// Reads the assembly catalog explicitly declared by this drive.
+pub async fn Drive::assembly(self : Drive, client : Client) -> Field[Assembly] {
+  client.linked_inventory_singleton(
+    self.resource,
+    "Assembly",
+    Resource::assembly,
+  )
+}
+
+///|
+/// Reads the assembly catalog explicitly declared by this storage controller.
+pub async fn StorageController::assembly(
+  self : StorageController,
+  client : Client,
+) -> Field[Assembly] {
+  client.linked_inventory_singleton(
+    self.resource,
+    "Assembly",
+    Resource::assembly,
+  )
+}

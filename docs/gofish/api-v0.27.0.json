@@ -473,6 +473,11 @@
       "summary": "PUBLIC-EVIDENCE.md#chassis-assembly-parts",
       "review": "../INVENTORY.md",
       "scope": "Chassis Assembly read and selected embedded parts, board identity and independent reported count. Binary URI is metadata only; no asset writes, binary GETs or physical control."
+    },
+    "readonly-91": {
+      "summary": "PUBLIC-EVIDENCE.md#compute-and-storage-assembly-catalogs",
+      "review": "../INVENTORY.md",
+      "scope": "Explicit per-processor, DIMM, drive and storage controller Assembly navigation; each catalog preserves its owner and independent inline state. No binary reads, implicit chassis fallback or writes."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -498,8 +503,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10212,
-      "P": 1368
+      "U": 10208,
+      "P": 1372
     }
   },
   "files": [
@@ -4105,7 +4110,7 @@
     ]},
     {"path": "schemas/drive.go", "package": "schemas", "sha256": "406e3340b6a835ded6d36da1673a92f140be129b3ca0600120fc5ad9b0a568ef", "schema": "http://redfish.dmtf.org/schemas/v1/Drive.v1_22_0.json", "release": "2025.4", "phase": "P2", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*Drive.ActiveSoftwareImage", "signature": "func() (*SoftwareInventory, error)", "line": 723, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Drive.Assembly", "signature": "func() (*Assembly, error)", "line": 777, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Drive.Assembly", "signature": "func() (*Assembly, error)", "line": 777, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Drive::assembly", "evidence": "readonly-91"},
       {"kind": "method", "name": "*Drive.Certificates", "signature": "func() ([]*Certificate, error)", "line": 782, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Drive.Chassis", "signature": "func() (*Chassis, error)", "line": 731, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Drive.Endpoints", "signature": "func() ([]*Endpoint, error)", "line": 739, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -6530,7 +6535,7 @@
       {"kind": "const", "name": "MemoryMediaControllerType", "signature": "MediaControllerType = \"Memory\"", "line": 18, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
     {"path": "schemas/memory.go", "package": "schemas", "sha256": "eb5d48d7c1a27d1de6742cf7e985716c2234ae695fd520a67d411d5bb1af1479", "schema": "http://redfish.dmtf.org/schemas/v1/Memory.v1_23_0.json", "release": "2025.4", "phase": "P2", "track": "Redfish", "state": "P", "symbols": [
-      {"kind": "method", "name": "*Memory.Assembly", "signature": "func() (*Assembly, error)", "line": 929, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Memory.Assembly", "signature": "func() (*Assembly, error)", "line": 929, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Memory::assembly", "evidence": "readonly-91"},
       {"kind": "method", "name": "*Memory.Batteries", "signature": "func() ([]*Battery, error)", "line": 896, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Memory.Certificates", "signature": "func() ([]*Certificate, error)", "line": 934, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Memory.Chassis", "signature": "func() (*Chassis, error)", "line": 901, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -8949,7 +8954,7 @@
       {"kind": "method", "name": "*FPGAReconfigurationSlot.UnmarshalJSON", "signature": "func(b []byte) error", "line": 932, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Processor.AccelerationFunctions", "signature": "func() ([]*AccelerationFunction, error)", "line": 745, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Processor.AppliedOperatingConfig", "signature": "func() (*OperatingConfig, error)", "line": 753, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Processor.Assembly", "signature": "func() (*Assembly, error)", "line": 758, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Processor.Assembly", "signature": "func() (*Assembly, error)", "line": 758, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Processor::assembly", "evidence": "readonly-91"},
       {"kind": "method", "name": "*Processor.CacheMemory", "signature": "func() ([]*Memory, error)", "line": 763, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Processor.Certificates", "signature": "func() ([]*Certificate, error)", "line": 771, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Processor.Chassis", "signature": "func() (*Chassis, error)", "line": 691, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -10880,7 +10885,7 @@
       {"kind": "method", "name": "*ANACharacteristics.Volume", "signature": "func(client Client) (*Volume, error)", "line": 496, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*AttachDetachNamespacesResponse.AttachedVolumes", "signature": "func(client Client) ([]*Volume, error)", "line": 537, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*AttachDetachNamespacesResponse.UnmarshalJSON", "signature": "func(b []byte) error", "line": 516, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*StorageController.Assembly", "signature": "func() (*Assembly, error)", "line": 435, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*StorageController.Assembly", "signature": "func() (*Assembly, error)", "line": 435, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "StorageController::assembly", "evidence": "readonly-91"},
       {"kind": "method", "name": "*StorageController.AttachNamespaces", "signature": "func(namespaces []string) (*AttachDetachNamespacesResponse, error)", "line": 271, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StorageController.AttachedVolumes", "signature": "func() ([]*Volume, error)", "line": 405, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StorageController.Batteries", "signature": "func() ([]*Battery, error)", "line": 410, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
