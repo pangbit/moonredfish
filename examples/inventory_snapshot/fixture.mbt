@@ -13,6 +13,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let telemetry = "/redfish/v1/TelemetryService"
   let reports = telemetry + "/Archive/current"
   let report_defs = telemetry + "/Policy/definitions"
+  let metric_defs = telemetry + "/MetricCatalog/current"
   let equipment = "/redfish/v1/ThermalEquipment/plant"
   let equipment_loops = equipment + "/CoolingLoops"
   let cdus = equipment + "/LiquidModules"
@@ -246,6 +247,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Status": { "State": "Disabled", "Health": "Warning" },
         "MetricReports": link(reports),
         "MetricReportDefinitions": link(report_defs),
+        "MetricDefinitions": link(metric_defs),
       },
     ),
     (
@@ -295,6 +297,31 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "request", "MetricReportDefinitionType": "OnRequest", "MetricReportDefinitionEnabled": null,
         "Schedule": null, "MetricReport": link(reports + "/unclassified"),
+      },
+    ),
+    (
+      metric_defs,
+      {
+        "Members": [link(metric_defs + "/temperature"), link(metric_defs + "/unavailable")],
+        "Members@odata.nextLink": Json::string(metric_defs + "?$skiptoken=second"),
+      },
+    ),
+    (metric_defs + "?$skiptoken=second", collection([metric_defs + "/state"])),
+    (
+      metric_defs + "/temperature",
+      {
+        "Id": "temperature", "MetricType": "Gauge", "MetricDataType": "Decimal",
+        "Units": "Cel", "Implementation": "Calculated", "IsLinear": false, "Precision": 0,
+        "PhysicalContext": "Intake", "SensingInterval": "PT0.5S",
+        "CalculationAlgorithm": "Average",
+        "CalculationParameters": [{ "SourceMetric": "/redfish/v1/Chassis/{Rack}/Sensors/inlet#/Reading" }],
+      },
+    ),
+    (
+      metric_defs + "/state",
+      {
+        "Id": "state", "MetricType": "Discrete", "MetricDataType": "Enumeration",
+        "Implementation": "VendorMeter", "Precision": null, "Units": null,
       },
     ),
     (

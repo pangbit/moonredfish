@@ -739,6 +739,7 @@ pub async fn Client::get_leak_detection(Self, String) -> LeakDetection
 pub async fn Client::get_leak_detector(Self, String) -> LeakDetector
 pub async fn Client::get_manager_account(Self, String) -> ManagerAccount
 pub async fn Client::get_memory_metrics(Self, String) -> MemoryMetrics
+pub async fn Client::get_metric_definition(Self, String) -> MetricDefinition
 pub async fn Client::get_metric_report_definition(Self, String) -> MetricReportDefinition
 pub async fn[T] Client::get_objects(Self, Array[String], (Resource) -> T raise RedfishError) -> TypedCollection[T]
 pub async fn Client::get_power_supply_metrics(Self, String) -> PowerSupplyMetrics
@@ -1413,6 +1414,18 @@ pub struct Message {
   related_properties : Field[Array[String]]
 }
 
+pub struct MetricDefinition {
+  resource : Resource
+  metric_type : Field[String]
+  metric_data_type : Field[String]
+  implementation : Field[String]
+  units : Field[String]
+  is_linear : Field[Bool]
+  precision : Field[Int64]
+  physical_context : Field[String]
+  sensing_interval : Field[String]
+}
+
 pub struct MetricReport {
   resource : Resource
   timestamp : Field[String]
@@ -1824,6 +1837,7 @@ pub fn Resource::manager_account(Self) -> ManagerAccount raise RedfishError
 pub fn Resource::manager_info(Self) -> ManagerInfo raise RedfishError
 pub fn Resource::memory(Self) -> Memory raise RedfishError
 pub fn Resource::memory_metrics(Self) -> MemoryMetrics raise RedfishError
+pub fn Resource::metric_definition(Self) -> MetricDefinition raise RedfishError
 pub fn Resource::metric_report(Self) -> MetricReport raise RedfishError
 pub fn Resource::metric_report_definition(Self) -> MetricReportDefinition raise RedfishError
 pub fn Resource::network_adapter(Self) -> NetworkAdapter raise RedfishError
@@ -2127,6 +2141,8 @@ pub struct TelemetryService {
   metric_report_definitions_uri : Field[String]
   status : Field[Health]
 }
+pub async fn TelemetryService::metric_definitions(Self, Client) -> TypedCollection[MetricDefinition]
+pub fn TelemetryService::metric_definitions_link(Self) -> Field[String] raise RedfishError
 pub async fn TelemetryService::metric_report_definitions(Self, Client) -> TypedCollection[MetricReportDefinition]
 pub async fn TelemetryService::metric_report_entries(Self, Client) -> TypedCollection[MetricReportEntry]
 

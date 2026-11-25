@@ -1432,6 +1432,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestTelemetryMetricReportD
 python3 tools/test_packaged_inventory.py
 ```
 
+## Telemetry metric definition metadata
+
+[Redfish MetricDefinition v1.3.5](https://redfish.dmtf.org/schemas/v1/MetricDefinition.v1_3_5.json)
+defines a metric's declared kind, data type and interpretation metadata. Both
+readers preserve `Gauge`, `Decimal`, `Calculated`, the exact unit `Cel`,
+explicit false linearity and zero precision, and the second definition's
+unknown implementation string. The ordered paginated reads retain the missing
+member URI. MoonRedfish distinguishes null/missing and does not apply expansion
+defaults. No property selector, calculation operand or metric sample is read.
+[GoFish v0.27.0 TelemetryService.MetricDefinitions](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/telemetryservice.go#L292-L299)
+
+```sh
+moon test metric_definition_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestTelemetryMetricDefinitionMetadata$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

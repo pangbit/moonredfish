@@ -460,6 +460,14 @@ async fn main {
           "    recurrence_interval=\{interval} max_occurrences=\{occurrences} report_updates=\{reported(definition.report_updates)} timespan=\{reported(definition.report_timespan)} declared_report=\{reported(definition.metric_report_uri)}",
         )
       }
+      for definition in readable(service.metric_definitions(client)) {
+        println(
+          "  Metric definition \{definition.resource.uri} type=\{reported(definition.metric_type)} data_type=\{reported(definition.metric_data_type)} units=\{reported(definition.units)} implementation=\{reported(definition.implementation)}",
+        )
+        println(
+          "    linear=\{reported(definition.is_linear)} precision=\{reported(definition.precision)} physical_context=\{reported(definition.physical_context)} sensing_interval=\{reported(definition.sensing_interval)}",
+        )
+      }
     }
     Missing | Null => ()
   }

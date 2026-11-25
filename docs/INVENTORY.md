@@ -571,6 +571,17 @@ setting, schedule, report member, trigger or source property is changed or run.
 报表。已获得的报表可另行读取其声明的定义；不跟随定义指回的报表，不执行计划、规则或采集。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#telemetry-metric-report-definition-metadata)
 
+`telemetry.metric_definitions(client)` separately inventories the declared
+metric definitions. Their metric kind, data type, implementation, case-sensitive
+unit text, linearity, precision, physical context and sensing interval are
+metadata. The reader does not infer a definition URI from a sample's metric
+ID, expand property selectors, convert values, evaluate a calculation or fetch
+a referenced operand. Unknown enum strings stay verbatim.
+
+遥测指标定义按服务声明单独读取。类型、数据类型、实现方式、单位大小写、线性标记、精度和采样
+信息按原样保留，不由样本 ID 猜测定义地址，也不解析属性模板、执行公式、访问计算输入或转换数值。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#telemetry-metric-definition-metadata)
+
 A service-wide thermal equipment summary can be obtained with
 `client.thermal_equipment(root)` when the service root declares it.
 This reports equipment health and the declared cooling-loop redundancy
