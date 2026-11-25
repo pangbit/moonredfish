@@ -144,20 +144,11 @@ async fn[T] archive_children(
 priv suberror ArchiveMalformedRole
 
 ///|
-fn archive_volume_role_uris(
-  volume : @moonredfish.Resource,
-  key : String,
-) -> Array[String]? raise {
-  let links = match volume.json {
-    { "Links": Object(fields), .. } =>
-      match fields.get(key) {
-        None | Some(Null) => return None
-        Some(Array(links)) => links
-        _ => raise ArchiveMalformedRole
-      }
-    { "Links": Null, .. } => return None
-    { "Links": _, .. } => raise ArchiveMalformedRole
-    _ => return None
+fn archive_drive_uris(value : Json?) -> Array[String]? raise {
+  let links = match value {
+    None | Some(Null) => return None
+    Some(Array(links)) => links
+    _ => raise ArchiveMalformedRole
   }
   // Use the same explicit @odata.id links as the typed role readers.
   // Validate the declarations before resolving the role through the SDK.
@@ -170,6 +161,19 @@ fn archive_volume_role_uris(
       uri
     }),
   )
+}
+
+///|
+fn archive_volume_role_uris(
+  volume : @moonredfish.Resource,
+  key : String,
+) -> Array[String]? raise {
+  match volume.json {
+    { "Links": Object(fields), .. } => archive_drive_uris(fields.get(key))
+    { "Links": Null, .. } => None
+    { "Links": _, .. } => raise ArchiveMalformedRole
+    _ => None
+  }
 }
 
 ///|
@@ -201,6 +205,18 @@ async fn archive_drive_role(
     )
     return
   }
+  let role_key = if link == "Drives" { "member" } else { "dedicated_spare" }
+  archive_drive_rows(report, client, scope, paths, volume_role=Some(role_key))
+}
+
+///|
+async fn archive_drive_rows(
+  report : ArchiveReport,
+  client : @moonredfish.Client,
+  scope : ArchiveScope,
+  paths : Array[String],
+  volume_role~ : String? = None,
+) -> Unit {
   let result = client.get_objects(paths, resource => resource)
   for resource in archive_items(report, scope, result) {
     let uri = archive_path(resource.uri)
@@ -211,22 +227,69 @@ async fn archive_drive_role(
     let capacity = archive_bytes(measurements.capacity_bytes_exact()) catch {
       _ => report.unreadable_field()
     }
+    let kind = if volume_role is Some(_) {
+      "volume_drive"
+    } else {
+      "storage_drive"
+    }
+    let record : Json = {
+      "record": Json::string(kind),
+      "uri": archive_location(uri),
+      "capacity_bytes": capacity.json,
+      "block_bytes": blocks.json,
+    }
+    if record is Object(fields) {
+      match volume_role {
+        Some(role) => {
+          fields["role"] = Json::string(role)
+          fields["volume_uri"] = archive_location(scope.owner)
+        }
+        None => fields["storage_uri"] = archive_location(scope.owner)
+      }
+    }
     report.row(
       "\{scope.text()} \{uri} capacity_bytes=\{capacity.text} block_bytes=\{blocks.text}",
-      {
-        "record": "volume_drive",
-        "role": if link == "Drives" {
-          Json::string("member")
-        } else {
-          Json::string("dedicated_spare")
-        },
-        "uri": archive_location(uri),
-        "volume_uri": archive_location(scope.owner),
-        "capacity_bytes": capacity.json,
-        "block_bytes": blocks.json,
-      },
+      record,
     )
   }
+}
+
+///|
+async fn archive_storage_direct_drives(
+  report : ArchiveReport,
+  client : @moonredfish.Client,
+  storage : @moonredfish.Resource,
+) -> Unit {
+  let scope = ArchiveScope::{
+    kind: "Storage drive",
+    owner: archive_path(storage.uri),
+  }
+  let value = if storage.json is Object(fields) {
+    fields.get("Drives")
+  } else {
+    None
+  }
+  let declared = archive_drive_uris(value) catch {
+    _ => {
+      report.diagnostic(
+        scope,
+        "\{scope.text()} incomplete: unreadable direct drive declarations",
+        "direct_drives",
+        "unreadable",
+      )
+      return
+    }
+  }
+  guard declared is Some(paths) else {
+    report.diagnostic(
+      scope,
+      "\{scope.text()}: direct drive list not declared in this archive",
+      "direct_drives",
+      "not_declared",
+    )
+    return
+  }
+  archive_drive_rows(report, client, scope, paths)
 }
 
 ///|
@@ -235,6 +298,7 @@ async fn archive_storage(
   client : @moonredfish.Client,
   owner : @moonredfish.Resource,
   root~ : Bool = false,
+  include_direct~ : Bool = false,
 ) -> Unit {
   let scope = if root { "Root storage" } else { "System storage" }
   for
@@ -257,6 +321,9 @@ async fn archive_storage(
       "uri": archive_location(storage_uri),
       "owner_uri": archive_location(archive_path(owner.uri)),
     })
+    if include_direct {
+      archive_storage_direct_drives(report, client, storage.resource)
+    }
     for
       volume in archive_children(
         report,
@@ -367,7 +434,11 @@ async fn archive_legacy_temperatures(
 }
 
 ///|
-async fn print_saved_archive(path : String, json~ : Bool = false) -> Unit {
+async fn print_saved_archive(
+  path : String,
+  json~ : Bool = false,
+  include_direct~ : Bool = false,
+) -> Unit {
   let archive = @snapshot_archive.load(path, "Inventory") catch {
     @snapshot_archive.InputError(message) => fail(message)
     _ => fail("Inventory archive could not be read")
@@ -438,9 +509,9 @@ async fn print_saved_archive(path : String, json~ : Bool = false) -> Unit {
     }
   }
   report.section("RAID volume and drive inventory:")
-  archive_storage(report, client, root, root=true)
+  archive_storage(report, client, root, root=true, include_direct~)
   for system in systems {
-    archive_storage(report, client, system.resource)
+    archive_storage(report, client, system.resource, include_direct~)
   }
   report.section("Chassis health and temperature:")
   for

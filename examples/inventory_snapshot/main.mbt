@@ -1326,7 +1326,19 @@ async fn main {
       print_saved_archive(path, json=true)
       return
     }
-    _ => fail("usage: inventory_snapshot [--archive snapshot.json [--json]]")
+    [_, "--archive", path, "--include-direct-drives"] => {
+      print_saved_archive(path, include_direct=true)
+      return
+    }
+    [_, "--archive", path, "--json", "--include-direct-drives"]
+    | [_, "--archive", path, "--include-direct-drives", "--json"] => {
+      print_saved_archive(path, json=true, include_direct=true)
+      return
+    }
+    _ =>
+      fail(
+        "usage: inventory_snapshot [--archive snapshot.json [--json] [--include-direct-drives]]",
+      )
   }
   let client = @moonredfish.Client::from_inventory(inventory_snapshot())
   let root = client.service_root()

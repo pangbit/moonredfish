@@ -2044,8 +2044,15 @@ capacity readers, not the legacy Double inventory fields. Valid nonnegative
 integer tokens through signed 64-bit range are preserved. An unreadable
 capacity does not hide the drive URI, readable block size, or another drive
 role. No rows for a group does not establish that the hardware has none.
-Running without arguments
-still shows the full built-in synthetic example.
+Running without arguments still shows the full built-in synthetic example.
+
+To include the drives of a standalone shelf even if it has no volumes, append
+`--include-direct-drives`. It reads the saved `Storage.Drives` links on each
+reported root or system Storage resource. These rows are `storage_drive`
+records with their Storage owner, not RAID members or dedicated spares. The flag
+does not infer allocation or fill in unknown volume role declarations. Without
+the flag, this archive command does not follow these direct drive links.
+[DMTF Storage v1.21.0](https://redfish.dmtf.org/schemas/v1/Storage.v1_21_0.json)
 
 For automation, append `--json` after the archive path. Stdout is one JSON
 object with `schema_version: 1`, `scope: "declared_archived_inventory"`,

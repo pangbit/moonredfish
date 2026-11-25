@@ -1325,6 +1325,9 @@ def check_inventory_archive(directory, native_flags, package="."):
     uncaptured_rack = chassis + "/legacy-incomplete"
     uncaptured_thermal = uncaptured_rack + "/Cooling/observed"
     root_storage = root + "Storage/catalog"
+    direct_shelf = root_storage + "/B"
+    direct_disk = direct_shelf + "/Bay/1"
+    direct_missing = direct_shelf + "/Bay/2"
     private = "SYNTHETIC_PRIVATE_ARCHIVE_MARKER"
     large_volume = 9007199254740995
     large_drive = 9007199254740993
@@ -1349,8 +1352,9 @@ def check_inventory_archive(directory, native_flags, package="."):
             "Members@odata.nextLink": next_memory_page + "?cursor=" + private,
         },
         memory + "/0": {"CapacityMiB": 32768, "SerialNumber": private},
-        root_storage: collection(root_storage + "/B"),
-        root_storage + "/B": {"Name": private},
+        root_storage: collection(direct_shelf),
+        direct_shelf: {"Name": private, "Drives": [link(direct_disk), link(direct_missing)]},
+        direct_disk: {"Name": private, "CapacityBytes": large_drive + 8, "BlockSizeBytes": 4096},
         storage: collection(subsystem),
         subsystem: {"Volumes": link(volumes), "Drives": [link(drives + "/decoy")]},
         volumes: collection(volume),
@@ -1386,8 +1390,10 @@ def check_inventory_archive(directory, native_flags, package="."):
         sensors + "/null": {"ReadingType": "Temperature", "ReadingUnits": "Cel", "Reading": None},
     }
 
-    def run(path, *, as_json=False):
+    def run(path, *, as_json=False, include_direct=False):
         flags = ["--json"] if as_json else []
+        if include_direct:
+            flags.append("--include-direct-drives")
         return subprocess.run(
             ["moon", "run", package, *native_flags, "--", "--archive", str(path), *flags],
             cwd=directory, capture_output=True, text=True, timeout=60,
@@ -1500,6 +1506,37 @@ def check_inventory_archive(directory, native_flags, package="."):
             }
         ):
             raise SystemExit("Unexpected measurements or diagnostics in JSON archive output")
+
+        direct = run(path, as_json=True, include_direct=True)
+        if (
+            direct.returncode != 0 or len(direct.stdout.splitlines()) != 1
+            or private in direct.stdout or private in direct.stderr
+        ):
+            raise SystemExit("Unexpected output for explicitly selected direct Storage drives")
+        direct_report = json.loads(direct.stdout)
+
+        def is_direct(row):
+            return row["record"] == "storage_drive" or row.get("scope") == "storage_drive"
+
+        direct_rows = direct_report["records"]
+        if (
+            [row for row in direct_rows if not is_direct(row)] != rows
+            or [row for row in direct_rows if is_direct(row)] != [
+                {
+                    "record": "diagnostic", "scope": "storage_drive", "owner_uri": direct_shelf,
+                    "location": "member", "reason": "not_captured", "uri": direct_missing,
+                },
+                {
+                    "record": "storage_drive", "uri": direct_disk, "storage_uri": direct_shelf,
+                    "capacity_bytes": value(str(large_drive + 8)), "block_bytes": value("4096"),
+                },
+                {
+                    "record": "diagnostic", "scope": "storage_drive", "owner_uri": subsystem,
+                    "location": "member", "reason": "not_captured", "uri": drives + "/decoy",
+                },
+            ]
+        ):
+            raise SystemExit("Optional direct Storage drive rows changed or conflated volume roles")
 
         path.write_text(json.dumps({"service": private, "resources": {}}), encoding="utf-8")
         result = run(path, as_json=True)
