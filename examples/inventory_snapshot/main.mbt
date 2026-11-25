@@ -659,6 +659,17 @@ async fn print_pool_topology(
         }
       }
   }
+  try pool.spare_resource_sets(client) catch {
+    error => println(indentation + "Pool spare sets " + inventory_error(error))
+  } noraise {
+    inventory =>
+      for spares in readable(inventory) {
+        println(
+          indentation +
+          "Spare resource set \{spares.resource.uri} online=\{reported(spares.online)} type=\{reported(spares.resource_type)} provision=\{reported(spares.time_to_provision)} replenish=\{reported(spares.time_to_replenish)}",
+        )
+      }
+  }
 }
 
 ///|

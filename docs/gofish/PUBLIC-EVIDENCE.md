@@ -2737,6 +2737,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestStoragePool(DirectAllo
 python3 tools/test_packaged_inventory.py
 ```
 
+## Storage pool spare resource set summaries
+
+[Swordfish StoragePool v1.9.2](https://redfish.dmtf.org/schemas/swordfish/v1/StoragePool.v1_9_2.json)
+and the [SNIA Swordfish 1.2.6 Property Guide](https://www.snia.org/sites/default/files/technical-work/swordfish/release/v1.2.6/pdf/Swordfish_v1.2.6_PropertyGuide.pdf)
+describe separate spare-set links and independent availability and timing
+fields. MoonRedfish and the [pinned pool getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storagepool.go#L438-L442)
+preserve readable order and a 404 by full URI. The fixture keeps `PT0S`
+and `PT2H` unchanged. MoonRedfish distinguishes false, missing and null;
+the [GoFish boolean](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/spareresourceset.go#L24-L36)
+collapses null and missing to false. No location detail is displayed and
+the summary reads do not navigate to individual spares or replacement sets.
+
+```sh
+moon test spare_resource_set_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStoragePool(DeclaredSpareResourceSets|SpareSetLinksDoNotFallback)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

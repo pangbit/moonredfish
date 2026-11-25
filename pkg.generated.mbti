@@ -817,6 +817,7 @@ pub async fn Client::get_session_service(Self, String) -> SessionService
 pub fn Client::get_settings(Self) -> ClientSettings
 pub async fn Client::get_signature(Self, String) -> Signature
 pub async fn Client::get_simple_storage(Self, String) -> SimpleStorage
+pub async fn Client::get_spare_resource_set(Self, String) -> SpareResourceSet
 pub async fn Client::get_storage_controller_metrics(Self, String) -> StorageControllerMetrics
 pub async fn Client::get_storage_metrics(Self, String) -> StorageMetrics
 pub async fn Client::get_storage_pool(Self, String) -> StoragePool
@@ -2351,6 +2352,7 @@ pub fn Resource::set_etag(Self, String) -> Unit
 pub fn Resource::signature(Self) -> Signature raise RedfishError
 pub fn Resource::simple_storage(Self) -> SimpleStorage raise RedfishError
 pub fn Resource::software_inventory(Self) -> SoftwareInventory raise RedfishError
+pub fn Resource::spare_resource_set(Self) -> SpareResourceSet raise RedfishError
 pub fn Resource::storage(Self) -> Storage raise RedfishError
 pub fn Resource::storage_controller(Self) -> StorageController raise RedfishError
 pub fn Resource::storage_controller_metrics(Self) -> StorageControllerMetrics raise RedfishError
@@ -2529,6 +2531,14 @@ pub struct SoftwareInventory {
 }
 pub fn SoftwareInventory::related_item_links(Self) -> Field[Array[String]] raise RedfishError
 
+pub struct SpareResourceSet {
+  resource : Resource
+  online : Field[Bool]
+  resource_type : Field[String]
+  time_to_provision : Field[String]
+  time_to_replenish : Field[String]
+}
+
 pub struct StatelessAddressAutoConfiguration {
   json : @json.Json
   ipv4_auto_config_enabled : Field[Bool]
@@ -2612,6 +2622,8 @@ pub async fn StoragePool::dedicated_spare_drives(Self, Client) -> TypedCollectio
 pub async fn StoragePool::metrics(Self, Client) -> Field[StoragePoolMetrics]
 pub async fn StoragePool::owning_storage_resource(Self, Client) -> Field[Storage]
 pub fn StoragePool::owning_storage_resource_uri(Self) -> Field[String] raise RedfishError
+pub fn StoragePool::spare_resource_set_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn StoragePool::spare_resource_sets(Self, Client) -> TypedCollection[SpareResourceSet]
 
 pub struct StoragePoolCapacity {
   data : Field[StorageCapacityInfo]

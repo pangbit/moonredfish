@@ -468,8 +468,10 @@ def check_inventory(output):
         "      Declared owning storage /redfish/v1/Systems/node/Storage/array",
         "      Allocated pool /redfish/v1/Systems/node/Storage/array/Pools/B/Allocation/current/thin health=OK",
         "        data allocated_bytes=9007199254740993 consumed_bytes=not reported guaranteed_bytes=not reported provisioned_bytes=not reported",
+        "      Spare resource set /redfish/v1/Systems/node/Storage/array/Spares/sets/B online=false type=Drive provision=PT0S replenish=PT2H",
+        "      Spare resource set /redfish/v1/Systems/node/Storage/array/Spares/sets/A online=null type=VendorSpare provision=null replenish=not reported",
     ]
-    if "\n".join(storage_inventory) + "\n" not in output:
+    if "\n".join(storage_inventory) + "\n" not in output or "unreported-storage-location-sentinel" in output:
         raise SystemExit("Unexpected storage order, failure URI or disk and RAID associations")
     drives = "/redfish/v1/Chassis/rack/Drives"
     placement = [

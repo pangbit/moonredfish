@@ -1038,6 +1038,17 @@ opening the owner's inventories.
 不进入子池分配，也不把已分配卷当作池；快照展示子池和声明的所有者地址。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#storage-pool-owners-and-direct-allocations)
 
+`pool.spare_resource_set_uris()` and `spare_resource_sets(client)`
+expose declared spare-set summaries independently of dedicated drives.
+Each keeps reported online availability, resource type, and the original
+provisioning and replenishment strings. Missing, null, and false stay
+distinct. The snapshot does not show storage location details or visit
+on-hand spares and replacement sets; there are no provisioning operations.
+
+池声明的备用资源组与专用备用盘分开读取，保留线上状态、类型和原样供应/补充时长，
+区分缺失、空值与 false。不显示存放位置，不跟随实物或替换组，不执行分配。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#storage-pool-spare-resource-set-summaries)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

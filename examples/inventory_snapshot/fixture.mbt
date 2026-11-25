@@ -81,6 +81,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let volumes = array + "/Volumes"
   let local_pools = array + "/Pools"
   let local_allocations = local_pools + "/B/Allocation/current"
+  let local_spare_sets = array + "/Spares/sets"
   let subsystem_metrics = array + "/Telemetry/current"
   let volume_metrics = volumes + "/data/Telemetry/measurements"
   let disk = "/redfish/v1/Chassis/rack/Drives/disk"
@@ -1243,6 +1244,8 @@ fn inventory_snapshot() -> Map[String, Json] {
     ),
     (local_pools, collection([local_pools + "/B"])),
     (local_allocations, collection([local_allocations + "/thin"])),
+    (local_spare_sets + "/B", {"Id":"B","OnLine":false,"ResourceType":"Drive","TimeToProvision":"PT0S","TimeToReplenish":"PT2H","OnHandLocation":{"Info":"unreported-storage-location-sentinel"}}),
+    (local_spare_sets + "/A", {"Id":"A","OnLine":null,"ResourceType":"VendorSpare","TimeToProvision":null}),
     (
       local_allocations + "/thin",
       { "Id": "thin", "Status": { "Health": "OK" }, "Capacity": { "Data": { "AllocatedBytes": Json::number(9007199254740993L.to_double(), repr="9007199254740993") } } },
@@ -1255,6 +1258,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Capacity":{"Data":{"AllocatedBytes":3221225472,"ConsumedBytes":1073741824}},
         "Links": {
           "DedicatedSpareDrives": [link(rack + "/Drives/pool-spare")],
+          "SpareResourceSets": [link(local_spare_sets + "/B"), link(local_spare_sets + "/A")],
           "OwningStorageResource": link(array),
         },
         "AllocatedPools": link(local_allocations),
