@@ -126,3 +126,22 @@ pub fn FileSystem::character_code_sets(
 ) -> Field[Array[Field[String]]] raise RedfishError {
   read_array(self.resource.json, "CharacterCodeSet", file_system_nullable_text)
 }
+
+///|
+/// Returns the capacity-source rows supplied on this file system, in wire order.
+/// Does not resolve a provider, inspect its capacity, or add the rows together.
+pub fn FileSystem::capacity_sources(
+  self : FileSystem,
+) -> Field[Array[StorageCapacitySource]] raise RedfishError {
+  read_array(self.resource.json, "CapacitySources", parse_storage_capacity_source)
+}
+
+///|
+/// Returns the reported total, without replacing it with the number of inline rows.
+pub fn FileSystem::capacity_sources_count(
+  self : FileSystem,
+) -> Field[Int64] raise RedfishError {
+  read_field(
+    self.resource.json, "CapacitySources@odata.count", storage_capacity_source_count,
+  )
+}

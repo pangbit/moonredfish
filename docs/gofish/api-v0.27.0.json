@@ -1038,6 +1038,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-storage-pool-remaining-percentage",
       "review": "../INVENTORY.md",
       "scope": "Reported storage pool remaining percentage without capacity arithmetic"
+    },
+    "readonly-204": {
+      "summary": "PUBLIC-EVIDENCE.md#file-system-inline-capacity-sources",
+      "review": "../INVENTORY.md",
+      "scope": "Inline file-system capacity-source rows, exact categories and reported count"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1063,8 +1068,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9565,
-      "P": 2015
+      "U": 9561,
+      "P": 2019
     }
   },
   "files": [
@@ -2825,12 +2830,12 @@
       {"kind": "field", "name": "CapacityInfo.ConsumedBytes", "signature": "*int `json:\",omitempty\"`", "line": 37, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageCapacityInfo.consumed_bytes", "evidence": "readonly-136"},
       {"kind": "field", "name": "CapacityInfo.GuaranteedBytes", "signature": "*int `json:\",omitempty\"`", "line": 40, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageCapacityInfo.guaranteed_bytes", "evidence": "readonly-136"},
       {"kind": "field", "name": "CapacityInfo.ProvisionedBytes", "signature": "*int `json:\",omitempty\"`", "line": 43, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageCapacityInfo.provisioned_bytes", "evidence": "readonly-136"},
-      {"kind": "type", "name": "CapacitySource", "signature": "struct", "line": 52, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "CapacitySource", "signature": "struct", "line": 52, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageCapacitySource (provided capacity only)", "evidence": "readonly-204"},
       {"kind": "embed", "name": "CapacitySource.Entity", "signature": "Entity", "line": 53, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "CapacitySource.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 55, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CapacitySource.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 57, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CapacitySource.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 61, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CapacitySource.ProvidedCapacity", "signature": "Capacity", "line": 64, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "CapacitySource.ProvidedCapacity", "signature": "Capacity", "line": 64, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageCapacitySource.provided_capacity", "evidence": "readonly-204"},
       {"kind": "field", "name": "CapacitySource.ProvidedClassOfService", "signature": "ClassOfService", "line": 68, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "function", "name": "GetCapacitySource", "signature": "func(c Client, uri string) (*CapacitySource, error)", "line": 117, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "function", "name": "ListReferencedCapacitySources", "signature": "func(c Client, link string) ([]*CapacitySource, error)", "line": 123, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"}
@@ -5595,8 +5600,8 @@
       {"kind": "field", "name": "FileSystem.AccessCapabilities", "signature": "[]StorageAccessCapability", "line": 83, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem::access_capabilities", "evidence": "readonly-202"},
       {"kind": "field", "name": "FileSystem.BlockSizeBytes", "signature": "*int `json:\",omitempty\"`", "line": 85, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem.block_size_bytes", "evidence": "readonly-198"},
       {"kind": "field", "name": "FileSystem.Capacity", "signature": "Capacity", "line": 87, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem.data_capacity selected Data fields", "evidence": "readonly-198"},
-      {"kind": "field", "name": "FileSystem.CapacitySources", "signature": "[]CapacitySource", "line": 91, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "FileSystem.CapacitySourcesCount", "signature": "int `json:\"CapacitySources@odata.count\"`", "line": 93, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "FileSystem.CapacitySources", "signature": "[]CapacitySource", "line": 91, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem::capacity_sources", "evidence": "readonly-204"},
+      {"kind": "field", "name": "FileSystem.CapacitySourcesCount", "signature": "int `json:\"CapacitySources@odata.count\"`", "line": 93, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem::capacity_sources_count", "evidence": "readonly-204"},
       {"kind": "field", "name": "FileSystem.CasePreserved", "signature": "bool", "line": 97, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem.case_preserved", "evidence": "readonly-201"},
       {"kind": "field", "name": "FileSystem.CaseSensitive", "signature": "bool", "line": 101, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem.case_sensitive", "evidence": "readonly-201"},
       {"kind": "field", "name": "FileSystem.CharacterCodeSet", "signature": "[]CharacterCodeSet", "line": 105, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem::character_code_sets", "evidence": "readonly-202"},

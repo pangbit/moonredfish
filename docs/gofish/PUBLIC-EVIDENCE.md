@@ -3014,6 +3014,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestStoragePool(UsesReport
 python3 tools/test_packaged_inventory.py
 ```
 
+## File system inline capacity sources
+
+[Swordfish FileSystem v1.4.2](https://redfish.dmtf.org/schemas/swordfish/v1/FileSystem.v1_4_2.json),
+[Capacity v1.2.2](https://redfish.dmtf.org/schemas/swordfish/v1/Capacity.v1_2_2.json)
+and [pinned GoFish](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/capacity.go#L46-L68)
+describe each source row's provided capacity. Both versions read the
+supplied rows in order and retain `9007199254740993` bytes on supported
+64-bit hosts. The snapshot shows two supplied rows beside a reported
+count of three; neither is used to synthesize a missing row, allocate
+capacity, or inspect linked providers. MoonRedfish preserves missing, null
+and zero counts separately; pinned GoFish's plain `int` reads all as zero.
+
+```sh
+moon test file_system_capacity_sources_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestFileSystem(ReportsInlineCapacitySources|CapacitySourcesDoNotSupplyCount)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

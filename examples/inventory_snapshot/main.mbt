@@ -646,6 +646,39 @@ fn print_spare_resource_set_summary(
 }
 
 ///|
+fn print_file_system_capacity_sources(fs : @moonredfish.FileSystem) -> Unit {
+  println(
+    "    capacity_sources_reported_count=\{reported(fs.capacity_sources_count())}",
+  ) catch {
+    error =>
+      println("    File system capacity source count " + inventory_error(error))
+  }
+  try fs.capacity_sources() catch {
+    error =>
+      println("    File system capacity sources " + inventory_error(error))
+  } noraise {
+    Value(sources) => {
+      println("    capacity_sources_inline=\{sources.length()}")
+      for index, source in sources {
+        let state = match source.provided_capacity {
+          Missing => "not reported"
+          Null => "null"
+          Value(_) => "reported"
+        }
+        println("      Capacity source[\{index}] provided_capacity=\{state}")
+        if source.provided_capacity is Value(capacity) {
+          print_pool_capacity_bucket("        ", "data", capacity.data)
+          print_pool_capacity_bucket("        ", "metadata", capacity.metadata)
+          print_pool_capacity_bucket("        ", "snapshot", capacity.snapshot)
+        }
+      }
+    }
+    Null => println("    capacity_sources_inline=null")
+    Missing => ()
+  }
+}
+
+///|
 fn print_pool_remaining_capacity(
   pool : @moonredfish.StoragePool,
   indentation : String,
@@ -1270,6 +1303,7 @@ async fn main {
             percent =>
               println("    remaining_capacity_percent=\{reported(percent)}")
           }
+          print_file_system_capacity_sources(fs)
           try fs.metrics(client) catch {
             error =>
               println("    File system metrics " + inventory_error(error))

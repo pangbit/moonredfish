@@ -421,6 +421,20 @@ fn inventory_snapshot() -> Map[String, Json] {
           "Data": { "AllocatedBytes": Json::number(9007199254740993L.to_double(), repr="9007199254740993") },
         },
         "RemainingCapacityPercent": 100,
+        "CapacitySources@odata.count": 3,
+        "CapacitySources": [
+          {
+            "ProvidedCapacity": {
+              "Data": { "AllocatedBytes": Json::number(9007199254740993L.to_double(), repr="9007199254740993"), "ConsumedBytes": 0 },
+              "Metadata": null,
+            },
+            "ProvidingPools": link(service_file_systems + "/unrequested-provider-pools"),
+          },
+          {
+            "ProvidedCapacity": { "Snapshot": { "AllocatedBytes": 8192 } },
+            "ProvidingVolumes": link(service_file_systems + "/unrequested-provider-volumes"),
+          },
+        ],
         "ExportedShares": link(service_file_systems + "/unreported-file-share-location"),
         "Metrics": link(fs_metrics),
       },

@@ -1199,6 +1199,16 @@ check effective permissions, select an encoding, or access file contents.
 不判断访问权限、不选定编码、不读取共享或文件内容。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-file-system-access-and-encodings)
 
+File-system `capacity_sources()` reports the supplied capacity-source
+rows in order, with exact Data, Metadata and Snapshot byte counts from
+each row. `capacity_sources_count()` is the separate reported count,
+not the number of rows received. These reads do not sum the rows into a
+total or visit provider, class-of-service, share or file references.
+
+文件系统的容量来源仅显示本次提供的内联行及精确的三类字节数；声明总数独立于本次收到的行数。
+不合计、不推断分配，也不访问提供方、服务级别或共享。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#file-system-inline-capacity-sources)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

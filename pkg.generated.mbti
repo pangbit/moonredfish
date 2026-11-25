@@ -1277,6 +1277,8 @@ pub struct FileSystem {
   block_size_bytes : Field[Int64]
 }
 pub fn FileSystem::access_capabilities(Self) -> Field[Array[Field[String]]] raise RedfishError
+pub fn FileSystem::capacity_sources(Self) -> Field[Array[StorageCapacitySource]] raise RedfishError
+pub fn FileSystem::capacity_sources_count(Self) -> Field[Int64] raise RedfishError
 pub fn FileSystem::case_preserved(Self) -> Field[Bool] raise RedfishError
 pub fn FileSystem::case_sensitive(Self) -> Field[Bool] raise RedfishError
 pub fn FileSystem::character_code_sets(Self) -> Field[Array[Field[String]]] raise RedfishError
@@ -2620,6 +2622,10 @@ pub struct StorageCapacityInfo {
   consumed_bytes : Field[Int64]
   guaranteed_bytes : Field[Int64]
   provisioned_bytes : Field[Int64]
+}
+
+pub struct StorageCapacitySource {
+  provided_capacity : Field[StoragePoolCapacity]
 }
 
 pub struct StorageController {
