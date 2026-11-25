@@ -873,6 +873,11 @@
       "summary": "PUBLIC-EVIDENCE.md#facility-and-chassis-placement",
       "review": "../INVENTORY.md",
       "scope": "Direct chassis-to-facility and facility-to-chassis declarations only; no transitive or reverse inference"
+    },
+    "readonly-171": {
+      "summary": "PUBLIC-EVIDENCE.md#facility-and-outdoor-environment-readings",
+      "review": "../INVENTORY.md",
+      "scope": "Separate facility and outdoor readings with guarded inline/link semantics; no source sensor or control"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -898,8 +903,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9658,
-      "P": 1922
+      "U": 9656,
+      "P": 1924
     }
   },
   "files": [
@@ -5287,14 +5292,14 @@
       {"kind": "function", "name": "ListReferencedFabricAdapters", "signature": "func(c Client, link string) ([]*FabricAdapter, error)", "line": 149, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"}
     ]},
     {"path": "schemas/facility.go", "package": "schemas", "sha256": "0b16e9ee00041af2059cd544e6871b3179f89c30686294d610760ed81572ac19", "schema": "http://redfish.dmtf.org/schemas/v1/Facility.v1_4_2.json", "release": "2023.1", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
-      {"kind": "method", "name": "*Facility.AmbientMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 227, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Facility.AmbientMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 227, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Facility.ambient_metrics", "evidence": "readonly-171"},
       {"kind": "method", "name": "*Facility.CDUs", "signature": "func() ([]*CoolingUnit, error)", "line": 159, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Facility.ContainedByFacility", "signature": "func() (*Facility, error)", "line": 164, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Facility.ContainsChassis", "signature": "func() ([]*Chassis, error)", "line": 172, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Facility.contained_chassis and Facility.contained_chassis_uris", "evidence": "readonly-170"},
       {"kind": "method", "name": "*Facility.ContainsFacilities", "signature": "func() ([]*Facility, error)", "line": 177, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Facility.CoolingLoops", "signature": "func() ([]*CoolingLoop, error)", "line": 182, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Facility.ElectricalBuses", "signature": "func() ([]*PowerDistribution, error)", "line": 187, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Facility.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 232, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Facility.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 232, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Facility.environment_metrics", "evidence": "readonly-171"},
       {"kind": "method", "name": "*Facility.FloorPDUs", "signature": "func() ([]*PowerDistribution, error)", "line": 192, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Facility.ImmersionUnits", "signature": "func() ([]*CoolingUnit, error)", "line": 197, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Facility.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 202, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

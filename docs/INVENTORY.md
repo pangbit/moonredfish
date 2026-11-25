@@ -850,6 +850,17 @@ chassis. The snapshot labels links without refetching peers.
 的设施，设施不会沿子设施汇总机箱。快照仅打印声明，不重复读取。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#facility-and-chassis-placement)
 
+Use `facility.environment_metrics(client)` for the facility's environment
+and `facility.ambient_metrics(client)` for its separately declared outdoor
+readings. Neither fills missing or null values from the other. Both reuse
+the guarded expanded-first reader. Sensor source URIs are reported metadata,
+never requests; the example labels the two scopes and keeps units and
+missing/null/zero readings distinct.
+
+设施环境与室外环境各读自身明确声明的资源，不互相补值。使用已有展开读取规则；
+传感器来源地址只作元数据，不访问。快照分别标注两类范围并保留单位及缺失、空与零。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#facility-and-outdoor-environment-readings)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

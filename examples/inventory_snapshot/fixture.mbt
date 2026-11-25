@@ -12,6 +12,8 @@ fn collection(uris : Array[String]) -> Json {
 fn inventory_snapshot() -> Map[String, Json] {
   let facilities = "/redfish/v1/Facilities/catalog"
   let facility_page = facilities + "?cursor=next"
+  let facility_reading = facilities + "/B/Telemetry/facility"
+  let outdoor_reading = facilities + "/B/Telemetry/outdoors"
   let managers = "/redfish/v1/Managers"
   let manager = managers + "/demo"
   let manager_diagnostics = manager + "/Telemetry/diagnostics"
@@ -291,7 +293,8 @@ fn inventory_snapshot() -> Map[String, Json] {
     ),
     (facilities, {"Members":[link(facilities + "/B"),link(facilities + "/unavailable")],"Members@odata.nextLink":Json::string(facility_page)}),
     (facility_page, collection([facilities + "/A"])),
-    (facilities + "/B", {"Id":"B","Name":"Demo building","FacilityType":"Building","Status":{"Health":"OK","HealthRollup":"Warning","State":"Enabled"},"Links":{"ContainsChassis":[link(rack)]}}),
+    (facilities + "/B", {"Id":"B","Name":"Demo building","FacilityType":"Building","Status":{"Health":"OK","HealthRollup":"Warning","State":"Enabled"},"Links":{"ContainsChassis":[link(rack)]},"EnvironmentMetrics":link(facility_reading),"AmbientMetrics":{"@odata.id":Json::string(outdoor_reading),"Id":"outdoors","TemperatureCelsius":{"Reading":0,"DataSourceUri":Json::string(facilities + "/B/Sensors/unrequested-outdoor-sensor")},"HumidityPercent":{"Reading":null}}}),
+    (facility_reading, {"Id":"facility","TemperatureCelsius":{"Reading":25.75},"HumidityPercent":{"Reading":40.5}}),
     (facilities + "/A", {"Id":"A","Name":"Demo room","FacilityType":"Room","Status":{"Health":null}}),
     (managers, collection([manager])),
     (manager, {"Id":"demo","ManagerType":"BMC","ManagerDiagnosticData":link(manager_diagnostics),"Links":{"ManagerForServers":[link(system)],"ManagerForChassis":[link(rack),link(shared)],"ManagerInChassis":link(shared)}}),

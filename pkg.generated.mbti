@@ -1168,8 +1168,10 @@ pub struct Facility {
   facility_type : Field[String]
   status : Field[Health]
 }
+pub async fn Facility::ambient_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub async fn Facility::contained_chassis(Self, Client) -> TypedCollection[ChassisInfo]
 pub fn Facility::contained_chassis_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn Facility::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 
 pub struct Fan {
   json : @json.Json

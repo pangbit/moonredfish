@@ -202,6 +202,22 @@ async fn print_component_environment(
 }
 
 ///|
+async fn print_facility_environment(
+  label : String,
+  read : async () -> @moonredfish.Field[@moonredfish.EnvironmentMetrics],
+) -> Unit {
+  try read() catch {
+    error => println("  " + label + " " + inventory_error(error))
+  } noraise {
+    Value(metrics) =>
+      println(
+        "  \{label} \{metrics.resource.uri} temperature_C=\{reported_reading(metrics.temperature_celsius)} humidity_percent=\{reported_reading(metrics.humidity_percent)}",
+      )
+    Missing | Null => ()
+  }
+}
+
+///|
 fn print_nvme_smart(
   read : () -> @moonredfish.Field[@moonredfish.NvmeSmartMetrics] raise @moonredfish.RedfishError,
 ) -> Unit {
@@ -691,6 +707,12 @@ async fn main {
         }
       Missing | Null => ()
     }
+    print_facility_environment("Facility environment", async fn() {
+      facility.environment_metrics(client)
+    })
+    print_facility_environment("Outdoor environment", async fn() {
+      facility.ambient_metrics(client)
+    })
   }
   for registry in readable(client.list_message_registry_files(root)) {
     let languages = match registry.languages {

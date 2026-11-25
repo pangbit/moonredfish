@@ -78,10 +78,12 @@ def check_inventory(output):
         'failed to retrieve some items: [{"link":"/redfish/v1/Facilities/catalog/unavailable","error":"HTTP 404"}]',
         "Facility /redfish/v1/Facilities/catalog/B type=Building health=OK rollup=Warning state=Enabled",
         "  Declared directly contained chassis /redfish/v1/Chassis/rack",
+        "  Facility environment /redfish/v1/Facilities/catalog/B/Telemetry/facility temperature_C=25.75 humidity_percent=40.5",
+        "  Outdoor environment /redfish/v1/Facilities/catalog/B/Telemetry/outdoors temperature_C=0 humidity_percent=null",
         "Facility /redfish/v1/Facilities/catalog/A type=Room health=null rollup=not reported state=not reported",
     ]
-    if "\n".join(facility_lines) + "\n" not in output:
-        raise SystemExit("Unexpected facility summary order, status or partial collection")
+    if "\n".join(facility_lines) + "\n" not in output or "unrequested-outdoor-sensor" in output:
+        raise SystemExit("Unexpected facility summary order, status, environment or partial collection")
     manager_inventory = [
         "Manager /redfish/v1/Managers/demo manages system /redfish/v1/Systems/node",
         "Manager /redfish/v1/Managers/demo manages chassis /redfish/v1/Chassis/rack",

@@ -2429,6 +2429,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestFacility(AndChassisDec
 python3 tools/test_packaged_inventory.py
 ```
 
+## Facility and outdoor environment readings
+
+[DMTF Facility v1.4.0](https://redfish.dmtf.org/schemas/v1/Facility.v1_4_0.json)
+defines independent facility `EnvironmentMetrics` and outdoor `AmbientMetrics`.
+MoonRedfish and the [pinned GoFish getters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/facility.go#L226-L234)
+read only the selected resource. An already expanded outdoor reading is
+consumed once before a later explicit read follows its declared URI. The
+fixture keeps `25.75` °C and `40.5` percent scoped to the facility and zero
+and `-1.25` °C scoped to outdoor readings. The MoonRedfish view distinguishes
+null and absent humidity, and neither implementation follows the reported
+source sensor or uses one scope to fill the other. The example labels both.
+
+```sh
+moon test facility_environment_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestFacility(SeparateEnvironmentAndAmbientMetrics|MetricsDoNotUseOtherScopeAsFallback)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
