@@ -261,6 +261,18 @@ async fn main {
         println(
           "  Battery \{battery.resource.uri} charge_state=\{reported(battery.charge_state)} reported_actual_Wh=\{reported(battery.capacity_actual_watt_hours)} rated_Wh=\{reported(battery.capacity_rated_watt_hours)} state_of_health_percent=\{reported_reading(battery.state_of_health_percent)} health=\{reported_health(battery.status)}",
         )
+        try battery.metrics(client) catch {
+          error => println("    Battery metrics " + inventory_error(error))
+        } noraise {
+          Value(metrics) => {
+            context.record(metrics.resource.uri, "read")
+            println("    Battery metrics " + metrics.resource.uri)
+            println(
+              "      charge_percent=\{reported_reading(metrics.charge_percent)} stored_charge_Ah=\{reported_reading(metrics.stored_charge_amp_hours)} stored_energy_Wh=\{reported_reading(metrics.stored_energy_watt_hours)} temperature_C=\{reported_reading(metrics.temperature_celsius)}",
+            )
+          }
+          Missing | Null => ()
+        }
       }
     }
     if client.thermal_subsystem(chassis.resource) is Value(thermal) {

@@ -298,6 +298,18 @@ excerpt for state of health is not a live sensor read.
 成员响应，不自动请求传感器或执行自检、校准、重置。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-battery-inventory)
 
+Use `battery.metrics(client)` to read the battery's advertised measurements.
+The charge percentage, stored charge (Ah) and stored energy (Wh) are declared
+measurements, not inferred from rated or actual capacity. C-rate, E-rate and
+discharge cycles are read as reported. Keep cell and output voltages, input and
+output currents, and their array counts separate. Known metrics URIs can be
+read directly with `client.get_battery_metrics(uri)`; neither read fetches
+sensor excerpt sources.
+
+`battery.metrics(client)` 按声明读取电池测量值，不用已存电量或额定容量反推充电百分比。
+电池单体电压、输入/输出电压与电流分开读取，保留数组顺序和服务端计数。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#battery-measurements)
+
 For physical containment, call `system.chassis_links()` on each system from
 `list_systems(root)`. It reads the declared `Links.Chassis` URIs from that
 system's response. Match those URIs against `chassis.resource.uri` from one

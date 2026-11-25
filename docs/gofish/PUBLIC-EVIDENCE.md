@@ -817,6 +817,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerSubsystemBatteryI
 python3 tools/test_packaged_inventory.py
 ```
 
+## Battery measurements
+
+[Redfish BatteryMetrics v1.1.0](https://redfish.dmtf.org/schemas/v1/BatteryMetrics.v1_1_0.json)
+adds real measurements to an explicitly declared battery. The synthetic fixture
+reports 67.5% charge, 5.25 Ah stored charge, 63 Wh stored energy and 27.75 °C;
+these are independent of the nameplate and reported capacity in the inventory.
+The comparison also checks electrical readings and array order, declared counts,
+zero and null readings, cycles, and the reported C-rate and E-rate. Neither
+reader fetches the charge sensor URI. MoonRedfish retains missing/null and
+does not derive measurements or implement actions.
+[GoFish v0.27.0 Battery.Metrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/battery.go#L304-L307)
+
+```sh
+moon test battery_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestBatteryMetricsInventory$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

@@ -469,6 +469,27 @@ pub struct Battery {
   state_of_health_percent : Field[SensorReading]
   status : Field[Health]
 }
+pub async fn Battery::metrics(Self, Client) -> Field[BatteryMetrics]
+
+pub struct BatteryMetrics {
+  resource : Resource
+  charge_percent : Field[SensorReading]
+  stored_charge_amp_hours : Field[SensorReading]
+  stored_energy_watt_hours : Field[SensorReading]
+  cell_voltages_volts : Field[Array[SensorReading]]
+  cell_voltages_count : Field[Int32]
+  input_current_amps : Field[SensorReading]
+  input_voltage_volts : Field[SensorReading]
+  output_current_amps : Field[Array[SensorReading]]
+  output_current_count : Field[Int32]
+  output_voltages_volts : Field[Array[SensorReading]]
+  output_voltages_count : Field[Int32]
+  temperature_celsius : Field[SensorReading]
+  discharge_cycles : Field[Double]
+  c_rate : Field[Double]
+  e_rate : Field[Double]
+  status : Field[Health]
+}
 
 pub struct Bios {
   resource : Resource
@@ -655,6 +676,7 @@ pub fn Client::from_inventory(Map[String, @json.Json]) -> Self raise RedfishErro
 pub async fn Client::get(Self, String) -> Resource
 pub async fn Client::get_account_service(Self, String) -> AccountService
 pub async fn Client::get_battery(Self, String) -> Battery
+pub async fn Client::get_battery_metrics(Self, String) -> BatteryMetrics
 pub async fn Client::get_boot_option(Self, String) -> BootOption
 pub async fn Client::get_certificate(Self, String) -> Certificate
 pub async fn Client::get_certificate_enrollment(Self, String) -> CertificateEnrollment
@@ -1344,6 +1366,7 @@ pub struct Resource {
 pub fn Resource::account_service(Self) -> AccountService raise RedfishError
 pub fn Resource::action_info(Self) -> ActionInfo raise RedfishError
 pub fn Resource::battery(Self) -> Battery raise RedfishError
+pub fn Resource::battery_metrics(Self) -> BatteryMetrics raise RedfishError
 pub fn Resource::bios(Self) -> Bios raise RedfishError
 pub fn Resource::boot(Self) -> Field[Boot] raise RedfishError
 pub fn Resource::boot_option(Self) -> BootOption raise RedfishError

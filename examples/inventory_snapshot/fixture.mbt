@@ -39,6 +39,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let power = rack + "/PowerSubsystem"
   let supplies = power + "/PowerSupplies"
   let batteries = power + "/EnergyStorage"
+  let battery_metrics = batteries + "/B/Telemetry/live"
   let supply_metrics = supplies + "/B/Telemetry/live"
   let thermal = rack + "/ThermalSubsystem"
   let thermal_metrics = thermal + "/Telemetry/summary"
@@ -249,6 +250,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "B",
         "EnergyStorageType": "Battery",
         "ChargeState": "Charging",
+        "Metrics": link(battery_metrics),
         "CapacityActualWattHours": 81,
         "CapacityRatedWattHours": 96,
         "StateOfHealthPercent": { "Reading": 84.5 },
@@ -264,6 +266,16 @@ fn inventory_snapshot() -> Map[String, Json] {
         "CapacityActualWattHours": 0,
         "CapacityRatedWattHours": null,
         "Status": { "Health": "Warning" },
+      },
+    ),
+    (
+      battery_metrics,
+      {
+        "Id": "live",
+        "ChargePercent": { "Reading": 67.5 },
+        "StoredChargeAmpHours": { "Reading": 5.25 },
+        "StoredEnergyWattHours": { "Reading": 63 },
+        "TemperatureCelsius": { "Reading": 27.75 },
       },
     ),
     (
