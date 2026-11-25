@@ -1608,6 +1608,18 @@ async fn main {
     print_declared_role_uris("", "drive \{uri} network function", () => {
       drive.network_device_function_uris()
     })
+    try drive.active_software_image(client) catch {
+      error => println("Drive \{uri} active firmware " + inventory_error(error))
+    } noraise {
+      Value(image) =>
+        println(
+          "Drive \{uri} active firmware \{image.resource.uri} version=\{reported(image.version)} updateable=\{reported(image.updateable)}",
+        )
+      Missing | Null => ()
+    }
+    print_declared_role_uris("", "drive \{uri} applicable firmware", () => {
+      drive.software_image_uris()
+    })
     try drive.metrics(client) catch {
       error => println("Drive metrics \{uri} " + inventory_error(error))
     } noraise {

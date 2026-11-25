@@ -1059,6 +1059,18 @@ drive declarations without reading the functions again.
 快照只展示磁盘自己的声明，不重复读取功能。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#drive-pcie-and-network-function-declarations)
 
+`drive.active_software_image_uri()` and
+`active_software_image(client)` use only the reported active metadata link.
+`software_image_uris()` and `software_images(client)` use the separate
+applicable metadata list. The active result is never inferred from version
+or the applicability list. Only SoftwareInventory metadata is read:
+no binary downloads, activation, update, or related-item navigation.
+The snapshot shows the active version and applicable declarations apart.
+
+磁盘当前活动固件只取明示元数据链接，适用镜像清单独立，不按版本或列表猜活动项。
+只读元数据，不下载、激活、更新或跟随关联资源。快照分别显示活动版本和适用地址。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#drive-active-and-applicable-firmware-metadata)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

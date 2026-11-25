@@ -968,6 +968,11 @@
       "summary": "PUBLIC-EVIDENCE.md#drive-pcie-and-network-function-declarations",
       "review": "../INVENTORY.md",
       "scope": "Independent direct drive PCIe and network function summaries; no endpoint or settings traversal"
+    },
+    "readonly-190": {
+      "summary": "PUBLIC-EVIDENCE.md#drive-active-and-applicable-firmware-metadata",
+      "review": "../INVENTORY.md",
+      "scope": "Separate declared active and applicable drive SoftwareInventory metadata only; no downloads, activation or update"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -993,8 +998,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9603,
-      "P": 1977
+      "U": 9601,
+      "P": 1979
     }
   },
   "files": [
@@ -4599,7 +4604,7 @@
       {"kind": "const", "name": "ThinProvisioningPolicy", "signature": "ProvisioningPolicy = \"Thin\"", "line": 23, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
     {"path": "schemas/drive.go", "package": "schemas", "sha256": "406e3340b6a835ded6d36da1673a92f140be129b3ca0600120fc5ad9b0a568ef", "schema": "http://redfish.dmtf.org/schemas/v1/Drive.v1_22_0.json", "release": "2025.4", "phase": "P2", "track": "Redfish", "state": "P", "symbols": [
-      {"kind": "method", "name": "*Drive.ActiveSoftwareImage", "signature": "func() (*SoftwareInventory, error)", "line": 723, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Drive.ActiveSoftwareImage", "signature": "func() (*SoftwareInventory, error)", "line": 723, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Drive.active_software_image and Drive.active_software_image_uri", "evidence": "readonly-190"},
       {"kind": "method", "name": "*Drive.Assembly", "signature": "func() (*Assembly, error)", "line": 777, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Drive::assembly", "evidence": "readonly-91"},
       {"kind": "method", "name": "*Drive.Certificates", "signature": "func() ([]*Certificate, error)", "line": 782, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Drive.Chassis", "signature": "func() (*Chassis, error)", "line": 731, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Drive.containing_chassis and Drive.containing_chassis_uri", "evidence": "readonly-185"},
@@ -4615,7 +4620,7 @@
       {"kind": "method", "name": "*Drive.RevertToOriginalFactoryState", "signature": "func(physicalSecureID string) (*TaskMonitorInfo, error)", "line": 635, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Drive.SecureErase", "signature": "func(overwritePasses int, sanitizationType DataSanitizationType) (*TaskMonitorInfo, error)", "line": 657, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Drive.SetPersonalityKey", "signature": "func(algorithm NMVePersonalityKeyAlgorithm, key string) (*TaskMonitorInfo, error)", "line": 677, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Drive.SoftwareImages", "signature": "func() ([]*SoftwareInventory, error)", "line": 754, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Drive.SoftwareImages", "signature": "func() ([]*SoftwareInventory, error)", "line": 754, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Drive.software_images and Drive.software_image_uris", "evidence": "readonly-190"},
       {"kind": "method", "name": "*Drive.Storage", "signature": "func() (*Storage, error)", "line": 759, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Drive.storage_subsystem and Drive.storage_subsystem_uri", "evidence": "readonly-185"},
       {"kind": "method", "name": "*Drive.StoragePools", "signature": "func() ([]*StoragePool, error)", "line": 767, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Drive.storage_pools and Drive.storage_pool_uris", "evidence": "readonly-186"},
       {"kind": "method", "name": "*Drive.UnfreezePersonality", "signature": "func(params *DriveUnfreezePersonalityParameters) (*TaskMonitorInfo, error)", "line": 715, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

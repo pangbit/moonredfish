@@ -1082,6 +1082,8 @@ pub struct Drive {
   predicted_media_life_left_percent : Field[Double]
   status : Field[Health]
 }
+pub async fn Drive::active_software_image(Self, Client) -> Field[SoftwareInventory]
+pub fn Drive::active_software_image_uri(Self) -> Field[String] raise RedfishError
 pub async fn Drive::assembly(Self, Client) -> Field[Assembly]
 pub fn Drive::block_size_bytes(Self) -> Field[Int64] raise RedfishError
 pub fn Drive::capable_speed_gbps(Self) -> Field[Double] raise RedfishError
@@ -1094,6 +1096,8 @@ pub fn Drive::network_device_function_uris(Self) -> Field[Array[String]] raise R
 pub async fn Drive::network_device_functions(Self, Client) -> TypedCollection[NetworkDeviceFunction]
 pub fn Drive::pcie_function_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Drive::pcie_functions(Self, Client) -> TypedCollection[PCIeFunction]
+pub fn Drive::software_image_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn Drive::software_images(Self, Client) -> TypedCollection[SoftwareInventory]
 pub fn Drive::storage_pool_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Drive::storage_pools(Self, Client) -> TypedCollection[StoragePool]
 pub async fn Drive::storage_subsystem(Self, Client) -> Field[Storage]

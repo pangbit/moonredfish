@@ -486,12 +486,25 @@ def check_inventory(output):
     drive_pools = [line for line in output.splitlines() if line.startswith("Drive ") and " declared storage pool " in line]
     if drive_pools != [f"Drive {drives}/disk0 declared storage pool {systems_storage}/array/Pools/B"]:
         raise SystemExit("Unexpected drive pool membership")
-    drive_functions = [line for line in output.splitlines() if line.startswith("Declared drive ")]
+    drive_functions = [
+        line for line in output.splitlines()
+        if line.startswith("Declared drive ") and (" PCIe function " in line or " network function " in line)
+    ]
     if drive_functions != [
         f"Declared drive {drives}/disk0 PCIe function /redfish/v1/Chassis/rack/PCIeDevices/card/PCIeFunctions/0",
         f"Declared drive {drives}/disk0 network function /redfish/v1/Chassis/rack/NetworkAdapters/0/Functions/1",
     ]:
         raise SystemExit("Unexpected independent drive function declarations")
+    firmware = [
+        line for line in output.splitlines()
+        if (line.startswith("Drive ") and " active firmware " in line)
+        or (line.startswith("Declared drive ") and " applicable firmware " in line)
+    ]
+    if firmware != [
+        f"Drive {drives}/disk0 active firmware /redfish/v1/UpdateService/FirmwareInventory/disk-current version=01.02 updateable=false",
+        f"Declared drive {drives}/disk0 applicable firmware /redfish/v1/UpdateService/FirmwareInventory/disk-available",
+    ] or "unused-firmware-download" in output:
+        raise SystemExit("Unexpected active firmware, applicable metadata or payload URL output")
     drive_metrics = [
         f"Drive metrics {drives}/disk0 via {drives}/disk0/Telemetry/counters",
         f"Drive metrics {drives}/bay1 HTTP 404",

@@ -2772,6 +2772,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestDrive(DeclaredPCIeAndN
 python3 tools/test_packaged_inventory.py
 ```
 
+## Drive active and applicable firmware metadata
+
+[DMTF Drive v1.22.0](https://redfish.dmtf.org/schemas/v1/Drive.v1_22_0.json)
+defines independent active and applicable SoftwareInventory declarations.
+MoonRedfish and the pinned [active getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/drive.go#L722-L729)
+and [applicable getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/drive.go#L753-L757)
+read only the selected metadata. The fixture retains version spelling,
+applicable order, and a middle 404. A newer-looking version is not treated
+as active. No image file or related item is fetched, and no update or
+activation is attempted. The example separates the actual active metadata
+read from the declared applicable addresses.
+
+```sh
+moon test drive_software_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestDrive(DeclaredActiveAndApplicableSoftwareImages|ActiveFirmwareIsNotInferredFromAvailableImages)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

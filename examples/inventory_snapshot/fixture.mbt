@@ -85,6 +85,8 @@ fn inventory_snapshot() -> Map[String, Json] {
   let subsystem_metrics = array + "/Telemetry/current"
   let volume_metrics = volumes + "/data/Telemetry/measurements"
   let disk = "/redfish/v1/Chassis/rack/Drives/disk"
+  let disk_active_software = "/redfish/v1/UpdateService/FirmwareInventory/disk-current"
+  let disk_applicable_software = "/redfish/v1/UpdateService/FirmwareInventory/disk-available"
   let spare = "/redfish/v1/Chassis/rack/Drives/spare"
   let drive_metrics = disk + "0/Telemetry/counters"
   let drive_environment = disk + "0/Telemetry/environment"
@@ -1300,6 +1302,8 @@ fn inventory_snapshot() -> Map[String, Json] {
           "StoragePools": [link(local_pools + "/B")],
           "PCIeFunctions": [link(functions + "/0")],
           "NetworkDeviceFunctions": [link(nic_functions + "/1")],
+          "ActiveSoftwareImage": link(disk_active_software),
+          "SoftwareImages": [link(disk_applicable_software)],
         },
         "Metrics": link(drive_metrics),
         "EnvironmentMetrics": link(drive_environment),
@@ -1308,6 +1312,8 @@ fn inventory_snapshot() -> Map[String, Json] {
         "BlockSizeBytes": 4096,
       },
     ),
+    (disk_active_software, { "Id": "disk-current", "Version": "01.02", "Updateable": false, "ImageURI": "https://example.invalid/unused-firmware-download" }),
+    (disk_applicable_software, { "Id": "disk-available", "Version": "02.01", "Updateable": true }),
     (
       drive_metrics,
       {
