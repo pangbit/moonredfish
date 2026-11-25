@@ -381,6 +381,7 @@ def check_inventory(output):
         "        data not reported",
         "        metadata not reported",
         "        snapshot allocated_bytes=8192 consumed_bytes=not reported guaranteed_bytes=not reported provisioned_bytes=not reported",
+        "    File system class of service /redfish/v1/StorageServices/catalog/B/Files/Inventory/Policies/assigned version=00.07.02",
         "    File system metrics /redfish/v1/StorageServices/catalog/B/Files/Inventory/demofs/Telemetry/current",
         "      compression_saved_bytes=0 dedup_saved_bytes=9007199254740993 thin_provisioning_saved_bytes=null",
         "      io_reads=0 io_written_KiB=33 write_time=PT0.003S",
@@ -426,7 +427,11 @@ def check_inventory(output):
         "Storage service /redfish/v1/StorageServices/catalog/A health=Warning health_rollup=not reported",
         "  declared_drives=not reported declared_storage_pools=null declared_volumes=not reported",
     ]
-    if "\n".join(storage_services) + "\n" not in output or "unreported-file-share-location" in output:
+    if (
+        "\n".join(storage_services) + "\n" not in output
+        or "unreported-file-share-location" in output
+        or "unused-file-class-protection-detail" in output
+    ):
         raise SystemExit("Unexpected Swordfish storage service metadata or ordering")
     event_service = [
         "Event service /redfish/v1/EventService enabled=false retry_attempts=0 retry_interval_s=15 health=Warning",

@@ -1209,6 +1209,16 @@ total or visit provider, class-of-service, share or file references.
 不合计、不推断分配，也不访问提供方、服务级别或共享。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#file-system-inline-capacity-sources)
 
+`file_system.class_of_service_uri()` reads the file system's own
+`Links.ClassOfService` declaration. The explicit
+`file_system.class_of_service(client)` call reads just that class's
+summary, not a service default or its protection/security lines.
+An absent or null link makes no request.
+
+文件系统的服务级别只从 `Links.ClassOfService` 声明读取。显式调用只取该级别的摘要；
+不借用服务默认值，不读取保护或安全细项。缺失或 null 均不额外请求。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#file-system-declared-class-of-service)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

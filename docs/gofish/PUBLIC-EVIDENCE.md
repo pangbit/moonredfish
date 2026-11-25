@@ -3067,6 +3067,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReportsInlineCa
 python3 tools/test_packaged_inventory.py
 ```
 
+## File system declared class of service
+
+[Swordfish FileSystem v1.4.2](https://redfish.dmtf.org/schemas/swordfish/v1/FileSystem.v1_4_2.json)
+and the [pinned GoFish getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/filesystem.go#L207-L231)
+use the file system's own `Links.ClassOfService`. Both readers fetch
+just that object when asked; they do not choose a service or pool
+default, use a lookalike top-level key, or read linked policy details.
+The selected class retains a leading-zero version string, and a
+missing linked resource reports its 404 instead of falling back.
+MoonRedfish preserves missing and null link declarations separately;
+the Go getter returns nil for either.
+
+```sh
+moon test file_system_class_of_service_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestFileSystem(ReadsOwnDeclaredClass|DoesNotInferClassOfService|RetainsClassReadFailure)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

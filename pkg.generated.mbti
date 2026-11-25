@@ -1282,6 +1282,8 @@ pub fn FileSystem::capacity_sources_count(Self) -> Field[Int64] raise RedfishErr
 pub fn FileSystem::case_preserved(Self) -> Field[Bool] raise RedfishError
 pub fn FileSystem::case_sensitive(Self) -> Field[Bool] raise RedfishError
 pub fn FileSystem::character_code_sets(Self) -> Field[Array[Field[String]]] raise RedfishError
+pub async fn FileSystem::class_of_service(Self, Client) -> Field[ClassOfService]
+pub fn FileSystem::class_of_service_uri(Self) -> Field[String] raise RedfishError
 pub fn FileSystem::cluster_size_bytes(Self) -> Field[UInt64] raise RedfishError
 pub fn FileSystem::data_capacity(Self) -> Field[StorageCapacityInfo] raise RedfishError
 pub fn FileSystem::max_file_name_length_bytes(Self) -> Field[UInt64] raise RedfishError

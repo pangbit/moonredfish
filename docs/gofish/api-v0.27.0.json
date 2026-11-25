@@ -1053,6 +1053,11 @@
       "summary": "PUBLIC-EVIDENCE.md#volume-inline-capacity-sources",
       "review": "../INVENTORY.md",
       "scope": "Volume-specific inline provided capacity and separate source count"
+    },
+    "readonly-207": {
+      "summary": "PUBLIC-EVIDENCE.md#file-system-declared-class-of-service",
+      "review": "../INVENTORY.md",
+      "scope": "Only the file system's declared class summary, independent of defaults"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1078,8 +1083,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9557,
-      "P": 2023
+      "U": 9556,
+      "P": 2024
     }
   },
   "files": [
@@ -5595,7 +5600,7 @@
       {"kind": "const", "name": "SoftQuotaType", "signature": "QuotaType = \"Soft\"", "line": 22, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
     {"path": "schemas/filesystem.go", "package": "schemas", "sha256": "2537120f8f426ea630e74d7c2c50cde42f1b05db1f388caf71efdaed85ff7c95", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/FileSystem.v1_4_2.json", "phase": "P3", "track": "Swordfish", "state": "P", "symbols": [
-      {"kind": "method", "name": "*FileSystem.ClassOfService", "signature": "func() (*ClassOfService, error)", "line": 272, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*FileSystem.ClassOfService", "signature": "func() (*ClassOfService, error)", "line": 272, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "FileSystem::class_of_service", "evidence": "readonly-207"},
       {"kind": "method", "name": "*FileSystem.ExportedShares", "signature": "func() ([]*FileShare, error)", "line": 290, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*FileSystem.Metrics", "signature": "func() (*FileSystemMetrics, error)", "line": 298, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "FileSystem.metrics", "evidence": "readonly-199"},
       {"kind": "method", "name": "*FileSystem.ReplicaCollection", "signature": "func() ([]*FileSystem, error)", "line": 280, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

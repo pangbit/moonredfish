@@ -435,8 +435,17 @@ fn inventory_snapshot() -> Map[String, Json] {
             "ProvidingVolumes": link(service_file_systems + "/unrequested-provider-volumes"),
           },
         ],
+        "Links": { "ClassOfService": link(service_file_systems + "/Policies/assigned") },
         "ExportedShares": link(service_file_systems + "/unreported-file-share-location"),
         "Metrics": link(fs_metrics),
+      },
+    ),
+    (
+      service_file_systems + "/Policies/assigned",
+      {
+        "Id": "assigned",
+        "ClassOfServiceVersion": "00.07.02",
+        "DataProtectionLinesOfService": [link(service_file_systems + "/unused-file-class-protection-detail")],
       },
     ),
     (service_classes + "/other", { "Id": "other", "ClassOfServiceVersion": "09.0.0" }),

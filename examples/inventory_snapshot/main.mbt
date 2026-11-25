@@ -1330,6 +1330,18 @@ async fn main {
             () => fs.capacity_sources_count(),
             () => fs.capacity_sources(),
           )
+          try fs.class_of_service(client) catch {
+            error =>
+              println(
+                "    File system class of service " + inventory_error(error),
+              )
+          } noraise {
+            Value(policy) =>
+              println(
+                "    File system class of service \{policy.resource.uri} version=\{reported(policy.version)}",
+              )
+            Missing | Null => ()
+          }
           try fs.metrics(client) catch {
             error =>
               println("    File system metrics " + inventory_error(error))

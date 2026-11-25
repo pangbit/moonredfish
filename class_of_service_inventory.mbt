@@ -53,3 +53,24 @@ pub async fn StoragePool::classes_of_service(
     self.classes_of_service_uri().value().unwrap_or(""),
   )
 }
+
+///|
+/// Returns this file system's own class declaration, not a storage default.
+pub fn FileSystem::class_of_service_uri(
+  self : FileSystem,
+) -> Field[String] raise RedfishError {
+  nested_field(self.resource.json, "Links", "ClassOfService", link_uri)
+}
+
+///|
+/// Reads one explicitly linked class summary without visiting lines of service.
+pub async fn FileSystem::class_of_service(
+  self : FileSystem,
+  client : Client,
+) -> Field[ClassOfService] {
+  match self.class_of_service_uri() {
+    Missing => Missing
+    Null => Null
+    Value(uri) => Value(client.get_class_of_service(uri))
+  }
+}
