@@ -1129,10 +1129,11 @@ def check_drive_diff_archives(directory, native_flags, package="."):
     def drive(drive_id):
         return {"Id": drive_id, "Name": "Data disk"}
 
-    def run(before, after, *, volume_uri=None):
-        selection = [shelf] if volume_uri is None else ["--volume", volume_uri]
+    def run(before, after, *, volume_uri=None, storage_uri=shelf, as_json=False):
+        selection = [storage_uri] if volume_uri is None else ["--volume", volume_uri]
+        flags = ["--json"] if as_json else []
         return subprocess.run(
-            ["moon", "run", package, *native_flags, "--", "--archives", str(before), str(after), *selection],
+            ["moon", "run", package, *native_flags, "--", "--archives", str(before), str(after), *selection, *flags],
             cwd=directory, capture_output=True, text=True, timeout=60,
         )
 
@@ -1233,7 +1234,71 @@ def check_drive_diff_archives(directory, native_flags, package="."):
             *expected_volume[:4], "Dedicated spare | Later role not declared in this archive",
         ]:
             raise SystemExit("Unknown spare declarations did not preserve the known member comparison")
-    print("Drive snapshot diff: local archive input, volume drive roles and failure boundaries passed")
+
+        def read_json(result):
+            if (
+                result.returncode != 0 or len(result.stdout.splitlines()) != 1
+                or synthetic_marker in result.stdout or synthetic_marker in result.stderr
+                or "Data disk" in result.stdout
+            ):
+                raise SystemExit("Unexpected or private output in JSON drive archive comparison")
+            return json.loads(result.stdout)
+
+        roles = read_json(run(old_volume, later_volume, volume_uri=volume, as_json=True))
+        if (
+            roles.get("schema_version") != 1 or roles.get("scope") != "archived_drive_declarations"
+            or roles.get("target_kind") != "volume" or roles.get("target_uri") != volume
+            or [r["role"] for r in roles["roles"]] != ["member", "dedicated_spare"]
+        ):
+            raise SystemExit("Unexpected JSON volume comparison metadata")
+        member, spare = roles["roles"]
+        member_by_uri = {item["uri"]: item for item in member["drives"]}
+        spare_by_uri = {item["uri"]: item for item in spare["drives"]}
+        if (
+            not member["incomplete"] or spare["incomplete"]
+            or member_by_uri[changed]["membership"] != "no_longer_declared"
+            or spare_by_uri[changed]["membership"] != "newly_declared"
+            or member_by_uri[uncaptured] != {
+                "uri": uncaptured, "membership": "still_declared",
+                "earlier": {"declared": True, "capture": "read"},
+                "later": {"declared": True, "capture": "not_captured"},
+            }
+        ):
+            raise SystemExit("JSON merged drive membership with capture or volume role")
+
+        unknown = read_json(run(old_volume, unreported_spares, volume_uri=volume, as_json=True))
+        if (
+            unknown["roles"][0] != member
+            or unknown["roles"][1] != {
+                "role": "dedicated_spare", "earlier_declaration": "array", "later_declaration": "null",
+                "incomplete": True, "truncated": False, "drives": [],
+            }
+        ):
+            raise SystemExit("JSON diff inferred drive changes from an unknown role")
+
+        queried_shelf = shelf + "?cursor=" + synthetic_marker
+        queried_disk = stable + "?cursor=" + synthetic_marker
+        same_uri = write("queried-storage-before.json", archive({
+            queried_shelf: {"Drives": [link(queried_disk)]},
+            queried_disk: {"Name": synthetic_marker},
+        }))
+        lost_capture = write("queried-storage-after.json", archive({
+            queried_shelf: {"Drives": [link(queried_disk)]},
+        }))
+        storage_diff = read_json(run(same_uri, lost_capture, storage_uri=queried_shelf, as_json=True))
+        if (
+            storage_diff.get("target_kind") != "storage" or storage_diff.get("target_uri") != shelf
+            or storage_diff.get("roles") != [{
+                "role": "storage_drive", "earlier_declaration": "array", "later_declaration": "array",
+                "incomplete": True, "truncated": False, "drives": [{
+                    "uri": stable, "membership": "still_declared",
+                    "earlier": {"declared": True, "capture": "read"},
+                    "later": {"declared": True, "capture": "not_captured"},
+                }],
+            }]
+        ):
+            raise SystemExit("JSON Storage diff did not preserve membership while redacting queries")
+    print("Drive snapshot diff: local archive text, JSON, volume roles and failure boundaries passed")
 
 
 def check_inventory_archive(directory, native_flags, package="."):
@@ -1408,7 +1473,8 @@ def check_inventory_archive(directory, native_flags, package="."):
 def main(drive_diff=False):
     if drive_diff:
         output = run_packaged_example(
-            "drive_snapshot_diff", ("main.mbt", "archive.mbt", "volume_archive.mbt", "moon.pkg"),
+            "drive_snapshot_diff",
+            ("main.mbt", "archive.mbt", "volume_archive.mbt", "archive_diff_report.mbt", "moon.pkg"),
             "membership_wbtest.mbt", archive_check=check_drive_diff_archives,
         )
         print(output, end="")

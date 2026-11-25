@@ -1,43 +1,84 @@
 ///|
+priv struct DriveObservation {
+  text : String
+  capture : String
+}
+
+///|
+priv enum ArchiveRoleInventory {
+  DeclarationMissing
+  DeclarationNull
+  DeclarationUnreadable
+  Observed(Map[String, DriveObservation])
+}
+
+///|
 async fn drive_observations(
   client : @moonredfish.Client,
   shelf_uri : String,
   archived~ : Bool = false,
-) -> Map[String, String]? {
+  structured~ : Bool = false,
+) -> ArchiveRoleInventory {
   let shelf = client.get(shelf_uri).storage()
-  guard shelf.resource.json is { "Drives": Array(links), .. } else {
-    return None
+  let links = match shelf.resource.json {
+    { "Drives": Array(links), .. } => links
+    { "Drives": Null, .. } => return DeclarationNull
+    { "Drives": _, .. } => return DeclarationUnreadable
+    _ => return DeclarationMissing
   }
-  let members : Map[String, String] = Map([])
+  if structured && links.length() > 10000 {
+    return DeclarationUnreadable
+  }
+  let members : Map[String, DriveObservation] = Map([])
   for link in links {
     guard link is { "@odata.id": String(uri), .. } else {
+      if structured {
+        return DeclarationUnreadable
+      }
       fail("Missing drive URI in " + shelf_uri)
     }
-    members[uri] = "read not observed"
+    members[uri] = { text: "read not observed", capture: "read_not_observed", }
   }
-  let drives = shelf.drives(client)
+  let drives = shelf.drives(client) catch {
+    error => if structured { return DeclarationUnreadable } else { raise error }
+  }
   for drive in drives.items.value().unwrap_or([]) {
-    let id = drive.resource.id.unwrap_or("(unreported)")
-    let name = drive.resource.name.unwrap_or("(unreported)")
-    members[drive.resource.uri] = if archived {
-      "read, id=\{Json::string(id).stringify()} name=\{Json::string(name).stringify()}"
+    let text = if structured {
+      "read"
     } else {
-      "read, id=\{id} name=\{name}"
+      let id = drive.resource.id.unwrap_or("(unreported)")
+      let name = drive.resource.name.unwrap_or("(unreported)")
+      if archived {
+        "read, id=\{Json::string(id).stringify()} name=\{Json::string(name).stringify()}"
+      } else {
+        "read, id=\{id} name=\{name}"
+      }
     }
+    members[drive.resource.uri] = { text, capture: "read", }
   }
   for uri, error in drives.failures {
     if !members.contains(uri) {
+      if structured {
+        continue
+      }
       raise error
     }
-    members[uri] = match error {
-      @moonredfish.HttpStatus(404) if archived =>
-        "not captured in this snapshot"
-      @moonredfish.HttpStatus(code) => "HTTP " + code.to_string()
-      @moonredfish.DetailedHttpStatus(info) => "HTTP " + info.status.to_string()
-      _ => "unreadable"
-    }
+    members[uri] = observed_failure(error, archived~)
   }
-  Some(members)
+  Observed(members)
+}
+
+///|
+fn observed_failure(error : Error, archived~ : Bool) -> DriveObservation {
+  match error {
+    @moonredfish.HttpStatus(404) if archived =>
+      { text: "not captured in this snapshot", capture: "not_captured", }
+    @moonredfish.HttpStatus(code) =>
+      { text: "HTTP " + code.to_string(), capture: "unreadable", }
+    @moonredfish.DetailedHttpStatus(info) =>
+      { text: "HTTP " + info.status.to_string(), capture: "unreadable", }
+    _ => { text: "unreadable", capture: "unreadable", }
+  }
 }
 
 ///|
@@ -46,11 +87,21 @@ async fn compare_drives(
   after : @moonredfish.Client,
   shelf_uri : String,
   archived~ : Bool = false,
+  structured~ : Bool = false,
 ) -> Array[String] {
-  guard drive_observations(before, shelf_uri, archived~) is Some(previous) else {
+  let earlier = drive_observations(before, shelf_uri, archived~, structured~)
+  if structured {
+    let later = drive_observations(after, shelf_uri, archived~, structured~)
+    return [
+      structured_drive_diff("storage", shelf_uri, [
+        structured_role_diff("storage_drive", earlier, later),
+      ]),
+    ]
+  }
+  guard earlier is Observed(previous) else {
     return ["Earlier drive membership unavailable for " + shelf_uri]
   }
-  guard drive_observations(after, shelf_uri, archived~) is Some(current) else {
+  guard drive_observations(after, shelf_uri, archived~) is Observed(current) else {
     return ["Later drive membership unavailable for " + shelf_uri]
   }
   compare_observations(previous, current)
@@ -58,21 +109,21 @@ async fn compare_drives(
 
 ///|
 fn compare_observations(
-  previous : Map[String, String],
-  current : Map[String, String],
+  previous : Map[String, DriveObservation],
+  current : Map[String, DriveObservation],
 ) -> Array[String] {
   let rows = []
   for uri, observation in previous {
     if !current.contains(uri) {
-      rows.push("\{uri} | no longer declared | previously \{observation}")
+      rows.push("\{uri} | no longer declared | previously \{observation.text}")
     }
   }
   for uri, observation in current {
     let change = match previous.get(uri) {
-      None => "newly declared | " + observation
-      Some(old) if old != observation =>
-        "still declared | previously \{old} | now \{observation}"
-      Some(_) => "still declared | " + observation
+      None => "newly declared | " + observation.text
+      Some(old) if old.text != observation.text =>
+        "still declared | previously \{old.text} | now \{observation.text}"
+      Some(_) => "still declared | " + observation.text
     }
     rows.push("\{uri} | \{change}")
   }
@@ -135,9 +186,25 @@ async fn main {
         ArchiveInputError(message) => fail(message)
         _ => fail("Could not compare the selected archives")
       }
+    [_, "--archives", earlier, later, "--volume", volume, "--json"] =>
+      compare_archive_files(
+        earlier,
+        later,
+        volume,
+        selected_volume=true,
+        structured=true,
+      ) catch {
+        ArchiveInputError(message) => fail(message)
+        _ => fail("Could not compare the selected archives")
+      }
+    [_, "--archives", earlier, later, shelf, "--json"] =>
+      compare_archive_files(earlier, later, shelf, structured=true) catch {
+        ArchiveInputError(message) => fail(message)
+        _ => fail("Could not compare the selected archives")
+      }
     _ =>
       fail(
-        "usage: drive_snapshot_diff [--archives earlier.json later.json [--volume] /redfish/v1/...]",
+        "usage: drive_snapshot_diff [--archives earlier.json later.json [--volume] /redfish/v1/... [--json]]",
       )
   }
   for row in rows {

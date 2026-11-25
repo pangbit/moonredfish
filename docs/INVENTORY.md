@@ -2125,6 +2125,25 @@ serials and service labels are not printed in this mode. The volume must be
 readable by the typed SDK in both archives.
 [GoFish v0.27.0 volume drive roles](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/volume.go#L1018-L1026)
 
+Append `--json` to either archive comparison for one stdout JSON object with
+`schema_version: 1` and scope `archived_drive_declarations`. It identifies the
+selected `target_kind` and `target_uri` and returns `roles`: `storage_drive`, or
+`member` and `dedicated_spare`. Each role gives its earlier/later declaration
+state (`array`, `missing`, `null`, or `unreadable`). Drive rows are produced only
+if both declarations are arrays: `membership` is independent of each side's
+`declared` flag and `capture` state (`read`, `not_captured`, `unreadable`,
+`read_not_observed`, or `not_applicable`). An explicit empty array can support a
+membership change; an unreported declaration cannot.
+
+The JSON excludes names, serials, labels, original response bodies, and URI
+queries. Comparison still uses the full declared URIs internally. If different
+links would appear identical after dropping their queries, their displayed
+URIs are null and the role is incomplete. The per-role output limit is 10,000
+rows; `incomplete` marks unknown declarations, incomplete captures or
+unrepresentable identities, and `truncated` marks that output limit. This
+reports changes in saved declarations, not physical actions. Exit status and
+the existing text modes stay the same.
+
 In the example the old drive remains readable at its URI in the later fixture
 after the shelf drops its link. A different, still-declared URI returns 404.
 A drive on a second chassis has the same name and local Id as the first.

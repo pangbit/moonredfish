@@ -196,6 +196,10 @@ an unreported role never counts as a withdrawal.
 moon run examples/drive_snapshot_diff --frozen --target native -- --archives earlier.json later.json --volume /redfish/v1/Storage/catalog/B/Luns/primary
 ```
 
+Append `--json` to either two-archive command for a versioned comparison on
+stdout. It reports drive membership separately from whether a response was
+saved and omits names and URI queries. The text examples are unchanged.
+
 The archive modes never contact a BMC. A declared drive with no saved response
 is `not captured in this snapshot`, not HTTP 404.
 [Archive format and limits](docs/INVENTORY.md#comparing-drive-snapshots)

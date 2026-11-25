@@ -20,6 +20,7 @@ async fn compare_archive_files(
   later_path : String,
   uri : String,
   selected_volume~ : Bool = false,
+  structured~ : Bool = false,
 ) -> Array[String] {
   let kind = if selected_volume { "Volume" } else { "Storage" }
   if selected_volume {
@@ -29,6 +30,11 @@ async fn compare_archive_files(
       )
     }
   } else {
+    if structured && archive_report_path(uri) is None {
+      raise ArchiveInputError(
+        "Storage URI cannot be represented safely in the report",
+      )
+    }
     ignore(@moonredfish.parse_resource(uri, Json::empty_object())) catch {
       _ =>
         raise ArchiveInputError(
@@ -60,12 +66,12 @@ async fn compare_archive_files(
       raise ArchiveInputError("Later archive contains an invalid Redfish URI")
   }
   if selected_volume {
-    compare_volume_roles(before, after, uri) catch {
+    compare_volume_roles(before, after, uri, structured~) catch {
       _ =>
         raise ArchiveInputError("Archives could not supply the selected Volume")
     }
   } else {
-    compare_drives(before, after, uri, archived=true) catch {
+    compare_drives(before, after, uri, archived=true, structured~) catch {
       _ =>
         raise ArchiveInputError(
           "Archives could not supply the selected Storage drive declarations",

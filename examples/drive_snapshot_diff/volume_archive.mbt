@@ -21,10 +21,11 @@ fn VolumeDriveRole::label(self : VolumeDriveRole) -> String {
 }
 
 ///|
-priv enum ArchiveRoleInventory {
-  Undeclared
-  Unreadable
-  Observed(Map[String, String])
+fn VolumeDriveRole::key(self : VolumeDriveRole) -> String {
+  match self {
+    Member => "member"
+    DedicatedSpare => "dedicated_spare"
+  }
 }
 
 ///|
@@ -49,22 +50,23 @@ async fn volume_role_inventory(
   let links = match volume.resource.json {
     { "Links": Object(roles), .. } =>
       match roles.get(role.property()) {
-        None | Some(Null) => return Undeclared
+        None => return DeclarationMissing
+        Some(Null) => return DeclarationNull
         Some(Array(links)) => links
-        _ => return Unreadable
+        _ => return DeclarationUnreadable
       }
-    { "Links": Null, .. } => return Undeclared
-    { "Links": _, .. } => return Unreadable
-    _ => return Undeclared
+    { "Links": Null, .. } => return DeclarationNull
+    { "Links": _, .. } => return DeclarationUnreadable
+    _ => return DeclarationMissing
   }
   // Match the current snapshot client member limit before making a report map.
-  guard links.length() <= 10000 else { return Unreadable }
-  let members : Map[String, String] = Map([])
+  guard links.length() <= 10000 else { return DeclarationUnreadable }
+  let members : Map[String, DriveObservation] = Map([])
   for link in links {
     guard link is { "@odata.id": String(uri), .. } && archive_volume_path(uri) else {
-      return Unreadable
+      return DeclarationUnreadable
     }
-    members[uri] = "read not observed"
+    members[uri] = { text: "read not observed", capture: "read_not_observed", }
   }
   let result = try {
     match role {
@@ -72,17 +74,14 @@ async fn volume_role_inventory(
       DedicatedSpare => volume.dedicated_spare_drives(client)
     }
   } catch {
-    _ => return Unreadable
+    _ => return DeclarationUnreadable
   }
   for drive in result.items.value().unwrap_or([]) {
-    members[drive.resource.uri] = "read"
+    members[drive.resource.uri] = { text: "read", capture: "read", }
   }
   for uri, error in result.failures {
     if members.contains(uri) {
-      members[uri] = match error {
-        @moonredfish.HttpStatus(404) => "not captured in this snapshot"
-        _ => "unreadable"
-      }
+      members[uri] = observed_failure(error, archived=true)
     }
   }
   Observed(members)
@@ -91,8 +90,9 @@ async fn volume_role_inventory(
 ///|
 fn role_unavailable(inventory : ArchiveRoleInventory, side : String) -> String? {
   match inventory {
-    Undeclared => Some(side + " role not declared in this archive")
-    Unreadable => Some(side + " role declarations unreadable")
+    DeclarationMissing | DeclarationNull =>
+      Some(side + " role not declared in this archive")
+    DeclarationUnreadable => Some(side + " role declarations unreadable")
     Observed(_) => None
   }
 }
@@ -102,14 +102,20 @@ async fn compare_volume_roles(
   before : @moonredfish.Client,
   after : @moonredfish.Client,
   uri : String,
+  structured~ : Bool = false,
 ) -> Array[String] {
   let earlier = before.get(uri).volume()
   let later = after.get(uri).volume()
   let rows = ["Volume " + uri]
+  let scopes = []
   for role in [Member, DedicatedSpare] {
     let label = role.label()
     let previous = volume_role_inventory(before, earlier, role)
     let current = volume_role_inventory(after, later, role)
+    if structured {
+      scopes.push(structured_role_diff(role.key(), previous, current))
+      continue
+    }
     match (previous, current) {
       (Observed(previous), Observed(current)) => {
         if previous.is_empty() && current.is_empty() {
@@ -129,5 +135,9 @@ async fn compare_volume_roles(
       }
     }
   }
-  rows
+  if structured {
+    [structured_drive_diff("volume", uri, scopes)]
+  } else {
+    rows
+  }
 }
