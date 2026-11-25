@@ -480,6 +480,17 @@ async fn main {
       }
       Missing | Null => ()
     }
+    for
+      detector in context.members(chassis.leak_detectors(client), detector => {
+        Some(detector.resource)
+      }) {
+      println(
+        "  Leak detector \{detector.resource.uri} type=\{reported(detector.detector_type)} enabled=\{reported(detector.enabled)} state=\{reported(detector.detector_state)} health=\{reported_health(detector.status)}",
+      )
+      println(
+        "    measured_A=\{reported_reading(detector.current_amps)} measured_V=\{reported_reading(detector.voltage_volts)}",
+      )
+    }
     if client.power_subsystem(chassis.resource) is Value(power) {
       context.record(power.uri, "read")
       print_power_budget(power)

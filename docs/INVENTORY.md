@@ -192,6 +192,7 @@ and [Thermal v1.7.3](https://redfish.dmtf.org/schemas/v1/Thermal.v1_7_3.json)
 | `thermal(chassis)` | Chassis.Thermal | `Thermal` |
 | `power(chassis)` | Chassis.Power | `Power` |
 | `sensors(chassis)` | Chassis.Sensors | `Array[Sensor]` |
+| `leak_detectors(chassis)` | Chassis.LeakDetectors | `Array[LeakDetector]` |
 | `thermal_subsystem(chassis)` | Chassis.ThermalSubsystem | `Resource` |
 | `thermal_metrics(subsystem)` | ThermalSubsystem.ThermalMetrics | `ThermalMetrics` |
 | `leak_detection(subsystem)` | ThermalSubsystem.LeakDetection | `LeakDetection` |
@@ -304,6 +305,20 @@ or change reactions.
 摘要健康、分组健康和各检测器状态各自独立，不相互推断；不访问传感器来源、不修改反应
 设置或发送告警。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#thermal-leak-detection-summary)
+
+For modern standalone detector observations, use
+`chassis.leak_detectors(client)`. It reads only the chassis's explicitly
+advertised collection and returns URI-keyed failures. The strict client method
+does not use the older thermal summary as a fallback. Detector state,
+enablement and resource health remain distinct from group observations.
+Electrical measurements are reported in A and V. `sensing_interval_reported`
+keeps the value from `SensingFrequency` without assigning an unstated unit.
+The read does not follow sensor sources or change reactions or enabled state.
+
+`chassis.leak_detectors(client)` 只读机箱明确声明的独立检测器集合，不回退到已弃用的入口。
+检测器状态、启用状态、健康和分组摘要分别报告；电流和电压保留原单位，采样间隔不猜单位。
+不访问传感器来源、不改设置、不发送告警。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-leak-detector-inventory)
 
 `thermal.fan_redundancy()` and `power.power_supply_redundancy()` read embedded
 groups from the respective subsystems. Match each group's `member_links` against

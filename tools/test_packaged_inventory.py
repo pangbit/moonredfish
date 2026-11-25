@@ -299,6 +299,16 @@ def check_inventory(output):
     ]
     if "\n".join(leak_summary) not in "\n".join(sections[rack]):
         raise SystemExit("Unexpected leak summary, reported group condition or detector order")
+    detectors = "/redfish/v1/Chassis/rack/CoolingSafety/current"
+    detector_inventory = [
+        f'failed to retrieve some items: [{{"link":"{detectors}/unavailable","error":"HTTP 404"}}]',
+        f"  Leak detector {detectors}/return type=Moisture enabled=true state=Warning health=Warning",
+        "    measured_A=0.125 measured_V=5",
+        f"  Leak detector {detectors}/inlet type=FloatSwitch enabled=false state=Unavailable health=OK",
+        "    measured_A=not reported measured_V=null",
+    ]
+    if "\n".join(detector_inventory) not in "\n".join(sections[rack]):
+        raise SystemExit("Unexpected independently reported chassis detector states or measurements")
     environment_metrics = [
         "  Environment metrics /redfish/v1/Chassis/rack/Telemetry/environment",
         "    ambient_C=19.75 device_C=26 humidity_percent=40",
@@ -327,7 +337,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 12:
+    if missing or output.count("failed to retrieve some items:") != 13:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

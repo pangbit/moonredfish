@@ -1147,6 +1147,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestThermalSubsystemLeakDe
 python3 tools/test_packaged_inventory.py
 ```
 
+## Chassis leak detector inventory
+
+[Redfish LeakDetector v1.6.0](https://redfish.dmtf.org/schemas/v1/LeakDetector.v1_6_0.json)
+defines individual detector observations. Both synthetic readers retain the
+return detector and inlet detector across pages, with a third member's 404 at
+its URI. The return detector reports `Warning`, 0.125 A and 5 V. The inlet
+reports `Unavailable`, disabled, with null voltage. MoonRedfish does not
+synthesize state or follow sensor sources. The packaged fixture shows the
+return detector's separate reported `Warning` alongside an embedded group
+observation of `Critical`, without merging them.
+[GoFish v0.27.0 Chassis.LeakDetectors](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/chassis.go#L978-L985)
+
+```sh
+moon test leak_detector_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestChassisLeakDetectorInventory$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

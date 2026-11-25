@@ -59,6 +59,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let battery_metrics = batteries + "/B/Telemetry/live"
   let supply_metrics = supplies + "/B/Telemetry/live"
   let thermal = rack + "/ThermalSubsystem"
+  let leak_detectors = rack + "/CoolingSafety/current"
   let leak_detection = thermal + "/Telemetry/leak-status"
   let thermal_metrics = thermal + "/Telemetry/summary"
   let fans = thermal + "/Fans"
@@ -481,6 +482,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "ThermalSubsystem": link(thermal),
         "Assembly": link(rack_assembly),
         "NetworkAdapters": link(adapters),
+        "LeakDetectors": link(leak_detectors),
         "EnvironmentMetrics": link(chassis_environment),
         "Sensors": link(sensors),
         "LogServices": link(logs),
@@ -669,6 +671,45 @@ fn inventory_snapshot() -> Map[String, Json] {
       },
     ),
     (
+      leak_detectors,
+      {
+        "Members": [
+          link(leak_detectors + "/return"),
+          link(leak_detectors + "/unavailable"),
+        ],
+        "Members@odata.nextLink": Json::string(
+          leak_detectors + "?$skiptoken=next",
+        ),
+      },
+    ),
+    (
+      leak_detectors + "?$skiptoken=next",
+      collection([leak_detectors + "/inlet"]),
+    ),
+    (
+      leak_detectors + "/return",
+      {
+        "Id": "return",
+        "LeakDetectorType": "Moisture",
+        "DetectorState": "Warning",
+        "Enabled": true,
+        "CurrentAmps": { "Reading": 0.125 },
+        "Voltage": { "Reading": 5 },
+        "Status": { "Health": "Warning" },
+      },
+    ),
+    (
+      leak_detectors + "/inlet",
+      {
+        "Id": "inlet",
+        "LeakDetectorType": "FloatSwitch",
+        "DetectorState": "Unavailable",
+        "Enabled": false,
+        "Voltage": null,
+        "Status": { "Health": "OK" },
+      },
+    ),
+    (
       leak_detection,
       {
         "Id": "status",
@@ -683,7 +724,7 @@ fn inventory_snapshot() -> Map[String, Json] {
               {
                 "DetectorState": "Critical",
                 "DeviceName": "Return sensor",
-                "DataSourceUri": Json::string(rack + "/LeakDetectors/return"),
+                "DataSourceUri": Json::string(leak_detectors + "/return"),
               },
               { "DetectorState": "Unavailable", "DeviceName": "Inlet detector" },
             ],
