@@ -80,5 +80,9 @@ pub async fn Battery::metrics(
   self : Battery,
   client : Client,
 ) -> Field[BatteryMetrics] {
-  client.linked_metric(self.resource, "Metrics", Resource::battery_metrics)
+  client.linked_inventory_singleton(
+    self.resource,
+    "Metrics",
+    Resource::battery_metrics,
+  )
 }

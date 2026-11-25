@@ -52,7 +52,7 @@ pub async fn StorageController::metrics(
   self : StorageController,
   client : Client,
 ) -> Field[StorageControllerMetrics] {
-  client.linked_metric(
+  client.linked_inventory_singleton(
     self.resource,
     "Metrics",
     Resource::storage_controller_metrics,

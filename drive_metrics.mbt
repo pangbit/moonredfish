@@ -63,5 +63,9 @@ pub async fn Drive::metrics(
   self : Drive,
   client : Client,
 ) -> Field[DriveMetrics] {
-  client.linked_metric(self.resource, "Metrics", Resource::drive_metrics)
+  client.linked_inventory_singleton(
+    self.resource,
+    "Metrics",
+    Resource::drive_metrics,
+  )
 }

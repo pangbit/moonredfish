@@ -442,6 +442,32 @@ pub struct ActionInfoParameter {
   minimum_value : Field[Double]
 }
 
+pub struct Assembly {
+  resource : Resource
+  members : Field[Array[AssemblyMember]]
+  reported_count : Field[Int32]
+}
+
+pub struct AssemblyMember {
+  json : @json.Json
+  member_id : Field[String]
+  model : Field[String]
+  part_number : Field[String]
+  sku : Field[String]
+  serial_number : Field[String]
+  spare_part_number : Field[String]
+  producer : Field[String]
+  vendor : Field[String]
+  version : Field[String]
+  engineering_change_level : Field[String]
+  country_code_of_origin : Field[String]
+  production_date : Field[String]
+  physical_context : Field[String]
+  binary_data_uri : Field[String]
+  replaceable : Field[Bool]
+  status : Field[Health]
+}
+
 pub struct AuthenticatorSettings {
   enabled : Field[Bool]
   secret_key_set : Field[Bool]
@@ -646,6 +672,7 @@ pub struct ChassisInfo {
   power_state : Field[String]
   status : Field[Health]
 }
+pub async fn ChassisInfo::assembly(Self, Client) -> Field[Assembly]
 pub async fn ChassisInfo::network_adapters(Self, Client) -> TypedCollection[NetworkAdapter]
 pub async fn ChassisInfo::pcie_devices(Self, Client) -> TypedCollection[PCIeDevice]
 pub async fn ChassisInfo::sensors(Self, Client) -> TypedCollection[Sensor]
@@ -679,6 +706,7 @@ pub async fn Client::firmware_inventory(Self, Resource) -> Field[Array[SoftwareI
 pub fn Client::from_inventory(Map[String, @json.Json]) -> Self raise RedfishError
 pub async fn Client::get(Self, String) -> Resource
 pub async fn Client::get_account_service(Self, String) -> AccountService
+pub async fn Client::get_assembly(Self, String) -> Assembly
 pub async fn Client::get_battery(Self, String) -> Battery
 pub async fn Client::get_battery_metrics(Self, String) -> BatteryMetrics
 pub async fn Client::get_boot_option(Self, String) -> BootOption
@@ -1501,6 +1529,7 @@ pub struct Resource {
 }
 pub fn Resource::account_service(Self) -> AccountService raise RedfishError
 pub fn Resource::action_info(Self) -> ActionInfo raise RedfishError
+pub fn Resource::assembly(Self) -> Assembly raise RedfishError
 pub fn Resource::battery(Self) -> Battery raise RedfishError
 pub fn Resource::battery_metrics(Self) -> BatteryMetrics raise RedfishError
 pub fn Resource::bios(Self) -> Bios raise RedfishError

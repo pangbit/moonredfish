@@ -134,6 +134,27 @@ async fn Client::linked_resource(
 }
 
 ///|
+async fn[T] Client::linked_inventory_singleton(
+  self : Client,
+  owner : Resource,
+  key : String,
+  decode : (Resource) -> T raise RedfishError,
+) -> Field[T] {
+  match read_field(owner.json, key, object_value) {
+    Missing => Missing
+    Null => Null
+    Value(raw) => {
+      // Require a validated Redfish URI, including when an inline resource is used.
+      ignore(link_uri(raw))
+      self.resolve_or_get(
+        resolved_link_with_state(raw, owner.consumed_singletons, key),
+        decode,
+      )
+    }
+  }
+}
+
+///|
 /// Reads the Systems collection advertised by a previously fetched service root.
 /// Items follow service order. Failed members are keyed by their declared URI.
 /// A missing or null Systems link yields an empty result.

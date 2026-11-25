@@ -68,7 +68,7 @@ pub async fn Client::environment_metrics(
   self : Client,
   chassis : Resource,
 ) -> Field[EnvironmentMetrics] {
-  self.linked_metric(
+  self.linked_inventory_singleton(
     chassis,
     "EnvironmentMetrics",
     Resource::environment_metrics,
@@ -81,7 +81,7 @@ pub async fn Drive::environment_metrics(
   self : Drive,
   client : Client,
 ) -> Field[EnvironmentMetrics] {
-  client.linked_metric(
+  client.linked_inventory_singleton(
     self.resource,
     "EnvironmentMetrics",
     Resource::environment_metrics,
@@ -94,7 +94,7 @@ pub async fn Memory::environment_metrics(
   self : Memory,
   client : Client,
 ) -> Field[EnvironmentMetrics] {
-  client.linked_metric(
+  client.linked_inventory_singleton(
     self.resource,
     "EnvironmentMetrics",
     Resource::environment_metrics,
@@ -107,7 +107,7 @@ pub async fn Processor::environment_metrics(
   self : Processor,
   client : Client,
 ) -> Field[EnvironmentMetrics] {
-  client.linked_metric(
+  client.linked_inventory_singleton(
     self.resource,
     "EnvironmentMetrics",
     Resource::environment_metrics,
@@ -120,7 +120,7 @@ pub async fn StorageController::environment_metrics(
   self : StorageController,
   client : Client,
 ) -> Field[EnvironmentMetrics] {
-  client.linked_metric(
+  client.linked_inventory_singleton(
     self.resource,
     "EnvironmentMetrics",
     Resource::environment_metrics,

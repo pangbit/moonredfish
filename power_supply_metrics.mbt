@@ -82,6 +82,10 @@ pub async fn PowerSupply::metrics(
   match self.resource {
     None => Missing
     Some(supply) =>
-      client.linked_metric(supply, "Metrics", Resource::power_supply_metrics)
+      client.linked_inventory_singleton(
+        supply,
+        "Metrics",
+        Resource::power_supply_metrics,
+      )
   }
 }

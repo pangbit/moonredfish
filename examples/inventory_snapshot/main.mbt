@@ -399,6 +399,24 @@ async fn main {
         }
       None => println("  No readable system declared this chassis")
     }
+    try chassis.assembly(client) catch {
+      error => println("  Assembly " + inventory_error(error))
+    } noraise {
+      Value(assembly) => {
+        context.record(assembly.resource.uri, "read")
+        println(
+          "  Assembly \{assembly.resource.uri} reported_count=\{reported(assembly.reported_count)}",
+        )
+        if assembly.members is Value(parts) {
+          for part in parts {
+            println(
+              "    Part member=\{reported(part.member_id)} model=\{reported(part.model)} part_number=\{reported(part.part_number)} sku=\{reported(part.sku)} health=\{reported_health(part.status)}",
+            )
+          }
+        }
+      }
+      Missing | Null => ()
+    }
     try client.environment_metrics(chassis.resource) catch {
       error => println("  Environment metrics " + inventory_error(error))
     } noraise {

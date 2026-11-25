@@ -125,5 +125,9 @@ pub async fn Memory::metrics(
   self : Memory,
   client : Client,
 ) -> Field[MemoryMetrics] {
-  client.linked_metric(self.resource, "Metrics", Resource::memory_metrics)
+  client.linked_inventory_singleton(
+    self.resource,
+    "Metrics",
+    Resource::memory_metrics,
+  )
 }

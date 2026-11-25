@@ -185,6 +185,15 @@ def check_inventory(output):
             raise SystemExit(f"Incorrect system associations for {header}")
         if [line for line in sections[header] if line.startswith("  PSU ")] != supplies:
             raise SystemExit(f"Incorrect power supplies for {header}")
+    assembly = [
+        "  Assembly /redfish/v1/Chassis/rack/Parts/catalog reported_count=2",
+        "    Part member=0 model=Demo system board part_number=DEMO-B-1 sku=DEMO-BOARD-SKU health=OK",
+        "    Part member=1 model=Demo backplane part_number=DEMO-BP-1 sku=null health=Warning",
+    ]
+    if "\n".join(assembly) not in "\n".join(sections[rack]):
+        raise SystemExit("Unexpected chassis assembly, part order or identification")
+    if "/Parts/board-image" in output:
+        raise SystemExit("Inventory printed a binary image reference")
     power_budget = [
         "  Power budget /redfish/v1/Chassis/rack/PowerSubsystem",
         "    capacity_W=1500.5 allocated_W=1100.25 requested_W=1300",

@@ -389,6 +389,19 @@ raises only when decoding SMART, so it does not discard generic counters.
 100%，不以此单独判定故障，也不把 NVMe 数据单元当作原始字节。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#embedded-nvme-smart)
 
+Call `chassis.assembly(client)` on a chassis from the inventory to obtain its
+explicit assembly catalog, or use `client.get_assembly(uri)` for a known
+Assembly URI. Ordered embedded records show reported model, part and spare
+numbers, SKU, vendor and condition. The announced count is separate from the
+records actually returned; no per-part request is made. A `BinaryDataURI` is
+only metadata. No binary image is fetched or replaced, no location indicator
+is changed, and the example avoids printing serial numbers or image URIs.
+Location and other unsupported member fields are preserved in the member JSON.
+
+`chassis.assembly(client)` 读取机箱已声明的部件清单。型号、件号、备件号、SKU 等按
+服务端顺序保留，报告总数不由数组长度推断。二进制数据 URI 只保留为元数据，不下载或写入。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-assembly-parts)
+
 For physical containment, call `system.chassis_links()` on each system from
 `list_systems(root)`. It reads the declared `Links.Chassis` URIs from that
 system's response. Match those URIs against `chassis.resource.uri` from one

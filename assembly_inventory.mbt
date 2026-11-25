@@ -1,0 +1,85 @@
+///|
+/// Selected reported part identity and condition. binary_data_uri is metadata only.
+pub struct AssemblyMember {
+  json : Json
+  member_id : Field[String]
+  model : Field[String]
+  part_number : Field[String]
+  sku : Field[String]
+  serial_number : Field[String]
+  spare_part_number : Field[String]
+  producer : Field[String]
+  vendor : Field[String]
+  version : Field[String]
+  engineering_change_level : Field[String]
+  country_code_of_origin : Field[String]
+  production_date : Field[String]
+  physical_context : Field[String]
+  binary_data_uri : Field[String]
+  replaceable : Field[Bool]
+  status : Field[Health]
+}
+
+///|
+/// One Redfish Assembly resource with ordered embedded part records.
+pub struct Assembly {
+  resource : Resource
+  members : Field[Array[AssemblyMember]]
+  reported_count : Field[Int32]
+}
+
+///|
+fn parse_assembly_member(json : Json) -> AssemblyMember raise RedfishError {
+  {
+    json,
+    member_id: read_field(json, "MemberId", string_value),
+    model: read_field(json, "Model", string_value),
+    part_number: read_field(json, "PartNumber", string_value),
+    sku: read_field(json, "SKU", string_value),
+    serial_number: read_field(json, "SerialNumber", string_value),
+    spare_part_number: read_field(json, "SparePartNumber", string_value),
+    producer: read_field(json, "Producer", string_value),
+    vendor: read_field(json, "Vendor", string_value),
+    version: read_field(json, "Version", string_value),
+    engineering_change_level: read_field(
+      json, "EngineeringChangeLevel", string_value,
+    ),
+    country_code_of_origin: read_field(
+      json, "ISOCountryCodeOfOrigin", string_value,
+    ),
+    production_date: read_field(json, "ProductionDate", string_value),
+    physical_context: read_field(json, "PhysicalContext", string_value),
+    binary_data_uri: read_field(json, "BinaryDataURI", string_value),
+    replaceable: read_field(json, "Replaceable", bool_value),
+    status: read_field(json, "Status", parse_health),
+  }
+}
+
+///|
+/// Decodes part inventory locally without following binary data URIs.
+pub fn Resource::assembly(self : Resource) -> Assembly raise RedfishError {
+  {
+    resource: self,
+    members: read_array(self.json, "Assemblies", parse_assembly_member),
+    reported_count: read_field(self.json, "Assemblies@odata.count", count_value),
+  }
+}
+
+///|
+/// Reads an Assembly resource at its known URI.
+pub async fn Client::get_assembly(self : Client, path : String) -> Assembly {
+  self.get(path).assembly()
+}
+
+///|
+/// Reads only the Assembly resource explicitly advertised by this chassis.
+pub async fn ChassisInfo::assembly(
+  self : ChassisInfo,
+  client : Client,
+) -> Field[Assembly] {
+  client.linked_inventory_singleton(
+    self.resource,
+    "Assembly",
+    Resource::assembly,
+  )
+}

@@ -104,26 +104,9 @@ pub async fn Client::thermal_metrics(
   self : Client,
   subsystem : Resource,
 ) -> Field[ThermalMetrics] {
-  self.linked_metric(subsystem, "ThermalMetrics", Resource::thermal_metrics)
-}
-
-///|
-async fn[T] Client::linked_metric(
-  self : Client,
-  owner : Resource,
-  key : String,
-  decode : (Resource) -> T raise RedfishError,
-) -> Field[T] {
-  match read_field(owner.json, key, object_value) {
-    Missing => Missing
-    Null => Null
-    Value(raw) => {
-      // Require a validated Redfish URI, including when an inline resource is used.
-      ignore(link_uri(raw))
-      self.resolve_or_get(
-        resolved_link_with_state(raw, owner.consumed_singletons, key),
-        decode,
-      )
-    }
-  }
+  self.linked_inventory_singleton(
+    subsystem,
+    "ThermalMetrics",
+    Resource::thermal_metrics,
+  )
 }

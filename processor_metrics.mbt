@@ -88,5 +88,9 @@ pub async fn Processor::metrics(
   self : Processor,
   client : Client,
 ) -> Field[ProcessorMetrics] {
-  client.linked_metric(self.resource, "Metrics", Resource::processor_metrics)
+  client.linked_inventory_singleton(
+    self.resource,
+    "Metrics",
+    Resource::processor_metrics,
+  )
 }

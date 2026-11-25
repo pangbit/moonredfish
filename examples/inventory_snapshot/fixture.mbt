@@ -36,6 +36,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let bay = chassis + "/bay"
   let shared = chassis + "/shared"
   let chassis_environment = rack + "/Telemetry/environment"
+  let rack_assembly = rack + "/Parts/catalog"
   let bay_power = bay + "/PowerSubsystem"
   let bay_supplies = bay_power + "/PowerSupplies"
   let bay_logs = bay + "/LogServices"
@@ -314,6 +315,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Status": { "Health": "OK" },
         "PowerSubsystem": link(power),
         "ThermalSubsystem": link(thermal),
+        "Assembly": link(rack_assembly),
         "EnvironmentMetrics": link(chassis_environment),
         "Sensors": link(sensors),
         "LogServices": link(logs),
@@ -455,6 +457,30 @@ fn inventory_snapshot() -> Map[String, Json] {
             "MinNeededInGroup": 1,
             "Status": { "State": "Enabled" },
             "RedundancyGroup": [link(fans + "/C")],
+          },
+        ],
+      },
+    ),
+    (
+      rack_assembly,
+      {
+        "Id": "catalog",
+        "Assemblies@odata.count": 2,
+        "Assemblies": [
+          {
+            "MemberId": "0",
+            "Model": "Demo system board",
+            "PartNumber": "DEMO-B-1",
+            "SKU": "DEMO-BOARD-SKU",
+            "BinaryDataURI": Json::string(rack + "/Parts/board-image"),
+            "Status": { "Health": "OK" },
+          },
+          {
+            "MemberId": "1",
+            "Model": "Demo backplane",
+            "PartNumber": "DEMO-BP-1",
+            "SKU": null,
+            "Status": { "Health": "Warning" },
           },
         ],
       },

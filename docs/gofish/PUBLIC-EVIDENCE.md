@@ -977,6 +977,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestBatteryProtectedCompon
 python3 tools/test_packaged_inventory.py
 ```
 
+## Chassis assembly parts
+
+[Redfish Assembly v1.6.1](https://redfish.dmtf.org/schemas/v1/Assembly.v1_6_1.json)
+defines an ordered set of embedded records. The synthetic readers retain two
+parts, the system board and backplane, without inferring the reported count
+from array length. Both retain the selected part numbers, SKU, replaceability
+and health. The board's binary image URI is metadata in the result, not another
+request. MoonRedfish verifies null versus missing fields and one expanded
+read before a linked read. The packaged example prints only selected part
+metadata; it does not expose serial numbers or the image URI.
+[GoFish v0.27.0 Chassis.Assembly](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/chassis.go#L944-L947)
+
+```sh
+moon test assembly_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestChassisAssemblyInventory$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
