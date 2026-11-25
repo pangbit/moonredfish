@@ -2166,8 +2166,15 @@ links would appear identical after dropping their queries, their displayed
 URIs are null and the role is incomplete. The per-role output limit is 10,000
 rows; `incomplete` marks unknown declarations, incomplete captures or
 unrepresentable identities, and `truncated` marks that output limit. This
-reports changes in saved declarations, not physical actions. Exit status and
-the existing text modes stay the same.
+reports changes in saved declarations, not physical actions. The existing
+text and JSON modes still exit successfully for a partial report by default.
+
+For automation, append `--require-captured` to either archive comparison.
+The text or JSON report is unchanged. Status 2 means that a selected role
+cannot be compared or a declared drive read is incomplete; in JSON mode it
+also covers records made unavailable by URI redaction or output truncation.
+Status 0 means no such problem was observed, not that either full service
+was captured. An invalid input still fails separately without a report.
 
 In the example the old drive remains readable at its URI in the later fixture
 after the shelf drops its link. A different, still-declared URI returns 404.

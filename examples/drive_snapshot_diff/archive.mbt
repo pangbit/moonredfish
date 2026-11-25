@@ -21,7 +21,7 @@ async fn compare_archive_files(
   uri : String,
   selected_volume~ : Bool = false,
   structured~ : Bool = false,
-) -> Array[String] {
+) -> ArchiveDriveComparison {
   let kind = if selected_volume { "Volume" } else { "Storage" }
   if selected_volume {
     guard archive_volume_path(uri) else {
@@ -71,7 +71,7 @@ async fn compare_archive_files(
         raise ArchiveInputError("Archives could not supply the selected Volume")
     }
   } else {
-    compare_drives(before, after, uri, archived=true, structured~) catch {
+    compare_storage_drives(before, after, uri, archived=true, structured~) catch {
       _ =>
         raise ArchiveInputError(
           "Archives could not supply the selected Storage drive declarations",

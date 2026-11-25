@@ -1129,9 +1129,11 @@ def check_drive_diff_archives(directory, native_flags, package="."):
     def drive(drive_id):
         return {"Id": drive_id, "Name": "Data disk"}
 
-    def run(before, after, *, volume_uri=None, storage_uri=shelf, as_json=False):
+    def run(before, after, *, volume_uri=None, storage_uri=shelf, as_json=False, require_captured=False):
         selection = [storage_uri] if volume_uri is None else ["--volume", volume_uri]
         flags = ["--json"] if as_json else []
+        if require_captured:
+            flags.append("--require-captured")
         return subprocess.run(
             ["moon", "run", package, *native_flags, "--", "--archives", str(before), str(after), *selection, *flags],
             cwd=directory, capture_output=True, text=True, timeout=60,
@@ -1250,7 +1252,14 @@ def check_drive_diff_archives(directory, native_flags, package="."):
                 raise SystemExit("Unexpected or private output in JSON drive archive comparison")
             return json.loads(result.stdout)
 
-        roles = read_json(run(old_volume, later_volume, volume_uri=volume, as_json=True))
+        volume_report = run(old_volume, later_volume, volume_uri=volume, as_json=True)
+        roles = read_json(volume_report)
+        required = run(old_volume, later_volume, volume_uri=volume, as_json=True, require_captured=True)
+        if required.returncode != 2 or required.stdout != volume_report.stdout:
+            raise SystemExit("Required volume diff changed the JSON report or hid incomplete capture")
+        complete = read_json(run(old_volume, old_volume, volume_uri=volume, as_json=True, require_captured=True))
+        if any(role["incomplete"] for role in complete["roles"]):
+            raise SystemExit("A fully captured volume comparison failed required capture")
         if (
             roles.get("schema_version") != 1 or roles.get("scope") != "archived_drive_declarations"
             or roles.get("target_kind") != "volume" or roles.get("target_uri") != volume
@@ -1292,6 +1301,15 @@ def check_drive_diff_archives(directory, native_flags, package="."):
             queried_shelf: {"Drives": [link(queried_disk)]},
         }))
         storage_diff = read_json(run(same_uri, lost_capture, storage_uri=queried_shelf, as_json=True))
+        plain = run(before, after)
+        required_plain = run(before, after, require_captured=True)
+        bad_required = run(before, malformed, as_json=True, require_captured=True)
+        if (
+            required_plain.returncode != 2 or required_plain.stdout != plain.stdout
+            or bad_required.returncode != 1 or bad_required.stdout.strip()
+            or synthetic_marker in bad_required.stderr
+        ):
+            raise SystemExit("Storage diff did not distinguish incomplete capture from invalid input")
         if (
             storage_diff.get("target_kind") != "storage" or storage_diff.get("target_uri") != shelf
             or storage_diff.get("roles") != [{
@@ -1304,7 +1322,7 @@ def check_drive_diff_archives(directory, native_flags, package="."):
             }]
         ):
             raise SystemExit("JSON Storage diff did not preserve membership while redacting queries")
-    print("Drive snapshot diff: local archive text, JSON, volume roles and failure boundaries passed")
+    print("Drive snapshot diff: local archive text, JSON, volume roles and required-capture statuses passed")
 
 
 def check_inventory_archive(directory, native_flags, package="."):

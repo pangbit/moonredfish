@@ -82,29 +82,63 @@ fn observed_failure(error : Error, archived~ : Bool) -> DriveObservation {
 }
 
 ///|
+priv struct ArchiveDriveComparison {
+  rows : Array[String]
+  incomplete : Bool
+}
+
+///|
+fn drive_capture_complete(members : Map[String, DriveObservation]) -> Bool {
+  for _, item in members {
+    if item.capture != "read" {
+      return false
+    }
+  }
+  true
+}
+
+///|
 async fn compare_drives(
+  before : @moonredfish.Client,
+  after : @moonredfish.Client,
+  shelf_uri : String,
+) -> Array[String] {
+  let result = compare_storage_drives(before, after, shelf_uri)
+  result.rows
+}
+
+///|
+async fn compare_storage_drives(
   before : @moonredfish.Client,
   after : @moonredfish.Client,
   shelf_uri : String,
   archived~ : Bool = false,
   structured~ : Bool = false,
-) -> Array[String] {
+) -> ArchiveDriveComparison {
   let earlier = drive_observations(before, shelf_uri, archived~, structured~)
   if structured {
     let later = drive_observations(after, shelf_uri, archived~, structured~)
-    return [
-      structured_drive_diff("storage", shelf_uri, [
-        structured_role_diff("storage_drive", earlier, later),
-      ]),
-    ]
+    return structured_drive_diff("storage", shelf_uri, [
+      structured_role_diff("storage_drive", earlier, later),
+    ])
   }
   guard earlier is Observed(previous) else {
-    return ["Earlier drive membership unavailable for " + shelf_uri]
+    return {
+      rows: ["Earlier drive membership unavailable for " + shelf_uri],
+      incomplete: true,
+    }
   }
   guard drive_observations(after, shelf_uri, archived~) is Observed(current) else {
-    return ["Later drive membership unavailable for " + shelf_uri]
+    return {
+      rows: ["Later drive membership unavailable for " + shelf_uri],
+      incomplete: true,
+    }
   }
-  compare_observations(previous, current)
+  {
+    rows: compare_observations(previous, current),
+    incomplete: !drive_capture_complete(previous) ||
+    !drive_capture_complete(current),
+  }
 }
 
 ///|
@@ -173,41 +207,62 @@ async fn synthetic_comparison() -> Array[String] {
 }
 
 ///|
+fn print_drive_rows(rows : Array[String]) -> Unit {
+  for row in rows {
+    println(row)
+  }
+}
+
+///|
+async fn run_drive_archives(
+  earlier : String,
+  later : String,
+  uri : String,
+  flags : ArrayView[String],
+  usage : String,
+  selected_volume~ : Bool = false,
+) -> Unit {
+  let mut structured = false
+  let mut require_captured = false
+  for flag in flags {
+    match flag {
+      "--json" if !structured => structured = true
+      "--require-captured" if !require_captured => require_captured = true
+      _ => fail(usage)
+    }
+  }
+  let result = compare_archive_files(
+    earlier,
+    later,
+    uri,
+    selected_volume~,
+    structured~,
+  ) catch {
+    ArchiveInputError(message) => fail(message)
+    _ => fail("Could not compare the selected archives")
+  }
+  print_drive_rows(result.rows)
+  if require_captured && result.incomplete {
+    @env.exit(2)
+  }
+}
+
+///|
 async fn main {
-  let rows = match @env.args() {
-    [_] => synthetic_comparison()
-    [_, "--archives", earlier, later, shelf] =>
-      compare_archive_files(earlier, later, shelf) catch {
-        ArchiveInputError(message) => fail(message)
-        _ => fail("Could not compare the selected archives")
-      }
-    [_, "--archives", earlier, later, "--volume", volume] =>
-      compare_archive_files(earlier, later, volume, selected_volume=true) catch {
-        ArchiveInputError(message) => fail(message)
-        _ => fail("Could not compare the selected archives")
-      }
-    [_, "--archives", earlier, later, "--volume", volume, "--json"] =>
-      compare_archive_files(
+  let usage = "usage: drive_snapshot_diff [--archives earlier.json later.json [--volume] /redfish/v1/... [--json] [--require-captured]]"
+  match @env.args() {
+    [_] => print_drive_rows(synthetic_comparison())
+    [_, "--archives", earlier, later, "--volume", volume, .. flags] =>
+      run_drive_archives(
         earlier,
         later,
         volume,
+        flags,
+        usage,
         selected_volume=true,
-        structured=true,
-      ) catch {
-        ArchiveInputError(message) => fail(message)
-        _ => fail("Could not compare the selected archives")
-      }
-    [_, "--archives", earlier, later, shelf, "--json"] =>
-      compare_archive_files(earlier, later, shelf, structured=true) catch {
-        ArchiveInputError(message) => fail(message)
-        _ => fail("Could not compare the selected archives")
-      }
-    _ =>
-      fail(
-        "usage: drive_snapshot_diff [--archives earlier.json later.json [--volume] /redfish/v1/... [--json]]",
       )
-  }
-  for row in rows {
-    println(row)
+    [_, "--archives", earlier, later, shelf, .. flags] =>
+      run_drive_archives(earlier, later, shelf, flags, usage)
+    _ => fail(usage)
   }
 }

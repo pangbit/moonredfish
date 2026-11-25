@@ -100,11 +100,12 @@ async fn compare_volume_roles(
   after : @moonredfish.Client,
   uri : String,
   structured~ : Bool = false,
-) -> Array[String] {
+) -> ArchiveDriveComparison {
   let earlier = before.get(uri)
   let later = after.get(uri)
   let rows = ["Volume " + uri]
   let scopes = []
+  let mut incomplete = false
   for role in [Member, DedicatedSpare] {
     let label = role.label()
     let previous = volume_role_inventory(before, earlier, role)
@@ -115,6 +116,9 @@ async fn compare_volume_roles(
     }
     match (previous, current) {
       (Observed(previous), Observed(current)) => {
+        if !drive_capture_complete(previous) || !drive_capture_complete(current) {
+          incomplete = true
+        }
         if previous.is_empty() && current.is_empty() {
           rows.push(label + " | no drives declared in either archive")
         }
@@ -123,6 +127,7 @@ async fn compare_volume_roles(
         }
       }
       _ => {
+        incomplete = true
         if role_unavailable(previous, "Earlier") is Some(message) {
           rows.push(label + " | " + message)
         }
@@ -133,8 +138,8 @@ async fn compare_volume_roles(
     }
   }
   if structured {
-    [structured_drive_diff("volume", uri, scopes)]
+    structured_drive_diff("volume", uri, scopes)
   } else {
-    rows
+    { rows, incomplete, }
   }
 }

@@ -49,11 +49,17 @@ fn capture_read(item : DriveObservation?) -> Bool {
 }
 
 ///|
+priv struct StructuredRoleComparison {
+  json : Json
+  incomplete : Bool
+}
+
+///|
 fn structured_role_diff(
   role : String,
   earlier : ArchiveRoleInventory,
   later : ArchiveRoleInventory,
-) -> Json {
+) -> StructuredRoleComparison {
   let comparable = (earlier, later) is (Observed(_), Observed(_))
   let mut incomplete = !comparable
   let records : Array[Json] = []
@@ -101,12 +107,15 @@ fn structured_role_diff(
     }
   }
   {
-    "role": Json::string(role),
-    "earlier_declaration": archive_declaration(earlier),
-    "later_declaration": archive_declaration(later),
-    "incomplete": Json::boolean(incomplete),
-    "truncated": Json::boolean(truncated),
-    "drives": Json::array(records),
+    json: {
+      "role": Json::string(role),
+      "earlier_declaration": archive_declaration(earlier),
+      "later_declaration": archive_declaration(later),
+      "incomplete": Json::boolean(incomplete),
+      "truncated": Json::boolean(truncated),
+      "drives": Json::array(records),
+    },
+    incomplete,
   }
 }
 
@@ -114,14 +123,17 @@ fn structured_role_diff(
 fn structured_drive_diff(
   kind : String,
   uri : String,
-  roles : Array[Json],
-) -> String {
+  roles : Array[StructuredRoleComparison],
+) -> ArchiveDriveComparison {
   let summary : Json = {
     "schema_version": 1,
     "scope": "archived_drive_declarations",
     "target_kind": Json::string(kind),
     "target_uri": archive_report_location(archive_report_path(uri)),
-    "roles": Json::array(roles),
+    "roles": Json::array(roles.map(role => role.json)),
   }
-  summary.stringify()
+  {
+    rows: [summary.stringify()],
+    incomplete: roles.iter().any(role => role.incomplete),
+  }
 }
