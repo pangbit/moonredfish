@@ -730,6 +730,25 @@ fn print_volume_nvme_namespace(
 }
 
 ///|
+fn print_low_space_thresholds(
+  indent : String,
+  read : () -> @moonredfish.Field[Array[@moonredfish.Field[Int64]]] raise @moonredfish.RedfishError,
+) -> Unit {
+  try read() catch {
+    error => println(indent + "Low-space thresholds " + inventory_error(error))
+  } noraise {
+    Value(entries) => {
+      let tokens = entries.map(entry => reported(entry))
+      println(
+        indent + "low_space_warning_thresholds_percent=[\{tokens.join(",")}]",
+      )
+    }
+    Null => println(indent + "low_space_warning_thresholds_percent=null")
+    Missing => ()
+  }
+}
+
+///|
 fn print_volume_capacity_breakdown(
   volume : @moonredfish.Volume,
   indent : String,
@@ -1549,6 +1568,9 @@ async fn main {
             percent =>
               println("    remaining_capacity_percent=\{reported(percent)}")
           }
+          print_low_space_thresholds("    ", () => {
+            fs.low_space_warning_threshold_percents()
+          })
           print_capacity_sources(
             "    ",
             "File system",
@@ -1645,6 +1667,9 @@ async fn main {
       )
       print_volume_geometry(volume, "    ")
       print_volume_capacity_breakdown(volume, "    ")
+      print_low_space_thresholds("    ", () => {
+        volume.low_space_warning_threshold_percents()
+      })
       print_volume_nvme_namespace(volume, "    ")
       print_volume_providing_pool(volume, "    ")
       print_volume_class_of_service(client, volume, "    ")
@@ -1679,6 +1704,9 @@ async fn main {
         Null => println("    capacity null")
       }
       print_pool_remaining_capacity(pool, "    ")
+      print_low_space_thresholds("    ", () => {
+        pool.low_space_warning_threshold_percents()
+      })
       print_pool_replacement_observations(pool, "    ")
       print_capacity_sources(
         "    ",
@@ -2003,6 +2031,9 @@ async fn main {
         )
         print_volume_geometry(volume, "      ")
         print_volume_capacity_breakdown(volume, "      ")
+        print_low_space_thresholds("      ", () => {
+          volume.low_space_warning_threshold_percents()
+        })
         print_volume_nvme_namespace(volume, "      ")
         print_volume_providing_pool(volume, "      ")
         print_volume_class_of_service(client, volume, "      ")
@@ -2090,6 +2121,9 @@ async fn main {
             })
             print_pool_topology(client, pool, "      ")
             print_pool_remaining_capacity(pool, "      ")
+            print_low_space_thresholds("      ", () => {
+              pool.low_space_warning_threshold_percents()
+            })
             print_pool_replacement_observations(pool, "      ")
             print_capacity_sources(
               "      ",

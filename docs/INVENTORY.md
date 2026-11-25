@@ -1459,6 +1459,16 @@ Neither read opens sources, pools or metrics to replace missing fields.
 不计算或补齐，也不访问容量来源、池或指标。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-capacity-breakdown)
 
+File systems, storage pools and volumes each expose their own reported
+`low_space_warning_threshold_percents()`. Entry order, null entries,
+duplicates and zero are retained. These are threshold observations, not
+an alert result. No value is inherited, sorted or clamped; the calls
+do not configure a warning, emit an event or subscribe to notifications.
+
+文件系统、存储池和卷各自读取低空间阈值，保留原顺序、重复、null 与零。
+不跨资源继承、不调整、不判断当前告警，也不发布或订阅事件。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-low-space-thresholds)
+
 `volume.metrics(client)` reads the selected logical volume's declared
 metrics independently of any pool, controller or drive. It exposes reported
 lifetime I/O errors, current saved bytes and optional nested I/O totals as

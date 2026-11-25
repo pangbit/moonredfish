@@ -1286,6 +1286,7 @@ pub async fn FileSystem::class_of_service(Self, Client) -> Field[ClassOfService]
 pub fn FileSystem::class_of_service_uri(Self) -> Field[String] raise RedfishError
 pub fn FileSystem::cluster_size_bytes(Self) -> Field[UInt64] raise RedfishError
 pub fn FileSystem::data_capacity(Self) -> Field[StorageCapacityInfo] raise RedfishError
+pub fn FileSystem::low_space_warning_threshold_percents(Self) -> Field[Array[Field[Int64]]] raise RedfishError
 pub fn FileSystem::max_file_name_length_bytes(Self) -> Field[UInt64] raise RedfishError
 pub async fn FileSystem::metrics(Self, Client) -> Field[FileSystemMetrics]
 pub fn FileSystem::remaining_capacity_percent(Self) -> Field[Int64] raise RedfishError
@@ -2691,6 +2692,7 @@ pub async fn StoragePool::classes_of_service(Self, Client) -> TypedCollection[Cl
 pub fn StoragePool::classes_of_service_uri(Self) -> Field[String] raise RedfishError
 pub fn StoragePool::dedicated_spare_drive_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn StoragePool::dedicated_spare_drives(Self, Client) -> TypedCollection[Drive]
+pub fn StoragePool::low_space_warning_threshold_percents(Self) -> Field[Array[Field[Int64]]] raise RedfishError
 pub async fn StoragePool::metrics(Self, Client) -> Field[StoragePoolMetrics]
 pub async fn StoragePool::owning_storage_resource(Self, Client) -> Field[Storage]
 pub fn StoragePool::owning_storage_resource_uri(Self) -> Field[String] raise RedfishError
@@ -2922,6 +2924,7 @@ pub fn Volume::class_of_service_uri(Self) -> Field[String] raise RedfishError
 pub async fn Volume::controllers(Self, Client) -> TypedCollection[StorageController]
 pub async fn Volume::dedicated_spare_drives(Self, Client) -> TypedCollection[Drive]
 pub async fn Volume::drives(Self, Client) -> TypedCollection[Drive]
+pub fn Volume::low_space_warning_threshold_percents(Self) -> Field[Array[Field[Int64]]] raise RedfishError
 pub fn Volume::max_block_size_bytes(Self) -> Field[Int64] raise RedfishError
 pub async fn Volume::metrics(Self, Client) -> Field[VolumeMetrics]
 pub fn Volume::nvme_active_lba_format(Self) -> Field[VolumeNvmeLbaFormat] raise RedfishError

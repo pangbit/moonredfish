@@ -3289,6 +3289,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReportsCapacity
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported storage low-space thresholds
+
+The Swordfish [FileSystem](https://redfish.dmtf.org/schemas/swordfish/v1/FileSystem.v1_4_2.json),
+[StoragePool](https://redfish.dmtf.org/schemas/swordfish/v1/StoragePool.v1_9_0.json)
+and [Volume](https://redfish.dmtf.org/schemas/swordfish/v1/Volume.v1_10_2.json)
+schemas describe per-resource threshold arrays with nullable integer
+entries. [Pinned GoFish](https://github.com/stmcginnis/gofish/tree/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas)
+represents each as a slice of integer pointers. Both readers preserve
+order, repetition, zero and null entries. MoonRedfish also distinguishes
+a missing array from explicit null, where the Go slice collapses both.
+The fixture does not evaluate remaining space or generate an event.
+
+```sh
+moon test storage_low_space_thresholds_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorage(ThresholdsAreReportedPerResource|ThresholdArrayPresence)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

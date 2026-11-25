@@ -421,6 +421,7 @@ fn inventory_snapshot() -> Map[String, Json] {
           "Data": { "AllocatedBytes": Json::number(9007199254740993L.to_double(), repr="9007199254740993") },
         },
         "RemainingCapacityPercent": 100,
+        "LowSpaceWarningThresholdPercents": [15, null, 5],
         "CapacitySources@odata.count": 3,
         "CapacitySources": [
           {
@@ -486,6 +487,7 @@ fn inventory_snapshot() -> Map[String, Json] {
           "IsThinProvisioned": false,
         },
         "RemainingCapacityPercent": 50,
+        "LowSpaceWarningThresholdPercents": [10, 5, 0],
         "NVMeNamespaceProperties": {
           "NamespaceId": "0x0000000A",
           "NamespaceType": "Block",
@@ -541,6 +543,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id":"B", "Status":{"Health":"Warning"}, "AllocatedVolumes":link(pool_volumes),
         "Metrics":link(pool_metrics),
         "RemainingCapacityPercent": 50,
+        "LowSpaceWarningThresholdPercents": [20, 10],
         "ReplicationEnabled": true,
         "RecoverableCapacitySourceCount": 0,
         "CapacitySources@odata.count": 1,
