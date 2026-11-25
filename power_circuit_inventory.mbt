@@ -57,3 +57,21 @@ pub async fn PowerDistribution::branches(
 ) -> TypedCollection[Circuit] {
   self.collect_circuits(client, "Branches")
 }
+
+///|
+/// Lists only the feeder circuits explicitly advertised by this distribution unit.
+pub async fn PowerDistribution::feeders(
+  self : PowerDistribution,
+  client : Client,
+) -> TypedCollection[Circuit] {
+  self.collect_circuits(client, "Feeders")
+}
+
+///|
+/// Lists only the subfeed circuits explicitly advertised by this distribution unit.
+pub async fn PowerDistribution::subfeeds(
+  self : PowerDistribution,
+  client : Client,
+) -> TypedCollection[Circuit] {
+  self.collect_circuits(client, "Subfeeds")
+}

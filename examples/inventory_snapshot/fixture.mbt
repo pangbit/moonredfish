@@ -25,6 +25,8 @@ fn inventory_snapshot() -> Map[String, Json] {
   let rack_mains = rack_pdus + "/B/Inputs"
   let rack_branches = rack_pdus + "/B/BranchOutputs"
   let floor_pdus = power_equipment + "/Floor"
+  let floor_feeders = floor_pdus + "/B/FeederOutputs"
+  let floor_subfeeds = floor_pdus + "/B/AuxiliaryOutputs"
   let power_shelves = power_equipment + "/Shelves"
   let power_buses = power_equipment + "/Buses"
   let power_switchgear = power_equipment + "/Switches"
@@ -472,7 +474,23 @@ fn inventory_snapshot() -> Map[String, Json] {
     (rack_mains + "/A", { "Id": "A", "RatedCurrentAmps": null }),
     (rack_branches + "/B", { "Id":"B", "CircuitType":"Branch", "NominalVoltage":"AC230V", "RatedCurrentAmps":0 }),
     (rack_pdus + "/A", { "Id": "A", "PowerCapacityVA": null }),
-    (floor_pdus + "/B", { "Id": "B", "EquipmentType": "FloorPDU", "PowerCapacityVA": 0 }),
+    (
+      floor_pdus + "/B",
+      { "Id": "B", "EquipmentType": "FloorPDU", "PowerCapacityVA": 0,
+        "Feeders": link(floor_feeders), "Subfeeds": link(floor_subfeeds) },
+    ),
+    (
+      floor_feeders,
+      {
+        "Members": [link(floor_feeders + "/B"), link(floor_feeders + "/unavailable")],
+        "Members@odata.nextLink": Json::string(floor_feeders + "?$skiptoken=second"),
+      },
+    ),
+    (floor_feeders + "?$skiptoken=second", collection([floor_feeders + "/A"])),
+    (floor_subfeeds, collection([floor_subfeeds + "/B"])),
+    (floor_feeders + "/B", { "Id":"B", "CircuitType":"Feeder", "NominalVoltage":"AC400V", "RatedCurrentAmps":63, "Status":{"Health":"OK"} }),
+    (floor_feeders + "/A", { "Id":"A", "RatedCurrentAmps":null }),
+    (floor_subfeeds + "/B", { "Id":"B", "CircuitType":"Subfeed", "NominalVoltage":"AC230V", "RatedCurrentAmps":0 }),
     (
       power_shelves,
       {

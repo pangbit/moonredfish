@@ -454,6 +454,8 @@ async fn print_distribution_inventory(
     }
     print_power_circuits("Mains", item.mains(client))
     print_power_circuits("Branches", item.branches(client))
+    print_power_circuits("Feeders", item.feeders(client))
+    print_power_circuits("Subfeeds", item.subfeeds(client))
   }
 }
 

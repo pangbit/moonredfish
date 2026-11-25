@@ -653,6 +653,11 @@
       "summary": "PUBLIC-EVIDENCE.md#power-distribution-mains-and-branches",
       "review": "../INVENTORY.md",
       "scope": "Independent advertised mains and branches, reported identity, health and nominal/rated values, no other circuit, sensor or control requests."
+    },
+    "readonly-127": {
+      "summary": "PUBLIC-EVIDENCE.md#power-distribution-feeders-and-subfeeds",
+      "review": "../INVENTORY.md",
+      "scope": "Explicit independent feeder and subfeed collections with selected circuit metadata and no sensor or control navigation."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -678,8 +683,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9926,
-      "P": 1654
+      "U": 9924,
+      "P": 1656
     }
   },
   "files": [
@@ -8837,7 +8842,7 @@
       {"kind": "method", "name": "*PowerDistribution.Chassis", "signature": "func() ([]*Chassis, error)", "line": 321, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerDistribution.ExportConfiguration", "signature": "func(params *PowerDistributionExportConfigurationParameters) (*TaskMonitorInfo, error)", "line": 301, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerDistribution.Facility", "signature": "func() (*Facility, error)", "line": 326, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*PowerDistribution.Feeders", "signature": "func() ([]*Circuit, error)", "line": 347, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*PowerDistribution.Feeders", "signature": "func() ([]*Circuit, error)", "line": 347, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PowerDistribution::feeders", "evidence": "readonly-127"},
       {"kind": "method", "name": "*PowerDistribution.Mains", "signature": "func() ([]*Circuit, error)", "line": 355, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PowerDistribution::mains", "evidence": "readonly-126"},
       {"kind": "method", "name": "*PowerDistribution.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 334, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerDistribution.Metrics", "signature": "func() (*PowerDistributionMetrics, error)", "line": 363, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PowerDistribution::metrics", "evidence": "readonly-125"},
@@ -8845,7 +8850,7 @@
       {"kind": "method", "name": "*PowerDistribution.Outlets", "signature": "func() ([]*Outlet, error)", "line": 376, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerDistribution.PowerSupplies", "signature": "func() ([]*PowerSupply, error)", "line": 384, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerDistribution.Sensors", "signature": "func() ([]*Sensor, error)", "line": 392, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*PowerDistribution.Subfeeds", "signature": "func() ([]*Circuit, error)", "line": 400, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*PowerDistribution.Subfeeds", "signature": "func() ([]*Circuit, error)", "line": 400, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PowerDistribution::subfeeds", "evidence": "readonly-127"},
       {"kind": "method", "name": "*PowerDistribution.TransferControl", "signature": "func() (*TaskMonitorInfo, error)", "line": 312, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerDistribution.UnmarshalJSON", "signature": "func(b []byte) error", "line": 198, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerDistribution.Update", "signature": "func() error", "line": 255, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

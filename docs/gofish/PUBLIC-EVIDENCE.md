@@ -1622,6 +1622,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerDistributionDecla
 python3 tools/test_packaged_inventory.py
 ```
 
+## Power distribution feeders and subfeeds
+
+[Redfish PowerDistribution v1.6.0](https://redfish.dmtf.org/schemas/v1/PowerDistribution.v1_6_0.json)
+declares independent feeder and subfeed circuit collections. Both readers
+retain two paginated feeders and one unavailable URI; the subfeed's locally
+matching `B` ID retains its separate URI, zero rating and `Subfeed` type.
+A missing type is not inferred. Neither reader resolves other collections,
+sensor sources or control endpoints.
+[GoFish v0.27.0 PowerDistribution.Feeders](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powerdistribution.go#L346-L353)
+and [Subfeeds](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powerdistribution.go#L399-L406).
+
+```sh
+moon test power_circuit_feeds_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerDistributionDeclaredFeedersAndSubfeeds$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

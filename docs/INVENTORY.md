@@ -676,6 +676,14 @@ counters or follow other circuit links.
 推定类型或以实测值填补额定值；不操作断路器、不重置、不追踪其他线路。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#power-distribution-mains-and-branches)
 
+`unit.feeders(client)` and `unit.subfeeds(client)` give the same selected
+metadata for separately declared feeders and subfeeds. The reader does not
+infer a feeder/subfeed path from any other collection or treat matching local
+IDs as one circuit.
+
+馈线和子馈线也按独立声明读取，不从其他清单推断 URI，不合并本地 ID 一致的不同线路。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#power-distribution-feeders-and-subfeeds)
+
 `client.list_message_registry_files(root)` reads the advertised registry
 locator resources. The registry name and version text, languages and
 colocated, publication and archive locations are shown without selecting a

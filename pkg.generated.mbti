@@ -1711,8 +1711,10 @@ pub struct PowerDistribution {
   status : Field[Health]
 }
 pub async fn PowerDistribution::branches(Self, Client) -> TypedCollection[Circuit]
+pub async fn PowerDistribution::feeders(Self, Client) -> TypedCollection[Circuit]
 pub async fn PowerDistribution::mains(Self, Client) -> TypedCollection[Circuit]
 pub async fn PowerDistribution::metrics(Self, Client) -> Field[PowerDistributionMetrics]
+pub async fn PowerDistribution::subfeeds(Self, Client) -> TypedCollection[Circuit]
 
 pub struct PowerDistributionMetrics {
   resource : Resource
