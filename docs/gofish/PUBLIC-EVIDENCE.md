@@ -1289,6 +1289,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestCoolingUnitDeclaredCom
 python3 tools/test_packaged_inventory.py
 ```
 
+## Cooling unit reservoir inventory
+
+[Redfish Reservoir v1.0.2](https://redfish.dmtf.org/schemas/v1/Reservoir.v1_0_2.json)
+defines separate capacity, measured fluid level, level status, pressure and
+resource health. Both readers retain B and A in order across pages and report
+the unavailable member by URI. B has 47.25 L of capacity, 36.5% observed fill,
+`Warning` level status, zero internal pressure and `OK` resource health.
+MoonRedfish preserves A's null level versus its zero capacity and missing
+pressure. Neither reader requests sensors, filters or assembly resources.
+[GoFish v0.27.0 CoolingUnit.Reservoirs](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/coolingunit.go#L361-L367)
+
+```sh
+moon test reservoir_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestCoolingUnitReservoirInventory$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

@@ -741,6 +741,7 @@ pub async fn[T] Client::get_objects(Self, Array[String], (Resource) -> T raise R
 pub async fn Client::get_power_supply_metrics(Self, String) -> PowerSupplyMetrics
 pub async fn Client::get_processor_metrics(Self, String) -> ProcessorMetrics
 pub async fn Client::get_pump(Self, String) -> Pump
+pub async fn Client::get_reservoir(Self, String) -> Reservoir
 pub async fn Client::get_response(Self, String, headers? : Map[String, String]) -> HttpResult
 pub async fn Client::get_role(Self, String) -> Role
 pub async fn Client::get_secure_boot(Self, String) -> SecureBoot
@@ -930,6 +931,7 @@ pub async fn CoolingUnit::filters(Self, Client) -> TypedCollection[Filter]
 pub async fn CoolingUnit::leak_detection(Self, Client) -> Field[LeakDetection]
 pub async fn CoolingUnit::primary_coolant_connectors(Self, Client) -> TypedCollection[CoolantConnector]
 pub async fn CoolingUnit::pumps(Self, Client) -> TypedCollection[Pump]
+pub async fn CoolingUnit::reservoirs(Self, Client) -> TypedCollection[Reservoir]
 pub async fn CoolingUnit::secondary_coolant_connectors(Self, Client) -> TypedCollection[CoolantConnector]
 
 pub struct DHCPv4Configuration {
@@ -1695,6 +1697,21 @@ pub struct ReloadResult {
   error : Error?
 }
 
+pub struct Reservoir {
+  resource : Resource
+  reservoir_type : Field[String]
+  manufacturer : Field[String]
+  model : Field[String]
+  part_number : Field[String]
+  serial_number : Field[String]
+  physical_context : Field[String]
+  capacity_liters : Field[Double]
+  fluid_level_percent : Field[SensorReading]
+  fluid_level_status : Field[String]
+  internal_pressure_kpa : Field[SensorReading]
+  status : Field[Health]
+}
+
 pub struct ResolvedLink {
   // private fields
 }
@@ -1766,6 +1783,7 @@ pub fn Resource::pump(Self) -> Pump raise RedfishError
 pub fn Resource::raw_data(Self) -> Bytes
 pub async fn Resource::refresh(Self, Client) -> ReloadResult
 pub async fn Resource::reload(Self, Client, headers? : Map[String, String]) -> ReloadResult
+pub fn Resource::reservoir(Self) -> Reservoir raise RedfishError
 pub fn Resource::role(Self) -> Role raise RedfishError
 pub fn Resource::secure_boot(Self) -> SecureBoot raise RedfishError
 pub fn Resource::secure_boot_database(Self) -> SecureBootDatabase raise RedfishError

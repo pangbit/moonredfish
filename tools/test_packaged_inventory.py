@@ -104,6 +104,11 @@ def check_inventory(output):
         "    Cooling unit pump /redfish/v1/ThermalEquipment/plant/LiquidModules/B/PumpRack/B speed_percent=35 health=OK",
         "    unit primary coolant connector /redfish/v1/ThermalEquipment/plant/LiquidModules/B/Supply/0 flow_L_per_min=7.25 heat_removed_kW=not reported health=not reported",
         "    unit secondary coolant connector /redfish/v1/ThermalEquipment/plant/LiquidModules/B/Return/0 flow_L_per_min=0 heat_removed_kW=not reported health=not reported",
+        'failed to retrieve some items: [{"link":"/redfish/v1/ThermalEquipment/plant/LiquidModules/B/Vessels/unavailable","error":"HTTP 404"}]',
+        "    Cooling unit reservoir /redfish/v1/ThermalEquipment/plant/LiquidModules/B/Vessels/B type=Inline health=OK",
+        "      capacity_L=47.25 fluid_level_percent=36.5 level_status=Warning internal_pressure_kPa=0",
+        "    Cooling unit reservoir /redfish/v1/ThermalEquipment/plant/LiquidModules/B/Vessels/A type=not reported health=not reported",
+        "      capacity_L=0 fluid_level_percent=null level_status=not reported internal_pressure_kPa=not reported",
         "  Cooling unit /redfish/v1/ThermalEquipment/plant/LiquidModules/A collection=CDUs type=not reported health=not reported",
         "    cooling_capacity_W=0 rated_thermal_loss_to_air_W=null model=not reported firmware=not reported",
         "  Cooling unit /redfish/v1/ThermalEquipment/plant/AirRejectors/B collection=HeatExchangers type=HeatExchanger health=not reported",
@@ -391,7 +396,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 18:
+    if missing or output.count("failed to retrieve some items:") != 19:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

@@ -20,6 +20,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let unit_pumps = cdus + "/B/PumpRack"
   let unit_supply = cdus + "/B/Supply"
   let unit_return = cdus + "/B/Return"
+  let unit_reservoirs = cdus + "/B/Vessels"
   let primary_ports = equipment_loops + "/B/SupplyPorts"
   let secondary_ports = equipment_loops + "/B/ReturnPorts"
   let systems = "/redfish/v1/Systems"
@@ -355,6 +356,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Pumps": link(unit_pumps),
         "PrimaryCoolantConnectors": link(unit_supply),
         "SecondaryCoolantConnectors": link(unit_return),
+        "Reservoirs": link(unit_reservoirs),
         "Status": { "Health": "OK" },
       },
     ),
@@ -400,6 +402,23 @@ fn inventory_snapshot() -> Map[String, Json] {
     (unit_supply + "/0", { "Id": "0", "FlowLitersPerMinute": { "Reading": 7.25 } }),
     (unit_return, collection([unit_return + "/0"])),
     (unit_return + "/0", { "Id": "0", "FlowLitersPerMinute": { "Reading": 0 } }),
+    (
+      unit_reservoirs,
+      {
+        "Members": [link(unit_reservoirs + "/B"), link(unit_reservoirs + "/unavailable")],
+        "Members@odata.nextLink": Json::string(unit_reservoirs + "?$skiptoken=second"),
+      },
+    ),
+    (unit_reservoirs + "?$skiptoken=second", collection([unit_reservoirs + "/A"])),
+    (
+      unit_reservoirs + "/B",
+      {
+        "Id": "B", "ReservoirType": "Inline", "CapacityLiters": 47.25,
+        "FluidLevelPercent": { "Reading": 36.5 }, "FluidLevelStatus": "Warning",
+        "InternalPressurekPa": { "Reading": 0 }, "Status": { "Health": "OK" },
+      },
+    ),
+    (unit_reservoirs + "/A", { "Id": "A", "CapacityLiters": 0, "FluidLevelPercent": null }),
     (systems, collection([systems + "/unavailable", system, peer])),
     (
       system,

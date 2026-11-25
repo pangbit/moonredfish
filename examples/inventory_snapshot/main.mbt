@@ -282,6 +282,14 @@ async fn print_cooling_units(
       "unit secondary",
       unit.secondary_coolant_connectors(client),
     )
+    for vessel in readable(unit.reservoirs(client)) {
+      println(
+        "    Cooling unit reservoir \{vessel.resource.uri} type=\{reported(vessel.reservoir_type)} health=\{reported_health(vessel.status)}",
+      )
+      println(
+        "      capacity_L=\{reported(vessel.capacity_liters)} fluid_level_percent=\{reported_reading(vessel.fluid_level_percent)} level_status=\{reported(vessel.fluid_level_status)} internal_pressure_kPa=\{reported_reading(vessel.internal_pressure_kpa)}",
+      )
+    }
   }
 }
 

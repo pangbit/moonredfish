@@ -601,6 +601,15 @@ Reported speed, ratings and flow stay attached to their declared member URI.
 不影响已读部件或其他清单；转速、额定值、流量以部件资源 URI 区分。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#cooling-unit-component-collections)
 
+`unit.reservoirs(client)` lists advertised storage vessels and their own
+reported fluid level, level status, pressure and health. Rated capacity in
+liters is separate from measured fill percent; no fluid volume is inferred.
+The reader does not fetch the excerpt sources, reservoir part catalog or filters.
+
+`unit.reservoirs(client)` 按声明读取储液容器。容量、实测液位百分比、液位状况、压力和设备
+健康分别保留，不推算现存液量，也不自动读取传感器、部件清单或滤芯。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#cooling-unit-reservoir-inventory)
+
 For physical containment, call `system.chassis_links()` on each system from
 `list_systems(root)`. It reads the declared `Links.Chassis` URIs from that
 system's response. Match those URIs against `chassis.resource.uri` from one
