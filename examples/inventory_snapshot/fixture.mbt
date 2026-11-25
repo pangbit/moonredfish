@@ -14,6 +14,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let system = systems + "/node"
   let peer = systems + "/peer"
   let cpus = system + "/Processors"
+  let cpu_metrics = cpus + "/cpu0/Telemetry/current"
   let memory = system + "/Memory"
   let storage = system + "/Storage"
   let shelf = storage + "/shelf"
@@ -73,7 +74,22 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "cpu0",
         "ProcessorType": "CPU",
         "Model": "Demo CPU",
+        "MaxSpeedMHz": 3300,
+        "Metrics": link(cpu_metrics),
         "TotalCores": 16,
+      },
+    ),
+    (
+      cpu_metrics,
+      {
+        "Id": "current",
+        "OperatingSpeedMHz": 2850,
+        "AverageFrequencyMHz": 2675.5,
+        "ThrottlingCelsius": 6.5,
+        "PowerLimitThrottleDuration": "PT2.5S",
+        "ThermalLimitThrottleDuration": "PT0S",
+        "CorrectableCoreErrorCount": 3,
+        "UncorrectableCoreErrorCount": 0,
       },
     ),
     (memory, collection([memory + "/dimm0"])),

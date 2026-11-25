@@ -692,6 +692,7 @@ pub async fn Client::get_key_service(Self, String) -> KeyService
 pub async fn Client::get_manager_account(Self, String) -> ManagerAccount
 pub async fn[T] Client::get_objects(Self, Array[String], (Resource) -> T raise RedfishError) -> TypedCollection[T]
 pub async fn Client::get_power_supply_metrics(Self, String) -> PowerSupplyMetrics
+pub async fn Client::get_processor_metrics(Self, String) -> ProcessorMetrics
 pub async fn Client::get_response(Self, String, headers? : Map[String, String]) -> HttpResult
 pub async fn Client::get_role(Self, String) -> Role
 pub async fn Client::get_secure_boot(Self, String) -> SecureBoot
@@ -1345,6 +1346,30 @@ pub struct Processor {
   max_speed_mhz : Field[Double]
   status : Field[Health]
 }
+pub async fn Processor::metrics(Self, Client) -> Field[ProcessorMetrics]
+
+pub struct ProcessorMetrics {
+  resource : Resource
+  operating_speed_mhz : Field[Int64]
+  average_frequency_mhz : Field[Double]
+  bandwidth_percent : Field[Double]
+  frequency_ratio : Field[Double]
+  kernel_percent : Field[Double]
+  user_percent : Field[Double]
+  consumed_power_watts : Field[Double]
+  temperature_celsius : Field[Double]
+  throttling_headroom_celsius : Field[Double]
+  core_voltage_volts : Field[SensorReading]
+  local_memory_bandwidth_bytes : Field[Int64]
+  remote_memory_bandwidth_bytes : Field[Int64]
+  correctable_core_error_count : Field[Int64]
+  uncorrectable_core_error_count : Field[Int64]
+  correctable_other_error_count : Field[Int64]
+  uncorrectable_other_error_count : Field[Int64]
+  power_limit_throttle_duration : Field[String]
+  thermal_limit_throttle_duration : Field[String]
+  lifetime_start_datetime : Field[String]
+}
 
 pub struct Query {
   // private fields
@@ -1422,6 +1447,7 @@ pub fn Resource::power_supply(Self) -> PowerSupply raise RedfishError
 pub fn Resource::power_supply_metrics(Self) -> PowerSupplyMetrics raise RedfishError
 pub fn Resource::power_supply_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
 pub fn Resource::processor(Self) -> Processor raise RedfishError
+pub fn Resource::processor_metrics(Self) -> ProcessorMetrics raise RedfishError
 pub fn Resource::raw_data(Self) -> Bytes
 pub async fn Resource::refresh(Self, Client) -> ReloadResult
 pub async fn Resource::reload(Self, Client, headers? : Map[String, String]) -> ReloadResult

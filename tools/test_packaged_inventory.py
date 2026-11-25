@@ -56,6 +56,9 @@ def check_inventory(output):
     required = [
         "System /redfish/v1/Systems/node",
         "  CPU Demo CPU cores=16",
+        "    Processor metrics /redfish/v1/Systems/node/Processors/cpu0/Telemetry/current",
+        "      operating_MHz=2850 average_MHz=2675.5 rated_max_MHz=3300",
+        "      throttle_headroom_C=6.5 power_limit_duration=PT2.5S thermal_limit_duration=PT0S",
         "  DIMM A1 capacity_MiB=32768",
         "Chassis /redfish/v1/Chassis/rack health=OK",
         "  Temperature 23.5 Cel",

@@ -869,6 +869,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageControllerMetri
 python3 tools/test_packaged_inventory.py
 ```
 
+## Processor observations
+
+[Redfish ProcessorMetrics v1.7.0](https://redfish.dmtf.org/schemas/v1/ProcessorMetrics.v1_7_0.json)
+defines per-processor observations. Both readers keep the 2850 MHz operating
+speed separate from the 2675.5 MHz legacy average. The synthetic fixture checks
+6.5 °C thermal margin, distinct `PT2.5S` power-limit and `PT0S` thermal-limit
+durations, exact core error counts above 2⁵³, and an unfetched voltage source.
+The packaged snapshot includes the CPU's separate 3300 MHz maximum speed.
+MoonRedfish retains raw per-core, cache and PCIe details and performs no action.
+[GoFish v0.27.0 Processor.Metrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/processor.go#L783-L787)
+
+```sh
+moon test processor_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestProcessorMetricsInventory$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

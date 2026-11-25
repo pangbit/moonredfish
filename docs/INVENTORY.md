@@ -346,6 +346,18 @@ Missing, null and empty declarations preserve their respective `Field` values.
 只盘点一次。系统未声明机箱时，归属保持未知。
 [双系统与共享机箱对照](gofish/PUBLIC-EVIDENCE.md#physical-chassis-by-system)
 
+`processor.metrics(client)` reads the processor's explicit metrics link.
+Operating speed and legacy average frequency remain independent of the CPU's
+maximum speed; the legacy reading is not substituted if the modern one is absent.
+Thermal headroom is not current temperature, and power- and thermal-limit
+durations retain their reported strings. Core and other error counters are
+exact signed 64-bit values. Per-core, cache and PCIe-error details remain raw;
+the reader does not follow the voltage excerpt's source or clear any counters.
+
+`processor.metrics(client)` 区分实测运行频率、旧版平均频率与最大频率，不做自动补值。
+降频温度余量不是当前温度；功耗和温度限制引起的降频时长各自保留，不清除计数。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#processor-observations)
+
 For a slot-by-slot memory inventory, call `system.system_info().memory(client)`
 on the ComputerSystem resource. `items` contains readable DIMMs in service
 order. Each unreadable member has its own URI in `failures`. If a continuation

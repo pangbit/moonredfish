@@ -115,6 +115,21 @@ async fn main {
         println(
           "  CPU \{reported(cpu.model)} cores=\{reported(cpu.total_cores)}",
         )
+        try cpu.metrics(client) catch {
+          error => println("    Processor metrics " + inventory_error(error))
+        } noraise {
+          Value(metrics) => {
+            context.record(metrics.resource.uri, "read")
+            println("    Processor metrics " + metrics.resource.uri)
+            println(
+              "      operating_MHz=\{reported(metrics.operating_speed_mhz)} average_MHz=\{reported(metrics.average_frequency_mhz)} rated_max_MHz=\{reported(cpu.max_speed_mhz)}",
+            )
+            println(
+              "      throttle_headroom_C=\{reported(metrics.throttling_headroom_celsius)} power_limit_duration=\{reported(metrics.power_limit_throttle_duration)} thermal_limit_duration=\{reported(metrics.thermal_limit_throttle_duration)}",
+            )
+          }
+          Missing | Null => ()
+        }
       }
     }
     for
