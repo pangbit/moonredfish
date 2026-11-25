@@ -1222,6 +1222,12 @@ async fn main {
           println(
             "  Service file system \{fs.resource.uri} block_bytes=\{reported(fs.block_size_bytes)}",
           )
+          println(
+            "    cluster_bytes=\{reported(fs.cluster_size_bytes())} max_filename_bytes=\{reported(fs.max_file_name_length_bytes())} case_preserved=\{reported(fs.case_preserved())} case_sensitive=\{reported(fs.case_sensitive())}",
+          ) catch {
+            error =>
+              println("    File system geometry " + inventory_error(error))
+          }
           try fs.data_capacity() catch {
             error =>
               println("    File system capacity " + inventory_error(error))

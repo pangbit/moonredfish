@@ -1023,6 +1023,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-file-system-remaining-capacity",
       "review": "../INVENTORY.md",
       "scope": "Reported file-system remaining Data capacity and percent, not derived or substituted"
+    },
+    "readonly-201": {
+      "summary": "PUBLIC-EVIDENCE.md#file-system-geometry-and-naming-metadata",
+      "review": "../INVENTORY.md",
+      "scope": "Independent filesystem cluster bytes, filename byte limit, case preservation and sensitivity; no share or file probes"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1048,8 +1053,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9572,
-      "P": 2008
+      "U": 9568,
+      "P": 2012
     }
   },
   "files": [
@@ -5582,16 +5587,16 @@
       {"kind": "field", "name": "FileSystem.Capacity", "signature": "Capacity", "line": 87, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem.data_capacity selected Data fields", "evidence": "readonly-198"},
       {"kind": "field", "name": "FileSystem.CapacitySources", "signature": "[]CapacitySource", "line": 91, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileSystem.CapacitySourcesCount", "signature": "int `json:\"CapacitySources@odata.count\"`", "line": 93, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "FileSystem.CasePreserved", "signature": "bool", "line": 97, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "FileSystem.CaseSensitive", "signature": "bool", "line": 101, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "FileSystem.CasePreserved", "signature": "bool", "line": 97, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem.case_preserved", "evidence": "readonly-201"},
+      {"kind": "field", "name": "FileSystem.CaseSensitive", "signature": "bool", "line": 101, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem.case_sensitive", "evidence": "readonly-201"},
       {"kind": "field", "name": "FileSystem.CharacterCodeSet", "signature": "[]CharacterCodeSet", "line": 105, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "FileSystem.ClusterSizeBytes", "signature": "*uint `json:\",omitempty\"`", "line": 110, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "FileSystem.ClusterSizeBytes", "signature": "*uint `json:\",omitempty\"`", "line": 110, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem.cluster_size_bytes", "evidence": "readonly-201"},
       {"kind": "embed", "name": "FileSystem.Entity", "signature": "Entity", "line": 79, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "FileSystem.IOStatistics", "signature": "IOStatistics", "line": 121, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileSystem.Identifiers", "signature": "[]Identifier", "line": 126, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileSystem.ImportedShares", "signature": "[]any", "line": 131, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileSystem.LowSpaceWarningThresholdPercents", "signature": "[]*int", "line": 139, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "FileSystem.MaxFileNameLengthBytes", "signature": "*uint `json:\",omitempty\"`", "line": 142, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "FileSystem.MaxFileNameLengthBytes", "signature": "*uint `json:\",omitempty\"`", "line": 142, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem.max_file_name_length_bytes", "evidence": "readonly-201"},
       {"kind": "field", "name": "FileSystem.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 151, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileSystem.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 153, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileSystem.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 157, "state": "U", "acceptance": "A-API,A-DATA"},

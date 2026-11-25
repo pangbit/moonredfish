@@ -2964,6 +2964,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestFileSystem(ReportedRem
 python3 tools/test_packaged_inventory.py
 ```
 
+## File system geometry and naming metadata
+
+[Swordfish FileSystem v1.4.2](https://redfish.dmtf.org/schemas/swordfish/v1/FileSystem.v1_4_2.json)
+and [pinned GoFish fields](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/filesystem.go#L92-L142)
+describe block geometry, allocation units and filename behavior.
+The fixture retains a 4,096-byte block, 65,536-byte cluster and a
+255-byte name limit independently, with `CasePreserved=true` and
+`CaseSensitive=false`. MoonRedfish keeps missing/null/false distinct;
+the GoFish booleans collapse them to false. It does not probe a share,
+file or mounted filesystem. The snapshot displays the reported values.
+
+```sh
+moon test file_system_geometry_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestFileSystem(SeparateAllocationAndNamingMetadata|GeometryDoesNotDeriveValues)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

@@ -405,6 +405,10 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "demofs",
         "BlockSizeBytes": 4096,
+        "ClusterSizeBytes": 65536,
+        "MaxFileNameLengthBytes": 255,
+        "CasePreserved": true,
+        "CaseSensitive": false,
         "Capacity": {
           "Data": {
             "AllocatedBytes": Json::number(9007199254740993L.to_double(), repr="9007199254740993"),

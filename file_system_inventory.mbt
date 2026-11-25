@@ -70,3 +70,35 @@ pub fn FileSystem::remaining_capacity_percent(
 ) -> Field[Int64] raise RedfishError {
   read_field(self.resource.json, "RemainingCapacityPercent", model_integer)
 }
+
+///|
+/// Returns the reported allocation cluster size in bytes, not the block size.
+pub fn FileSystem::cluster_size_bytes(
+  self : FileSystem,
+) -> Field[UInt64] raise RedfishError {
+  read_field(self.resource.json, "ClusterSizeBytes", model_unsigned)
+}
+
+///|
+/// Returns the reported filename byte limit, without converting it to characters.
+pub fn FileSystem::max_file_name_length_bytes(
+  self : FileSystem,
+) -> Field[UInt64] raise RedfishError {
+  read_field(self.resource.json, "MaxFileNameLengthBytes", model_unsigned)
+}
+
+///|
+/// Returns whether the service reports preserving the case of file names.
+pub fn FileSystem::case_preserved(
+  self : FileSystem,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "CasePreserved", bool_value)
+}
+
+///|
+/// Returns whether the service reports case-sensitive names, independently of preservation.
+pub fn FileSystem::case_sensitive(
+  self : FileSystem,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "CaseSensitive", bool_value)
+}

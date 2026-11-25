@@ -1179,6 +1179,17 @@ reported remaining bytes and percentage independently.
 快照分别标注，读取不产生额外请求。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-file-system-remaining-capacity)
 
+File-system `cluster_size_bytes()` and
+`max_file_name_length_bytes()` expose reported allocation geometry and
+the filename byte limit, without substituting block size or converting
+bytes to character counts. `case_preserved()` and `case_sensitive()`
+are independent observations. None of these properties require opening
+the filesystem, a share, or any file to measure it.
+
+文件系统的分配簇大小、文件名字节上限与块大小分别保留，不转换成字符数。保留大小写与
+区分大小写是两个独立字段；不打开共享或文件来实测。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#file-system-geometry-and-naming-metadata)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

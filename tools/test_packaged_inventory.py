@@ -366,6 +366,7 @@ def check_inventory(output):
         "  Service class /redfish/v1/StorageServices/catalog/B/Policy/options/current version=01.02.000",
         "  Service spare resource set /redfish/v1/StorageServices/catalog/B/SpareProfile/present online=true type=Drive provision=PT00H02M replenish=not reported",
         "  Service file system /redfish/v1/StorageServices/catalog/B/Files/Inventory/demofs block_bytes=4096",
+        "    cluster_bytes=65536 max_filename_bytes=255 case_preserved=true case_sensitive=false",
         "    data allocated_bytes=9007199254740993 consumed_bytes=0 guaranteed_bytes=not reported provisioned_bytes=not reported",
         "    remaining_data allocated_bytes=9007199254740993 consumed_bytes=not reported guaranteed_bytes=not reported provisioned_bytes=not reported",
         "    remaining_capacity_percent=100",
