@@ -725,6 +725,11 @@ pub struct CircuitMeasurements {
   energy_kwh : Field[SensorReading]
 }
 
+pub struct ClassOfService {
+  resource : Resource
+  version : Field[String]
+}
+
 type Client
 pub async fn Client::account_keys(Self, Resource) -> TypedCollection[Key]
 pub async fn Client::account_role(Self, Resource) -> Field[Role]
@@ -767,6 +772,7 @@ pub async fn Client::get_certificate_enrollment(Self, String) -> CertificateEnro
 pub async fn Client::get_certificate_locations(Self, String) -> CertificateLocations
 pub async fn Client::get_certificate_service(Self, String) -> CertificateService
 pub async fn Client::get_circuit(Self, String) -> Circuit
+pub async fn Client::get_class_of_service(Self, String) -> ClassOfService
 pub async fn[T] Client::get_collection_objects(Self, String, (Resource) -> T raise RedfishError, query? : Array[(QueryGroup) -> Unit]) -> TypedCollection[T]
 pub async fn Client::get_coolant_connector(Self, String) -> CoolantConnector
 pub async fn Client::get_cooling_loop(Self, String) -> CoolingLoop
@@ -853,6 +859,7 @@ pub async fn Client::list_referenced_certificate_enrollments(Self, String) -> Ty
 pub async fn Client::list_referenced_certificate_locations(Self, String) -> TypedCollection[CertificateLocations]
 pub async fn Client::list_referenced_certificate_services(Self, String) -> TypedCollection[CertificateService]
 pub async fn Client::list_referenced_certificates(Self, String) -> TypedCollection[Certificate]
+pub async fn Client::list_referenced_classes_of_service(Self, String) -> TypedCollection[ClassOfService]
 pub async fn Client::list_referenced_external_account_providers(Self, String) -> TypedCollection[ExternalAccountProvider]
 pub async fn Client::list_referenced_facilities(Self, String) -> TypedCollection[Facility]
 pub async fn Client::list_referenced_key_policys(Self, String) -> TypedCollection[KeyPolicy]
@@ -2295,6 +2302,7 @@ pub fn Resource::certificate_locations(Self) -> CertificateLocations raise Redfi
 pub fn Resource::certificate_service(Self) -> CertificateService raise RedfishError
 pub fn Resource::chassis_info(Self) -> ChassisInfo raise RedfishError
 pub fn Resource::circuit(Self) -> Circuit raise RedfishError
+pub fn Resource::class_of_service(Self) -> ClassOfService raise RedfishError
 pub fn Resource::coolant_connector(Self) -> CoolantConnector raise RedfishError
 pub fn Resource::cooling_loop(Self) -> CoolingLoop raise RedfishError
 pub fn Resource::cooling_unit(Self) -> CoolingUnit raise RedfishError
@@ -2636,6 +2644,8 @@ pub async fn StoragePool::allocated_pools(Self, Client) -> TypedCollection[Self]
 pub fn StoragePool::allocated_pools_uri(Self) -> Field[String] raise RedfishError
 pub async fn StoragePool::allocated_volumes(Self, Client) -> TypedCollection[Volume]
 pub fn StoragePool::allocated_volumes_uri(Self) -> Field[String] raise RedfishError
+pub async fn StoragePool::classes_of_service(Self, Client) -> TypedCollection[ClassOfService]
+pub fn StoragePool::classes_of_service_uri(Self) -> Field[String] raise RedfishError
 pub fn StoragePool::dedicated_spare_drive_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn StoragePool::dedicated_spare_drives(Self, Client) -> TypedCollection[Drive]
 pub async fn StoragePool::metrics(Self, Client) -> Field[StoragePoolMetrics]

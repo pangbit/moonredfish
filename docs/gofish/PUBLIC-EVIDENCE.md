@@ -2858,6 +2858,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^Test(DeclaredManagerCatalo
 python3 tools/test_packaged_inventory.py
 ```
 
+## Storage pool class of service catalog
+
+[Swordfish StoragePool v1.9.2](https://redfish.dmtf.org/schemas/swordfish/v1/StoragePool.v1_9_2.json)
+declares its supported classes; the [SNIA Swordfish specification, ClassOfService 1.2.0](https://www.snia.org/sites/default/files/technical-work/swordfish/release/v1.2.8/pdf/Swordfish_v1.2.8_Specification.pdf)
+describes their own version field. MoonRedfish and the
+[pinned GoFish pool getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storagepool.go#L459-L466)
+preserve readable order across continuation and the full URI of a
+middle 404. The summary keeps `01.02.003` without normalization.
+An explicitly supplied catalog and a direct metadata read pair with
+[GoFish class reads](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/classofservice.go#L118-L127).
+No security, protection or other policy line is read, and a missing
+catalog does not select a default. The snapshot displays the version only.
+
+```sh
+moon test class_of_service_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStoragePool(DeclaredClassOfServiceCatalog|ClassesDoNotFallBack)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

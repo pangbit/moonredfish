@@ -670,6 +670,18 @@ async fn print_pool_topology(
         )
       }
   }
+  try pool.classes_of_service(client) catch {
+    error =>
+      println(indentation + "Pool service classes " + inventory_error(error))
+  } noraise {
+    inventory =>
+      for summary in readable(inventory) {
+        println(
+          indentation +
+          "Storage class of service \{summary.resource.uri} version=\{reported(summary.version)}",
+        )
+      }
+  }
 }
 
 ///|

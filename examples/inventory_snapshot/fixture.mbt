@@ -87,6 +87,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let local_pools = array + "/Pools"
   let local_allocations = local_pools + "/B/Allocation/current"
   let local_spare_sets = array + "/Spares/sets"
+  let local_classes = local_pools + "/B/Policy/options"
   let subsystem_metrics = array + "/Telemetry/current"
   let volume_metrics = volumes + "/data/Telemetry/measurements"
   let disk = "/redfish/v1/Chassis/rack/Drives/disk"
@@ -1275,6 +1276,8 @@ fn inventory_snapshot() -> Map[String, Json] {
     ),
     (local_pools, collection([local_pools + "/B"])),
     (local_allocations, collection([local_allocations + "/thin"])),
+    (local_classes, collection([local_classes + "/balanced"])),
+    (local_classes + "/balanced", {"Id":"balanced","Name":"Demo service class","ClassOfServiceVersion":"01.02.003","DataSecurityLinesOfService":[link(local_classes + "/unused-class-policy-detail")]}),
     (local_spare_sets + "/B", {"Id":"B","OnLine":false,"ResourceType":"Drive","TimeToProvision":"PT0S","TimeToReplenish":"PT2H","OnHandLocation":{"Info":"unreported-storage-location-sentinel"}}),
     (local_spare_sets + "/A", {"Id":"A","OnLine":null,"ResourceType":"VendorSpare","TimeToProvision":null}),
     (
@@ -1293,6 +1296,7 @@ fn inventory_snapshot() -> Map[String, Json] {
           "OwningStorageResource": link(array),
         },
         "AllocatedPools": link(local_allocations),
+        "ClassesOfService": link(local_classes),
       },
     ),
     (volumes, collection([volumes + "/data"])),

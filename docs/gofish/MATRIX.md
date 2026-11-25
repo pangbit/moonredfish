@@ -2,11 +2,11 @@
 
 The [item matrix](api-v0.27.0.json) records the exported declarations, source locations
 and candidate states for 253 source files in the pinned GoFish version. Current totals
-are **1984 P / 9,596 U / 0 V**. See the [comparison summary](PUBLIC-EVIDENCE.md) for
+are **1989 P / 9,591 U / 0 V**. See the [comparison summary](PUBLIC-EVIDENCE.md) for
 the measured cases and reproduction commands.
 
 [逐项矩阵](api-v0.27.0.json)记录固定 GoFish 版本 253 个源码文件的公开声明、位置和候选状态。
-当前为 **1984 P / 9,596 U / 0 V**。实测用例和复现命令见[公开验证记录](PUBLIC-EVIDENCE.md)。
+当前为 **1989 P / 9,591 U / 0 V**。实测用例和复现命令见[公开验证记录](PUBLIC-EVIDENCE.md)。
 
 `P` = overlapping subset/candidate; `U` = unmapped gap/unverified. No `V` (verified parity) rows exist.
 `P` 为已有子集/映射候选，`U` 为未映射差距/未验证，当前没有完整对齐的 `V` 项。
@@ -78,7 +78,7 @@ Phase is model/read/support allocation; all mutations require the P4/P5/P6 gate,
 | [schemas/certificateservice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/certificateservice.go) | Redfish | 5 | 10 | 31 | 1 | P | P3 |
 | [schemas/chassis.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/chassis.go) | Redfish | 11 | 47 | 99 | 1 | P | P2 |
 | [schemas/circuit.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/circuit.go) | Redfish | 10 | 12 | 137 | 1 | P | P3 |
-| [schemas/classofservice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/classofservice.go) | Swordfish | 1 | 9 | 11 | 1 | U | P3 |
+| [schemas/classofservice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/classofservice.go) | Swordfish | 1 | 9 | 11 | 1 | P | P3 |
 | [schemas/client.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/client.go) | Core/support | 2 | 0 | 14 | 0 | U | P1 |
 | [schemas/collection.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/collection.go) | Core/support | 2 | 11 | 4 | 0 | P | P1 |
 | [schemas/componentintegrity.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/componentintegrity.go) | Redfish | 25 | 19 | 80 | 1 | U | P3 |
