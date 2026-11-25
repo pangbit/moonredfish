@@ -3238,6 +3238,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolumeCapacityBytesExa
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported volume NVMe namespace metadata
+
+[Swordfish Volume v1.10.2](https://redfish.dmtf.org/schemas/swordfish/v1/Volume.v1_10_2.json)
+and the [pinned GoFish fields](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/volume.go#L1127-L1202)
+report namespace identity and selected properties within the volume.
+Both readers keep the ID's exact spelling and never merge different
+owners sharing that text. The two type fields remain independent.
+MoonRedfish retains missing, null and false separately; GoFish's
+plain boolean does not. Namespace reads do not open devices,
+controllers, attachment lists, or data.
+
+```sh
+moon test volume_nvme_namespace_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReportsScopedNVMeNamespaceMetadata|DoesNotInferNVMeNamespaceType)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

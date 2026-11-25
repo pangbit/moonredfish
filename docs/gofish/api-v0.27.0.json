@@ -1103,6 +1103,11 @@
       "summary": "PUBLIC-EVIDENCE.md#offline-exact-volume-capacity",
       "review": "../INVENTORY.md",
       "scope": "Exact byte view of an already fetched volume, without changing its legacy Double-based model"
+    },
+    "readonly-217": {
+      "summary": "PUBLIC-EVIDENCE.md#reported-volume-nvme-namespace-metadata",
+      "review": "../INVENTORY.md",
+      "scope": "Selected namespace identity, modern and old type, version and shareability"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1128,8 +1133,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9533,
-      "P": 2047
+      "U": 9526,
+      "P": 2054
     }
   },
   "files": [
@@ -12949,21 +12954,21 @@
       {"kind": "type", "name": "LBARelativePerformanceType", "signature": "string", "line": 97, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "function", "name": "ListReferencedVolumes", "signature": "func(c Client, link string) ([]*Volume, error)", "line": 779, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "const", "name": "MirroredVolumeType", "signature": "VolumeType = \"Mirrored\"", "line": 286, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "NVMeNamespaceProperties", "signature": "struct", "line": 1127, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "NVMeNamespaceProperties", "signature": "struct", "line": 1127, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "VolumeNvmeNamespaceInfo (selected fields)", "evidence": "readonly-217"},
       {"kind": "field", "name": "NVMeNamespaceProperties.FormattedLBASize", "signature": "string", "line": 1133, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NVMeNamespaceProperties.IsShareable", "signature": "bool", "line": 1137, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NVMeNamespaceProperties.IsShareable", "signature": "bool", "line": 1137, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "VolumeNvmeNamespaceInfo.is_shareable", "evidence": "readonly-217"},
       {"kind": "field", "name": "NVMeNamespaceProperties.LBAFormat", "signature": "LBAFormat", "line": 1144, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NVMeNamespaceProperties.LBAFormats", "signature": "[]LBAFormat", "line": 1151, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NVMeNamespaceProperties.LBAFormatsSupported", "signature": "[]LBAFormatType", "line": 1156, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NVMeNamespaceProperties.MetadataTransferredAtEndOfDataLBA", "signature": "bool", "line": 1161, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NVMeNamespaceProperties.NVMeVersion", "signature": "string", "line": 1166, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NVMeNamespaceProperties.NVMeVersion", "signature": "string", "line": 1166, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "VolumeNvmeNamespaceInfo.nvme_version", "evidence": "readonly-217"},
       {"kind": "field", "name": "NVMeNamespaceProperties.NamespaceFeatures", "signature": "NamespaceFeatures", "line": 1170, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NVMeNamespaceProperties.NamespaceID", "signature": "string `json:\"NamespaceId\"`", "line": 1177, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NVMeNamespaceProperties.NamespaceType", "signature": "NamespaceType", "line": 1181, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NVMeNamespaceProperties.NamespaceID", "signature": "string `json:\"NamespaceId\"`", "line": 1177, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "VolumeNvmeNamespaceInfo.namespace_id", "evidence": "readonly-217"},
+      {"kind": "field", "name": "NVMeNamespaceProperties.NamespaceType", "signature": "NamespaceType", "line": 1181, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "VolumeNvmeNamespaceInfo.namespace_type", "evidence": "readonly-217"},
       {"kind": "field", "name": "NVMeNamespaceProperties.NumberLBAFormats", "signature": "*uint `json:\",omitempty\"`", "line": 1188, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NVMeNamespaceProperties.SupportsIOPerformanceHints", "signature": "bool", "line": 1193, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NVMeNamespaceProperties.SupportsMultipleNamespaceAttachments", "signature": "bool", "line": 1198, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NVMeNamespaceProperties.Type", "signature": "NamespaceType", "line": 1202, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NVMeNamespaceProperties.Type", "signature": "NamespaceType", "line": 1202, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "VolumeNvmeNamespaceInfo.legacy_type", "evidence": "readonly-217"},
       {"kind": "type", "name": "NamespaceFeatures", "signature": "struct", "line": 1206, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NamespaceFeatures.SupportsAtomicTransactionSize", "signature": "bool", "line": 1214, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NamespaceFeatures.SupportsDeallocatedOrUnwrittenLBError", "signature": "bool", "line": 1219, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -13046,7 +13051,7 @@
       {"kind": "field", "name": "Volume.MaxBlockSizeBytes", "signature": "*int `json:\",omitempty\"`", "line": 487, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::max_block_size_bytes", "evidence": "readonly-215"},
       {"kind": "field", "name": "Volume.MediaSpanCount", "signature": "*int `json:\",omitempty\"`", "line": 492, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Volume.Model", "signature": "string", "line": 503, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Volume.NVMeNamespaceProperties", "signature": "NVMeNamespaceProperties", "line": 508, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Volume.NVMeNamespaceProperties", "signature": "NVMeNamespaceProperties", "line": 508, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::nvme_namespace_info", "evidence": "readonly-217"},
       {"kind": "field", "name": "Volume.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 510, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Volume.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 512, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Volume.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 516, "state": "U", "acceptance": "A-API,A-DATA"},

@@ -1429,6 +1429,16 @@ capacity can still cause that Double-based view to reject the item.
 尤其是 2^53 及以上。旧 Volume 与集合仍保持原 Double 契约，超出范围仍拒绝该项。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#offline-exact-volume-capacity)
 
+`volume.nvme_namespace_info()` reads inline namespace metadata
+only. The namespace ID is reported hexadecimal text, not a durable
+global identifier or an inferred address. The modern type and old
+`Type` are kept apart, and reported shareability does not grant access
+or describe effective host permissions. No device or task is queried.
+
+NVMe 命名空间 ID 保留原十六进制文本，只在所属子系统内有意义；现代类型和旧 `Type` 不互补。
+共享标志只是元数据，不授权、连接或查询 NVMe 设备。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-nvme-namespace-metadata)
+
 `volume.metrics(client)` reads the selected logical volume's declared
 metrics independently of any pool, controller or drive. It exposes reported
 lifetime I/O errors, current saved bytes and optional nested I/O totals as

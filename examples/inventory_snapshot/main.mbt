@@ -700,6 +700,24 @@ fn print_capacity_sources(
 }
 
 ///|
+fn print_volume_nvme_namespace(
+  volume : @moonredfish.Volume,
+  indent : String,
+) -> Unit {
+  try volume.nvme_namespace_info() catch {
+    error => println(indent + "Volume NVMe namespace " + inventory_error(error))
+  } noraise {
+    Value(info) =>
+      println(
+        indent +
+        "namespace_id=\{reported(info.namespace_id)} namespace_type=\{reported(info.namespace_type)} legacy_namespace_type=\{reported(info.legacy_type)} nvme_version=\{reported(info.nvme_version)} shareable=\{reported(info.is_shareable)}",
+      )
+    Null => println(indent + "nvme_namespace=null")
+    Missing => ()
+  }
+}
+
+///|
 fn print_volume_geometry(volume : @moonredfish.Volume, indent : String) -> Unit {
   try {
     let block = volume.block_size_bytes()
@@ -1584,6 +1602,7 @@ async fn main {
         "  Service volume \{volume.resource.uri} capacity_bytes=\{reported(volume.capacity_bytes)} raid=\{reported(volume.raid_type)} volume_type=\{reported(volume.volume_type)}",
       )
       print_volume_geometry(volume, "    ")
+      print_volume_nvme_namespace(volume, "    ")
       print_volume_providing_pool(volume, "    ")
       print_volume_class_of_service(client, volume, "    ")
       print_volume_replication(volume, "    ")
@@ -1940,6 +1959,7 @@ async fn main {
           "    Volume \{volume.resource.uri} \{reported(volume.raid_type)}",
         )
         print_volume_geometry(volume, "      ")
+        print_volume_nvme_namespace(volume, "      ")
         print_volume_providing_pool(volume, "      ")
         print_volume_class_of_service(client, volume, "      ")
         print_volume_replication(volume, "      ")

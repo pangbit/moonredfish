@@ -479,6 +479,12 @@ fn inventory_snapshot() -> Map[String, Json] {
       service_exports + "/disk0",
       {
         "Id": "disk0", "CapacityBytes": 536870912, "RAIDType": "RAID1", "VolumeType": "Mirrored",
+        "NVMeNamespaceProperties": {
+          "NamespaceId": "0x0000000A",
+          "NamespaceType": "Block",
+          "NVMeVersion": "2.0c",
+          "IsShareable": false,
+        },
         "BlockSizeBytes": 4096,
         "MaxBlockSizeBytes": 8192,
         "OptimumIOSizeBytes": 32768,

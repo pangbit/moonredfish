@@ -396,6 +396,7 @@ def check_inventory(output):
         "  Service drive /redfish/v1/StorageServices/catalog/B/Media/disk1 capacity_bytes=null block_bytes=not reported protocol=not reported media=not reported",
         "  Service volume /redfish/v1/StorageServices/catalog/B/Exports/disk0 capacity_bytes=536870912 raid=RAID1 volume_type=Mirrored",
         "    block_bytes=4096 max_block_bytes=8192 strip_bytes=not reported optimum_io_bytes=32768",
+        "    namespace_id=0x0000000A namespace_type=Block legacy_namespace_type=not reported nvme_version=2.0c shareable=false",
         "    Declared providing pool /redfish/v1/StorageServices/catalog/B/Pools/B",
         "    Volume class of service /redfish/v1/StorageServices/catalog/B/Exports/Policy/assigned version=00.08.03",
         "    replication_enabled=true replica_targets_reported_count=1",
