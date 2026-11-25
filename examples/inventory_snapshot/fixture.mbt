@@ -27,6 +27,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let rack = chassis + "/rack"
   let bay = chassis + "/bay"
   let shared = chassis + "/shared"
+  let chassis_environment = rack + "/Telemetry/environment"
   let bay_power = bay + "/PowerSubsystem"
   let bay_supplies = bay_power + "/PowerSupplies"
   let bay_logs = bay + "/LogServices"
@@ -148,6 +149,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "bay",
         "Status": { "Health": "OK" },
         "PowerSubsystem": link(bay_power),
+        "EnvironmentMetrics": link(bay + "/Telemetry/unavailable"),
         "LogServices": link(bay_logs),
       },
     ),
@@ -182,6 +184,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Status": { "Health": "OK" },
         "PowerSubsystem": link(power),
         "ThermalSubsystem": link(thermal),
+        "EnvironmentMetrics": link(chassis_environment),
         "Sensors": link(sensors),
         "LogServices": link(logs),
       },
@@ -253,6 +256,18 @@ fn inventory_snapshot() -> Map[String, Json] {
             "RedundancyGroup": [link(fans + "/C")],
           },
         ],
+      },
+    ),
+    (
+      chassis_environment,
+      {
+        "Id": "rack-environment",
+        "AmbientTemperatureCelsius": { "Reading": 19.75 },
+        "TemperatureCelsius": { "Reading": 26 },
+        "HumidityPercent": { "Reading": 40 },
+        "PowerWatts": { "Reading": 825.5 },
+        "EnergyJoules": { "Reading": 18000 },
+        "EnergykWh": { "Reading": 0.005 },
       },
     ),
     (

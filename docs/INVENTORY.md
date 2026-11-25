@@ -194,6 +194,7 @@ and [Thermal v1.7.3](https://redfish.dmtf.org/schemas/v1/Thermal.v1_7_3.json)
 | `sensors(chassis)` | Chassis.Sensors | `Array[Sensor]` |
 | `thermal_subsystem(chassis)` | Chassis.ThermalSubsystem | `Resource` |
 | `thermal_metrics(subsystem)` | ThermalSubsystem.ThermalMetrics | `ThermalMetrics` |
+| `environment_metrics(chassis)` | Chassis.EnvironmentMetrics | `EnvironmentMetrics` |
 | `power_subsystem(chassis)` | Chassis.PowerSubsystem | `Resource` |
 | `fans(subsystem)` | ThermalSubsystem.Fans | `Array[Fan]` |
 | `power_supplies(subsystem)` | PowerSubsystem.PowerSupplies | `Array[PowerSupply]` |
@@ -253,6 +254,20 @@ The excerpt source URI is metadata, not a network request.
 资源，之后按原链接读取。进风、排风、环境和内部温度保留摄氏度；报告的温度条目数不由数组
 长度推断。缺失、null 与零值分别保留，不自动读取 `DataSourceUri`，也不重置任何指标。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#thermal-subsystem-metrics)
+
+Use `client.environment_metrics(chassis)` for the whole chassis, or
+`client.get_environment_metrics(uri)` for a known metrics URI. This has the
+same link and inline-read rules as the thermal metrics reader. Ambient and
+device temperatures stay separate. Absolute humidity (g/m³), relative
+humidity (%), device energy (J), energy (kWh), reported fan speeds (%) and
+total power (W) retain their declared units and are not summed or converted.
+`PowerLimitWatts` remains raw metadata. Neither it nor sensor excerpt URIs
+are followed by this reader.
+
+机箱级 `environment_metrics(chassis)` 与散热子系统指标分开读取。环境温度和设备温度
+各自报告，绝对湿度与相对湿度不互换，焦耳和千瓦时不相加。风扇百分比保留声明顺序，
+报告的条目数不由数组长度推断。只保留原始功率上限信息，不访问其控制资源。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-environment-metrics)
 
 For physical containment, call `system.chassis_links()` on each system from
 `list_systems(root)`. It reads the declared `Links.Chassis` URIs from that

@@ -198,6 +198,21 @@ async fn main {
         }
       None => println("  No readable system declared this chassis")
     }
+    try client.environment_metrics(chassis.resource) catch {
+      error => println("  Environment metrics " + inventory_error(error))
+    } noraise {
+      Value(metrics) => {
+        context.record(metrics.resource.uri, "read")
+        println("  Environment metrics " + metrics.resource.uri)
+        println(
+          "    ambient_C=\{reported_reading(metrics.ambient_temperature_celsius)} device_C=\{reported_reading(metrics.temperature_celsius)} humidity_percent=\{reported_reading(metrics.humidity_percent)}",
+        )
+        println(
+          "    total_W=\{reported_reading(metrics.power_watts)} energy_J=\{reported_reading(metrics.energy_joules)} energy_kWh=\{reported_reading(metrics.energy_kwh)}",
+        )
+      }
+      Missing | Null => ()
+    }
     if client.power_subsystem(chassis.resource) is Value(power) {
       context.record(power.uri, "read")
       let inventory = client.list_power_supplies(power)

@@ -629,6 +629,7 @@ pub async fn Client::chassis(Self) -> Array[Resource]
 pub async fn Client::chassis_pcie_devices(Self, Resource) -> Field[Array[PCIeDevice]]
 pub async fn Client::drive_volumes(Self, Resource) -> Field[Array[Volume]]
 pub async fn Client::drives(Self, Resource) -> Field[Array[Drive]]
+pub async fn Client::environment_metrics(Self, Resource) -> Field[EnvironmentMetrics]
 pub async fn Client::ethernet_interfaces(Self, Resource) -> Field[Array[EthernetInterface]]
 pub async fn Client::fans(Self, Resource) -> Field[Array[Fan]]
 pub async fn Client::firmware_inventory(Self, Resource) -> Field[Array[SoftwareInventory]]
@@ -641,6 +642,7 @@ pub async fn Client::get_certificate_enrollment(Self, String) -> CertificateEnro
 pub async fn Client::get_certificate_locations(Self, String) -> CertificateLocations
 pub async fn Client::get_certificate_service(Self, String) -> CertificateService
 pub async fn[T] Client::get_collection_objects(Self, String, (Resource) -> T raise RedfishError, query? : Array[(QueryGroup) -> Unit]) -> TypedCollection[T]
+pub async fn Client::get_environment_metrics(Self, String) -> EnvironmentMetrics
 pub async fn Client::get_external_account_provider(Self, String) -> ExternalAccountProvider
 pub async fn Client::get_key(Self, String) -> Key
 pub async fn Client::get_key_policy(Self, String) -> KeyPolicy
@@ -836,6 +838,23 @@ pub struct EnrollmentState {
   last_operation : Field[String]
   last_operation_status : Field[String]
   last_operation_time : Field[String]
+}
+
+pub struct EnvironmentMetrics {
+  resource : Resource
+  absolute_humidity_g_per_m3 : Field[SensorReading]
+  ambient_temperature_celsius : Field[SensorReading]
+  current_amps : Field[SensorReading]
+  dew_point_celsius : Field[SensorReading]
+  energy_joules : Field[SensorReading]
+  energy_kwh : Field[SensorReading]
+  fan_speeds_percent : Field[Array[SensorReading]]
+  fan_speeds_count : Field[Int32]
+  humidity_percent : Field[SensorReading]
+  power_load_percent : Field[SensorReading]
+  power_watts : Field[SensorReading]
+  temperature_celsius : Field[SensorReading]
+  voltage_volts : Field[SensorReading]
 }
 
 pub struct EthernetInterface {
@@ -1292,6 +1311,7 @@ pub fn Resource::chassis_info(Self) -> ChassisInfo raise RedfishError
 pub fn Resource::disable_etag_match(Self, Bool) -> Unit
 pub fn Resource::drive(Self) -> Drive raise RedfishError
 pub fn Resource::drive_measurements(Self) -> DriveMeasurements
+pub fn Resource::environment_metrics(Self) -> EnvironmentMetrics raise RedfishError
 pub fn Resource::ethernet_interface(Self) -> EthernetInterface raise RedfishError
 pub fn Resource::external_account_provider(Self) -> ExternalAccountProvider raise RedfishError
 pub fn Resource::fan(Self) -> Fan raise RedfishError

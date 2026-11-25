@@ -761,6 +761,26 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^(TestThermalMetricsInvento
 python3 tools/test_packaged_inventory.py
 ```
 
+## Chassis environment metrics
+
+[Redfish EnvironmentMetrics v1.5.0](https://redfish.dmtf.org/schemas/v1/EnvironmentMetrics.v1_5_0.json)
+provides whole-device readings, separate from thermal subsystem measurements.
+The synthetic readers agree on ambient 19.75 °C and device 26 °C, relative
+humidity 40%, power 825.5 W, and separate 18,000 J and 0.005 kWh readings.
+The GoFish comparison also checks the fan percentages in declared order,
+voltage, current, load and absolute humidity. Neither fixture requests the
+sensor source or power-limit control URI. MoonRedfish retains control
+metadata only in the original JSON and checks missing/null/zero independently.
+The packaged inventory continues after one chassis's environment link returns
+404 and prints the other chassis's readings.
+[GoFish v0.27.0 Chassis.EnvironmentMetrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/chassis.go#L965-L968)
+
+```sh
+moon test environment_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestChassisEnvironmentMetrics$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

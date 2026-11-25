@@ -143,6 +143,20 @@ def check_inventory(output):
             raise SystemExit(f"Incorrect system associations for {header}")
         if [line for line in sections[header] if line.startswith("  PSU ")] != supplies:
             raise SystemExit(f"Incorrect power supplies for {header}")
+    environment_metrics = [
+        "  Environment metrics /redfish/v1/Chassis/rack/Telemetry/environment",
+        "    ambient_C=19.75 device_C=26 humidity_percent=40",
+        "    total_W=825.5 energy_J=18000 energy_kWh=0.005",
+    ]
+    for header, expected in [
+        (bay, ["  Environment metrics HTTP 404"]),
+        (shared, []),
+        (rack, environment_metrics),
+    ]:
+        lines = sections[header]
+        metrics = [line for line in lines if line.startswith("  Environment metrics ")]
+        if metrics != expected[:1] or "\n".join(expected) not in "\n".join(lines):
+            raise SystemExit(f"Unexpected environment metrics for {header}")
     thermal_metrics = [
         "  Thermal metrics /redfish/v1/Chassis/rack/ThermalSubsystem/Telemetry/summary",
         "    intake_C=23.5 exhaust_C=null",
