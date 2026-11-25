@@ -923,6 +923,27 @@ fn print_volume_encryption(
 }
 
 ///|
+fn print_volume_nvme_features(
+  volume : @moonredfish.Volume,
+  indent : String,
+) -> Unit {
+  try volume.nvme_namespace_features() catch {
+    error =>
+      println(
+        indent + "Volume NVMe namespace features " + inventory_error(error),
+      )
+  } noraise {
+    Value(info) =>
+      println(
+        indent +
+        "namespace_supports_atomic_transaction_size=\{reported(info.supports_atomic_transaction_size)} deallocated_or_unwritten_lb_error=\{reported(info.supports_deallocated_or_unwritten_lb_error)} io_performance_hints=\{reported(info.supports_io_performance_hints)} nguid_reuse=\{reported(info.supports_nguid_reuse)} thin_provisioning=\{reported(info.supports_thin_provisioning)}",
+      )
+    Null => println(indent + "nvme_namespace_features=null")
+    Missing => ()
+  }
+}
+
+///|
 fn print_volume_nvme_namespace(
   volume : @moonredfish.Volume,
   indent : String,
@@ -1897,6 +1918,7 @@ async fn main {
         volume.low_space_warning_threshold_percents()
       })
       print_volume_nvme_namespace(volume, "    ")
+      print_volume_nvme_features(volume, "    ")
       print_volume_providing_pool(volume, "    ")
       print_volume_class_of_service(client, volume, "    ")
       print_volume_replication(volume, "    ")
@@ -2263,6 +2285,7 @@ async fn main {
           volume.low_space_warning_threshold_percents()
         })
         print_volume_nvme_namespace(volume, "      ")
+        print_volume_nvme_features(volume, "      ")
         print_volume_providing_pool(volume, "      ")
         print_volume_class_of_service(client, volume, "      ")
         print_volume_replication(volume, "      ")

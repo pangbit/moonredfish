@@ -3488,6 +3488,21 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReadsOwnANAGrou
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported volume NVMe namespace feature flags
+
+[Swordfish Volume v1.10.2](https://redfish.dmtf.org/schemas/swordfish/v1/Volume.v1_10_2.json)
+and [pinned GoFish namespace features](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/volume.go#L1205-L1239)
+give separate flags. The packaged sample shows a namespace that
+reports thin-provisioning support alongside a volume that reports it
+is not configured. MoonRedfish keeps missing, null and false apart,
+where GoFish's booleans do not. No supporting device or data is read.
+
+```sh
+moon test volume_nvme_features_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReportsNVMeNamespaceFeatures|DoesNotInferNVMeNamespaceFeatures)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

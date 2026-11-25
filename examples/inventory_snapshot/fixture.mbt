@@ -502,6 +502,13 @@ fn inventory_snapshot() -> Map[String, Json] {
           "NamespaceType": "Block",
           "LBAFormat": { "LBADataSizeBytes": 4096, "LBAMetadataSizeBytes": 0 },
           "LBAFormats": [{ "LBADataSizeBytes": 512, "LBAMetadataSizeBytes": 8 }],
+          "NamespaceFeatures": {
+            "SupportsAtomicTransactionSize": true,
+            "SupportsDeallocatedOrUnwrittenLBError": false,
+            "SupportsIOPerformanceHints": null,
+            "SupportsNGUIDReuse": false,
+            "SupportsThinProvisioning": true,
+          },
           "NVMeVersion": "2.0c",
           "IsShareable": false,
         },

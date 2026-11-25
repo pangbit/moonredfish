@@ -1578,6 +1578,16 @@ or visit another resource.
 卷的 ANA 组 ID 只取该卷 `ALUA.ANAGroupId` 的数值，不用作全局关联键，不推断路径状态或访问其他资源。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-ana-group-id)
 
+`volume.nvme_namespace_features()` reads the five optional feature
+flags on the namespace's own inline `NamespaceFeatures`. Support for
+thin provisioning does not imply that it is configured. A similarly
+named field elsewhere is not a fallback. These reads do not change
+features, optimize I/O or access a namespace.
+
+NVMe 命名空间五个功能支持标志只取自该对象，精简配置支持不代表启用，不以其他同名属性补值。
+不更改功能、调整 I/O 或访问命名空间。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-nvme-namespace-feature-flags)
+
 `volume.metrics(client)` reads the selected logical volume's declared
 metrics independently of any pool, controller or drive. It exposes reported
 lifetime I/O errors, current saved bytes and optional nested I/O totals as

@@ -407,6 +407,7 @@ def check_inventory(output):
         "    low_space_warning_thresholds_percent=[10,5,0]",
         "    namespace_id=0x0000000A namespace_type=Block legacy_namespace_type=not reported nvme_version=2.0c shareable=false",
         "    active_lba_data_bytes=4096 active_lba_metadata_bytes=0",
+        "    namespace_supports_atomic_transaction_size=true deallocated_or_unwritten_lb_error=false io_performance_hints=null nguid_reuse=false thin_provisioning=true",
         "    Declared providing pool /redfish/v1/StorageServices/catalog/B/Pools/B",
         "    Volume class of service /redfish/v1/StorageServices/catalog/B/Exports/Policy/assigned version=00.08.03",
         "    replication_enabled=true replica_targets_reported_count=1",
