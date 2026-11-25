@@ -618,6 +618,11 @@
       "summary": "PUBLIC-EVIDENCE.md#service-root-job-summary",
       "review": "../INVENTORY.md",
       "scope": "Advertised job service reported time, enablement, document validation policy and health, with Jobs URI metadata only; no execution or collection requests."
+    },
+    "readonly-120": {
+      "summary": "PUBLIC-EVIDENCE.md#existing-job-progress-inventory",
+      "review": "../INVENTORY.md",
+      "scope": "Explicit existing Jobs inventory with separate reported identity, state, health, timestamps and integer progress; no payload output, sibling resource navigation or actions."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -643,8 +648,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9985,
-      "P": 1595
+      "U": 9977,
+      "P": 1603
     }
   },
   "files": [
@@ -5529,7 +5534,7 @@
       {"kind": "const", "name": "StaticIPv6AddressOrigin", "signature": "IPv6AddressOrigin = \"Static\"", "line": 49, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "TentativeAddressState", "signature": "AddressState = \"Tentative\"", "line": 25, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/job.go", "package": "schemas", "sha256": "d90ecb4bc451e8de938e13d138fb235ee8da31ba362bb311b9360abc497ebb0c", "schema": "http://redfish.dmtf.org/schemas/v1/Job.v1_3_0.json", "release": "2025.2", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/job.go", "package": "schemas", "sha256": "d90ecb4bc451e8de938e13d138fb235ee8da31ba362bb311b9360abc497ebb0c", "schema": "http://redfish.dmtf.org/schemas/v1/Job.v1_3_0.json", "release": "2025.2", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*Job.Cancel", "signature": "func() (*TaskMonitorInfo, error)", "line": 313, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Job.CreatedResources", "signature": "func() ([]*Entity, error)", "line": 400, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Job.Executor", "signature": "func() (*JobExecutor, error)", "line": 405, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -5552,20 +5557,20 @@
       {"kind": "const", "name": "ContinueJobState", "signature": "JobState = \"Continue\"", "line": 65, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "DocumentBasedJobType", "signature": "JobType = \"DocumentBased\"", "line": 85, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "ExceptionJobState", "signature": "JobState = \"Exception\"", "line": 56, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "function", "name": "GetJob", "signature": "func(c Client, uri string) (*Job, error)", "line": 298, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "function", "name": "GetJob", "signature": "func(c Client, uri string) (*Job, error)", "line": 298, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::get_job", "evidence": "readonly-120"},
       {"kind": "const", "name": "InterruptedJobState", "signature": "JobState = \"Interrupted\"", "line": 38, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "InvalidJobState", "signature": "JobState = \"Invalid\"", "line": 77, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "Job", "signature": "struct", "line": 95, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "Job", "signature": "struct", "line": 95, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Job", "evidence": "readonly-120"},
       {"kind": "field", "name": "Job.CreatedBy", "signature": "string", "line": 99, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Job.CreationTime", "signature": "string", "line": 103, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Job.EndTime", "signature": "string", "line": 108, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Job.EndTime", "signature": "string", "line": 108, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Job.end_time", "evidence": "readonly-120"},
       {"kind": "embed", "name": "Job.Entity", "signature": "Entity", "line": 96, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "Job.EstimatedCompletionTime", "signature": "string", "line": 115, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Job.EstimatedDuration", "signature": "string", "line": 123, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Job.HidePayload", "signature": "bool", "line": 129, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Job.JobPriority", "signature": "*uint `json:\",omitempty\"`", "line": 135, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Job.JobState", "signature": "JobState", "line": 137, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Job.JobStatus", "signature": "Health", "line": 145, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Job.JobState", "signature": "JobState", "line": 137, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Job.job_state", "evidence": "readonly-120"},
+      {"kind": "field", "name": "Job.JobStatus", "signature": "Health", "line": 145, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Job.job_status", "evidence": "readonly-120"},
       {"kind": "field", "name": "Job.JobType", "signature": "JobType", "line": 149, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Job.MaxExecutionTime", "signature": "string", "line": 152, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Job.Messages", "signature": "[]Message", "line": 154, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -5574,10 +5579,10 @@
       {"kind": "field", "name": "Job.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 162, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Job.Parameters", "signature": "map[string]any", "line": 168, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Job.Payload", "signature": "JobPayload", "line": 172, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Job.PercentComplete", "signature": "*uint `json:\",omitempty\"`", "line": 176, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Job.PercentComplete", "signature": "*uint `json:\",omitempty\"`", "line": 176, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Job.percent_complete (nonnegative Int32, no clamp)", "evidence": "readonly-120"},
       {"kind": "field", "name": "Job.RawData", "signature": "[]byte", "line": 226, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Job.Schedule", "signature": "Schedule", "line": 180, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Job.StartTime", "signature": "string", "line": 183, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Job.StartTime", "signature": "string", "line": 183, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Job.start_time", "evidence": "readonly-120"},
       {"kind": "field", "name": "Job.StepOrder", "signature": "[]string", "line": 191, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "JobExcerpt", "signature": "struct", "line": 452, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "JobExcerpt.EstimatedCompletionTime", "signature": "string", "line": 459, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -5665,7 +5670,7 @@
       {"kind": "method", "name": "*JobService.CancelAllJobs", "signature": "func() (*TaskMonitorInfo, error)", "line": 142, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*JobService.JobDocuments", "signature": "func() ([]*JobDocument, error)", "line": 151, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*JobService.JobExecutors", "signature": "func() ([]*JobExecutor, error)", "line": 159, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*JobService.Jobs", "signature": "func() ([]*Job, error)", "line": 167, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*JobService.Jobs", "signature": "func() ([]*Job, error)", "line": 167, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "JobService::jobs", "evidence": "readonly-120"},
       {"kind": "method", "name": "*JobService.Log", "signature": "func() (*LogService, error)", "line": 175, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*JobService.UnmarshalJSON", "signature": "func(b []byte) error", "line": 84, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*JobService.Update", "signature": "func() error", "line": 119, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

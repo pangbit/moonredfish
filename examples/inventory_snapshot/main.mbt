@@ -425,6 +425,14 @@ async fn main {
         "Job service \{service.resource.uri} enabled=\{reported(service.service_enabled)} time=\{reported(service.date_time)} validation_policy=\{reported(service.validation_policy)} health=\{reported_health(service.status)}",
       )
       println("  declared_jobs=\{reported(service.jobs_uri)}")
+      for job in readable(service.jobs(client)) {
+        println(
+          "  Job \{job.resource.uri} id=\{job.resource.id.unwrap_or("not reported")} state=\{reported(job.job_state)} status=\{reported(job.job_status)} percent_complete=\{reported(job.percent_complete)}",
+        )
+        println(
+          "    started=\{reported(job.start_time)} ended=\{reported(job.end_time)}",
+        )
+      }
     }
     Missing | Null => ()
   }

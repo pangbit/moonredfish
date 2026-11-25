@@ -734,6 +734,7 @@ pub async fn Client::get_external_account_provider(Self, String) -> ExternalAcco
 pub async fn Client::get_filter(Self, String) -> Filter
 pub async fn Client::get_heater(Self, String) -> Heater
 pub async fn Client::get_heater_metrics(Self, String) -> HeaterMetrics
+pub async fn Client::get_job(Self, String) -> Job
 pub async fn Client::get_job_service(Self, String) -> JobService
 pub async fn Client::get_key(Self, String) -> Key
 pub async fn Client::get_key_policy(Self, String) -> KeyPolicy
@@ -1201,6 +1202,15 @@ pub struct InterfaceAddress {
   address_origin : Field[String]
 }
 
+pub struct Job {
+  resource : Resource
+  job_state : Field[String]
+  job_status : Field[String]
+  percent_complete : Field[Int32]
+  start_time : Field[String]
+  end_time : Field[String]
+}
+
 pub struct JobService {
   resource : Resource
   date_time : Field[String]
@@ -1209,6 +1219,7 @@ pub struct JobService {
   jobs_uri : Field[String]
   status : Field[Health]
 }
+pub async fn JobService::jobs(Self, Client) -> TypedCollection[Job]
 
 pub struct Key {
   resource : Resource
@@ -1853,6 +1864,7 @@ pub fn Resource::headers(Self) -> Map[String, String]
 pub fn Resource::heater(Self) -> Heater raise RedfishError
 pub fn Resource::heater_metrics(Self) -> HeaterMetrics raise RedfishError
 pub fn Resource::is_etag_match_disabled(Self) -> Bool
+pub fn Resource::job(Self) -> Job raise RedfishError
 pub fn Resource::job_service(Self) -> JobService raise RedfishError
 pub fn Resource::key(Self) -> Key raise RedfishError
 pub fn Resource::key_policy(Self) -> KeyPolicy raise RedfishError

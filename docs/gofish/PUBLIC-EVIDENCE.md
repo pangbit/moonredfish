@@ -1500,6 +1500,26 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestServiceRootJobSummary$
 python3 tools/test_packaged_inventory.py
 ```
 
+## Existing job progress inventory
+
+[Redfish Job v1.3.0](https://redfish.dmtf.org/schemas/v1/Job.v1_3_0.json)
+reports job state and health separately, with progress constrained to 0–100
+and independent start and end times. Both readers preserve ordered jobs and
+an unavailable member URI. The sample running job reports zero progress,
+the completed job reports null, and a vendor-state job omits progress.
+MoonRedfish retains those distinctions. Both readers preserve an explicitly
+reported 101 without clamping or deriving completion; that value is outside
+the Redfish range. MoonRedfish uses its existing nonnegative Int32 contract. Neither
+reader follows Tasks, steps or executor links. The packaged snapshot checks
+that synthetic request bodies, parameters, headers and messages are not shown.
+[GoFish v0.27.0 JobService.Jobs](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/jobservice.go#L166-L173)
+
+```sh
+moon test job_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestExistingJobProgressInventory$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

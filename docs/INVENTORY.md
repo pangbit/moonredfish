@@ -612,6 +612,19 @@ or contact an executor.
 不当作系统时钟或 TaskService。只显示 Jobs URI，不读取、提交、验证、执行或取消作业。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#service-root-job-summary)
 
+`job_service.jobs(client)` reads existing jobs only from the explicitly
+advertised collection. The selected view reports identity, separate state and
+health, progress, and raw start/end timestamps. Zero, null and unreported
+progress remain distinct, and progress does not imply a completion state.
+Redfish specifies 0–100; inventory does not clamp an out-of-range device
+report or substitute for schema validation.
+The snapshot does not display request payloads, headers, parameters or job
+messages, and the read does not follow steps, executors or action links.
+
+`job_service.jobs(client)` 只读已声明清单中的现有作业。ID、状态、健康、进度及开始和结束时间
+分别保留，零、空值和未上报不混同；不输出请求体、请求头、参数或消息，不读取步骤或执行器。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#existing-job-progress-inventory)
+
 A service-wide thermal equipment summary can be obtained with
 `client.thermal_equipment(root)` when the service root declares it.
 This reports equipment health and the declared cooling-loop redundancy

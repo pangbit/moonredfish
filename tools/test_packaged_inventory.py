@@ -150,9 +150,18 @@ def check_inventory(output):
     job_service = [
         "Job service /redfish/v1/JobService enabled=false time=2026-01-06T10:01:02+08:00 validation_policy=Manual health=Warning",
         "  declared_jobs=/redfish/v1/JobService/History/current",
+        'failed to retrieve some items: [{"link":"/redfish/v1/JobService/History/current/unavailable","error":"HTTP 404"}]',
+        "  Job /redfish/v1/JobService/History/current/B id=B state=Running status=Warning percent_complete=0",
+        "    started=2026-01-06T10:00:00Z ended=not reported",
+        "  Job /redfish/v1/JobService/History/current/A id=A state=Completed status=OK percent_complete=null",
+        "    started=2026-01-06T09:00:00Z ended=2026-01-06T09:05:00Z",
+        "  Job /redfish/v1/JobService/History/current/C id=C state=VendorWaiting status=null percent_complete=not reported",
+        "    started=not reported ended=not reported",
     ]
     if "\n".join(job_service) + "\n" not in output:
-        raise SystemExit("Unexpected job service metadata or declared jobs URI")
+        raise SystemExit("Unexpected job service metadata or existing job status inventory")
+    if any(f"synthetic-{field}-not-for-output" in output for field in ("parameter", "message", "header", "payload")):
+        raise SystemExit("Unexpected raw job details in inventory output")
     telemetry_service = [
         "Telemetry service /redfish/v1/TelemetryService enabled=false min_collection_interval=PT5.25S max_reports=8 health=Warning",
         "  declared_metric_reports=/redfish/v1/TelemetryService/Archive/current declared_metric_report_definitions=/redfish/v1/TelemetryService/Policy/definitions",
@@ -462,7 +471,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 22:
+    if missing or output.count("failed to retrieve some items:") != 23:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

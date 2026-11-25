@@ -11,6 +11,7 @@ fn collection(uris : Array[String]) -> Json {
 ///|
 fn inventory_snapshot() -> Map[String, Json] {
   let job_service = "/redfish/v1/JobService"
+  let jobs = job_service + "/History/current"
   let event_service = "/redfish/v1/EventService"
   let telemetry = "/redfish/v1/TelemetryService"
   let reports = telemetry + "/Archive/current"
@@ -247,9 +248,36 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "job", "DateTime": "2026-01-06T10:01:02+08:00",
         "ServiceEnabled": false, "ValidationPolicy": "Manual",
         "Status": { "State": "Disabled", "Health": "Warning" },
-        "Jobs": link(job_service + "/History/current"),
+        "Jobs": link(jobs),
       },
     ),
+    (
+      jobs,
+      {
+        "Members": [link(jobs + "/B"), link(jobs + "/unavailable")],
+        "Members@odata.nextLink": Json::string(jobs + "?$skiptoken=second"),
+      },
+    ),
+    (jobs + "?$skiptoken=second", collection([jobs + "/A", jobs + "/C"])),
+    (
+      jobs + "/B",
+      {
+        "Id": "B", "JobState": "Running", "JobStatus": "Warning", "PercentComplete": 0,
+        "StartTime": "2026-01-06T10:00:00Z", "JobType": "DocumentBased",
+        "Parameters": { "example": "synthetic-parameter-not-for-output" },
+        "Messages": [{ "Message": "synthetic-message-not-for-output", "Severity": "Warning" }],
+      },
+    ),
+    (
+      jobs + "/A",
+      {
+        "Id": "A", "JobState": "Completed", "JobStatus": "OK", "PercentComplete": null,
+        "StartTime": "2026-01-06T09:00:00Z", "EndTime": "2026-01-06T09:05:00Z",
+        "JobType": "UserSpecified",
+        "Payload": { "HttpHeaders": ["X-Demo: synthetic-header-not-for-output"], "JsonBody": "synthetic-payload-not-for-output" },
+      },
+    ),
+    (jobs + "/C", { "Id": "C", "JobState": "VendorWaiting", "JobStatus": null }),
     (
       event_service,
       {
