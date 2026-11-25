@@ -1408,6 +1408,16 @@ work, or visit associated registry or task links.
 不启动、取消或轮询操作，不访问关联注册表或任务。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-operation-observations)
 
+Volume geometry keeps the reported block size, maximum block size and
+strip size in bytes separate from the existing optimum-I/O size. For a
+striped array, the strip is the chunk on one member, not a stripe width
+or an inferred value. No field is derived from the RAID level, member
+drives, or another byte value. The existing optimum-I/O contract is unchanged.
+
+卷的最小可寻址块、最大可寻址块、单成员条带块与最佳 I/O 大小分别显示原字节值，
+不从 RAID 类型、盘成员或其他尺寸推算。原最佳 I/O 接口不变。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-block-and-strip-geometry)
+
 `volume.metrics(client)` reads the selected logical volume's declared
 metrics independently of any pool, controller or drive. It exposes reported
 lifetime I/O errors, current saved bytes and optional nested I/O totals as

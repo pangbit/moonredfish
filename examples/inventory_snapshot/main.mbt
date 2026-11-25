@@ -700,6 +700,23 @@ fn print_capacity_sources(
 }
 
 ///|
+fn print_volume_geometry(volume : @moonredfish.Volume, indent : String) -> Unit {
+  try {
+    let block = volume.block_size_bytes()
+    let maximum = volume.max_block_size_bytes()
+    let strip = volume.strip_size_bytes()
+    if !(block is Missing && maximum is Missing && strip is Missing) {
+      println(
+        indent +
+        "block_bytes=\{reported(block)} max_block_bytes=\{reported(maximum)} strip_bytes=\{reported(strip)} optimum_io_bytes=\{reported(volume.optimum_io_size_bytes)}",
+      )
+    }
+  } catch {
+    error => println(indent + "Volume geometry " + inventory_error(error))
+  }
+}
+
+///|
 fn print_volume_operation_observations(
   volume : @moonredfish.Volume,
   indent : String,
@@ -1566,6 +1583,7 @@ async fn main {
       println(
         "  Service volume \{volume.resource.uri} capacity_bytes=\{reported(volume.capacity_bytes)} raid=\{reported(volume.raid_type)} volume_type=\{reported(volume.volume_type)}",
       )
+      print_volume_geometry(volume, "    ")
       print_volume_providing_pool(volume, "    ")
       print_volume_class_of_service(client, volume, "    ")
       print_volume_replication(volume, "    ")
@@ -1921,6 +1939,7 @@ async fn main {
         println(
           "    Volume \{volume.resource.uri} \{reported(volume.raid_type)}",
         )
+        print_volume_geometry(volume, "      ")
         print_volume_providing_pool(volume, "      ")
         print_volume_class_of_service(client, volume, "      ")
         print_volume_replication(volume, "      ")

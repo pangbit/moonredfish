@@ -2912,6 +2912,7 @@ pub struct Volume {
   raid_type : Field[String]
   status : Field[Health]
 }
+pub fn Volume::block_size_bytes(Self) -> Field[Int64] raise RedfishError
 pub fn Volume::capacity_sources(Self) -> Field[Array[StorageCapacitySource]] raise RedfishError
 pub fn Volume::capacity_sources_count(Self) -> Field[Int64] raise RedfishError
 pub async fn Volume::class_of_service(Self, Client) -> Field[ClassOfService]
@@ -2919,6 +2920,7 @@ pub fn Volume::class_of_service_uri(Self) -> Field[String] raise RedfishError
 pub async fn Volume::controllers(Self, Client) -> TypedCollection[StorageController]
 pub async fn Volume::dedicated_spare_drives(Self, Client) -> TypedCollection[Drive]
 pub async fn Volume::drives(Self, Client) -> TypedCollection[Drive]
+pub fn Volume::max_block_size_bytes(Self) -> Field[Int64] raise RedfishError
 pub async fn Volume::metrics(Self, Client) -> Field[VolumeMetrics]
 pub fn Volume::operation_observations(Self) -> Field[Array[VolumeOperationObservation]] raise RedfishError
 pub async fn Volume::providing_storage_pool(Self, Client) -> Field[StoragePool]
@@ -2928,6 +2930,7 @@ pub fn Volume::remote_replica_target_uris(Self) -> Field[Array[Field[String]]] r
 pub fn Volume::replica_target_uris(Self) -> Field[Array[String]] raise RedfishError
 pub fn Volume::replica_targets_count(Self) -> Field[Int64] raise RedfishError
 pub fn Volume::replication_enabled(Self) -> Field[Bool] raise RedfishError
+pub fn Volume::strip_size_bytes(Self) -> Field[Int64] raise RedfishError
 pub fn Volume::write_cache_policy(Self) -> Field[String] raise RedfishError
 pub fn Volume::write_cache_state(Self) -> Field[String] raise RedfishError
 pub fn Volume::write_hole_protection_policy(Self) -> Field[String] raise RedfishError

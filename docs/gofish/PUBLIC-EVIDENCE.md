@@ -3202,6 +3202,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReportsOperatio
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported volume block and strip geometry
+
+[Swordfish Volume v1.10.2](https://redfish.dmtf.org/schemas/swordfish/v1/Volume.v1_10_2.json)
+and [pinned GoFish Volume fields](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/volume.go#L389-L580)
+report separate geometry fields. One striped test distinguishes 4,096-byte
+blocks, a maximum of 16,384 bytes, a 65,536-byte single-member strip
+and 262,144-byte optimum I/O. The RAID1 snapshot keeps a strip unreported.
+MoonRedfish distinguishes missing and null for the new exact byte fields,
+which the GoFish pointer fields both decode as nil. Neither reader derives
+geometry, changes layouts, or asks member drives to supply missing fields.
+
+```sh
+moon test volume_geometry_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReportsSeparateBlockAndStripSizes|DoesNotInferGeometryFields)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
