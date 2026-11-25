@@ -713,6 +713,25 @@ fn print_volume_providing_pool(
 }
 
 ///|
+async fn print_volume_class_of_service(
+  client : @moonredfish.Client,
+  volume : @moonredfish.Volume,
+  indent : String,
+) -> Unit {
+  try volume.class_of_service(client) catch {
+    error =>
+      println(indent + "Volume class of service " + inventory_error(error))
+  } noraise {
+    Value(policy) =>
+      println(
+        indent +
+        "Volume class of service \{policy.resource.uri} version=\{reported(policy.version)}",
+      )
+    Missing | Null => ()
+  }
+}
+
+///|
 fn print_volume_replication(
   volume : @moonredfish.Volume,
   indent : String,
@@ -1499,6 +1518,7 @@ async fn main {
         "  Service volume \{volume.resource.uri} capacity_bytes=\{reported(volume.capacity_bytes)} raid=\{reported(volume.raid_type)} volume_type=\{reported(volume.volume_type)}",
       )
       print_volume_providing_pool(volume, "    ")
+      print_volume_class_of_service(client, volume, "    ")
       print_volume_replication(volume, "    ")
       print_capacity_sources(
         "    ",
@@ -1851,6 +1871,7 @@ async fn main {
           "    Volume \{volume.resource.uri} \{reported(volume.raid_type)}",
         )
         print_volume_providing_pool(volume, "      ")
+        print_volume_class_of_service(client, volume, "      ")
         print_volume_replication(volume, "      ")
         print_capacity_sources(
           "      ",

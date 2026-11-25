@@ -493,6 +493,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Links": {
           "Drives": [link(service_media + "/disk0")],
           "ProvidingStoragePool": link(service_pools + "/B"),
+          "ClassOfService": link(service_exports + "/Policy/assigned"),
         },
       },
     ),
@@ -501,6 +502,14 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Members": [link(service_pools + "/B"), link(service_pools + "/unavailable")],
         "Members@odata.nextLink": Json::string(service_pools + "?$skiptoken=second"),
+      },
+    ),
+    (
+      service_exports + "/Policy/assigned",
+      {
+        "Id": "assigned",
+        "ClassOfServiceVersion": "00.08.03",
+        "DataSecurityLinesOfService": [link(service_exports + "/unrequested-volume-class-detail")],
       },
     ),
     (service_pools + "?$skiptoken=second", collection([service_pools + "/A"])),

@@ -3154,6 +3154,22 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReadDeclaredPro
 python3 tools/test_packaged_inventory.py
 ```
 
+## Volume declared class of service
+
+[Swordfish Volume v1.10.2](https://redfish.dmtf.org/schemas/swordfish/v1/Volume.v1_10_2.json)
+and [pinned GoFish](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/volume.go#L995-L1001)
+follow the volume's explicit `Links.ClassOfService` declaration on
+request. Both readers retain the reported version and target 404;
+they do not visit similarly named top-level fields, other defaults,
+provider pools or detailed lines of service. MoonRedfish distinguishes
+missing and null, where the Go getter returns nil for both.
+
+```sh
+moon test volume_class_of_service_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReadsOnlyDeclaredClass|DoesNotInferMissingClass)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

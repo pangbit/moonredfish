@@ -396,6 +396,7 @@ def check_inventory(output):
         "  Service drive /redfish/v1/StorageServices/catalog/B/Media/disk1 capacity_bytes=null block_bytes=not reported protocol=not reported media=not reported",
         "  Service volume /redfish/v1/StorageServices/catalog/B/Exports/disk0 capacity_bytes=536870912 raid=RAID1 volume_type=Mirrored",
         "    Declared providing pool /redfish/v1/StorageServices/catalog/B/Pools/B",
+        "    Volume class of service /redfish/v1/StorageServices/catalog/B/Exports/Policy/assigned version=00.08.03",
         "    replication_enabled=true replica_targets_reported_count=1",
         '    Declared replica target "/redfish/v1/StorageServices/catalog/B/Exports/unrequested-replica"',
         '    remote_replica_targets=["https://replica.example.invalid/redfish/v1/StorageServices/target/Volumes/disk0",null]',
@@ -439,6 +440,7 @@ def check_inventory(output):
         "\n".join(storage_services) + "\n" not in output
         or "unreported-file-share-location" in output
         or "unused-file-class-protection-detail" in output
+        or "unrequested-volume-class-detail" in output
     ):
         raise SystemExit("Unexpected Swordfish storage service metadata or ordering")
     event_service = [

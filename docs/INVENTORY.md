@@ -1348,6 +1348,16 @@ throughput or invokes a reset.
 内嵌统计出错不影响已报告的节省量和错误数。不读取旧池级统计补值，不执行重置。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-pool-reported-metrics) · [I/O 统计对照](gofish/PUBLIC-EVIDENCE.md#swordfish-pool-io-statistics)
 
+A volume's `class_of_service_uri()` reads its own
+`Links.ClassOfService`. An explicit `volume.class_of_service(client)`
+reads just the declared summary, keeps the reported version text,
+and retains a missing target's 404. It does not consult a provided
+pool, assign classes, or read protection/security policy details.
+
+卷只使用自己的服务级别声明；显式读取只取摘要，保留原版本和目标 404。
+不读取池的替代策略、不更改级别、不展开保护或安全详情。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#volume-declared-class-of-service)
+
 `volume.providing_storage_pool_uri()` reports the volume's
 `Links.ProvidingStoragePool` declaration, independently of capacity
 rows and reverse allocation lists. The offline snapshot shows the
