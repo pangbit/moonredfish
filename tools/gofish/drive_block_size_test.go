@@ -65,3 +65,38 @@ func TestDriveBlockSize(t *testing.T) {
 		}
 	}
 }
+
+func TestDriveCapacityBytesExact(t *testing.T) {
+	if strconv.IntSize != 64 {
+		t.Skip("the comparison uses the 64-bit Go int contract")
+	}
+	cases := []struct{ body, want string }{
+		{`{}`, "nil"},
+		{`{"CapacityBytes":null}`, "nil"},
+		{`{"CapacityBytes":0}`, "0"},
+		{`{"CapacityBytes":1048576}`, "1048576"},
+		{`{"CapacityBytes":9007199254740992}`, "9007199254740992"},
+		{`{"CapacityBytes":9007199254740993}`, "9007199254740993"},
+		{`{"CapacityBytes":9223372036854775807}`, "9223372036854775807"},
+		{`{"CapacityBytes":9223372036854775808}`, "invalid"},
+		{`{"CapacityBytes":1.0}`, "invalid"},
+		{`{"CapacityBytes":1e3}`, "invalid"},
+		{`{"CapacityBytes":1.0000000000000001}`, "invalid"},
+		{`{"CapacityBytes":"42"}`, "invalid"},
+		// GoFish decodes a signed value; MoonRedfish requires a nonnegative count.
+		{`{"CapacityBytes":-1}`, "-1"},
+	}
+	for _, tc := range cases {
+		var drive schemas.Drive
+		err := json.Unmarshal([]byte(tc.body), &drive)
+		got := "nil"
+		if err != nil {
+			got = "invalid"
+		} else if drive.CapacityBytes != nil {
+			got = strconv.Itoa(*drive.CapacityBytes)
+		}
+		if got != tc.want {
+			t.Errorf("%s: capacity = %s, want %s", tc.body, got, tc.want)
+		}
+	}
+}

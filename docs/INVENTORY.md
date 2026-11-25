@@ -1256,6 +1256,22 @@ validates capacity when constructing the inventory view.
 再分别读取四项。如果某项类型不对，其余三项仍可读取。自行解析 JSON 时可用
 `preserve_number_repr=true` 保留大整数原文；仅剩浮点值且绝对值达到 2^53 时会报错。
 
+For exact raw capacity bytes from an already-fetched drive resource, use
+`resource.drive_measurements().capacity_bytes_exact()`. It keeps missing,
+null and zero separate and accepts nonnegative signed-64-bit JSON integer
+tokens, including values above the legacy `Double` limit. Use
+`preserve_number_repr=true` when parsing a saved JSON response yourself.
+Rounded numbers at or above 2^53 cannot be recovered and are rejected.
+The accessor does not fetch resources or change the strict `resource.drive()`
+or `Drive.capacity_bytes` contracts. It does not convert decimal or exponent
+tokens to integers.
+
+已取得磁盘原始资源时，可用 `resource.drive_measurements().capacity_bytes_exact()`
+精确读取非负 Int64 字节数，区分缺失、null 和零。自行解析保存的响应时保留数字原文；
+达到 2^53 且原文已丢失时拒绝读取。原有 `resource.drive()` 和 Double 容量不变，
+新接口不把小数或指数写法转换成整数。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#offline-exact-drive-capacity)
+
 `Drive.predicted_media_life_left_percent` exposes the device's reported
 `PredictedMediaLifeLeftPercent` as a finite `Double` in percent. An omitted or
 null field yields `Null`. Zero and fractional values are retained, and

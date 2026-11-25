@@ -14,14 +14,14 @@ macOS arm64. It checks and builds the SDK and runs six in-memory test files:
 `volume_drives_wbtest.mbt` and `chassis_sensors_wbtest.mbt`. It also exercises
 the packaged SDK in separate consumer modules for both use cases:
 
-- `python3 tools/test_packaged_inventory.py`: inventory snapshot and DIMM continuation tests.
+- `python3 tools/test_packaged_inventory.py`: inventory snapshot, DIMM continuation and exact drive capacity tests.
 - `python3 tools/test_packaged_inventory.py --drive-diff`: drive membership comparison and regression tests.
 
 向 `main` 或 `release/sdk-review-ci` 推送，或发起以其中任一分支为目标的拉取请求，均会
 触发上述工作流。工作流在 Linux x86_64 和 macOS arm64 上检查并构建 SDK，运行系统发现、
 清单快照、DIMM 分页、处理器、卷成员与热备盘、机箱传感器六份内存测试，再在独立的调用方
 模块中验证本地打包的 SDK：
-默认命令验证清单快照与 DIMM 续页，`--drive-diff` 验证磁盘成员比对及其回归用例。
+默认命令验证清单快照、DIMM 续页和磁盘容量精确读取，`--drive-diff` 验证磁盘成员比对及其回归用例。
 
 The sections below describe additional local checks and historical results.
 以下各节记录其他本地检查和历史结果。

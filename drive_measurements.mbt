@@ -18,6 +18,24 @@ pub fn DriveMeasurements::capacity_bytes(
 }
 
 ///|
+/// Reads the raw capacity byte count without changing the legacy Double field.
+/// Preserve the original JSON number spelling to read counts at or above 2^53.
+pub fn DriveMeasurements::capacity_bytes_exact(
+  self : DriveMeasurements,
+) -> Field[Int64] raise RedfishError {
+  read_field(self.json, "CapacityBytes", value => {
+    if value is Number(number, repr=None) && number >= 9007199254740992.0 {
+      raise InvalidResponse("large capacity requires the original JSON integer")
+    }
+    let amount = model_integer(value)
+    guard amount >= 0L else {
+      raise InvalidResponse("expected nonnegative capacity")
+    }
+    amount
+  })
+}
+
+///|
 pub fn DriveMeasurements::block_size_bytes(
   self : DriveMeasurements,
 ) -> Field[Int64] raise RedfishError {

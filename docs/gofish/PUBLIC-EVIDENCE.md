@@ -265,6 +265,26 @@ moon test --frozen --target native --deny-warn drive_block_size_test.mbt
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestDriveBlockSize$' .
 ```
 
+## Offline exact drive capacity
+
+[DMTF Drive v1.22.0](https://redfish.dmtf.org/schemas/v1/Drive.v1_22_0.json)
+describes raw capacity as a nullable integer in bytes. [GoFish v0.27.0 Drive](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/drive.go#L215-L217)
+uses `*int`; the reference test runs on 64-bit Go. Both preserve the distinct
+counts `9007199254740992`, `9007199254740993` and `9223372036854775807`
+and reject overflow, decimal/exponent tokens and strings. GoFish maps missing
+and null to nil and can represent a negative number. MoonRedfish distinguishes
+missing and null, and keeps the existing nonnegative capacity rule in the
+new exact accessor. The packaged consumer uses the already-fetched raw
+resource because legacy `Drive` still rejects capacities above its safe
+Double range; it also tests rejection after the original digits were lost.
+Existing typed collections still use the legacy Drive contract.
+
+```sh
+moon test examples/inventory_snapshot/drive_capacity_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestDriveCapacityBytesExact$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Offline drive associated volumes
 
 The in-memory GET for disk `disk` returns 1,048,576 bytes of capacity,

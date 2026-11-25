@@ -1048,6 +1048,7 @@ pub struct DriveMeasurements {
 pub fn DriveMeasurements::block_size_bytes(Self) -> Field[Int64] raise RedfishError
 pub fn DriveMeasurements::capable_speed_gbps(Self) -> Field[Double] raise RedfishError
 pub fn DriveMeasurements::capacity_bytes(Self) -> Field[Double] raise RedfishError
+pub fn DriveMeasurements::capacity_bytes_exact(Self) -> Field[Int64] raise RedfishError
 pub fn DriveMeasurements::negotiated_speed_gbps(Self) -> Field[Double] raise RedfishError
 
 pub struct DriveMetrics {

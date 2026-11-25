@@ -17,7 +17,7 @@ def module_version(directory):
     return re.search(r'^version = "([^"]+)"$', manifest, re.MULTILINE).group(1)
 
 
-def run_packaged_example(name, sources, test_file):
+def run_packaged_example(name, sources, test_file, additional_tests=()):
     subprocess.run(["moon", "package", "--frozen"], cwd=ROOT, check=True)
     version = module_version(ROOT)
     archive = ROOT / "_build" / "publish" / f"pangbit-moonredfish-{version}.zip"
@@ -37,7 +37,7 @@ def run_packaged_example(name, sources, test_file):
             encoding="utf-8",
         )
         example = sdk / "examples" / name
-        for source in (*sources, test_file):
+        for source in (*sources, test_file, *additional_tests):
             shutil.copyfile(example / source, consumer / source)
         # Resolve to the extracted ZIP even when the candidate version is unpublished.
         subprocess.run(
@@ -48,7 +48,8 @@ def run_packaged_example(name, sources, test_file):
             ["moon", "run", ".", *native_flags],
             cwd=consumer, check=True, stdout=subprocess.PIPE, text=True,
         ).stdout
-        subprocess.run(["moon", "test", test_file, *native_flags], cwd=consumer, check=True)
+        for filename in (test_file, *additional_tests):
+            subprocess.run(["moon", "test", filename, *native_flags], cwd=consumer, check=True)
         return output
 
 
@@ -635,7 +636,9 @@ def main(drive_diff=False):
         check_drive_diff(output)
     else:
         sources = ("fixture.mbt", "log_origins.mbt", "main.mbt", "moon.pkg")
-        output = run_packaged_example("inventory_snapshot", sources, "continuation_wbtest.mbt")
+        output = run_packaged_example(
+            "inventory_snapshot", sources, "continuation_wbtest.mbt", ("drive_capacity_wbtest.mbt",)
+        )
         print(output, end="")
         check_inventory(output)
 
