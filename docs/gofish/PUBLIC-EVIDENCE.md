@@ -2447,6 +2447,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestFacility(SeparateEnvir
 python3 tools/test_packaged_inventory.py
 ```
 
+## Facility power domain summaries
+
+[DMTF Facility v1.4.0](https://redfish.dmtf.org/schemas/v1/Facility.v1_4_0.json)
+declares a separate DCIM [PowerDomain v1.2.2](https://redfish.dmtf.org/schemas/v1/PowerDomain.v1_2_2.json)
+collection. MoonRedfish and the pinned [GoFish collection getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/facility.go#L236-L242)
+read only that declared collection, preserving order through continuation
+and a 404 by full URI. Identity and status do not imply a link to devices
+or a summary of their health. Known-URI reads pair with the
+[pinned direct and collection reads](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powerdomain.go#L79-L88).
+The fixture retains the reported vendor state and shows separate health,
+rollup and state. Neither test reads the domain's distribution equipment
+or changes any power settings.
+
+```sh
+moon test power_domain_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestFacility(DeclaredPowerDomainCollection|AbsentPowerDomainsDoesNotFallback)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

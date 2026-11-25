@@ -80,6 +80,8 @@ def check_inventory(output):
         "  Declared directly contained chassis /redfish/v1/Chassis/rack",
         "  Facility environment /redfish/v1/Facilities/catalog/B/Telemetry/facility temperature_C=25.75 humidity_percent=40.5",
         "  Outdoor environment /redfish/v1/Facilities/catalog/B/Telemetry/outdoors temperature_C=0 humidity_percent=null",
+        "  Power domain /redfish/v1/Facilities/catalog/B/Power/Inventory/B health=OK rollup=Warning state=Enabled",
+        "  Power domain /redfish/v1/Facilities/catalog/B/Power/Inventory/A health=null rollup=not reported state=VendorStandby",
         "Facility /redfish/v1/Facilities/catalog/A type=Room health=null rollup=not reported state=not reported",
     ]
     if "\n".join(facility_lines) + "\n" not in output or "unrequested-outdoor-sensor" in output:

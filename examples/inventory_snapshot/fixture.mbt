@@ -14,6 +14,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let facility_page = facilities + "?cursor=next"
   let facility_reading = facilities + "/B/Telemetry/facility"
   let outdoor_reading = facilities + "/B/Telemetry/outdoors"
+  let facility_domains = facilities + "/B/Power/Inventory"
   let managers = "/redfish/v1/Managers"
   let manager = managers + "/demo"
   let manager_diagnostics = manager + "/Telemetry/diagnostics"
@@ -293,8 +294,11 @@ fn inventory_snapshot() -> Map[String, Json] {
     ),
     (facilities, {"Members":[link(facilities + "/B"),link(facilities + "/unavailable")],"Members@odata.nextLink":Json::string(facility_page)}),
     (facility_page, collection([facilities + "/A"])),
-    (facilities + "/B", {"Id":"B","Name":"Demo building","FacilityType":"Building","Status":{"Health":"OK","HealthRollup":"Warning","State":"Enabled"},"Links":{"ContainsChassis":[link(rack)]},"EnvironmentMetrics":link(facility_reading),"AmbientMetrics":{"@odata.id":Json::string(outdoor_reading),"Id":"outdoors","TemperatureCelsius":{"Reading":0,"DataSourceUri":Json::string(facilities + "/B/Sensors/unrequested-outdoor-sensor")},"HumidityPercent":{"Reading":null}}}),
+    (facilities + "/B", {"Id":"B","Name":"Demo building","FacilityType":"Building","Status":{"Health":"OK","HealthRollup":"Warning","State":"Enabled"},"Links":{"ContainsChassis":[link(rack)]},"PowerDomains":link(facility_domains),"EnvironmentMetrics":link(facility_reading),"AmbientMetrics":{"@odata.id":Json::string(outdoor_reading),"Id":"outdoors","TemperatureCelsius":{"Reading":0,"DataSourceUri":Json::string(facilities + "/B/Sensors/unrequested-outdoor-sensor")},"HumidityPercent":{"Reading":null}}}),
     (facility_reading, {"Id":"facility","TemperatureCelsius":{"Reading":25.75},"HumidityPercent":{"Reading":40.5}}),
+    (facility_domains, collection([facility_domains + "/B", facility_domains + "/A"])),
+    (facility_domains + "/B", {"Id":"B","Name":"Demo primary domain","Status":{"Health":"OK","HealthRollup":"Warning","State":"Enabled"},"Links":{"RackPDUs":[link(rack_pdus + "/B")]}}),
+    (facility_domains + "/A", {"Id":"A","Name":"Demo secondary domain","Status":{"Health":null,"State":"VendorStandby"}}),
     (facilities + "/A", {"Id":"A","Name":"Demo room","FacilityType":"Room","Status":{"Health":null}}),
     (managers, collection([manager])),
     (manager, {"Id":"demo","ManagerType":"BMC","ManagerDiagnosticData":link(manager_diagnostics),"Links":{"ManagerForServers":[link(system)],"ManagerForChassis":[link(rack),link(shared)],"ManagerInChassis":link(shared)}}),

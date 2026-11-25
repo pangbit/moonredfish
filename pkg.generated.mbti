@@ -791,6 +791,7 @@ pub async fn Client::get_outlet_group(Self, String) -> OutletGroup
 pub async fn Client::get_port_metrics(Self, String) -> PortMetrics
 pub async fn Client::get_power_distribution(Self, String) -> PowerDistribution
 pub async fn Client::get_power_distribution_metrics(Self, String) -> PowerDistributionMetrics
+pub async fn Client::get_power_domain(Self, String) -> PowerDomain
 pub async fn Client::get_power_equipment(Self, String) -> PowerEquipment
 pub async fn Client::get_power_supply_metrics(Self, String) -> PowerSupplyMetrics
 pub async fn Client::get_processor_metrics(Self, String) -> ProcessorMetrics
@@ -846,6 +847,7 @@ pub async fn Client::list_referenced_key_policys(Self, String) -> TypedCollectio
 pub async fn Client::list_referenced_key_services(Self, String) -> TypedCollection[KeyService]
 pub async fn Client::list_referenced_keys(Self, String) -> TypedCollection[Key]
 pub async fn Client::list_referenced_manager_accounts(Self, String) -> TypedCollection[ManagerAccount]
+pub async fn Client::list_referenced_power_domains(Self, String) -> TypedCollection[PowerDomain]
 pub async fn Client::list_referenced_roles(Self, String) -> TypedCollection[Role]
 pub async fn Client::list_referenced_secure_boot_databases(Self, String) -> TypedCollection[SecureBootDatabase]
 pub async fn Client::list_referenced_secure_boots(Self, String) -> TypedCollection[SecureBoot]
@@ -1172,6 +1174,8 @@ pub async fn Facility::ambient_metrics(Self, Client) -> Field[EnvironmentMetrics
 pub async fn Facility::contained_chassis(Self, Client) -> TypedCollection[ChassisInfo]
 pub fn Facility::contained_chassis_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Facility::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
+pub async fn Facility::power_domains(Self, Client) -> TypedCollection[PowerDomain]
+pub fn Facility::power_domains_uri(Self) -> Field[String] raise RedfishError
 
 pub struct Fan {
   json : @json.Json
@@ -2007,6 +2011,11 @@ pub struct PowerDistributionMetrics {
 pub fn PowerDistributionMetrics::apparent_power_va(Self) -> Field[Double] raise RedfishError
 pub fn PowerDistributionMetrics::lifetime_energy_kwh(Self) -> Field[Double] raise RedfishError
 
+pub struct PowerDomain {
+  resource : Resource
+  status : Field[Health]
+}
+
 pub struct PowerEquipment {
   resource : Resource
   status : Field[Health]
@@ -2254,6 +2263,7 @@ pub fn Resource::port_metrics(Self) -> PortMetrics raise RedfishError
 pub fn Resource::power(Self) -> Power raise RedfishError
 pub fn Resource::power_distribution(Self) -> PowerDistribution raise RedfishError
 pub fn Resource::power_distribution_metrics(Self) -> PowerDistributionMetrics raise RedfishError
+pub fn Resource::power_domain(Self) -> PowerDomain raise RedfishError
 pub fn Resource::power_equipment(Self) -> PowerEquipment raise RedfishError
 pub fn Resource::power_subsystem_summary(Self) -> PowerSubsystemSummary raise RedfishError
 pub fn Resource::power_supply(Self) -> PowerSupply raise RedfishError

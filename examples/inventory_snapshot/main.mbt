@@ -202,6 +202,18 @@ async fn print_component_environment(
 }
 
 ///|
+fn reported_health_summary(
+  status : @moonredfish.Field[@moonredfish.Health],
+) -> String {
+  match status {
+    Value(value) =>
+      "health=\{reported(value.health)} rollup=\{reported(value.health_rollup)} state=\{reported(value.state)}"
+    Missing => "health=not reported rollup=not reported state=not reported"
+    Null => "health=null rollup=null state=null"
+  }
+}
+
+///|
 async fn print_facility_environment(
   label : String,
   read : async () -> @moonredfish.Field[@moonredfish.EnvironmentMetrics],
@@ -684,18 +696,9 @@ async fn main {
     }
   }
   for facility in readable(client.list_facilities(root)) {
-    let rollup = match facility.status {
-      Value(status) => reported(status.health_rollup)
-      Missing => "not reported"
-      Null => "null"
-    }
-    let state = match facility.status {
-      Value(status) => reported(status.state)
-      Missing => "not reported"
-      Null => "null"
-    }
     println(
-      "Facility \{facility.resource.uri} type=\{reported(facility.facility_type)} health=\{reported_health(facility.status)} rollup=\{rollup} state=\{state}",
+      "Facility \{facility.resource.uri} type=\{reported(facility.facility_type)} " +
+      reported_health_summary(facility.status),
     )
     try facility.contained_chassis_uris() catch {
       error =>
@@ -713,6 +716,12 @@ async fn main {
     print_facility_environment("Outdoor environment", async fn() {
       facility.ambient_metrics(client)
     })
+    for domain in readable(facility.power_domains(client)) {
+      println(
+        "  Power domain \{domain.resource.uri} " +
+        reported_health_summary(domain.status),
+      )
+    }
   }
   for registry in readable(client.list_message_registry_files(root)) {
     let languages = match registry.languages {

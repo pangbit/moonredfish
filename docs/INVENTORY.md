@@ -861,6 +861,16 @@ missing/null/zero readings distinct.
 传感器来源地址只作元数据，不访问。快照分别标注两类范围并保留单位及缺失、空与零。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#facility-and-outdoor-environment-readings)
 
+`facility.power_domains_uri()` shows the facility's declared DCIM power
+domain collection. `facility.power_domains(client)` lists its reported
+domain identities and independent status fields; explicit known-URI
+collection and member reads are also available. None of these reads
+traverses the domain's power distribution equipment or changes power state.
+
+只按设施声明或显式传入的已知 URI 读取 DCIM 电源域清单及各状态字段；
+不跟随配电设备，不改变电源状态。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#facility-power-domain-summaries)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These
