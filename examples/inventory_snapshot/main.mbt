@@ -1316,29 +1316,28 @@ async fn print_pool_topology(
 
 ///|
 async fn main {
+  let usage = "usage: inventory_snapshot [--archive snapshot.json [--json] [--include-direct-drives] [--require-captured]]"
   match @env.args() {
     [_] => ()
-    [_, "--archive", path] => {
-      print_saved_archive(path)
+    [_, "--archive", path, .. flags] => {
+      let mut json = false
+      let mut include_direct = false
+      let mut require_captured = false
+      for flag in flags {
+        match flag {
+          "--json" if !json => json = true
+          "--include-direct-drives" if !include_direct => include_direct = true
+          "--require-captured" if !require_captured => require_captured = true
+          _ => fail(usage)
+        }
+      }
+      let incomplete = print_saved_archive(path, json~, include_direct~)
+      if require_captured && incomplete {
+        @env.exit(2)
+      }
       return
     }
-    [_, "--archive", path, "--json"] => {
-      print_saved_archive(path, json=true)
-      return
-    }
-    [_, "--archive", path, "--include-direct-drives"] => {
-      print_saved_archive(path, include_direct=true)
-      return
-    }
-    [_, "--archive", path, "--json", "--include-direct-drives"]
-    | [_, "--archive", path, "--include-direct-drives", "--json"] => {
-      print_saved_archive(path, json=true, include_direct=true)
-      return
-    }
-    _ =>
-      fail(
-        "usage: inventory_snapshot [--archive snapshot.json [--json] [--include-direct-drives]]",
-      )
+    _ => fail(usage)
   }
   let client = @moonredfish.Client::from_inventory(inventory_snapshot())
   let root = client.service_root()

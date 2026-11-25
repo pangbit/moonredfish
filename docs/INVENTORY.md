@@ -2070,8 +2070,15 @@ truncation among the declared paths this mode inspects. It does not certify
 the rest of the service or treat undeclared links as an empty inventory.
 At most 10,000 records are emitted. If the limit is exceeded,
 `truncated` and `incomplete` are both true. A successfully inspected partial
-archive still exits successfully, as in text mode; an invalid input does not
-produce a report.
+archive still exits successfully by default, as in text mode; an invalid input
+does not produce a report.
+
+For a script that requires the attempted reads, add `--require-captured`. The
+same text or JSON report is still written to stdout. The command exits with
+status 2 if that report is incomplete, including if the JSON output was
+truncated; it exits 0 if no attempted read was incomplete. An undeclared
+optional link does not trigger status 2, and success does not certify the
+whole service. Invalid input remains a separate error without a report.
 
 ## Comparing drive snapshots
 

@@ -438,7 +438,7 @@ async fn print_saved_archive(
   path : String,
   json~ : Bool = false,
   include_direct~ : Bool = false,
-) -> Unit {
+) -> Bool {
   let archive = @snapshot_archive.load(path, "Inventory") catch {
     @snapshot_archive.InputError(message) => fail(message)
     _ => fail("Inventory archive could not be read")
@@ -568,4 +568,5 @@ async fn print_saved_archive(
     }
   }
   report.finish()
+  report.incomplete
 }

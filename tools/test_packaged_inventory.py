@@ -1390,10 +1390,12 @@ def check_inventory_archive(directory, native_flags, package="."):
         sensors + "/null": {"ReadingType": "Temperature", "ReadingUnits": "Cel", "Reading": None},
     }
 
-    def run(path, *, as_json=False, include_direct=False):
+    def run(path, *, as_json=False, include_direct=False, require_captured=False):
         flags = ["--json"] if as_json else []
         if include_direct:
             flags.append("--include-direct-drives")
+        if require_captured:
+            flags.append("--require-captured")
         return subprocess.run(
             ["moon", "run", package, *native_flags, "--", "--archive", str(path), *flags],
             cwd=directory, capture_output=True, text=True, timeout=60,
@@ -1449,6 +1451,9 @@ def check_inventory_archive(directory, native_flags, package="."):
         ):
             raise SystemExit("Unexpected output or private data in the JSON archive report")
         report = json.loads(result.stdout)
+        strict = run(path, as_json=True, require_captured=True)
+        if strict.returncode != 2 or strict.stdout != result.stdout or private in strict.stderr:
+            raise SystemExit("Required capture did not retain the partial report and return status 2")
         rows = report.pop("records")
         if report != {
             "schema_version": 1, "scope": "declared_archived_inventory",
@@ -1538,16 +1543,29 @@ def check_inventory_archive(directory, native_flags, package="."):
         ):
             raise SystemExit("Optional direct Storage drive rows changed or conflated volume roles")
 
-        path.write_text(json.dumps({"service": private, "resources": {}}), encoding="utf-8")
-        result = run(path, as_json=True)
+        complete_declared = {
+            root: {"Systems": link(systems), "Chassis": link(chassis)},
+            systems: collection(),
+            chassis: collection(),
+        }
+        path.write_text(json.dumps({"service": private, "resources": complete_declared}), encoding="utf-8")
+        result = run(path, as_json=True, require_captured=True)
         if (
-            result.returncode == 0
+            result.returncode != 0 or json.loads(result.stdout).get("incomplete") is not False
+            or private in result.stdout or private in result.stderr
+        ):
+            raise SystemExit("An undeclared optional collection failed the required-capture check")
+
+        path.write_text(json.dumps({"service": private, "resources": {}}), encoding="utf-8")
+        result = run(path, as_json=True, require_captured=True)
+        if (
+            result.returncode != 1
             or result.stdout.strip()
             or "Inventory archive does not contain the service root" not in result.stderr
             or private in result.stderr
         ):
             raise SystemExit("Missing archive root was not reported safely")
-    print("Inventory snapshot: local archive text, JSON report and incomplete capture boundaries passed")
+    print("Inventory snapshot: local archive text, JSON report and required-capture statuses passed")
 
 
 def main(drive_diff=False):
