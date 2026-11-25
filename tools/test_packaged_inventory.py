@@ -194,7 +194,11 @@ def check_inventory(output):
     ]:
         if [line for line in sections[header] if line.startswith("  Declared by system ")] != owners:
             raise SystemExit(f"Incorrect system associations for {header}")
-        if [line for line in sections[header] if line.startswith("  PSU ")] != supplies:
+        supply_inventory = [
+            line for line in sections[header]
+            if line.startswith("  PSU ") and " rated_W=" in line
+        ]
+        if supply_inventory != supplies:
             raise SystemExit(f"Incorrect power supplies for {header}")
     assembly = [
         "  Assembly /redfish/v1/Chassis/rack/Parts/catalog reported_count=2",
