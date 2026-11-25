@@ -3119,6 +3119,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(SeparatesReplic
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported storage pool replication and replacement count
+
+[Swordfish StoragePool v1.9.0](https://redfish.dmtf.org/schemas/swordfish/v1/StoragePool.v1_9_0.json)
+and [pinned GoFish fields](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storagepool.go#L199-L215)
+describe these separate values on a pool. The fixture retains a reported
+replacement count of zero while the pool has one listed source and an
+enabled replication flag. The typed read does not visit allocations,
+derive a volume's status, or launch recovery. MoonRedfish distinguishes
+missing and null; the GoFish pointer collapses them, and its flag also
+collapses both into false.
+
+```sh
+moon test storage_pool_replication_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStoragePool(ReportsReplicationAndReplacementCount|DoesNotDeriveReplacementReadiness)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

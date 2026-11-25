@@ -757,6 +757,30 @@ fn print_pool_remaining_capacity(
 }
 
 ///|
+fn print_pool_replacement_observations(
+  pool : @moonredfish.StoragePool,
+  indent : String,
+) -> Unit {
+  try {
+    let replication = pool.replication_enabled()
+    let replacement_count = pool.recoverable_capacity_source_count()
+    if !(replication is Missing && replacement_count is Missing) {
+      println(
+        indent +
+        "replication_enabled=\{reported(replication)} recoverable_capacity_source_count=\{reported(replacement_count)}",
+      )
+    }
+  } catch {
+    error =>
+      println(
+        indent +
+        "Pool replication or replacement count " +
+        inventory_error(error),
+      )
+  }
+}
+
+///|
 async fn print_pool_topology(
   client : @moonredfish.Client,
   pool : @moonredfish.StoragePool,
@@ -1490,6 +1514,7 @@ async fn main {
         Null => println("    capacity null")
       }
       print_pool_remaining_capacity(pool, "    ")
+      print_pool_replacement_observations(pool, "    ")
       print_capacity_sources(
         "    ",
         "Pool",
@@ -1893,6 +1918,7 @@ async fn main {
             })
             print_pool_topology(client, pool, "      ")
             print_pool_remaining_capacity(pool, "      ")
+            print_pool_replacement_observations(pool, "      ")
             print_capacity_sources(
               "      ",
               "Pool",

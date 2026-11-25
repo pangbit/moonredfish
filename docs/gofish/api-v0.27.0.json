@@ -1068,6 +1068,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-volume-replica-targets",
       "review": "../INVENTORY.md",
       "scope": "Volume replica object and remote URI metadata with independent reported state and count"
+    },
+    "readonly-210": {
+      "summary": "PUBLIC-EVIDENCE.md#reported-storage-pool-replication-and-replacement-count",
+      "review": "../INVENTORY.md",
+      "scope": "Pool replication and replacement-source count as independent reports"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1093,8 +1098,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9549,
-      "P": 2031
+      "U": 9547,
+      "P": 2033
     }
   },
   "files": [
@@ -11756,9 +11761,9 @@
       {"kind": "field", "name": "StoragePool.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 189, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StoragePool.PoolType", "signature": "[]StoragePoolType", "line": 197, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StoragePool.RawData", "signature": "[]byte", "line": 250, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StoragePool.RecoverableCapacitySourceCount", "signature": "*int `json:\",omitempty\"`", "line": 203, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "StoragePool.RecoverableCapacitySourceCount", "signature": "*int `json:\",omitempty\"`", "line": 203, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool::recoverable_capacity_source_count", "evidence": "readonly-210"},
       {"kind": "field", "name": "StoragePool.RemainingCapacityPercent", "signature": "*int `json:\",omitempty\"`", "line": 209, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool::remaining_capacity_percent", "evidence": "readonly-203"},
-      {"kind": "field", "name": "StoragePool.ReplicationEnabled", "signature": "bool", "line": 215, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "StoragePool.ReplicationEnabled", "signature": "bool", "line": 215, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool::replication_enabled", "evidence": "readonly-210"},
       {"kind": "field", "name": "StoragePool.Status", "signature": "Status", "line": 217, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool.status", "evidence": "readonly-136"},
       {"kind": "field", "name": "StoragePool.SupportedPoolTypes", "signature": "[]StoragePoolType", "line": 222, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StoragePool.SupportedProvisioningPolicies", "signature": "[]ProvisioningPolicy", "line": 227, "state": "U", "acceptance": "A-API,A-DATA"},

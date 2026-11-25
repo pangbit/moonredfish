@@ -507,6 +507,8 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id":"B", "Status":{"Health":"Warning"}, "AllocatedVolumes":link(pool_volumes),
         "Metrics":link(pool_metrics),
         "RemainingCapacityPercent": 50,
+        "ReplicationEnabled": true,
+        "RecoverableCapacitySourceCount": 0,
         "CapacitySources@odata.count": 1,
         "CapacitySources": [
           {
@@ -1396,6 +1398,8 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id":"B", "Status":{"Health":"OK"},
         "Capacity":{"Data":{"AllocatedBytes":3221225472,"ConsumedBytes":1073741824}},
         "RemainingCapacityPercent": 67,
+        "ReplicationEnabled": null,
+        "RecoverableCapacitySourceCount": 3,
         "CapacitySources@odata.count": 2,
         "CapacitySources": [
           {

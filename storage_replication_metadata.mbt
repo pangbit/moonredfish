@@ -46,3 +46,19 @@ pub fn Volume::remote_replica_target_uris(
     }
   })
 }
+
+///|
+/// Returns the pool's reported replication flag, without changing it.
+pub fn StoragePool::replication_enabled(
+  self : StoragePool,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "ReplicationEnabled", bool_value)
+}
+
+///|
+/// Returns the reported number of available replacement sources, not a derived count.
+pub fn StoragePool::recoverable_capacity_source_count(
+  self : StoragePool,
+) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "RecoverableCapacitySourceCount", model_integer)
+}

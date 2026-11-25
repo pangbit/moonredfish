@@ -1290,6 +1290,16 @@ derives available space, or changes allocations.
 不访问提供方、不计算可用空间、不分配存储。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#storage-pool-inline-capacity-sources)
 
+`pool.replication_enabled()` and
+`pool.recoverable_capacity_source_count()` report separate values on the
+same pool. Neither implies the replication state of an individual volume
+or file system, and the replacement count is not the source list length
+or the dedicated spare count. The reads do not change or test recovery.
+
+池的复制开关与可作替换的容量来源数量分别按原报告读取，不推断卷或文件系统的复制状态，
+不把当前来源或专用备盘数量当作替换数量，不实施恢复。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-pool-replication-and-replacement-count)
+
 A computer system's storage subsystem can separately declare pools.
 `storage.storage_pools_uri()` reports that subsystem's own collection URI
 and `storage.storage_pools(client)` returns the same typed pool summaries.
