@@ -465,6 +465,7 @@ pub struct AssemblyMember {
   physical_context : Field[String]
   binary_data_uri : Field[String]
   replaceable : Field[Bool]
+  ready_to_remove : Field[Bool]
   status : Field[Health]
 }
 

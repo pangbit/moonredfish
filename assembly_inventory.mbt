@@ -17,6 +17,7 @@ pub struct AssemblyMember {
   physical_context : Field[String]
   binary_data_uri : Field[String]
   replaceable : Field[Bool]
+  ready_to_remove : Field[Bool]
   status : Field[Health]
 }
 
@@ -51,6 +52,7 @@ fn parse_assembly_member(json : Json) -> AssemblyMember raise RedfishError {
     physical_context: read_field(json, "PhysicalContext", string_value),
     binary_data_uri: read_field(json, "BinaryDataURI", string_value),
     replaceable: read_field(json, "Replaceable", bool_value),
+    ready_to_remove: read_field(json, "ReadyToRemove", bool_value),
     status: read_field(json, "Status", parse_health),
   }
 }

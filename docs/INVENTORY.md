@@ -402,6 +402,16 @@ Location and other unsupported member fields are preserved in the member JSON.
 服务端顺序保留，报告总数不由数组长度推断。二进制数据 URI 只保留为元数据，不下载或写入。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-assembly-parts)
 
+When matching part records, use the pair `(catalog URI, MemberId)`: member IDs
+are local to their catalog. The same ID can appear under another component.
+Do not infer an ID if one is absent. `replaceable` and `ready_to_remove` report
+independent flags; missing, null and explicit false remain separate. Neither
+flag is an instruction or a decision to remove hardware.
+
+部件身份用「清单 URI + MemberId」区分；不同清单都可有编号 0。可更换标记和
+可移除就绪标记独立保留，缺失和 null 不当作 false。它们只是设备报告的元数据。
+[字段与作用域对照](gofish/PUBLIC-EVIDENCE.md#assembly-member-identity-and-reported-flags)
+
 Processors, memory modules, drives and storage controllers also expose
 `component.assembly(client)` for their own declared catalog. A missing
 component catalog does not fall back to the chassis catalog. The example

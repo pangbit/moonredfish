@@ -49,7 +49,7 @@ func TestComputeStorageComponentAssembly(t *testing.T) {
 			if err != nil || result == nil || result.AssembliesCount != 1 || len(result.Assemblies) != 1 {
 				t.Fatalf("expected independently advertised catalog: %+v %v", result, err)
 			}
-			if result.Assemblies[0].Model != tc.model || result.Assemblies[0].BinaryDataURI != source {
+			if result.Assemblies[0].MemberID != "0" || result.Assemblies[0].Model != tc.model || result.Assemblies[0].BinaryDataURI != source {
 				t.Fatalf("unexpected component part metadata: %+v", result.Assemblies)
 			}
 			if !slices.Equal(f.calls, []string{tc.uri, catalog}) {

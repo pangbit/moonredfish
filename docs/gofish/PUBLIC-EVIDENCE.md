@@ -1045,6 +1045,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestNetworkPCIeComponentAs
 python3 tools/test_packaged_inventory.py
 ```
 
+## Assembly member identity and reported flags
+
+[Redfish Assembly v1.6.1](https://redfish.dmtf.org/schemas/v1/Assembly.v1_6_1.json)
+scopes `MemberId` to its embedded array. The fixtures retain four distinct local
+members numbered `0` under four catalog URIs. The SDK uses the URI and member ID
+together. For each of Replaceable and ReadyToRemove, GoFish v0.27.0's native
+`bool` yields false for omitted, null or explicit false on new records.
+MoonRedfish keeps those states distinct and keeps each flag independent of the
+other. It does not infer removal safety or perform additional reads.
+[GoFish v0.27.0 AssemblyData flags](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/assembly.go#L132-L146)
+
+```sh
+moon test assembly_inventory_wbtest.mbt component_assembly_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^(TestAssemblyOptionalBoolReference|TestComputeStorageComponentAssembly)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

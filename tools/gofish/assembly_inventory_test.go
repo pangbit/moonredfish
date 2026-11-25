@@ -52,3 +52,32 @@ func TestChassisAssemblyInventory(t *testing.T) {
 		t.Fatalf("unexpected GETs: %v", f.calls)
 	}
 }
+
+func TestAssemblyOptionalBoolReference(t *testing.T) {
+	const catalog = "/redfish/v1/Chassis/rack/Parts/catalog"
+	const payload = `{"Assemblies":[
+	  {"MemberId":"0"},
+	  {"MemberId":"1","Replaceable":null,"ReadyToRemove":null},
+	  {"MemberId":"2","Replaceable":false,"ReadyToRemove":false},
+	  {"MemberId":"3","Replaceable":true,"ReadyToRemove":true},
+	  {"MemberId":"4","Replaceable":false,"ReadyToRemove":true}
+	]}`
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+		catalog: driveVolumeReply(http.StatusOK, payload),
+	}}
+	result, err := schemas.GetAssembly(f, catalog)
+	if err != nil || result == nil || len(result.Assemblies) != 5 {
+		t.Fatalf("expected reported records: %+v %v", result, err)
+	}
+	for i, part := range result.Assemblies {
+		// The pinned native Go bools collapse absent, null, and false.
+		wantReplaceable := i == 3
+		wantReadyToRemove := i >= 3
+		if part.Replaceable != wantReplaceable || part.ReadyToRemove != wantReadyToRemove {
+			t.Fatalf("unexpected reference bool behavior on record %d: %+v", i, part)
+		}
+	}
+	if !slices.Equal(f.calls, []string{catalog}) {
+		t.Fatalf("unexpected GETs: %v", f.calls)
+	}
+}

@@ -139,6 +139,7 @@ test "assembly rejects malformed part fields, count and array entries" {
       ({ "Assemblies": {} } : Json),
       { "Assemblies": [null] },
       { "Assemblies": [{ "Replaceable": 1 }] },
+      { "Assemblies": [{ "ReadyToRemove": 0 }] },
       { "Assemblies@odata.count": -1 },
     ] {
     try parse_resource(path, body).assembly() catch {
@@ -148,4 +149,36 @@ test "assembly rejects malformed part fields, count and array entries" {
       _ => fail("expected malformed assembly data to fail")
     }
   }
+}
+
+///|
+test "reported assembly readiness and replaceability preserve missing, null, false and true" {
+  let uri = "/redfish/v1/Chassis/rack/Parts/catalog"
+  let catalog = parse_resource(uri, {
+    "Assemblies": [
+      { "MemberId": "0" },
+      { "MemberId": "1", "Replaceable": null, "ReadyToRemove": null },
+      { "MemberId": "2", "Replaceable": false, "ReadyToRemove": false },
+      { "MemberId": "3", "Replaceable": true, "ReadyToRemove": true },
+      { "MemberId": "4", "Replaceable": false, "ReadyToRemove": true },
+    ],
+  }).assembly()
+  guard catalog.members is Value([omitted, nullable, negative, positive, mixed]) else {
+    fail("expected distinct reported part flags")
+  }
+  assert_true(
+    omitted.replaceable is Missing && omitted.ready_to_remove is Missing,
+  )
+  assert_true(nullable.replaceable is Null && nullable.ready_to_remove is Null)
+  assert_true(
+    negative.replaceable is Value(false) &&
+    negative.ready_to_remove is Value(false),
+  )
+  assert_true(
+    positive.replaceable is Value(true) &&
+    positive.ready_to_remove is Value(true),
+  )
+  assert_true(
+    mixed.replaceable is Value(false) && mixed.ready_to_remove is Value(true),
+  )
 }

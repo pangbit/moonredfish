@@ -43,6 +43,7 @@ async test "compute and storage catalog readers use only the separate declared a
     client.get(drive).drive().assembly(client),
     client.get(controller).storage_controller().assembly(client),
   ]
+  let part_by_identity : Map[(String, String), String] = Map([])
   for i, item in catalogs {
     let (uri, expected_model) = cases[i]
     guard item is Value(assembly) && assembly.members is Value([part]) else {
@@ -52,6 +53,18 @@ async test "compute and storage catalog readers use only the separate declared a
     assert_eq(assembly.reported_count.value(), Some(1))
     assert_eq(part.model.value(), Some(expected_model))
     assert_eq(part.binary_data_uri.value(), Some(uri + "/Parts/image"))
+    guard part.member_id is Value(id) && part.model is Value(model) else {
+      fail("expected each catalog to report the local member ID and model")
+    }
+    assert_eq(id, "0")
+    part_by_identity[(assembly.resource.uri, id)] = model
+  }
+  assert_eq(part_by_identity.length(), cases.length())
+  for (owner, model) in cases {
+    assert_eq(
+      part_by_identity.get((owner + "/Parts/catalog", "0")),
+      Some(model),
+    )
   }
   assert_eq(reads, expected_reads)
 }
