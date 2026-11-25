@@ -789,13 +789,18 @@ an already expanded response once before obtaining the linked resource.
 The typed view keeps lifetime correctable/uncorrectable read and write errors
 separate from the current reported compression, deduplication and
 thin-provisioning byte savings. These are observations, not rates or sums.
-Other count properties and nested I/O statistics remain raw; the reader
-does not consult deprecated pool-level statistics or perform an action.
+Other count properties remain raw. `metrics.io_statistics()` reads the
+reported nested I/O totals since the last reset or wrap, preserving KiB units,
+integer request counts and unmodified duration strings. It decodes separately
+from the savings and errors; a malformed nested object does not hide those
+readings. Neither view consults deprecated pool-level statistics, calculates
+throughput or invokes a reset.
 
 `pool.metrics(client)` 只读取该池明示的指标；有内联结果时先用一次，再读取其声明链接。
 分别报告读写可纠正、不可纠正的累计错误，以及当前压缩、去重和精简配置各自节省的字节数，
-不计算差值、速率或总和。不读取旧池级统计补值，不执行动作。
-[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-pool-reported-metrics)
+不计算差值、速率或总和。可从同一指标资源另读累计请求量、KiB 和时长原文，
+内嵌统计出错不影响已报告的节省量和错误数。不读取旧池级统计补值，不执行重置。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-pool-reported-metrics) · [I/O 统计对照](gofish/PUBLIC-EVIDENCE.md#swordfish-pool-io-statistics)
 
 `client.list_message_registry_files(root)` reads the advertised registry
 locator resources. The registry name and version text, languages and

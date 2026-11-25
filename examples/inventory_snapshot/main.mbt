@@ -851,6 +851,20 @@ async fn main {
           println(
             "      compression_saved_bytes=\{reported(metrics.compression_savings_bytes)} dedup_saved_bytes=\{reported(metrics.deduplication_savings_bytes)} thin_provisioning_saved_bytes=\{reported(metrics.thin_provisioning_savings_bytes)}",
           )
+          try metrics.io_statistics() catch {
+            error =>
+              println("      Pool I/O statistics " + inventory_error(error))
+          } noraise {
+            Value(stats) => {
+              println(
+                "      io_reads=\{reported(stats.read_io_requests)} io_writes=\{reported(stats.write_io_requests)} non_io_requests=\{reported(stats.non_io_requests)} read_hits=\{reported(stats.read_hit_io_requests)} write_hits=\{reported(stats.write_hit_io_requests)}",
+              )
+              println(
+                "      io_read_KiB=\{reported(stats.read_io_kib)} io_written_KiB=\{reported(stats.write_io_kib)} read_time=\{reported(stats.read_io_request_time)} write_time=\{reported(stats.write_io_request_time)} non_io_time=\{reported(stats.non_io_request_time)}",
+              )
+            }
+            Missing | Null => ()
+          }
         }
         Missing | Null => ()
       }

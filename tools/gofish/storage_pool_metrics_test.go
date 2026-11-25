@@ -74,3 +74,43 @@ func TestSwordfishPoolInlineReportedMetrics(t *testing.T) {
 		t.Fatalf("unexpected linked metrics: %+v %v %v", current, err, f.calls)
 	}
 }
+
+func TestSwordfishPoolIOStatistics(t *testing.T) {
+	const pool = "/redfish/v1/StorageServices/catalog/B/Pools/B"
+	const metric = pool + "/Telemetry/live"
+	requests, kib := int64(9007199254740993), int64(9007199254740992)
+	if strconv.IntSize < 64 {
+		requests, kib = 33, 32
+	}
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+		pool: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{
+			"Metrics":{"@odata.id":%q},"IOStatistics":{"ReadIORequests":999,"NonIORequests":12}
+		}`, metric)),
+		metric: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{"IOStatistics":{
+			"ReadIORequests":%d,"WriteIORequests":0,"NonIORequests":null,
+			"ReadHitIORequests":18,"WriteHitIORequests":7,"ReadIOKiBytes":%d,"WriteIOKiBytes":4096,
+			"ReadIORequestTime":"PT1H3.125S","WriteIORequestTime":"PT0S","NonIORequestTime":null
+		}}`, requests, kib)),
+	}}
+	owner, err := schemas.GetStoragePool(f, pool)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := owner.Metrics()
+	if err != nil || result == nil {
+		t.Fatalf("expected declared pool metrics: %+v %v", result, err)
+	}
+	stats := result.IOStatistics
+	if stats.ReadIORequests == nil || int64(*stats.ReadIORequests) != requests ||
+		stats.WriteIORequests == nil || *stats.WriteIORequests != 0 || stats.NonIORequests != nil ||
+		stats.ReadHitIORequests == nil || *stats.ReadHitIORequests != 18 ||
+		stats.WriteHitIORequests == nil || *stats.WriteHitIORequests != 7 ||
+		stats.ReadIOKiBytes == nil || int64(*stats.ReadIOKiBytes) != kib ||
+		stats.WriteIOKiBytes == nil || *stats.WriteIOKiBytes != 4096 ||
+		stats.ReadIORequestTime != "PT1H3.125S" || stats.WriteIORequestTime != "PT0S" || stats.NonIORequestTime != "" {
+		t.Fatalf("unexpected reported I/O counts, kibibytes or duration text: %+v", stats)
+	}
+	if !slices.Equal(f.calls, []string{pool, metric}) {
+		t.Fatalf("unexpected additional reads: %v", f.calls)
+	}
+}

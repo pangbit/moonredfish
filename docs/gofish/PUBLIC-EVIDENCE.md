@@ -1840,13 +1840,33 @@ integer savings fields in bytes. [GoFish v0.27.0 StoragePool.Metrics](https://gi
 and MoonRedfish both return an expanded reading once before fetching the
 link. The pinned 64-bit check preserves counts `9007199254740993` and
 `9007199254740992`. The current savings are not added or interpreted as
-usable capacity. The typed view leaves nested I/O statistics and the three
-count fields defined as Swordfish `number` but GoFish `*int` in raw JSON.
+usable capacity. This batch does not type the three count fields defined as
+Swordfish `number` but GoFish `*int`; they remain in raw JSON. The nested
+I/O statistics are verified separately below.
 It does not substitute older pool-level statistics or invoke any action.
 
 ```sh
 moon test storage_pool_metrics_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestSwordfishPool(ReportedMetrics|InlineReportedMetrics)$' .
+python3 tools/test_packaged_inventory.py
+```
+
+## Swordfish pool I/O statistics
+
+[Swordfish IOStatistics v1.0.4](https://redfish.dmtf.org/schemas/swordfish/v1/IOStatistics.v1_0_4.json)
+defines request and transfer totals since the last reset or wrap, alongside
+text durations. MoonRedfish and [GoFish v0.27.0 IOStatistics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/iostatistics.go#L12-L45)
+retain the difference between `9007199254740993` requests and
+`9007199254740992` KiB on the pinned 64-bit comparison. Both retain the
+duration spelling `PT1H3.125S` and `PT0S`; missing and null fields
+remain distinct in MoonRedfish. The independent MoonRedfish accessor
+makes no further request and does not replace malformed or omitted
+statistics with older pool-level fields. Neither test resets anything
+or computes throughput or elapsed periods from these counters.
+
+```sh
+moon test storage_pool_io_statistics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestSwordfishPoolIOStatistics$' .
 python3 tools/test_packaged_inventory.py
 ```
 

@@ -230,6 +230,8 @@ def check_inventory(output):
         "    Pool metrics /redfish/v1/StorageServices/catalog/B/Pools/B/Telemetry/live",
         "      lifetime_correctable_reads=3 lifetime_correctable_writes=0 lifetime_uncorrectable_reads=null lifetime_uncorrectable_writes=not reported",
         "      compression_saved_bytes=1024 dedup_saved_bytes=64 thin_provisioning_saved_bytes=0",
+        "      io_reads=8 io_writes=0 non_io_requests=null read_hits=2 write_hits=0",
+        "      io_read_KiB=1024 io_written_KiB=0 read_time=PT1H3.125S write_time=PT0S non_io_time=not reported",
         "    declared_allocated_volumes=/redfish/v1/StorageServices/catalog/B/Pools/B/Allocated",
         'failed to retrieve some items: [{"link":"/redfish/v1/StorageServices/catalog/B/Pools/B/Allocated/unavailable","error":"HTTP 404"}]',
         "    Allocated volume /redfish/v1/StorageServices/catalog/B/Exports/disk0 capacity_bytes=536870912 raid=RAID1 volume_type=Mirrored",

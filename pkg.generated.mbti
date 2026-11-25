@@ -2261,6 +2261,19 @@ pub struct StorageControllerMetrics {
 }
 pub fn StorageControllerMetrics::nvme_smart(Self) -> Field[NvmeSmartMetrics] raise RedfishError
 
+pub struct StorageIOStatistics {
+  read_io_requests : Field[Int64]
+  write_io_requests : Field[Int64]
+  non_io_requests : Field[Int64]
+  read_hit_io_requests : Field[Int64]
+  write_hit_io_requests : Field[Int64]
+  read_io_kib : Field[Int64]
+  write_io_kib : Field[Int64]
+  read_io_request_time : Field[String]
+  write_io_request_time : Field[String]
+  non_io_request_time : Field[String]
+}
+
 pub struct StoragePool {
   resource : Resource
   capacity : Field[StoragePoolCapacity]
@@ -2287,6 +2300,7 @@ pub struct StoragePoolMetrics {
   deduplication_savings_bytes : Field[Int64]
   thin_provisioning_savings_bytes : Field[Int64]
 }
+pub fn StoragePoolMetrics::io_statistics(Self) -> Field[StorageIOStatistics] raise RedfishError
 
 pub struct StorageService {
   resource : Resource

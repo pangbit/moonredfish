@@ -322,6 +322,11 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id":"pool-live", "CorrectableIOReadErrorCount":3, "CorrectableIOWriteErrorCount":0,
         "UncorrectableIOReadErrorCount":null, "CompressionSavingsBytes":1024,
         "DeduplicationSavingsBytes":64, "ThinProvisioningSavingsBytes":0,
+        "IOStatistics":{
+          "ReadIORequests":8, "WriteIORequests":0, "NonIORequests":null,
+          "ReadHitIORequests":2, "WriteHitIORequests":0, "ReadIOKiBytes":1024, "WriteIOKiBytes":0,
+          "ReadIORequestTime":"PT1H3.125S", "WriteIORequestTime":"PT0S",
+        },
       },
     ),
     (
