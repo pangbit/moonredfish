@@ -11,6 +11,8 @@ fn collection(uris : Array[String]) -> Json {
 ///|
 fn inventory_snapshot() -> Map[String, Json] {
   let storage_services = "/redfish/v1/StorageServices/catalog"
+  let service_media = storage_services + "/B/Media"
+  let service_exports = storage_services + "/B/Exports"
   let registries = "/redfish/v1/Registries/catalog"
   let job_service = "/redfish/v1/JobService"
   let jobs = job_service + "/History/current"
@@ -273,12 +275,24 @@ fn inventory_snapshot() -> Map[String, Json] {
       storage_services + "/B",
       {
         "Id":"B", "Status": { "Health":"OK", "HealthRollup":"Warning" },
-        "Drives": link(storage_services + "/B/Media"),
+        "Drives": link(service_media),
         "StoragePools": link(storage_services + "/B/Pools"),
-        "Volumes": link(storage_services + "/B/Exports"),
+        "Volumes": link(service_exports),
       },
     ),
     (storage_services + "/A", { "Id":"A", "Status":{"Health":"Warning"}, "StoragePools":null }),
+    (
+      service_media,
+      {
+        "Members": [link(service_media + "/disk0"), link(service_media + "/unavailable")],
+        "Members@odata.nextLink": Json::string(service_media + "?$skiptoken=second"),
+      },
+    ),
+    (service_media + "?$skiptoken=second", collection([service_media + "/disk1"])),
+    (service_media + "/disk0", {"Id":"disk0", "CapacityBytes":1073741824, "BlockSizeBytes":4096, "Protocol":"NVMe", "MediaType":"SSD"}),
+    (service_media + "/disk1", {"Id":"disk1", "CapacityBytes":null}),
+    (service_exports, collection([service_exports + "/disk0"])),
+    (service_exports + "/disk0", {"Id":"disk0", "CapacityBytes":536870912, "RAIDType":"RAID1", "VolumeType":"Mirrored", "Links":{"Drives":[link(service_media + "/disk0")]}}),
     (
       registries,
       {

@@ -1755,6 +1755,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestServiceRootSwordfishSt
 python3 tools/test_packaged_inventory.py
 ```
 
+## Swordfish service drives and volumes
+
+[Swordfish StorageService v1.7.0](https://redfish.dmtf.org/schemas/swordfish/v1/StorageService.v1_7_0.json)
+defines separately advertised physical drives and logical volumes. Both
+readers retain two paginated drives and one unavailable URI. The logical
+volume and first physical drive share local ID `disk0` but have distinct
+URIs and capacities. RAID type and logical volume type remain independent.
+The MoonRedfish example shows exact values for the synthetic sizes, without
+changing the existing `Double` capacity contract. Neither reader follows
+storage subsystem, pool, volume member, metrics or action links here.
+[GoFish v0.27.0 StorageService.Drives](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storageservice.go#L355-L362)
+and [Volumes](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storageservice.go#L441-L448).
+
+```sh
+moon test storage_service_media_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestSwordfishServiceScopedDrivesAndVolumes$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

@@ -799,6 +799,16 @@ async fn main {
     println(
       "  declared_drives=\{reported(storage_service.drives_uri)} declared_storage_pools=\{reported(storage_service.storage_pools_uri)} declared_volumes=\{reported(storage_service.volumes_uri)}",
     )
+    for drive in readable(storage_service.drives(client)) {
+      println(
+        "  Service drive \{drive.resource.uri} capacity_bytes=\{reported(drive.capacity_bytes)} block_bytes=\{reported(drive.block_size_bytes())} protocol=\{reported(drive.protocol)} media=\{reported(drive.media_type)}",
+      )
+    }
+    for volume in readable(storage_service.volumes(client)) {
+      println(
+        "  Service volume \{volume.resource.uri} capacity_bytes=\{reported(volume.capacity_bytes)} raid=\{reported(volume.raid_type)} volume_type=\{reported(volume.volume_type)}",
+      )
+    }
   }
   let systems_by_chassis : Map[String, Array[String]] = Map([])
   let components : Map[String, Array[ComponentMatch]] = Map([])

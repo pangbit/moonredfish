@@ -2256,6 +2256,8 @@ pub struct StorageService {
   storage_pools_uri : Field[String]
   volumes_uri : Field[String]
 }
+pub async fn StorageService::drives(Self, Client) -> TypedCollection[Drive]
+pub async fn StorageService::volumes(Self, Client) -> TypedCollection[Volume]
 
 pub struct SystemInfo {
   resource : Resource

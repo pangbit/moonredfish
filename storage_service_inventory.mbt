@@ -40,3 +40,29 @@ pub async fn Client::list_storage_services(
   let navigation = { ..self, default_query_options: [], }
   navigation.get_collection_objects(path, Resource::storage_service)
 }
+
+///|
+/// Lists physical drives explicitly advertised by this storage service.
+pub async fn StorageService::drives(
+  self : StorageService,
+  client : Client,
+) -> TypedCollection[Drive] {
+  let navigation = { ..client, default_query_options: [], }
+  navigation.get_collection_objects(
+    self.drives_uri.value().unwrap_or(""),
+    Resource::drive,
+  )
+}
+
+///|
+/// Lists logical volumes explicitly advertised by this storage service.
+pub async fn StorageService::volumes(
+  self : StorageService,
+  client : Client,
+) -> TypedCollection[Volume] {
+  let navigation = { ..client, default_query_options: [], }
+  navigation.get_collection_objects(
+    self.volumes_uri.value().unwrap_or(""),
+    Resource::volume,
+  )
+}

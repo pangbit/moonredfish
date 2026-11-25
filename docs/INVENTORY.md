@@ -750,6 +750,16 @@ reads do not visit devices, pools, exports, endpoints or provisioning policy.
 磁盘、存储池、卷地址，不替代根或计算系统的 `Storage`；不访问子项、访问端点或配置策略。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-storage-service-summaries)
 
+`service.drives(client)` and `service.volumes(client)` separately read the
+physical-media and logical-volume collections declared by one Swordfish
+storage service. They reuse the existing drive and volume field contracts;
+local IDs may match without indicating the same resource. These reads do not
+follow a drive or volume's links, inspect exports or allocate storage.
+
+同一存储服务的物理磁盘和逻辑卷独立按声明读取，沿用现有字段规格。短 ID 相同不合并为同一资源；
+不追踪成员关联、不读取导出端点或执行分配。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-service-drives-and-volumes)
+
 `client.list_message_registry_files(root)` reads the advertised registry
 locator resources. The registry name and version text, languages and
 colocated, publication and archive locations are shown without selecting a
