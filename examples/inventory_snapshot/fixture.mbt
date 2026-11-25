@@ -21,6 +21,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let equipment = "/redfish/v1/ThermalEquipment/plant"
   let power_equipment = "/redfish/v1/PowerEquipment/site"
   let rack_pdus = power_equipment + "/Rack"
+  let rack_pdu_metrics = rack_pdus + "/B/Telemetry/live"
   let floor_pdus = power_equipment + "/Floor"
   let power_shelves = power_equipment + "/Shelves"
   let power_buses = power_equipment + "/Buses"
@@ -435,6 +436,17 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "B", "EquipmentType": "RackPDU", "Manufacturer": "Demo Power", "Model": "Rack-6", "FirmwareVersion": "1.1",
         "PowerCapacityVA": 6000, "Status": {"Health":"Warning"},
+        "Metrics": link(rack_pdu_metrics),
+      },
+    ),
+    (
+      rack_pdu_metrics,
+      {
+        "Id": "live",
+        "PowerWatts": { "Reading": 5400, "ApparentVA": 5800 },
+        "EnergykWh": { "Reading": 1, "LifetimeReading": 13 },
+        "PowerLoadPercent": { "Reading": 82.5 },
+        "TemperatureCelsius": { "Reading": 31.2 },
       },
     ),
     (rack_pdus + "/A", { "Id": "A", "PowerCapacityVA": null }),

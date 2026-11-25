@@ -643,6 +643,11 @@
       "summary": "PUBLIC-EVIDENCE.md#facility-power-distribution-categories",
       "review": "../INVENTORY.md",
       "scope": "Four additional independently declared PowerDistribution collections, selected identity and rated apparent capacity only; no transfer/circuit/navigation or controls."
+    },
+    "readonly-125": {
+      "summary": "PUBLIC-EVIDENCE.md#power-distribution-observations",
+      "review": "../INVENTORY.md",
+      "scope": "Explicit unit metrics with power W, measured apparent VA, independent energy and lifetime, environmental excerpts and no sensor or reset requests."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -668,8 +673,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9945,
-      "P": 1635
+      "U": 9935,
+      "P": 1645
     }
   },
   "files": [
@@ -8830,7 +8835,7 @@
       {"kind": "method", "name": "*PowerDistribution.Feeders", "signature": "func() ([]*Circuit, error)", "line": 347, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerDistribution.Mains", "signature": "func() ([]*Circuit, error)", "line": 355, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerDistribution.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 334, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*PowerDistribution.Metrics", "signature": "func() (*PowerDistributionMetrics, error)", "line": 363, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*PowerDistribution.Metrics", "signature": "func() (*PowerDistributionMetrics, error)", "line": 363, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PowerDistribution::metrics", "evidence": "readonly-125"},
       {"kind": "method", "name": "*PowerDistribution.OutletGroups", "signature": "func() ([]*OutletGroup, error)", "line": 368, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerDistribution.Outlets", "signature": "func() ([]*Outlet, error)", "line": 376, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerDistribution.PowerSupplies", "signature": "func() ([]*PowerSupply, error)", "line": 384, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -8903,23 +8908,23 @@
       {"kind": "field", "name": "TransferCriteria.UnderVoltageRMSPercentage", "signature": "*float64 `json:\",omitempty\"`", "line": 467, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "TransferSensitivityType", "signature": "string", "line": 39, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/powerdistributionmetrics.go", "package": "schemas", "sha256": "43f4e59c5c90a7e15aeb2f7382a6a16e186e81c3de403b19615447d33f0d2fe4", "schema": "http://redfish.dmtf.org/schemas/v1/PowerDistributionMetrics.v1_4_0.json", "release": "2025.1", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/powerdistributionmetrics.go", "package": "schemas", "sha256": "43f4e59c5c90a7e15aeb2f7382a6a16e186e81c3de403b19615447d33f0d2fe4", "schema": "http://redfish.dmtf.org/schemas/v1/PowerDistributionMetrics.v1_4_0.json", "release": "2025.1", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*PowerDistributionMetrics.ResetMetrics", "signature": "func() (*TaskMonitorInfo, error)", "line": 122, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerDistributionMetrics.UnmarshalJSON", "signature": "func(b []byte) error", "line": 84, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "function", "name": "GetPowerDistributionMetrics", "signature": "func(c Client, uri string) (*PowerDistributionMetrics, error)", "line": 108, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "function", "name": "GetPowerDistributionMetrics", "signature": "func(c Client, uri string) (*PowerDistributionMetrics, error)", "line": 108, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::get_power_distribution_metrics", "evidence": "readonly-125"},
       {"kind": "function", "name": "ListReferencedPowerDistributionMetricss", "signature": "func(c Client, link string) ([]*PowerDistributionMetrics, error)", "line": 114, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "type", "name": "PowerDistributionMetrics", "signature": "struct", "line": 16, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerDistributionMetrics.AbsoluteHumidity", "signature": "SensorExcerpt", "line": 25, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerDistributionMetrics.AmbientTemperatureCelsius", "signature": "SensorExcerpt", "line": 36, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerDistributionMetrics.EnergykWh", "signature": "SensorEnergykWhExcerpt", "line": 42, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "PowerDistributionMetrics", "signature": "struct", "line": 16, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerDistributionMetrics", "evidence": "readonly-125"},
+      {"kind": "field", "name": "PowerDistributionMetrics.AbsoluteHumidity", "signature": "SensorExcerpt", "line": 25, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerDistributionMetrics.absolute_humidity_g_per_m3", "evidence": "readonly-125"},
+      {"kind": "field", "name": "PowerDistributionMetrics.AmbientTemperatureCelsius", "signature": "SensorExcerpt", "line": 36, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerDistributionMetrics.ambient_temperature_celsius", "evidence": "readonly-125"},
+      {"kind": "field", "name": "PowerDistributionMetrics.EnergykWh", "signature": "SensorEnergykWhExcerpt", "line": 42, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerDistributionMetrics.energy_kwh; PowerDistributionMetrics::lifetime_energy_kwh", "evidence": "readonly-125"},
       {"kind": "embed", "name": "PowerDistributionMetrics.Entity", "signature": "Entity", "line": 17, "state": "U", "acceptance": "A-API,A-EMBED"},
-      {"kind": "field", "name": "PowerDistributionMetrics.HumidityPercent", "signature": "SensorExcerpt", "line": 49, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "PowerDistributionMetrics.HumidityPercent", "signature": "SensorExcerpt", "line": 49, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerDistributionMetrics.humidity_percent", "evidence": "readonly-125"},
       {"kind": "field", "name": "PowerDistributionMetrics.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 51, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerDistributionMetrics.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 53, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerDistributionMetrics.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 57, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerDistributionMetrics.PowerLoadPercent", "signature": "SensorExcerpt", "line": 65, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerDistributionMetrics.PowerWatts", "signature": "SensorPowerExcerpt", "line": 71, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerDistributionMetrics.TemperatureCelsius", "signature": "SensorExcerpt", "line": 78, "state": "U", "acceptance": "A-API,A-DATA"}
+      {"kind": "field", "name": "PowerDistributionMetrics.PowerLoadPercent", "signature": "SensorExcerpt", "line": 65, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerDistributionMetrics.power_load_percent", "evidence": "readonly-125"},
+      {"kind": "field", "name": "PowerDistributionMetrics.PowerWatts", "signature": "SensorPowerExcerpt", "line": 71, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerDistributionMetrics.power_watts; PowerDistributionMetrics::apparent_power_va", "evidence": "readonly-125"},
+      {"kind": "field", "name": "PowerDistributionMetrics.TemperatureCelsius", "signature": "SensorExcerpt", "line": 78, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerDistributionMetrics.temperature_celsius", "evidence": "readonly-125"}
     ]},
     {"path": "schemas/powerdomain.go", "package": "schemas", "sha256": "61396b9728bcf7b14cebcab0eaef0d3e415bfe3a8af41723c6549963cdac0dfb", "schema": "http://redfish.dmtf.org/schemas/v1/PowerDomain.v1_2_2.json", "release": "2021.3", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
       {"kind": "method", "name": "*PowerDomain.ElectricalBuses", "signature": "func() ([]*PowerDistribution, error)", "line": 91, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

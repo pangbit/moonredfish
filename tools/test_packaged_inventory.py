@@ -147,6 +147,8 @@ def check_inventory(output):
         'failed to retrieve some items: [{"link":"/redfish/v1/PowerEquipment/site/Rack/unavailable","error":"HTTP 404"}]',
         "  Power distribution /redfish/v1/PowerEquipment/site/Rack/B collection=RackPDUs type=RackPDU health=Warning",
         "    rated_capacity_VA=6000 model=Rack-6 firmware=1.1",
+        "    Power distribution metrics /redfish/v1/PowerEquipment/site/Rack/B/Telemetry/live",
+        "      measured_W=5400 apparent_VA=5800 load_percent=82.5 energy_kWh=1 lifetime_kWh=13 temperature_C=31.2",
         "  Power distribution /redfish/v1/PowerEquipment/site/Rack/A collection=RackPDUs type=not reported health=not reported",
         "    rated_capacity_VA=null model=not reported firmware=not reported",
         "  Power distribution /redfish/v1/PowerEquipment/site/Floor/B collection=FloorPDUs type=FloorPDU health=not reported",

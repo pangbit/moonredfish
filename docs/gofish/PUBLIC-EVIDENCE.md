@@ -1588,6 +1588,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestDeclaredFacilityDistri
 python3 tools/test_packaged_inventory.py
 ```
 
+## Power distribution observations
+
+[Redfish PowerDistributionMetrics v1.4.0](https://redfish.dmtf.org/schemas/v1/PowerDistributionMetrics.v1_4_0.json)
+defines the reported distribution-unit power, energy and environmental
+excerpts. Both readers use owner-provided inline data first, then the
+advertised metrics URI on explicit refresh. The synthetic case distinguishes
+6,000 VA rated capacity from zero real watts and 125.5 measured apparent VA,
+as well as 0.25 kWh and 25.5 lifetime kWh. Sensor URIs stay metadata only;
+neither a source sensor nor a metrics reset is requested.
+[GoFish v0.27.0 PowerDistribution.Metrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powerdistribution.go#L362-L366)
+
+```sh
+moon test power_distribution_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerDistributionReportedMetrics$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

@@ -655,6 +655,16 @@ or operates equipment. A unit's local ID is not a cross-category identity.
 不解释或修改切换配置、条件，不追踪相连电路；不按本地 ID 跨清单合并设备。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#facility-power-distribution-categories)
 
+`unit.metrics(client)` follows only that distribution unit's declared metrics
+resource. Its real watts, apparent VA, reported load, energy and lifetime
+energy remain separate from each other and from the device's rated capacity.
+Temperature and humidity use the supplied sensor excerpts; no source sensor
+is fetched and no counters are reset.
+
+配电单元实测值只按自身声明读取。实功率 W、视在功率 VA、负载、累计与全周期电能分别显示，
+不与额定容量混用，不访问传感器来源或重置计数。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#power-distribution-observations)
+
 `client.list_message_registry_files(root)` reads the advertised registry
 locator resources. The registry name and version text, languages and
 colocated, publication and archive locations are shown without selecting a

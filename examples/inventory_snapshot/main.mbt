@@ -414,7 +414,8 @@ async fn print_cooling_units(
 }
 
 ///|
-fn print_distribution_inventory(
+async fn print_distribution_inventory(
+  client : @moonredfish.Client,
   category : String,
   inventory : @moonredfish.TypedCollection[@moonredfish.PowerDistribution],
 ) -> Unit {
@@ -425,6 +426,17 @@ fn print_distribution_inventory(
     println(
       "    rated_capacity_VA=\{reported(item.power_capacity_va)} model=\{reported(item.model)} firmware=\{reported(item.firmware_version)}",
     )
+    try {
+      if item.metrics(client) is Value(metrics) {
+        println("    Power distribution metrics \{metrics.resource.uri}")
+        println(
+          "      measured_W=\{reported_reading(metrics.power_watts)} apparent_VA=\{reported(metrics.apparent_power_va())} load_percent=\{reported_reading(metrics.power_load_percent)} energy_kWh=\{reported_reading(metrics.energy_kwh)} lifetime_kWh=\{reported(metrics.lifetime_energy_kwh())} temperature_C=\{reported_reading(metrics.temperature_celsius)}",
+        )
+      }
+    } catch {
+      error =>
+        println("    Power distribution metrics " + inventory_error(error))
+    }
   }
 }
 
@@ -566,18 +578,33 @@ async fn main {
       println(
         "  declared_electrical_buses=\{reported(equipment.electrical_buses_uri)} declared_switchgear=\{reported(equipment.switchgear_uri)} declared_transfer_switches=\{reported(equipment.transfer_switches_uri)}",
       )
-      print_distribution_inventory("RackPDUs", equipment.rack_pdus(client))
-      print_distribution_inventory("FloorPDUs", equipment.floor_pdus(client))
       print_distribution_inventory(
+        client,
+        "RackPDUs",
+        equipment.rack_pdus(client),
+      )
+      print_distribution_inventory(
+        client,
+        "FloorPDUs",
+        equipment.floor_pdus(client),
+      )
+      print_distribution_inventory(
+        client,
         "PowerShelves",
         equipment.power_shelves(client),
       )
       print_distribution_inventory(
+        client,
         "ElectricalBuses",
         equipment.electrical_buses(client),
       )
-      print_distribution_inventory("Switchgear", equipment.switchgear(client))
       print_distribution_inventory(
+        client,
+        "Switchgear",
+        equipment.switchgear(client),
+      )
+      print_distribution_inventory(
+        client,
         "TransferSwitches",
         equipment.transfer_switches(client),
       )
