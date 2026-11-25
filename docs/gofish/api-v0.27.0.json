@@ -548,6 +548,11 @@
       "summary": "PUBLIC-EVIDENCE.md#thermal-equipment-cooling-unit-categories",
       "review": "../INVENTORY.md",
       "scope": "Four independent advertised CoolingUnit categories, selected identity and exact integer watt ratings with per-URI failure; no unit subresources or control."
+    },
+    "readonly-106": {
+      "summary": "PUBLIC-EVIDENCE.md#cooling-unit-declared-singletons",
+      "review": "../INVENTORY.md",
+      "scope": "Unit-specific assembly, environment metrics and leak summary with guarded inline-first reads; no image, sensor, detector, chassis or configuration requests."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -573,8 +578,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10072,
-      "P": 1508
+      "U": 10069,
+      "P": 1511
     }
   },
   "files": [
@@ -3910,13 +3915,13 @@
       {"kind": "const", "name": "WaterCoolantType", "signature": "CoolantType = \"Water\"", "line": 18, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
     {"path": "schemas/coolingunit.go", "package": "schemas", "sha256": "b675785f8fde9f782104a97d510b5b3c99bc5b22d9a83924ab628e688a2009d7", "schema": "http://redfish.dmtf.org/schemas/v1/CoolingUnit.v1_5_0.json", "release": "2025.4", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
-      {"kind": "method", "name": "*CoolingUnit.Assembly", "signature": "func() (*Assembly, error)", "line": 323, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*CoolingUnit.Assembly", "signature": "func() (*Assembly, error)", "line": 323, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "CoolingUnit::assembly", "evidence": "readonly-106"},
       {"kind": "method", "name": "*CoolingUnit.Chassis", "signature": "func() ([]*Chassis, error)", "line": 305, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*CoolingUnit.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 328, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*CoolingUnit.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 328, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "CoolingUnit::environment_metrics", "evidence": "readonly-106"},
       {"kind": "method", "name": "*CoolingUnit.ExportConfiguration", "signature": "func(params *CoolingUnitExportConfigurationParameters) (*TaskMonitorInfo, error)", "line": 283, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*CoolingUnit.Facility", "signature": "func() (*Facility, error)", "line": 310, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*CoolingUnit.Filters", "signature": "func() ([]*Filter, error)", "line": 333, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*CoolingUnit.LeakDetection", "signature": "func() (*LeakDetection, error)", "line": 341, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*CoolingUnit.LeakDetection", "signature": "func() (*LeakDetection, error)", "line": 341, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "CoolingUnit::leak_detection", "evidence": "readonly-106"},
       {"kind": "method", "name": "*CoolingUnit.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 318, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*CoolingUnit.PrimaryCoolantConnectors", "signature": "func() ([]*CoolantConnector, error)", "line": 346, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*CoolingUnit.Pumps", "signature": "func() ([]*Pump, error)", "line": 354, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

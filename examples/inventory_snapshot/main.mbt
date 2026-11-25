@@ -233,7 +233,8 @@ fn print_loop_connectors(
 }
 
 ///|
-fn print_cooling_units(
+async fn print_cooling_units(
+  client : @moonredfish.Client,
   category : String,
   inventory : @moonredfish.TypedCollection[@moonredfish.CoolingUnit],
 ) -> Unit {
@@ -244,6 +245,28 @@ fn print_cooling_units(
     println(
       "    cooling_capacity_W=\{reported(unit.cooling_capacity_watts)} rated_thermal_loss_to_air_W=\{reported(unit.rated_thermal_loss_to_air_watts)} model=\{reported(unit.model)} firmware=\{reported(unit.firmware_version)}",
     )
+    print_component_assembly("Cooling unit assembly", "    ", async fn() {
+      unit.assembly(client)
+    })
+    print_component_environment("Cooling unit", "    ", async fn() {
+      unit.environment_metrics(client)
+    })
+    try unit.leak_detection(client) catch {
+      error =>
+        println("    Cooling unit leak detection " + inventory_error(error))
+    } noraise {
+      Value(summary) => {
+        println(
+          "    Cooling unit leak detection \{summary.resource.uri} health=\{reported_health(summary.status)}",
+        )
+        for group in summary.groups.value().unwrap_or([]) {
+          println(
+            "      Leak group \{reported(group.group_name)} health=\{reported_health(group.status)}",
+          )
+        }
+      }
+      Missing | Null => ()
+    }
   }
 }
 
@@ -285,10 +308,18 @@ async fn main {
           cooling.secondary_coolant_connectors(client),
         )
       }
-      print_cooling_units("CDUs", equipment.cdus(client))
-      print_cooling_units("HeatExchangers", equipment.heat_exchangers(client))
-      print_cooling_units("ImmersionUnits", equipment.immersion_units(client))
-      print_cooling_units("RPUs", equipment.rpus(client))
+      print_cooling_units(client, "CDUs", equipment.cdus(client))
+      print_cooling_units(
+        client,
+        "HeatExchangers",
+        equipment.heat_exchangers(client),
+      )
+      print_cooling_units(
+        client,
+        "ImmersionUnits",
+        equipment.immersion_units(client),
+      )
+      print_cooling_units(client, "RPUs", equipment.rpus(client))
     }
     Missing | Null => ()
   }

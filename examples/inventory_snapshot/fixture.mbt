@@ -339,7 +339,31 @@ fn inventory_snapshot() -> Map[String, Json] {
         "FirmwareVersion": "1.4.0",
         "CoolingCapacityWatts": 24000,
         "RatedThermalLossToAirWatts": 125,
+        "Assembly": link(cdus + "/B/Parts/catalog"),
+        "EnvironmentMetrics": {
+          "@odata.id": Json::string(cdus + "/B/Telemetry/live"),
+          "Id": "live",
+          "TemperatureCelsius": { "Reading": 21.5 },
+          "PowerWatts": { "Reading": 0 },
+        },
+        "LeakDetection": link(cdus + "/B/Telemetry/spill"),
         "Status": { "Health": "OK" },
+      },
+    ),
+    (
+      cdus + "/B/Parts/catalog",
+      {
+        "Id": "catalog",
+        "Assemblies@odata.count": 1,
+        "Assemblies": [{"MemberId": "0", "Model": "Demo liquid module FRU"}],
+      },
+    ),
+    (
+      cdus + "/B/Telemetry/spill",
+      {
+        "Id": "spill",
+        "LeakDetectorGroups": [{"GroupName": "Liquid module tray", "Status": {"Health": "Warning"}}],
+        "Status": {"Health": "OK"},
       },
     ),
     (

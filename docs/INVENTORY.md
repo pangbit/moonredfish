@@ -581,6 +581,16 @@ trigger reads of its component resources or any configuration action.
 声明的类型，额定制冷量与额定对空气散热量是两个独立的瓦数，不视为实测值。不自动访问部件或配置。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#thermal-equipment-cooling-unit-categories)
 
+Call `unit.assembly(client)`, `unit.environment_metrics(client)`, and
+`unit.leak_detection(client)` separately for the unit's advertised records.
+The unit's leak group health and summary health are reported independently.
+These reads do not substitute chassis metrics or access part images,
+sensor and detector sources, or configuration endpoints.
+
+单元的部件清单、环境指标、检漏摘要按自身声明单独读取，不借用机箱数据。摘要和组健康状态分别
+保留，不访问部件图片、传感器或检漏器源资源，也不执行配置操作。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#cooling-unit-declared-singletons)
+
 For physical containment, call `system.chassis_links()` on each system from
 `list_systems(root)`. It reads the declared `Links.Chassis` URIs from that
 system's response. Match those URIs against `chassis.resource.uri` from one

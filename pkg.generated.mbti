@@ -924,6 +924,9 @@ pub struct CoolingUnit {
   rated_thermal_loss_to_air_watts : Field[Int64]
   status : Field[Health]
 }
+pub async fn CoolingUnit::assembly(Self, Client) -> Field[Assembly]
+pub async fn CoolingUnit::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
+pub async fn CoolingUnit::leak_detection(Self, Client) -> Field[LeakDetection]
 
 pub struct DHCPv4Configuration {
   json : @json.Json

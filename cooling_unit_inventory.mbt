@@ -84,3 +84,38 @@ pub async fn ThermalEquipment::rpus(
 ) -> TypedCollection[CoolingUnit] {
   self.collect_cooling_units(client, "RPUs")
 }
+
+///|
+/// Reads the unit's explicit assembly catalog without fetching binary data.
+pub async fn CoolingUnit::assembly(
+  self : CoolingUnit,
+  client : Client,
+) -> Field[Assembly] {
+  client.linked_inventory_singleton(self.resource, "Assembly", Resource::assembly)
+}
+
+///|
+/// Reads the unit's own environment observations, not chassis measurements.
+pub async fn CoolingUnit::environment_metrics(
+  self : CoolingUnit,
+  client : Client,
+) -> Field[EnvironmentMetrics] {
+  client.linked_inventory_singleton(
+    self.resource,
+    "EnvironmentMetrics",
+    Resource::environment_metrics,
+  )
+}
+
+///|
+/// Reads the leak detection summary explicitly reported by the unit.
+pub async fn CoolingUnit::leak_detection(
+  self : CoolingUnit,
+  client : Client,
+) -> Field[LeakDetection] {
+  client.linked_inventory_singleton(
+    self.resource,
+    "LeakDetection",
+    Resource::leak_detection,
+  )
+}

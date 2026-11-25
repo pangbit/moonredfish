@@ -1254,6 +1254,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestThermalEquipmentCoolin
 python3 tools/test_packaged_inventory.py
 ```
 
+## Cooling unit declared singletons
+
+[Redfish CoolingUnit v1.5.0](https://redfish.dmtf.org/schemas/v1/CoolingUnit.v1_5_0.json)
+defines independently advertised assembly, environment metrics and leak
+detection resources. In both readers, the expanded unit temperature is
+21.5 °C without a request; the next explicit read fetches 22 °C. The part
+catalog and leak summary use their exact links. The leak summary's `OK` and
+the group's `Warning` stay separate. No chassis, part image, sensor or
+detector source is requested. MoonRedfish distinguishes missing and null
+declarations from a declared link that returns 404.
+[GoFish v0.27.0 CoolingUnit getters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/coolingunit.go#L322-L344)
+
+```sh
+moon test cooling_unit_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestCoolingUnitDeclaredSingletons$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
