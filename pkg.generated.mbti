@@ -1616,6 +1616,8 @@ pub struct NetworkDeviceFunction {
   max_virtual_functions : Field[Int64]
   status : Field[Health]
 }
+pub async fn NetworkDeviceFunction::assigned_port(Self, Client) -> Field[Port]
+pub fn NetworkDeviceFunction::assigned_port_uri(Self) -> Field[String] raise RedfishError
 pub async fn NetworkDeviceFunction::metrics(Self, Client) -> Field[NetworkDeviceFunctionMetrics]
 
 pub struct NetworkDeviceFunctionMetrics {

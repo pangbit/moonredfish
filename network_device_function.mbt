@@ -56,3 +56,29 @@ pub async fn NetworkAdapter::network_device_functions(
     Resource::network_device_function,
   )
 }
+
+///|
+/// Returns only the modern assignment declaration, without visiting the port.
+pub fn NetworkDeviceFunction::assigned_port_uri(
+  self : NetworkDeviceFunction,
+) -> Field[String] raise RedfishError {
+  nested_field(
+    self.resource.json,
+    "Links",
+    "PhysicalNetworkPortAssignment",
+    link_uri,
+  )
+}
+
+///|
+/// Reads the single already-assigned Port, not the list of assignable ports.
+pub async fn NetworkDeviceFunction::assigned_port(
+  self : NetworkDeviceFunction,
+  client : Client,
+) -> Field[Port] {
+  match self.assigned_port_uri() {
+    Missing => Missing
+    Null => Null
+    Value(uri) => Value(client.read_service_resource(uri).port())
+  }
+}

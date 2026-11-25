@@ -2097,6 +2097,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestComponentEnvironmentMe
 python3 tools/test_packaged_inventory.py
 ```
 
+## Network function declared port assignment
+
+[DMTF NetworkDeviceFunction v1.11.1](https://redfish.dmtf.org/schemas/v1/NetworkDeviceFunction.v1_11_1.json)
+places the current modern Port assignment in `Links.PhysicalNetworkPortAssignment`.
+The [pinned GoFish v0.27.0 getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/networkdevicefunction.go#L330-L336)
+and MoonRedfish read only that exact URI when called explicitly. The
+fixture includes a different port with the same short ID and an expanded
+assignment whose link status differs from the GET response; the getter
+reports the selected GET response. No legacy top-level, `NetworkPort`,
+assignable-port, PCIe or metrics link is used for this read. The example
+prints the assignment declaration without issuing the additional GET.
+
+```sh
+moon test network_function_assigned_port_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestNetworkFunction(DeclaredAssignedPort|NoAssignedPortFallback)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

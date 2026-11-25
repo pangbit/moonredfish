@@ -1258,6 +1258,12 @@ async fn main {
         println(
           "    capabilities=\{reported_nullable_names(function.capabilities)} virtual_functions_enabled=\{reported(function.virtual_functions_enabled)} max_virtual_functions=\{reported(function.max_virtual_functions)}",
         )
+        try function.assigned_port_uri() catch {
+          error => println("    Assigned port " + inventory_error(error))
+        } noraise {
+          assignment =>
+            println("    declared_assigned_port=" + reported(assignment))
+        }
         try function.metrics(client) catch {
           error => println("    Function metrics " + inventory_error(error))
         } noraise {

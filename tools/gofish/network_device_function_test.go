@@ -78,3 +78,54 @@ func TestNetworkAdapterMissingFunctions(t *testing.T) {
 		}
 	}
 }
+
+func TestNetworkFunctionDeclaredAssignedPort(t *testing.T) {
+	const adapter = "/redfish/v1/Chassis/rack/NetworkAdapters/0"
+	const function = adapter + "/Functions/0"
+	const assigned = adapter + "/Ports/0"
+	const other = "/redfish/v1/Chassis/other/NetworkAdapters/0/Ports/0"
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+		function: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{
+			"AssignablePhysicalNetworkPorts":[{"@odata.id":%q},{"@odata.id":%q}],
+			"PhysicalNetworkPortAssignment":{"@odata.id":%q},
+			"Links":{
+				"PhysicalNetworkPortAssignment":{"@odata.id":%q,"Id":"0","LinkStatus":"LinkDown"},
+				"PhysicalPortAssignment":{"@odata.id":%q},"PCIeFunction":{"@odata.id":%q}
+			}
+		}`, other, assigned, other, assigned, adapter+"/LegacyPorts/0", adapter+"/PCIeFunctions/0")),
+		assigned: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{
+			"@odata.id":%q,"Id":"0","LinkStatus":"LinkUp","CurrentSpeedGbps":25,"Metrics":{"@odata.id":%q}
+		}`, assigned, assigned+"/Telemetry/wire")),
+		other: driveVolumeReply(http.StatusOK, `{"Id":"0","LinkStatus":"NoLink"}`),
+	}}
+	owner, err := schemas.GetNetworkDeviceFunction(f, function)
+	if err != nil {
+		t.Fatal(err)
+	}
+	port, err := owner.PhysicalNetworkPortAssignment()
+	if err != nil || port == nil || port.ODataID != assigned || port.LinkStatus != "LinkUp" ||
+		port.CurrentSpeedGbps == nil || *port.CurrentSpeedGbps != 25 || !slices.Equal(f.calls, []string{function, assigned}) {
+		t.Fatalf("unexpected assignment or extra resource read: %+v %v %v", port, err, f.calls)
+	}
+}
+
+func TestNetworkFunctionNoAssignedPortFallback(t *testing.T) {
+	const function = "/redfish/v1/Chassis/rack/NetworkAdapters/0/Functions/0"
+	const port = "/redfish/v1/Chassis/rack/NetworkAdapters/0/Ports/0"
+	for _, body := range []string{
+		fmt.Sprintf(`{"PhysicalNetworkPortAssignment":{"@odata.id":%q},"Links":{"PhysicalPortAssignment":{"@odata.id":%q}},"AssignablePhysicalNetworkPorts":[{"@odata.id":%q}]}`, port, port, port),
+		fmt.Sprintf(`{"PhysicalNetworkPortAssignment":{"@odata.id":%q},"Links":{"PhysicalNetworkPortAssignment":null}}`, port),
+	} {
+		f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+			function: driveVolumeReply(http.StatusOK, body),
+		}}
+		owner, err := schemas.GetNetworkDeviceFunction(f, function)
+		if err != nil {
+			t.Fatal(err)
+		}
+		value, err := owner.PhysicalNetworkPortAssignment()
+		if err != nil || value != nil || !slices.Equal(f.calls, []string{function}) {
+			t.Fatalf("unexpected result for an undeclared modern assignment: %+v %v %v", value, err, f.calls)
+		}
+	}
+}

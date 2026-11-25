@@ -1474,6 +1474,16 @@ settings or fetches performance metrics implicitly.
 空值和未识别的能力名称，不解析或展示协议配置与凭据，也不改设置、不自动读取指标。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-network-device-function-inventory)
 
+`function.assigned_port_uri()` shows its modern assignment declaration
+without a request. For an explicit read, `function.assigned_port(client)`
+fetches only that declared Port, which may represent a physical or
+aggregated port. A missing or null link does not fall back to a legacy
+assignment, the assignable list or a matching short identifier.
+
+`function.assigned_port_uri()` 只显示明示的现代分配链接；调用 `assigned_port(client)`
+才读取其指向的物理或聚合端口。没有有效声明时不向旧链接、可分配端口列表或短 ID 回退。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#network-function-declared-port-assignment)
+
 For one function, `function.metrics(client)` reads its explicitly declared
 traffic and queue observations, not the whole adapter's. Total frames,
 unicast and multicast frames, bytes, queue depth percentages, full queue
