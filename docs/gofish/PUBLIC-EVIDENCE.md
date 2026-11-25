@@ -2947,6 +2947,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestFileSystem(DeclaredMet
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported file system remaining capacity
+
+The [SNIA Swordfish 1.2.6 Property Guide](https://www.snia.org/sites/default/files/technical-work/swordfish/release/v1.2.6/pdf/Swordfish_v1.2.6_PropertyGuide.pdf)
+and [pinned GoFish file-system fields](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/filesystem.go#L164-L180)
+describe reported remaining capacity and percentage. The 64-bit fixture
+keeps `18014398509481986` allocated bytes separate from
+`9007199254740993` reported remaining bytes and retains a reported
+zero. MoonRedfish preserves missing and null separately; it does not
+compute values from other fields or fetch metrics. The snapshot labels
+remaining data and the percentage separately from allocated capacity.
+
+```sh
+moon test file_system_remaining_capacity_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestFileSystem(ReportedRemainingCapacityIsIndependent|MissingOrNullRemainingCapacityIsUncomputed)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

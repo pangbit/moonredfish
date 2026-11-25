@@ -54,3 +54,19 @@ pub async fn StorageService::file_systems(
 ) -> TypedCollection[FileSystem] {
   client.list_referenced_file_systems(self.file_systems_uri().value().unwrap_or(""))
 }
+
+///|
+/// Returns the reported remaining Data category, without deriving it from capacity.
+pub fn FileSystem::remaining_data_capacity(
+  self : FileSystem,
+) -> Field[StorageCapacityInfo] raise RedfishError {
+  nested_field(self.resource.json, "RemainingCapacity", "Data", parse_storage_capacity_info)
+}
+
+///|
+/// Returns the reported remaining percentage without computing or clamping it.
+pub fn FileSystem::remaining_capacity_percent(
+  self : FileSystem,
+) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "RemainingCapacityPercent", model_integer)
+}

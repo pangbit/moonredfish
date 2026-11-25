@@ -1169,6 +1169,16 @@ separately from the file system's metadata.
 原时长。未声明时不借弃用的内嵌统计，不据此算容量或访问共享内容。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-file-system-savings-and-io)
 
+`file_system.remaining_data_capacity()` and
+`remaining_capacity_percent()` expose separate reported fields on the
+existing metadata. They do not compute, substitute, or clamp values
+from allocated capacity or savings metrics. The snapshot labels the
+reported remaining bytes and percentage independently.
+
+文件系统剩余数据容量与剩余比例各取原报告，不根据已分配字节或节省指标计算、补齐或限值。
+快照分别标注，读取不产生额外请求。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-file-system-remaining-capacity)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

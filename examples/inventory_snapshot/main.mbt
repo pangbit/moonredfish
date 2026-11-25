@@ -1228,6 +1228,22 @@ async fn main {
           } noraise {
             capacity => print_pool_capacity_bucket("    ", "data", capacity)
           }
+          try fs.remaining_data_capacity() catch {
+            error =>
+              println("    Remaining data capacity " + inventory_error(error))
+          } noraise {
+            capacity =>
+              print_pool_capacity_bucket("    ", "remaining_data", capacity)
+          }
+          try fs.remaining_capacity_percent() catch {
+            error =>
+              println(
+                "    Remaining capacity percent " + inventory_error(error),
+              )
+          } noraise {
+            percent =>
+              println("    remaining_capacity_percent=\{reported(percent)}")
+          }
           try fs.metrics(client) catch {
             error =>
               println("    File system metrics " + inventory_error(error))

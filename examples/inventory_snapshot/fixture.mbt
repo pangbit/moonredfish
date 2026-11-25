@@ -411,6 +411,10 @@ fn inventory_snapshot() -> Map[String, Json] {
             "ConsumedBytes": 0,
           },
         },
+        "RemainingCapacity": {
+          "Data": { "AllocatedBytes": Json::number(9007199254740993L.to_double(), repr="9007199254740993") },
+        },
+        "RemainingCapacityPercent": 100,
         "ExportedShares": link(service_file_systems + "/unreported-file-share-location"),
         "Metrics": link(fs_metrics),
       },
