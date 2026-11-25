@@ -2115,6 +2115,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestNetworkFunction(Declar
 python3 tools/test_packaged_inventory.py
 ```
 
+## Network function declared PCIe association
+
+[DMTF NetworkDeviceFunction v1.11.1](https://redfish.dmtf.org/schemas/v1/NetworkDeviceFunction.v1_11_1.json)
+defines one `Links.PCIeFunction` association. MoonRedfish and
+[GoFish v0.27.0 PCIeFunction](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/networkdevicefunction.go#L322-L328)
+read the advertised full URI, not another PCIe function with the same
+short ID or a competing top-level reference. The network and PCIe
+function both report ID `0` on different resource paths; only the link
+establishes this association. The read does not open drive, port or
+reverse network-function links. The example prints the declaration
+without a duplicate resource request.
+
+```sh
+moon test network_function_pcie_assignment_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestNetworkFunction(DeclaredPCIeAssociation|NoPCIeAssociationFallback)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

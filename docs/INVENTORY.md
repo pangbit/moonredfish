@@ -1484,6 +1484,15 @@ assignment, the assignable list or a matching short identifier.
 才读取其指向的物理或聚合端口。没有有效声明时不向旧链接、可分配端口列表或短 ID 回退。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#network-function-declared-port-assignment)
 
+`function.pcie_function_uri()` shows the independently declared PCIe
+function association. An explicit `function.pcie_function(client)` call
+reads exactly that resource, not its drive or reverse links. Equal
+short IDs in network and PCIe collections do not establish an association.
+
+网卡逻辑功能的 PCIe 关联另行按 `Links.PCIeFunction` 读取，不跟踪反向或磁盘链接；
+不同集合内相同的短 ID 不能建立关联。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#network-function-declared-pcie-association)
+
 For one function, `function.metrics(client)` reads its explicitly declared
 traffic and queue observations, not the whole adapter's. Total frames,
 unicast and multicast frames, bytes, queue depth percentages, full queue

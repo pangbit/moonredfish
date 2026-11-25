@@ -129,3 +129,51 @@ func TestNetworkFunctionNoAssignedPortFallback(t *testing.T) {
 		}
 	}
 }
+
+func TestNetworkFunctionDeclaredPCIeAssociation(t *testing.T) {
+	const function = "/redfish/v1/Chassis/rack/NetworkAdapters/0/Functions/0"
+	const linked = "/redfish/v1/Chassis/rack/PCIeDevices/card/PCIeFunctions/0"
+	const other = "/redfish/v1/Chassis/bay/PCIeDevices/card/PCIeFunctions/0"
+	const port = "/redfish/v1/Chassis/rack/NetworkAdapters/0/Ports/0"
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+		function: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{
+			"Id":"0","PCIeFunction":{"@odata.id":%q},
+			"Links":{"PCIeFunction":{"@odata.id":%q},"PhysicalNetworkPortAssignment":{"@odata.id":%q}}
+		}`, other, linked, port)),
+		linked: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{
+			"@odata.id":%q,"Id":"0","DeviceClass":"NetworkController","FunctionId":0,
+			"Links":{"NetworkDeviceFunctions":[{"@odata.id":%q}],"Drives":[{"@odata.id":"/redfish/v1/Drives/unrequested"}]}
+		}`, linked, function)),
+		other: driveVolumeReply(http.StatusOK, `{"Id":"0","DeviceClass":"MassStorageController"}`),
+	}}
+	owner, err := schemas.GetNetworkDeviceFunction(f, function)
+	if err != nil {
+		t.Fatal(err)
+	}
+	value, err := owner.PCIeFunction()
+	if err != nil || value == nil || value.ODataID != linked || value.ID != owner.ID ||
+		value.DeviceClass != "NetworkController" || value.FunctionID == nil || *value.FunctionID != 0 ||
+		!slices.Equal(f.calls, []string{function, linked}) {
+		t.Fatalf("unexpected exact PCIe association, loop or extra link: %+v %v %v", value, err, f.calls)
+	}
+}
+
+func TestNetworkFunctionNoPCIeAssociationFallback(t *testing.T) {
+	const function = "/redfish/v1/Chassis/rack/NetworkAdapters/0/Functions/0"
+	for _, body := range []string{
+		`{"PCIeFunction":{"@odata.id":"/redfish/v1/Chassis/rack/PCIeDevices/card/PCIeFunctions/0"}}`,
+		`{"Links":{"PCIeFunction":null}}`,
+	} {
+		f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+			function: driveVolumeReply(http.StatusOK, body),
+		}}
+		owner, err := schemas.GetNetworkDeviceFunction(f, function)
+		if err != nil {
+			t.Fatal(err)
+		}
+		value, err := owner.PCIeFunction()
+		if err != nil || value != nil || !slices.Equal(f.calls, []string{function}) {
+			t.Fatalf("PCIe function fallback was unexpectedly inferred: %+v %v %v", value, err, f.calls)
+		}
+	}
+}

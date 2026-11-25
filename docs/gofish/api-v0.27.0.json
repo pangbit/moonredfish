@@ -788,6 +788,11 @@
       "summary": "PUBLIC-EVIDENCE.md#network-function-declared-port-assignment",
       "review": "../INVENTORY.md",
       "scope": "Explicit modern NetworkDeviceFunction to assigned Port only. Pure declaration accessor plus guarded GET; no fallback, alternate candidates or assignment changes."
+    },
+    "readonly-154": {
+      "summary": "PUBLIC-EVIDENCE.md#network-function-declared-pcie-association",
+      "review": "../INVENTORY.md",
+      "scope": "Explicit single PCIe association declared by a NetworkDeviceFunction. Pure URI accessor and guarded one-resource GET; no fallback or reverse traversal."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -813,8 +818,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9746,
-      "P": 1834
+      "U": 9745,
+      "P": 1835
     }
   },
   "files": [
@@ -7584,7 +7589,7 @@
       {"kind": "method", "name": "*NetworkDeviceFunction.Metrics", "signature": "func() (*NetworkDeviceFunctionMetrics, error)", "line": 357, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "NetworkDeviceFunction.metrics", "evidence": "readonly-147"},
       {"kind": "method", "name": "*NetworkDeviceFunction.OffloadProcessors", "signature": "func() ([]*Processor, error)", "line": 310, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*NetworkDeviceFunction.OffloadSystem", "signature": "func() (*ComputerSystem, error)", "line": 315, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*NetworkDeviceFunction.PCIeFunction", "signature": "func() (*PCIeFunction, error)", "line": 323, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*NetworkDeviceFunction.PCIeFunction", "signature": "func() (*PCIeFunction, error)", "line": 323, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "NetworkDeviceFunction.pcie_function and NetworkDeviceFunction.pcie_function_uri", "evidence": "readonly-154"},
       {"kind": "method", "name": "*NetworkDeviceFunction.PhysicalNetworkPortAssignment", "signature": "func() (*Port, error)", "line": 331, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "NetworkDeviceFunction.assigned_port and NetworkDeviceFunction.assigned_port_uri", "evidence": "readonly-153"},
       {"kind": "method", "name": "*NetworkDeviceFunction.PhysicalPortAssignment", "signature": "func() (*NetworkPort, error)", "line": 362, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*NetworkDeviceFunction.UnmarshalJSON", "signature": "func(b []byte) error", "line": 214, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

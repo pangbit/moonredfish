@@ -1264,6 +1264,13 @@ async fn main {
           assignment =>
             println("    declared_assigned_port=" + reported(assignment))
         }
+        try function.pcie_function_uri() catch {
+          error =>
+            println("    Associated PCIe function " + inventory_error(error))
+        } noraise {
+          association =>
+            println("    declared_pcie_function=" + reported(association))
+        }
         try function.metrics(client) catch {
           error => println("    Function metrics " + inventory_error(error))
         } noraise {

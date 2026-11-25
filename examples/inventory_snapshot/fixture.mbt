@@ -1030,14 +1030,14 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id":"0","NetDevFuncType":"Ethernet","NetDevFuncCapabilities":["Ethernet",null,"VendorTransport"],
         "DeviceEnabled":false,"VirtualFunctionsEnabled":true,"MaxVirtualFunctions":64,
         "Status":{"Health":"OK"},"Metrics":link(function_metrics),
-        "Links":{"PhysicalNetworkPortAssignment":link(nic_port)},
+        "Links":{"PhysicalNetworkPortAssignment":link(nic_port),"PCIeFunction":link(functions + "/0")},
       },
     ),
     (
       nic_functions + "/1",
       {
         "Id":"1","NetDevFuncType":"VendorTransport","DeviceEnabled":null,"MaxVirtualFunctions":0,
-        "Links":{"PhysicalNetworkPortAssignment":null},
+        "Links":{"PhysicalNetworkPortAssignment":null,"PCIeFunction":null},
       },
     ),
     (

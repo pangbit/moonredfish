@@ -82,3 +82,24 @@ pub async fn NetworkDeviceFunction::assigned_port(
     Value(uri) => Value(client.read_service_resource(uri).port())
   }
 }
+
+///|
+/// Returns the explicit PCIe association without consulting either collection.
+pub fn NetworkDeviceFunction::pcie_function_uri(
+  self : NetworkDeviceFunction,
+) -> Field[String] raise RedfishError {
+  nested_field(self.resource.json, "Links", "PCIeFunction", link_uri)
+}
+
+///|
+/// Reads only the PCIe function explicitly associated with this network function.
+pub async fn NetworkDeviceFunction::pcie_function(
+  self : NetworkDeviceFunction,
+  client : Client,
+) -> Field[PCIeFunction] {
+  match self.pcie_function_uri() {
+    Missing => Missing
+    Null => Null
+    Value(uri) => Value(client.read_service_resource(uri).pcie_function())
+  }
+}
