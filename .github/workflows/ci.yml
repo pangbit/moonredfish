@@ -37,6 +37,9 @@ jobs:
           moon test root_systems_wbtest.mbt --frozen --target native --deny-warn
           moon test inventory_snapshot_wbtest.mbt --frozen --target native --deny-warn
           moon test system_memory_pagination_wbtest.mbt --frozen --target native --deny-warn
+          moon test system_processors_wbtest.mbt --frozen --target native --deny-warn
+          moon test volume_drives_wbtest.mbt --frozen --target native --deny-warn
+          moon test chassis_sensors_wbtest.mbt --frozen --target native --deny-warn
       - name: Test packaged inventory and drive comparisons from separate modules
         run: |
           python3 tools/test_packaged_inventory.py
