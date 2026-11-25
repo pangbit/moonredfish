@@ -120,6 +120,7 @@ async fn[T] archive_children(
   let (result, diagnostic) = client.get_collection_objects_with_page_diagnostic(
     uri,
     resource => resource,
+    require_members_array=true,
   )
   let resources = if diagnostic is Some(failure) {
     let shown = failure.path.unwrap_or("(unavailable URI)")

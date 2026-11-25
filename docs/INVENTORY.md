@@ -1805,6 +1805,9 @@ without a query (or absent for an invalid or oversized pathname). Its `reason`
 retains only the error category or HTTP status; it contains no response text.
 A page limit can stop traversal at the next page before any request. A member
 failure or operation-wide timeout alone does not produce a page diagnostic.
+Callers can pass `require_members_array=true` to that generic entry point to
+require an explicit Members array on each fetched page. The default retains
+the original behavior; the option is not broader Redfish schema validation.
 
 The omitted query can contain an opaque cursor. If you retained the complete,
 unchanged input map to `Client::from_inventory`, follow its declared links
@@ -2044,8 +2047,13 @@ without a query, distinct from missing members.
 [DMTF Redfish error response format](https://redfish.dmtf.org/schemas/DSP0266_1.20.1.html#error-responses)
 Earlier readable members still appear. In a saved expanded collection, an
 unreadable inventory field in one parsed member does not hide its readable
-peers on the same page. An invalid outer collection page remains a page
-failure. Undeclared links are shown separately
+peers on the same page. The archive view requires an explicit `Members` array
+on each attempted collection page. An empty array is a valid capture; an
+absent/null array or a link-only object is unreadable and remains a page
+failure. The report does not validate unrelated metadata.
+[DMTF ComputerSystemCollection](https://redfish.dmtf.org/schemas/v1/ComputerSystemCollection.json) ·
+[DMTF SensorCollection](https://redfish.dmtf.org/schemas/v1/SensorCollection.json)
+Undeclared links are shown separately
 from empty collections. The archive report uses the exact volume and drive
 capacity readers, not the legacy Double inventory fields. Valid nonnegative
 integer tokens through signed 64-bit range are preserved. An unreadable

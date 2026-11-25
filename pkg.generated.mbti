@@ -774,7 +774,7 @@ pub async fn Client::get_certificate_service(Self, String) -> CertificateService
 pub async fn Client::get_circuit(Self, String) -> Circuit
 pub async fn Client::get_class_of_service(Self, String) -> ClassOfService
 pub async fn[T] Client::get_collection_objects(Self, String, (Resource) -> T raise RedfishError, query? : Array[(QueryGroup) -> Unit]) -> TypedCollection[T]
-pub async fn[T] Client::get_collection_objects_with_page_diagnostic(Self, String, (Resource) -> T raise RedfishError, query? : Array[(QueryGroup) -> Unit]) -> (TypedCollection[T], CollectionPageDiagnostic?)
+pub async fn[T] Client::get_collection_objects_with_page_diagnostic(Self, String, (Resource) -> T raise RedfishError, query? : Array[(QueryGroup) -> Unit], require_members_array? : Bool) -> (TypedCollection[T], CollectionPageDiagnostic?)
 pub async fn Client::get_coolant_connector(Self, String) -> CoolantConnector
 pub async fn Client::get_cooling_loop(Self, String) -> CoolingLoop
 pub async fn Client::get_cooling_unit(Self, String) -> CoolingUnit

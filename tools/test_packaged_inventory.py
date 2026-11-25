@@ -1616,6 +1616,24 @@ def check_inventory_archive(directory, native_flags, package="."):
         ]:
             raise SystemExit("A captured error page or inline member hid readable members")
 
+        for malformed_page in ({}, {"Members": None}, link(saved_error_page)):
+            # Keep the earlier page and an ordinary readable CPU. Only replace
+            # the already declared second page body in the same saved archive.
+            incomplete_members = {
+                **saved_error,
+                lookup_page: malformed_page,
+                cpus: {"Members": [saved_error[cpus]["Members"][1]]},
+            }
+            path.write_text(json.dumps({"service": private, "resources": incomplete_members}), encoding="utf-8")
+            result = run(path, as_json=True, require_captured=True)
+            if result.returncode != 2 or private in result.stdout or private in result.stderr:
+                raise SystemExit("Missing or null Members was treated as an empty collection")
+            malformed_report = json.loads(result.stdout)
+            if not malformed_report["incomplete"] or malformed_report["records"][:2] != [
+                saved_report["records"][0], saved_report["records"][2],
+            ]:
+                raise SystemExit("Malformed Members hid a previously read collection page")
+
         path.write_text(json.dumps({"service": private, "resources": {}}), encoding="utf-8")
         result = run(path, as_json=True, require_captured=True)
         if (

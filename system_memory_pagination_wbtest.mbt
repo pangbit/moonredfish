@@ -160,3 +160,59 @@ async test "a page-limit diagnostic identifies the next page without requesting 
   assert_true(result.failures.get(page) is Some(PageLimit))
   assert_eq(requests, [page, page + "/A", page + "/B"])
 }
+
+///|
+async test "requiring Members arrays adds a page diagnostic without changing default reads" {
+  let first = "/redfish/v1/Systems/demo/Memory"
+  let next_path = first + "/Pages/next"
+  let next = next_path + "?cursor=opaque"
+  let dimm = first + "/A"
+  let requests = []
+  let snapshot = Client::from_inventory(
+    Map([
+      (
+        first,
+        {
+          "Members": [{ "@odata.id": Json::string(dimm) }],
+          "Members@odata.nextLink": Json::string(next),
+        },
+      ),
+      (next, { "Members": null }),
+      (dimm, { "CapacityMiB": 8192 }),
+    ]),
+  )
+  let client = {
+    ..snapshot,
+    resource_get: (c, uri, headers, budget) => {
+      requests.push(uri)
+      (snapshot.resource_get)(c, uri, headers, budget)
+    },
+  }
+  let (ordinary, ordinary_page) = client.get_collection_objects_with_page_diagnostic(
+    first,
+    Resource::memory,
+  )
+  assert_true(ordinary.failures.is_empty() && ordinary_page is None)
+  let expected_calls = [first, next, dimm]
+  assert_eq(requests, expected_calls)
+  requests.clear()
+
+  let (strict, strict_page) = client.get_collection_objects_with_page_diagnostic(
+    first,
+    Resource::memory,
+    require_members_array=true,
+  )
+  assert_eq(requests, expected_calls)
+  guard strict.items is Value([kept]) else {
+    fail("readable earlier controls were hidden")
+  }
+  assert_eq(kept.resource.uri, dimm)
+  assert_true(strict.failures.get(first) is Some(InvalidResponse(_)))
+  guard strict_page is Some(page) else {
+    fail("expected opt-in page diagnostic")
+  }
+  assert_eq(
+    (page.page_number, page.path, page.reason),
+    (2, Some(next_path), "invalid response"),
+  )
+}

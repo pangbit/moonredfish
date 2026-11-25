@@ -154,18 +154,22 @@ pub async fn[T] Client::get_collection_objects(
 /// Like `get_collection_objects`, also reports the first failed collection page
 /// without additional reads. A guard such as the page limit can stop traversal
 /// before a request. Member errors and unattributed operation timeouts are not
-/// page diagnostics. The original items, failure keys and budgets are unchanged.
+/// page diagnostics. The original failure keys and budgets are unchanged.
+/// `require_members_array=true` opts into rejecting fetched pages without an
+/// explicit Members array. It does not validate the rest of the schema.
 pub async fn[T] Client::get_collection_objects_with_page_diagnostic(
   self : Client,
   path : String,
   decode : (Resource) -> T raise RedfishError,
   query~ : Array[QueryGroupOption] = [],
+  require_members_array~ : Bool = false,
 ) -> (TypedCollection[T], CollectionPageDiagnostic?) {
   let mut diagnostic : CollectionPageDiagnostic? = None
   let result = self.read_typed_collection(
     path,
     decode,
     query~,
+    require_members_array~,
     on_page_failure=Some((target, number, error) => {
       diagnostic = Some({
         page_number: number,
@@ -239,6 +243,7 @@ async fn[T] Client::read_typed_collection(
   inline_error~ : String = "inline resource reports extended error information",
   query~ : Array[QueryGroupOption] = [],
   on_page_failure~ : ((String, Int32, Error) -> Unit)? = None,
+  require_members_array~ : Bool = false,
 ) -> TypedCollection[T] {
   self.collect_typed_resources(
     path,
@@ -247,6 +252,7 @@ async fn[T] Client::read_typed_collection(
     inline_error,
     query,
     on_page_failure~,
+    require_members_array~,
   )
 }
 
@@ -259,6 +265,7 @@ async fn[T] Client::collect_typed_resources(
   inline_error : String,
   query : Array[QueryGroupOption],
   on_page_failure~ : ((String, Int32, Error) -> Unit)? = None,
+  require_members_array~ : Bool = false,
 ) -> TypedCollection[T] {
   let items = []
   let failures : Map[String, Error] = Map([])
@@ -300,6 +307,10 @@ async fn[T] Client::collect_typed_resources(
                   raise error
                 }
               }
+            }
+            if require_members_array &&
+              !(page.json is { "Members": Array(_), .. }) {
+              raise InvalidResponse("expected an explicit Members array")
             }
             let (page_members, continuation) = typed_collection_page(
               page, decode,
