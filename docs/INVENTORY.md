@@ -1418,6 +1418,17 @@ drives, or another byte value. The existing optimum-I/O contract is unchanged.
 不从 RAID 类型、盘成员或其他尺寸推算。原最佳 I/O 接口不变。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-block-and-strip-geometry)
 
+From an already fetched volume resource, call
+`resource.volume_capacity_bytes_exact()` for a nonnegative exact
+`Int64` capacity. For archived JSON keep the original numeric tokens
+(`preserve_number_repr=true`), especially at or above 2^53. This does
+not change the existing typed volume or collection contract: a large
+capacity can still cause that Double-based view to reject the item.
+
+已取得的卷原资源可直接精确读取非负 Int64 容量；归档解析应保留数字原文，
+尤其是 2^53 及以上。旧 Volume 与集合仍保持原 Double 契约，超出范围仍拒绝该项。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#offline-exact-volume-capacity)
+
 `volume.metrics(client)` reads the selected logical volume's declared
 metrics independently of any pool, controller or drive. It exposes reported
 lifetime I/O errors, current saved bytes and optional nested I/O totals as

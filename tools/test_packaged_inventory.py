@@ -992,7 +992,10 @@ def main(drive_diff=False):
     else:
         sources = ("fixture.mbt", "log_origins.mbt", "main.mbt", "moon.pkg")
         output = run_packaged_example(
-            "inventory_snapshot", sources, "continuation_wbtest.mbt", ("drive_capacity_wbtest.mbt",)
+            "inventory_snapshot",
+            sources,
+            "continuation_wbtest.mbt",
+            ("drive_capacity_wbtest.mbt", "volume_capacity_wbtest.mbt"),
         )
         print(output, end="")
         check_inventory(output)

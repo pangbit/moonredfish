@@ -23,16 +23,7 @@ pub fn DriveMeasurements::capacity_bytes(
 pub fn DriveMeasurements::capacity_bytes_exact(
   self : DriveMeasurements,
 ) -> Field[Int64] raise RedfishError {
-  read_field(self.json, "CapacityBytes", value => {
-    if value is Number(number, repr=None) && number >= 9007199254740992.0 {
-      raise InvalidResponse("large capacity requires the original JSON integer")
-    }
-    let amount = model_integer(value)
-    guard amount >= 0L else {
-      raise InvalidResponse("expected nonnegative capacity")
-    }
-    amount
-  })
+  read_field(self.json, "CapacityBytes", exact_capacity_byte_count)
 }
 
 ///|

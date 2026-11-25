@@ -3219,6 +3219,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReportsSeparate
 python3 tools/test_packaged_inventory.py
 ```
 
+## Offline exact volume capacity
+
+[Swordfish Volume v1.10.2](https://redfish.dmtf.org/schemas/swordfish/v1/Volume.v1_10_2.json)
+and [pinned GoFish](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/volume.go#L397-L400)
+report a nullable integer byte count. A typed Go `*int` on the
+tested 64-bit host and the new raw-resource accessor retain distinct
+2^53, 2^53+1 and Int64 maximum values. MoonRedfish separates missing
+from null and rejects negative amounts as before, whereas GoFish
+accepts a negative signed integer. The external packaged consumer
+also checks rejection of large caller-created rounded JSON without
+original digits. The older `Volume.capacity_bytes` and typed lists
+keep their existing Double-based acceptance limits.
+
+```sh
+moon test examples/inventory_snapshot/volume_capacity_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolumeCapacityBytesExact$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

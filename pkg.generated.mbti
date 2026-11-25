@@ -2435,6 +2435,7 @@ pub fn Resource::thermal_equipment(Self) -> ThermalEquipment raise RedfishError
 pub fn Resource::thermal_metrics(Self) -> ThermalMetrics raise RedfishError
 pub fn Resource::virtual_media(Self) -> VirtualMedia raise RedfishError
 pub fn Resource::volume(Self) -> Volume raise RedfishError
+pub fn Resource::volume_capacity_bytes_exact(Self) -> Field[Int64] raise RedfishError
 pub fn Resource::volume_metrics(Self) -> VolumeMetrics raise RedfishError
 
 pub struct Role {

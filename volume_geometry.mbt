@@ -17,3 +17,12 @@ pub fn Volume::max_block_size_bytes(
 pub fn Volume::strip_size_bytes(self : Volume) -> Field[Int64] raise RedfishError {
   read_field(self.resource.json, "StripSizeBytes", model_integer)
 }
+
+///|
+/// Reads capacity bytes directly from an already fetched volume resource.
+/// Unlike Volume's Double view, needs original number spelling at or above 2^53.
+pub fn Resource::volume_capacity_bytes_exact(
+  self : Resource,
+) -> Field[Int64] raise RedfishError {
+  read_field(self.json, "CapacityBytes", exact_capacity_byte_count)
+}

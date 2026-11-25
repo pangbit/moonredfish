@@ -56,6 +56,19 @@ fn model_integer(value : Json) -> Int64 raise RedfishError {
 }
 
 ///|
+/// Reads a byte count without accepting a rounded large number as exact.
+fn exact_capacity_byte_count(value : Json) -> Int64 raise RedfishError {
+  if value is Number(number, repr=None) && number >= 9007199254740992.0 {
+    raise InvalidResponse("large capacity requires the original JSON integer")
+  }
+  let amount = model_integer(value)
+  guard amount >= 0L else {
+    raise InvalidResponse("expected nonnegative capacity")
+  }
+  amount
+}
+
+///|
 fn[T] model_optional(value : Field[T]) -> Field[T] {
   match value {
     Missing | Null => Null

@@ -1098,6 +1098,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-volume-block-and-strip-geometry",
       "review": "../INVENTORY.md",
       "scope": "Reported volume block, maximum block and single-member strip sizes"
+    },
+    "readonly-216": {
+      "summary": "PUBLIC-EVIDENCE.md#offline-exact-volume-capacity",
+      "review": "../INVENTORY.md",
+      "scope": "Exact byte view of an already fetched volume, without changing its legacy Double-based model"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -13020,7 +13025,7 @@
       {"kind": "field", "name": "Volume.AccessCapabilities", "signature": "[]StorageAccessCapability", "line": 385, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Volume.BlockSizeBytes", "signature": "*int `json:\",omitempty\"`", "line": 393, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::block_size_bytes", "evidence": "readonly-215"},
       {"kind": "field", "name": "Volume.Capacity", "signature": "Capacity", "line": 398, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Volume.CapacityBytes", "signature": "*int `json:\",omitempty\"`", "line": 400, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume.capacity_bytes"},
+      {"kind": "field", "name": "Volume.CapacityBytes", "signature": "*int `json:\",omitempty\"`", "line": 400, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume.capacity_bytes; Resource::volume_capacity_bytes_exact", "evidence": "readonly-216"},
       {"kind": "field", "name": "Volume.CapacitySources", "signature": "[]CapacitySource", "line": 406, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::capacity_sources", "evidence": "readonly-206"},
       {"kind": "field", "name": "Volume.CapacitySourcesCount", "signature": "int `json:\"CapacitySources@odata.count\"`", "line": 408, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::capacity_sources_count", "evidence": "readonly-206"},
       {"kind": "field", "name": "Volume.Compressed", "signature": "bool", "line": 413, "state": "U", "acceptance": "A-API,A-DATA"},
