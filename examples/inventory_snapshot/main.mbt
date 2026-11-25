@@ -64,14 +64,15 @@ fn print_redundancy_groups(
 }
 
 ///|
-fn record_drive(
-  drives : Array[@moonredfish.Drive],
+fn[T] record_once(
+  items : Array[T],
   seen : Map[String, Bool],
-  drive : @moonredfish.Drive,
+  item : T,
+  uri : String,
 ) -> Unit {
-  if !seen.contains(drive.resource.uri) {
-    seen[drive.resource.uri] = true
-    drives.push(drive)
+  if !seen.contains(uri) {
+    seen[uri] = true
+    items.push(item)
   }
 }
 
@@ -83,6 +84,8 @@ async fn main {
   let components : Map[String, Array[ComponentMatch]] = Map([])
   let drives : Array[@moonredfish.Drive] = []
   let seen_drives : Map[String, Bool] = Map([])
+  let controllers : Array[@moonredfish.StorageController] = []
+  let seen_controllers : Map[String, Bool] = Map([])
   for system in readable(client.list_systems(root)) {
     let context : InventoryContext = {
       uri: system.resource.uri,
@@ -134,7 +137,7 @@ async fn main {
           disk in context.members(func.drives(client), disk => {
             Some(disk.resource)
           }) {
-          record_drive(drives, seen_drives, disk)
+          record_once(drives, seen_drives, disk, disk.resource.uri)
           println(
             "      drive \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
           )
@@ -155,7 +158,7 @@ async fn main {
         }
       }
       for disk in disks {
-        record_drive(drives, seen_drives, disk)
+        record_once(drives, seen_drives, disk, disk.resource.uri)
         println(
           "    direct drive \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
         )
@@ -171,7 +174,7 @@ async fn main {
           disk in context.members(volume.drives(client), disk => {
             Some(disk.resource)
           }) {
-          record_drive(drives, seen_drives, disk)
+          record_once(drives, seen_drives, disk, disk.resource.uri)
           println(
             "      member \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
           )
@@ -180,7 +183,7 @@ async fn main {
           disk in context.members(volume.dedicated_spare_drives(client), disk => {
             Some(disk.resource)
           }) {
-          record_drive(drives, seen_drives, disk)
+          record_once(drives, seen_drives, disk, disk.resource.uri)
           println(
             "      spare \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
           )
@@ -189,6 +192,12 @@ async fn main {
           controller in context.members(volume.controllers(client), controller => {
             Some(controller.resource)
           }) {
+          record_once(
+            controllers,
+            seen_controllers,
+            controller,
+            controller.resource.uri,
+          )
           println(
             "      controller \{reported(controller.model)} firmware=\{reported(controller.firmware_version)}",
           )
@@ -208,6 +217,23 @@ async fn main {
         )
         println(
           "  bad_blocks=\{reported(metrics.bad_block_count)} correctable_read_errors=\{reported(metrics.correctable_read_error_count)} uncorrectable_write_errors=\{reported(metrics.uncorrectable_write_error_count)}",
+        )
+      }
+      Missing | Null => ()
+    }
+  }
+  for controller in controllers {
+    let uri = controller.resource.uri
+    try controller.metrics(client) catch {
+      error => println("Controller metrics \{uri} " + inventory_error(error))
+    } noraise {
+      Value(metrics) => {
+        println("Controller metrics \{uri} via " + metrics.resource.uri)
+        println(
+          "  correctable_ECC=\{reported(metrics.correctable_ecc_error_count)} uncorrectable_ECC=\{reported(metrics.uncorrectable_ecc_error_count)}",
+        )
+        println(
+          "  correctable_parity=\{reported(metrics.correctable_parity_error_count)} uncorrectable_parity=\{reported(metrics.uncorrectable_parity_error_count)} state_changes=\{reported(metrics.state_change_count)}",
         )
       }
       Missing | Null => ()

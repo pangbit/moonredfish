@@ -104,6 +104,14 @@ def check_inventory(output):
     ]
     if observed != drive_metrics or "\n".join(counter_lines) not in output:
         raise SystemExit("Unexpected drive metrics, counters or duplicate reads by drive URI")
+    controller = "/redfish/v1/Systems/node/Storage/array/Controllers/primary"
+    controller_metrics = [
+        f"Controller metrics {controller} via {controller}/Telemetry/errors",
+        "  correctable_ECC=19 uncorrectable_ECC=0",
+        "  correctable_parity=2 uncorrectable_parity=null state_changes=3",
+    ]
+    if output.count(controller_metrics[0]) != 1 or "\n".join(controller_metrics) not in output:
+        raise SystemExit("Unexpected controller counters or duplicate metrics report")
     power_inventory = [
         'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/unavailable","error":"HTTP 404"}]',
         "  PSU B rated_W=1600 health=OK",

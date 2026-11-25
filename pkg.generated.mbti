@@ -702,6 +702,7 @@ pub async fn Client::get_session_service(Self, String) -> SessionService
 pub fn Client::get_settings(Self) -> ClientSettings
 pub async fn Client::get_signature(Self, String) -> Signature
 pub async fn Client::get_simple_storage(Self, String) -> SimpleStorage
+pub async fn Client::get_storage_controller_metrics(Self, String) -> StorageControllerMetrics
 pub async fn Client::get_task(Self, String) -> Task
 pub async fn Client::get_task_service(Self, String) -> TaskService
 pub async fn Client::get_thermal_metrics(Self, String) -> ThermalMetrics
@@ -1436,6 +1437,7 @@ pub fn Resource::simple_storage(Self) -> SimpleStorage raise RedfishError
 pub fn Resource::software_inventory(Self) -> SoftwareInventory raise RedfishError
 pub fn Resource::storage(Self) -> Storage raise RedfishError
 pub fn Resource::storage_controller(Self) -> StorageController raise RedfishError
+pub fn Resource::storage_controller_metrics(Self) -> StorageControllerMetrics raise RedfishError
 pub fn Resource::string(Self, String) -> String?
 pub fn Resource::strip_etag_quotes(Self, Bool) -> Unit
 pub fn Resource::system_info(Self) -> SystemInfo raise RedfishError
@@ -1621,6 +1623,17 @@ pub struct StorageController {
   model : Field[String]
   firmware_version : Field[String]
   status : Field[Health]
+}
+pub async fn StorageController::metrics(Self, Client) -> Field[StorageControllerMetrics]
+
+pub struct StorageControllerMetrics {
+  resource : Resource
+  correctable_ecc_error_count : Field[Int64]
+  uncorrectable_ecc_error_count : Field[Int64]
+  correctable_parity_error_count : Field[Int64]
+  uncorrectable_parity_error_count : Field[Int64]
+  state_change_count : Field[Int64]
+  lifetime_start_datetime : Field[String]
 }
 
 pub struct SystemInfo {

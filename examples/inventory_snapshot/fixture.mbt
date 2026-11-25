@@ -24,6 +24,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let spare = "/redfish/v1/Chassis/rack/Drives/spare"
   let drive_metrics = disk + "0/Telemetry/counters"
   let controller = array + "/Controllers/primary"
+  let controller_metrics = controller + "/Telemetry/errors"
   let chassis = "/redfish/v1/Chassis"
   let rack = chassis + "/rack"
   let bay = chassis + "/bay"
@@ -168,7 +169,24 @@ fn inventory_snapshot() -> Map[String, Json] {
     ),
     (
       controller,
-      { "Id": "primary", "Model": "Demo controller", "FirmwareVersion": "2.1" },
+      {
+        "Id": "primary",
+        "Model": "Demo controller",
+        "FirmwareVersion": "2.1",
+        "Metrics": link(controller_metrics),
+      },
+    ),
+    (
+      controller_metrics,
+      {
+        "Id": "errors",
+        "CorrectableECCErrorCount": 19,
+        "UncorrectableECCErrorCount": 0,
+        "CorrectableParityErrorCount": 2,
+        "UncorrectableParityErrorCount": null,
+        "StateChangeCount": 3,
+        "LifetimeStartDateTime": "2025-01-01T00:00:00Z",
+      },
     ),
     (chassis, collection([chassis + "/unavailable", bay, shared, rack])),
     (

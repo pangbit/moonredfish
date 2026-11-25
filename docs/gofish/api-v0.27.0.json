@@ -433,6 +433,11 @@
       "summary": "PUBLIC-EVIDENCE.md#physical-drive-counters",
       "review": "../INVENTORY.md",
       "scope": "Explicit physical Drive.Metrics and exact signed 64-bit selected counters, elapsed hours and lifetime start. No reset, throughput calculation or SMART decoding."
+    },
+    "readonly-83": {
+      "summary": "PUBLIC-EVIDENCE.md#storage-controller-counters",
+      "review": "../INVENTORY.md",
+      "scope": "Explicit volume controller Metrics and exact signed 64-bit reported ECC, parity and state-change counters. Nested NVMeSMART remains raw; no reset, throughput or state change."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -458,8 +463,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10347,
-      "P": 1233
+      "U": 10338,
+      "P": 1242
     }
   },
   "files": [
@@ -10835,7 +10840,7 @@
       {"kind": "const", "name": "WriteOnceStorageAccessCapability", "signature": "StorageAccessCapability = \"WriteOnce\"", "line": 19, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "WriteStorageAccessCapability", "signature": "StorageAccessCapability = \"Write\"", "line": 16, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/storagecontroller.go", "package": "schemas", "sha256": "ef628704fa3d638d459a654ae08b05318d95012f46f28f1f1e044ebd59410096", "schema": "http://redfish.dmtf.org/schemas/v1/StorageController.v1_11_0.json", "release": "2025.4", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/storagecontroller.go", "package": "schemas", "sha256": "ef628704fa3d638d459a654ae08b05318d95012f46f28f1f1e044ebd59410096", "schema": "http://redfish.dmtf.org/schemas/v1/StorageController.v1_11_0.json", "release": "2025.4", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*ANACharacteristics.UnmarshalJSON", "signature": "func(b []byte) error", "line": 475, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*ANACharacteristics.Volume", "signature": "func(client Client) (*Volume, error)", "line": 496, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*AttachDetachNamespacesResponse.AttachedVolumes", "signature": "func(client Client) ([]*Volume, error)", "line": 537, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -10848,7 +10853,7 @@
       {"kind": "method", "name": "*StorageController.DetachNamespaces", "signature": "func(namespaces []string) (*AttachDetachNamespacesResponse, error)", "line": 301, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StorageController.Endpoints", "signature": "func() ([]*Endpoint, error)", "line": 415, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StorageController.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 448, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*StorageController.Metrics", "signature": "func() (*StorageControllerMetrics, error)", "line": 453, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*StorageController.Metrics", "signature": "func() (*StorageControllerMetrics, error)", "line": 453, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "StorageController::metrics", "evidence": "readonly-83"},
       {"kind": "method", "name": "*StorageController.NVMeDiscoveredSubsystems", "signature": "func() ([]*Storage, error)", "line": 420, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StorageController.NetworkDeviceFunctions", "signature": "func() ([]*NetworkDeviceFunction, error)", "line": 425, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StorageController.PCIeFunctions", "signature": "func() ([]*PCIeFunction, error)", "line": 430, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -10934,12 +10939,12 @@
       {"kind": "field", "name": "StorageController.SupportedDeviceProtocols", "signature": "[]Protocol", "line": 151, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageController.SupportedRAIDTypes", "signature": "[]RAIDType", "line": 154, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/storagecontrollermetrics.go", "package": "schemas", "sha256": "ef1c7ad03397a9d33850ddc6a39b4a48e54ea39531a82fd3a1a8c86537708a77", "schema": "http://redfish.dmtf.org/schemas/v1/StorageControllerMetrics.v1_1_0.json", "release": "2025.3", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/storagecontrollermetrics.go", "package": "schemas", "sha256": "ef1c7ad03397a9d33850ddc6a39b4a48e54ea39531a82fd3a1a8c86537708a77", "schema": "http://redfish.dmtf.org/schemas/v1/StorageControllerMetrics.v1_1_0.json", "release": "2025.3", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "type", "name": "EGCriticalWarningSummary", "signature": "struct", "line": 70, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "EGCriticalWarningSummary.NamespacesInReadOnlyMode", "signature": "bool", "line": 74, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "EGCriticalWarningSummary.ReliabilityDegraded", "signature": "bool", "line": 78, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "EGCriticalWarningSummary.SpareCapacityUnderThreshold", "signature": "bool", "line": 81, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "function", "name": "GetStorageControllerMetrics", "signature": "func(c Client, uri string) (*StorageControllerMetrics, error)", "line": 58, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "function", "name": "GetStorageControllerMetrics", "signature": "func(c Client, uri string) (*StorageControllerMetrics, error)", "line": 58, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::get_storage_controller_metrics", "evidence": "readonly-83"},
       {"kind": "function", "name": "ListReferencedStorageControllerMetricss", "signature": "func(c Client, link string) ([]*StorageControllerMetrics, error)", "line": 64, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "type", "name": "NVMeSMARTMetrics", "signature": "struct", "line": 86, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NVMeSMARTMetrics.AvailableSparePercent", "signature": "*float64 `json:\",omitempty\"`", "line": 90, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -10965,18 +10970,18 @@
       {"kind": "field", "name": "NVMeSMARTMetrics.ThermalMgmtTemp2TransitionCount", "signature": "*int `json:\",omitempty\"`", "line": 184, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NVMeSMARTMetrics.UnsafeShutdowns", "signature": "*int `json:\",omitempty\"`", "line": 188, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NVMeSMARTMetrics.WarningCompositeTempTimeMinutes", "signature": "*int `json:\",omitempty\"`", "line": 194, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "StorageControllerMetrics", "signature": "struct", "line": 16, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StorageControllerMetrics.CorrectableECCErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 20, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StorageControllerMetrics.CorrectableParityErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 23, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "StorageControllerMetrics", "signature": "struct", "line": 16, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageControllerMetrics", "evidence": "readonly-83"},
+      {"kind": "field", "name": "StorageControllerMetrics.CorrectableECCErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 20, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageControllerMetrics.correctable_ecc_error_count", "evidence": "readonly-83"},
+      {"kind": "field", "name": "StorageControllerMetrics.CorrectableParityErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 23, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageControllerMetrics.correctable_parity_error_count", "evidence": "readonly-83"},
       {"kind": "embed", "name": "StorageControllerMetrics.Entity", "signature": "Entity", "line": 17, "state": "U", "acceptance": "A-API,A-EMBED"},
-      {"kind": "field", "name": "StorageControllerMetrics.LifetimeStartDateTime", "signature": "string", "line": 32, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "StorageControllerMetrics.LifetimeStartDateTime", "signature": "string", "line": 32, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageControllerMetrics.lifetime_start_datetime", "evidence": "readonly-83"},
       {"kind": "field", "name": "StorageControllerMetrics.NVMeSMART", "signature": "NVMeSMARTMetrics", "line": 36, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageControllerMetrics.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 38, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageControllerMetrics.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 40, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageControllerMetrics.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 44, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StorageControllerMetrics.StateChangeCount", "signature": "*int `json:\",omitempty\"`", "line": 48, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StorageControllerMetrics.UncorrectableECCErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 51, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StorageControllerMetrics.UncorrectableParityErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 54, "state": "U", "acceptance": "A-API,A-DATA"}
+      {"kind": "field", "name": "StorageControllerMetrics.StateChangeCount", "signature": "*int `json:\",omitempty\"`", "line": 48, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageControllerMetrics.state_change_count", "evidence": "readonly-83"},
+      {"kind": "field", "name": "StorageControllerMetrics.UncorrectableECCErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 51, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageControllerMetrics.uncorrectable_ecc_error_count", "evidence": "readonly-83"},
+      {"kind": "field", "name": "StorageControllerMetrics.UncorrectableParityErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 54, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageControllerMetrics.uncorrectable_parity_error_count", "evidence": "readonly-83"}
     ]},
     {"path": "schemas/storagegroup.go", "package": "schemas", "sha256": "966b0934ed1395bf1e18b4ba3ae7908475241f7e9261523ee1fad09b4f15ebf7", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/StorageGroup.v1_6_0.json", "phase": "P3", "track": "Swordfish", "state": "U", "symbols": [
       {"kind": "method", "name": "*MappedVolume.UnmarshalJSON", "signature": "func(b []byte) error", "line": 336, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

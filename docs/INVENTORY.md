@@ -323,6 +323,18 @@ once per drive URI even when inventory also finds it through a RAID volume.
 计数保留精确的 64 位整数，区分零、null 和缺失。示例按完整盘 URI 去重，不重复读取同一块盘的指标。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#physical-drive-counters)
 
+Use `controller.metrics(client)` on a controller from `volume.controllers(client)`
+to follow that controller's advertised metrics resource. ECC and parity counts
+describe controller memory, not attached drive media. State-change count is
+the reported number of changes and does not replace the controller's current
+`Status.State`. Counters keep exact signed 64-bit values and distinguish
+missing, null and zero. If firmware reports NVMe SMART data, it stays in the
+resource JSON; these reads do not reset counters.
+
+`controller.metrics(client)` 仅跟随控制器明确声明的链接。ECC、奇偶校验计数属于控制器
+内存，不与磁盘介质错误合并；状态切换次数也不替代当前状态。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#storage-controller-counters)
+
 For physical containment, call `system.chassis_links()` on each system from
 `list_systems(root)`. It reads the declared `Links.Chassis` URIs from that
 system's response. Match those URIs against `chassis.resource.uri` from one
