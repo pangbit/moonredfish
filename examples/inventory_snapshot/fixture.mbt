@@ -10,6 +10,8 @@ fn collection(uris : Array[String]) -> Json {
 
 ///|
 fn inventory_snapshot() -> Map[String, Json] {
+  let equipment = "/redfish/v1/ThermalEquipment/plant"
+  let equipment_loops = equipment + "/CoolingLoops"
   let systems = "/redfish/v1/Systems"
   let system = systems + "/node"
   let peer = systems + "/peer"
@@ -210,7 +212,32 @@ fn inventory_snapshot() -> Map[String, Json] {
         "PowerWatts": { "Reading": 11.5 },
       },
     ),
-    ("/redfish/v1/", { "Systems": link(systems), "Chassis": link(chassis) }),
+    (
+      "/redfish/v1/",
+      {
+        "Systems": link(systems),
+        "Chassis": link(chassis),
+        "ThermalEquipment": link(equipment),
+      },
+    ),
+    (
+      equipment,
+      {
+        "Id": "plant",
+        "Status": { "Health": "OK", "HealthRollup": "Warning" },
+        "CoolingLoops": link(equipment_loops),
+        "CoolingLoopRedundancy": [
+          {
+            "GroupName": "Liquid Loop A",
+            "Status": { "Health": "Warning" },
+            "RedundancyGroup": [
+              link(equipment_loops + "/B"),
+              link(equipment_loops + "/A"),
+            ],
+          },
+        ],
+      },
+    ),
     (systems, collection([systems + "/unavailable", system, peer])),
     (
       system,

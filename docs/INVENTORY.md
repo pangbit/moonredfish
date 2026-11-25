@@ -532,6 +532,17 @@ Ethernet interfaces or PCIe functions.
 PCIe Function 的记录替代。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#network-and-pcie-assembly-catalogs)
 
+A service-wide thermal equipment summary can be obtained with
+`client.thermal_equipment(root)` when the service root declares it.
+This reports equipment health and the declared cooling-loop redundancy
+groups. Group health is distinct from equipment status. Member links
+remain in declared order and are not requests; an inventory read does
+not verify the group's redundancy or fetch its cooling loops.
+
+服务根明确声明时，`thermal_equipment(root)` 可读整套热管理设备的状态和冷却回路冗余组。
+组状态与设备状态分开，保留成员声明顺序，不自动访问回路或推断冗余是否生效。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#thermal-equipment-summary)
+
 For physical containment, call `system.chassis_links()` on each system from
 `list_systems(root)`. It reads the declared `Links.Chassis` URIs from that
 system's response. Match those URIs against `chassis.resource.uri` from one

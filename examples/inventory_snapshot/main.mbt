@@ -203,6 +203,24 @@ fn[T] record_once(
 async fn main {
   let client = @moonredfish.Client::from_inventory(inventory_snapshot())
   let root = client.service_root()
+  try client.thermal_equipment(root) catch {
+    error => println("Thermal equipment " + inventory_error(error))
+  } noraise {
+    Value(equipment) => {
+      println(
+        "Thermal equipment \{equipment.resource.uri} health=\{reported_health(equipment.status)}",
+      )
+      for group in equipment.cooling_loop_redundancy.value().unwrap_or([]) {
+        println(
+          "  Cooling loop group \{reported(group.group_name)} health=\{reported_health(group.status)}",
+        )
+        for uri in group.member_links.value().unwrap_or([]) {
+          println("    declared cooling loop " + uri)
+        }
+      }
+    }
+    Missing | Null => ()
+  }
   let systems_by_chassis : Map[String, Array[String]] = Map([])
   let components : Map[String, Array[ComponentMatch]] = Map([])
   let drives : Array[@moonredfish.Drive] = []

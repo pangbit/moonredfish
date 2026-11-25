@@ -751,6 +751,7 @@ pub async fn Client::get_simple_storage(Self, String) -> SimpleStorage
 pub async fn Client::get_storage_controller_metrics(Self, String) -> StorageControllerMetrics
 pub async fn Client::get_task(Self, String) -> Task
 pub async fn Client::get_task_service(Self, String) -> TaskService
+pub async fn Client::get_thermal_equipment(Self, String) -> ThermalEquipment
 pub async fn Client::get_thermal_metrics(Self, String) -> ThermalMetrics
 pub async fn Client::get_virtual_media(Self, String) -> VirtualMedia
 pub async fn Client::heaters(Self, Resource) -> Field[Array[Heater]]
@@ -820,6 +821,7 @@ pub async fn Client::task_created_resources(Self, Resource) -> Field[Array[Resou
 pub async fn Client::task_service(Self, Resource) -> Field[TaskService]
 pub async fn Client::tasks(Self, Resource) -> Field[Array[Task]]
 pub async fn Client::thermal(Self, Resource) -> Field[Thermal]
+pub async fn Client::thermal_equipment(Self, Resource) -> Field[ThermalEquipment]
 pub async fn Client::thermal_metrics(Self, Resource) -> Field[ThermalMetrics]
 pub async fn Client::thermal_subsystem(Self, Resource) -> Field[Resource]
 pub async fn Client::update_service(Self, Resource) -> Field[Resource]
@@ -1739,6 +1741,7 @@ pub fn Resource::system_info(Self) -> SystemInfo raise RedfishError
 pub fn Resource::task(Self) -> Task raise RedfishError
 pub fn Resource::task_service(Self) -> TaskService raise RedfishError
 pub fn Resource::thermal(Self) -> Thermal raise RedfishError
+pub fn Resource::thermal_equipment(Self) -> ThermalEquipment raise RedfishError
 pub fn Resource::thermal_metrics(Self) -> ThermalMetrics raise RedfishError
 pub fn Resource::virtual_media(Self) -> VirtualMedia raise RedfishError
 pub fn Resource::volume(Self) -> Volume raise RedfishError
@@ -2015,6 +2018,12 @@ pub struct Thermal {
   resource : Resource
   temperatures : Field[Array[Temperature]]
   fans : Field[Array[Fan]]
+}
+
+pub struct ThermalEquipment {
+  resource : Resource
+  status : Field[Health]
+  cooling_loop_redundancy : Field[Array[RedundantGroup]]
 }
 
 pub struct ThermalMetrics {

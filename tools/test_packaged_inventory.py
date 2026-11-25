@@ -73,6 +73,14 @@ def check_inventory(output):
         'failed to retrieve some items: [{"link":"/redfish/v1/Systems/unavailable","error":"HTTP 404"}]',
         'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/unavailable","error":"HTTP 404"}]',
     ]
+    thermal_equipment = [
+        "Thermal equipment /redfish/v1/ThermalEquipment/plant health=OK",
+        "  Cooling loop group Liquid Loop A health=Warning",
+        "    declared cooling loop /redfish/v1/ThermalEquipment/plant/CoolingLoops/B",
+        "    declared cooling loop /redfish/v1/ThermalEquipment/plant/CoolingLoops/A",
+    ]
+    if "\n".join(thermal_equipment) + "\n" not in output:
+        raise SystemExit("Unexpected reported thermal equipment or group declaration order")
     pcie_chain = [
         "  PCIe device /redfish/v1/Chassis/rack/PCIeDevices/card",
         "    PCIe function /redfish/v1/Chassis/rack/PCIeDevices/card/PCIeFunctions/0",

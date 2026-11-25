@@ -1183,6 +1183,22 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestThermalSubsystemCoolan
 python3 tools/test_packaged_inventory.py
 ```
 
+## Thermal equipment summary
+
+[Redfish ThermalEquipment v1.2.0](https://redfish.dmtf.org/schemas/v1/ThermalEquipment.v1_2_0.json)
+defines the service-level thermal equipment summary. The synthetic readers
+agree on health `OK`, health rollup `Warning`, and a declared loop group's
+`Warning` health. The MoonRedfish reader retains ordered loop URIs locally.
+Only the service root and advertised ThermalEquipment resource are read by the
+navigation case; no loop or collection is needed to decode the declaration.
+[GoFish v0.27.0 Service.ThermalEquipment](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/serviceroot.go#L557-L561)
+
+```sh
+moon test thermal_equipment_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestServiceThermalEquipmentSummary$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
