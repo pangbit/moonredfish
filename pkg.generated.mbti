@@ -470,6 +470,10 @@ pub struct Battery {
   status : Field[Health]
 }
 pub async fn Battery::metrics(Self, Client) -> Field[BatteryMetrics]
+pub async fn Battery::protected_memory(Self, Client) -> TypedCollection[Memory]
+pub fn Battery::protected_memory_links(Self) -> Field[Array[String]] raise RedfishError
+pub fn Battery::protected_storage_controller_links(Self) -> Field[Array[String]] raise RedfishError
+pub async fn Battery::protected_storage_controllers(Self, Client) -> TypedCollection[StorageController]
 
 pub struct BatteryMetrics {
   resource : Resource

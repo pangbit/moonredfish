@@ -64,6 +64,29 @@ fn print_redundancy_groups(
 }
 
 ///|
+fn print_protected_components(
+  label : String,
+  links : () -> @moonredfish.Field[Array[String]] raise @moonredfish.RedfishError,
+  components : Map[String, Array[ComponentMatch]],
+) -> Unit {
+  try links() catch {
+    _ => println("    Protected " + label + " links malformed")
+  } noraise {
+    Value(uris) =>
+      for uri in uris {
+        let observation = match components.get(uri) {
+          Some(matches) if matches.any(item => item.observation == "read") =>
+            "read in this snapshot"
+          Some(_) => "unreadable in this snapshot"
+          None => "not observed in this snapshot"
+        }
+        println("    Protected \{label} \{uri}: \{observation}")
+      }
+    Missing | Null => ()
+  }
+}
+
+///|
 fn print_power_budget(power : @moonredfish.Resource) -> Unit {
   let summary = power.power_subsystem_summary() catch {
     _ => {
@@ -439,6 +462,16 @@ async fn main {
         }) {
         println(
           "  Battery \{battery.resource.uri} charge_state=\{reported(battery.charge_state)} reported_actual_Wh=\{reported(battery.capacity_actual_watt_hours)} rated_Wh=\{reported(battery.capacity_rated_watt_hours)} state_of_health_percent=\{reported_reading(battery.state_of_health_percent)} health=\{reported_health(battery.status)}",
+        )
+        print_protected_components(
+          "memory",
+          () => battery.protected_memory_links(),
+          components,
+        )
+        print_protected_components(
+          "controller",
+          () => battery.protected_storage_controller_links(),
+          components,
         )
         try battery.metrics(client) catch {
           error => println("    Battery metrics " + inventory_error(error))

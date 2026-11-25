@@ -323,6 +323,22 @@ excerpt for state of health is not a live sensor read.
 成员响应，不自动请求传感器或执行自检、校准、重置。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-battery-inventory)
 
+Use `battery.protected_memory_links()` and
+`battery.protected_storage_controller_links()` to inspect the declared components
+backed by a battery during power loss. These methods read the `Links` object
+locally and preserve declaration order. The snapshot example correlates exact URIs
+with the existing memory/controller inventory; a declared resource outside that
+inventory is not assumed unprotected or unavailable. Missing declarations do
+not prove chassis-wide protection. If a caller explicitly wants to read the
+components, `battery.protected_memory(client)` and
+`battery.protected_storage_controllers(client)` report readable items and
+failures keyed by URI.
+
+电池的 `Links.Memory` 和 `Links.StorageControllers` 声明断电时受保护的部件。
+示例只按完整 URI 关联已有快照，不额外读取、也不把未观察到的部件判为不可用。声明缺失不
+证明供电覆盖整个机箱；需要读取部件时可显式调用两个类型化入口，并逐 URI 查看失败。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#battery-protected-components)
+
 Use `battery.metrics(client)` to read the battery's advertised measurements.
 The charge percentage, stored charge (Ah) and stored energy (Wh) are declared
 measurements, not inferred from rated or actual capacity. C-rate, E-rate and

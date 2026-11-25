@@ -385,6 +385,13 @@ fn inventory_snapshot() -> Map[String, Json] {
         "EnergyStorageType": "Battery",
         "ChargeState": "Charging",
         "Metrics": link(battery_metrics),
+        "Links": {
+          "Memory": [
+            link(memory + "/dimm0"),
+            link(memory + "/outside-snapshot"),
+          ],
+          "StorageControllers": [link(controller)],
+        },
         "CapacityActualWattHours": 81,
         "CapacityRatedWattHours": 96,
         "StateOfHealthPercent": { "Reading": 84.5 },

@@ -213,6 +213,9 @@ def check_inventory(output):
     battery_inventory = [
         f'failed to retrieve some items: [{{"link":"{batteries}/unavailable","error":"HTTP 404"}}]',
         f"  Battery {batteries}/B charge_state=Charging reported_actual_Wh=81 rated_Wh=96 state_of_health_percent=84.5 health=OK",
+        "    Protected memory /redfish/v1/Systems/node/Memory/dimm0: read in this snapshot",
+        "    Protected memory /redfish/v1/Systems/node/Memory/outside-snapshot: not observed in this snapshot",
+        "    Protected controller /redfish/v1/Systems/node/Storage/array/Controllers/primary: read in this snapshot",
         f"    Battery metrics {batteries}/B/Telemetry/live",
         "      charge_percent=67.5 stored_charge_Ah=5.25 stored_energy_Wh=63 temperature_C=27.75",
         f"  Battery {batteries}/A charge_state=Idle reported_actual_Wh=0 rated_Wh=null state_of_health_percent=not reported health=Warning",

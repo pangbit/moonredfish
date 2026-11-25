@@ -960,6 +960,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerSubsystemBudgetSu
 python3 tools/test_packaged_inventory.py
 ```
 
+## Battery protected components
+
+[Redfish Battery v1.5.0](https://redfish.dmtf.org/schemas/v1/Battery.v1_5_0.json)
+defines the memory and storage-controller links for battery-backed components.
+The two synthetic explicit readers retain the same readable memory order and
+controller and key each unavailable component by its own URI. MoonRedfish
+also exposes the declaration without a GET. The packaged example links a
+previously read DIMM and controller and distinguishes a declared DIMM outside
+the snapshot from a failed read. No member is queried for that local join.
+[GoFish v0.27.0 Battery navigation](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/battery.go#L289-L297)
+
+```sh
+moon test battery_protection_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestBatteryProtectedComponents$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

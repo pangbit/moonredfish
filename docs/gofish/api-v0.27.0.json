@@ -463,6 +463,11 @@
       "summary": "PUBLIC-EVIDENCE.md#power-subsystem-budget",
       "review": "../INVENTORY.md",
       "scope": "Standard PowerSubsystem capacity, allocation and status read from the already-fetched resource. Watt values remain distinct; no budget change, member fetch, derived headroom, or vendor-specific malformed allocation coercion."
+    },
+    "readonly-89": {
+      "summary": "PUBLIC-EVIDENCE.md#battery-protected-components",
+      "review": "../INVENTORY.md",
+      "scope": "Battery.Links memory/controller declarations and explicit typed reads with partial failures. The snapshot joins known URIs locally and makes no implicit member request or chassis-wide protection claim."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -488,8 +493,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10236,
-      "P": 1344
+      "U": 10234,
+      "P": 1346
     }
   },
   "files": [
@@ -2038,11 +2043,11 @@
     {"path": "schemas/battery.go", "package": "schemas", "sha256": "b1d2ec545df8d0094815b6d9fd7832a5f45b65892502252b8f8411b27c8ebfcc", "schema": "http://redfish.dmtf.org/schemas/v1/Battery.v1_5_0.json", "release": "2025.3", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*Battery.Assembly", "signature": "func() (*Assembly, error)", "line": 300, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Battery.Calibrate", "signature": "func() (*TaskMonitorInfo, error)", "line": 255, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Battery.Memory", "signature": "func() ([]*Memory, error)", "line": 290, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Battery.Memory", "signature": "func() ([]*Memory, error)", "line": 290, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Battery::protected_memory_links; Battery::protected_memory", "evidence": "readonly-89"},
       {"kind": "method", "name": "*Battery.Metrics", "signature": "func() (*BatteryMetrics, error)", "line": 305, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Battery::metrics", "evidence": "readonly-81"},
       {"kind": "method", "name": "*Battery.Reset", "signature": "func(resetType ResetType) (*TaskMonitorInfo, error)", "line": 269, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Battery.SelfTest", "signature": "func() (*TaskMonitorInfo, error)", "line": 281, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Battery.StorageControllers", "signature": "func() ([]*StorageController, error)", "line": 295, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Battery.StorageControllers", "signature": "func() ([]*StorageController, error)", "line": 295, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Battery::protected_storage_controller_links; Battery::protected_storage_controllers", "evidence": "readonly-89"},
       {"kind": "method", "name": "*Battery.UnmarshalJSON", "signature": "func(b []byte) error", "line": 188, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Battery.Update", "signature": "func() error", "line": 231, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "type", "name": "Battery", "signature": "struct", "line": 59, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery", "evidence": "readonly-80"},
