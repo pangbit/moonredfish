@@ -233,18 +233,64 @@ fn print_connectors(
 }
 
 ///|
+priv struct CoolingTopologySnapshot {
+  by_uri : Map[String, @moonredfish.CoolingUnit]
+  failures : Map[String, Error]
+}
+
+///|
+fn print_chassis_cooling_links(
+  chassis : @moonredfish.ChassisInfo,
+  snapshot : CoolingTopologySnapshot,
+) -> Unit {
+  try chassis.cooling_unit_links() catch {
+    error => println("  Declared cooling unit links " + inventory_error(error))
+  } noraise {
+    Value(links) =>
+      for uri in links {
+        let observation = match
+          (snapshot.by_uri.get(uri), snapshot.failures.get(uri)) {
+          (Some(unit), _) =>
+            "snapshot type=\{reported(unit.equipment_type)} health=\{reported_health(unit.status)}"
+          (None, Some(error)) => inventory_error(error)
+          (None, None) => "outside this cooling unit snapshot"
+        }
+        println("  Declared contained cooling unit \{uri} \{observation}")
+      }
+    Missing | Null => ()
+  }
+}
+
+///|
 async fn print_cooling_units(
   client : @moonredfish.Client,
   category : String,
   inventory : @moonredfish.TypedCollection[@moonredfish.CoolingUnit],
+  snapshot : CoolingTopologySnapshot,
 ) -> Unit {
+  for uri, error in inventory.failures {
+    snapshot.failures[uri] = error
+  }
   for unit in readable(inventory) {
+    snapshot.by_uri[unit.resource.uri] = unit
     println(
       "  Cooling unit \{unit.resource.uri} collection=\{category} type=\{reported(unit.equipment_type)} health=\{reported_health(unit.status)}",
     )
     println(
       "    cooling_capacity_W=\{reported(unit.cooling_capacity_watts)} rated_thermal_loss_to_air_W=\{reported(unit.rated_thermal_loss_to_air_watts)} model=\{reported(unit.model)} firmware=\{reported(unit.firmware_version)}",
     )
+    try unit.chassis_links() catch {
+      error =>
+        println(
+          "    Declared containing chassis links " + inventory_error(error),
+        )
+    } noraise {
+      Value(links) =>
+        for uri in links {
+          println("    Declared containing chassis " + uri)
+        }
+      Missing | Null => ()
+    }
     print_component_assembly("Cooling unit assembly", "    ", async fn() {
       unit.assembly(client)
     })
@@ -297,6 +343,10 @@ async fn print_cooling_units(
 async fn main {
   let client = @moonredfish.Client::from_inventory(inventory_snapshot())
   let root = client.service_root()
+  let cooling_snapshot : CoolingTopologySnapshot = {
+    by_uri: Map([]),
+    failures: Map([]),
+  }
   try client.thermal_equipment(root) catch {
     error => println("Thermal equipment " + inventory_error(error))
   } noraise {
@@ -328,18 +378,30 @@ async fn main {
           cooling.secondary_coolant_connectors(client),
         )
       }
-      print_cooling_units(client, "CDUs", equipment.cdus(client))
+      print_cooling_units(
+        client,
+        "CDUs",
+        equipment.cdus(client),
+        cooling_snapshot,
+      )
       print_cooling_units(
         client,
         "HeatExchangers",
         equipment.heat_exchangers(client),
+        cooling_snapshot,
       )
       print_cooling_units(
         client,
         "ImmersionUnits",
         equipment.immersion_units(client),
+        cooling_snapshot,
       )
-      print_cooling_units(client, "RPUs", equipment.rpus(client))
+      print_cooling_units(
+        client,
+        "RPUs",
+        equipment.rpus(client),
+        cooling_snapshot,
+      )
     }
     Missing | Null => ()
   }
@@ -588,6 +650,7 @@ async fn main {
         }
       None => println("  No readable system declared this chassis")
     }
+    print_chassis_cooling_links(chassis, cooling_snapshot)
     try chassis.assembly(client) catch {
       error => println("  Assembly " + inventory_error(error))
     } noraise {

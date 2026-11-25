@@ -610,6 +610,18 @@ The reader does not fetch the excerpt sources, reservoir part catalog or filters
 健康分别保留，不推算现存液量，也不自动读取传感器、部件清单或滤芯。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#cooling-unit-reservoir-inventory)
 
+Use `chassis.cooling_unit_links()` or `unit.chassis_links()` to inspect
+physical containment declarations without requests. These declarations are
+not assumed to be symmetric or equivalent to `Links.CooledBy`. The offline
+example matches full unit URIs against cooling equipment already read and
+distinguishes an unsuccessful read from a URI outside that inventory. Call
+`chassis.cooling_units(client)` or `unit.chassis(client)` only to explicitly
+read the resources declared in that direction.
+
+按声明读取机箱与冷却单元的物理归属，不假定双向一致，不等同于“由谁冷却”。离线示例只按
+完整 URI 匹配已读清单，区分读取失败、未在本次清单中的对象，不为匹配额外访问资源。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#cooling-unit-containment)
+
 For physical containment, call `system.chassis_links()` on each system from
 `list_systems(root)`. It reads the declared `Links.Chassis` URIs from that
 system's response. Match those URIs against `chassis.resource.uri` from one

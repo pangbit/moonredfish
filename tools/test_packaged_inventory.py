@@ -93,6 +93,8 @@ def check_inventory(output):
         'failed to retrieve some items: [{"link":"/redfish/v1/ThermalEquipment/plant/LiquidModules/unavailable","error":"HTTP 404"}]',
         "  Cooling unit /redfish/v1/ThermalEquipment/plant/LiquidModules/B collection=CDUs type=CDU health=OK",
         "    cooling_capacity_W=24000 rated_thermal_loss_to_air_W=125 model=CDU-2 firmware=1.4.0",
+        "    Declared containing chassis /redfish/v1/Chassis/shared",
+        "    Declared containing chassis /redfish/v1/Chassis/outside",
         "    Cooling unit assembly /redfish/v1/ThermalEquipment/plant/LiquidModules/B/Parts/catalog reported_count=1",
         "      Part member=0 model=Demo liquid module FRU part_number=not reported sku=not reported health=not reported",
         "    Cooling unit environment /redfish/v1/ThermalEquipment/plant/LiquidModules/B/Telemetry/live",
@@ -120,6 +122,13 @@ def check_inventory(output):
     ]
     if "\n".join(thermal_equipment) + "\n" not in output:
         raise SystemExit("Unexpected reported thermal equipment inventory")
+    topology = [
+        "  Declared contained cooling unit /redfish/v1/ThermalEquipment/plant/LiquidModules/B snapshot type=CDU health=OK",
+        "  Declared contained cooling unit /redfish/v1/ThermalEquipment/plant/LiquidModules/unavailable HTTP 404",
+        "  Declared contained cooling unit /redfish/v1/ThermalEquipment/plant/Unlisted/B outside this cooling unit snapshot",
+    ]
+    if "\n".join(topology) + "\n" not in output or output.count(topology[0] + "\n") != 2:
+        raise SystemExit("Unexpected chassis cooling unit snapshot associations")
     pcie_chain = [
         "  PCIe device /redfish/v1/Chassis/rack/PCIeDevices/card",
         "    PCIe function /redfish/v1/Chassis/rack/PCIeDevices/card/PCIeFunctions/0",

@@ -1306,6 +1306,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestCoolingUnitReservoirIn
 python3 tools/test_packaged_inventory.py
 ```
 
+## Cooling unit containment
+
+[Redfish Chassis v1.28.0](https://redfish.dmtf.org/schemas/v1/Chassis.v1_28_0.json)
+and [CoolingUnit v1.5.0](https://redfish.dmtf.org/schemas/v1/CoolingUnit.v1_5_0.json)
+declare containment separately in each direction. Both reference readers
+follow only the selected links when asked and retain each unavailable URI.
+MoonRedfish's local link readers add no requests; the example displays two
+chassis declaring the same unit, an unavailable unit, and a different URI
+ending in the same local ID outside the cooling equipment snapshot. It does
+not infer a reverse edge or follow unrelated `CooledBy` links.
+[GoFish v0.27.0 Chassis.CoolingUnits](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/chassis.go#L857-L861),
+[CoolingUnit.Chassis](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/coolingunit.go#L304-L308)
+
+```sh
+moon test cooling_topology_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestDeclaredCoolingUnitContainment$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

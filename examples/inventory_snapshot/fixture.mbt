@@ -357,6 +357,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "PrimaryCoolantConnectors": link(unit_supply),
         "SecondaryCoolantConnectors": link(unit_return),
         "Reservoirs": link(unit_reservoirs),
+        "Links": { "Chassis": [link(shared), link(chassis + "/outside")] },
         "Status": { "Health": "OK" },
       },
     ),
@@ -669,6 +670,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "shared",
         "Status": { "Health": "OK" },
+        "Links": { "CoolingUnits": [link(cdus + "/B")] },
         "Sensors": link(shared_sensors),
       },
     ),
@@ -687,6 +689,10 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "rack",
         "Status": { "Health": "OK" },
+        "Links": {
+          "CoolingUnits": [link(cdus + "/B"), link(cdus + "/unavailable"), link(equipment + "/Unlisted/B")],
+          "CooledBy": [link(fans + "/B")],
+        },
         "PowerSubsystem": link(power),
         "ThermalSubsystem": link(thermal),
         "Assembly": link(rack_assembly),

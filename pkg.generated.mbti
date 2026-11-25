@@ -675,6 +675,8 @@ pub struct ChassisInfo {
   status : Field[Health]
 }
 pub async fn ChassisInfo::assembly(Self, Client) -> Field[Assembly]
+pub fn ChassisInfo::cooling_unit_links(Self) -> Field[Array[String]] raise RedfishError
+pub async fn ChassisInfo::cooling_units(Self, Client) -> TypedCollection[CoolingUnit]
 pub async fn ChassisInfo::leak_detectors(Self, Client) -> TypedCollection[LeakDetector]
 pub async fn ChassisInfo::network_adapters(Self, Client) -> TypedCollection[NetworkAdapter]
 pub async fn ChassisInfo::pcie_devices(Self, Client) -> TypedCollection[PCIeDevice]
@@ -926,6 +928,8 @@ pub struct CoolingUnit {
   status : Field[Health]
 }
 pub async fn CoolingUnit::assembly(Self, Client) -> Field[Assembly]
+pub async fn CoolingUnit::chassis(Self, Client) -> TypedCollection[ChassisInfo]
+pub fn CoolingUnit::chassis_links(Self) -> Field[Array[String]] raise RedfishError
 pub async fn CoolingUnit::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub async fn CoolingUnit::filters(Self, Client) -> TypedCollection[Filter]
 pub async fn CoolingUnit::leak_detection(Self, Client) -> Field[LeakDetection]
