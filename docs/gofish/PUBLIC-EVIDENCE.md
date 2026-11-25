@@ -1945,6 +1945,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestSwordfishStorageServic
 python3 tools/test_packaged_inventory.py
 ```
 
+## Chassis network adapter reported metrics
+
+[DMTF NetworkAdapterMetrics v1.1.0](https://redfish.dmtf.org/schemas/v1/NetworkAdapterMetrics.v1_1_0.json)
+defines nullable utilization percentages and separate integer adapter,
+unicast, multicast and NC-SI totals. Both MoonRedfish and
+[GoFish v0.27.0 NetworkAdapter.Metrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/networkadapter.go#L244-L247)
+follow the selected chassis adapter's explicit declaration and use an
+available expanded result once. The paired 64-bit test preserves reported
+RX bytes `9007199254740993` and TX bytes `9007199254740992` with
+independent NC-SI totals. The MoonRedfish tests distinguish zero, missing and
+null. No port or function is visited and no offered counter reset is run.
+
+```sh
+moon test network_adapter_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^(TestChassisDeclaredNetworkAdapterMetrics|TestNetworkAdapterInlineMetrics)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

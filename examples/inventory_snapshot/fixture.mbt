@@ -98,6 +98,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let adapters = rack + "/NetworkAdapters"
   let nic = adapters + "/0"
   let nic_assembly = nic + "/Parts/catalog"
+  let nic_metrics = nic + "/Telemetry/counters"
   let functions = device + "/PCIeFunctions"
   let power = rack + "/PowerSubsystem"
   let supplies = power + "/PowerSupplies"
@@ -952,7 +953,15 @@ fn inventory_snapshot() -> Map[String, Json] {
       },
     ),
     (adapters, collection([nic])),
-    (nic, { "Id": "nic", "Assembly": link(nic_assembly) }),
+    (nic, { "Id": "nic", "Assembly": link(nic_assembly), "Metrics":link(nic_metrics) }),
+    (
+      nic_metrics,
+      {
+        "CPUCorePercent":23.5,"HostBusRXPercent":0,"HostBusTXPercent":null,
+        "RXBytes":1048576,"TXBytes":524288,"RXUnicastFrames":16,"TXUnicastFrames":17,
+        "RXMulticastFrames":3,"TXMulticastFrames":0,"NCSIRXBytes":256,"NCSIRXFrames":2,"NCSITXBytes":null,
+      },
+    ),
     (
       pci_assembly,
       {

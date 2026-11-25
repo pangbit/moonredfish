@@ -1450,6 +1450,17 @@ the three resource URIs and the GET sequence for both clients.
 python3 -B tools/test_network_adapter_ports.py
 ```
 
+`adapter.metrics(client)` reads just that adapter's declared NIC metrics.
+CPU and host bus utilization remain separate from cumulative receive/transmit
+bytes, multicast and unicast frames, and NC-SI bytes and frames. Counters are
+signed 64-bit integer observations; the reader does not derive rates, sum or
+subtract the traffic categories, read ports or functions, or reset counters.
+
+`adapter.metrics(client)` 读取物理网卡自身明示的指标，区分 CPU、主机总线利用率、
+收发字节、单播和组播帧以及 NC-SI 计数。不按计数计算速率或合并流量类别，不读取端口、
+功能或执行重置。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-network-adapter-reported-metrics)
+
 | Client method / 方法 | Explicit owner link / 显式来源链接 |
 | --- | --- |
 | `storage(system)` | ComputerSystem.Storage collection |

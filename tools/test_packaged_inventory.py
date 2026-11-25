@@ -74,6 +74,14 @@ def check_inventory(output):
         'failed to retrieve some items: [{"link":"/redfish/v1/Systems/unavailable","error":"HTTP 404"}]',
         'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/unavailable","error":"HTTP 404"}]',
     ]
+    adapter_metrics = [
+        "  Network adapter metrics /redfish/v1/Chassis/rack/NetworkAdapters/0/Telemetry/counters",
+        "    cpu_percent=23.5 bus_rx_percent=0 bus_tx_percent=null",
+        "    rx_bytes=1048576 tx_bytes=524288 rx_unicast_frames=16 tx_unicast_frames=17 rx_multicast_frames=3 tx_multicast_frames=0",
+        "    ncsi_rx_bytes=256 ncsi_tx_bytes=null ncsi_rx_frames=2 ncsi_tx_frames=not reported",
+    ]
+    if "\n".join(adapter_metrics) + "\n" not in output:
+        raise SystemExit("Unexpected reported adapter, host bus or NC-SI metrics")
     thermal_equipment = [
         "Thermal equipment /redfish/v1/ThermalEquipment/plant health=OK",
         "  Cooling loop group Liquid Loop A health=Warning",

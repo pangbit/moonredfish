@@ -743,6 +743,11 @@
       "summary": "PUBLIC-EVIDENCE.md#swordfish-storage-service-reported-metrics",
       "review": "../INVENTORY.md",
       "scope": "Explicit Swordfish service-owned metrics with selected savings and already-reported I/O totals. No aggregation of subordinate resources, resets or writes."
+    },
+    "readonly-145": {
+      "summary": "PUBLIC-EVIDENCE.md#chassis-network-adapter-reported-metrics",
+      "review": "../INVENTORY.md",
+      "scope": "Read a selected chassis adapter's explicitly declared utilization and independent exact traffic counts. No port/function traversal, traffic inference or reset."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -768,8 +773,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9824,
-      "P": 1756
+      "U": 9808,
+      "P": 1772
     }
   },
   "files": [
@@ -7413,7 +7418,7 @@
       {"kind": "method", "name": "*NetworkAdapter.Assembly", "signature": "func() (*Assembly, error)", "line": 227, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "NetworkAdapter::assembly", "evidence": "readonly-93"},
       {"kind": "method", "name": "*NetworkAdapter.Certificates", "signature": "func() ([]*Certificate, error)", "line": 232, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*NetworkAdapter.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 240, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*NetworkAdapter.Metrics", "signature": "func() (*NetworkAdapterMetrics, error)", "line": 245, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*NetworkAdapter.Metrics", "signature": "func() (*NetworkAdapterMetrics, error)", "line": 245, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "NetworkAdapter.metrics", "evidence": "readonly-145"},
       {"kind": "method", "name": "*NetworkAdapter.NetworkDeviceFunctions", "signature": "func() ([]*NetworkDeviceFunction, error)", "line": 250, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*NetworkAdapter.NetworkPorts", "signature": "func() ([]*NetworkPort, error)", "line": 258, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*NetworkAdapter.Ports", "signature": "func() ([]*Port, error)", "line": 266, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -7502,29 +7507,29 @@
       {"kind": "field", "name": "VirtualizationOffload.SRIOV", "signature": "SRIOV", "line": 619, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "VirtualizationOffload.VirtualFunction", "signature": "VirtualFunction", "line": 622, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/networkadaptermetrics.go", "package": "schemas", "sha256": "cf67b886f39b78e3df4fd1260765cc908c4b6efba3fcc61a1dc52813618b9b37", "schema": "http://redfish.dmtf.org/schemas/v1/NetworkAdapterMetrics.v1_1_0.json", "release": "2024.1", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/networkadaptermetrics.go", "package": "schemas", "sha256": "cf67b886f39b78e3df4fd1260765cc908c4b6efba3fcc61a1dc52813618b9b37", "schema": "http://redfish.dmtf.org/schemas/v1/NetworkAdapterMetrics.v1_1_0.json", "release": "2024.1", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*NetworkAdapterMetrics.ResetMetrics", "signature": "func() (*TaskMonitorInfo, error)", "line": 112, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*NetworkAdapterMetrics.UnmarshalJSON", "signature": "func(b []byte) error", "line": 74, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "function", "name": "GetNetworkAdapterMetrics", "signature": "func(c Client, uri string) (*NetworkAdapterMetrics, error)", "line": 98, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "function", "name": "GetNetworkAdapterMetrics", "signature": "func(c Client, uri string) (*NetworkAdapterMetrics, error)", "line": 98, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client.get_network_adapter_metrics", "evidence": "readonly-145"},
       {"kind": "function", "name": "ListReferencedNetworkAdapterMetricss", "signature": "func(c Client, link string) ([]*NetworkAdapterMetrics, error)", "line": 104, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "type", "name": "NetworkAdapterMetrics", "signature": "struct", "line": 16, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkAdapterMetrics.CPUCorePercent", "signature": "*float64 `json:\",omitempty\"`", "line": 20, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "NetworkAdapterMetrics", "signature": "struct", "line": 16, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterMetrics (utilization and traffic counters only)", "evidence": "readonly-145"},
+      {"kind": "field", "name": "NetworkAdapterMetrics.CPUCorePercent", "signature": "*float64 `json:\",omitempty\"`", "line": 20, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterMetrics.cpu_core_percent", "evidence": "readonly-145"},
       {"kind": "embed", "name": "NetworkAdapterMetrics.Entity", "signature": "Entity", "line": 17, "state": "U", "acceptance": "A-API,A-EMBED"},
-      {"kind": "field", "name": "NetworkAdapterMetrics.HostBusRXPercent", "signature": "*float64 `json:\",omitempty\"`", "line": 24, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkAdapterMetrics.HostBusTXPercent", "signature": "*float64 `json:\",omitempty\"`", "line": 28, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkAdapterMetrics.NCSIRXBytes", "signature": "*int `json:\",omitempty\"`", "line": 31, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkAdapterMetrics.NCSIRXFrames", "signature": "*int `json:\",omitempty\"`", "line": 34, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkAdapterMetrics.NCSITXBytes", "signature": "*int `json:\",omitempty\"`", "line": 37, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkAdapterMetrics.NCSITXFrames", "signature": "*int `json:\",omitempty\"`", "line": 40, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NetworkAdapterMetrics.HostBusRXPercent", "signature": "*float64 `json:\",omitempty\"`", "line": 24, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterMetrics.host_bus_rx_percent", "evidence": "readonly-145"},
+      {"kind": "field", "name": "NetworkAdapterMetrics.HostBusTXPercent", "signature": "*float64 `json:\",omitempty\"`", "line": 28, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterMetrics.host_bus_tx_percent", "evidence": "readonly-145"},
+      {"kind": "field", "name": "NetworkAdapterMetrics.NCSIRXBytes", "signature": "*int `json:\",omitempty\"`", "line": 31, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterMetrics.ncsi_rx_bytes", "evidence": "readonly-145"},
+      {"kind": "field", "name": "NetworkAdapterMetrics.NCSIRXFrames", "signature": "*int `json:\",omitempty\"`", "line": 34, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterMetrics.ncsi_rx_frames", "evidence": "readonly-145"},
+      {"kind": "field", "name": "NetworkAdapterMetrics.NCSITXBytes", "signature": "*int `json:\",omitempty\"`", "line": 37, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterMetrics.ncsi_tx_bytes", "evidence": "readonly-145"},
+      {"kind": "field", "name": "NetworkAdapterMetrics.NCSITXFrames", "signature": "*int `json:\",omitempty\"`", "line": 40, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterMetrics.ncsi_tx_frames", "evidence": "readonly-145"},
       {"kind": "field", "name": "NetworkAdapterMetrics.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 42, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkAdapterMetrics.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 44, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkAdapterMetrics.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 48, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkAdapterMetrics.RXBytes", "signature": "*int `json:\",omitempty\"`", "line": 52, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkAdapterMetrics.RXMulticastFrames", "signature": "*int `json:\",omitempty\"`", "line": 55, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkAdapterMetrics.RXUnicastFrames", "signature": "*int `json:\",omitempty\"`", "line": 58, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkAdapterMetrics.TXBytes", "signature": "*int `json:\",omitempty\"`", "line": 62, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkAdapterMetrics.TXMulticastFrames", "signature": "*int `json:\",omitempty\"`", "line": 65, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkAdapterMetrics.TXUnicastFrames", "signature": "*int `json:\",omitempty\"`", "line": 68, "state": "U", "acceptance": "A-API,A-DATA"}
+      {"kind": "field", "name": "NetworkAdapterMetrics.RXBytes", "signature": "*int `json:\",omitempty\"`", "line": 52, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterMetrics.rx_bytes", "evidence": "readonly-145"},
+      {"kind": "field", "name": "NetworkAdapterMetrics.RXMulticastFrames", "signature": "*int `json:\",omitempty\"`", "line": 55, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterMetrics.rx_multicast_frames", "evidence": "readonly-145"},
+      {"kind": "field", "name": "NetworkAdapterMetrics.RXUnicastFrames", "signature": "*int `json:\",omitempty\"`", "line": 58, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterMetrics.rx_unicast_frames", "evidence": "readonly-145"},
+      {"kind": "field", "name": "NetworkAdapterMetrics.TXBytes", "signature": "*int `json:\",omitempty\"`", "line": 62, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterMetrics.tx_bytes", "evidence": "readonly-145"},
+      {"kind": "field", "name": "NetworkAdapterMetrics.TXMulticastFrames", "signature": "*int `json:\",omitempty\"`", "line": 65, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterMetrics.tx_multicast_frames", "evidence": "readonly-145"},
+      {"kind": "field", "name": "NetworkAdapterMetrics.TXUnicastFrames", "signature": "*int `json:\",omitempty\"`", "line": 68, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterMetrics.tx_unicast_frames", "evidence": "readonly-145"}
     ]},
     {"path": "schemas/networkdevicefunction.go", "package": "schemas", "sha256": "bc07a484b79538f4c7a47726ff6fb9c6bf83f1ac1db99e0e134ddb6bb13f9c0c", "schema": "http://redfish.dmtf.org/schemas/v1/NetworkDeviceFunction.v1_11_1.json", "release": "2025.2", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
       {"kind": "method", "name": "*Ethernet.EthernetInterfaces", "signature": "func(client Client) (*EthernetInterface, error)", "line": 461, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

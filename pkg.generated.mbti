@@ -768,6 +768,7 @@ pub async fn Client::get_memory_metrics(Self, String) -> MemoryMetrics
 pub async fn Client::get_message_registry_file(Self, String) -> MessageRegistryFile
 pub async fn Client::get_metric_definition(Self, String) -> MetricDefinition
 pub async fn Client::get_metric_report_definition(Self, String) -> MetricReportDefinition
+pub async fn Client::get_network_adapter_metrics(Self, String) -> NetworkAdapterMetrics
 pub async fn[T] Client::get_objects(Self, Array[String], (Resource) -> T raise RedfishError) -> TypedCollection[T]
 pub async fn Client::get_outlet(Self, String) -> Outlet
 pub async fn Client::get_outlet_group(Self, String) -> OutletGroup
@@ -1581,7 +1582,25 @@ pub struct NetworkAdapter {
   status : Field[Health]
 }
 pub async fn NetworkAdapter::assembly(Self, Client) -> Field[Assembly]
+pub async fn NetworkAdapter::metrics(Self, Client) -> Field[NetworkAdapterMetrics]
 pub async fn NetworkAdapter::ports(Self, Client) -> TypedCollection[Port]
+
+pub struct NetworkAdapterMetrics {
+  resource : Resource
+  cpu_core_percent : Field[Double]
+  host_bus_rx_percent : Field[Double]
+  host_bus_tx_percent : Field[Double]
+  rx_bytes : Field[Int64]
+  tx_bytes : Field[Int64]
+  rx_unicast_frames : Field[Int64]
+  tx_unicast_frames : Field[Int64]
+  rx_multicast_frames : Field[Int64]
+  tx_multicast_frames : Field[Int64]
+  ncsi_rx_bytes : Field[Int64]
+  ncsi_tx_bytes : Field[Int64]
+  ncsi_rx_frames : Field[Int64]
+  ncsi_tx_frames : Field[Int64]
+}
 
 pub struct NvmeEnduranceGroupWarnings {
   namespaces_read_only : Field[Bool]
@@ -2018,6 +2037,7 @@ pub fn Resource::metric_definition(Self) -> MetricDefinition raise RedfishError
 pub fn Resource::metric_report(Self) -> MetricReport raise RedfishError
 pub fn Resource::metric_report_definition(Self) -> MetricReportDefinition raise RedfishError
 pub fn Resource::network_adapter(Self) -> NetworkAdapter raise RedfishError
+pub fn Resource::network_adapter_metrics(Self) -> NetworkAdapterMetrics raise RedfishError
 pub fn Resource::outlet(Self) -> Outlet raise RedfishError
 pub fn Resource::outlet_group(Self) -> OutletGroup raise RedfishError
 pub fn Resource::pcie_device(Self) -> PCIeDevice raise RedfishError

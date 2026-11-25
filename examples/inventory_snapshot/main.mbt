@@ -1222,6 +1222,23 @@ async fn main {
       adapter in context.members(chassis.network_adapters(client), adapter => {
         Some(adapter.resource)
       }) {
+      try adapter.metrics(client) catch {
+        error => println("  Network adapter metrics " + inventory_error(error))
+      } noraise {
+        Value(metrics) => {
+          println("  Network adapter metrics " + metrics.resource.uri)
+          println(
+            "    cpu_percent=\{reported(metrics.cpu_core_percent)} bus_rx_percent=\{reported(metrics.host_bus_rx_percent)} bus_tx_percent=\{reported(metrics.host_bus_tx_percent)}",
+          )
+          println(
+            "    rx_bytes=\{reported(metrics.rx_bytes)} tx_bytes=\{reported(metrics.tx_bytes)} rx_unicast_frames=\{reported(metrics.rx_unicast_frames)} tx_unicast_frames=\{reported(metrics.tx_unicast_frames)} rx_multicast_frames=\{reported(metrics.rx_multicast_frames)} tx_multicast_frames=\{reported(metrics.tx_multicast_frames)}",
+          )
+          println(
+            "    ncsi_rx_bytes=\{reported(metrics.ncsi_rx_bytes)} ncsi_tx_bytes=\{reported(metrics.ncsi_tx_bytes)} ncsi_rx_frames=\{reported(metrics.ncsi_rx_frames)} ncsi_tx_frames=\{reported(metrics.ncsi_tx_frames)}",
+          )
+        }
+        Missing | Null => ()
+      }
       print_component_assembly("Network adapter assembly", "  ", async fn() {
         adapter.assembly(client)
       })
