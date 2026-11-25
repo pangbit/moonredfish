@@ -11,6 +11,7 @@ fn collection(uris : Array[String]) -> Json {
 ///|
 fn inventory_snapshot() -> Map[String, Json] {
   let telemetry = "/redfish/v1/TelemetryService"
+  let reports = telemetry + "/Archive/current"
   let equipment = "/redfish/v1/ThermalEquipment/plant"
   let equipment_loops = equipment + "/CoolingLoops"
   let cdus = equipment + "/LiquidModules"
@@ -240,10 +241,35 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "telemetry",
         "ServiceEnabled": false,
         "MinCollectionInterval": "PT5.25S",
-        "MaxReports": 0,
+        "MaxReports": 8,
         "Status": { "State": "Disabled", "Health": "Warning" },
-        "MetricReports": link(telemetry + "/Archive/current"),
+        "MetricReports": link(reports),
         "MetricReportDefinitions": link(telemetry + "/Policy/definitions"),
+      },
+    ),
+    (
+      reports,
+      {
+        "Members": [{
+          "@odata.id": Json::string(reports + "/B"),
+          "Id": "B",
+          "Timestamp": "2026-01-06T10:00:00Z",
+          "MetricReportDefinition": link(telemetry + "/Policy/definitions/d1"),
+          "MetricValues": [
+            {"MetricId":"counter", "MetricProperty": Json::string(rack + "/Sensors/flow#/Reading"), "MetricValue":"9007199254740993", "Timestamp":"2026-01-06T09:02:00Z"},
+            {"MetricId":"counter", "MetricProperty": Json::string(rack + "/Sensors/flow#/Reading"), "MetricValue":"9007199254740992", "Timestamp":"2026-01-06T09:00:00Z"},
+            {"MetricId":"null-text", "MetricValue":"null", "Timestamp":"2026-01-06T09:01:00Z"},
+            {"MetricId":"json-null", "MetricValue":null, "Timestamp":null},
+            {"MetricId":"not-reported"},
+          ],
+        }, link(reports + "/unclassified")],
+        "Members@odata.nextLink": Json::string(reports + "?$skiptoken=second"),
+      },
+    ),
+    (
+      reports + "?$skiptoken=second",
+      {
+        "Members": [{ "@odata.id": Json::string(reports + "/A"), "Id": "A", "Timestamp": null, "MetricValues": [] }],
       },
     ),
     (

@@ -141,11 +141,19 @@ def check_inventory(output):
     if "\n".join(thermal_equipment) + "\n" not in output:
         raise SystemExit("Unexpected reported thermal equipment inventory")
     telemetry_service = [
-        "Telemetry service /redfish/v1/TelemetryService enabled=false min_collection_interval=PT5.25S max_reports=0 health=Warning",
+        "Telemetry service /redfish/v1/TelemetryService enabled=false min_collection_interval=PT5.25S max_reports=8 health=Warning",
         "  declared_metric_reports=/redfish/v1/TelemetryService/Archive/current declared_metric_report_definitions=/redfish/v1/TelemetryService/Policy/definitions",
+        "  Inline metric report /redfish/v1/TelemetryService/Archive/current/B report_timestamp=2026-01-06T10:00:00Z declared_definition=/redfish/v1/TelemetryService/Policy/definitions/d1",
+        '    metric=counter value="9007199254740993" sample_timestamp=2026-01-06T09:02:00Z property=/redfish/v1/Chassis/rack/Sensors/flow#/Reading',
+        '    metric=counter value="9007199254740992" sample_timestamp=2026-01-06T09:00:00Z property=/redfish/v1/Chassis/rack/Sensors/flow#/Reading',
+        '    metric=null-text value="null" sample_timestamp=2026-01-06T09:01:00Z property=not reported',
+        "    metric=json-null value=null sample_timestamp=null property=not reported",
+        "    metric=not-reported value=not reported sample_timestamp=not reported property=not reported",
+        "  Declared metric report /redfish/v1/TelemetryService/Archive/current/unclassified inline report not supplied",
+        "  Inline metric report /redfish/v1/TelemetryService/Archive/current/A report_timestamp=null declared_definition=not reported",
     ]
     if "\n".join(telemetry_service) + "\n" not in output:
-        raise SystemExit("Unexpected telemetry service capabilities or declared report links")
+        raise SystemExit("Unexpected telemetry capabilities or ordered existing report values")
     topology = [
         "  Declared contained cooling unit /redfish/v1/ThermalEquipment/plant/LiquidModules/B snapshot type=CDU health=OK",
         "  Declared contained cooling unit /redfish/v1/ThermalEquipment/plant/LiquidModules/unavailable HTTP 404",

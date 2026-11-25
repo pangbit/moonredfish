@@ -8,6 +8,15 @@ fn[T : Show] reported(field : @moonredfish.Field[T]) -> String {
 }
 
 ///|
+fn reported_metric_text(field : @moonredfish.Field[String]) -> String {
+  match field {
+    Value(value) => Json::string(value).stringify()
+    Missing => "not reported"
+    Null => "null"
+  }
+}
+
+///|
 fn reported_reading(
   field : @moonredfish.Field[@moonredfish.SensorReading],
 ) -> String {
@@ -418,6 +427,22 @@ async fn main {
       println(
         "  declared_metric_reports=\{reported(service.metric_reports_uri)} declared_metric_report_definitions=\{reported(service.metric_report_definitions_uri)}",
       )
+      for entry in readable(service.metric_report_entries(client)) {
+        guard entry.inline_report is Value(report) else {
+          println(
+            "  Declared metric report \{entry.uri} inline report not supplied",
+          )
+          continue
+        }
+        println(
+          "  Inline metric report \{entry.uri} report_timestamp=\{reported(report.timestamp)} declared_definition=\{reported(report.metric_report_definition_uri)}",
+        )
+        for metric in report.metric_values.value().unwrap_or([]) {
+          println(
+            "    metric=\{reported(metric.metric_id)} value=\{reported_metric_text(metric.value)} sample_timestamp=\{reported(metric.timestamp)} property=\{reported(metric.metric_property)}",
+          )
+        }
+      }
     }
     Missing | Null => ()
   }

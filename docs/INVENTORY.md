@@ -544,6 +544,21 @@ sampling or subscribing to events.
 生成报表、修改采样或订阅事件。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#service-root-telemetry-summary)
 
+Use `telemetry.metric_report_entries(client)` separately to list the declared
+report collection and its continuation pages. Data already inlined by the
+service is decoded locally; a link-only entry is not a report read. The SDK
+does not request expansion or fetch report members because a member GET can
+generate a report for an `OnRequest` definition. Use `Resource::metric_report`
+to decode data already available in a saved snapshot. Sample and report
+timestamps stay independent, repeated samples stay ordered, and exact text,
+JSON null and missing values remain distinct. Definitions and source pointers
+are metadata only.
+
+`telemetry.metric_report_entries(client)` 仅请求报表清单及续页，解析服务已内联的内容。
+`OnRequest` 报表单项 GET 可能触发生成，因此只列链接，不访问成员，不请求展开。已保存报表可本地
+解析，保留报表和样本各自的时间、重复样本、原始文本、JSON 空值和未上报。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#inline-telemetry-metric-reports)
+
 A service-wide thermal equipment summary can be obtained with
 `client.thermal_equipment(root)` when the service root declares it.
 This reports equipment health and the declared cooling-loop redundancy

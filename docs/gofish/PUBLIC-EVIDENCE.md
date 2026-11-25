@@ -1392,6 +1392,27 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestServiceRootTelemetrySu
 python3 tools/test_packaged_inventory.py
 ```
 
+## Inline telemetry metric reports
+
+[Redfish MetricReport v1.5.2](https://redfish.dmtf.org/schemas/v1/MetricReport.v1_5_2.json)
+allows reported value text or JSON null and treats sample timestamps
+independently of report creation. MoonRedfish reads collection pages only,
+preserving service order and link-only URIs without requesting expansion.
+Both local decoders preserve repeated ID/pointer samples with distinct
+timestamps, adjacent large integer strings, `"null"`, arrays and booleans.
+MoonRedfish additionally distinguishes JSON null from an absent sample value.
+[Redfish MetricReportDefinition v1.4.7](https://redfish.dmtf.org/schemas/v1/MetricReportDefinition.v1_4_7.json)
+specifies that a member GET can generate an `OnRequest` report. No report
+member, definition or property pointer is fetched here. The reference
+compares data decoding, not GoFish's member navigation.
+[GoFish v0.27.0 MetricReport](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/metricreport.go#L14-L63)
+
+```sh
+moon test metric_report_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestInlineTelemetryMetricReportValues$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

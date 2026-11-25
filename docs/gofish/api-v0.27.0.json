@@ -588,6 +588,11 @@
       "summary": "PUBLIC-EVIDENCE.md#service-root-telemetry-summary",
       "review": "../INVENTORY.md",
       "scope": "Explicit service-root TelemetryService metadata; reported enablement, minimum interval, count, health and declared report URIs without reading collections or writing."
+    },
+    "readonly-114": {
+      "summary": "PUBLIC-EVIDENCE.md#inline-telemetry-metric-reports",
+      "review": "../INVENTORY.md",
+      "scope": "Collection pages only; already-inline or saved report decoding with independent timestamps, repeated ordered samples and exact text. No expansion, member or definition GET."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -613,8 +618,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10033,
-      "P": 1547
+      "U": 10025,
+      "P": 1555
     }
   },
   "files": [
@@ -7174,28 +7179,28 @@
       {"kind": "field", "name": "Wildcard.Name", "signature": "string", "line": 294, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Wildcard.Values", "signature": "[]string", "line": 297, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/metricreport.go", "package": "schemas", "sha256": "c8eda4d46a075f4feff69655734132b3454fbc9ed479f1ab4db25d7fec3dd72a", "schema": "http://redfish.dmtf.org/schemas/v1/MetricReport.v1_5_2.json", "release": "2022.2", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/metricreport.go", "package": "schemas", "sha256": "c8eda4d46a075f4feff69655734132b3454fbc9ed479f1ab4db25d7fec3dd72a", "schema": "http://redfish.dmtf.org/schemas/v1/MetricReport.v1_5_2.json", "release": "2022.2", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*MetricReport.MetricReportDefinition", "signature": "func() (*MetricReportDefinition, error)", "line": 87, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*MetricReport.UnmarshalJSON", "signature": "func(b []byte) error", "line": 55, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*MetricValue.MetricDefinition", "signature": "func(client Client) (*MetricDefinition, error)", "line": 149, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*MetricValue.UnmarshalJSON", "signature": "func(b []byte) error", "line": 128, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "function", "name": "GetMetricReport", "signature": "func(c Client, uri string) (*MetricReport, error)", "line": 76, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "function", "name": "ListReferencedMetricReports", "signature": "func(c Client, link string) ([]*MetricReport, error)", "line": 82, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "type", "name": "MetricReport", "signature": "struct", "line": 18, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "MetricReport", "signature": "struct", "line": 18, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MetricReport", "evidence": "readonly-114"},
       {"kind": "field", "name": "MetricReport.Context", "signature": "string", "line": 25, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "embed", "name": "MetricReport.Entity", "signature": "Entity", "line": 19, "state": "U", "acceptance": "A-API,A-EMBED"},
-      {"kind": "field", "name": "MetricReport.MetricValues", "signature": "[]MetricValue", "line": 31, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "MetricReport.MetricValues", "signature": "[]MetricValue", "line": 31, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MetricReport.metric_values", "evidence": "readonly-114"},
       {"kind": "field", "name": "MetricReport.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 33, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MetricReport.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 35, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MetricReport.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 39, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MetricReport.ReportSequence", "signature": "string", "line": 47, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MetricReport.Timestamp", "signature": "string", "line": 51, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "MetricValue", "signature": "struct", "line": 93, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MetricValue.MetricID", "signature": "string `json:\"MetricId\"`", "line": 103, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MetricValue.MetricProperty", "signature": "string", "line": 108, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MetricValue.MetricValue", "signature": "string", "line": 115, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "MetricReport.Timestamp", "signature": "string", "line": 51, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MetricReport.timestamp", "evidence": "readonly-114"},
+      {"kind": "type", "name": "MetricValue", "signature": "struct", "line": 93, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MetricValue", "evidence": "readonly-114"},
+      {"kind": "field", "name": "MetricValue.MetricID", "signature": "string `json:\"MetricId\"`", "line": 103, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MetricValue.metric_id", "evidence": "readonly-114"},
+      {"kind": "field", "name": "MetricValue.MetricProperty", "signature": "string", "line": 108, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MetricValue.metric_property", "evidence": "readonly-114"},
+      {"kind": "field", "name": "MetricValue.MetricValue", "signature": "string", "line": 115, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MetricValue.value", "evidence": "readonly-114"},
       {"kind": "field", "name": "MetricValue.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 121, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MetricValue.Timestamp", "signature": "string", "line": 124, "state": "U", "acceptance": "A-API,A-DATA"}
+      {"kind": "field", "name": "MetricValue.Timestamp", "signature": "string", "line": 124, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MetricValue.timestamp", "evidence": "readonly-114"}
     ]},
     {"path": "schemas/metricreportdefinition.go", "package": "schemas", "sha256": "629af059143deecb8f3f633296745e5cc1af7031495f98e565b72baae8917ecc", "schema": "http://redfish.dmtf.org/schemas/v1/MetricReportDefinition.v1_4_7.json", "release": "2020.4", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
       {"kind": "method", "name": "*MetricReportDefinition.MetricReport", "signature": "func() (*MetricReport, error)", "line": 258, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
