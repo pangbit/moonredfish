@@ -700,6 +700,19 @@ fn print_capacity_sources(
 }
 
 ///|
+fn print_volume_providing_pool(
+  volume : @moonredfish.Volume,
+  indent : String,
+) -> Unit {
+  try volume.providing_storage_pool_uri() catch {
+    error => println(indent + "Volume providing pool " + inventory_error(error))
+  } noraise {
+    Value(uri) => println(indent + "Declared providing pool " + uri)
+    Missing | Null => ()
+  }
+}
+
+///|
 fn print_volume_replication(
   volume : @moonredfish.Volume,
   indent : String,
@@ -1485,6 +1498,7 @@ async fn main {
       println(
         "  Service volume \{volume.resource.uri} capacity_bytes=\{reported(volume.capacity_bytes)} raid=\{reported(volume.raid_type)} volume_type=\{reported(volume.volume_type)}",
       )
+      print_volume_providing_pool(volume, "    ")
       print_volume_replication(volume, "    ")
       print_capacity_sources(
         "    ",
@@ -1836,6 +1850,7 @@ async fn main {
         println(
           "    Volume \{volume.resource.uri} \{reported(volume.raid_type)}",
         )
+        print_volume_providing_pool(volume, "      ")
         print_volume_replication(volume, "      ")
         print_capacity_sources(
           "      ",

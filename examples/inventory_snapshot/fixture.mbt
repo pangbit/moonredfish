@@ -490,7 +490,10 @@ fn inventory_snapshot() -> Map[String, Json] {
             "ProvidingPools": link(service_pools + "/unrequested-volume-source-pools"),
           },
         ],
-        "Links": { "Drives": [link(service_media + "/disk0")] },
+        "Links": {
+          "Drives": [link(service_media + "/disk0")],
+          "ProvidingStoragePool": link(service_pools + "/B"),
+        },
       },
     ),
     (
@@ -1435,6 +1438,7 @@ fn inventory_snapshot() -> Map[String, Json] {
           "Drives": [link(disk + "0"), link(disk + "1")],
           "DedicatedSpareDrives": [link(spare)],
           "Controllers": [link(controller)],
+          "ProvidingStoragePool": link(local_pools + "/B"),
         },
       },
     ),

@@ -37,3 +37,24 @@ pub async fn StoragePool::allocated_pools(
   let navigation = { ..client, default_query_options: [], }
   navigation.get_collection_objects(uri, Resource::storage_pool)
 }
+
+///|
+/// Returns the providing pool declared by this volume, without inferring allocation.
+pub fn Volume::providing_storage_pool_uri(
+  self : Volume,
+) -> Field[String] raise RedfishError {
+  nested_field(self.resource.json, "Links", "ProvidingStoragePool", link_uri)
+}
+
+///|
+/// Reads this volume's declared providing pool, without opening its other links.
+pub async fn Volume::providing_storage_pool(
+  self : Volume,
+  client : Client,
+) -> Field[StoragePool] {
+  match self.providing_storage_pool_uri() {
+    Missing => Missing
+    Null => Null
+    Value(uri) => Value(client.get_storage_pool(uri))
+  }
+}

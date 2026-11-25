@@ -1073,6 +1073,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-storage-pool-replication-and-replacement-count",
       "review": "../INVENTORY.md",
       "scope": "Pool replication and replacement-source count as independent reports"
+    },
+    "readonly-211": {
+      "summary": "PUBLIC-EVIDENCE.md#volume-declared-providing-storage-pool",
+      "review": "../INVENTORY.md",
+      "scope": "Optional single providing pool summary from only the volume's link"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1098,8 +1103,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9547,
-      "P": 2033
+      "U": 9546,
+      "P": 2034
     }
   },
   "files": [
@@ -12850,7 +12855,7 @@
       {"kind": "method", "name": "*Volume.Metrics", "signature": "func() (*VolumeMetrics, error)", "line": 1089, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Volume.metrics", "evidence": "readonly-141"},
       {"kind": "method", "name": "*Volume.OwningStorageResource", "signature": "func() (*Storage, error)", "line": 1037, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Volume.OwningStorageService", "signature": "func() (*StorageService, error)", "line": 1045, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Volume.ProvidingStoragePool", "signature": "func() (*StoragePool, error)", "line": 1053, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Volume.ProvidingStoragePool", "signature": "func() (*StoragePool, error)", "line": 1053, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Volume::providing_storage_pool", "evidence": "readonly-211"},
       {"kind": "method", "name": "*Volume.RemoveReplicaRelationship", "signature": "func(deleteTargetVolume bool, targetVolume string) (*TaskMonitorInfo, error)", "line": 910, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Volume.ResumeReplication", "signature": "func(targetVolume string) (*TaskMonitorInfo, error)", "line": 927, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Volume.ReverseReplicationRelationship", "signature": "func(targetVolume string) (*TaskMonitorInfo, error)", "line": 942, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

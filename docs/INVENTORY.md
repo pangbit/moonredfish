@@ -1348,6 +1348,17 @@ throughput or invokes a reset.
 内嵌统计出错不影响已报告的节省量和错误数。不读取旧池级统计补值，不执行重置。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-pool-reported-metrics) · [I/O 统计对照](gofish/PUBLIC-EVIDENCE.md#swordfish-pool-io-statistics)
 
+`volume.providing_storage_pool_uri()` reports the volume's
+`Links.ProvidingStoragePool` declaration, independently of capacity
+rows and reverse allocation lists. The offline snapshot shows the
+declaration without requesting the target. When asked explicitly,
+`volume.providing_storage_pool(client)` reads just that pool summary;
+a missing target reports its 404 rather than selecting a substitute.
+
+卷关联的提供池只取 `Links.ProvidingStoragePool` 声明，不反查分配列表或容量来源。
+快照只显示地址；显式读取才访问这个池，目标 404 不替换。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#volume-declared-providing-storage-pool)
+
 `volume.capacity_sources()` reports the selected volume's supplied
 capacity-source rows and exact bytes. `capacity_sources_count()` reads its
 separately reported total. The example preserves both service and

@@ -3136,6 +3136,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestStoragePool(ReportsRep
 python3 tools/test_packaged_inventory.py
 ```
 
+## Volume declared providing storage pool
+
+[Swordfish Volume v1.10.2](https://redfish.dmtf.org/schemas/swordfish/v1/Volume.v1_10_2.json)
+and [pinned GoFish](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/volume.go#L1052-L1058)
+use the explicit `Links.ProvidingStoragePool` singleton. A selected
+summary is read only on an explicit call, carries exact reported
+capacity bytes, and retains a target 404. Both clients avoid source
+arrays, reverse allocation, and similarly named top-level keys.
+MoonRedfish distinguishes missing and null; GoFish returns nil for
+both. The offline snapshot displays the different service and
+system declarations without adding a provider read.
+
+```sh
+moon test volume_providing_pool_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReadDeclaredProvidingPool|ProvidingPoolDoesNotFallBack)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

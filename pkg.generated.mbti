@@ -2918,6 +2918,8 @@ pub async fn Volume::controllers(Self, Client) -> TypedCollection[StorageControl
 pub async fn Volume::dedicated_spare_drives(Self, Client) -> TypedCollection[Drive]
 pub async fn Volume::drives(Self, Client) -> TypedCollection[Drive]
 pub async fn Volume::metrics(Self, Client) -> Field[VolumeMetrics]
+pub async fn Volume::providing_storage_pool(Self, Client) -> Field[StoragePool]
+pub fn Volume::providing_storage_pool_uri(Self) -> Field[String] raise RedfishError
 pub fn Volume::remote_replica_target_uris(Self) -> Field[Array[Field[String]]] raise RedfishError
 pub fn Volume::replica_target_uris(Self) -> Field[Array[String]] raise RedfishError
 pub fn Volume::replica_targets_count(Self) -> Field[Int64] raise RedfishError
