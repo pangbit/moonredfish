@@ -840,6 +840,15 @@ async fn main {
         Missing => println("    capacity not reported")
         Null => println("    capacity null")
       }
+      let allocated = pool.allocated_volumes_uri()
+      println("    declared_allocated_volumes=\{reported(allocated)}")
+      if allocated is Value(_) {
+        for volume in readable(pool.allocated_volumes(client)) {
+          println(
+            "    Allocated volume \{volume.resource.uri} capacity_bytes=\{reported(volume.capacity_bytes)} raid=\{reported(volume.raid_type)} volume_type=\{reported(volume.volume_type)}",
+          )
+        }
+      }
     }
   }
   let systems_by_chassis : Map[String, Array[String]] = Map([])

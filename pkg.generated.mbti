@@ -2264,6 +2264,8 @@ pub struct StoragePool {
   capacity : Field[StoragePoolCapacity]
   status : Field[Health]
 }
+pub async fn StoragePool::allocated_volumes(Self, Client) -> TypedCollection[Volume]
+pub fn StoragePool::allocated_volumes_uri(Self) -> Field[String] raise RedfishError
 
 pub struct StoragePoolCapacity {
   data : Field[StorageCapacityInfo]

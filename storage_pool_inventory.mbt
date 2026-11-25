@@ -69,3 +69,24 @@ pub async fn StorageService::storage_pools(
   let navigation = { ..client, default_query_options: [], }
   navigation.get_collection_objects(self.storage_pools_uri.value().unwrap_or(""), Resource::storage_pool)
 }
+
+///|
+/// Returns the pool's own collection declaration, not the service-wide volumes.
+pub fn StoragePool::allocated_volumes_uri(
+  self : StoragePool,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "AllocatedVolumes", link_uri)
+}
+
+///|
+/// Lists volumes already reported as allocated from this pool.
+pub async fn StoragePool::allocated_volumes(
+  self : StoragePool,
+  client : Client,
+) -> TypedCollection[Volume] {
+  let navigation = { ..client, default_query_options: [], }
+  navigation.get_collection_objects(
+    self.allocated_volumes_uri().value().unwrap_or(""),
+    Resource::volume,
+  )
+}

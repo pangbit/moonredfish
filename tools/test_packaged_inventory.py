@@ -227,8 +227,13 @@ def check_inventory(output):
         "    data allocated_bytes=1073741824 consumed_bytes=536870912 guaranteed_bytes=0 provisioned_bytes=null",
         "    metadata allocated_bytes=not reported consumed_bytes=32 guaranteed_bytes=not reported provisioned_bytes=not reported",
         "    snapshot null",
+        "    declared_allocated_volumes=/redfish/v1/StorageServices/catalog/B/Pools/B/Allocated",
+        'failed to retrieve some items: [{"link":"/redfish/v1/StorageServices/catalog/B/Pools/B/Allocated/unavailable","error":"HTTP 404"}]',
+        "    Allocated volume /redfish/v1/StorageServices/catalog/B/Exports/disk0 capacity_bytes=536870912 raid=RAID1 volume_type=Mirrored",
+        "    Allocated volume /redfish/v1/StorageServices/catalog/B/Pools/B/Allocated/disk1 capacity_bytes=null raid=not reported volume_type=VendorLayout",
         "  Storage pool /redfish/v1/StorageServices/catalog/B/Pools/A health=not reported",
         "    capacity null",
+        "    declared_allocated_volumes=null",
         "Storage service /redfish/v1/StorageServices/catalog/A health=Warning health_rollup=not reported",
         "  declared_drives=not reported declared_storage_pools=null declared_volumes=not reported",
     ]
@@ -565,7 +570,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 33:
+    if missing or output.count("failed to retrieve some items:") != 34:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

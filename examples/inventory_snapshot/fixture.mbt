@@ -14,6 +14,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let service_media = storage_services + "/B/Media"
   let service_exports = storage_services + "/B/Exports"
   let service_pools = storage_services + "/B/Pools"
+  let pool_volumes = service_pools + "/B/Allocated"
   let registries = "/redfish/v1/Registries/catalog"
   let job_service = "/redfish/v1/JobService"
   let jobs = job_service + "/History/current"
@@ -305,14 +306,23 @@ fn inventory_snapshot() -> Map[String, Json] {
     (
       service_pools + "/B",
       {
-        "Id":"B", "Status":{"Health":"Warning"},
+        "Id":"B", "Status":{"Health":"Warning"}, "AllocatedVolumes":link(pool_volumes),
         "Capacity": {
           "Data": {"AllocatedBytes":1073741824, "ConsumedBytes":536870912, "GuaranteedBytes":0, "ProvisionedBytes":null},
           "Metadata": {"ConsumedBytes":32}, "Snapshot":null, "IsThinProvisioned":false,
         },
       },
     ),
-    (service_pools + "/A", {"Id":"A", "Capacity":null}),
+    (service_pools + "/A", {"Id":"A", "Capacity":null, "AllocatedVolumes":null}),
+    (
+      pool_volumes,
+      {
+        "Members": [link(service_exports + "/disk0"), link(pool_volumes + "/unavailable")],
+        "Members@odata.nextLink": Json::string(pool_volumes + "?cursor=second"),
+      },
+    ),
+    (pool_volumes + "?cursor=second", collection([pool_volumes + "/disk1"])),
+    (pool_volumes + "/disk1", {"Id":"disk1", "CapacityBytes":null, "VolumeType":"VendorLayout"}),
     (
       registries,
       {

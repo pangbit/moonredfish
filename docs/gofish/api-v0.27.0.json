@@ -708,6 +708,11 @@
       "summary": "PUBLIC-EVIDENCE.md#offline-exact-drive-capacity",
       "review": "../INVENTORY.md",
       "scope": "Independently decode original nonnegative Int64 drive capacity tokens. Legacy typed Drive and collection limits are unchanged."
+    },
+    "readonly-138": {
+      "summary": "PUBLIC-EVIDENCE.md#swordfish-pool-allocated-volumes",
+      "review": "../INVENTORY.md",
+      "scope": "Explicit read of an advertised Swordfish pool's existing allocated volumes, independent of service volumes and without following volume or allocation action links."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -733,8 +738,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9873,
-      "P": 1707
+      "U": 9872,
+      "P": 1708
     }
   },
   "files": [
@@ -11326,7 +11331,7 @@
     {"path": "schemas/storagepool.go", "package": "schemas", "sha256": "9f4887b2024bb08454da688e3aede9c91d1ff0a7a8bd463e4256da3c7e8ae3fd", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/StoragePool.v1_9_2.json", "phase": "P3", "track": "Swordfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*StoragePool.AddDrives", "signature": "func(capacitySource string, drives []string) (*TaskMonitorInfo, error)", "line": 352, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StoragePool.AllocatedPools", "signature": "func() ([]*StoragePool, error)", "line": 444, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*StoragePool.AllocatedVolumes", "signature": "func() ([]*Volume, error)", "line": 452, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*StoragePool.AllocatedVolumes", "signature": "func() ([]*Volume, error)", "line": 452, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "StoragePool.allocated_volumes and StoragePool.allocated_volumes_uri", "evidence": "readonly-138"},
       {"kind": "method", "name": "*StoragePool.ClassesOfService", "signature": "func() ([]*ClassOfService, error)", "line": 460, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StoragePool.DedicatedSpareDrives", "signature": "func() ([]*Drive, error)", "line": 426, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StoragePool.Metrics", "signature": "func() (*StoragePoolMetrics, error)", "line": 468, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

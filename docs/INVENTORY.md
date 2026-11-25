@@ -773,6 +773,17 @@ allocated volumes or metrics.
 不访问容量来源、后端设备、已分配卷或指标。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-storage-pool-capacities)
 
+For an already selected pool, `pool.allocated_volumes_uri()` reports its own
+`AllocatedVolumes` declaration, and `pool.allocated_volumes(client)` reads
+the already allocated volumes it names. This is separate from the
+service-wide volume collection. The reader retains each volume's full URI
+and reports unreadable members without querying their drives or other links.
+Missing or null declarations cause no request; nothing is allocated.
+
+`pool.allocated_volumes(client)` 按该池明示的集合读取已有分配卷，不与服务级卷合集混用。
+保留卷的完整 URI 和失败成员，不跟踪磁盘或其他关联，不执行卷分配。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-pool-allocated-volumes)
+
 `client.list_message_registry_files(root)` reads the advertised registry
 locator resources. The registry name and version text, languages and
 colocated, publication and archive locations are shown without selecting a

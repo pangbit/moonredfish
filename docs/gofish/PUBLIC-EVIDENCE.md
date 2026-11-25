@@ -1813,6 +1813,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestSwordfishStoragePoolRe
 python3 tools/test_packaged_inventory.py
 ```
 
+## Swordfish pool allocated volumes
+
+[Swordfish StoragePool v1.9.2](https://redfish.dmtf.org/schemas/swordfish/v1/StoragePool.v1_9_2.json)
+specifies a read-only `AllocatedVolumes` collection reference. Both the
+MoonRedfish reader and [GoFish v0.27.0 AllocatedVolumes](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storagepool.go#L451-L457)
+read two volumes over two pages and retain the HTTP 404 member URI. The
+first volume is also declared service-wide, but inclusion in the pool list
+comes from the pool's declaration rather than a guessed path or matching
+local identifier. Capacity and layout are the reported volume fields. A
+missing or null link does not trigger a read; the MoonRedfish accessor
+distinguishes these states. No parent, allocated pool, drive, or volume
+action is queried.
+
+```sh
+moon test storage_pool_volumes_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestSwordfishPool(AllocatedVolumes|VolumesDoNotInferDeclaration)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
