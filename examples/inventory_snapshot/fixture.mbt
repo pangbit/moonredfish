@@ -978,8 +978,18 @@ fn inventory_snapshot() -> Map[String, Json] {
           "RXDiscards":2,"TXDiscards":null,"RXFCSErrors":0,
         },
         "Transceivers":[
-          {"RXInputPowerMilliWatts":0.375,"TXOutputPowerMilliWatts":0.65,"TXBiasCurrentMilliAmps":7.25,"SupplyVoltage":3.31,"WavelengthNanometers":"01310.0"},
-          {"RXInputPowerMilliWatts":null,"TXOutputPowerMilliWatts":0,"SupplyVoltage":3.28},
+          {
+            "RXInputPowerMilliWatts":0.375,"TXOutputPowerMilliWatts":0.65,"TXBiasCurrentMilliAmps":7.25,
+            "SupplyVoltage":3.31,"WavelengthNanometers":"01310.0",
+            "ByLane":[
+              {"LaneId":2,"RXInputPowerMilliWatts":0.125,"TXOutputPowerMilliWatts":0.25,"TXBiasCurrentMilliAmps":3.125},
+              {"LaneId":0,"RXInputPowerMilliWatts":0,"TXOutputPowerMilliWatts":null},
+            ],
+          },
+          {
+            "RXInputPowerMilliWatts":null,"TXOutputPowerMilliWatts":0,"SupplyVoltage":3.28,
+            "ByLane":[{"LaneId":0,"RXInputPowerMilliWatts":0.375}],
+          },
         ],
       },
     ),

@@ -162,3 +162,52 @@ func TestReportedPortTransceiverTotals(t *testing.T) {
 		t.Fatalf("unexpected transceiver spelling, presence or extra lookup: %+v %v", value, f.calls)
 	}
 }
+
+func TestReportedPortTransceiverLanes(t *testing.T) {
+	const port = "/redfish/v1/Chassis/rack/NetworkAdapters/0/Ports/0"
+	const metric = port + "/Telemetry/wire"
+	largest := ^uint(0)
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+		port: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{"Metrics":{"@odata.id":%q}}`, metric)),
+		metric: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{"Transceivers":[
+			{"RXInputPowerMilliWatts":0.9,"ByLane":[
+				{"LaneId":2,"RXInputPowerMilliWatts":0.125,"TXOutputPowerMilliWatts":0.25,"TXBiasCurrentMilliAmps":3.125},
+				{"LaneId":0,"RXInputPowerMilliWatts":0.0,"TXOutputPowerMilliWatts":null},
+				{"LaneId":%d,"RXInputPowerMilliWatts":0.25}]},
+			{"RXInputPowerMilliWatts":0.7,"ByLane":[{"LaneId":0,"RXInputPowerMilliWatts":0.375},
+				{"LaneId":null,"TXBiasCurrentMilliAmps":0}]},
+			{"ByLane":[]}
+		]}`, largest)),
+	}}
+	owner, err := schemas.GetPort(f, port)
+	if err != nil {
+		t.Fatal(err)
+	}
+	value, err := owner.Metrics()
+	if err != nil || value == nil || len(value.Transceivers) != 3 {
+		t.Fatalf("unexpected reported transceivers: %+v %v", value, err)
+	}
+	first, second, empty := value.Transceivers[0], value.Transceivers[1], value.Transceivers[2]
+	if len(first.ByLane) != 3 || len(second.ByLane) != 2 || len(empty.ByLane) != 0 ||
+		first.RXInputPowerMilliWatts == nil || *first.RXInputPowerMilliWatts != 0.9 ||
+		second.RXInputPowerMilliWatts == nil || *second.RXInputPowerMilliWatts != 0.7 {
+		t.Fatalf("unexpected lane groups or independent transceiver totals: %+v", value)
+	}
+	for i, want := range []uint{2, 0, largest} {
+		if got := first.ByLane[i].LaneID; got == nil || *got != want {
+			t.Fatalf("unexpected first transceiver lane order or id: %+v", first.ByLane)
+		}
+	}
+	a, b, d, e := first.ByLane[0], first.ByLane[1], second.ByLane[0], second.ByLane[1]
+	if d.LaneID == nil || *d.LaneID != 0 || e.LaneID != nil ||
+		a.RXInputPowerMilliWatts == nil || *a.RXInputPowerMilliWatts != 0.125 ||
+		a.TXOutputPowerMilliWatts == nil || *a.TXOutputPowerMilliWatts != 0.25 ||
+		a.TXBiasCurrentMilliAmps == nil || *a.TXBiasCurrentMilliAmps != 3.125 ||
+		b.RXInputPowerMilliWatts == nil || *b.RXInputPowerMilliWatts != 0 ||
+		b.TXOutputPowerMilliWatts != nil || b.TXBiasCurrentMilliAmps != nil ||
+		d.RXInputPowerMilliWatts == nil || *d.RXInputPowerMilliWatts != 0.375 ||
+		e.TXBiasCurrentMilliAmps == nil || *e.TXBiasCurrentMilliAmps != 0 ||
+		!slices.Equal(f.calls, []string{port, metric}) {
+		t.Fatalf("unexpected lane metrics, presence or extra read: %+v %v", value, f.calls)
+	}
+}

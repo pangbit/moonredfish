@@ -1808,13 +1808,22 @@ pub struct PortNetworkingMetrics {
   rx_fcs_errors : Field[Int64]
 }
 
+pub struct PortTransceiverLaneMetrics {
+  lane_id : Field[UInt64]
+  rx_input_power_milliwatts : Field[Double]
+  tx_output_power_milliwatts : Field[Double]
+  tx_bias_current_milliamps : Field[Double]
+}
+
 pub struct PortTransceiverMetrics {
   rx_input_power_milliwatts : Field[Double]
   tx_output_power_milliwatts : Field[Double]
   tx_bias_current_milliamps : Field[Double]
   supply_voltage : Field[Double]
   wavelength_nanometers : Field[String]
+  // private fields
 }
+pub fn PortTransceiverMetrics::by_lane(Self) -> Field[Array[PortTransceiverLaneMetrics]] raise RedfishError
 
 pub struct Power {
   resource : Resource

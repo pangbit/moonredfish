@@ -2057,6 +2057,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedPortTransceive
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported port transceiver lanes
+
+[DMTF PortMetrics v1.8.1 TransceiverLaneMetrics](https://redfish.dmtf.org/schemas/v1/PortMetrics.v1_8_1.json)
+defines each transceiver's `ByLane` array, a nonnegative `LaneId` and
+per-lane mW/mA observations. MoonRedfish and
+[GoFish v0.27.0 TransceiverLaneMetrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/portmetrics.go#L505-L528)
+retain lane `0` separately on two transceivers, without sorting or mixing
+totals. The 64-bit comparison retains the largest unsigned decoding
+boundary; this synthetic value is not a claim about physical lane counts.
+MoonRedfish distinguishes missing/null IDs and validates lanes separately
+from totals, rejecting an oversized or already-rounded integer. No lane
+or transceiver is separately requested or configured.
+
+```sh
+moon test port_transceiver_lanes_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedPortTransceiverLanes$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

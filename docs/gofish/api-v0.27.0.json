@@ -773,6 +773,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-port-transceiver-totals",
       "review": "../INVENTORY.md",
       "scope": "Selected already-reported transceiver totals and wavelength text from PortMetrics. No network calls, aggregation from lanes, unit conversion or actions."
+    },
+    "readonly-151": {
+      "summary": "PUBLIC-EVIDENCE.md#reported-port-transceiver-lanes",
+      "review": "../INVENTORY.md",
+      "scope": "Selected already-reported ByLane identities and mW/mA observations, independent of totals. No requests, aggregation, inference or actions."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -798,8 +803,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9755,
-      "P": 1825
+      "U": 9749,
+      "P": 1831
     }
   },
   "files": [
@@ -8801,17 +8806,17 @@
       {"kind": "field", "name": "SAS.PhyResetProblemCount", "signature": "*int `json:\",omitempty\"`", "line": 462, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "SAS.RunningDisparityErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 468, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "Transceiver", "signature": "struct", "line": 472, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortTransceiverMetrics (reported totals)", "evidence": "readonly-150"},
-      {"kind": "field", "name": "Transceiver.ByLane", "signature": "[]TransceiverLaneMetrics", "line": 477, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Transceiver.ByLane", "signature": "[]TransceiverLaneMetrics", "line": 477, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortTransceiverMetrics.by_lane", "evidence": "readonly-151"},
       {"kind": "field", "name": "Transceiver.RXInputPowerMilliWatts", "signature": "*float64 `json:\",omitempty\"`", "line": 482, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortTransceiverMetrics.rx_input_power_milliwatts", "evidence": "readonly-150"},
       {"kind": "field", "name": "Transceiver.SupplyVoltage", "signature": "*float64 `json:\",omitempty\"`", "line": 486, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortTransceiverMetrics.supply_voltage", "evidence": "readonly-150"},
       {"kind": "field", "name": "Transceiver.TXBiasCurrentMilliAmps", "signature": "*float64 `json:\",omitempty\"`", "line": 491, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortTransceiverMetrics.tx_bias_current_milliamps", "evidence": "readonly-150"},
       {"kind": "field", "name": "Transceiver.TXOutputPowerMilliWatts", "signature": "*float64 `json:\",omitempty\"`", "line": 496, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortTransceiverMetrics.tx_output_power_milliwatts", "evidence": "readonly-150"},
       {"kind": "field", "name": "Transceiver.WavelengthNanometers", "signature": "string", "line": 502, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortTransceiverMetrics.wavelength_nanometers", "evidence": "readonly-150"},
-      {"kind": "type", "name": "TransceiverLaneMetrics", "signature": "struct", "line": 507, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "TransceiverLaneMetrics.LaneID", "signature": "*uint `json:\"LaneId,omitempty\"`", "line": 512, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "TransceiverLaneMetrics.RXInputPowerMilliWatts", "signature": "*float64 `json:\",omitempty\"`", "line": 517, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "TransceiverLaneMetrics.TXBiasCurrentMilliAmps", "signature": "*float64 `json:\",omitempty\"`", "line": 522, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "TransceiverLaneMetrics.TXOutputPowerMilliWatts", "signature": "*float64 `json:\",omitempty\"`", "line": 527, "state": "U", "acceptance": "A-API,A-DATA"}
+      {"kind": "type", "name": "TransceiverLaneMetrics", "signature": "struct", "line": 507, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortTransceiverLaneMetrics", "evidence": "readonly-151"},
+      {"kind": "field", "name": "TransceiverLaneMetrics.LaneID", "signature": "*uint `json:\"LaneId,omitempty\"`", "line": 512, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortTransceiverLaneMetrics.lane_id", "evidence": "readonly-151"},
+      {"kind": "field", "name": "TransceiverLaneMetrics.RXInputPowerMilliWatts", "signature": "*float64 `json:\",omitempty\"`", "line": 517, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortTransceiverLaneMetrics.rx_input_power_milliwatts", "evidence": "readonly-151"},
+      {"kind": "field", "name": "TransceiverLaneMetrics.TXBiasCurrentMilliAmps", "signature": "*float64 `json:\",omitempty\"`", "line": 522, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortTransceiverLaneMetrics.tx_bias_current_milliamps", "evidence": "readonly-151"},
+      {"kind": "field", "name": "TransceiverLaneMetrics.TXOutputPowerMilliWatts", "signature": "*float64 `json:\",omitempty\"`", "line": 527, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortTransceiverLaneMetrics.tx_output_power_milliwatts", "evidence": "readonly-151"}
     ]},
     {"path": "schemas/power.go", "package": "schemas", "sha256": "a89ac85bef1771fabd2b2421c6a0cfccb41367c0d40fe8b03d8c4a57569497e4", "schema": "http://redfish.dmtf.org/schemas/v1/Power.v1_7_3.json", "release": "2020.4", "phase": "P2", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*Power.PowerSupplyReset", "signature": "func(memberID string, resetType ResetType) (*TaskMonitorInfo, error)", "line": 179, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

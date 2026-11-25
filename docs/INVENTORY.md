@@ -1517,6 +1517,16 @@ from lanes.
 已报告的 nm 波长保留为原字符串，不根据端口类型推断；不访问模块或由通道重新计算总值。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-port-transceiver-totals)
 
+`transceiver.by_lane()` reads that transceiver's own optional lane list
+in reported order. Unsigned lane IDs belong to their owning transceiver;
+the same ID on two entries does not link them. Missing IDs are not inferred
+from array position. Per-lane mW and mA readings do not replace reported
+transceiver totals, and are decoded separately with no request.
+
+`transceiver.by_lane()` 按原顺序读取本模块的通道；相同通道号不跨模块合并，
+缺失通道号不按数组位置猜测。通道的 mW、mA 独立于模块总值，解码时不请求设备。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-port-transceiver-lanes)
+
 | Client method / 方法 | Explicit owner link / 显式来源链接 |
 | --- | --- |
 | `storage(system)` | ComputerSystem.Storage collection |
