@@ -703,6 +703,16 @@ groups or circuits, fetch sensors, or operate the outlet.
 分别记录，不由外形或实测值推导，不追踪群组、电路或传感器，也不操作插座。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#power-distribution-outlet-inventory)
 
+`circuit.outlet_links()` and `outlet.branch_circuit_link()` expose two
+independent declarations without requests. `circuit.outlets(client)` and
+`outlet.branch_circuit(client)` provide explicitly requested one-hop reads.
+An outlet's branch is not presumed reciprocal with another circuit's outlet
+list, and its distribution-circuit links are not used as a fallback.
+
+电路声明的插座列表与插座声明的支路独立展示，不假定互为反向关系。显式读取时只取一跳，
+不以配电线路替代支路或通过本地 ID 猜测关系。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-circuit-outlet-topology)
+
 `client.list_message_registry_files(root)` reads the advertised registry
 locator resources. The registry name and version text, languages and
 colocated, publication and archive locations are shown without selecting a

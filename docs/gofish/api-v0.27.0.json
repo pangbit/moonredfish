@@ -668,6 +668,11 @@
       "summary": "PUBLIC-EVIDENCE.md#power-distribution-outlet-inventory",
       "review": "../INVENTORY.md",
       "scope": "Explicit unit outlet collection with selected reported physical identity, voltage/rating and status; no group, circuit, sensor or operation requests."
+    },
+    "readonly-130": {
+      "summary": "PUBLIC-EVIDENCE.md#declared-circuit-outlet-topology",
+      "review": "../INVENTORY.md",
+      "scope": "Independent circuit outlet and outlet branch declarations with local URI access and explicit one-hop read only."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -693,8 +698,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9909,
-      "P": 1671
+      "U": 9907,
+      "P": 1673
     }
   },
   "files": [
@@ -2851,7 +2856,7 @@
       {"kind": "method", "name": "*Circuit.BranchCircuit", "signature": "func() (*Circuit, error)", "line": 612, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Circuit.BreakerControl", "signature": "func(powerState PowerState) (*TaskMonitorInfo, error)", "line": 576, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Circuit.DistributionCircuits", "signature": "func() ([]*Circuit, error)", "line": 620, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Circuit.Outlets", "signature": "func() ([]*Outlet, error)", "line": 625, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Circuit.Outlets", "signature": "func() ([]*Outlet, error)", "line": 625, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Circuit::outlet_links; Circuit::outlets", "evidence": "readonly-130"},
       {"kind": "method", "name": "*Circuit.PowerControl", "signature": "func(powerState PowerState) (*TaskMonitorInfo, error)", "line": 590, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Circuit.PowerOutlet", "signature": "func() (*Outlet, error)", "line": 630, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Circuit.ResetMetrics", "signature": "func() (*TaskMonitorInfo, error)", "line": 603, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -7901,7 +7906,7 @@
       {"kind": "field", "name": "RetryPolicyType.RetryIntervalMinutes", "signature": "*int `json:\",omitempty\"`", "line": 215, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
     {"path": "schemas/outlet.go", "package": "schemas", "sha256": "cb4bfab465fe4a680faecc99354ddf886673f9cae0277698371277b431ba5354", "schema": "http://redfish.dmtf.org/schemas/v1/Outlet.v1_4_4.json", "release": "2021.4", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
-      {"kind": "method", "name": "*Outlet.BranchCircuit", "signature": "func() (*Circuit, error)", "line": 355, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Outlet.BranchCircuit", "signature": "func() (*Circuit, error)", "line": 355, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Outlet::branch_circuit_link; Outlet::branch_circuit", "evidence": "readonly-130"},
       {"kind": "method", "name": "*Outlet.Chassis", "signature": "func() ([]*Chassis, error)", "line": 363, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Outlet.DistributionCircuits", "signature": "func() ([]*Circuit, error)", "line": 368, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Outlet.PowerControl", "signature": "func(powerState OutletPowerState) (*TaskMonitorInfo, error)", "line": 333, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

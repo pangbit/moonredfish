@@ -477,7 +477,13 @@ fn inventory_snapshot() -> Map[String, Json] {
       },
     ),
     (rack_mains + "/A", { "Id": "A", "RatedCurrentAmps": null }),
-    (rack_branches + "/B", { "Id":"B", "CircuitType":"Branch", "NominalVoltage":"AC230V", "RatedCurrentAmps":0 }),
+    (
+      rack_branches + "/B",
+      {
+        "Id":"B", "CircuitType":"Branch", "NominalVoltage":"AC230V", "RatedCurrentAmps":0,
+        "Links": { "Outlets": [link(rack_outlets + "/B"), link(rack_outlets + "/outside")] },
+      },
+    ),
     (
       rack_outlets,
       {
@@ -491,6 +497,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id":"B", "OutletType":"IEC_60320_C13", "VoltageType":"AC", "NominalVoltage":"AC230V",
         "PhaseWiringType":"OnePhase3Wire", "RatedCurrentAmps":9.5, "Status":{"Health":"Warning"},
+        "Links": { "BranchCircuit": link(rack_branches + "/B") },
       },
     ),
     (rack_outlets + "/A", { "Id":"A", "OutletType":"VendorReceptacle", "RatedCurrentAmps":null }),

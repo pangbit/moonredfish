@@ -1673,6 +1673,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerDistributionDecla
 python3 tools/test_packaged_inventory.py
 ```
 
+## Declared circuit outlet topology
+
+[Redfish Circuit v1.9.0](https://redfish.dmtf.org/schemas/v1/Circuit.v1_9_0.json)
+and [Outlet v1.4.4](https://redfish.dmtf.org/schemas/v1/Outlet.v1_4_4.json)
+define separate outlet and associated branch declarations. Both readers
+preserve the unreadable outlet URI when explicitly reading a circuit's
+outlets. A readable outlet declares a different branch, which is read only
+when requested; its other circuit links stay untouched. The offline snapshot
+prints only local declarations and does not request linked outlets or branches.
+[GoFish v0.27.0 Circuit.Outlets](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/circuit.go#L624-L628)
+
+```sh
+moon test outlet_topology_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestExplicitCircuitOutletTopology$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

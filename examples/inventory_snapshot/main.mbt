@@ -425,6 +425,15 @@ fn print_power_circuits(
     println(
       "      nominal_voltage=\{reported(circuit.nominal_voltage)} nominal_frequency_Hz=\{reported(circuit.nominal_frequency_hz)} rated_current_A=\{reported(circuit.rated_current_amps)}",
     )
+    try circuit.outlet_links() catch {
+      error => println("      Declared outlet links " + inventory_error(error))
+    } noraise {
+      Value(links) =>
+        for uri in links {
+          println("      Declared circuit outlet " + uri)
+        }
+      Missing | Null => ()
+    }
     try circuit.measurements() catch {
       error => println("      Circuit measurements " + inventory_error(error))
     } noraise {
@@ -454,6 +463,12 @@ fn print_power_outlets(
     println(
       "      nominal_voltage=\{reported(outlet.nominal_voltage)} phase_wiring=\{reported(outlet.phase_wiring_type)} rated_current_A=\{reported(outlet.rated_current_amps)}",
     )
+    try outlet.branch_circuit_link() catch {
+      error => println("      Declared outlet branch " + inventory_error(error))
+    } noraise {
+      Value(uri) => println("      Declared outlet branch " + uri)
+      Missing | Null => ()
+    }
   }
 }
 

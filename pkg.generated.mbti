@@ -691,6 +691,8 @@ pub struct Circuit {
   status : Field[Health]
 }
 pub fn Circuit::measurements(Self) -> CircuitMeasurements raise RedfishError
+pub fn Circuit::outlet_links(Self) -> Field[Array[String]] raise RedfishError
+pub async fn Circuit::outlets(Self, Client) -> TypedCollection[Outlet]
 
 pub struct CircuitMeasurements {
   voltage_volts : Field[SensorReading]
@@ -1635,6 +1637,8 @@ pub struct Outlet {
   rated_current_amps : Field[Double]
   status : Field[Health]
 }
+pub async fn Outlet::branch_circuit(Self, Client) -> Field[Circuit]
+pub fn Outlet::branch_circuit_link(Self) -> Field[String] raise RedfishError
 
 pub struct PCIeDevice {
   resource : Resource
