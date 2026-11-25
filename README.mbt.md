@@ -161,8 +161,16 @@ To compare two snapshots of the same storage subsystem, run
 `python3 tools/test_packaged_inventory.py --drive-diff` with cached dependencies.
 The packaged example matches full drive URIs. It shows a withdrawn declaration,
 a still-declared drive returning HTTP 404, and a newly declared drive with the
-same name and local ID as the withdrawn one.
-[Drive snapshot comparison](docs/INVENTORY.md#comparing-drive-snapshots)
+same name and local ID as the withdrawn one. To compare two already saved local
+archives, pass the files and known storage URI explicitly:
+
+```sh
+moon run examples/drive_snapshot_diff --frozen --target native -- --archives earlier.json later.json /redfish/v1/Storage/catalog/B
+```
+
+The archive mode never contacts a BMC. It says `not captured in this snapshot`
+when a declared drive has no saved response, not HTTP 404.
+[Archive format and limits](docs/INVENTORY.md#comparing-drive-snapshots)
 
 Install version 0.1.0 with `moon add pangbit/moonredfish@0.1.0`, then import
 `pangbit/moonredfish` in the consuming package's `moon.pkg`.

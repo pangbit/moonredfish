@@ -1997,6 +1997,40 @@ Run `python3 tools/test_packaged_inventory.py --drive-diff` to execute the
 packaged example from an independent module, or run
 `moon run examples/drive_snapshot_diff --frozen --target native` from this checkout.
 
+The no-argument command uses its built-in synthetic example. To compare
+two local captures, supply two nonempty regular JSON files (up to 16 MiB
+each) and the same known `Storage` URI explicitly:
+
+```sh
+moon run examples/drive_snapshot_diff --frozen --target native -- --archives earlier.json later.json /redfish/v1/Storage/catalog/B
+```
+
+Each file is UTF-8 JSON with unique keys, an identical caller-supplied
+`service` label for the same service, and a `resources` object keyed by
+full origin-relative Redfish request URI. Its values are the already
+saved resource bodies, not alternate network destinations. For example:
+
+```json
+{
+  "service": "example-shelf",
+  "resources": {
+    "/redfish/v1/Storage/catalog/B": {
+      "Drives": [{"@odata.id": "/redfish/v1/Chassis/A/Drives/1"}]
+    },
+    "/redfish/v1/Chassis/A/Drives/1": {"Id": "1", "Name": "Data disk"}
+  }
+}
+```
+
+The label is not authenticated. Use captures from the same real service
+and supply a consistent label yourself. The command reads those two
+files only, does not capture anything or contact a device, and never
+prints raw archive bodies. It rejects malformed archives, differing
+labels, or a missing selected storage resource. A declared drive with
+no saved body is `not captured in this snapshot`, not a confirmed HTTP
+404; unparseable captured drive inventory is `unreadable`. Keep local
+files and output private if they include real asset metadata.
+
 Compare the same service and storage subsystem URI in both snapshots.
 `Storage.Drives` declares membership. `storage.drives(client)` supplies the
 observed drive resources and read failures keyed by URI. The example checks for

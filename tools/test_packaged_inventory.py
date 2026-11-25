@@ -1,6 +1,7 @@
 """Run a packaged offline inventory example from an independent MoonBit module."""
 
 import argparse
+import json
 from pathlib import Path
 import re
 import shutil
@@ -17,7 +18,7 @@ def module_version(directory):
     return re.search(r'^version = "([^"]+)"$', manifest, re.MULTILINE).group(1)
 
 
-def run_packaged_example(name, sources, test_file, additional_tests=()):
+def run_packaged_example(name, sources, test_file, additional_tests=(), *, verify_archives=False):
     subprocess.run(["moon", "package", "--frozen"], cwd=ROOT, check=True)
     version = module_version(ROOT)
     archive = ROOT / "_build" / "publish" / f"pangbit-moonredfish-{version}.zip"
@@ -50,6 +51,8 @@ def run_packaged_example(name, sources, test_file, additional_tests=()):
         ).stdout
         for filename in (test_file, *additional_tests):
             subprocess.run(["moon", "test", filename, *native_flags], cwd=consumer, check=True)
+        if verify_archives:
+            check_drive_diff_archives(consumer, native_flags)
         return output
 
 
@@ -1102,10 +1105,87 @@ def check_drive_diff(output):
         raise SystemExit("Unexpected drive snapshot comparison")
 
 
+def check_drive_diff_archives(directory, native_flags, package="."):
+    shelf = "/redfish/v1/Storage/catalog/B"
+    a = "/redfish/v1/Chassis/A/Drives/"
+    old, missing, stable = (a + str(disk) for disk in (1, 2, 3))
+    added = "/redfish/v1/Chassis/B/Drives/1"
+    unreadable = "/redfish/v1/Chassis/C/Drives/4"
+    synthetic_marker = "SYNTHETIC_PRIVATE_ARCHIVE_MARKER"
+
+    def link(uri):
+        return {"@odata.id": uri}
+
+    def archive(resources, service="fixture-service"):
+        return {"service": service, "resources": resources}
+
+    def drive(drive_id):
+        return {"Id": drive_id, "Name": "Data disk"}
+
+    def run(before, after):
+        return subprocess.run(
+            ["moon", "run", package, *native_flags, "--", "--archives", str(before), str(after), shelf],
+            cwd=directory, capture_output=True, text=True, timeout=60,
+        )
+
+    with tempfile.TemporaryDirectory(prefix="moonredfish-drive-archives-") as temp:
+        temporary = Path(temp)
+
+        def write(name, body):
+            path = temporary / name
+            path.write_text(json.dumps(body), encoding="utf-8")
+            return path
+
+        before = write("before.json", archive({
+            shelf: {"Drives": [link(old), link(missing), link(stable)]},
+            old: drive("1"), missing: drive("2"), stable: drive("3"),
+        }))
+        after = write("after.json", archive({
+            shelf: {"Drives": [link(added), link(stable), link(missing), link(unreadable)]},
+            added: drive("1"), stable: drive("3"), old: drive("1"),
+            unreadable: {"Id": "4", "CapacityBytes": 9007199254740993},
+        }))
+        result = run(before, after)
+        expected = [
+            f'{old} | no longer declared | previously read, id="1" name="Data disk"',
+            f'{missing} | still declared | previously read, id="2" name="Data disk" | now not captured in this snapshot',
+            f'{stable} | still declared | read, id="3" name="Data disk"',
+            f'{added} | newly declared | read, id="1" name="Data disk"',
+            f"{unreadable} | newly declared | unreadable",
+        ]
+        if result.returncode != 0 or result.stdout.splitlines() != expected:
+            raise SystemExit("Unexpected actual drive comparison from explicit local archives")
+
+        unknown_drives = write("unknown-drives.json", archive({shelf: {"Drives": None}}))
+        result = run(before, unknown_drives)
+        if result.returncode != 0 or result.stdout.splitlines() != [f"Later drive membership unavailable for {shelf}"]:
+            raise SystemExit("Unknown archived membership was treated as a change")
+
+        wrong_service = write("wrong-service.json", archive({shelf: {"Drives": []}}, "other-service"))
+        missing_storage = write("missing-storage.json", archive({}))
+        malformed = temporary / "malformed.json"
+        malformed.write_text('{"' + synthetic_marker + '":', encoding="utf-8")
+        for bad, expected_error in [
+            (wrong_service, "Archive service labels differ"),
+            (missing_storage, "Later archive does not contain the selected Storage resource"),
+            (malformed, "Later archive is not valid unique-key UTF-8 JSON"),
+        ]:
+            result = run(before, bad)
+            if (
+                result.returncode == 0
+                or result.stdout.strip()
+                or expected_error not in result.stderr
+                or synthetic_marker in result.stderr
+            ):
+                raise SystemExit("Unexpected archive input failure or raw input disclosure")
+    print("Drive snapshot diff: local archive input and failure boundaries passed")
+
+
 def main(drive_diff=False):
     if drive_diff:
         output = run_packaged_example(
-            "drive_snapshot_diff", ("main.mbt", "moon.pkg"), "membership_wbtest.mbt"
+            "drive_snapshot_diff", ("main.mbt", "archive.mbt", "moon.pkg"),
+            "membership_wbtest.mbt", verify_archives=True,
         )
         print(output, end="")
         check_drive_diff(output)

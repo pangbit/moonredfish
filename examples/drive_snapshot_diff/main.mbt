@@ -2,6 +2,7 @@
 async fn drive_observations(
   client : @moonredfish.Client,
   shelf_uri : String,
+  archived~ : Bool = false,
 ) -> Map[String, String]? {
   let shelf = client.get(shelf_uri).storage()
   guard shelf.resource.json is { "Drives": Array(links), .. } else {
@@ -18,13 +19,19 @@ async fn drive_observations(
   for drive in drives.items.value().unwrap_or([]) {
     let id = drive.resource.id.unwrap_or("(unreported)")
     let name = drive.resource.name.unwrap_or("(unreported)")
-    members[drive.resource.uri] = "read, id=\{id} name=\{name}"
+    members[drive.resource.uri] = if archived {
+      "read, id=\{Json::string(id).stringify()} name=\{Json::string(name).stringify()}"
+    } else {
+      "read, id=\{id} name=\{name}"
+    }
   }
   for uri, error in drives.failures {
     if !members.contains(uri) {
       raise error
     }
     members[uri] = match error {
+      @moonredfish.HttpStatus(404) if archived =>
+        "not captured in this snapshot"
       @moonredfish.HttpStatus(code) => "HTTP " + code.to_string()
       @moonredfish.DetailedHttpStatus(info) => "HTTP " + info.status.to_string()
       _ => "unreadable"
@@ -38,11 +45,12 @@ async fn compare_drives(
   before : @moonredfish.Client,
   after : @moonredfish.Client,
   shelf_uri : String,
+  archived~ : Bool = false,
 ) -> Array[String] {
-  guard drive_observations(before, shelf_uri) is Some(previous) else {
+  guard drive_observations(before, shelf_uri, archived~) is Some(previous) else {
     return ["Earlier drive membership unavailable for " + shelf_uri]
   }
-  guard drive_observations(after, shelf_uri) is Some(current) else {
+  guard drive_observations(after, shelf_uri, archived~) is Some(current) else {
     return ["Later drive membership unavailable for " + shelf_uri]
   }
   let rows = []
@@ -85,7 +93,7 @@ fn snapshot(
 }
 
 ///|
-async fn main {
+async fn synthetic_comparison() -> Array[String] {
   let shelf = "/redfish/v1/Systems/node/Storage/shelf"
   let rack_a = "/redfish/v1/Chassis/A/Drives/"
   let old = rack_a + "1"
@@ -102,7 +110,24 @@ async fn main {
     (stable, "3"),
     (old, "1"),
   ])
-  for row in compare_drives(before, after, shelf) {
+  compare_drives(before, after, shelf)
+}
+
+///|
+async fn main {
+  let rows = match @env.args() {
+    [_] => synthetic_comparison()
+    [_, "--archives", earlier, later, shelf] =>
+      compare_archive_files(earlier, later, shelf) catch {
+        ArchiveInputError(message) => fail(message)
+        _ => fail("Could not compare the selected archives")
+      }
+    _ =>
+      fail(
+        "usage: drive_snapshot_diff [--archives earlier.json later.json /redfish/v1/.../Storage/...]",
+      )
+  }
+  for row in rows {
     println(row)
   }
 }
