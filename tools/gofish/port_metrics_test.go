@@ -211,3 +211,49 @@ func TestReportedPortTransceiverLanes(t *testing.T) {
 		t.Fatalf("unexpected lane metrics, presence or extra read: %+v %v", value, f.calls)
 	}
 }
+
+func TestReportedPortPCIeCounters(t *testing.T) {
+	const port = "/redfish/v1/Fabrics/pcie/Switches/root/Ports/0"
+	const metric = port + "/Telemetry/wire"
+	bytes, count := int64(9007199254740993), int64(9007199254740992)
+	if strconv.IntSize < 64 {
+		bytes, count = 33, 32
+	}
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+		port: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{"Metrics":{"@odata.id":%q}}`, metric)),
+		metric: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{
+			"RXBytes":256,"TXBytes":128,
+			"PCIeMetrics":{"OutboundReadTLPBytes":%d,"OutboundReadTLPCount":%d,
+				"OutboundWriteTLPBytes":1024,"OutboundWriteTLPCount":12,
+				"OutboundCompletionTLPBytes":256,"OutboundCompletionTLPCount":7,
+				"CompletionCreditExhaustionDrops":0,"NPCreditExhaustionDrops":null,"TagUnavailabilityDrops":1},
+			"PCIeErrors":{"CorrectableErrorCount":99}
+		}`, bytes, count)),
+	}}
+	owner, err := schemas.GetPort(f, port)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := owner.Metrics()
+	if err != nil || result == nil {
+		t.Fatalf("unexpected linked PCIe port observation: %+v %v", result, err)
+	}
+	pcie := result.PCIeMetrics
+	for _, v := range []struct {
+		actual *int
+		want   int64
+	}{
+		{pcie.OutboundReadTLPBytes, bytes}, {pcie.OutboundReadTLPCount, count},
+		{pcie.OutboundWriteTLPBytes, 1024}, {pcie.OutboundWriteTLPCount, 12},
+		{pcie.OutboundCompletionTLPBytes, 256}, {pcie.OutboundCompletionTLPCount, 7},
+		{pcie.CompletionCreditExhaustionDrops, 0}, {pcie.TagUnavailabilityDrops, 1},
+		{result.RXBytes, 256}, {result.TXBytes, 128},
+	} {
+		if v.actual == nil || int64(*v.actual) != v.want {
+			t.Fatalf("unexpected independent base and PCIe totals: %+v", result)
+		}
+	}
+	if pcie.NPCreditExhaustionDrops != nil || !slices.Equal(f.calls, []string{port, metric}) {
+		t.Fatalf("unexpected count presence or extra request: %+v %v", result, f.calls)
+	}
+}

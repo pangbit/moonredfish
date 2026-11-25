@@ -1038,6 +1038,30 @@ async fn main {
             println(
               "    Connected PCIe port \{port.resource.uri} link=\{reported(port.link_status)} speed_Gbps=\{reported(port.current_speed_gbps)}",
             )
+            try port.metrics(client) catch {
+              error =>
+                println("      PCIe port metrics " + inventory_error(error))
+            } noraise {
+              Value(metrics) =>
+                try metrics.pcie_metrics() catch {
+                  error =>
+                    println(
+                      "      PCIe port counters " + inventory_error(error),
+                    )
+                } noraise {
+                  Value(pcie) => {
+                    println("      PCIe port counters " + metrics.resource.uri)
+                    println(
+                      "        read_tlp_bytes=\{reported(pcie.outbound_read_tlp_bytes)} read_tlps=\{reported(pcie.outbound_read_tlp_count)} write_tlp_bytes=\{reported(pcie.outbound_write_tlp_bytes)} write_tlps=\{reported(pcie.outbound_write_tlp_count)} completion_tlp_bytes=\{reported(pcie.outbound_completion_tlp_bytes)} completion_tlps=\{reported(pcie.outbound_completion_tlp_count)}",
+                    )
+                    println(
+                      "        completion_credit_drops=\{reported(pcie.completion_credit_exhaustion_drops)} non_posted_credit_drops=\{reported(pcie.np_credit_exhaustion_drops)} tag_unavailable_drops=\{reported(pcie.tag_unavailability_drops)}",
+                    )
+                  }
+                  Missing | Null => ()
+                }
+              Missing | Null => ()
+            }
           }
       }
       for

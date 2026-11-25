@@ -98,6 +98,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let pci_assembly = device + "/Parts/catalog"
   let pcie_environment = device + "/Telemetry/environment"
   let remote_pcie_port = "/redfish/v1/Fabrics/pcie/Switches/root/Ports/0"
+  let remote_pcie_metrics = remote_pcie_port + "/Telemetry/wire"
   let adapters = rack + "/NetworkAdapters"
   let nic = adapters + "/0"
   let nic_assembly = nic + "/Parts/catalog"
@@ -987,7 +988,18 @@ fn inventory_snapshot() -> Map[String, Json] {
         },
       },
     ),
-    (remote_pcie_port, {"Id":"0","LinkStatus":"LinkUp","CurrentSpeedGbps":32}),
+    (remote_pcie_port, {"Id":"0","LinkStatus":"LinkUp","CurrentSpeedGbps":32,"Metrics":link(remote_pcie_metrics)}),
+    (
+      remote_pcie_metrics,
+      {
+        "PCIeMetrics":{
+          "OutboundReadTLPBytes":4096,"OutboundReadTLPCount":16,
+          "OutboundWriteTLPBytes":1024,"OutboundWriteTLPCount":12,
+          "OutboundCompletionTLPBytes":256,"OutboundCompletionTLPCount":7,
+          "CompletionCreditExhaustionDrops":0,"NPCreditExhaustionDrops":null,"TagUnavailabilityDrops":1,
+        },
+      },
+    ),
     (adapters, collection([nic])),
     (
       nic,

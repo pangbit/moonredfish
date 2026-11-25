@@ -1567,6 +1567,16 @@ the port's byte and error totals. RDMA and protocol-specific data remain raw.
 也不附加请求；RDMA 和协议专有字段仍保留原始数据。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#physical-port-networking-counters)
 
+`metrics.pcie_metrics()` reads already reported outbound PCIe transaction
+layer packet (TLP) counts and payload bytes, plus separately reported
+credit and tag drop counts. Read, write and completion totals are not
+substituted for general port traffic counters. The accessor never sends
+a transaction, derives rates or requests any other resource.
+
+`metrics.pcie_metrics()` 从已取得的端口指标读取 PCIe 读、写和完成事务的包数、负载字节，
+以及报告的信用额度与标签不足丢弃数。不用这些数据替代通用端口流量，不发事务，不另行请求。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#physical-port-pcie-transaction-counters)
+
 `metrics.transceivers()` exposes each reported transceiver in source order.
 Aggregate RX input/TX output power stays in mW, bias in mA, and supply in V.
 Wavelength is the device's text in nm when reported, not a converted number

@@ -2204,6 +2204,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestComponentEnvironmentMe
 python3 tools/test_packaged_inventory.py
 ```
 
+## Physical port PCIe transaction counters
+
+[DMTF PortMetrics v1.8.1](https://redfish.dmtf.org/schemas/v1/PortMetrics.v1_8_1.json)
+references [PCIeDevice v1.21.0 PCIeMetrics](https://redfish.dmtf.org/schemas/v1/PCIeDevice.v1_21_0.json)
+for the nested PCIe bytes, packet counts and credit/tag drops.
+MoonRedfish and [GoFish v0.27.0 PCIeMetrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/pciedevice.go#L630-L676)
+preserve `9007199254740993` bytes and the distinct `9007199254740992`
+packet count on the 64-bit comparison. These observations are not
+combined with the general RX/TX fields or the separate PCIeErrors object.
+Malformed nested data is validated independently in MoonRedfish. Only
+the advertised PortMetrics resource is read; no transaction, reset or
+extra topology read occurs.
+
+```sh
+moon test port_pcie_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedPortPCIeCounters$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
