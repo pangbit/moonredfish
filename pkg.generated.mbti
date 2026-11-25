@@ -690,6 +690,16 @@ pub struct Circuit {
   rated_current_amps : Field[Double]
   status : Field[Health]
 }
+pub fn Circuit::measurements(Self) -> CircuitMeasurements raise RedfishError
+
+pub struct CircuitMeasurements {
+  voltage_volts : Field[SensorReading]
+  current_amps : Field[SensorReading]
+  frequency_hz : Field[SensorReading]
+  power_watts : Field[SensorReading]
+  power_load_percent : Field[SensorReading]
+  energy_kwh : Field[SensorReading]
+}
 
 type Client
 pub async fn Client::account_keys(Self, Resource) -> TypedCollection[Key]

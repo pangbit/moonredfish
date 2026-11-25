@@ -469,6 +469,9 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id":"B", "CircuitType":"Mains", "NominalVoltage":"AC200To240V", "NominalFrequencyHz":50,
         "RatedCurrentAmps":16.25, "Status":{"Health":"Warning"},
+        "Voltage": { "Reading":209.5 }, "CurrentAmps": { "Reading":3.25 },
+        "FrequencyHz": { "Reading":49.8 }, "PowerWatts": { "Reading":640 },
+        "PowerLoadPercent": { "Reading":null }, "EnergykWh": { "Reading":1.25 },
       },
     ),
     (rack_mains + "/A", { "Id": "A", "RatedCurrentAmps": null }),

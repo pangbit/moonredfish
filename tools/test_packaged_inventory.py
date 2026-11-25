@@ -152,6 +152,7 @@ def check_inventory(output):
         'failed to retrieve some items: [{"link":"/redfish/v1/PowerEquipment/site/Rack/B/Inputs/unavailable","error":"HTTP 404"}]',
         "    Circuit /redfish/v1/PowerEquipment/site/Rack/B/Inputs/B collection=Mains type=Mains health=Warning",
         "      nominal_voltage=AC200To240V nominal_frequency_Hz=50 rated_current_A=16.25",
+        "      measured_V=209.5 measured_A=3.25 measured_Hz=49.8 measured_W=640 load_percent=null energy_kWh=1.25",
         "    Circuit /redfish/v1/PowerEquipment/site/Rack/B/Inputs/A collection=Mains type=not reported health=not reported",
         "      nominal_voltage=not reported nominal_frequency_Hz=not reported rated_current_A=null",
         "    Circuit /redfish/v1/PowerEquipment/site/Rack/B/BranchOutputs/B collection=Branches type=Branch health=not reported",

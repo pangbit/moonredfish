@@ -1639,6 +1639,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerDistributionDecla
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported circuit measurements
+
+[Redfish Circuit v1.9.0](https://redfish.dmtf.org/schemas/v1/Circuit.v1_9_0.json)
+reports electrical measurements separately from nominal voltage, frequency and
+rated current. Both readers keep 49.8 Hz measured versus 50 Hz nominal, zero
+measured amps versus 16.25 A rated, and the other locally supplied reading
+excerpts. The trace contains only the Circuit request. MoonRedfish retains null
+and missing readings, does not infer totals from phase data and does not fetch
+sensor or reset endpoints.
+[GoFish v0.27.0 Circuit](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/circuit.go#L271-L481)
+
+```sh
+moon test circuit_measurements_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedCircuitMeasurements$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

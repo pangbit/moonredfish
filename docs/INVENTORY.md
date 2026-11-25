@@ -684,6 +684,15 @@ IDs as one circuit.
 馈线和子馈线也按独立声明读取，不从其他清单推断 URI，不合并本地 ID 一致的不同线路。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#power-distribution-feeders-and-subfeeds)
 
+`circuit.measurements()` reads the voltage, current, frequency, real power,
+load and energy excerpts already present in that circuit. It makes no request,
+does not substitute nominal or rated data, and does not sum phase readings.
+Missing, null and zero remain distinct; source URIs are metadata only.
+
+`circuit.measurements()` 在本地读取电路响应已自带的电压、电流、频率、功率、负载及电能摘录。
+不请求传感器、不以额定值补实测值、不合并各相读数；零、空值和未上报分别保留。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-circuit-measurements)
+
 `client.list_message_registry_files(root)` reads the advertised registry
 locator resources. The registry name and version text, languages and
 colocated, publication and archive locations are shown without selecting a

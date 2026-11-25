@@ -425,6 +425,21 @@ fn print_power_circuits(
     println(
       "      nominal_voltage=\{reported(circuit.nominal_voltage)} nominal_frequency_Hz=\{reported(circuit.nominal_frequency_hz)} rated_current_A=\{reported(circuit.rated_current_amps)}",
     )
+    try circuit.measurements() catch {
+      error => println("      Circuit measurements " + inventory_error(error))
+    } noraise {
+      values =>
+        if !(values.voltage_volts is Missing &&
+          values.current_amps is Missing &&
+          values.frequency_hz is Missing &&
+          values.power_watts is Missing &&
+          values.power_load_percent is Missing &&
+          values.energy_kwh is Missing) {
+          println(
+            "      measured_V=\{reported_reading(values.voltage_volts)} measured_A=\{reported_reading(values.current_amps)} measured_Hz=\{reported_reading(values.frequency_hz)} measured_W=\{reported_reading(values.power_watts)} load_percent=\{reported_reading(values.power_load_percent)} energy_kWh=\{reported_reading(values.energy_kwh)}",
+          )
+        }
+    }
   }
 }
 
