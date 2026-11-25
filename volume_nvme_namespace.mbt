@@ -23,3 +23,23 @@ pub fn Volume::nvme_namespace_info(
     }
   })
 }
+
+///|
+/// Reported byte sizes from the current LBA format, not a capability list.
+pub struct VolumeNvmeLbaFormat {
+  data_size_bytes : Field[Int64]
+  metadata_size_bytes : Field[Int64]
+}
+
+///|
+/// Reads the explicitly supplied active LBA format without selecting a format.
+pub fn Volume::nvme_active_lba_format(
+  self : Volume,
+) -> Field[VolumeNvmeLbaFormat] raise RedfishError {
+  nested_field(self.resource.json, "NVMeNamespaceProperties", "LBAFormat", value => {
+    {
+      data_size_bytes: read_field(value, "LBADataSizeBytes", model_integer),
+      metadata_size_bytes: read_field(value, "LBAMetadataSizeBytes", model_integer),
+    }
+  })
+}

@@ -1439,6 +1439,16 @@ NVMe 命名空间 ID 保留原十六进制文本，只在所属子系统内有�
 共享标志只是元数据，不授权、连接或查询 NVMe 设备。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-nvme-namespace-metadata)
 
+`volume.nvme_active_lba_format()` exposes the current namespace
+`LBAFormat`'s reported data and metadata sizes separately. It does not
+substitute the `LBAFormats` capability list, decode a legacy format hint
+or infer the sizes from volume geometry. The call does not select or
+format a namespace.
+
+当前 LBA 格式仅取该卷的 `LBAFormat` 中所报数据与元数据字节数；
+不用可选格式清单、旧格式代码或卷块大小补值，不选择格式或执行格式化。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-active-nvme-lba-format)
+
 `volume.metrics(client)` reads the selected logical volume's declared
 metrics independently of any pool, controller or drive. It exposes reported
 lifetime I/O errors, current saved bytes and optional nested I/O totals as

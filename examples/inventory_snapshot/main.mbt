@@ -715,6 +715,18 @@ fn print_volume_nvme_namespace(
     Null => println(indent + "nvme_namespace=null")
     Missing => ()
   }
+  try volume.nvme_active_lba_format() catch {
+    error =>
+      println(indent + "Volume active LBA format " + inventory_error(error))
+  } noraise {
+    Value(format) =>
+      println(
+        indent +
+        "active_lba_data_bytes=\{reported(format.data_size_bytes)} active_lba_metadata_bytes=\{reported(format.metadata_size_bytes)}",
+      )
+    Null => println(indent + "active_lba_format=null")
+    Missing => ()
+  }
 }
 
 ///|

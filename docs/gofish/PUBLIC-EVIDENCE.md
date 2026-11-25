@@ -3255,6 +3255,22 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReportsScopedNV
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported active NVMe LBA format
+
+[Swordfish Volume v1.10.2](https://redfish.dmtf.org/schemas/swordfish/v1/Volume.v1_10_2.json)
+and the [pinned GoFish structures](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/volume.go#L1102-L1151)
+distinguish an instance's active format from namespace capabilities.
+Both readers retain the reported 4,096 data bytes and zero metadata
+bytes without considering a capability entry or older format hint.
+MoonRedfish distinguishes null, absence and reported zero; GoFish
+collapses null and absence. No media is opened or formatted.
+
+```sh
+moon test volume_nvme_lba_format_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReadsOnlyCurrentNVMeLBAFormat|DoesNotInferActiveNVMeLBAFormat)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

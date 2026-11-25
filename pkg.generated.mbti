@@ -2923,6 +2923,7 @@ pub async fn Volume::dedicated_spare_drives(Self, Client) -> TypedCollection[Dri
 pub async fn Volume::drives(Self, Client) -> TypedCollection[Drive]
 pub fn Volume::max_block_size_bytes(Self) -> Field[Int64] raise RedfishError
 pub async fn Volume::metrics(Self, Client) -> Field[VolumeMetrics]
+pub fn Volume::nvme_active_lba_format(Self) -> Field[VolumeNvmeLbaFormat] raise RedfishError
 pub fn Volume::nvme_namespace_info(Self) -> Field[VolumeNvmeNamespaceInfo] raise RedfishError
 pub fn Volume::operation_observations(Self) -> Field[Array[VolumeOperationObservation]] raise RedfishError
 pub async fn Volume::providing_storage_pool(Self, Client) -> Field[StoragePool]
@@ -2948,6 +2949,11 @@ pub struct VolumeMetrics {
   thin_provisioning_savings_bytes : Field[Int64]
 }
 pub fn VolumeMetrics::io_statistics(Self) -> Field[StorageIOStatistics] raise RedfishError
+
+pub struct VolumeNvmeLbaFormat {
+  data_size_bytes : Field[Int64]
+  metadata_size_bytes : Field[Int64]
+}
 
 pub struct VolumeNvmeNamespaceInfo {
   namespace_id : Field[String]

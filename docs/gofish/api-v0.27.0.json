@@ -1108,6 +1108,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-volume-nvme-namespace-metadata",
       "review": "../INVENTORY.md",
       "scope": "Selected namespace identity, modern and old type, version and shareability"
+    },
+    "readonly-218": {
+      "summary": "PUBLIC-EVIDENCE.md#reported-active-nvme-lba-format",
+      "review": "../INVENTORY.md",
+      "scope": "Reported current LBAFormat data and metadata bytes, without capability fallback"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1133,8 +1138,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9526,
-      "P": 2054
+      "U": 9522,
+      "P": 2058
     }
   },
   "files": [
@@ -12929,10 +12934,10 @@
       {"kind": "type", "name": "InitializeType", "signature": "string", "line": 42, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "JournalingWriteHoleProtectionPolicyType", "signature": "WriteHoleProtectionPolicyType = \"Journaling\"", "line": 363, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "KeyValueNamespaceType", "signature": "NamespaceType = \"KeyValue\"", "line": 118, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "LBAFormat", "signature": "struct", "line": 1102, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "LBAFormat.LBADataSizeBytes", "signature": "*int `json:\",omitempty\"`", "line": 1106, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "LBAFormat", "signature": "struct", "line": 1102, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "VolumeNvmeLbaFormat (selected byte fields)", "evidence": "readonly-218"},
+      {"kind": "field", "name": "LBAFormat.LBADataSizeBytes", "signature": "*int `json:\",omitempty\"`", "line": 1106, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "VolumeNvmeLbaFormat.data_size_bytes", "evidence": "readonly-218"},
       {"kind": "field", "name": "LBAFormat.LBAFormatType", "signature": "LBAFormatType", "line": 1111, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "LBAFormat.LBAMetadataSizeBytes", "signature": "*int `json:\",omitempty\"`", "line": 1115, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "LBAFormat.LBAMetadataSizeBytes", "signature": "*int `json:\",omitempty\"`", "line": 1115, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "VolumeNvmeLbaFormat.metadata_size_bytes", "evidence": "readonly-218"},
       {"kind": "field", "name": "LBAFormat.RelativePerformance", "signature": "LBARelativePerformanceType", "line": 1122, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "LBAFormat0LBAFormatType", "signature": "LBAFormatType = \"LBAFormat0\"", "line": 62, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "LBAFormat10LBAFormatType", "signature": "LBAFormatType = \"LBAFormat10\"", "line": 82, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -12957,7 +12962,7 @@
       {"kind": "type", "name": "NVMeNamespaceProperties", "signature": "struct", "line": 1127, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "VolumeNvmeNamespaceInfo (selected fields)", "evidence": "readonly-217"},
       {"kind": "field", "name": "NVMeNamespaceProperties.FormattedLBASize", "signature": "string", "line": 1133, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NVMeNamespaceProperties.IsShareable", "signature": "bool", "line": 1137, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "VolumeNvmeNamespaceInfo.is_shareable", "evidence": "readonly-217"},
-      {"kind": "field", "name": "NVMeNamespaceProperties.LBAFormat", "signature": "LBAFormat", "line": 1144, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NVMeNamespaceProperties.LBAFormat", "signature": "LBAFormat", "line": 1144, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::nvme_active_lba_format", "evidence": "readonly-218"},
       {"kind": "field", "name": "NVMeNamespaceProperties.LBAFormats", "signature": "[]LBAFormat", "line": 1151, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NVMeNamespaceProperties.LBAFormatsSupported", "signature": "[]LBAFormatType", "line": 1156, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NVMeNamespaceProperties.MetadataTransferredAtEndOfDataLBA", "signature": "bool", "line": 1161, "state": "U", "acceptance": "A-API,A-DATA"},

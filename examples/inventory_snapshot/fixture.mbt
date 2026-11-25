@@ -482,6 +482,8 @@ fn inventory_snapshot() -> Map[String, Json] {
         "NVMeNamespaceProperties": {
           "NamespaceId": "0x0000000A",
           "NamespaceType": "Block",
+          "LBAFormat": { "LBADataSizeBytes": 4096, "LBAMetadataSizeBytes": 0 },
+          "LBAFormats": [{ "LBADataSizeBytes": 512, "LBAMetadataSizeBytes": 8 }],
           "NVMeVersion": "2.0c",
           "IsShareable": false,
         },
