@@ -65,6 +65,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let battery_assembly = batteries + "/B" + "/Parts/catalog"
   let fan_assembly = fans + "/B" + "/Parts/catalog"
   let filters = thermal + "/LiquidFilters/current"
+  let pumps = thermal + "/CoolingPumps/current"
   let next_fans = fans + "?$skip=2"
   let sensors = rack + "/Sensors"
   let logs = rack + "/LogServices"
@@ -603,6 +604,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "ThermalMetrics": link(thermal_metrics),
         "Fans": link(fans),
         "Filters": link(filters),
+        "Pumps": link(pumps),
         "FanRedundancy": [
           {
             "GroupName": "Exhaust",
@@ -681,6 +683,37 @@ fn inventory_snapshot() -> Map[String, Json] {
         ],
         "TemperatureReadingsCelsius@odata.count": 2,
         "AirFlowCubicMetersPerMinute": { "Reading": 4.25 },
+      },
+    ),
+    (
+      pumps,
+      {
+        "Members": [link(pumps + "/B"), link(pumps + "/unavailable")],
+        "Members@odata.nextLink": Json::string(pumps + "?$skiptoken=next"),
+      },
+    ),
+    (pumps + "?$skiptoken=next", collection([pumps + "/A"])),
+    (
+      pumps + "/B",
+      {
+        "Id": "B",
+        "PumpType": "Liquid",
+        "PumpSpeedPercent": { "Reading": 72.5, "SpeedRPM": 1200 },
+        "InletPressurekPa": {
+          "Reading": 156.25,
+          "DataSourceUri": Json::string(sensors + "/pump-inlet"),
+        },
+        "Status": { "Health": "OK" },
+      },
+    ),
+    (
+      pumps + "/A",
+      {
+        "Id": "A",
+        "PumpType": "Compressor",
+        "PumpSpeedPercent": { "Reading": 0 },
+        "InletPressurekPa": null,
+        "Status": { "Health": "Warning" },
       },
     ),
     (

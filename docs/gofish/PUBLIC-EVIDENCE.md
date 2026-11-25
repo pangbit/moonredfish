@@ -1079,6 +1079,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestThermalSubsystemFilter
 python3 tools/test_packaged_inventory.py
 ```
 
+## Thermal pump inventory
+
+[Redfish Pump v1.2.0](https://redfish.dmtf.org/schemas/v1/Pump.v1_2_0.json)
+separates measured pump speed from speed-control settings. Both synthetic
+readers retain B then A across two pages and report the omitted member's 404
+under its URI. B reports 72.5%, 1200 RPM and 156.25 kPa inlet pressure.
+A reports an explicit zero percent and a null inlet pressure, without
+reporting RPM. The read trace stops at those members. Sensor and control
+URIs are not followed and the SDK performs no controls.
+[GoFish v0.27.0 ThermalSubsystem.Pumps](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermalsubsystem.go#L177-L183)
+
+```sh
+moon test pump_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestThermalSubsystemPumpInventory$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

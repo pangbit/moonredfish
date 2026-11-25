@@ -730,6 +730,7 @@ pub async fn Client::get_memory_metrics(Self, String) -> MemoryMetrics
 pub async fn[T] Client::get_objects(Self, Array[String], (Resource) -> T raise RedfishError) -> TypedCollection[T]
 pub async fn Client::get_power_supply_metrics(Self, String) -> PowerSupplyMetrics
 pub async fn Client::get_processor_metrics(Self, String) -> ProcessorMetrics
+pub async fn Client::get_pump(Self, String) -> Pump
 pub async fn Client::get_response(Self, String, headers? : Map[String, String]) -> HttpResult
 pub async fn Client::get_role(Self, String) -> Role
 pub async fn Client::get_secure_boot(Self, String) -> SecureBoot
@@ -752,6 +753,7 @@ pub async fn Client::list_filters(Self, Resource) -> TypedCollection[Filter]
 pub async fn Client::list_firmware_inventory(Self, Resource) -> TypedCollection[SoftwareInventory]
 pub async fn Client::list_log_services(Self, Resource) -> TypedCollection[LogService]
 pub async fn Client::list_power_supplies(Self, Resource) -> TypedCollection[PowerSupply]
+pub async fn Client::list_pumps(Self, Resource) -> TypedCollection[Pump]
 pub async fn Client::list_referenced_boot_options(Self, String) -> TypedCollection[BootOption]
 pub async fn Client::list_referenced_certificate_enrollments(Self, String) -> TypedCollection[CertificateEnrollment]
 pub async fn Client::list_referenced_certificate_locations(Self, String) -> TypedCollection[CertificateLocations]
@@ -789,6 +791,7 @@ pub async fn Client::power(Self, Resource) -> Field[Power]
 pub async fn Client::power_subsystem(Self, Resource) -> Field[Resource]
 pub async fn Client::power_supplies(Self, Resource) -> Field[Array[PowerSupply]]
 pub async fn Client::processors(Self, Resource) -> Field[Array[Processor]]
+pub async fn Client::pumps(Self, Resource) -> Field[Array[Pump]]
 pub async fn[T] Client::resolve_or_get(Self, ResolvedLink, (Resource) -> T raise RedfishError) -> Field[T]
 pub async fn Client::roles(Self, Resource) -> TypedCollection[Role]
 pub async fn Client::secure_boot(Self, Resource) -> Field[SecureBoot]
@@ -1522,6 +1525,23 @@ pub struct ProcessorMetrics {
   lifetime_start_datetime : Field[String]
 }
 
+pub struct Pump {
+  resource : Resource
+  manufacturer : Field[String]
+  model : Field[String]
+  part_number : Field[String]
+  spare_part_number : Field[String]
+  serial_number : Field[String]
+  physical_context : Field[String]
+  pump_type : Field[String]
+  firmware_version : Field[String]
+  service_hours : Field[Double]
+  inlet_pressure_kpa : Field[SensorReading]
+  speed_percent : Field[SensorReading]
+  status : Field[Health]
+}
+pub fn Pump::speed_rpm(Self) -> Field[Double] raise RedfishError
+
 pub struct Query {
   // private fields
 }
@@ -1603,6 +1623,7 @@ pub fn Resource::power_supply_metrics(Self) -> PowerSupplyMetrics raise RedfishE
 pub fn Resource::power_supply_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
 pub fn Resource::processor(Self) -> Processor raise RedfishError
 pub fn Resource::processor_metrics(Self) -> ProcessorMetrics raise RedfishError
+pub fn Resource::pump(Self) -> Pump raise RedfishError
 pub fn Resource::raw_data(Self) -> Bytes
 pub async fn Resource::refresh(Self, Client) -> ReloadResult
 pub async fn Resource::reload(Self, Client, headers? : Map[String, String]) -> ReloadResult

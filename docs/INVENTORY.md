@@ -198,6 +198,7 @@ and [Thermal v1.7.3](https://redfish.dmtf.org/schemas/v1/Thermal.v1_7_3.json)
 | `power_subsystem(chassis)` | Chassis.PowerSubsystem | `Resource` |
 | `fans(subsystem)` | ThermalSubsystem.Fans | `Array[Fan]` |
 | `filters(subsystem)` | ThermalSubsystem.Filters | `Array[Filter]` |
+| `pumps(subsystem)` | ThermalSubsystem.Pumps | `Array[Pump]` |
 | `power_supplies(subsystem)` | PowerSubsystem.PowerSupplies | `Array[PowerSupply]` |
 | `batteries(subsystem)` | PowerSubsystem.Batteries | `Array[Battery]` |
 
@@ -256,6 +257,16 @@ reader does not estimate remaining life or perform a servicing action.
 冷却过滤器按散热子系统声明的集合读取。单个成员失败保留其他成员并记录 URI；额定时长、
 实际使用时长和压差分别报告，不自动推算剩余寿命或访问压差传感器。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#thermal-filter-inventory)
+
+Use `client.list_pumps(subsystem)` for the modern thermal subsystem's
+declared pumps and any per-URI failures. `client.pumps(subsystem)` is strict.
+Measured speed percentage and separately reported RPM are not interchangeable,
+and neither is the configured setpoint. Inlet pressure remains in kPa.
+The SDK does not follow sensor or control sources or set the pump's mode.
+
+`list_pumps(subsystem)` 按声明读取冷却泵，保留跨页顺序和失败 URI。实测百分比、设备上报
+的 RPM 与配置设定值不同，不转换、不跟读其来源，也不设置泵的工作模式。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#thermal-pump-inventory)
 
 `thermal.fan_redundancy()` and `power.power_supply_redundancy()` read embedded
 groups from the respective subsystems. Match each group's `member_links` against
