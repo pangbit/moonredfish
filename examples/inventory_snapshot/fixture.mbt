@@ -66,6 +66,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let fan_assembly = fans + "/B" + "/Parts/catalog"
   let filters = thermal + "/LiquidFilters/current"
   let pumps = thermal + "/CoolingPumps/current"
+  let heaters = thermal + "/LocalHeaters/current"
   let next_fans = fans + "?$skip=2"
   let sensors = rack + "/Sensors"
   let logs = rack + "/LogServices"
@@ -605,6 +606,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Fans": link(fans),
         "Filters": link(filters),
         "Pumps": link(pumps),
+        "Heaters": link(heaters),
         "FanRedundancy": [
           {
             "GroupName": "Exhaust",
@@ -683,6 +685,35 @@ fn inventory_snapshot() -> Map[String, Json] {
         ],
         "TemperatureReadingsCelsius@odata.count": 2,
         "AirFlowCubicMetersPerMinute": { "Reading": 4.25 },
+      },
+    ),
+    (
+      heaters,
+      {
+        "Members": [link(heaters + "/B"), link(heaters + "/unavailable")],
+        "Members@odata.nextLink": Json::string(heaters + "?$skiptoken=next"),
+      },
+    ),
+    (heaters + "?$skiptoken=next", collection([heaters + "/A"])),
+    (
+      heaters + "/B",
+      {
+        "Id": "B",
+        "Model": "Demo CPU heater",
+        "PartNumber": "DEMO-HEATER-B",
+        "PhysicalContext": "CPU",
+        "HotPluggable": false,
+        "Status": { "Health": "OK" },
+      },
+    ),
+    (
+      heaters + "/A",
+      {
+        "Id": "A",
+        "Model": "Demo board heater",
+        "PhysicalContext": "SystemBoard",
+        "HotPluggable": null,
+        "Status": { "Health": "Warning" },
       },
     ),
     (

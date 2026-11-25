@@ -503,6 +503,11 @@
       "summary": "PUBLIC-EVIDENCE.md#thermal-pump-inventory",
       "review": "../INVENTORY.md",
       "scope": "ThermalSubsystem.Pumps paginated read, pump identity, service and measured percentage/RPM/inlet pressure. Explicit per-member failures. No source sensor/control requests, speed adjustment or SetMode."
+    },
+    "readonly-97": {
+      "summary": "PUBLIC-EVIDENCE.md#thermal-heater-inventory",
+      "review": "../INVENTORY.md",
+      "scope": "ThermalSubsystem.Heaters paginated read and selected reported identity, location context and condition. No related hardware, telemetry, assembly or control request is implicit."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -528,8 +533,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10171,
-      "P": 1409
+      "U": 10160,
+      "P": 1420
     }
   },
   "files": [
@@ -5168,7 +5173,7 @@
       {"kind": "field", "name": "GraphicsController.Status", "signature": "Status", "line": 61, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "function", "name": "ListReferencedGraphicsControllers", "signature": "func(c Client, link string) ([]*GraphicsController, error)", "line": 117, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"}
     ]},
-    {"path": "schemas/heater.go", "package": "schemas", "sha256": "b367bea151e7c356f94e46120d2fb3a665c0065a844e35a15ad45ea58b57bb48", "schema": "http://redfish.dmtf.org/schemas/v1/Heater.v1_0_2.json", "release": "2022.3", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/heater.go", "package": "schemas", "sha256": "b367bea151e7c356f94e46120d2fb3a665c0065a844e35a15ad45ea58b57bb48", "schema": "http://redfish.dmtf.org/schemas/v1/Heater.v1_0_2.json", "release": "2022.3", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*Heater.Assembly", "signature": "func() (*Assembly, error)", "line": 166, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Heater.Managers", "signature": "func() ([]*Manager, error)", "line": 141, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Heater.Memory", "signature": "func() ([]*Memory, error)", "line": 146, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -5178,23 +5183,23 @@
       {"kind": "method", "name": "*Heater.StorageControllers", "signature": "func() ([]*StorageController, error)", "line": 161, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Heater.UnmarshalJSON", "signature": "func(b []byte) error", "line": 81, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Heater.Update", "signature": "func() error", "line": 121, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "function", "name": "GetHeater", "signature": "func(c Client, uri string) (*Heater, error)", "line": 130, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "type", "name": "Heater", "signature": "struct", "line": 16, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "function", "name": "GetHeater", "signature": "func(c Client, uri string) (*Heater, error)", "line": 130, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::get_heater", "evidence": "readonly-97"},
+      {"kind": "type", "name": "Heater", "signature": "struct", "line": 16, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Heater", "evidence": "readonly-97"},
       {"kind": "embed", "name": "Heater.Entity", "signature": "Entity", "line": 17, "state": "U", "acceptance": "A-API,A-EMBED"},
-      {"kind": "field", "name": "Heater.HotPluggable", "signature": "bool", "line": 28, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Heater.HotPluggable", "signature": "bool", "line": 28, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Heater.hot_pluggable", "evidence": "readonly-97"},
       {"kind": "field", "name": "Heater.Location", "signature": "Location", "line": 30, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Heater.LocationIndicatorActive", "signature": "bool", "line": 33, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Heater.Manufacturer", "signature": "string", "line": 37, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Heater.Model", "signature": "string", "line": 43, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Heater.Manufacturer", "signature": "string", "line": 37, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Heater.manufacturer", "evidence": "readonly-97"},
+      {"kind": "field", "name": "Heater.Model", "signature": "string", "line": 43, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Heater.model", "evidence": "readonly-97"},
       {"kind": "field", "name": "Heater.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 45, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Heater.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 47, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Heater.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 51, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Heater.PartNumber", "signature": "string", "line": 54, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Heater.PhysicalContext", "signature": "PhysicalContext", "line": 57, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Heater.PartNumber", "signature": "string", "line": 54, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Heater.part_number", "evidence": "readonly-97"},
+      {"kind": "field", "name": "Heater.PhysicalContext", "signature": "PhysicalContext", "line": 57, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Heater.physical_context", "evidence": "readonly-97"},
       {"kind": "field", "name": "Heater.RawData", "signature": "[]byte", "line": 77, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Heater.SerialNumber", "signature": "string", "line": 60, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Heater.SparePartNumber", "signature": "string", "line": 63, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Heater.Status", "signature": "Status", "line": 65, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Heater.SerialNumber", "signature": "string", "line": 60, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Heater.serial_number", "evidence": "readonly-97"},
+      {"kind": "field", "name": "Heater.SparePartNumber", "signature": "string", "line": 63, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Heater.spare_part_number", "evidence": "readonly-97"},
+      {"kind": "field", "name": "Heater.Status", "signature": "Status", "line": 65, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Heater.status (selected health fields)", "evidence": "readonly-97"},
       {"kind": "function", "name": "ListReferencedHeaters", "signature": "func(c Client, link string) ([]*Heater, error)", "line": 136, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"}
     ]},
     {"path": "schemas/heatermetrics.go", "package": "schemas", "sha256": "c26504ba85bd68958760bf67661c0ca06fd0851e77ea25068c59c0624e8c3f02", "schema": "http://redfish.dmtf.org/schemas/v1/HeaterMetrics.v1_0_2.json", "release": "2022.3", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
@@ -11821,7 +11826,7 @@
       {"kind": "method", "name": "*ThermalSubsystem.CoolantConnectors", "signature": "func() ([]*CoolantConnector, error)", "line": 141, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*ThermalSubsystem.Fans", "signature": "func() ([]*ThermalFan, error)", "line": 149, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::fans and Client::list_fans", "evidence": "readonly-69"},
       {"kind": "method", "name": "*ThermalSubsystem.Filters", "signature": "func() ([]*Filter, error)", "line": 157, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::filters; Client::list_filters", "evidence": "readonly-95"},
-      {"kind": "method", "name": "*ThermalSubsystem.Heaters", "signature": "func() ([]*Heater, error)", "line": 165, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*ThermalSubsystem.Heaters", "signature": "func() ([]*Heater, error)", "line": 165, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::heaters; Client::list_heaters", "evidence": "readonly-97"},
       {"kind": "method", "name": "*ThermalSubsystem.LeakDetection", "signature": "func() (*LeakDetection, error)", "line": 173, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*ThermalSubsystem.Pumps", "signature": "func() ([]*Pump, error)", "line": 178, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::pumps; Client::list_pumps", "evidence": "readonly-96"},
       {"kind": "method", "name": "*ThermalSubsystem.ThermalMetrics", "signature": "func() (*ThermalMetrics, error)", "line": 186, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::thermal_metrics", "evidence": "readonly-77"},

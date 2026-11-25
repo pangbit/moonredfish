@@ -722,6 +722,7 @@ pub async fn Client::get_drive_metrics(Self, String) -> DriveMetrics
 pub async fn Client::get_environment_metrics(Self, String) -> EnvironmentMetrics
 pub async fn Client::get_external_account_provider(Self, String) -> ExternalAccountProvider
 pub async fn Client::get_filter(Self, String) -> Filter
+pub async fn Client::get_heater(Self, String) -> Heater
 pub async fn Client::get_key(Self, String) -> Key
 pub async fn Client::get_key_policy(Self, String) -> KeyPolicy
 pub async fn Client::get_key_service(Self, String) -> KeyService
@@ -746,11 +747,13 @@ pub async fn Client::get_task(Self, String) -> Task
 pub async fn Client::get_task_service(Self, String) -> TaskService
 pub async fn Client::get_thermal_metrics(Self, String) -> ThermalMetrics
 pub async fn Client::get_virtual_media(Self, String) -> VirtualMedia
+pub async fn Client::heaters(Self, Resource) -> Field[Array[Heater]]
 pub async fn Client::list_batteries(Self, Resource) -> TypedCollection[Battery]
 pub async fn Client::list_chassis(Self, Resource) -> TypedCollection[ChassisInfo]
 pub async fn Client::list_fans(Self, Resource) -> TypedCollection[Fan]
 pub async fn Client::list_filters(Self, Resource) -> TypedCollection[Filter]
 pub async fn Client::list_firmware_inventory(Self, Resource) -> TypedCollection[SoftwareInventory]
+pub async fn Client::list_heaters(Self, Resource) -> TypedCollection[Heater]
 pub async fn Client::list_log_services(Self, Resource) -> TypedCollection[LogService]
 pub async fn Client::list_power_supplies(Self, Resource) -> TypedCollection[PowerSupply]
 pub async fn Client::list_pumps(Self, Resource) -> TypedCollection[Pump]
@@ -1044,6 +1047,18 @@ pub struct Health {
   state : Field[String]
   health : Field[String]
   health_rollup : Field[String]
+}
+
+pub struct Heater {
+  resource : Resource
+  manufacturer : Field[String]
+  model : Field[String]
+  part_number : Field[String]
+  spare_part_number : Field[String]
+  serial_number : Field[String]
+  physical_context : Field[String]
+  hot_pluggable : Field[Bool]
+  status : Field[Health]
 }
 
 pub struct HeaterSummary {
@@ -1601,6 +1616,7 @@ pub fn Resource::fan_redundancy(Self) -> Field[Array[RedundantGroup]] raise Redf
 pub fn Resource::filter(Self) -> Filter raise RedfishError
 pub fn Resource::get_etag(Self) -> String
 pub fn Resource::headers(Self) -> Map[String, String]
+pub fn Resource::heater(Self) -> Heater raise RedfishError
 pub fn Resource::is_etag_match_disabled(Self) -> Bool
 pub fn Resource::key(Self) -> Key raise RedfishError
 pub fn Resource::key_policy(Self) -> KeyPolicy raise RedfishError

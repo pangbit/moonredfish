@@ -199,6 +199,7 @@ and [Thermal v1.7.3](https://redfish.dmtf.org/schemas/v1/Thermal.v1_7_3.json)
 | `fans(subsystem)` | ThermalSubsystem.Fans | `Array[Fan]` |
 | `filters(subsystem)` | ThermalSubsystem.Filters | `Array[Filter]` |
 | `pumps(subsystem)` | ThermalSubsystem.Pumps | `Array[Pump]` |
+| `heaters(subsystem)` | ThermalSubsystem.Heaters | `Array[Heater]` |
 | `power_supplies(subsystem)` | PowerSubsystem.PowerSupplies | `Array[PowerSupply]` |
 | `batteries(subsystem)` | PowerSubsystem.Batteries | `Array[Battery]` |
 
@@ -267,6 +268,17 @@ The SDK does not follow sensor or control sources or set the pump's mode.
 `list_pumps(subsystem)` 按声明读取冷却泵，保留跨页顺序和失败 URI。实测百分比、设备上报
 的 RPM 与配置设定值不同，不转换、不跟读其来源，也不设置泵的工作模式。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#thermal-pump-inventory)
+
+Use `client.list_heaters(subsystem)` for the declared heaters. It keeps readable
+models, part numbers, physical context and reported condition in service order,
+with failures keyed by URI. `client.heaters(subsystem)` is strict, and
+`client.get_heater(uri)` reads a known resource. A hot-plug flag is device
+metadata, not a maintenance recommendation. An inventory read does not follow
+the heater's related hardware, metrics, assembly or controls.
+
+`list_heaters(subsystem)` 只读取散热子系统声明的加热器集合，保留顺序、件号和失败 URI。
+热插拔标记保留原始状态，不作为操作建议。清单读取不隐式访问部件、指标或控制资源。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#thermal-heater-inventory)
 
 `thermal.fan_redundancy()` and `power.power_supply_redundancy()` read embedded
 groups from the respective subsystems. Match each group's `member_links` against

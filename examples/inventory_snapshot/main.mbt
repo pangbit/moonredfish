@@ -624,6 +624,14 @@ async fn main {
           "  Pump \{pump.resource.uri} type=\{reported(pump.pump_type)} speed_percent=\{reported_reading(pump.speed_percent)} speed_rpm=\{rpm} inlet_pressure_kPa=\{reported_reading(pump.inlet_pressure_kpa)} health=\{reported_health(pump.status)}",
         )
       }
+      for
+        heater in context.members(client.list_heaters(thermal), heater => {
+          Some(heater.resource)
+        }) {
+        println(
+          "  Heater \{heater.resource.uri} model=\{reported(heater.model)} part_number=\{reported(heater.part_number)} context=\{reported(heater.physical_context)} health=\{reported_health(heater.status)}",
+        )
+      }
     }
     for
       sensor in context.members(chassis.sensors(client), sensor => {

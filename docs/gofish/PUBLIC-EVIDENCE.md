@@ -1096,6 +1096,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestThermalSubsystemPumpIn
 python3 tools/test_packaged_inventory.py
 ```
 
+## Thermal heater inventory
+
+The [DMTF Redfish Resource and Schema Guide, Heater v1.0.2](https://redfish.dmtf.org/schemas/v1/DSP2046_2025.2.pdf)
+describes heaters serving chassis components. Both synthetic readers keep B
+(CPU heater, OK) then A (board heater, Warning) across two pages, with one 404
+recorded by URI. MoonRedfish distinguishes missing, null and false hot-plug
+flags, while the pinned GoFish field is a native bool. Neither scoped inventory
+case reads the advertised processor, assembly or metrics links or performs
+a control operation.
+[GoFish v0.27.0 ThermalSubsystem.Heaters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermalsubsystem.go#L164-L170)
+
+```sh
+moon test heater_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestThermalSubsystemHeaterInventory$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

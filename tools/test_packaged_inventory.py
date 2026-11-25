@@ -281,6 +281,14 @@ def check_inventory(output):
     ]
     if "\n".join(pump_inventory) not in "\n".join(sections[rack]):
         raise SystemExit("Unexpected pump order, failure, or measured speed and pressure")
+    heaters = "/redfish/v1/Chassis/rack/ThermalSubsystem/LocalHeaters/current"
+    heater_inventory = [
+        f'failed to retrieve some items: [{{"link":"{heaters}/unavailable","error":"HTTP 404"}}]',
+        f"  Heater {heaters}/B model=Demo CPU heater part_number=DEMO-HEATER-B context=CPU health=OK",
+        f"  Heater {heaters}/A model=Demo board heater part_number=not reported context=SystemBoard health=Warning",
+    ]
+    if "\n".join(heater_inventory) not in "\n".join(sections[rack]):
+        raise SystemExit("Unexpected heater order, failure URI or reported metadata")
     environment_metrics = [
         "  Environment metrics /redfish/v1/Chassis/rack/Telemetry/environment",
         "    ambient_C=19.75 device_C=26 humidity_percent=40",
@@ -308,7 +316,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 11:
+    if missing or output.count("failed to retrieve some items:") != 12:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None
