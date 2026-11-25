@@ -2027,9 +2027,10 @@ queries. Unrecognized health/RAID strings and nonstandard temperature units are
 labeled `unrecognized`, not copied into the summary.
 
 A declared resource or continuation without a saved body is an incomplete
-capture, not a response from a BMC. A missing continuation is reported against
-its starting collection; earlier readable members still appear. Undeclared
-links are shown separately from empty collections. No rows for a group does not
+capture, not a response from a BMC. An incomplete collection page is identified
+by its page number and path without a query, distinct from missing members.
+Earlier readable members still appear. Undeclared links are shown separately
+from empty collections. No rows for a group does not
 establish that the hardware has none. Running without arguments
 still shows the full built-in synthetic example.
 

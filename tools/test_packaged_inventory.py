@@ -1193,6 +1193,7 @@ def check_inventory_archive(directory, native_flags, package="."):
     systems = root + "Systems/known"
     system = systems + "/node"
     cpus, memory, storage = (system + "/" + group for group in ("CPU", "DIMMs", "Storage"))
+    next_memory_page = memory + "/Pages/next"
     subsystem = storage + "/array"
     volumes = subsystem + "/Luns"
     volume = volumes + "/primary"
@@ -1220,7 +1221,7 @@ def check_inventory_archive(directory, native_flags, package="."):
         cpus + "/0": {"ProcessorType": "CPU", "TotalCores": 16, "Name": private},
         memory: {
             **collection(memory + "/0"),
-            "Members@odata.nextLink": memory + "?cursor=" + private,
+            "Members@odata.nextLink": next_memory_page + "?cursor=" + private,
         },
         memory + "/0": {"CapacityMiB": 32768, "SerialNumber": private},
         root_storage: collection(root_storage + "/B"),
@@ -1264,7 +1265,7 @@ def check_inventory_archive(directory, native_flags, package="."):
             "CPU and DIMM inventory:",
             f"CPU under {system} incomplete {cpus}/1: not captured in this snapshot",
             f"CPU {cpus}/0 cores=16",
-            f"DIMM under {system} incomplete {memory}: a continuation page is not captured in this snapshot",
+            f"DIMM under {system} page 2 incomplete {next_memory_page}: not captured in this snapshot",
             f"DIMM {memory}/0 capacity_MiB=32768",
             "RAID volume and drive inventory:",
             f"Root storage {root_storage}/B",
