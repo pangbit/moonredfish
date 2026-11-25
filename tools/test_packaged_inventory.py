@@ -143,6 +143,18 @@ def check_inventory(output):
             raise SystemExit(f"Incorrect system associations for {header}")
         if [line for line in sections[header] if line.startswith("  PSU ")] != supplies:
             raise SystemExit(f"Incorrect power supplies for {header}")
+    thermal_metrics = [
+        "  Thermal metrics /redfish/v1/Chassis/rack/ThermalSubsystem/Telemetry/summary",
+        "    intake_C=23.5 exhaust_C=null",
+        "    reported_temperature_count=2 airflow_m3_per_min=4.25",
+    ]
+    for header, lines in sections.items():
+        metrics = [line for line in lines if line.startswith("  Thermal metrics ")]
+        if header == rack:
+            if metrics != thermal_metrics[:1] or "\n".join(thermal_metrics) not in "\n".join(lines):
+                raise SystemExit("Unexpected thermal metrics for the reviewed chassis")
+        elif metrics:
+            raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
     if missing or output.count("failed to retrieve some items:") != 8:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")

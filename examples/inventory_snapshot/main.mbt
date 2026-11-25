@@ -8,6 +8,17 @@ fn[T : Show] reported(field : @moonredfish.Field[T]) -> String {
 }
 
 ///|
+fn reported_reading(
+  field : @moonredfish.Field[@moonredfish.SensorReading],
+) -> String {
+  match field {
+    Value(excerpt) => reported(excerpt.reading)
+    Missing => "not reported"
+    Null => "null"
+  }
+}
+
+///|
 fn reported_health(status : @moonredfish.Field[@moonredfish.Health]) -> String {
   match status {
     Value(value) => reported(value.health)
@@ -209,6 +220,23 @@ async fn main {
     }
     if client.thermal_subsystem(chassis.resource) is Value(thermal) {
       context.record(thermal.uri, "read")
+      try client.thermal_metrics(thermal) catch {
+        error => println("  Thermal metrics " + inventory_error(error))
+      } noraise {
+        Value(metrics) => {
+          context.record(metrics.resource.uri, "read")
+          println("  Thermal metrics " + metrics.resource.uri)
+          if metrics.temperature_summary_celsius is Value(summary) {
+            println(
+              "    intake_C=\{reported_reading(summary.intake)} exhaust_C=\{reported_reading(summary.exhaust)}",
+            )
+          }
+          println(
+            "    reported_temperature_count=\{reported(metrics.temperature_readings_count)} airflow_m3_per_min=\{reported_reading(metrics.airflow_cubic_meters_per_minute)}",
+          )
+        }
+        Missing | Null => ()
+      }
       let inventory = client.list_fans(thermal)
       let health_by_uri : Map[String, String] = Map([])
       for fan in context.members(inventory, fan => fan.resource) {
@@ -216,11 +244,7 @@ async fn main {
         if fan.resource is Some(source) {
           health_by_uri[source.uri] = health
         }
-        let speed = match fan.speed_percent {
-          Value(excerpt) => reported(excerpt.reading)
-          Missing => "not reported"
-          Null => "null"
-        }
+        let speed = reported_reading(fan.speed_percent)
         println(
           "  Fan \{reported(fan.id)} speed_percent=\{speed} health=\{health}",
         )

@@ -659,6 +659,7 @@ pub async fn Client::get_signature(Self, String) -> Signature
 pub async fn Client::get_simple_storage(Self, String) -> SimpleStorage
 pub async fn Client::get_task(Self, String) -> Task
 pub async fn Client::get_task_service(Self, String) -> TaskService
+pub async fn Client::get_thermal_metrics(Self, String) -> ThermalMetrics
 pub async fn Client::get_virtual_media(Self, String) -> VirtualMedia
 pub async fn Client::list_chassis(Self, Resource) -> TypedCollection[ChassisInfo]
 pub async fn Client::list_fans(Self, Resource) -> TypedCollection[Fan]
@@ -718,6 +719,7 @@ pub async fn Client::task_created_resources(Self, Resource) -> Field[Array[Resou
 pub async fn Client::task_service(Self, Resource) -> Field[TaskService]
 pub async fn Client::tasks(Self, Resource) -> Field[Array[Task]]
 pub async fn Client::thermal(Self, Resource) -> Field[Thermal]
+pub async fn Client::thermal_metrics(Self, Resource) -> Field[ThermalMetrics]
 pub async fn Client::thermal_subsystem(Self, Resource) -> Field[Resource]
 pub async fn Client::update_service(Self, Resource) -> Field[Resource]
 pub async fn Client::virtual_media(Self, Resource) -> TypedCollection[VirtualMedia]
@@ -900,6 +902,11 @@ pub struct Health {
   state : Field[String]
   health : Field[String]
   health_rollup : Field[String]
+}
+
+pub struct HeaterSummary {
+  pre_power_on_seconds : Field[Int64]
+  runtime_seconds : Field[Int64]
 }
 
 #derive(@debug.Debug)
@@ -1330,6 +1337,7 @@ pub fn Resource::system_info(Self) -> SystemInfo raise RedfishError
 pub fn Resource::task(Self) -> Task raise RedfishError
 pub fn Resource::task_service(Self) -> TaskService raise RedfishError
 pub fn Resource::thermal(Self) -> Thermal raise RedfishError
+pub fn Resource::thermal_metrics(Self) -> ThermalMetrics raise RedfishError
 pub fn Resource::virtual_media(Self) -> VirtualMedia raise RedfishError
 pub fn Resource::volume(Self) -> Volume raise RedfishError
 
@@ -1403,6 +1411,7 @@ pub struct SensorReading {
   json : @json.Json
   reading : Field[Double]
 }
+pub fn SensorReading::data_source_uri(Self) -> Field[String] raise RedfishError
 
 pub struct Session {
   resource : Resource
@@ -1579,10 +1588,29 @@ pub struct Temperature {
   status : Field[Health]
 }
 
+pub struct TemperatureSummary {
+  ambient : Field[SensorReading]
+  exhaust : Field[SensorReading]
+  intake : Field[SensorReading]
+  internal : Field[SensorReading]
+}
+
 pub struct Thermal {
   resource : Resource
   temperatures : Field[Array[Temperature]]
   fans : Field[Array[Fan]]
+}
+
+pub struct ThermalMetrics {
+  resource : Resource
+  temperature_summary_celsius : Field[TemperatureSummary]
+  temperature_readings_celsius : Field[Array[SensorReading]]
+  temperature_readings_count : Field[Int32]
+  airflow_cubic_meters_per_minute : Field[SensorReading]
+  delta_pressure_kpa : Field[SensorReading]
+  power_watts : Field[SensorReading]
+  energy_kwh : Field[SensorReading]
+  heater_summary : Field[HeaterSummary]
 }
 
 pub struct TimeBasedOneTimePassword {

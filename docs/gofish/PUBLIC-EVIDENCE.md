@@ -742,6 +742,25 @@ The shelf reports `bay3` and retains `bay2` (512-byte blocks) then `bay1`
 members, spare and controller. The commands in [System storage inventory](#system-storage-inventory)
 exercise both levels.
 
+## Thermal subsystem metrics
+
+[Redfish ThermalMetrics v1.3.2](https://redfish.dmtf.org/schemas/v1/ThermalMetrics.v1_3_2.json)
+is advertised on `ThermalSubsystem` and reports thermal management, not whole-chassis
+power. The selected GoFish v0.27.0 and MoonRedfish fixtures agree on intake 23.5 °C,
+the ordered temperature excerpts, airflow 7.5 m³/min, pressure difference −0.125 kPa,
+power 84.25 W, energy 1.25 kWh and exact heater seconds. The traces do not fetch the
+source sensor URIs. Both implementations use a populated inline result once, then
+fetch the linked metrics on the next call. MoonRedfish independently checks
+missing versus null, numeric zero and strict rejection of malformed readings. GoFish
+does not distinguish every absent/null field; this is not full schema equivalence.
+[GoFish v0.27.0 ThermalSubsystem.ThermalMetrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermalsubsystem.go#L185-L188)
+
+```sh
+moon test thermal_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^(TestThermalMetricsInventory|TestInlineThermalMetricsThenLinked)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

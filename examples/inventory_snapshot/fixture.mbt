@@ -38,6 +38,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let power = rack + "/PowerSubsystem"
   let supplies = power + "/PowerSupplies"
   let thermal = rack + "/ThermalSubsystem"
+  let thermal_metrics = thermal + "/Telemetry/summary"
   let fans = thermal + "/Fans"
   let next_fans = fans + "?$skip=2"
   let sensors = rack + "/Sensors"
@@ -230,6 +231,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       thermal,
       {
         "Id": "ThermalSubsystem",
+        "ThermalMetrics": link(thermal_metrics),
         "Fans": link(fans),
         "FanRedundancy": [
           {
@@ -251,6 +253,28 @@ fn inventory_snapshot() -> Map[String, Json] {
             "RedundancyGroup": [link(fans + "/C")],
           },
         ],
+      },
+    ),
+    (
+      thermal_metrics,
+      {
+        "Id": "thermal-summary",
+        "TemperatureSummaryCelsius": {
+          "Intake": {
+            "Reading": 23.5,
+            "DataSourceUri": Json::string(sensors + "/inlet"),
+          },
+          "Exhaust": { "Reading": null },
+        },
+        "TemperatureReadingsCelsius": [
+          { "Reading": 23.5, "DataSourceUri": Json::string(sensors + "/inlet") },
+          {
+            "Reading": null,
+            "DataSourceUri": Json::string(sensors + "/outlet"),
+          },
+        ],
+        "TemperatureReadingsCelsius@odata.count": 2,
+        "AirFlowCubicMetersPerMinute": { "Reading": 4.25 },
       },
     ),
     (

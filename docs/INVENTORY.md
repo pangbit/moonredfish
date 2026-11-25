@@ -193,6 +193,7 @@ and [Thermal v1.7.3](https://redfish.dmtf.org/schemas/v1/Thermal.v1_7_3.json)
 | `power(chassis)` | Chassis.Power | `Power` |
 | `sensors(chassis)` | Chassis.Sensors | `Array[Sensor]` |
 | `thermal_subsystem(chassis)` | Chassis.ThermalSubsystem | `Resource` |
+| `thermal_metrics(subsystem)` | ThermalSubsystem.ThermalMetrics | `ThermalMetrics` |
 | `power_subsystem(chassis)` | Chassis.PowerSubsystem | `Resource` |
 | `fans(subsystem)` | ThermalSubsystem.Fans | `Array[Fan]` |
 | `power_supplies(subsystem)` | PowerSubsystem.PowerSupplies | `Array[PowerSupply]` |
@@ -237,6 +238,21 @@ known. The group's own `status` supplies its reported health.
 风扇组与电源组成员按声明顺序列出。用成员 URI 关联对应清单，一次 404 仍可保留组归属。
 组健康取自组的 `Status`，读取组声明无需追加请求。
 [风扇组对照](gofish/PUBLIC-EVIDENCE.md#declared-fan-redundancy-groups) · [电源组对照](gofish/PUBLIC-EVIDENCE.md#declared-power-supply-redundancy-groups)
+
+`client.thermal_metrics(subsystem)` reads the explicitly advertised summary,
+while `client.get_thermal_metrics(uri)` accepts a known metrics URI. A populated
+inline resource with a valid Redfish link is used once; later calls read the link.
+Missing and null declarations do not trigger a GET. The result distinguishes
+intake, exhaust, ambient and internal temperatures in Celsius and retains the
+temperature array in service order. Its reported count is separate from the
+length of the array. Airflow (m³/min), differential pressure (kPa), subsystem
+power (W), energy (kWh) and heater totals (s) are not converted or combined.
+The excerpt source URI is metadata, not a network request.
+
+`client.thermal_metrics(subsystem)` 只读取散热子系统显式声明的指标。首次可使用已展开的
+资源，之后按原链接读取。进风、排风、环境和内部温度保留摄氏度；报告的温度条目数不由数组
+长度推断。缺失、null 与零值分别保留，不自动读取 `DataSourceUri`，也不重置任何指标。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#thermal-subsystem-metrics)
 
 For physical containment, call `system.chassis_links()` on each system from
 `list_systems(root)`. It reads the declared `Links.Chassis` URIs from that

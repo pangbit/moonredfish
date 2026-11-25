@@ -2,11 +2,11 @@
 
 The [item matrix](api-v0.27.0.json) records the exported declarations, source locations
 and candidate states for 253 source files in the pinned GoFish version. Current totals
-are **1130 P / 10,450 U / 0 V**. See the [comparison summary](PUBLIC-EVIDENCE.md) for
+are **1149 P / 10,431 U / 0 V**. See the [comparison summary](PUBLIC-EVIDENCE.md) for
 the measured cases and reproduction commands.
 
 [逐项矩阵](api-v0.27.0.json)记录固定 GoFish 版本 253 个源码文件的公开声明、位置和候选状态。
-当前为 **1130 P / 10,450 U / 0 V**。实测用例和复现命令见[公开验证记录](PUBLIC-EVIDENCE.md)。
+当前为 **1149 P / 10,431 U / 0 V**。实测用例和复现命令见[公开验证记录](PUBLIC-EVIDENCE.md)。
 
 `P` = overlapping subset/candidate; `U` = unmapped gap/unverified. No `V` (verified parity) rows exist.
 `P` 为已有子集/映射候选，`U` 为未映射差距/未验证，当前没有完整对齐的 `V` 项。
@@ -250,7 +250,7 @@ Phase is model/read/support allocation; all mutations require the P4/P5/P6 gate,
 | [schemas/testutil.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/testutil.go) | Core/support | 0 | 6 | 0 | 0 | U | P1 |
 | [schemas/thermal.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermal.go) | Redfish | 4 | 17 | 63 | 3 | P | P2 |
 | [schemas/thermalequipment.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermalequipment.go) | Redfish | 1 | 8 | 5 | 1 | U | P3 |
-| [schemas/thermalmetrics.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermalmetrics.go) | Redfish | 3 | 4 | 17 | 1 | U | P3 |
+| [schemas/thermalmetrics.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermalmetrics.go) | Redfish | 3 | 4 | 17 | 1 | P | P3 |
 | [schemas/thermalsubsystem.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermalsubsystem.go) | Redfish | 1 | 11 | 8 | 1 | P | P2 |
 | [schemas/triggers.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/triggers.go) | Redfish | 10 | 5 | 43 | 1 | U | P3 |
 | [schemas/trustedcomponent.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/trustedcomponent.go) | Redfish | 4 | 11 | 20 | 1 | U | P3 |
