@@ -325,6 +325,8 @@ def check_inventory(output):
         "      member /redfish/v1/Chassis/rack/Drives/disk1 block_bytes=4096 capacity_bytes=1073741824",
         "      spare /redfish/v1/Chassis/rack/Drives/spare block_bytes=4096 capacity_bytes=1073741824",
         "      controller Demo controller firmware=2.1",
+        "    Subsystem pool /redfish/v1/Systems/node/Storage/array/Pools/B health=OK",
+        "      data allocated_bytes=3221225472 consumed_bytes=1073741824 guaranteed_bytes=not reported provisioned_bytes=not reported",
     ]
     if "\n".join(storage_inventory) + "\n" not in output:
         raise SystemExit("Unexpected storage order, failure URI or disk and RAID associations")

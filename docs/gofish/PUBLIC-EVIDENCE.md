@@ -1890,6 +1890,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestSwordfishVolume(Report
 python3 tools/test_packaged_inventory.py
 ```
 
+## Compute storage pool inventory
+
+[DMTF Storage v1.19.0](https://redfish.dmtf.org/schemas/v1/Storage.v1_19_0.json)
+allows a storage subsystem to declare its own `StoragePools` collection.
+Both MoonRedfish and [GoFish v0.27.0 Storage.StoragePools](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storage.go#L780-L786)
+use the advertised path, return two readable pools over two pages and retain
+the unavailable member's full URI. Missing or null declarations cause no
+lookup, even when there are volume or other pool references. The packaged
+inventory displays subsystem and service pools with the same short ID
+under their distinct owning paths, with independent health and capacities.
+No capacity allocation, membership reads or discovery beyond these
+advertised collections are involved.
+
+```sh
+moon test storage_subsystem_pools_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestComputeStorage(DeclaredPools|MissingDeclaredPools)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

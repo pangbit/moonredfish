@@ -135,3 +135,74 @@ func TestSwordfishPoolVolumesDoNotInferDeclaration(t *testing.T) {
 		}
 	}
 }
+
+func TestComputeStorageDeclaredPools(t *testing.T) {
+	const system = "/redfish/v1/Systems/node"
+	const storage = system + "/Storage"
+	const array = storage + "/array"
+	const pools = array + "/Pools"
+	const next = pools + "?cursor=second"
+	const first, unavailable, last = pools + "/B", pools + "/unavailable", pools + "/A"
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+		system:  driveVolumeReply(http.StatusOK, fmt.Sprintf(`{"Storage":{"@odata.id":%q}}`, storage)),
+		storage: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{"Members":[{"@odata.id":%q}]}`, array)),
+		array: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{
+			"Id":"array","StoragePools":{"@odata.id":%q},"Volumes":{"@odata.id":%q},
+			"Drives":[{"@odata.id":"/redfish/v1/Chassis/rack/Drives/0"}]
+		}`, pools, array+"/Volumes")),
+		pools: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{"Members":[{"@odata.id":%q},{"@odata.id":%q}],"Members@odata.nextLink":%q}`, first, unavailable, next)),
+		next:  driveVolumeReply(http.StatusOK, fmt.Sprintf(`{"Members":[{"@odata.id":%q}]}`, last)),
+		first: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{
+			"@odata.id":%q,"Id":"B","Status":{"Health":"OK"},"Capacity":{"Data":{"AllocatedBytes":1073741824}},
+			"AllocatedVolumes":{"@odata.id":%q}
+		}`, first, first+"/Allocated")),
+		unavailable: driveVolumeReply(http.StatusNotFound, `{}`),
+		last:        driveVolumeReply(http.StatusOK, fmt.Sprintf(`{"@odata.id":%q,"Id":"A","Capacity":null}`, last)),
+	}}
+	compute, err := schemas.GetComputerSystem(f, system)
+	if err != nil {
+		t.Fatal(err)
+	}
+	subsystems, err := compute.Storage()
+	if err != nil || len(subsystems) != 1 || subsystems[0].ID != "array" ||
+		!slices.Equal(f.calls, []string{system, storage, array}) {
+		t.Fatalf("unexpected compute storage or implicit GET: %+v %v %v", subsystems, err, f.calls)
+	}
+	items, err := subsystems[0].StoragePools()
+	var partial *schemas.CollectionError
+	if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[unavailable]) != http.StatusNotFound ||
+		len(items) != 2 || items[0].ODataID != first || items[1].ODataID != last {
+		t.Fatalf("unexpected reported pool order or failure: %+v %v", items, err)
+	}
+	if items[0].Capacity.Data.AllocatedBytes == nil || *items[0].Capacity.Data.AllocatedBytes != 1073741824 ||
+		items[0].Status.Health != "OK" || items[1].Capacity.Data.AllocatedBytes != nil {
+		t.Fatalf("unexpected reported pool capacity or health: %+v", items)
+	}
+	actual := slices.Clone(f.calls)
+	expected := []string{system, storage, array, pools, next, first, unavailable, last}
+	slices.Sort(actual)
+	slices.Sort(expected)
+	if !slices.Equal(actual, expected) {
+		t.Fatalf("unexpected service, allocation, volume or drive lookup: %v", f.calls)
+	}
+}
+
+func TestComputeStorageMissingDeclaredPools(t *testing.T) {
+	const uri = "/redfish/v1/Systems/node/Storage/array"
+	for _, body := range []string{
+		`{"Volumes":{"@odata.id":"/redfish/v1/Systems/node/Storage/array/Volumes"},"Links":{"StoragePools":[{"@odata.id":"/redfish/v1/StorageServices/demo/Pools/B"}]}}`,
+		`{"StoragePools":null}`,
+	} {
+		f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+			uri: driveVolumeReply(http.StatusOK, body),
+		}}
+		storage, err := schemas.GetStorage(f, uri)
+		if err != nil {
+			t.Fatal(err)
+		}
+		items, err := storage.StoragePools()
+		if err != nil || items != nil || !slices.Equal(f.calls, []string{uri}) {
+			t.Fatalf("unexpected fallback from an unadvertised pool collection: %+v %v %v", items, err, f.calls)
+		}
+	}
+}

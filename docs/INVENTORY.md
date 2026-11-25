@@ -773,6 +773,16 @@ allocated volumes or metrics.
 不访问容量来源、后端设备、已分配卷或指标。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-storage-pool-capacities)
 
+A computer system's storage subsystem can separately declare pools.
+`storage.storage_pools_uri()` reports that subsystem's own collection URI
+and `storage.storage_pools(client)` returns the same typed pool summaries.
+This read does not consult the service-root collection, combine matching
+short IDs, or follow pool relationships.
+
+计算系统的存储子系统也可单独声明存储池。按子系统的集合读取同一类型的池摘要；
+不向服务根回退、不按短 ID 合并，也不跟踪池内关联。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#compute-storage-pool-inventory)
+
 For an already selected pool, `pool.allocated_volumes_uri()` reports its own
 `AllocatedVolumes` declaration, and `pool.allocated_volumes(client)` reads
 the already allocated volumes it names. This is separate from the

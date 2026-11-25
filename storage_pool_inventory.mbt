@@ -90,3 +90,24 @@ pub async fn StoragePool::allocated_volumes(
     Resource::volume,
   )
 }
+
+///|
+/// The pool collection declared by this storage subsystem, if reported.
+pub fn Storage::storage_pools_uri(
+  self : Storage,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "StoragePools", link_uri)
+}
+
+///|
+/// Lists pools advertised by this storage subsystem, not by the service root.
+pub async fn Storage::storage_pools(
+  self : Storage,
+  client : Client,
+) -> TypedCollection[StoragePool] {
+  let navigation = { ..client, default_query_options: [], }
+  navigation.get_collection_objects(
+    self.storage_pools_uri().value().unwrap_or(""),
+    Resource::storage_pool,
+  )
+}

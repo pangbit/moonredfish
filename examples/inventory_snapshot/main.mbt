@@ -556,16 +556,17 @@ async fn print_distribution_inventory(
 
 ///|
 fn print_pool_capacity_bucket(
+  indent : String,
   label : String,
   value : @moonredfish.Field[@moonredfish.StorageCapacityInfo],
 ) -> Unit {
   match value {
     Value(capacity) =>
       println(
-        "    \{label} allocated_bytes=\{reported(capacity.allocated_bytes)} consumed_bytes=\{reported(capacity.consumed_bytes)} guaranteed_bytes=\{reported(capacity.guaranteed_bytes)} provisioned_bytes=\{reported(capacity.provisioned_bytes)}",
+        "\{indent}\{label} allocated_bytes=\{reported(capacity.allocated_bytes)} consumed_bytes=\{reported(capacity.consumed_bytes)} guaranteed_bytes=\{reported(capacity.guaranteed_bytes)} provisioned_bytes=\{reported(capacity.provisioned_bytes)}",
       )
-    Missing => println("    " + label + " not reported")
-    Null => println("    " + label + " null")
+    Missing => println(indent + label + " not reported")
+    Null => println(indent + label + " null")
   }
 }
 
@@ -833,9 +834,9 @@ async fn main {
           println(
             "    thin_provisioned=\{reported(capacity.is_thin_provisioned)}",
           )
-          print_pool_capacity_bucket("data", capacity.data)
-          print_pool_capacity_bucket("metadata", capacity.metadata)
-          print_pool_capacity_bucket("snapshot", capacity.snapshot)
+          print_pool_capacity_bucket("    ", "data", capacity.data)
+          print_pool_capacity_bucket("    ", "metadata", capacity.metadata)
+          print_pool_capacity_bucket("    ", "snapshot", capacity.snapshot)
         }
         Missing => println("    capacity not reported")
         Null => println("    capacity null")
@@ -1079,6 +1080,19 @@ async fn main {
             "      controller \{reported(controller.model)} firmware=\{reported(controller.firmware_version)}",
           )
         }
+      }
+      try storage.storage_pools(client) catch {
+        error => println("    Subsystem pools " + inventory_error(error))
+      } noraise {
+        inventory =>
+          for pool in readable(inventory) {
+            println(
+              "    Subsystem pool \{pool.resource.uri} health=\{reported_health(pool.status)}",
+            )
+            if pool.capacity is Value(capacity) {
+              print_pool_capacity_bucket("      ", "data", capacity.data)
+            }
+          }
       }
     }
   }

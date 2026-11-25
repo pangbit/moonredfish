@@ -2233,6 +2233,8 @@ pub struct Storage {
   status : Field[Health]
 }
 pub async fn Storage::drives(Self, Client) -> TypedCollection[Drive]
+pub async fn Storage::storage_pools(Self, Client) -> TypedCollection[StoragePool]
+pub fn Storage::storage_pools_uri(Self) -> Field[String] raise RedfishError
 pub async fn Storage::volumes(Self, Client) -> TypedCollection[Volume]
 
 pub struct StorageCapacityInfo {

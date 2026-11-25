@@ -728,6 +728,11 @@
       "summary": "PUBLIC-EVIDENCE.md#swordfish-volume-reported-metrics",
       "review": "../INVENTORY.md",
       "scope": "Explicit volume metrics singleton with selected exact lifetime errors, savings, and independent nested IOStatistics. No drive or pool reads, derived rates, fallback or actions."
+    },
+    "readonly-142": {
+      "summary": "PUBLIC-EVIDENCE.md#compute-storage-pool-inventory",
+      "review": "../INVENTORY.md",
+      "scope": "Explicit compute storage subsystem StoragePools collection, independent of root Swordfish storage services. No backing, allocation or child navigation."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -753,8 +758,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9839,
-      "P": 1741
+      "U": 9838,
+      "P": 1742
     }
   },
   "files": [
@@ -10953,7 +10958,7 @@
       {"kind": "method", "name": "*Storage.SetPersonalityKey", "signature": "func(algorithm NMVePersonalityKeyAlgorithm, key string) (*TaskMonitorInfo, error)", "line": 629, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Storage.SimpleStorage", "signature": "func() (*SimpleStorage, error)", "line": 700, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Storage.StorageGroups", "signature": "func() ([]*StorageGroup, error)", "line": 773, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Storage.StoragePools", "signature": "func() ([]*StoragePool, error)", "line": 781, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Storage.StoragePools", "signature": "func() ([]*StoragePool, error)", "line": 781, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Storage.storage_pools and Storage.storage_pools_uri", "evidence": "readonly-142"},
       {"kind": "method", "name": "*Storage.StorageServices", "signature": "func() ([]*StorageService, error)", "line": 708, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Storage.UnassignedVolumes", "signature": "func() ([]*Volume, error)", "line": 713, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Storage.UnfreezePersonality", "signature": "func(params *StorageUnfreezePersonalityParameters) (*TaskMonitorInfo, error)", "line": 667, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
