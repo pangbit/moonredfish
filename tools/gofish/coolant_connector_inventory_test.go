@@ -1,0 +1,89 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+	"net/http"
+	"slices"
+	"testing"
+
+	"github.com/stmcginnis/gofish/schemas"
+)
+
+func TestThermalSubsystemCoolantConnectorInventory(t *testing.T) {
+	const rack = "/redfish/v1/Chassis/rack"
+	const thermal = rack + "/ThermalSubsystem"
+	const connectors = thermal + "/LiquidConnections/current"
+	const next = connectors + "?$skiptoken=next"
+	const first, missing, last = connectors + "/B", connectors + "/unavailable", connectors + "/A"
+	const sensor, manager, control = rack + "/Sensors/flow", "https://cooling-manager.example.invalid", rack + "/Controls/valve-position"
+	aBody := `{"Id":"A","CoolantConnectorType":"Return","FlowLitersPerMinute":{"Reading":0},
+	  "ValvePositionPercent":{"Reading":0},"DeltaTemperatureCelsius":null,"Status":{"Health":"Warning"}}`
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+		rack:       driveVolumeReply(http.StatusOK, fmt.Sprintf(`{"ThermalSubsystem":{"@odata.id":%q}}`, thermal)),
+		thermal:    driveVolumeReply(http.StatusOK, fmt.Sprintf(`{"CoolantConnectors":{"@odata.id":%q}}`, connectors)),
+		connectors: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{"Members":[{"@odata.id":%q},{"@odata.id":%q}],"Members@odata.nextLink":%q}`, first, missing, next)),
+		next:       driveVolumeReply(http.StatusOK, fmt.Sprintf(`{"Members":[{"@odata.id":%q}]}`, last)),
+		first: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{
+		  "Id":"B","CoolantConnectorType":"Pair","CoolingLoopName":"Loop demo",
+		  "FlowLitersPerMinute":{"Reading":8.25,"DataSourceUri":%q},
+		  "DeltaTemperatureCelsius":{"Reading":4.5},"DeltaPressurekPa":{"Reading":12.75},
+		  "HeatRemovedkW":{"Reading":2.3},"ValvePositionPercent":{"Reading":64.5},
+		  "CoolingManagerURI":%q,"ValvePositionControlPercent":{"SetPoint":70,"DataSourceUri":%q},
+		  "Status":{"Health":"OK"}
+		}`, sensor, manager, control)),
+		missing: driveVolumeReply(http.StatusNotFound, `{}`),
+		last:    driveVolumeReply(http.StatusOK, aBody, aBody),
+	}}
+	chassis, err := schemas.GetChassis(f, rack)
+	if err != nil {
+		t.Fatal(err)
+	}
+	subsystem, err := chassis.ThermalSubsystem()
+	if err != nil {
+		t.Fatal(err)
+	}
+	items, err := subsystem.CoolantConnectors()
+	var partial *schemas.CollectionError
+	if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[missing]) != http.StatusNotFound {
+		t.Fatalf("expected the missing connector URI: %v", err)
+	}
+	if len(items) != 2 || items[0].ID != "B" || items[1].ID != "A" {
+		t.Fatalf("unexpected connector order: %+v", items)
+	}
+	b, a := items[0], items[1]
+	for _, tc := range []struct {
+		name string
+		got  *float64
+		want float64
+	}{
+		{"flow", b.FlowLitersPerMinute.Reading, 8.25},
+		{"temperature difference", b.DeltaTemperatureCelsius.Reading, 4.5},
+		{"pressure difference", b.DeltaPressurekPa.Reading, 12.75},
+		{"removed heat", b.HeatRemovedkW.Reading, 2.3},
+		{"measured valve position", b.ValvePositionPercent.Reading, 64.5},
+		{"zero flow", a.FlowLitersPerMinute.Reading, 0},
+		{"zero valve position", a.ValvePositionPercent.Reading, 0},
+	} {
+		if tc.got == nil || *tc.got != tc.want {
+			t.Errorf("%s: expected reported value %g", tc.name, tc.want)
+		}
+	}
+	if b.CoolantConnectorType != "Pair" || b.CoolingLoopName != "Loop demo" || b.Status.Health != "OK" ||
+		b.FlowLitersPerMinute.DataSourceURI != sensor || b.CoolingManagerURI != manager ||
+		b.ValvePositionControlPercent.DataSourceURI != control ||
+		a.CoolantConnectorType != "Return" || a.Status.Health != "Warning" || a.DeltaTemperatureCelsius.Reading != nil {
+		t.Fatalf("unexpected selected connector observations: %+v %+v", b, a)
+	}
+	direct, err := schemas.GetCoolantConnector(f, last)
+	if err != nil || direct == nil || direct.ID != "A" {
+		t.Fatalf("expected direct connector read: %+v %v", direct, err)
+	}
+	actual := slices.Clone(f.calls)
+	expected := []string{rack, thermal, connectors, next, first, missing, last, last}
+	slices.Sort(actual)
+	slices.Sort(expected)
+	if !slices.Equal(actual, expected) {
+		t.Fatalf("unexpected GETs: %v", f.calls)
+	}
+}

@@ -202,6 +202,7 @@ and [Thermal v1.7.3](https://redfish.dmtf.org/schemas/v1/Thermal.v1_7_3.json)
 | `filters(subsystem)` | ThermalSubsystem.Filters | `Array[Filter]` |
 | `pumps(subsystem)` | ThermalSubsystem.Pumps | `Array[Pump]` |
 | `heaters(subsystem)` | ThermalSubsystem.Heaters | `Array[Heater]` |
+| `coolant_connectors(subsystem)` | ThermalSubsystem.CoolantConnectors | `Array[CoolantConnector]` |
 | `power_supplies(subsystem)` | PowerSubsystem.PowerSupplies | `Array[PowerSupply]` |
 | `batteries(subsystem)` | PowerSubsystem.Batteries | `Array[Battery]` |
 
@@ -319,6 +320,19 @@ The read does not follow sensor sources or change reactions or enabled state.
 检测器状态、启用状态、健康和分组摘要分别报告；电流和电压保留原单位，采样间隔不猜单位。
 不访问传感器来源、不改设置、不发送告警。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-leak-detector-inventory)
+
+Use `client.list_coolant_connectors(subsystem)` to list declared connectors
+and their failures. Flow (L/min), temperature difference (°C), pressure
+difference (kPa), heat removed (kW) and measured valve position (%) are
+separate reported values. The position is not the configured setpoint and
+is not used to infer a valve action or state. The SDK leaves manager and
+control links in the original response without requesting them or following
+sensor excerpt URIs.
+
+`list_coolant_connectors(subsystem)` 只读声明的接头及其测量值，保留失败 URI。流量、
+温差、压差、移除热量和实测阀位分别保留。阀位不等于设定值，也不推断开关；不会访问管理
+端点、控制资源或传感器来源。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#thermal-coolant-connectors)
 
 `thermal.fan_redundancy()` and `power.power_supply_redundancy()` read embedded
 groups from the respective subsystems. Match each group's `member_links` against

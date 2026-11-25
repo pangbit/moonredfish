@@ -1,0 +1,162 @@
+///|
+async test "coolant connector inventory reads only advertised members, not sensor or management targets" {
+  let rack = "/redfish/v1/Chassis/rack"
+  let thermal = rack + "/ThermalSubsystem"
+  let connectors = thermal + "/LiquidConnections/current"
+  let next = connectors + "?$skiptoken=next"
+  let first = connectors + "/B"
+  let missing = connectors + "/unavailable"
+  let last = connectors + "/A"
+  let sensor = rack + "/Sensors/flow"
+  let manager = "https://cooling-manager.example.invalid"
+  let control = rack + "/Controls/valve-position"
+  let link = fn(uri : String) -> Json { { "@odata.id": Json::string(uri) } }
+  let snapshot = Client::from_inventory(
+    Map([
+      (rack, { "ThermalSubsystem": link(thermal) }),
+      (thermal, { "CoolantConnectors": link(connectors) }),
+      (
+        connectors,
+        {
+          "Members": [link(first), link(missing)],
+          "Members@odata.nextLink": Json::string(next),
+        },
+      ),
+      (next, { "Members": [link(last)] }),
+      (
+        first,
+        {
+          "Id": "B",
+          "CoolantConnectorType": "Pair",
+          "CoolingLoopName": "Loop demo",
+          "FlowLitersPerMinute": {
+            "Reading": 8.25,
+            "DataSourceUri": Json::string(sensor),
+          },
+          "DeltaTemperatureCelsius": { "Reading": 4.5 },
+          "DeltaPressurekPa": { "Reading": 12.75 },
+          "HeatRemovedkW": { "Reading": 2.3 },
+          "ValvePositionPercent": { "Reading": 64.5 },
+          "CoolingManagerURI": Json::string(manager),
+          "ValvePositionControlPercent": {
+            "SetPoint": 70,
+            "DataSourceUri": Json::string(control),
+          },
+          "Status": { "Health": "OK" },
+        },
+      ),
+      (
+        last,
+        {
+          "Id": "A",
+          "CoolantConnectorType": "Return",
+          "FlowLitersPerMinute": { "Reading": 0 },
+          "DeltaTemperatureCelsius": null,
+          "ValvePositionPercent": { "Reading": 0 },
+          "Status": { "Health": "Warning" },
+        },
+      ),
+    ]),
+  )
+  let reads : Array[String] = []
+  let client = {
+    ..snapshot,
+    resource_get: (c, uri, headers, budget) => {
+      reads.push(uri)
+      (snapshot.resource_get)(c, uri, headers, budget)
+    },
+  }
+  guard client.thermal_subsystem(client.get(rack)) is Value(owner) else {
+    fail("expected advertised subsystem")
+  }
+  let inventory = client.list_coolant_connectors(owner)
+  guard inventory.items is Value([b, a]) &&
+    b.flow_liters_per_minute is Value(flow) &&
+    b.status is Value(b_status) &&
+    a.status is Value(a_status) else {
+    fail("expected ordered observed connectors")
+  }
+  assert_eq([b.resource.uri, a.resource.uri], [first, last])
+  assert_eq(b.connector_type.value(), Some("Pair"))
+  assert_eq(a.connector_type.value(), Some("Return"))
+  assert_eq(b.cooling_loop_name.value(), Some("Loop demo"))
+  assert_eq(b_status.health.value(), Some("OK"))
+  assert_eq(a_status.health.value(), Some("Warning"))
+  for
+    pair in [
+      (b.flow_liters_per_minute, 8.25),
+      (b.delta_temperature_celsius, 4.5),
+      (b.delta_pressure_kpa, 12.75),
+      (b.heat_removed_kw, 2.3),
+      (b.valve_position_percent, 64.5),
+      (a.flow_liters_per_minute, 0.0),
+      (a.valve_position_percent, 0.0),
+    ] {
+    let (reading, expected) = pair
+    guard reading is Value(excerpt) else {
+      fail("expected reported measurement")
+    }
+    assert_eq(excerpt.reading.value(), Some(expected))
+  }
+  assert_eq(flow.data_source_uri().value(), Some(sensor))
+  assert_true(
+    a.delta_temperature_celsius is Null && a.heat_removed_kw is Missing,
+  )
+  assert_true(
+    b.resource.json
+    is {
+      "CoolingManagerURI": String(uri),
+      "ValvePositionControlPercent": { "DataSourceUri": String(ctrl), .. },
+      ..
+    } &&
+    uri == manager &&
+    ctrl == control,
+  )
+  assert_eq(inventory.failures.length(), 1)
+  assert_true(inventory.failures.get(missing) is Some(HttpStatus(404)))
+  assert_eq(reads, [rack, thermal, connectors, next, first, missing, last])
+  assert_eq(client.get_coolant_connector(last).resource.uri, last)
+  try client.coolant_connectors(owner) catch {
+    HttpStatus(404) => ()
+    error => raise error
+  } noraise {
+    _ =>
+      fail("expected strict connector inventory to raise on the unreadable URI")
+  }
+}
+
+///|
+async test "connector discovery retains absent, null and advertised empty collections" {
+  let thermal = "/redfish/v1/Chassis/rack/ThermalSubsystem"
+  let connectors = thermal + "/CoolantConnectors"
+  let client = Client::from_inventory(Map([(connectors, { "Members": [] })]))
+  let absent = parse_resource(thermal, {})
+  let unreported = parse_resource(thermal, { "CoolantConnectors": null })
+  let empty = parse_resource(thermal, {
+    "CoolantConnectors": { "@odata.id": Json::string(connectors) },
+  })
+  assert_true(client.coolant_connectors(absent) is Missing)
+  assert_true(client.coolant_connectors(unreported) is Null)
+  assert_true(client.coolant_connectors(empty) is Value([]))
+  for item in [absent, unreported, empty] {
+    let result = client.list_coolant_connectors(item)
+    assert_true(result.items is Null && result.failures.is_empty())
+  }
+}
+
+///|
+test "connector measurements reject non-numeric readings without using a configured setpoint" {
+  let path = "/redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/B"
+  let missing = parse_resource(path, {
+    "ValvePositionControlPercent": { "SetPoint": 70 },
+  }).coolant_connector()
+  assert_true(missing.valve_position_percent is Missing)
+  try
+    parse_resource(path, { "ValvePositionPercent": { "Reading": "70" } }).coolant_connector()
+  catch {
+    InvalidResponse(_) => ()
+    error => raise error
+  } noraise {
+    _ => fail("expected invalid measured valve position to fail")
+  }
+}

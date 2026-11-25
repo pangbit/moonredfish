@@ -1165,6 +1165,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestChassisLeakDetectorInv
 python3 tools/test_packaged_inventory.py
 ```
 
+## Thermal coolant connectors
+
+[Redfish CoolantConnector v1.3.0](https://redfish.dmtf.org/schemas/v1/CoolantConnector.v1_3_0.json)
+defines separate measurements and control fields. Both synthetic readers
+retain connector B then A across pages and report the unavailable member by
+URI. B reports 8.25 L/min, 4.5 °C temperature difference, 12.75 kPa pressure
+difference, 2.3 kW heat removed and 64.5% measured valve position. A reports
+zero flow and position and null temperature difference. The traces never read
+the sensor, manager or control links. No setpoint is substituted for a
+missing measurement and no valve action is implemented.
+[GoFish v0.27.0 ThermalSubsystem.CoolantConnectors](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermalsubsystem.go#L140-L146)
+
+```sh
+moon test coolant_connector_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestThermalSubsystemCoolantConnectorInventory$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

@@ -523,6 +523,11 @@
       "summary": "PUBLIC-EVIDENCE.md#chassis-leak-detector-inventory",
       "review": "../INVENTORY.md",
       "scope": "Modern Chassis.LeakDetectors paginated read and independently reported detector state, enablement, electrical observations and identity. No deprecated fallback, source requests, reaction configuration or implicit alerts."
+    },
+    "readonly-101": {
+      "summary": "PUBLIC-EVIDENCE.md#thermal-coolant-connectors",
+      "review": "../INVENTORY.md",
+      "scope": "ThermalSubsystem.CoolantConnectors paginated read and reported loop, flow, pressure/temperature deltas, heat and measured valve position only. No sensor, external manager or control requests and no valve action."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -548,8 +553,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10117,
-      "P": 1463
+      "U": 10106,
+      "P": 1474
     }
   },
   "files": [
@@ -3777,7 +3782,7 @@
       {"kind": "const", "name": "TemperatureControlType", "signature": "ControlType = \"Temperature\"", "line": 33, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "ValveControlType", "signature": "ControlType = \"Valve\"", "line": 58, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/coolantconnector.go", "package": "schemas", "sha256": "8d34325e60007baac19199f5801a740f531ba9cde851239f683ee15a9c2c9e65", "schema": "http://redfish.dmtf.org/schemas/v1/CoolantConnector.v1_3_0.json", "release": "2025.3", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/coolantconnector.go", "package": "schemas", "sha256": "8d34325e60007baac19199f5801a740f531ba9cde851239f683ee15a9c2c9e65", "schema": "http://redfish.dmtf.org/schemas/v1/CoolantConnector.v1_3_0.json", "release": "2025.3", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*CoolantConnector.ConnectedChassis", "signature": "func() ([]*Chassis, error)", "line": 340, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*CoolantConnector.ConnectedCoolingLoop", "signature": "func() (*CoolingLoop, error)", "line": 345, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*CoolantConnector.ConnectedCoolingUnit", "signature": "func() (*CoolingUnit, error)", "line": 353, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -3786,19 +3791,19 @@
       {"kind": "method", "name": "*CoolantConnector.ValveControl", "signature": "func(valveState ValveState, valveStateReason ValveStateReason) (*TaskMonitorInfo, error)", "line": 329, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "const", "name": "ClosedCoolantConnectorType", "signature": "CoolantConnectorType = \"Closed\"", "line": 26, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "ClosedValveState", "signature": "ValveState = \"Closed\"", "line": 36, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "CoolantConnector", "signature": "struct", "line": 62, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "CoolantConnector", "signature": "struct", "line": 62, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolantConnector", "evidence": "readonly-101"},
       {"kind": "field", "name": "CoolantConnector.Coolant", "signature": "Coolant", "line": 66, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CoolantConnector.CoolantConnectorType", "signature": "CoolantConnectorType", "line": 68, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CoolantConnector.CoolingLoopName", "signature": "string", "line": 73, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "CoolantConnector.CoolantConnectorType", "signature": "CoolantConnectorType", "line": 68, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolantConnector.connector_type", "evidence": "readonly-101"},
+      {"kind": "field", "name": "CoolantConnector.CoolingLoopName", "signature": "string", "line": 73, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolantConnector.cooling_loop_name", "evidence": "readonly-101"},
       {"kind": "field", "name": "CoolantConnector.CoolingManagerURI", "signature": "string", "line": 77, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolantConnector.DeltaPressureControlkPa", "signature": "ControlSingleLoopExcerpt", "line": 87, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CoolantConnector.DeltaPressurekPa", "signature": "SensorExcerpt", "line": 93, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CoolantConnector.DeltaTemperatureCelsius", "signature": "SensorExcerpt", "line": 99, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "CoolantConnector.DeltaPressurekPa", "signature": "SensorExcerpt", "line": 93, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolantConnector.delta_pressure_kpa", "evidence": "readonly-101"},
+      {"kind": "field", "name": "CoolantConnector.DeltaTemperatureCelsius", "signature": "SensorExcerpt", "line": 99, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolantConnector.delta_temperature_celsius", "evidence": "readonly-101"},
       {"kind": "field", "name": "CoolantConnector.DeltaTemperatureControlCelsius", "signature": "ControlSingleLoopExcerpt", "line": 109, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "embed", "name": "CoolantConnector.Entity", "signature": "Entity", "line": 63, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "CoolantConnector.FlowControlLitersPerMinute", "signature": "ControlSingleLoopExcerpt", "line": 119, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CoolantConnector.FlowLitersPerMinute", "signature": "SensorExcerpt", "line": 124, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CoolantConnector.HeatRemovedkW", "signature": "SensorExcerpt", "line": 129, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "CoolantConnector.FlowLitersPerMinute", "signature": "SensorExcerpt", "line": 124, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolantConnector.flow_liters_per_minute", "evidence": "readonly-101"},
+      {"kind": "field", "name": "CoolantConnector.HeatRemovedkW", "signature": "SensorExcerpt", "line": 129, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolantConnector.heat_removed_kw", "evidence": "readonly-101"},
       {"kind": "field", "name": "CoolantConnector.LocationIndicatorActive", "signature": "bool", "line": 132, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolantConnector.Manufacturer", "signature": "string", "line": 139, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolantConnector.Model", "signature": "string", "line": 145, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -3816,14 +3821,14 @@
       {"kind": "field", "name": "CoolantConnector.SKU", "signature": "string", "line": 195, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolantConnector.SerialNumber", "signature": "string", "line": 201, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolantConnector.SparePartNumber", "signature": "string", "line": 207, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CoolantConnector.Status", "signature": "Status", "line": 209, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "CoolantConnector.Status", "signature": "Status", "line": 209, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolantConnector.status (selected health fields)", "evidence": "readonly-101"},
       {"kind": "field", "name": "CoolantConnector.SupplyPressurekPa", "signature": "SensorExcerpt", "line": 214, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolantConnector.SupplyTemperatureCelsius", "signature": "SensorExcerpt", "line": 219, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolantConnector.SupplyTemperatureControlCelsius", "signature": "ControlSingleLoopExcerpt", "line": 229, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolantConnector.ValvePositionControlPercent", "signature": "ControlSingleLoopExcerpt", "line": 238, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CoolantConnector.ValvePositionPercent", "signature": "SensorExcerpt", "line": 245, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "CoolantConnector.ValvePositionPercent", "signature": "SensorExcerpt", "line": 245, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolantConnector.valve_position_percent (reported position only)", "evidence": "readonly-101"},
       {"kind": "type", "name": "CoolantConnectorType", "signature": "string", "line": 14, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "function", "name": "GetCoolantConnector", "signature": "func(c Client, uri string) (*CoolantConnector, error)", "line": 306, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "function", "name": "GetCoolantConnector", "signature": "func(c Client, uri string) (*CoolantConnector, error)", "line": 306, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::get_coolant_connector", "evidence": "readonly-101"},
       {"kind": "const", "name": "InlineCoolantConnectorType", "signature": "CoolantConnectorType = \"Inline\"", "line": 24, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "LeakDetectedValveStateReason", "signature": "ValveStateReason = \"LeakDetected\"", "line": 57, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "function", "name": "ListReferencedCoolantConnectors", "signature": "func(c Client, link string) ([]*CoolantConnector, error)", "line": 312, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -11838,7 +11843,7 @@
       {"kind": "field", "name": "ThermalMetrics.TemperatureSummaryCelsius", "signature": "TemperatureSummary", "line": 74, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ThermalMetrics.temperature_summary_celsius", "evidence": "readonly-77"}
     ]},
     {"path": "schemas/thermalsubsystem.go", "package": "schemas", "sha256": "b3f0acb9264e353033dc60a829d29707f385daebc3756f77dfc2250df45e8222", "schema": "http://redfish.dmtf.org/schemas/v1/ThermalSubsystem.v1_5_0.json", "release": "2025.3", "phase": "P2", "track": "Redfish", "state": "P", "symbols": [
-      {"kind": "method", "name": "*ThermalSubsystem.CoolantConnectors", "signature": "func() ([]*CoolantConnector, error)", "line": 141, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*ThermalSubsystem.CoolantConnectors", "signature": "func() ([]*CoolantConnector, error)", "line": 141, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::coolant_connectors; Client::list_coolant_connectors", "evidence": "readonly-101"},
       {"kind": "method", "name": "*ThermalSubsystem.Fans", "signature": "func() ([]*ThermalFan, error)", "line": 149, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::fans and Client::list_fans", "evidence": "readonly-69"},
       {"kind": "method", "name": "*ThermalSubsystem.Filters", "signature": "func() ([]*Filter, error)", "line": 157, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::filters; Client::list_filters", "evidence": "readonly-95"},
       {"kind": "method", "name": "*ThermalSubsystem.Heaters", "signature": "func() ([]*Heater, error)", "line": 165, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::heaters; Client::list_heaters", "evidence": "readonly-97"},

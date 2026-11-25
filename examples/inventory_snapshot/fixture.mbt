@@ -70,6 +70,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let pumps = thermal + "/CoolingPumps/current"
   let heaters = thermal + "/LocalHeaters/current"
   let heater_metrics = heaters + "/B/Telemetry/heating"
+  let coolant_connectors = thermal + "/LiquidConnections/current"
   let next_fans = fans + "?$skip=2"
   let sensors = rack + "/Sensors"
   let logs = rack + "/LogServices"
@@ -612,6 +613,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Filters": link(filters),
         "Pumps": link(pumps),
         "Heaters": link(heaters),
+        "CoolantConnectors": link(coolant_connectors),
         "FanRedundancy": [
           {
             "GroupName": "Exhaust",
@@ -756,6 +758,49 @@ fn inventory_snapshot() -> Map[String, Json] {
           "TotalRuntimeHeatingTimeSeconds": 47,
         },
         "AirFlowCubicMetersPerMinute": { "Reading": 4.25 },
+      },
+    ),
+    (
+      coolant_connectors,
+      {
+        "Members": [
+          link(coolant_connectors + "/B"),
+          link(coolant_connectors + "/unavailable"),
+        ],
+        "Members@odata.nextLink": Json::string(
+          coolant_connectors + "?$skiptoken=next",
+        ),
+      },
+    ),
+    (
+      coolant_connectors + "?$skiptoken=next",
+      collection([coolant_connectors + "/A"]),
+    ),
+    (
+      coolant_connectors + "/B",
+      {
+        "Id": "B",
+        "CoolantConnectorType": "Pair",
+        "CoolingLoopName": "Loop demo",
+        "FlowLitersPerMinute": { "Reading": 8.25 },
+        "DeltaTemperatureCelsius": { "Reading": 4.5 },
+        "DeltaPressurekPa": { "Reading": 12.75 },
+        "HeatRemovedkW": { "Reading": 2.3 },
+        "ValvePositionPercent": { "Reading": 64.5 },
+        "CoolingManagerURI": "https://cooling-manager.example.invalid",
+        "ValvePositionControlPercent": { "SetPoint": 70 },
+        "Status": { "Health": "OK" },
+      },
+    ),
+    (
+      coolant_connectors + "/A",
+      {
+        "Id": "A",
+        "CoolantConnectorType": "Return",
+        "FlowLitersPerMinute": { "Reading": 0 },
+        "ValvePositionPercent": { "Reading": 0 },
+        "DeltaTemperatureCelsius": null,
+        "Status": { "Health": "Warning" },
       },
     ),
     (

@@ -700,6 +700,7 @@ pub async fn Client::certificate_subjects(Self, Resource) -> TypedCollection[Cer
 pub async fn Client::certificates(Self, Resource) -> TypedCollection[Certificate]
 pub async fn Client::chassis(Self) -> Array[Resource]
 pub async fn Client::chassis_pcie_devices(Self, Resource) -> Field[Array[PCIeDevice]]
+pub async fn Client::coolant_connectors(Self, Resource) -> Field[Array[CoolantConnector]]
 pub async fn Client::drive_volumes(Self, Resource) -> Field[Array[Volume]]
 pub async fn Client::drives(Self, Resource) -> Field[Array[Drive]]
 pub async fn Client::environment_metrics(Self, Resource) -> Field[EnvironmentMetrics]
@@ -719,6 +720,7 @@ pub async fn Client::get_certificate_enrollment(Self, String) -> CertificateEnro
 pub async fn Client::get_certificate_locations(Self, String) -> CertificateLocations
 pub async fn Client::get_certificate_service(Self, String) -> CertificateService
 pub async fn[T] Client::get_collection_objects(Self, String, (Resource) -> T raise RedfishError, query? : Array[(QueryGroup) -> Unit]) -> TypedCollection[T]
+pub async fn Client::get_coolant_connector(Self, String) -> CoolantConnector
 pub async fn Client::get_drive_metrics(Self, String) -> DriveMetrics
 pub async fn Client::get_environment_metrics(Self, String) -> EnvironmentMetrics
 pub async fn Client::get_external_account_provider(Self, String) -> ExternalAccountProvider
@@ -756,6 +758,7 @@ pub async fn Client::leak_detection(Self, Resource) -> Field[LeakDetection]
 pub async fn Client::leak_detectors(Self, Resource) -> Field[Array[LeakDetector]]
 pub async fn Client::list_batteries(Self, Resource) -> TypedCollection[Battery]
 pub async fn Client::list_chassis(Self, Resource) -> TypedCollection[ChassisInfo]
+pub async fn Client::list_coolant_connectors(Self, Resource) -> TypedCollection[CoolantConnector]
 pub async fn Client::list_fans(Self, Resource) -> TypedCollection[Fan]
 pub async fn Client::list_filters(Self, Resource) -> TypedCollection[Filter]
 pub async fn Client::list_firmware_inventory(Self, Resource) -> TypedCollection[SoftwareInventory]
@@ -871,6 +874,18 @@ pub struct ClientSettings {
 pub struct Collection {
   members : Array[String]
   next_link : String?
+}
+
+pub struct CoolantConnector {
+  resource : Resource
+  connector_type : Field[String]
+  cooling_loop_name : Field[String]
+  flow_liters_per_minute : Field[SensorReading]
+  delta_temperature_celsius : Field[SensorReading]
+  delta_pressure_kpa : Field[SensorReading]
+  heat_removed_kw : Field[SensorReading]
+  valve_position_percent : Field[SensorReading]
+  status : Field[Health]
 }
 
 pub struct DHCPv4Configuration {
@@ -1662,6 +1677,7 @@ pub fn Resource::certificate_enrollment(Self) -> CertificateEnrollment raise Red
 pub fn Resource::certificate_locations(Self) -> CertificateLocations raise RedfishError
 pub fn Resource::certificate_service(Self) -> CertificateService raise RedfishError
 pub fn Resource::chassis_info(Self) -> ChassisInfo raise RedfishError
+pub fn Resource::coolant_connector(Self) -> CoolantConnector raise RedfishError
 pub fn Resource::disable_etag_match(Self, Bool) -> Unit
 pub fn Resource::drive(Self) -> Drive raise RedfishError
 pub fn Resource::drive_measurements(Self) -> DriveMeasurements

@@ -681,6 +681,17 @@ async fn main {
           Missing | Null => ()
         }
       }
+      for
+        connector in context.members(client.list_coolant_connectors(thermal), connector => {
+          Some(connector.resource)
+        }) {
+        println(
+          "  Coolant connector \{connector.resource.uri} type=\{reported(connector.connector_type)} loop=\{reported(connector.cooling_loop_name)} health=\{reported_health(connector.status)}",
+        )
+        println(
+          "    flow_L_per_min=\{reported_reading(connector.flow_liters_per_minute)} delta_C=\{reported_reading(connector.delta_temperature_celsius)} delta_kPa=\{reported_reading(connector.delta_pressure_kpa)} removed_kW=\{reported_reading(connector.heat_removed_kw)} valve_position_percent=\{reported_reading(connector.valve_position_percent)}",
+        )
+      }
     }
     for
       sensor in context.members(chassis.sensors(client), sensor => {

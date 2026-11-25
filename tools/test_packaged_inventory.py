@@ -309,6 +309,18 @@ def check_inventory(output):
     ]
     if "\n".join(detector_inventory) not in "\n".join(sections[rack]):
         raise SystemExit("Unexpected independently reported chassis detector states or measurements")
+    connectors = "/redfish/v1/Chassis/rack/ThermalSubsystem/LiquidConnections/current"
+    coolant_inventory = [
+        f'failed to retrieve some items: [{{"link":"{connectors}/unavailable","error":"HTTP 404"}}]',
+        f"  Coolant connector {connectors}/B type=Pair loop=Loop demo health=OK",
+        "    flow_L_per_min=8.25 delta_C=4.5 delta_kPa=12.75 removed_kW=2.3 valve_position_percent=64.5",
+        f"  Coolant connector {connectors}/A type=Return loop=not reported health=Warning",
+        "    flow_L_per_min=0 delta_C=null delta_kPa=not reported removed_kW=not reported valve_position_percent=0",
+    ]
+    if "\n".join(coolant_inventory) not in "\n".join(sections[rack]):
+        raise SystemExit("Unexpected coolant connector order or reported readings")
+    if "cooling-manager.example.invalid" in output:
+        raise SystemExit("Inventory printed a cooling manager URI")
     environment_metrics = [
         "  Environment metrics /redfish/v1/Chassis/rack/Telemetry/environment",
         "    ambient_C=19.75 device_C=26 humidity_percent=40",
@@ -337,7 +349,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 13:
+    if missing or output.count("failed to retrieve some items:") != 14:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

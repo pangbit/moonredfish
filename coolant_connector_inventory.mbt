@@ -1,0 +1,72 @@
+///|
+/// Reported measurements for a coolant connector, not control setpoints.
+pub struct CoolantConnector {
+  resource : Resource
+  connector_type : Field[String]
+  cooling_loop_name : Field[String]
+  flow_liters_per_minute : Field[SensorReading]
+  delta_temperature_celsius : Field[SensorReading]
+  delta_pressure_kpa : Field[SensorReading]
+  heat_removed_kw : Field[SensorReading]
+  valve_position_percent : Field[SensorReading]
+  status : Field[Health]
+}
+
+///|
+/// Decodes selected observations. Manager and control data remain raw.
+pub fn Resource::coolant_connector(
+  self : Resource,
+) -> CoolantConnector raise RedfishError {
+  let json = self.json
+  {
+    resource: self,
+    connector_type: read_field(json, "CoolantConnectorType", string_value),
+    cooling_loop_name: read_field(json, "CoolingLoopName", string_value),
+    flow_liters_per_minute: read_field(
+      json, "FlowLitersPerMinute", parse_sensorreading,
+    ),
+    delta_temperature_celsius: read_field(
+      json, "DeltaTemperatureCelsius", parse_sensorreading,
+    ),
+    delta_pressure_kpa: read_field(
+      json, "DeltaPressurekPa", parse_sensorreading,
+    ),
+    heat_removed_kw: read_field(json, "HeatRemovedkW", parse_sensorreading),
+    valve_position_percent: read_field(
+      json, "ValvePositionPercent", parse_sensorreading,
+    ),
+    status: read_field(json, "Status", parse_health),
+  }
+}
+
+///|
+/// Reads a connector at its known URI.
+pub async fn Client::get_coolant_connector(
+  self : Client,
+  path : String,
+) -> CoolantConnector {
+  self.get(path).coolant_connector()
+}
+
+///|
+/// Reads the advertised connector collection, raising on page or member failures.
+pub async fn Client::coolant_connectors(
+  self : Client,
+  subsystem : Resource,
+) -> Field[Array[CoolantConnector]] {
+  match self.linked_members(subsystem, "CoolantConnectors") {
+    Missing => Missing
+    Null => Null
+    Value(items) => Value(items.map(Resource::coolant_connector))
+  }
+}
+
+///|
+/// Lists readable connectors in service order and records failures by URI.
+pub async fn Client::list_coolant_connectors(
+  self : Client,
+  subsystem : Resource,
+) -> TypedCollection[CoolantConnector] {
+  let path = subsystem.link("CoolantConnectors").unwrap_or("")
+  self.get_collection_objects(path, Resource::coolant_connector)
+}
