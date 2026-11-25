@@ -540,6 +540,7 @@ def check_inventory(output):
     if "\n".join(pcie_chain) + "\n" not in output:
         raise SystemExit("Unexpected PCIe device, function, or associated drive order")
     systems_storage = "/redfish/v1/Systems/node/Storage"
+    drives = "/redfish/v1/Chassis/rack/Drives"
     storage_inventory = [
         f'failed to retrieve some items: [{{"link":"{systems_storage}/unavailable","error":"HTTP 404"}}]',
         f"  Storage {systems_storage}/shelf",
@@ -577,6 +578,17 @@ def check_inventory(output):
         "      member /redfish/v1/Chassis/rack/Drives/disk1 block_bytes=4096 capacity_bytes=1073741824",
         "      spare /redfish/v1/Chassis/rack/Drives/spare block_bytes=4096 capacity_bytes=1073741824",
         "      controller Demo controller firmware=2.1",
+        f"    Volume {systems_storage}/array/Volumes/raid5-member-404 RAID5",
+        f'      member drives: failed to retrieve some items: [{{"link":"{drives}/raid5-a-m1","error":"HTTP 404"}}]',
+        f"      member {drives}/raid5-a-m3 block_bytes=4096 capacity_bytes=1073741824",
+        f"      member {drives}/raid5-a-m2 block_bytes=4096 capacity_bytes=1073741824",
+        f"      spare {drives}/raid5-a-s1 block_bytes=4096 capacity_bytes=1073741824",
+        f"    Volume {systems_storage}/array/Volumes/raid5-spare-404 RAID5",
+        f"      member {drives}/raid5-b-m2 block_bytes=4096 capacity_bytes=2147483648",
+        f"      member {drives}/raid5-b-m3 block_bytes=4096 capacity_bytes=2147483648",
+        f"      member {drives}/raid5-b-m1 block_bytes=4096 capacity_bytes=2147483648",
+        f'      dedicated spare drives: failed to retrieve some items: [{{"link":"{drives}/raid5-b-s1","error":"HTTP 404"}}]',
+        f"      spare {drives}/raid5-b-s2 block_bytes=4096 capacity_bytes=2147483648",
         "    Subsystem pool /redfish/v1/Systems/node/Storage/array/Pools/B health=OK",
         "      data allocated_bytes=3221225472 consumed_bytes=1073741824 guaranteed_bytes=not reported provisioned_bytes=not reported",
         "      Declared pool dedicated spare /redfish/v1/Chassis/rack/Drives/pool-spare",
@@ -602,7 +614,6 @@ def check_inventory(output):
         or "unused-class-policy-detail" in output
     ):
         raise SystemExit("Unexpected storage order, failure URI or disk and RAID associations")
-    drives = "/redfish/v1/Chassis/rack/Drives"
     placement = [
         line for line in output.splitlines()
         if line.startswith("Drive ") and (" declared chassis " in line or " declared storage subsystem " in line)
@@ -1011,7 +1022,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 38:
+    if missing or output.count("failed to retrieve some items:") != 40:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

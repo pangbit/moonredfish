@@ -34,6 +34,17 @@ it does not verify a live chassis or vendor compatibility.
 真实 0 Cel、未报告及 null。另一个温度成员的 HTTP 404 显示完整 URI，其余读数仍保留。
 这是合成验证，不代表实机或厂商兼容验证。
 
+The same snapshot keeps the RAID1 volume's members and dedicated spare
+in separate rows with capacity and block size. Of its two synthetic RAID5
+volumes, one reports `raid5-a-m1` HTTP 404 under member drives and the
+other reports `raid5-b-s1` HTTP 404 under dedicated spare drives (both
+with full URIs). The readable drives in both roles remain in advertised
+order. This does not test real RAID hardware or rebuild behavior.
+
+同一快照在 RAID1 中分别显示成员与专用热备的容量、块大小。两个 RAID5 分别模拟
+成员与专用热备 HTTP 404，各按角色显示失败盘完整 URI，仍按原顺序保留其他盘。
+不代表真实阵列硬件或重建行为验证。
+
 The sections below describe additional local checks and historical results.
 以下各节记录其他本地检查和历史结果。
 

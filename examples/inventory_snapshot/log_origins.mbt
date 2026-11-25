@@ -46,8 +46,9 @@ fn[T] InventoryContext::members(
   self : InventoryContext,
   inventory : @moonredfish.TypedCollection[T],
   source : (T) -> @moonredfish.Resource?,
+  error_prefix~ : String = "",
 ) -> Array[T] {
-  let items = readable(inventory)
+  let items = readable(inventory, error_prefix~)
   for item in items {
     if source(item) is Some(resource) {
       self.record(resource.uri, "read")

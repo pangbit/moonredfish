@@ -69,9 +69,12 @@ fn reported_nullable_names(
 }
 
 ///|
-fn[T] readable(result : @moonredfish.TypedCollection[T]) -> Array[T] {
+fn[T] readable(
+  result : @moonredfish.TypedCollection[T],
+  error_prefix~ : String = "",
+) -> Array[T] {
   if result.collection_error() is Some(error) {
-    println(error.to_string())
+    println(error_prefix + error.to_string())
   }
   result.items.value().unwrap_or([])
 }
@@ -2359,18 +2362,22 @@ async fn main {
           Missing | Null => ()
         }
         for
-          disk in context.members(volume.drives(client), disk => {
-            Some(disk.resource)
-          }) {
+          disk in context.members(
+            volume.drives(client),
+            disk => Some(disk.resource),
+            error_prefix="      member drives: ",
+          ) {
           record_once(drives, seen_drives, disk, disk.resource.uri)
           println(
             "      member \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())} capacity_bytes=\{reported(disk.capacity_bytes)}",
           )
         }
         for
-          disk in context.members(volume.dedicated_spare_drives(client), disk => {
-            Some(disk.resource)
-          }) {
+          disk in context.members(
+            volume.dedicated_spare_drives(client),
+            disk => Some(disk.resource),
+            error_prefix="      dedicated spare drives: ",
+          ) {
           record_once(drives, seen_drives, disk, disk.resource.uri)
           println(
             "      spare \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())} capacity_bytes=\{reported(disk.capacity_bytes)}",

@@ -98,6 +98,8 @@ fn inventory_snapshot() -> Map[String, Json] {
   let disk_active_software = "/redfish/v1/UpdateService/FirmwareInventory/disk-current"
   let disk_applicable_software = "/redfish/v1/UpdateService/FirmwareInventory/disk-available"
   let spare = "/redfish/v1/Chassis/rack/Drives/spare"
+  let raid5_a = "/redfish/v1/Chassis/rack/Drives/raid5-a-"
+  let raid5_b = "/redfish/v1/Chassis/rack/Drives/raid5-b-"
   let drive_metrics = disk + "0/Telemetry/counters"
   let drive_environment = disk + "0/Telemetry/environment"
   let drive_assembly = disk + "0" + "/Parts/catalog"
@@ -1472,7 +1474,10 @@ fn inventory_snapshot() -> Map[String, Json] {
         "ClassesOfService": link(local_classes),
       },
     ),
-    (volumes, collection([volumes + "/data"])),
+    (
+      volumes,
+      collection([volumes + "/data", volumes + "/raid5-member-404", volumes + "/raid5-spare-404"]),
+    ),
     (
       volumes + "/data",
       {
@@ -1514,6 +1519,33 @@ fn inventory_snapshot() -> Map[String, Json] {
         },
       },
     ),
+    (
+      volumes + "/raid5-member-404",
+      {
+        "Id": "raid5-member-404", "RAIDType": "RAID5",
+        "Links": {
+          "Drives": [link(raid5_a + "m3"), link(raid5_a + "m1"), link(raid5_a + "m2")],
+          "DedicatedSpareDrives": [link(raid5_a + "s1")],
+        },
+      },
+    ),
+    (
+      volumes + "/raid5-spare-404",
+      {
+        "Id": "raid5-spare-404", "RAIDType": "RAID5",
+        "Links": {
+          "Drives": [link(raid5_b + "m2"), link(raid5_b + "m3"), link(raid5_b + "m1")],
+          "DedicatedSpareDrives": [link(raid5_b + "s1"), link(raid5_b + "s2")],
+        },
+      },
+    ),
+    (raid5_a + "m3", { "Id": "raid5-a-m3", "CapacityBytes": 1073741824, "BlockSizeBytes": 4096 }),
+    (raid5_a + "m2", { "Id": "raid5-a-m2", "CapacityBytes": 1073741824, "BlockSizeBytes": 4096 }),
+    (raid5_a + "s1", { "Id": "raid5-a-s1", "CapacityBytes": 1073741824, "BlockSizeBytes": 4096 }),
+    (raid5_b + "m2", { "Id": "raid5-b-m2", "CapacityBytes": 2147483648, "BlockSizeBytes": 4096 }),
+    (raid5_b + "m3", { "Id": "raid5-b-m3", "CapacityBytes": 2147483648, "BlockSizeBytes": 4096 }),
+    (raid5_b + "m1", { "Id": "raid5-b-m1", "CapacityBytes": 2147483648, "BlockSizeBytes": 4096 }),
+    (raid5_b + "s2", { "Id": "raid5-b-s2", "CapacityBytes": 2147483648, "BlockSizeBytes": 4096 }),
     (
       volume_metrics,
       {

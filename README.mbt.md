@@ -120,7 +120,12 @@ For a complete inventory from a synthetic service root, run
 `moon run examples/inventory_snapshot --target native` with this source candidate.
 The PCIe device and function links identify two drives that also appear in the RAID volume.
 The example uses `Client::from_inventory` to read CPU and DIMM inventory, RAID
-members and spares, and chassis temperature. In the two-page system storage
+members and spares, and chassis temperature. The RAID1 example reports block
+size and capacity separately for members and its dedicated spare. Two RAID5
+volumes each demonstrate a different failure: an unavailable member or an
+unavailable dedicated spare. Each failure is labeled with its role and URI,
+and readable drives stay in their advertised order and role.
+In the two-page system storage
 collection, the middle subsystem returns HTTP 404. `system.storage(client)`
 reports its URI and returns both the disk shelf and the RAID array in service order.
 The shelf also has an unreadable drive. `storage.drives(client)` reports that
