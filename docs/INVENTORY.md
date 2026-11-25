@@ -912,6 +912,17 @@ The snapshot displays the observed links without rereading locations.
 也不进入深层设施或机箱。快照仅打印声明，不重复读取设施。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#direct-facility-enclosure-links)
 
+A facility's CDU, cooling loop and immersion unit declarations are
+available as `cdu_uris()`, `cooling_loop_uris()`, and
+`immersion_unit_uris()`, with corresponding explicit summary reads.
+They neither replace the service-wide cooling collections nor draw from
+descendant facilities. The snapshot displays role URIs instead of
+opening the same equipment twice.
+
+设施分别声明 CDU、冷却回路及浸没单元，按各自角色读取地址或摘要；不走全局清单或
+子设施补齐，也不读取设备内部组件。示例仅显示地址，不重复读取。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#facility-declared-cooling-equipment)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

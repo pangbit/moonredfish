@@ -2535,6 +2535,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestFacility(DeclaredImmed
 python3 tools/test_packaged_inventory.py
 ```
 
+## Facility declared cooling equipment
+
+[DMTF Facility v1.4.0](https://redfish.dmtf.org/schemas/v1/Facility.v1_4_0.json)
+defines separate direct `CDUs`, `CoolingLoops`, and `ImmersionUnits` arrays.
+MoonRedfish and the pinned [GoFish facility getters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/facility.go#L158-L200)
+preserve a failed CDU's full URI, readable order and scope for a CDU and
+immersion unit sharing a short ID. A missing equipment type stays absent;
+the cooling loop keeps an observed zero percent. The URI view distinguishes
+missing, null and empty arrays. No global collection, descendant facility,
+pump or other nested component is read by these getters. The snapshot
+shows the declared links without reading their equipment twice.
+
+```sh
+moon test facility_cooling_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestFacility(DeclaredCoolingRoles|NoFallbackCoolingRoles)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

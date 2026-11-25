@@ -214,19 +214,28 @@ fn reported_health_summary(
 }
 
 ///|
-fn print_domain_declarations(
+fn print_declared_role_uris(
+  indentation : String,
   label : String,
   read : () -> @moonredfish.Field[Array[String]] raise @moonredfish.RedfishError,
 ) -> Unit {
   try read() catch {
-    error => println("    " + label + " " + inventory_error(error))
+    error => println(indentation + label + " " + inventory_error(error))
   } noraise {
     Value(paths) =>
       for path in paths {
-        println("    Declared " + label + " " + path)
+        println(indentation + "Declared " + label + " " + path)
       }
     Missing | Null => ()
   }
+}
+
+///|
+fn print_domain_declarations(
+  label : String,
+  read : () -> @moonredfish.Field[Array[String]] raise @moonredfish.RedfishError,
+) -> Unit {
+  print_declared_role_uris("    ", label, read)
 }
 
 ///|
@@ -750,6 +759,13 @@ async fn main {
         }
       Missing | Null => ()
     }
+    print_declared_role_uris("  ", "facility CDU", () => facility.cdu_uris())
+    print_declared_role_uris("  ", "facility cooling loop", () => {
+      facility.cooling_loop_uris()
+    })
+    print_declared_role_uris("  ", "facility immersion unit", () => {
+      facility.immersion_unit_uris()
+    })
     print_facility_environment("Facility environment", async fn() {
       facility.environment_metrics(client)
     })
