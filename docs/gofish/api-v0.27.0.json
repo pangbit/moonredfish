@@ -453,6 +453,11 @@
       "summary": "PUBLIC-EVIDENCE.md#embedded-nvme-smart",
       "review": "../INVENTORY.md",
       "scope": "Shared lazy local NVMeSMART decoder for DriveMetrics and StorageControllerMetrics with exact counters, ordered nullable temperature sensors and independent warning groups. No additional device request, action or inferred health."
+    },
+    "readonly-87": {
+      "summary": "PUBLIC-EVIDENCE.md#per-component-environment-metrics",
+      "review": "../INVENTORY.md",
+      "scope": "GoFish Drive, Memory, Processor and StorageController environment links, separate from specialized metrics and any other owner. Existing selected parser reused; no fallback, aggregation, sensor requests or actions."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -478,8 +483,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10246,
-      "P": 1334
+      "U": 10242,
+      "P": 1338
     }
   },
   "files": [
@@ -4089,7 +4094,7 @@
       {"kind": "method", "name": "*Drive.Certificates", "signature": "func() ([]*Certificate, error)", "line": 782, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Drive.Chassis", "signature": "func() (*Chassis, error)", "line": 731, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Drive.Endpoints", "signature": "func() ([]*Endpoint, error)", "line": 739, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Drive.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 790, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Drive.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 790, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Drive::environment_metrics", "evidence": "readonly-87"},
       {"kind": "method", "name": "*Drive.FreezePersonality", "signature": "func(personality uint) (*TaskMonitorInfo, error)", "line": 564, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Drive.GetPersonalityNonce", "signature": "func() (*GetPersonalityNonceResponse, error)", "line": 576, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Drive.Metrics", "signature": "func() (*DriveMetrics, error)", "line": 795, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Drive::metrics", "evidence": "readonly-82"},
@@ -6517,7 +6522,7 @@
       {"kind": "method", "name": "*Memory.DisableMasterPassphrase", "signature": "func(passphrase string, regionID string) (*TaskMonitorInfo, error)", "line": 704, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Memory.DisablePassphrase", "signature": "func(passphrase string, regionID string) (*TaskMonitorInfo, error)", "line": 721, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Memory.Endpoints", "signature": "func() ([]*Endpoint, error)", "line": 909, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Memory.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 942, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Memory.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 942, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Memory::environment_metrics", "evidence": "readonly-87"},
       {"kind": "method", "name": "*Memory.FreezeSecurityState", "signature": "func() (*TaskMonitorInfo, error)", "line": 734, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Memory.InjectPersistentPoison", "signature": "func(physicalAddress string) (*TaskMonitorInfo, error)", "line": 749, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Memory.Log", "signature": "func() (*LogService, error)", "line": 947, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -8935,7 +8940,7 @@
       {"kind": "method", "name": "*Processor.Chassis", "signature": "func() (*Chassis, error)", "line": 691, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Processor.ConnectedProcessors", "signature": "func() ([]*Processor, error)", "line": 699, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Processor.Endpoints", "signature": "func() ([]*Endpoint, error)", "line": 704, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Processor.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 779, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Processor.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 779, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Processor::environment_metrics", "evidence": "readonly-87"},
       {"kind": "method", "name": "*Processor.FabricAdapters", "signature": "func() ([]*FabricAdapter, error)", "line": 709, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Processor.GraphicsController", "signature": "func() (*GraphicsController, error)", "line": 714, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Processor.Memory", "signature": "func() ([]*Memory, error)", "line": 722, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -10867,7 +10872,7 @@
       {"kind": "method", "name": "*StorageController.Certificates", "signature": "func() ([]*Certificate, error)", "line": 440, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StorageController.DetachNamespaces", "signature": "func(namespaces []string) (*AttachDetachNamespacesResponse, error)", "line": 301, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StorageController.Endpoints", "signature": "func() ([]*Endpoint, error)", "line": 415, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*StorageController.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 448, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*StorageController.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 448, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "StorageController::environment_metrics", "evidence": "readonly-87"},
       {"kind": "method", "name": "*StorageController.Metrics", "signature": "func() (*StorageControllerMetrics, error)", "line": 453, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "StorageController::metrics", "evidence": "readonly-83"},
       {"kind": "method", "name": "*StorageController.NVMeDiscoveredSubsystems", "signature": "func() ([]*Storage, error)", "line": 420, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StorageController.NetworkDeviceFunctions", "signature": "func() ([]*NetworkDeviceFunction, error)", "line": 425, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

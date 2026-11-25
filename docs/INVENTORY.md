@@ -270,6 +270,18 @@ are followed by this reader.
 报告的条目数不由数组长度推断。只保留原始功率上限信息，不访问其控制资源。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-environment-metrics)
 
+Processors, memory modules, drives and storage controllers each expose
+`component.environment_metrics(client)` when they separately advertise it.
+This does not use the component's specialized `Metrics` link, its chassis or
+a sensor source as a fallback. A separately expanded environment resource has
+its own one-time read state, independent of an expanded specialized resource.
+Per-component power and temperature remain labeled with their own URI and are
+not aggregated into a chassis reading.
+
+处理器、内存、磁盘与存储控制器可分别读取自身声明的 `EnvironmentMetrics`。缺失时
+不回退到专用指标、机箱或传感器；已展开的环境与专用指标各自只使用一次。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#per-component-environment-metrics)
+
 For measurements of an individual supply from `list_power_supplies`, call
 `supply.metrics(client)`. Legacy embedded supplies and modern supplies without
 a declared metrics link cause no extra request. `client.get_power_supply_metrics(uri)`

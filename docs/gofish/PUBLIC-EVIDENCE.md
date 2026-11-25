@@ -923,6 +923,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestEmbeddedNvmeSMARTMetri
 python3 tools/test_packaged_inventory.py
 ```
 
+## Per-component environment metrics
+
+The [pinned drive](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/drive.go#L789-L792),
+[memory](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/memory.go#L941-L944),
+[processor](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/processor.go#L778-L781)
+and [controller](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storagecontroller.go#L447-L450)
+all expose explicit environment links. The synthetic checks read each owner's
+distinct temperature and power, without fetching the companion `Metrics` route
+or the excerpt source. MoonRedfish verifies that two independently expanded
+links are each used once before their own linked reads. The packaged example
+prints each result next to its component and does not infer an aggregate.
+
+```sh
+moon test component_environment_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestComponentEnvironmentMetrics$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

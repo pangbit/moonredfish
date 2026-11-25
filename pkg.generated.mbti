@@ -870,6 +870,7 @@ pub struct Drive {
 }
 pub fn Drive::block_size_bytes(Self) -> Field[Int64] raise RedfishError
 pub fn Drive::capable_speed_gbps(Self) -> Field[Double] raise RedfishError
+pub async fn Drive::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub async fn Drive::metrics(Self, Client) -> Field[DriveMetrics]
 pub fn Drive::negotiated_speed_gbps(Self) -> Field[Double] raise RedfishError
 pub async fn Drive::volumes(Self, Client) -> TypedCollection[Volume]
@@ -1153,6 +1154,7 @@ pub struct Memory {
   operating_speed_mhz : Field[Double]
   status : Field[Health]
 }
+pub async fn Memory::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub async fn Memory::metrics(Self, Client) -> Field[MemoryMetrics]
 
 pub struct MemoryMetrics {
@@ -1421,6 +1423,7 @@ pub struct Processor {
   max_speed_mhz : Field[Double]
   status : Field[Health]
 }
+pub async fn Processor::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub async fn Processor::metrics(Self, Client) -> Field[ProcessorMetrics]
 
 pub struct ProcessorMetrics {
@@ -1726,6 +1729,7 @@ pub struct StorageController {
   firmware_version : Field[String]
   status : Field[Health]
 }
+pub async fn StorageController::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub async fn StorageController::metrics(Self, Client) -> Field[StorageControllerMetrics]
 
 pub struct StorageControllerMetrics {

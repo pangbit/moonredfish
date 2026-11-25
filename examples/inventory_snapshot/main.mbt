@@ -64,6 +64,27 @@ fn print_redundancy_groups(
 }
 
 ///|
+async fn print_component_environment(
+  label : String,
+  indentation : String,
+  read : async () -> @moonredfish.Field[@moonredfish.EnvironmentMetrics],
+) -> Unit {
+  try read() catch {
+    error =>
+      println(indentation + label + " environment " + inventory_error(error))
+  } noraise {
+    Value(metrics) => {
+      println(indentation + label + " environment " + metrics.resource.uri)
+      println(
+        indentation +
+        "  temperature_C=\{reported_reading(metrics.temperature_celsius)} total_W=\{reported_reading(metrics.power_watts)}",
+      )
+    }
+    Missing | Null => ()
+  }
+}
+
+///|
 fn print_nvme_smart(
   read : () -> @moonredfish.Field[@moonredfish.NvmeSmartMetrics] raise @moonredfish.RedfishError,
 ) -> Unit {
@@ -145,6 +166,9 @@ async fn main {
           }
           Missing | Null => ()
         }
+        print_component_environment("CPU", "    ", async fn() {
+          cpu.environment_metrics(client)
+        })
       }
     }
     for
@@ -174,6 +198,9 @@ async fn main {
         }
         Missing | Null => ()
       }
+      print_component_environment("DIMM", "    ", async fn() {
+        dimm.environment_metrics(client)
+      })
     }
     for
       card in context.members(system.pcie_devices(client), card => {
@@ -274,6 +301,9 @@ async fn main {
       }
       Missing | Null => ()
     }
+    print_component_environment("Drive", "", async fn() {
+      drive.environment_metrics(client)
+    })
   }
   for controller in controllers {
     let uri = controller.resource.uri
@@ -292,6 +322,9 @@ async fn main {
       }
       Missing | Null => ()
     }
+    print_component_environment("Controller", "", async fn() {
+      controller.environment_metrics(client)
+    })
   }
   let chassis_items = readable(client.list_chassis(root))
   for chassis in chassis_items {

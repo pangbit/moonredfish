@@ -15,8 +15,10 @@ fn inventory_snapshot() -> Map[String, Json] {
   let peer = systems + "/peer"
   let cpus = system + "/Processors"
   let cpu_metrics = cpus + "/cpu0/Telemetry/current"
+  let cpu_environment = cpus + "/cpu0/Telemetry/environment"
   let memory = system + "/Memory"
   let memory_metrics = memory + "/dimm0/Telemetry/summary"
+  let memory_environment = memory + "/dimm0/Telemetry/environment"
   let storage = system + "/Storage"
   let shelf = storage + "/shelf"
   let shelf_disk = "/redfish/v1/Chassis/rack/Drives/bay"
@@ -25,8 +27,10 @@ fn inventory_snapshot() -> Map[String, Json] {
   let disk = "/redfish/v1/Chassis/rack/Drives/disk"
   let spare = "/redfish/v1/Chassis/rack/Drives/spare"
   let drive_metrics = disk + "0/Telemetry/counters"
+  let drive_environment = disk + "0/Telemetry/environment"
   let controller = array + "/Controllers/primary"
   let controller_metrics = controller + "/Telemetry/errors"
+  let controller_environment = controller + "/Telemetry/environment"
   let chassis = "/redfish/v1/Chassis"
   let rack = chassis + "/rack"
   let bay = chassis + "/bay"
@@ -54,6 +58,34 @@ fn inventory_snapshot() -> Map[String, Json] {
   let environment = logs + "/environment"
   let entries = environment + "/Entries"
   Map([
+    (
+      cpu_environment,
+      {
+        "TemperatureCelsius": { "Reading": 57.25 },
+        "PowerWatts": { "Reading": 123.25 },
+      },
+    ),
+    (
+      memory_environment,
+      {
+        "TemperatureCelsius": { "Reading": 46.5 },
+        "PowerWatts": { "Reading": 5.25 },
+      },
+    ),
+    (
+      drive_environment,
+      {
+        "TemperatureCelsius": { "Reading": 33.625 },
+        "PowerWatts": { "Reading": 8.125 },
+      },
+    ),
+    (
+      controller_environment,
+      {
+        "TemperatureCelsius": { "Reading": 48 },
+        "PowerWatts": { "Reading": 11.5 },
+      },
+    ),
     ("/redfish/v1/", { "Systems": link(systems), "Chassis": link(chassis) }),
     (systems, collection([systems + "/unavailable", system, peer])),
     (
@@ -77,6 +109,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Model": "Demo CPU",
         "MaxSpeedMHz": 3300,
         "Metrics": link(cpu_metrics),
+        "EnvironmentMetrics": link(cpu_environment),
         "TotalCores": 16,
       },
     ),
@@ -101,6 +134,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "DeviceLocator": "A1",
         "CapacityMiB": 32768,
         "Metrics": link(memory_metrics),
+        "EnvironmentMetrics": link(memory_environment),
       },
     ),
     (
@@ -181,6 +215,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "disk0",
         "Metrics": link(drive_metrics),
+        "EnvironmentMetrics": link(drive_environment),
         "CapacityBytes": 1073741824,
         "BlockSizeBytes": 4096,
       },
@@ -217,6 +252,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Model": "Demo controller",
         "FirmwareVersion": "2.1",
         "Metrics": link(controller_metrics),
+        "EnvironmentMetrics": link(controller_environment),
       },
     ),
     (

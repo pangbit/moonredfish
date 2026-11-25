@@ -121,6 +121,18 @@ def check_inventory(output):
     ]
     if output.count(controller_metrics[0]) != 1 or "\n".join(controller_metrics) not in output:
         raise SystemExit("Unexpected controller counters or duplicate metrics report")
+    for head, readings in [
+        ("    CPU environment /redfish/v1/Systems/node/Processors/cpu0/Telemetry/environment",
+         "      temperature_C=57.25 total_W=123.25"),
+        ("    DIMM environment /redfish/v1/Systems/node/Memory/dimm0/Telemetry/environment",
+         "      temperature_C=46.5 total_W=5.25"),
+        (f"Drive environment {drives}/disk0/Telemetry/environment",
+         "  temperature_C=33.625 total_W=8.125"),
+        (f"Controller environment {controller}/Telemetry/environment",
+         "  temperature_C=48 total_W=11.5"),
+    ]:
+        if output.count(head) != 1 or f"{head}\n{readings}\n" not in output:
+            raise SystemExit(f"Missing independent environment readings for {head}")
     power_inventory = [
         'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/unavailable","error":"HTTP 404"}]',
         "  PSU B rated_W=1600 health=OK",

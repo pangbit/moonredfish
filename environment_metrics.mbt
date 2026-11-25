@@ -1,5 +1,5 @@
 ///|
-/// Whole-chassis environment readings as reported, not combined with subsystem metrics.
+/// Reported environment readings for the resource owner, not combined with other metrics.
 pub struct EnvironmentMetrics {
   resource : Resource
   absolute_humidity_g_per_m3 : Field[SensorReading]
@@ -70,6 +70,58 @@ pub async fn Client::environment_metrics(
 ) -> Field[EnvironmentMetrics] {
   self.linked_metric(
     chassis,
+    "EnvironmentMetrics",
+    Resource::environment_metrics,
+  )
+}
+
+///|
+/// Reads only the EnvironmentMetrics separately advertised by this physical drive.
+pub async fn Drive::environment_metrics(
+  self : Drive,
+  client : Client,
+) -> Field[EnvironmentMetrics] {
+  client.linked_metric(
+    self.resource,
+    "EnvironmentMetrics",
+    Resource::environment_metrics,
+  )
+}
+
+///|
+/// Reads only the EnvironmentMetrics separately advertised by this memory module.
+pub async fn Memory::environment_metrics(
+  self : Memory,
+  client : Client,
+) -> Field[EnvironmentMetrics] {
+  client.linked_metric(
+    self.resource,
+    "EnvironmentMetrics",
+    Resource::environment_metrics,
+  )
+}
+
+///|
+/// Reads only the EnvironmentMetrics separately advertised by this processor.
+pub async fn Processor::environment_metrics(
+  self : Processor,
+  client : Client,
+) -> Field[EnvironmentMetrics] {
+  client.linked_metric(
+    self.resource,
+    "EnvironmentMetrics",
+    Resource::environment_metrics,
+  )
+}
+
+///|
+/// Reads only the EnvironmentMetrics separately advertised by this storage controller.
+pub async fn StorageController::environment_metrics(
+  self : StorageController,
+  client : Client,
+) -> Field[EnvironmentMetrics] {
+  client.linked_metric(
+    self.resource,
     "EnvironmentMetrics",
     Resource::environment_metrics,
   )
