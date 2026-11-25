@@ -743,6 +743,7 @@ pub async fn Client::get_leak_detection(Self, String) -> LeakDetection
 pub async fn Client::get_leak_detector(Self, String) -> LeakDetector
 pub async fn Client::get_manager_account(Self, String) -> ManagerAccount
 pub async fn Client::get_memory_metrics(Self, String) -> MemoryMetrics
+pub async fn Client::get_message_registry_file(Self, String) -> MessageRegistryFile
 pub async fn Client::get_metric_definition(Self, String) -> MetricDefinition
 pub async fn Client::get_metric_report_definition(Self, String) -> MetricReportDefinition
 pub async fn[T] Client::get_objects(Self, Array[String], (Resource) -> T raise RedfishError) -> TypedCollection[T]
@@ -780,6 +781,7 @@ pub async fn Client::list_filters(Self, Resource) -> TypedCollection[Filter]
 pub async fn Client::list_firmware_inventory(Self, Resource) -> TypedCollection[SoftwareInventory]
 pub async fn Client::list_heaters(Self, Resource) -> TypedCollection[Heater]
 pub async fn Client::list_log_services(Self, Resource) -> TypedCollection[LogService]
+pub async fn Client::list_message_registry_files(Self, Resource) -> TypedCollection[MessageRegistryFile]
 pub async fn Client::list_power_supplies(Self, Resource) -> TypedCollection[PowerSupply]
 pub async fn Client::list_pumps(Self, Resource) -> TypedCollection[Pump]
 pub async fn Client::list_referenced_boot_options(Self, String) -> TypedCollection[BootOption]
@@ -1452,6 +1454,21 @@ pub struct Message {
   related_properties : Field[Array[String]]
 }
 
+pub struct MessageRegistryFile {
+  resource : Resource
+  registry : Field[String]
+  languages : Field[Array[String]]
+  locations : Field[Array[MessageRegistryFileLocation]]
+}
+
+pub struct MessageRegistryFileLocation {
+  language : Field[String]
+  uri : Field[String]
+  publication_uri : Field[String]
+  archive_uri : Field[String]
+  archive_file : Field[String]
+}
+
 pub struct MetricDefinition {
   resource : Resource
   metric_type : Field[String]
@@ -1891,6 +1908,7 @@ pub fn Resource::manager_account(Self) -> ManagerAccount raise RedfishError
 pub fn Resource::manager_info(Self) -> ManagerInfo raise RedfishError
 pub fn Resource::memory(Self) -> Memory raise RedfishError
 pub fn Resource::memory_metrics(Self) -> MemoryMetrics raise RedfishError
+pub fn Resource::message_registry_file(Self) -> MessageRegistryFile raise RedfishError
 pub fn Resource::metric_definition(Self) -> MetricDefinition raise RedfishError
 pub fn Resource::metric_report(Self) -> MetricReport raise RedfishError
 pub fn Resource::metric_report_definition(Self) -> MetricReportDefinition raise RedfishError

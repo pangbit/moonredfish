@@ -1537,6 +1537,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestServiceRootPowerEquipm
 python3 tools/test_packaged_inventory.py
 ```
 
+## Service root registry locator metadata
+
+[Redfish MessageRegistryFile v1.1.5](https://redfish.dmtf.org/schemas/v1/MessageRegistryFile.v1_1_5.json)
+distinguishes colocated, publication and archive locations. Both readers
+keep paginated locator order, the unavailable locator URI, raw `Base.1.20`
+and `Acme.Operations.2.3` version text, and language/location identifiers.
+Only locator metadata is fetched. Neither reader requests the service-hosted
+file, the external publication URI or the archive. No fallback registry,
+translation or log-message match is inferred.
+[GoFish v0.27.0 Service.Registries](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/serviceroot.go#L489-L496)
+
+```sh
+moon test message_registry_files_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestServiceRootRegistryLocatorMetadata$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

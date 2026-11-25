@@ -635,6 +635,17 @@ manager or chassis power subsystem, and it does not operate power equipment.
 六类设备只显示声明地址；不猜测未上报项，不访问配电单元、管理器或机箱电源子系统，不控制供电。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#service-root-power-equipment-summary)
 
+`client.list_message_registry_files(root)` reads the advertised registry
+locator resources. The registry name and version text, languages and
+colocated, publication and archive locations are shown without selecting a
+locale or opening a registry. A locator does not imply that its file exists
+or that a registry message matches a log entry. The reader never downloads
+a local or published file, opens an archive or parses its contents.
+
+`list_message_registry_files(root)` 按服务声明读取定位记录，保留注册表名称和版本原文、语言及本地、
+公开、归档位置，不猜测语言、不匹配日志、不下载或解析文件。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#service-root-registry-locator-metadata)
+
 A service-wide thermal equipment summary can be obtained with
 `client.thermal_equipment(root)` when the service root declares it.
 This reports equipment health and the declared cooling-loop redundancy

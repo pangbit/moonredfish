@@ -147,6 +147,15 @@ def check_inventory(output):
     ]
     if "\n".join(power_equipment) + "\n" not in output:
         raise SystemExit("Unexpected service power equipment summary or collection declarations")
+    registry_locators = [
+        'failed to retrieve some items: [{"link":"/redfish/v1/Registries/catalog/unavailable","error":"HTTP 404"}]',
+        'Registry locator /redfish/v1/Registries/catalog/Base registry=Base.1.20 languages=["en-US","zh-Hans"]',
+        "  language=en-US colocated_uri=/redfish/v1/RegistryFiles/Base.en.json publication_uri=https://registry.example.invalid/public/Base.en.json archive_uri=not reported archive_file=not reported",
+        "  language=zh-Hans colocated_uri=not reported publication_uri=not reported archive_uri=/redfish/v1/RegistryFiles/Base-locales.zip archive_file=Base.zh-Hans.json",
+        "Registry locator /redfish/v1/Registries/catalog/DemoOps registry=Acme.Operations.2.3 languages=[]",
+    ]
+    if "\n".join(registry_locators) + "\n" not in output:
+        raise SystemExit("Unexpected registry locator metadata or location ordering")
     event_service = [
         "Event service /redfish/v1/EventService enabled=false retry_attempts=0 retry_interval_s=15 health=Warning",
         '  formats=["Event",null,"MetricReport"] registries=["Base","DemoOps"] resource_types=["Chassis","Sensor"]',
@@ -478,7 +487,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 23:
+    if missing or output.count("failed to retrieve some items:") != 24:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

@@ -10,6 +10,7 @@ fn collection(uris : Array[String]) -> Json {
 
 ///|
 fn inventory_snapshot() -> Map[String, Json] {
+  let registries = "/redfish/v1/Registries/catalog"
   let job_service = "/redfish/v1/JobService"
   let jobs = job_service + "/History/current"
   let event_service = "/redfish/v1/EventService"
@@ -242,7 +243,30 @@ fn inventory_snapshot() -> Map[String, Json] {
         "JobService": link(job_service),
         "EventService": link(event_service),
         "TelemetryService": link(telemetry),
+        "Registries": link(registries),
       },
+    ),
+    (
+      registries,
+      {
+        "Members": [link(registries + "/Base"), link(registries + "/unavailable")],
+        "Members@odata.nextLink": Json::string(registries + "?$skiptoken=second"),
+      },
+    ),
+    (registries + "?$skiptoken=second", collection([registries + "/DemoOps"])),
+    (
+      registries + "/Base",
+      {
+        "Id": "Base", "Registry": "Base.1.20", "Languages": ["en-US", "zh-Hans"],
+        "Location": [
+          { "Language": "en-US", "Uri": "/redfish/v1/RegistryFiles/Base.en.json", "PublicationUri": "https://registry.example.invalid/public/Base.en.json" },
+          { "Language": "zh-Hans", "ArchiveUri": "/redfish/v1/RegistryFiles/Base-locales.zip", "ArchiveFile": "Base.zh-Hans.json" },
+        ],
+      },
+    ),
+    (
+      registries + "/DemoOps",
+      { "Id": "DemoOps", "Registry": "Acme.Operations.2.3", "Languages": [], "Location": null },
     ),
     (
       job_service,

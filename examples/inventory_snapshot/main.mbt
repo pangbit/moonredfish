@@ -417,6 +417,22 @@ async fn print_cooling_units(
 async fn main {
   let client = @moonredfish.Client::from_inventory(inventory_snapshot())
   let root = client.service_root()
+  for registry in readable(client.list_message_registry_files(root)) {
+    let languages = match registry.languages {
+      Value(names) =>
+        "[" + names.map(name => Json::string(name).stringify()).join(",") + "]"
+      Missing => "not reported"
+      Null => "null"
+    }
+    println(
+      "Registry locator \{registry.resource.uri} registry=\{reported(registry.registry)} languages=\{languages}",
+    )
+    for location in registry.locations.value().unwrap_or([]) {
+      println(
+        "  language=\{reported(location.language)} colocated_uri=\{reported(location.uri)} publication_uri=\{reported(location.publication_uri)} archive_uri=\{reported(location.archive_uri)} archive_file=\{reported(location.archive_file)}",
+      )
+    }
+  }
   try client.job_service(root) catch {
     error => println("Job service " + inventory_error(error))
   } noraise {
