@@ -453,6 +453,23 @@ pub struct AutomaticCertificateEnrollment {
   service_enabled : Field[Bool]
 }
 
+pub struct Battery {
+  resource : Resource
+  chemistry_type : Field[String]
+  energy_storage_type : Field[String]
+  charge_state : Field[String]
+  capacity_actual_amp_hours : Field[Double]
+  capacity_actual_watt_hours : Field[Double]
+  capacity_rated_amp_hours : Field[Double]
+  capacity_rated_watt_hours : Field[Double]
+  nominal_output_voltage_volts : Field[Double]
+  max_charge_rate_amps : Field[Double]
+  max_charge_voltage_volts : Field[Double]
+  max_discharge_rate_amps : Field[Double]
+  state_of_health_percent : Field[SensorReading]
+  status : Field[Health]
+}
+
 pub struct Bios {
   resource : Resource
   attribute_registry : Field[String]
@@ -615,6 +632,7 @@ pub async fn Client::account_service(Self, Resource) -> Field[Resource]
 pub async fn Client::accounts(Self, Resource) -> TypedCollection[ManagerAccount]
 pub async fn Client::action_info(Self, Resource, String) -> Field[ActionInfo]
 pub async fn Client::additional_external_account_providers(Self, Resource) -> TypedCollection[ExternalAccountProvider]
+pub async fn Client::batteries(Self, Resource) -> Field[Array[Battery]]
 pub async fn Client::bios(Self, Resource) -> Field[Bios]
 pub async fn Client::boot_certificates(Self, Resource) -> TypedCollection[Certificate]
 pub async fn Client::boot_options(Self, Resource) -> Field[Array[BootOption]]
@@ -636,6 +654,7 @@ pub async fn Client::firmware_inventory(Self, Resource) -> Field[Array[SoftwareI
 pub fn Client::from_inventory(Map[String, @json.Json]) -> Self raise RedfishError
 pub async fn Client::get(Self, String) -> Resource
 pub async fn Client::get_account_service(Self, String) -> AccountService
+pub async fn Client::get_battery(Self, String) -> Battery
 pub async fn Client::get_boot_option(Self, String) -> BootOption
 pub async fn Client::get_certificate(Self, String) -> Certificate
 pub async fn Client::get_certificate_enrollment(Self, String) -> CertificateEnrollment
@@ -664,6 +683,7 @@ pub async fn Client::get_task(Self, String) -> Task
 pub async fn Client::get_task_service(Self, String) -> TaskService
 pub async fn Client::get_thermal_metrics(Self, String) -> ThermalMetrics
 pub async fn Client::get_virtual_media(Self, String) -> VirtualMedia
+pub async fn Client::list_batteries(Self, Resource) -> TypedCollection[Battery]
 pub async fn Client::list_chassis(Self, Resource) -> TypedCollection[ChassisInfo]
 pub async fn Client::list_fans(Self, Resource) -> TypedCollection[Fan]
 pub async fn Client::list_firmware_inventory(Self, Resource) -> TypedCollection[SoftwareInventory]
@@ -1323,6 +1343,7 @@ pub struct Resource {
 }
 pub fn Resource::account_service(Self) -> AccountService raise RedfishError
 pub fn Resource::action_info(Self) -> ActionInfo raise RedfishError
+pub fn Resource::battery(Self) -> Battery raise RedfishError
 pub fn Resource::bios(Self) -> Bios raise RedfishError
 pub fn Resource::boot(Self) -> Field[Boot] raise RedfishError
 pub fn Resource::boot_option(Self) -> BootOption raise RedfishError

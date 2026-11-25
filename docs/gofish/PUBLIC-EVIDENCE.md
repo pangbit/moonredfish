@@ -800,6 +800,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerSupplyMetricsInve
 python3 tools/test_packaged_inventory.py
 ```
 
+## Declared battery inventory
+
+[Redfish Battery v1.5.0](https://redfish.dmtf.org/schemas/v1/Battery.v1_5_0.json)
+describes batteries and supercapacitors in a power subsystem. Both readers
+retain B (charging, 81 Wh actual, 96 Wh rated) then A (idle, 0 Wh actual,
+rated capacity unreported) across two pages. They associate a separate 404
+with the unavailable member and do not request the state-of-health sensor URI.
+The SDK preserves missing versus null; the strict collection entry point fails
+on a member error. This is inventory, not a charge-percentage calculation.
+[GoFish v0.27.0 PowerSubsystem.Batteries](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powersubsystem.go#L132-L138)
+
+```sh
+moon test battery_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerSubsystemBatteryInventory$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

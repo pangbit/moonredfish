@@ -38,6 +38,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let functions = device + "/PCIeFunctions"
   let power = rack + "/PowerSubsystem"
   let supplies = power + "/PowerSupplies"
+  let batteries = power + "/EnergyStorage"
   let supply_metrics = supplies + "/B/Telemetry/live"
   let thermal = rack + "/ThermalSubsystem"
   let thermal_metrics = thermal + "/Telemetry/summary"
@@ -195,6 +196,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "PowerSubsystem",
         "PowerSupplies": link(supplies),
+        "Batteries": link(batteries),
         "PowerSupplyRedundancy": [
           {
             "GroupName": "Main",
@@ -231,6 +233,37 @@ fn inventory_snapshot() -> Map[String, Json] {
         "PowerCapacityWatts": 750.5,
         "Metrics": link(supplies + "/A/Telemetry/unavailable"),
         "Status": { "State": "Enabled", "Health": "Warning" },
+      },
+    ),
+    (
+      batteries,
+      {
+        "Members": [link(batteries + "/B"), link(batteries + "/unavailable")],
+        "Members@odata.nextLink": Json::string(batteries + "?$skiptoken=next"),
+      },
+    ),
+    (batteries + "?$skiptoken=next", collection([batteries + "/A"])),
+    (
+      batteries + "/B",
+      {
+        "Id": "B",
+        "EnergyStorageType": "Battery",
+        "ChargeState": "Charging",
+        "CapacityActualWattHours": 81,
+        "CapacityRatedWattHours": 96,
+        "StateOfHealthPercent": { "Reading": 84.5 },
+        "Status": { "Health": "OK" },
+      },
+    ),
+    (
+      batteries + "/A",
+      {
+        "Id": "A",
+        "EnergyStorageType": "Supercapacitor",
+        "ChargeState": "Idle",
+        "CapacityActualWattHours": 0,
+        "CapacityRatedWattHours": null,
+        "Status": { "Health": "Warning" },
       },
     ),
     (

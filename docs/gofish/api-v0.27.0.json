@@ -418,6 +418,11 @@
       "summary": "PUBLIC-EVIDENCE.md#power-supply-measurements",
       "review": "../INVENTORY.md",
       "scope": "Read unit-preserving measurements and ordered rail data from modern supplies. Source sensor links remain unfetched, polyphase fields remain raw, and mutations are excluded."
+    },
+    "readonly-80": {
+      "summary": "PUBLIC-EVIDENCE.md#declared-battery-inventory",
+      "review": "../INVENTORY.md",
+      "scope": "PowerSubsystem.Batteries pagination and selected Battery rated/actual capacity, charge state and health readings. A failed member is recorded by URI; no charge percentage inference, metrics requests or actions."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -443,8 +448,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10395,
-      "P": 1185
+      "U": 10379,
+      "P": 1201
     }
   },
   "files": [
@@ -1990,7 +1995,7 @@
       {"kind": "const", "name": "YMotionAxisType", "signature": "MotionAxisType = \"Y\"", "line": 20, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "ZMotionAxisType", "signature": "MotionAxisType = \"Z\"", "line": 22, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/battery.go", "package": "schemas", "sha256": "b1d2ec545df8d0094815b6d9fd7832a5f45b65892502252b8f8411b27c8ebfcc", "schema": "http://redfish.dmtf.org/schemas/v1/Battery.v1_5_0.json", "release": "2025.3", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/battery.go", "package": "schemas", "sha256": "b1d2ec545df8d0094815b6d9fd7832a5f45b65892502252b8f8411b27c8ebfcc", "schema": "http://redfish.dmtf.org/schemas/v1/Battery.v1_5_0.json", "release": "2025.3", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*Battery.Assembly", "signature": "func() (*Assembly, error)", "line": 300, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Battery.Calibrate", "signature": "func() (*TaskMonitorInfo, error)", "line": 255, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Battery.Memory", "signature": "func() ([]*Memory, error)", "line": 290, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -2000,25 +2005,25 @@
       {"kind": "method", "name": "*Battery.StorageControllers", "signature": "func() ([]*StorageController, error)", "line": 295, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Battery.UnmarshalJSON", "signature": "func(b []byte) error", "line": 188, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Battery.Update", "signature": "func() error", "line": 231, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "type", "name": "Battery", "signature": "struct", "line": 59, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Battery.BatteryChemistryType", "signature": "BatteryChemistryType", "line": 69, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Battery.CapacityActualAmpHours", "signature": "*float64 `json:\",omitempty\"`", "line": 72, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Battery.CapacityActualWattHours", "signature": "*float64 `json:\",omitempty\"`", "line": 75, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Battery.CapacityRatedAmpHours", "signature": "*float64 `json:\",omitempty\"`", "line": 78, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Battery.CapacityRatedWattHours", "signature": "*float64 `json:\",omitempty\"`", "line": 81, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Battery.ChargeState", "signature": "ChargeState", "line": 83, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Battery.EnergyStorageType", "signature": "EnergyStorageType", "line": 88, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "Battery", "signature": "struct", "line": 59, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery", "evidence": "readonly-80"},
+      {"kind": "field", "name": "Battery.BatteryChemistryType", "signature": "BatteryChemistryType", "line": 69, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery.chemistry_type", "evidence": "readonly-80"},
+      {"kind": "field", "name": "Battery.CapacityActualAmpHours", "signature": "*float64 `json:\",omitempty\"`", "line": 72, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery.capacity_actual_amp_hours", "evidence": "readonly-80"},
+      {"kind": "field", "name": "Battery.CapacityActualWattHours", "signature": "*float64 `json:\",omitempty\"`", "line": 75, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery.capacity_actual_watt_hours", "evidence": "readonly-80"},
+      {"kind": "field", "name": "Battery.CapacityRatedAmpHours", "signature": "*float64 `json:\",omitempty\"`", "line": 78, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery.capacity_rated_amp_hours", "evidence": "readonly-80"},
+      {"kind": "field", "name": "Battery.CapacityRatedWattHours", "signature": "*float64 `json:\",omitempty\"`", "line": 81, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery.capacity_rated_watt_hours", "evidence": "readonly-80"},
+      {"kind": "field", "name": "Battery.ChargeState", "signature": "ChargeState", "line": 83, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery.charge_state", "evidence": "readonly-80"},
+      {"kind": "field", "name": "Battery.EnergyStorageType", "signature": "EnergyStorageType", "line": 88, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery.energy_storage_type", "evidence": "readonly-80"},
       {"kind": "embed", "name": "Battery.Entity", "signature": "Entity", "line": 60, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "Battery.FirmwareVersion", "signature": "string", "line": 91, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Battery.HotPluggable", "signature": "bool", "line": 99, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Battery.Location", "signature": "Location", "line": 101, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Battery.LocationIndicatorActive", "signature": "bool", "line": 104, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Battery.Manufacturer", "signature": "string", "line": 108, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Battery.MaxChargeRateAmps", "signature": "*float64 `json:\",omitempty\"`", "line": 111, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Battery.MaxChargeVoltage", "signature": "*float64 `json:\",omitempty\"`", "line": 116, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Battery.MaxDischargeRateAmps", "signature": "*float64 `json:\",omitempty\"`", "line": 119, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Battery.MaxChargeRateAmps", "signature": "*float64 `json:\",omitempty\"`", "line": 111, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery.max_charge_rate_amps", "evidence": "readonly-80"},
+      {"kind": "field", "name": "Battery.MaxChargeVoltage", "signature": "*float64 `json:\",omitempty\"`", "line": 116, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery.max_charge_voltage_volts", "evidence": "readonly-80"},
+      {"kind": "field", "name": "Battery.MaxDischargeRateAmps", "signature": "*float64 `json:\",omitempty\"`", "line": 119, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery.max_discharge_rate_amps", "evidence": "readonly-80"},
       {"kind": "field", "name": "Battery.Model", "signature": "string", "line": 125, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Battery.NominalOutputVoltage", "signature": "*float64 `json:\",omitempty\"`", "line": 130, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Battery.NominalOutputVoltage", "signature": "*float64 `json:\",omitempty\"`", "line": 130, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery.nominal_output_voltage_volts", "evidence": "readonly-80"},
       {"kind": "field", "name": "Battery.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 132, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Battery.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 134, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Battery.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 138, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -2029,8 +2034,8 @@
       {"kind": "field", "name": "Battery.SerialNumber", "signature": "string", "line": 155, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Battery.ServicedDate", "signature": "string", "line": 159, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Battery.SparePartNumber", "signature": "string", "line": 162, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Battery.StateOfHealthPercent", "signature": "SensorExcerpt", "line": 167, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Battery.Status", "signature": "Status", "line": 169, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Battery.StateOfHealthPercent", "signature": "SensorExcerpt", "line": 167, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery.state_of_health_percent", "evidence": "readonly-80"},
+      {"kind": "field", "name": "Battery.Status", "signature": "Status", "line": 169, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery.status (selected health fields)", "evidence": "readonly-80"},
       {"kind": "field", "name": "Battery.Version", "signature": "string", "line": 172, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "BatteryChemistryType", "signature": "string", "line": 14, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "BatteryEnergyStorageType", "signature": "EnergyStorageType = \"Battery\"", "line": 48, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -2038,7 +2043,7 @@
       {"kind": "const", "name": "ChargingChargeState", "signature": "ChargeState = \"Charging\"", "line": 37, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "DischargingChargeState", "signature": "ChargeState = \"Discharging\"", "line": 40, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "EnergyStorageType", "signature": "string", "line": 43, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "function", "name": "GetBattery", "signature": "func(c Client, uri string) (*Battery, error)", "line": 241, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "function", "name": "GetBattery", "signature": "func(c Client, uri string) (*Battery, error)", "line": 241, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::get_battery", "evidence": "readonly-80"},
       {"kind": "const", "name": "IdleChargeState", "signature": "ChargeState = \"Idle\"", "line": 34, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "LeadAcidBatteryChemistryType", "signature": "BatteryChemistryType = \"LeadAcid\"", "line": 19, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "function", "name": "ListReferencedBatterys", "signature": "func(c Client, link string) ([]*Battery, error)", "line": 247, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -8733,7 +8738,7 @@
       {"kind": "field", "name": "PowerEquipment.Status", "signature": "Status", "line": 45, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
     {"path": "schemas/powersubsystem.go", "package": "schemas", "sha256": "a988ed6369e56757966db15727fa3fd5ecc6b6f2597b032423883b28e634beb4", "schema": "http://redfish.dmtf.org/schemas/v1/PowerSubsystem.v1_1_3.json", "release": "2021.2", "phase": "P2", "track": "Redfish", "state": "P", "symbols": [
-      {"kind": "method", "name": "*PowerSubsystem.Batteries", "signature": "func() ([]*Battery, error)", "line": 133, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*PowerSubsystem.Batteries", "signature": "func() ([]*Battery, error)", "line": 133, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::batteries, Client::list_batteries", "evidence": "readonly-80"},
       {"kind": "method", "name": "*PowerSubsystem.PowerSupplies", "signature": "func() ([]*PowerSupply, error)", "line": 141, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::power_supplies and Client::list_power_supplies", "evidence": "readonly-68"},
       {"kind": "method", "name": "*PowerSubsystem.UnmarshalJSON", "signature": "func(b []byte) error", "line": 51, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "function", "name": "GetPowerSubsystem", "signature": "func(c Client, uri string) (*PowerSubsystem, error)", "line": 122, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

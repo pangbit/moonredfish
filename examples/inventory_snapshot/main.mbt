@@ -254,6 +254,14 @@ async fn main {
           Missing | Null => ()
         }
       }
+      for
+        battery in context.members(client.list_batteries(power), battery => {
+          Some(battery.resource)
+        }) {
+        println(
+          "  Battery \{battery.resource.uri} charge_state=\{reported(battery.charge_state)} reported_actual_Wh=\{reported(battery.capacity_actual_watt_hours)} rated_Wh=\{reported(battery.capacity_rated_watt_hours)} state_of_health_percent=\{reported_reading(battery.state_of_health_percent)} health=\{reported_health(battery.status)}",
+        )
+      }
     }
     if client.thermal_subsystem(chassis.resource) is Value(thermal) {
       context.record(thermal.uri, "read")

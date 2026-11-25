@@ -1,0 +1,164 @@
+///|
+async test "battery inventory retains readable members across pages and preserves reported units" {
+  let rack = "/redfish/v1/Chassis/rack"
+  let power = rack + "/PowerSubsystem"
+  let batteries = power + "/EnergyStorage"
+  let page2 = batteries + "?$skiptoken=opaque-2"
+  let first = batteries + "/B"
+  let missing = batteries + "/unavailable"
+  let last = batteries + "/A"
+  let sensor = rack + "/Sensors/battery-health"
+  let link = fn(uri : String) -> Json { { "@odata.id": Json::string(uri) } }
+  let snapshot = Client::from_inventory(
+    Map([
+      (rack, { "PowerSubsystem": link(power) }),
+      (power, { "Batteries": link(batteries) }),
+      (
+        batteries,
+        {
+          "Members": [link(first), link(missing)],
+          "Members@odata.nextLink": Json::string(page2),
+        },
+      ),
+      (page2, { "Members": [link(last)] }),
+      (
+        first,
+        {
+          "Id": "B",
+          "BatteryChemistryType": "LithiumIon",
+          "EnergyStorageType": "Battery",
+          "ChargeState": "Charging",
+          "CapacityActualAmpHours": 6.75,
+          "CapacityActualWattHours": 81,
+          "CapacityRatedAmpHours": 8,
+          "CapacityRatedWattHours": 96,
+          "NominalOutputVoltage": 12,
+          "MaxChargeVoltage": 13.5,
+          "MaxChargeRateAmps": 1.75,
+          "MaxDischargeRateAmps": 5.5,
+          "StateOfHealthPercent": {
+            "Reading": 84.5,
+            "DataSourceUri": Json::string(sensor),
+          },
+          "Status": { "Health": "OK" },
+        },
+      ),
+      (
+        last,
+        {
+          "Id": "A",
+          "EnergyStorageType": "Supercapacitor",
+          "ChargeState": "Idle",
+          "CapacityActualWattHours": 0,
+          "CapacityRatedWattHours": null,
+          "StateOfHealthPercent": { "Reading": null },
+          "Status": { "Health": "Warning" },
+        },
+      ),
+    ]),
+  )
+  let reads : Array[String] = []
+  let client = {
+    ..snapshot,
+    resource_get: (c, uri, headers, budget) => {
+      reads.push(uri)
+      (snapshot.resource_get)(c, uri, headers, budget)
+    },
+  }
+  guard client.power_subsystem(client.get(rack)) is Value(subsystem) else {
+    fail("expected advertised power subsystem")
+  }
+  let inventory = client.list_batteries(subsystem)
+  guard inventory.items is Value([b, a]) else { fail("expected two batteries") }
+  assert_eq([b.resource.uri, a.resource.uri], [first, last])
+  assert_eq([b.charge_state.value(), a.charge_state.value()], [
+    Some("Charging"),
+    Some("Idle"),
+  ])
+  assert_eq(b.chemistry_type.value(), Some("LithiumIon"))
+  assert_true(
+    a.chemistry_type is Missing && a.capacity_rated_watt_hours is Null,
+  )
+  assert_eq(a.energy_storage_type.value(), Some("Supercapacitor"))
+  assert_eq(a.capacity_actual_watt_hours.value(), Some(0.0))
+  for
+    pair in [
+      (b.capacity_actual_amp_hours, 6.75),
+      (b.capacity_actual_watt_hours, 81.0),
+      (b.capacity_rated_amp_hours, 8.0),
+      (b.capacity_rated_watt_hours, 96.0),
+      (b.nominal_output_voltage_volts, 12.0),
+      (b.max_charge_voltage_volts, 13.5),
+      (b.max_charge_rate_amps, 1.75),
+      (b.max_discharge_rate_amps, 5.5),
+    ] {
+    let (value, expected) = pair
+    assert_eq(value.value(), Some(expected))
+  }
+  guard b.state_of_health_percent is Value(healthy) &&
+    a.state_of_health_percent is Value(unknown) &&
+    a.status is Value(status) else {
+    fail("expected reported health metadata")
+  }
+  assert_eq(healthy.reading.value(), Some(84.5))
+  assert_eq(healthy.data_source_uri().value(), Some(sensor))
+  assert_true(unknown.reading is Null)
+  assert_eq(status.health.value(), Some("Warning"))
+  assert_eq(inventory.failures.length(), 1)
+  assert_true(inventory.failures.get(missing) is Some(HttpStatus(404)))
+  assert_eq(reads, [rack, power, batteries, page2, first, missing, last])
+  assert_eq(client.get_battery(last).resource.uri, last)
+  try client.batteries(subsystem) catch {
+    HttpStatus(404) => ()
+    error => raise error
+  } noraise {
+    _ => fail("expected the strict reader to raise on a missing member")
+  }
+}
+
+///|
+async test "battery collection absent and null require no reads while an advertised empty collection is valid" {
+  let power = "/redfish/v1/Chassis/rack/PowerSubsystem"
+  let batteries = power + "/Batteries"
+  let snapshot = Client::from_inventory(Map([(batteries, { "Members": [] })]))
+  let reads : Array[String] = []
+  let client = {
+    ..snapshot,
+    resource_get: (c, uri, headers, budget) => {
+      reads.push(uri)
+      (snapshot.resource_get)(c, uri, headers, budget)
+    },
+  }
+  let missing = parse_resource(power, {})
+  let null_owner = parse_resource(power, { "Batteries": null })
+  assert_true(client.batteries(missing) is Missing)
+  assert_true(client.batteries(null_owner) is Null)
+  for owner in [missing, null_owner] {
+    let collection = client.list_batteries(owner)
+    assert_true(collection.items is Null && collection.failures.is_empty())
+  }
+  assert_true(reads.is_empty())
+  let present = parse_resource(power, {
+    "Batteries": { "@odata.id": Json::string(batteries) },
+  })
+  assert_true(client.batteries(present) is Value([]))
+  assert_eq(reads, [batteries])
+}
+
+///|
+test "battery resource rejects selected malformed measurements rather than inferring state" {
+  let uri = "/redfish/v1/Chassis/rack/PowerSubsystem/Batteries/A"
+  for
+    body in [
+      ({ "ChargeState": false } : Json),
+      { "CapacityActualAmpHours": "6" },
+      { "StateOfHealthPercent": { "Reading": [] } },
+    ] {
+    try parse_resource(uri, body).battery() catch {
+      InvalidResponse(_) => ()
+      error => raise error
+    } noraise {
+      _ => fail("expected malformed battery resource to fail")
+    }
+  }
+}

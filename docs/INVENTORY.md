@@ -198,6 +198,7 @@ and [Thermal v1.7.3](https://redfish.dmtf.org/schemas/v1/Thermal.v1_7_3.json)
 | `power_subsystem(chassis)` | Chassis.PowerSubsystem | `Resource` |
 | `fans(subsystem)` | ThermalSubsystem.Fans | `Array[Fan]` |
 | `power_supplies(subsystem)` | PowerSubsystem.PowerSupplies | `Array[PowerSupply]` |
+| `batteries(subsystem)` | PowerSubsystem.Batteries | `Array[Battery]` |
 
 An absent/null link returns Missing/Null without a request; a successful empty collection
 returns Value([]). Unsafe links, malformed collections, 403, 404 and failed member reads
@@ -283,6 +284,19 @@ available in the original JSON. No sensor excerpt URI is followed.
 额定功率、实测输入/输出功率、整机功率分别保留，指标的健康状态不覆盖电源本身的健康状态。
 风扇与输出电源轨按响应顺序列出，计数不由数组长度推断。多相读数仍保留于原始 JSON。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#power-supply-measurements)
+
+Follow the power subsystem's advertised `Batteries` collection with
+`client.list_batteries(subsystem)`. Readable members stay in service order
+across pages; an unreadable member appears by URI in `failures`.
+`client.batteries(subsystem)` is strict, and `client.get_battery(uri)` reads a
+known member. Charge state (for example, Charging) is not charge percentage.
+Reported actual and rated capacities are separate in Ah and Wh. The sensor
+excerpt for state of health is not a live sensor read.
+
+`list_batteries(subsystem)` 只跟随明确声明的电池集合，保留跨页顺序与失败 URI。
+实际容量与额定容量分别保留 Ah 和 Wh；充电状态不能推导充电百分比。健康百分比来自
+成员响应，不自动请求传感器或执行自检、校准、重置。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-battery-inventory)
 
 For physical containment, call `system.chassis_links()` on each system from
 `list_systems(root)`. It reads the declared `Links.Chassis` URIs from that

@@ -158,6 +158,16 @@ def check_inventory(output):
         for line in sections[header]
     ):
         raise SystemExit("Unexpected power supply metrics without a declared metrics link")
+    batteries = "/redfish/v1/Chassis/rack/PowerSubsystem/EnergyStorage"
+    battery_inventory = [
+        f'failed to retrieve some items: [{{"link":"{batteries}/unavailable","error":"HTTP 404"}}]',
+        f"  Battery {batteries}/B charge_state=Charging reported_actual_Wh=81 rated_Wh=96 state_of_health_percent=84.5 health=OK",
+        f"  Battery {batteries}/A charge_state=Idle reported_actual_Wh=0 rated_Wh=null state_of_health_percent=not reported health=Warning",
+    ]
+    if "\n".join(battery_inventory) not in "\n".join(sections[rack]):
+        raise SystemExit("Unexpected battery order, failure URI, charge state or capacity")
+    if any(line.startswith("  Battery ") for header in (bay, shared) for line in sections[header]):
+        raise SystemExit("Unexpected energy storage without a declared battery link")
     environment_metrics = [
         "  Environment metrics /redfish/v1/Chassis/rack/Telemetry/environment",
         "    ambient_C=19.75 device_C=26 humidity_percent=40",
@@ -185,7 +195,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 8:
+    if missing or output.count("failed to retrieve some items:") != 9:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None
