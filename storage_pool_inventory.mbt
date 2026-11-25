@@ -1,0 +1,71 @@
+///|
+/// Reported byte counts for one capacity category.
+pub struct StorageCapacityInfo {
+  allocated_bytes : Field[Int64]
+  consumed_bytes : Field[Int64]
+  guaranteed_bytes : Field[Int64]
+  provisioned_bytes : Field[Int64]
+}
+
+///|
+/// Reported capacity categories, without computed totals or utilization.
+pub struct StoragePoolCapacity {
+  data : Field[StorageCapacityInfo]
+  metadata : Field[StorageCapacityInfo]
+  snapshot : Field[StorageCapacityInfo]
+  is_thin_provisioned : Field[Bool]
+}
+
+///|
+/// Selected storage pool health and capacity.
+pub struct StoragePool {
+  resource : Resource
+  capacity : Field[StoragePoolCapacity]
+  status : Field[Health]
+}
+
+///|
+fn parse_storage_capacity_info(json : Json) -> StorageCapacityInfo raise RedfishError {
+  {
+    allocated_bytes: read_field(json, "AllocatedBytes", model_integer),
+    consumed_bytes: read_field(json, "ConsumedBytes", model_integer),
+    guaranteed_bytes: read_field(json, "GuaranteedBytes", model_integer),
+    provisioned_bytes: read_field(json, "ProvisionedBytes", model_integer),
+  }
+}
+
+///|
+fn parse_storage_pool_capacity(json : Json) -> StoragePoolCapacity raise RedfishError {
+  {
+    data: read_field(json, "Data", parse_storage_capacity_info),
+    metadata: read_field(json, "Metadata", parse_storage_capacity_info),
+    snapshot: read_field(json, "Snapshot", parse_storage_capacity_info),
+    is_thin_provisioned: read_field(json, "IsThinProvisioned", bool_value),
+  }
+}
+
+///|
+/// Decodes just the reported capacity and health, without following allocations.
+pub fn Resource::storage_pool(self : Resource) -> StoragePool raise RedfishError {
+  {
+    resource: self,
+    capacity: read_field(self.json, "Capacity", parse_storage_pool_capacity),
+    status: read_field(self.json, "Status", parse_health),
+  }
+}
+
+///|
+/// Reads a storage pool at an already-known URI.
+pub async fn Client::get_storage_pool(self : Client, path : String) -> StoragePool {
+  self.get(path).storage_pool()
+}
+
+///|
+/// Lists only the pools advertised by this storage service.
+pub async fn StorageService::storage_pools(
+  self : StorageService,
+  client : Client,
+) -> TypedCollection[StoragePool] {
+  let navigation = { ..client, default_query_options: [], }
+  navigation.get_collection_objects(self.storage_pools_uri.value().unwrap_or(""), Resource::storage_pool)
+}

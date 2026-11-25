@@ -760,6 +760,19 @@ follow a drive or volume's links, inspect exports or allocate storage.
 不追踪成员关联、不读取导出端点或执行分配。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-service-drives-and-volumes)
 
+`service.storage_pools(client)` lists pools declared by one Swordfish storage
+service; `client.get_storage_pool(uri)` reads a selected pool. The typed
+capacity summary preserves the independent Data, Metadata and Snapshot
+categories and their reported integer byte counts. Zero, null and omitted
+values are distinct; observed capacity is not an allocation or free-space
+calculation. These reads do not follow capacity sources, backing devices,
+allocated volumes or metrics.
+
+`storage_pools(client)` 只列出该 Swordfish 服务明示的存储池，也可用 URI 单独读取。
+分别显示数据、元数据和快照的原始整数字节数，区分零、空值与未报告；不计算可用空间，
+不访问容量来源、后端设备、已分配卷或指标。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-storage-pool-capacities)
+
 `client.list_message_registry_files(root)` reads the advertised registry
 locator resources. The registry name and version text, languages and
 colocated, publication and archive locations are shown without selecting a

@@ -1774,6 +1774,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestSwordfishServiceScoped
 python3 tools/test_packaged_inventory.py
 ```
 
+## Swordfish storage pool capacities
+
+[Swordfish StoragePool v1.9.2](https://redfish.dmtf.org/schemas/swordfish/v1/StoragePool.v1_9_2.json)
+and [Capacity](https://redfish.dmtf.org/schemas/swordfish/v1/Capacity.json)
+define an optional pool capacity with independent data, metadata and snapshot
+categories. The synthetic collection returns two paginated pools and one
+unavailable pool URI. In both readers the data counts `9007199254740993`
+and `9007199254740992` remain distinct; the reported guarantee is zero.
+MoonRedfish also distinguishes null from omitted categories and values.
+Its packaged snapshot shows the separate reported categories using smaller
+synthetic counts. Neither inventory derives usage, follows backing links or
+allocates capacity. [GoFish v0.27.0 StorageService.StoragePools](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storageservice.go#L428-L436).
+
+```sh
+moon test storage_pool_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestSwordfishStoragePoolReportedCapacity$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

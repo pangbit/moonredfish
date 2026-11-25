@@ -698,6 +698,11 @@
       "summary": "PUBLIC-EVIDENCE.md#swordfish-service-drives-and-volumes",
       "review": "../INVENTORY.md",
       "scope": "Independent exact-URI service-scoped drive and volume collections using existing selected models without following children or provisions."
+    },
+    "readonly-136": {
+      "summary": "PUBLIC-EVIDENCE.md#swordfish-storage-pool-capacities",
+      "review": "../INVENTORY.md",
+      "scope": "Advertised Swordfish storage pools and selected exact capacity categories. Comparison uses synthetic replies; capacity sources, allocated resources and allocation policy are not included."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -723,8 +728,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9888,
-      "P": 1692
+      "U": 9873,
+      "P": 1707
     }
   },
   "files": [
@@ -2468,23 +2473,23 @@
       {"kind": "const", "name": "USBCableClass", "signature": "CableClass = \"USB\"", "line": 28, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "VideoCableClass", "signature": "CableClass = \"Video\"", "line": 30, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/capacity.go", "package": "schemas", "sha256": "060da5e661f7fdbb29601b84ea242cd4fadcf25fcb0d9276da1e0b6bb5cee0e8", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/Capacity.v1_2_2.json", "phase": "P3", "track": "Swordfish", "state": "U", "symbols": [
+    {"path": "schemas/capacity.go", "package": "schemas", "sha256": "060da5e661f7fdbb29601b84ea242cd4fadcf25fcb0d9276da1e0b6bb5cee0e8", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/Capacity.v1_2_2.json", "phase": "P3", "track": "Swordfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*CapacitySource.ProvidingDrives", "signature": "func() ([]*Drive, error)", "line": 128, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*CapacitySource.ProvidingMemory", "signature": "func() ([]*Memory, error)", "line": 136, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*CapacitySource.ProvidingMemoryChunks", "signature": "func() ([]*MemoryChunks, error)", "line": 144, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*CapacitySource.ProvidingPools", "signature": "func() ([]*StoragePool, error)", "line": 152, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*CapacitySource.ProvidingVolumes", "signature": "func() ([]*Volume, error)", "line": 160, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*CapacitySource.UnmarshalJSON", "signature": "func(b []byte) error", "line": 88, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "type", "name": "Capacity", "signature": "struct", "line": 15, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Capacity.Data", "signature": "CapacityInfo", "line": 17, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Capacity.IsThinProvisioned", "signature": "bool", "line": 20, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Capacity.Metadata", "signature": "CapacityInfo", "line": 23, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Capacity.Snapshot", "signature": "CapacityInfo", "line": 26, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "CapacityInfo", "signature": "struct", "line": 31, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CapacityInfo.AllocatedBytes", "signature": "*int `json:\",omitempty\"`", "line": 34, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CapacityInfo.ConsumedBytes", "signature": "*int `json:\",omitempty\"`", "line": 37, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CapacityInfo.GuaranteedBytes", "signature": "*int `json:\",omitempty\"`", "line": 40, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CapacityInfo.ProvisionedBytes", "signature": "*int `json:\",omitempty\"`", "line": 43, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "Capacity", "signature": "struct", "line": 15, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePoolCapacity (selected pool context)", "evidence": "readonly-136"},
+      {"kind": "field", "name": "Capacity.Data", "signature": "CapacityInfo", "line": 17, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePoolCapacity.data", "evidence": "readonly-136"},
+      {"kind": "field", "name": "Capacity.IsThinProvisioned", "signature": "bool", "line": 20, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePoolCapacity.is_thin_provisioned", "evidence": "readonly-136"},
+      {"kind": "field", "name": "Capacity.Metadata", "signature": "CapacityInfo", "line": 23, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePoolCapacity.metadata", "evidence": "readonly-136"},
+      {"kind": "field", "name": "Capacity.Snapshot", "signature": "CapacityInfo", "line": 26, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePoolCapacity.snapshot", "evidence": "readonly-136"},
+      {"kind": "type", "name": "CapacityInfo", "signature": "struct", "line": 31, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageCapacityInfo (selected pool context)", "evidence": "readonly-136"},
+      {"kind": "field", "name": "CapacityInfo.AllocatedBytes", "signature": "*int `json:\",omitempty\"`", "line": 34, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageCapacityInfo.allocated_bytes", "evidence": "readonly-136"},
+      {"kind": "field", "name": "CapacityInfo.ConsumedBytes", "signature": "*int `json:\",omitempty\"`", "line": 37, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageCapacityInfo.consumed_bytes", "evidence": "readonly-136"},
+      {"kind": "field", "name": "CapacityInfo.GuaranteedBytes", "signature": "*int `json:\",omitempty\"`", "line": 40, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageCapacityInfo.guaranteed_bytes", "evidence": "readonly-136"},
+      {"kind": "field", "name": "CapacityInfo.ProvisionedBytes", "signature": "*int `json:\",omitempty\"`", "line": 43, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageCapacityInfo.provisioned_bytes", "evidence": "readonly-136"},
       {"kind": "type", "name": "CapacitySource", "signature": "struct", "line": 52, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "embed", "name": "CapacitySource.Entity", "signature": "Entity", "line": 53, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "CapacitySource.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 55, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -11313,7 +11318,7 @@
       {"kind": "field", "name": "StorageMetrics.StateChangeCount", "signature": "*int `json:\",omitempty\"`", "line": 36, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageMetrics.ThinProvisioningSavingsBytes", "signature": "*int `json:\",omitempty\"`", "line": 39, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/storagepool.go", "package": "schemas", "sha256": "9f4887b2024bb08454da688e3aede9c91d1ff0a7a8bd463e4256da3c7e8ae3fd", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/StoragePool.v1_9_2.json", "phase": "P3", "track": "Swordfish", "state": "U", "symbols": [
+    {"path": "schemas/storagepool.go", "package": "schemas", "sha256": "9f4887b2024bb08454da688e3aede9c91d1ff0a7a8bd463e4256da3c7e8ae3fd", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/StoragePool.v1_9_2.json", "phase": "P3", "track": "Swordfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*StoragePool.AddDrives", "signature": "func(capacitySource string, drives []string) (*TaskMonitorInfo, error)", "line": 352, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StoragePool.AllocatedPools", "signature": "func() ([]*StoragePool, error)", "line": 444, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StoragePool.AllocatedVolumes", "signature": "func() ([]*Volume, error)", "line": 452, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -11341,7 +11346,7 @@
       {"kind": "field", "name": "EndGrpLifetime.PercentUsed", "signature": "*uint `json:\",omitempty\"`", "line": 540, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "EnduranceGroupNVMePoolType", "signature": "NVMePoolType = \"EnduranceGroup\"", "line": 19, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "FileStoragePoolType", "signature": "StoragePoolType = \"File\"", "line": 33, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "function", "name": "GetStoragePool", "signature": "func(c Client, uri string) (*StoragePool, error)", "line": 330, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "function", "name": "GetStoragePool", "signature": "func(c Client, uri string) (*StoragePool, error)", "line": 330, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client.get_storage_pool", "evidence": "readonly-136"},
       {"kind": "function", "name": "ListReferencedStoragePools", "signature": "func(c Client, link string) ([]*StoragePool, error)", "line": 336, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "const", "name": "NVMSetNVMePoolType", "signature": "NVMePoolType = \"NVMSet\"", "line": 22, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "NVMeEnduranceGroupProperties", "signature": "struct", "line": 545, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -11358,9 +11363,9 @@
       {"kind": "field", "name": "NVMeSetProperties.UnallocatedNVMNamespaceCapacityBytes", "signature": "*uint `json:\",omitempty\"`", "line": 598, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "ObjectStoragePoolType", "signature": "StoragePoolType = \"Object\"", "line": 35, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "PoolStoragePoolType", "signature": "StoragePoolType = \"Pool\"", "line": 38, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "StoragePool", "signature": "struct", "line": 44, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "StoragePool", "signature": "struct", "line": 44, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool (identity, status and selected capacity)", "evidence": "readonly-136"},
       {"kind": "field", "name": "StoragePool.BlockSizeBytes", "signature": "*uint `json:\",omitempty\"`", "line": 60, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StoragePool.Capacity", "signature": "Capacity", "line": 63, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "StoragePool.Capacity", "signature": "Capacity", "line": 63, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool.capacity", "evidence": "readonly-136"},
       {"kind": "field", "name": "StoragePool.CapacitySources", "signature": "[]CapacitySource", "line": 66, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StoragePool.CapacitySourcesCount", "signature": "int `json:\"CapacitySources@odata.count\"`", "line": 68, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StoragePool.Compressed", "signature": "bool", "line": 81, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -11389,7 +11394,7 @@
       {"kind": "field", "name": "StoragePool.RecoverableCapacitySourceCount", "signature": "*int `json:\",omitempty\"`", "line": 203, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StoragePool.RemainingCapacityPercent", "signature": "*int `json:\",omitempty\"`", "line": 209, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StoragePool.ReplicationEnabled", "signature": "bool", "line": 215, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StoragePool.Status", "signature": "Status", "line": 217, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "StoragePool.Status", "signature": "Status", "line": 217, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool.status", "evidence": "readonly-136"},
       {"kind": "field", "name": "StoragePool.SupportedPoolTypes", "signature": "[]StoragePoolType", "line": 222, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StoragePool.SupportedProvisioningPolicies", "signature": "[]ProvisioningPolicy", "line": 227, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StoragePool.SupportedRAIDTypes", "signature": "[]RAIDType", "line": 232, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -11559,7 +11564,7 @@
       {"kind": "method", "name": "*StorageService.SetEncryptionKey", "signature": "func(encryptionKey string) (*TaskMonitorInfo, error)", "line": 286, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StorageService.SpareResourceSets", "signature": "func() ([]*SpareResourceSet, error)", "line": 416, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StorageService.StorageGroups", "signature": "func() ([]*StorageGroup, error)", "line": 421, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*StorageService.StoragePools", "signature": "func() ([]*StoragePool, error)", "line": 429, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*StorageService.StoragePools", "signature": "func() ([]*StoragePool, error)", "line": 429, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "StorageService.storage_pools", "evidence": "readonly-136"},
       {"kind": "method", "name": "*StorageService.StorageSubsystems", "signature": "func() ([]*Storage, error)", "line": 437, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StorageService.UnmarshalJSON", "signature": "func(b []byte) error", "line": 165, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StorageService.Update", "signature": "func() error", "line": 249, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

@@ -789,6 +789,7 @@ pub fn Client::get_settings(Self) -> ClientSettings
 pub async fn Client::get_signature(Self, String) -> Signature
 pub async fn Client::get_simple_storage(Self, String) -> SimpleStorage
 pub async fn Client::get_storage_controller_metrics(Self, String) -> StorageControllerMetrics
+pub async fn Client::get_storage_pool(Self, String) -> StoragePool
 pub async fn Client::get_storage_service(Self, String) -> StorageService
 pub async fn Client::get_task(Self, String) -> Task
 pub async fn Client::get_task_service(Self, String) -> TaskService
@@ -2045,6 +2046,7 @@ pub fn Resource::software_inventory(Self) -> SoftwareInventory raise RedfishErro
 pub fn Resource::storage(Self) -> Storage raise RedfishError
 pub fn Resource::storage_controller(Self) -> StorageController raise RedfishError
 pub fn Resource::storage_controller_metrics(Self) -> StorageControllerMetrics raise RedfishError
+pub fn Resource::storage_pool(Self) -> StoragePool raise RedfishError
 pub fn Resource::storage_service(Self) -> StorageService raise RedfishError
 pub fn Resource::string(Self, String) -> String?
 pub fn Resource::strip_etag_quotes(Self, Bool) -> Unit
@@ -2228,6 +2230,13 @@ pub struct Storage {
 pub async fn Storage::drives(Self, Client) -> TypedCollection[Drive]
 pub async fn Storage::volumes(Self, Client) -> TypedCollection[Volume]
 
+pub struct StorageCapacityInfo {
+  allocated_bytes : Field[Int64]
+  consumed_bytes : Field[Int64]
+  guaranteed_bytes : Field[Int64]
+  provisioned_bytes : Field[Int64]
+}
+
 pub struct StorageController {
   resource : Resource
   model : Field[String]
@@ -2249,6 +2258,19 @@ pub struct StorageControllerMetrics {
 }
 pub fn StorageControllerMetrics::nvme_smart(Self) -> Field[NvmeSmartMetrics] raise RedfishError
 
+pub struct StoragePool {
+  resource : Resource
+  capacity : Field[StoragePoolCapacity]
+  status : Field[Health]
+}
+
+pub struct StoragePoolCapacity {
+  data : Field[StorageCapacityInfo]
+  metadata : Field[StorageCapacityInfo]
+  snapshot : Field[StorageCapacityInfo]
+  is_thin_provisioned : Field[Bool]
+}
+
 pub struct StorageService {
   resource : Resource
   status : Field[Health]
@@ -2257,6 +2279,7 @@ pub struct StorageService {
   volumes_uri : Field[String]
 }
 pub async fn StorageService::drives(Self, Client) -> TypedCollection[Drive]
+pub async fn StorageService::storage_pools(Self, Client) -> TypedCollection[StoragePool]
 pub async fn StorageService::volumes(Self, Client) -> TypedCollection[Volume]
 
 pub struct SystemInfo {

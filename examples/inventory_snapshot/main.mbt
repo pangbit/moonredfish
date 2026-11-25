@@ -555,6 +555,21 @@ async fn print_distribution_inventory(
 }
 
 ///|
+fn print_pool_capacity_bucket(
+  label : String,
+  value : @moonredfish.Field[@moonredfish.StorageCapacityInfo],
+) -> Unit {
+  match value {
+    Value(capacity) =>
+      println(
+        "    \{label} allocated_bytes=\{reported(capacity.allocated_bytes)} consumed_bytes=\{reported(capacity.consumed_bytes)} guaranteed_bytes=\{reported(capacity.guaranteed_bytes)} provisioned_bytes=\{reported(capacity.provisioned_bytes)}",
+      )
+    Missing => println("    " + label + " not reported")
+    Null => println("    " + label + " null")
+  }
+}
+
+///|
 async fn main {
   let client = @moonredfish.Client::from_inventory(inventory_snapshot())
   let root = client.service_root()
@@ -808,6 +823,23 @@ async fn main {
       println(
         "  Service volume \{volume.resource.uri} capacity_bytes=\{reported(volume.capacity_bytes)} raid=\{reported(volume.raid_type)} volume_type=\{reported(volume.volume_type)}",
       )
+    }
+    for pool in readable(storage_service.storage_pools(client)) {
+      println(
+        "  Storage pool \{pool.resource.uri} health=\{reported_health(pool.status)}",
+      )
+      match pool.capacity {
+        Value(capacity) => {
+          println(
+            "    thin_provisioned=\{reported(capacity.is_thin_provisioned)}",
+          )
+          print_pool_capacity_bucket("data", capacity.data)
+          print_pool_capacity_bucket("metadata", capacity.metadata)
+          print_pool_capacity_bucket("snapshot", capacity.snapshot)
+        }
+        Missing => println("    capacity not reported")
+        Null => println("    capacity null")
+      }
     }
   }
   let systems_by_chassis : Map[String, Array[String]] = Map([])

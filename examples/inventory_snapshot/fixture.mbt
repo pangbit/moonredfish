@@ -13,6 +13,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let storage_services = "/redfish/v1/StorageServices/catalog"
   let service_media = storage_services + "/B/Media"
   let service_exports = storage_services + "/B/Exports"
+  let service_pools = storage_services + "/B/Pools"
   let registries = "/redfish/v1/Registries/catalog"
   let job_service = "/redfish/v1/JobService"
   let jobs = job_service + "/History/current"
@@ -276,7 +277,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id":"B", "Status": { "Health":"OK", "HealthRollup":"Warning" },
         "Drives": link(service_media),
-        "StoragePools": link(storage_services + "/B/Pools"),
+        "StoragePools": link(service_pools),
         "Volumes": link(service_exports),
       },
     ),
@@ -293,6 +294,25 @@ fn inventory_snapshot() -> Map[String, Json] {
     (service_media + "/disk1", {"Id":"disk1", "CapacityBytes":null}),
     (service_exports, collection([service_exports + "/disk0"])),
     (service_exports + "/disk0", {"Id":"disk0", "CapacityBytes":536870912, "RAIDType":"RAID1", "VolumeType":"Mirrored", "Links":{"Drives":[link(service_media + "/disk0")]}}),
+    (
+      service_pools,
+      {
+        "Members": [link(service_pools + "/B"), link(service_pools + "/unavailable")],
+        "Members@odata.nextLink": Json::string(service_pools + "?$skiptoken=second"),
+      },
+    ),
+    (service_pools + "?$skiptoken=second", collection([service_pools + "/A"])),
+    (
+      service_pools + "/B",
+      {
+        "Id":"B", "Status":{"Health":"Warning"},
+        "Capacity": {
+          "Data": {"AllocatedBytes":1073741824, "ConsumedBytes":536870912, "GuaranteedBytes":0, "ProvisionedBytes":null},
+          "Metadata": {"ConsumedBytes":32}, "Snapshot":null, "IsThinProvisioned":false,
+        },
+      },
+    ),
+    (service_pools + "/A", {"Id":"A", "Capacity":null}),
     (
       registries,
       {
