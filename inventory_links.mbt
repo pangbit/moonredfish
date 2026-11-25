@@ -235,6 +235,17 @@ pub async fn SystemInfo::memory(
 }
 
 ///|
+/// Same typed DIMM result as `memory`, plus the first failed collection page
+/// when known. No additional collection or member requests are made.
+pub async fn SystemInfo::memory_with_page_diagnostic(
+  self : SystemInfo,
+  client : Client,
+) -> (TypedCollection[Memory], CollectionPageDiagnostic?) {
+  let path = self.resource.link("Memory").unwrap_or("")
+  client.get_collection_objects_with_page_diagnostic(path, Resource::memory)
+}
+
+///|
 /// Follows the legacy Chassis.Thermal link; no fallback to newer resources.
 pub async fn Client::thermal(
   self : Client,

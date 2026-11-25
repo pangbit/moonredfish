@@ -149,11 +149,14 @@ The example then follows the chassis event log
 across two pages. A missing entry leaves the warning and recovery messages
 visible with their creation times and severities. All log text is synthetic.
 
-If you need to identify a missing DIMM page, keep the complete, unchanged map
-you pass to `Client::from_inventory`. The [missing-page example](examples/inventory_snapshot/continuation_wbtest.mbt)
-checks for a 404 under the initial Memory collection URI, then follows the saved
-`next_link` values to the first page absent from the map without another GET. A live
-SDK error or a partial capture alone cannot tell you which continuation URI failed.
+To locate an incomplete DIMM read, call
+`system.memory_with_page_diagnostic(client)`. It returns the same partial
+inventory plus the first failed collection page when known: its page number,
+path without query, and reason. Member failures remain in the original result.
+The diagnostic does not reissue requests or expose pagination tokens. The
+[missing-page example](examples/inventory_snapshot/continuation_wbtest.mbt)
+also shows how a caller retaining the complete, unchanged input to
+`Client::from_inventory` can recover the exact continuation URI offline.
 
 With dependencies cached, run `python3 tools/test_packaged_inventory.py` from the
 checkout. It runs the inventory program with both synthetic and local-file

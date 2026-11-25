@@ -7,6 +7,21 @@ pub struct TypedCollection[T] {
 }
 
 ///|
+/// The first page at which typed collection traversal stopped, not a member error.
+/// Page numbers start at one. The path omits its query and can be absent for an
+/// invalid or oversized target; retain request URIs separately if exact cursor
+/// recovery is required. The reason is a bounded category, never a response body.
+#derive(@debug.Debug)
+pub struct CollectionPageDiagnostic {
+  page_number : Int32
+  path : String?
+  reason : String
+}
+
+///|
+pub extend CollectionPageDiagnostic with @debug.Debug::{to_repr}
+
+///|
 /// Collection failures with bounded, structured diagnostic text.
 ///
 /// ```mbt check
@@ -59,6 +74,18 @@ fn collection_error_text(error : Error) -> String {
     NoSession => "no session"
     _ => "error"
   }
+}
+
+///|
+fn collection_page_diagnostic_path(target : String) -> String? {
+  let end = target.find("?").unwrap_or(target.length())
+  guard end <= 512 else { return None }
+  let path = target[:end].to_owned()
+  guard !path.iter().any(c => c > '~') else { return None }
+  validate_path(path) catch {
+    _ => return None
+  }
+  Some(path)
 }
 
 ///|
@@ -124,6 +151,33 @@ pub async fn[T] Client::get_collection_objects(
 }
 
 ///|
+/// Like `get_collection_objects`, also reports the first failed collection page
+/// without additional reads. A guard such as the page limit can stop traversal
+/// before a request. Member errors and unattributed operation timeouts are not
+/// page diagnostics. The original items, failure keys and budgets are unchanged.
+pub async fn[T] Client::get_collection_objects_with_page_diagnostic(
+  self : Client,
+  path : String,
+  decode : (Resource) -> T raise RedfishError,
+  query~ : Array[QueryGroupOption] = [],
+) -> (TypedCollection[T], CollectionPageDiagnostic?) {
+  let mut diagnostic : CollectionPageDiagnostic? = None
+  let result = self.read_typed_collection(
+    path,
+    decode,
+    query~,
+    on_page_failure=Some((target, number, error) => {
+      diagnostic = Some({
+        page_number: number,
+        path: collection_page_diagnostic_path(target),
+        reason: collection_error_text(error),
+      })
+    }),
+  )
+  (result, diagnostic)
+}
+
+///|
 /// Reads each URI occurrence with the same partial-result contract as typed collections.
 pub async fn[T] Client::get_objects(
   self : Client,
@@ -184,6 +238,7 @@ async fn[T] Client::read_typed_collection(
   decode : (Resource) -> T raise RedfishError,
   inline_error~ : String = "inline resource reports extended error information",
   query~ : Array[QueryGroupOption] = [],
+  on_page_failure~ : ((String, Int32, Error) -> Unit)? = None,
 ) -> TypedCollection[T] {
   self.collect_typed_resources(
     path,
@@ -191,6 +246,7 @@ async fn[T] Client::read_typed_collection(
     async fn(uri, budget) { self.read_resource(uri, budget~) },
     inline_error,
     query,
+    on_page_failure~,
   )
 }
 
@@ -202,6 +258,7 @@ async fn[T] Client::collect_typed_resources(
   read : async (String, ReadBudget) -> Resource,
   inline_error : String,
   query : Array[QueryGroupOption],
+  on_page_failure~ : ((String, Int32, Error) -> Unit)? = None,
 ) -> TypedCollection[T] {
   let items = []
   let failures : Map[String, Error] = Map([])
@@ -214,8 +271,10 @@ async fn[T] Client::collect_typed_resources(
         let seen : Map[String, Bool] = Map([])
         let mut next = path
         let mut page_options = query
+        let mut page_number = 0
         try {
           while next != "" {
+            page_number += 1
             if seen.contains(next) {
               raise PaginationCycle
             }
@@ -253,7 +312,12 @@ async fn[T] Client::collect_typed_resources(
             page_options = []
           }
         } catch {
-          error => failures[path] = error
+          error => {
+            failures[path] = error
+            if on_page_failure is Some(record) {
+              record(next, page_number, error)
+            }
+          }
         }
         for (resource, item) in members {
           let uri = resource.uri

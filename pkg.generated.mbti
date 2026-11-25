@@ -774,6 +774,7 @@ pub async fn Client::get_certificate_service(Self, String) -> CertificateService
 pub async fn Client::get_circuit(Self, String) -> Circuit
 pub async fn Client::get_class_of_service(Self, String) -> ClassOfService
 pub async fn[T] Client::get_collection_objects(Self, String, (Resource) -> T raise RedfishError, query? : Array[(QueryGroup) -> Unit]) -> TypedCollection[T]
+pub async fn[T] Client::get_collection_objects_with_page_diagnostic(Self, String, (Resource) -> T raise RedfishError, query? : Array[(QueryGroup) -> Unit]) -> (TypedCollection[T], CollectionPageDiagnostic?)
 pub async fn Client::get_coolant_connector(Self, String) -> CoolantConnector
 pub async fn Client::get_cooling_loop(Self, String) -> CoolingLoop
 pub async fn Client::get_cooling_unit(Self, String) -> CoolingUnit
@@ -979,6 +980,14 @@ pub struct Collection {
   members : Array[String]
   next_link : String?
 }
+
+#derive(@debug.Debug)
+pub struct CollectionPageDiagnostic {
+  page_number : Int32
+  path : String?
+  reason : String
+}
+pub fn CollectionPageDiagnostic::to_repr(Self) -> @debug.Repr
 
 pub struct CoolantConnector {
   resource : Resource
@@ -2822,6 +2831,7 @@ pub fn SystemInfo::hosting_roles(Self) -> Field[Array[String]] raise RedfishErro
 pub fn SystemInfo::managing_manager_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn SystemInfo::managing_managers(Self, Client) -> TypedCollection[ManagerInfo]
 pub async fn SystemInfo::memory(Self, Client) -> TypedCollection[Memory]
+pub async fn SystemInfo::memory_with_page_diagnostic(Self, Client) -> (TypedCollection[Memory], CollectionPageDiagnostic?)
 pub async fn SystemInfo::pcie_devices(Self, Client) -> TypedCollection[PCIeDevice]
 pub async fn SystemInfo::pcie_functions(Self, Client) -> TypedCollection[PCIeFunction]
 pub async fn SystemInfo::processors(Self, Client) -> TypedCollection[Processor]

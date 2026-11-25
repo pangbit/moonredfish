@@ -60,10 +60,16 @@ async test "two missing DIMMs on different pages retain the other slots in servi
   for failed in [page + "/B", page + "/D"] {
     assert_true(result.failures.get(failed) is Some(HttpStatus(404)))
   }
-  assert_eq(
-    requests,
-    pages + ["A", "B", "C", "D", "E"].map(id => page + "/" + id),
-  )
+  let expected_requests = pages +
+    ["A", "B", "C", "D", "E"].map(id => page + "/" + id)
+  assert_eq(requests, expected_requests)
+  requests.clear()
+  let (with_diagnostic, page_diagnostic) = system
+    .system_info()
+    .memory_with_page_diagnostic(client)
+  assert_true(page_diagnostic is None)
+  assert_eq(with_diagnostic.failures.length(), 2)
+  assert_eq(requests, expected_requests)
   requests.clear()
   try client.memory(system) catch {
     HttpStatus(404) => ()
@@ -89,6 +95,19 @@ async test "an unreadable middle DIMM page preserves earlier member results and 
   assert_eq(result.failures.length(), 2)
   assert_true(result.failures.get(page) is Some(HttpStatus(404)))
   assert_true(result.failures.get(page + "/B") is Some(HttpStatus(404)))
+  assert_eq(requests, [page, middle, page + "/A", page + "/B"])
+  requests.clear()
+  let (opted, diagnostic) = system
+    .system_info()
+    .memory_with_page_diagnostic(client)
+  guard diagnostic is Some(failure) else { fail("expected a page diagnostic") }
+  assert_eq(failure.page_number, 2)
+  assert_eq(failure.path, Some(page))
+  assert_eq(failure.reason, "HTTP 404")
+  assert_true(opted.failures.get(page) is Some(HttpStatus(404)))
+  assert_true(opted.failures.get(page + "/B") is Some(HttpStatus(404)))
+  guard opted.items is Value([kept]) else { fail("expected the readable DIMM") }
+  assert_eq(kept.resource.uri, slot.resource.uri)
   assert_eq(requests, [page, middle, page + "/A", page + "/B"])
   requests.clear()
   try client.memory(system) catch {
@@ -119,4 +138,25 @@ async test "detailed page and member 404s retain the collection and member keys"
     assert_eq(info.code, None)
     assert_true(info.message_ids.is_empty())
   }
+}
+
+///|
+async test "a page-limit diagnostic identifies the next page without requesting it" {
+  let requests = []
+  let snapshot = paged_dimm_client(requests)
+  let client = { ..snapshot, max_pages: 1, }
+  guard client.systems() is [host] else { fail("expected one system") }
+  let page = host.link("Memory").unwrap()
+  requests.clear()
+  let (result, diagnostic) = host
+    .system_info()
+    .memory_with_page_diagnostic(client)
+  guard diagnostic is Some(failure) else {
+    fail("expected the page-limit diagnostic")
+  }
+  assert_eq(failure.page_number, 2)
+  assert_eq(failure.path, Some(page))
+  assert_eq(failure.reason, "page limit")
+  assert_true(result.failures.get(page) is Some(PageLimit))
+  assert_eq(requests, [page, page + "/A", page + "/B"])
 }

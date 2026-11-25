@@ -1795,20 +1795,30 @@ only the collection page. [ComputerSystem v1.27.0](https://redfish.dmtf.org/sche
 已声明的成员，尚未枚举到的插槽状态未知。严格入口 `client.memory(system)` 先读取分页，
 遇到首个页面或成员错误即停止。[两页内存清单的离线验收](gofish/PUBLIC-EVIDENCE.md#offline-system-memory-inventory) · [三页清单的回归测试](../system_memory_pagination_wbtest.mbt)
 
-`HttpStatus` contains the status, and `DetailedHttpStatus` adds a service error
-code and message IDs when reported. Neither payload identifies the failed page.
-Recovering its URI from the high-level result alone would require additional
-public diagnostic information. If you retained the
-complete, unchanged map supplied to `Client::from_inventory`, you can follow the
-declared `next_link` values in that map to locate the missing page without
-additional reads. This works because an absent route in that snapshot returns
-404. A partial capture cannot establish that a page was missing.
+The ordinary `TypedCollection` and its failure keys are unchanged. To see
+where page traversal stopped, use `system.memory_with_page_diagnostic(client)`
+or, with a known collection URI and decoder, use
+`client.get_collection_objects_with_page_diagnostic(path, decode)`. Both return
+the same partial result plus an optional `CollectionPageDiagnostic`. Its
+`page_number` is one-based and its `path` is a bounded origin-relative path
+without a query (or absent for an invalid or oversized pathname). Its `reason`
+retains only the error category or HTTP status; it contains no response text.
+A page limit can stop traversal at the next page before any request. A member
+failure or operation-wide timeout alone does not produce a page diagnostic.
+
+The omitted query can contain an opaque cursor. If you retained the complete,
+unchanged input map to `Client::from_inventory`, follow its declared links
+locally to recover an exact missing continuation. A partial archive alone does
+not establish that a BMC returned HTTP 404.
 [Runnable snapshot example](../examples/inventory_snapshot/continuation_wbtest.mbt)
 
-单凭 `TypedCollection` 或 `collection_error()` 无法还原失败的续页 URI；要直接从结果
-读取该地址，SDK 需要另行公开分页诊断信息。若保留了创建
-内存客户端时的完整快照，且内容未变，可在本地沿已声明的分页链接定位缺页。仅有部分
-响应记录时，缺少记录不足以断定该页返回过 404。
+普通 `TypedCollection` 和失败键保持不变。需要定位枚举中断时，调用
+`system.memory_with_page_diagnostic(client)`，或针对已知集合地址和解码器调用
+`client.get_collection_objects_with_page_diagnostic(path, decode)`。两者返回同一部分
+结果及可选页码（从 1 开始）、不带查询参数的同源路径和有限错误类别；不增加请求、不会
+输出游标或响应正文。页数上限可能在请求下一页之前中断。成员失败或无法归因的整体超时
+不算页面诊断。若保留创建内存客户端时的完整未修改输入，可离线追踪原始续页地址；
+仅有部分归档不能证明 BMC 返回过 404。
 
 ```sh
 moon test examples/inventory_snapshot/continuation_wbtest.mbt --frozen --target native --deny-warn

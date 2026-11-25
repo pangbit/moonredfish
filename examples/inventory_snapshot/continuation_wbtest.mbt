@@ -28,11 +28,12 @@ fn[T] missing_snapshot_continuation(
 ///|
 async test "a retained inventory snapshot identifies different continuations behind the same collection 404" {
   let system = "/redfish/v1/Systems/node"
-  for cursor in ["?cursor=alpha", "?cursor=beta"] {
+  for route in ["/Memory/Pages/A", "/Memory/Pages/B"] {
     let snapshot = inventory_snapshot()
     let memory = system + "/Memory"
     let second = memory + "?cursor=next"
-    let missing = memory + cursor
+    let missing_path = system + route
+    let missing = missing_path + "?cursor=private-context"
     snapshot[memory] = {
       "Members": [link(memory + "/dimm0"), link(memory + "/unavailable")],
       "Members@odata.nextLink": @json.to_json(second),
@@ -44,7 +45,15 @@ async test "a retained inventory snapshot identifies different continuations beh
     let client = @moonredfish.Client::from_inventory(snapshot)
     let host = client.get(system)
     let advertised = host.link("Memory").unwrap()
-    let result = host.system_info().memory(client)
+    let (result, diagnostic) = host
+      .system_info()
+      .memory_with_page_diagnostic(client)
+    guard diagnostic is Some(failure) else {
+      fail("expected the failed collection page")
+    }
+    assert_eq(failure.page_number, 3)
+    assert_eq(failure.path, Some(missing_path))
+    assert_eq(failure.reason, "HTTP 404")
     guard result.items is Value([slot]) else {
       fail("expected the readable DIMM")
     }
@@ -78,7 +87,18 @@ async test "a member 404 or a missing first page supplies no failed continuation
     let client = @moonredfish.Client::from_inventory(snapshot)
     let host = client.get(system)
     let advertised = host.link("Memory").unwrap()
-    let result = host.system_info().memory(client)
+    let (result, diagnostic) = host
+      .system_info()
+      .memory_with_page_diagnostic(client)
+    if first_page_missing {
+      guard diagnostic is Some(failure) else {
+        fail("expected a failed starting page")
+      }
+      assert_eq(failure.page_number, 1)
+      assert_eq(failure.path, Some(advertised))
+    } else {
+      assert_true(diagnostic is None)
+    }
     let failed = if first_page_missing {
       advertised
     } else {
