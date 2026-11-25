@@ -458,6 +458,11 @@
       "summary": "PUBLIC-EVIDENCE.md#per-component-environment-metrics",
       "review": "../INVENTORY.md",
       "scope": "GoFish Drive, Memory, Processor and StorageController environment links, separate from specialized metrics and any other owner. Existing selected parser reused; no fallback, aggregation, sensor requests or actions."
+    },
+    "readonly-88": {
+      "summary": "PUBLIC-EVIDENCE.md#power-subsystem-budget",
+      "review": "../INVENTORY.md",
+      "scope": "Standard PowerSubsystem capacity, allocation and status read from the already-fetched resource. Watt values remain distinct; no budget change, member fetch, derived headroom, or vendor-specific malformed allocation coercion."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -483,8 +488,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10242,
-      "P": 1338
+      "U": 10236,
+      "P": 1344
     }
   },
   "files": [
@@ -8778,18 +8783,18 @@
       {"kind": "method", "name": "*PowerSubsystem.UnmarshalJSON", "signature": "func(b []byte) error", "line": 51, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "function", "name": "GetPowerSubsystem", "signature": "func(c Client, uri string) (*PowerSubsystem, error)", "line": 122, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "function", "name": "ListReferencedPowerSubsystems", "signature": "func(c Client, link string) ([]*PowerSubsystem, error)", "line": 128, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "type", "name": "PowerAllocation", "signature": "struct", "line": 150, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerAllocation.AllocatedWatts", "signature": "*float64 `json:\",omitempty\"`", "line": 153, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerAllocation.RequestedWatts", "signature": "*float64 `json:\",omitempty\"`", "line": 156, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "PowerAllocation", "signature": "struct", "line": 150, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerAllocation", "evidence": "readonly-88"},
+      {"kind": "field", "name": "PowerAllocation.AllocatedWatts", "signature": "*float64 `json:\",omitempty\"`", "line": 153, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerAllocation.allocated_watts", "evidence": "readonly-88"},
+      {"kind": "field", "name": "PowerAllocation.RequestedWatts", "signature": "*float64 `json:\",omitempty\"`", "line": 156, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerAllocation.requested_watts", "evidence": "readonly-88"},
       {"kind": "type", "name": "PowerSubsystem", "signature": "struct", "line": 16, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Resource"},
-      {"kind": "field", "name": "PowerSubsystem.Allocation", "signature": "PowerAllocation", "line": 22, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerSubsystem.CapacityWatts", "signature": "*float64 `json:\",omitempty\"`", "line": 30, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "PowerSubsystem.Allocation", "signature": "PowerAllocation", "line": 22, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSubsystemSummary.allocation", "evidence": "readonly-88"},
+      {"kind": "field", "name": "PowerSubsystem.CapacityWatts", "signature": "*float64 `json:\",omitempty\"`", "line": 30, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSubsystemSummary.capacity_watts", "evidence": "readonly-88"},
       {"kind": "embed", "name": "PowerSubsystem.Entity", "signature": "Entity", "line": 17, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "PowerSubsystem.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 32, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerSubsystem.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 34, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerSubsystem.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 38, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerSubsystem.PowerSupplyRedundancy", "signature": "[]RedundantGroup", "line": 45, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Resource::power_supply_redundancy", "evidence": "readonly-71"},
-      {"kind": "field", "name": "PowerSubsystem.Status", "signature": "Status", "line": 47, "state": "U", "acceptance": "A-API,A-DATA"}
+      {"kind": "field", "name": "PowerSubsystem.Status", "signature": "Status", "line": 47, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSubsystemSummary.status (selected health fields)", "evidence": "readonly-88"}
     ]},
     {"path": "schemas/powersupply.go", "package": "schemas", "sha256": "27522ca980f58e75437c146d106442433cf932b0090fed20aaaab866df22f717", "schema": "http://redfish.dmtf.org/schemas/v1/PowerSupply.v1_6_0.json", "release": "2024.1", "phase": "P2", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*PowerSupplyUnit.Assembly", "signature": "func() (*Assembly, error)", "line": 288, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

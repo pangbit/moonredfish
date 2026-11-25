@@ -941,6 +941,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestComponentEnvironmentMe
 python3 tools/test_packaged_inventory.py
 ```
 
+## Power subsystem budget
+
+[Redfish PowerSubsystem v1.1.3](https://github.com/DMTF/Redfish-Publications/blob/main/json-schema/PowerSubsystem.v1_1_3.json)
+separates the allocatable capacity from current and requested budgets. In the
+synthetic fixture both readers report 1500.5 W available to allocate, a
+1100.25 W current budget and a 1300 W request. The subsystem reports health
+`OK` and rollup `Warning`. Only the chassis and its declared subsystem are
+read in the focused tests. The packed example shows this alongside per-supply
+nameplate and measured input/output values, not as another draw measurement.
+MoonRedfish does not emulate the pinned GoFish vendor-specific coercion of malformed
+allocation JSON. Standard allocation objects are checked; no mutation is performed.
+[GoFish v0.27.0 PowerSubsystem](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powersubsystem.go#L16-L47)
+
+```sh
+moon test power_subsystem_summary_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerSubsystemBudgetSummary$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

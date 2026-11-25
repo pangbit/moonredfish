@@ -185,6 +185,15 @@ def check_inventory(output):
             raise SystemExit(f"Incorrect system associations for {header}")
         if [line for line in sections[header] if line.startswith("  PSU ")] != supplies:
             raise SystemExit(f"Incorrect power supplies for {header}")
+    power_budget = [
+        "  Power budget /redfish/v1/Chassis/rack/PowerSubsystem",
+        "    capacity_W=1500.5 allocated_W=1100.25 requested_W=1300",
+        "    state=Enabled health=OK health_rollup=Warning",
+    ]
+    if "\n".join(power_budget) not in "\n".join(sections[rack]):
+        raise SystemExit("Unexpected subsystem capacity, allocation, request or health")
+    if any(line.startswith("  Power budget ") for header in (bay, shared) for line in sections[header]):
+        raise SystemExit("Unexpected power budget without reported fields")
     supply_metrics = [
         "  Power supply metrics B /redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/B/Telemetry/live",
         "    input_W=632.5 output_W=580.25 temperature_C=42.25 metrics_health=Warning",

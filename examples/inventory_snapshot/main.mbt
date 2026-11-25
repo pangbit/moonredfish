@@ -64,6 +64,36 @@ fn print_redundancy_groups(
 }
 
 ///|
+fn print_power_budget(power : @moonredfish.Resource) -> Unit {
+  let summary = power.power_subsystem_summary() catch {
+    _ => {
+      println("  Power budget malformed")
+      return
+    }
+  }
+  if summary.capacity_watts is Missing &&
+    summary.allocation is Missing &&
+    summary.status is Missing {
+    return
+  }
+  println("  Power budget " + summary.resource.uri)
+  let (allocated, requested) = match summary.allocation {
+    Value(budget) =>
+      (reported(budget.allocated_watts), reported(budget.requested_watts))
+    Missing => ("not reported", "not reported")
+    Null => ("null", "null")
+  }
+  println(
+    "    capacity_W=\{reported(summary.capacity_watts)} allocated_W=\{allocated} requested_W=\{requested}",
+  )
+  if summary.status is Value(status) {
+    println(
+      "    state=\{reported(status.state)} health=\{reported(status.health)} health_rollup=\{reported(status.health_rollup)}",
+    )
+  }
+}
+
+///|
 async fn print_component_environment(
   label : String,
   indentation : String,
@@ -363,6 +393,7 @@ async fn main {
     }
     if client.power_subsystem(chassis.resource) is Value(power) {
       context.record(power.uri, "read")
+      print_power_budget(power)
       let inventory = client.list_power_supplies(power)
       let health_by_uri : Map[String, String] = Map([])
       let supplies = context.members(inventory, supply => supply.resource)

@@ -1353,12 +1353,24 @@ pub struct Power {
   power_control : Field[Array[PowerControl]]
 }
 
+pub struct PowerAllocation {
+  allocated_watts : Field[Double]
+  requested_watts : Field[Double]
+}
+
 pub struct PowerControl {
   json : @json.Json
   member_id : Field[String]
   name : Field[String]
   power_consumed_watts : Field[Double]
   power_capacity_watts : Field[Double]
+  status : Field[Health]
+}
+
+pub struct PowerSubsystemSummary {
+  resource : Resource
+  capacity_watts : Field[Double]
+  allocation : Field[PowerAllocation]
   status : Field[Health]
 }
 
@@ -1522,6 +1534,7 @@ pub fn Resource::pcie_device(Self) -> PCIeDevice raise RedfishError
 pub fn Resource::pcie_function(Self) -> PCIeFunction raise RedfishError
 pub fn Resource::port(Self) -> Port raise RedfishError
 pub fn Resource::power(Self) -> Power raise RedfishError
+pub fn Resource::power_subsystem_summary(Self) -> PowerSubsystemSummary raise RedfishError
 pub fn Resource::power_supply(Self) -> PowerSupply raise RedfishError
 pub fn Resource::power_supply_metrics(Self) -> PowerSupplyMetrics raise RedfishError
 pub fn Resource::power_supply_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError

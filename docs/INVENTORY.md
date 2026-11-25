@@ -210,6 +210,19 @@ either or both explicitly. The library does not combine readings or double-count
 和成员读取失败均报错。不猜路径、不自动回退、不返回不完整集合、不绕过权限、不自动重试。
 新旧资源可共存，由调用方明确选择；库不自动合并读数或重复计数。
 
+Call `subsystem.power_subsystem_summary()` on the resource from
+`power_subsystem(chassis)` for its reported power budget. `capacity_watts` is
+allocatable capacity, `allocated_watts` is the current budget, and
+`requested_watts` is the budget requested for future use. None represents
+measured power draw, and the SDK does not derive remaining capacity or change
+the budget. The subsystem's own health and health rollup stay separate.
+Decoding this summary makes no additional read; missing and null fields are
+kept distinct and malformed values are not coerced.
+
+`subsystem.power_subsystem_summary()` 在本地读取子系统的可分配容量、当前预算与请求预算，
+不将它们当作实际功耗。状态与汇总健康独立保留，不追加请求，不推算余量或改动分配。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#power-subsystem-budget)
+
 To inventory a chassis with several power supplies, obtain its advertised subsystem
 with `power_subsystem(chassis)`, then call `list_power_supplies(subsystem)`. Its
 `items` retain readable supplies in service order across pages. Check `failures`

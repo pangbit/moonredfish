@@ -325,6 +325,13 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "PowerSubsystem",
         "PowerSupplies": link(supplies),
         "Batteries": link(batteries),
+        "CapacityWatts": 1500.5,
+        "Allocation": { "AllocatedWatts": 1100.25, "RequestedWatts": 1300 },
+        "Status": {
+          "State": "Enabled",
+          "Health": "OK",
+          "HealthRollup": "Warning",
+        },
         "PowerSupplyRedundancy": [
           {
             "GroupName": "Main",
