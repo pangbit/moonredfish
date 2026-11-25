@@ -64,6 +64,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let supply_assembly = supplies + "/B" + "/Parts/catalog"
   let battery_assembly = batteries + "/B" + "/Parts/catalog"
   let fan_assembly = fans + "/B" + "/Parts/catalog"
+  let filters = thermal + "/LiquidFilters/current"
   let next_fans = fans + "?$skip=2"
   let sensors = rack + "/Sensors"
   let logs = rack + "/LogServices"
@@ -601,6 +602,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "ThermalSubsystem",
         "ThermalMetrics": link(thermal_metrics),
         "Fans": link(fans),
+        "Filters": link(filters),
         "FanRedundancy": [
           {
             "GroupName": "Exhaust",
@@ -679,6 +681,38 @@ fn inventory_snapshot() -> Map[String, Json] {
         ],
         "TemperatureReadingsCelsius@odata.count": 2,
         "AirFlowCubicMetersPerMinute": { "Reading": 4.25 },
+      },
+    ),
+    (
+      filters,
+      {
+        "Members": [link(filters + "/B"), link(filters + "/unavailable")],
+        "Members@odata.nextLink": Json::string(filters + "?$skiptoken=next"),
+      },
+    ),
+    (filters + "?$skiptoken=next", collection([filters + "/A"])),
+    (
+      filters + "/B",
+      {
+        "Id": "B",
+        "Model": "Demo coolant filter",
+        "ServiceHours": 1200.5,
+        "RatedServiceHours": 5000,
+        "DeltaLiquidPressurekPa": {
+          "Reading": 1.45,
+          "DataSourceUri": Json::string(sensors + "/filter-pressure"),
+        },
+        "Status": { "Health": "OK" },
+      },
+    ),
+    (
+      filters + "/A",
+      {
+        "Id": "A",
+        "Model": "Demo inlet filter",
+        "ServiceHours": 0,
+        "RatedServiceHours": null,
+        "Status": { "Health": "Warning" },
       },
     ),
     (

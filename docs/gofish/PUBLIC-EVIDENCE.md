@@ -1062,6 +1062,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^(TestAssemblyOptionalBoolR
 python3 tools/test_packaged_inventory.py
 ```
 
+## Thermal filter inventory
+
+[Redfish Filter v1.1.0](https://redfish.dmtf.org/schemas/v1/Filter.v1_1_0.json)
+describes reported coolant filter metadata and service observations. Both
+synthetic readers keep B then A across two pages, with one unavailable filter
+recorded by URI. B reports 1200.5 service hours versus 5000 rated and 1.45 kPa
+liquid pressure difference. A reports zero hours and a null rated value.
+The source URI is retained but not fetched. MoonRedfish additionally checks
+null and absent links and has no servicing or reset operations.
+[GoFish v0.27.0 ThermalSubsystem.Filters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermalsubsystem.go#L156-L162)
+
+```sh
+moon test filter_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestThermalSubsystemFilterInventory$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

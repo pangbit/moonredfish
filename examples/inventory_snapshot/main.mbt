@@ -607,6 +607,14 @@ async fn main {
           fan.assembly(client)
         })
       }
+      for
+        filter in context.members(client.list_filters(thermal), filter => {
+          Some(filter.resource)
+        }) {
+        println(
+          "  Filter \{filter.resource.uri} model=\{reported(filter.model)} service_hours=\{reported(filter.service_hours)} rated_hours=\{reported(filter.rated_service_hours)} pressure_delta_kPa=\{reported_reading(filter.delta_liquid_pressure_kpa)} health=\{reported_health(filter.status)}",
+        )
+      }
     }
     for
       sensor in context.members(chassis.sensors(client), sensor => {

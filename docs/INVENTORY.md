@@ -197,6 +197,7 @@ and [Thermal v1.7.3](https://redfish.dmtf.org/schemas/v1/Thermal.v1_7_3.json)
 | `environment_metrics(chassis)` | Chassis.EnvironmentMetrics | `EnvironmentMetrics` |
 | `power_subsystem(chassis)` | Chassis.PowerSubsystem | `Resource` |
 | `fans(subsystem)` | ThermalSubsystem.Fans | `Array[Fan]` |
+| `filters(subsystem)` | ThermalSubsystem.Filters | `Array[Filter]` |
 | `power_supplies(subsystem)` | PowerSubsystem.PowerSupplies | `Array[PowerSupply]` |
 | `batteries(subsystem)` | PowerSubsystem.Batteries | `Array[Battery]` |
 
@@ -243,6 +244,18 @@ The strict `fans(subsystem)` method raises a member error.
 同一机箱的风扇和电源可分别盘点。风扇的转速百分比和健康状态取自成员响应。
 仓外示例展示了一台风扇读取失败时其余风扇和电源的结果。
 [分页风扇清单的离线对照](gofish/PUBLIC-EVIDENCE.md#modern-chassis-fan-inventory)
+
+Cooling filters are listed using `client.list_filters(subsystem)` on the
+advertised thermal subsystem. Readable filters stay in service order across
+pages, and failures identify the unreadable URIs. The strict
+`client.filters(subsystem)` stops on a page or member failure. Reported
+service hours, rated hours and differential liquid pressure (kPa) are
+separate fields. The pressure excerpt source is not followed, and the
+reader does not estimate remaining life or perform a servicing action.
+
+冷却过滤器按散热子系统声明的集合读取。单个成员失败保留其他成员并记录 URI；额定时长、
+实际使用时长和压差分别报告，不自动推算剩余寿命或访问压差传感器。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#thermal-filter-inventory)
 
 `thermal.fan_redundancy()` and `power.power_supply_redundancy()` read embedded
 groups from the respective subsystems. Match each group's `member_links` against

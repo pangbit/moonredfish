@@ -493,6 +493,11 @@
       "summary": "PUBLIC-EVIDENCE.md#assembly-member-identity-and-reported-flags",
       "review": "../INVENTORY.md",
       "scope": "Assembly ReadyToRemove and Replaceable remain presence-aware; GoFish plain bool collapses absent, null and false on synthetic fresh records. Match MemberId within the catalog URI only. No extra reads or operations."
+    },
+    "readonly-95": {
+      "summary": "PUBLIC-EVIDENCE.md#thermal-filter-inventory",
+      "review": "../INVENTORY.md",
+      "scope": "ThermalSubsystem.Filters paginated read and selected identity, hours, differential pressure and reported condition. Explicit member failure, no remaining-life calculation, source sensor or servicing action."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -518,8 +523,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10202,
-      "P": 1378
+      "U": 10186,
+      "P": 1394
     }
   },
   "files": [
@@ -5103,33 +5108,33 @@
       {"kind": "function", "name": "GetFileSystemMetrics", "signature": "func(c Client, uri string) (*FileSystemMetrics, error)", "line": 46, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "function", "name": "ListReferencedFileSystemMetricss", "signature": "func(c Client, link string) ([]*FileSystemMetrics, error)", "line": 52, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"}
     ]},
-    {"path": "schemas/filter.go", "package": "schemas", "sha256": "6daa795e0fed91ffa45550bd62a4730ca72b28f55a2f5667d7198ae688140c02", "schema": "http://redfish.dmtf.org/schemas/v1/Filter.v1_1_0.json", "release": "2025.2", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/filter.go", "package": "schemas", "sha256": "6daa795e0fed91ffa45550bd62a4730ca72b28f55a2f5667d7198ae688140c02", "schema": "http://redfish.dmtf.org/schemas/v1/Filter.v1_1_0.json", "release": "2025.2", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*Filter.Assembly", "signature": "func() (*Assembly, error)", "line": 145, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Filter.UnmarshalJSON", "signature": "func(b []byte) error", "line": 98, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Filter.Update", "signature": "func() error", "line": 122, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "type", "name": "Filter", "signature": "struct", "line": 16, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Filter.DeltaLiquidPressurekPa", "signature": "SensorExcerpt", "line": 28, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "Filter", "signature": "struct", "line": 16, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Filter", "evidence": "readonly-95"},
+      {"kind": "field", "name": "Filter.DeltaLiquidPressurekPa", "signature": "SensorExcerpt", "line": 28, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Filter.delta_liquid_pressure_kpa", "evidence": "readonly-95"},
       {"kind": "embed", "name": "Filter.Entity", "signature": "Entity", "line": 17, "state": "U", "acceptance": "A-API,A-EMBED"},
-      {"kind": "field", "name": "Filter.HotPluggable", "signature": "bool", "line": 36, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Filter.HotPluggable", "signature": "bool", "line": 36, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Filter.hot_pluggable", "evidence": "readonly-95"},
       {"kind": "field", "name": "Filter.Location", "signature": "Location", "line": 38, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Filter.LocationIndicatorActive", "signature": "bool", "line": 41, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Filter.Manufacturer", "signature": "string", "line": 45, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Filter.Model", "signature": "string", "line": 48, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Filter.Manufacturer", "signature": "string", "line": 45, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Filter.manufacturer", "evidence": "readonly-95"},
+      {"kind": "field", "name": "Filter.Model", "signature": "string", "line": 48, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Filter.model", "evidence": "readonly-95"},
       {"kind": "field", "name": "Filter.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 50, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Filter.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 52, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Filter.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 56, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Filter.PartNumber", "signature": "string", "line": 59, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Filter.PhysicalContext", "signature": "PhysicalContext", "line": 62, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Filter.RatedServiceHours", "signature": "*float64 `json:\",omitempty\"`", "line": 66, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Filter.PartNumber", "signature": "string", "line": 59, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Filter.part_number", "evidence": "readonly-95"},
+      {"kind": "field", "name": "Filter.PhysicalContext", "signature": "PhysicalContext", "line": 62, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Filter.physical_context", "evidence": "readonly-95"},
+      {"kind": "field", "name": "Filter.RatedServiceHours", "signature": "*float64 `json:\",omitempty\"`", "line": 66, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Filter.rated_service_hours", "evidence": "readonly-95"},
       {"kind": "field", "name": "Filter.RawData", "signature": "[]byte", "line": 94, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Filter.Replaceable", "signature": "bool", "line": 72, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Filter.SerialNumber", "signature": "string", "line": 75, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Filter.ServiceHours", "signature": "*float64 `json:\",omitempty\"`", "line": 79, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Filter.ServicedDate", "signature": "string", "line": 83, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Filter.SparePartNumber", "signature": "string", "line": 86, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Filter.Status", "signature": "Status", "line": 88, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Filter.Replaceable", "signature": "bool", "line": 72, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Filter.replaceable", "evidence": "readonly-95"},
+      {"kind": "field", "name": "Filter.SerialNumber", "signature": "string", "line": 75, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Filter.serial_number", "evidence": "readonly-95"},
+      {"kind": "field", "name": "Filter.ServiceHours", "signature": "*float64 `json:\",omitempty\"`", "line": 79, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Filter.service_hours", "evidence": "readonly-95"},
+      {"kind": "field", "name": "Filter.ServicedDate", "signature": "string", "line": 83, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Filter.serviced_date", "evidence": "readonly-95"},
+      {"kind": "field", "name": "Filter.SparePartNumber", "signature": "string", "line": 86, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Filter.spare_part_number", "evidence": "readonly-95"},
+      {"kind": "field", "name": "Filter.Status", "signature": "Status", "line": 88, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Filter.status (selected health fields)", "evidence": "readonly-95"},
       {"kind": "field", "name": "Filter.UserLabel", "signature": "string", "line": 92, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "function", "name": "GetFilter", "signature": "func(c Client, uri string) (*Filter, error)", "line": 134, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "function", "name": "GetFilter", "signature": "func(c Client, uri string) (*Filter, error)", "line": 134, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::get_filter", "evidence": "readonly-95"},
       {"kind": "function", "name": "ListReferencedFilters", "signature": "func(c Client, link string) ([]*Filter, error)", "line": 140, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"}
     ]},
     {"path": "schemas/graphicscontroller.go", "package": "schemas", "sha256": "a58da86eaf8cd7d17092ea07ff813d0af673e562989ade7601ec11441b30ae87", "schema": "http://redfish.dmtf.org/schemas/v1/GraphicsController.v1_0_2.json", "release": "2021.1", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
@@ -11810,7 +11815,7 @@
     {"path": "schemas/thermalsubsystem.go", "package": "schemas", "sha256": "b3f0acb9264e353033dc60a829d29707f385daebc3756f77dfc2250df45e8222", "schema": "http://redfish.dmtf.org/schemas/v1/ThermalSubsystem.v1_5_0.json", "release": "2025.3", "phase": "P2", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*ThermalSubsystem.CoolantConnectors", "signature": "func() ([]*CoolantConnector, error)", "line": 141, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*ThermalSubsystem.Fans", "signature": "func() ([]*ThermalFan, error)", "line": 149, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::fans and Client::list_fans", "evidence": "readonly-69"},
-      {"kind": "method", "name": "*ThermalSubsystem.Filters", "signature": "func() ([]*Filter, error)", "line": 157, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*ThermalSubsystem.Filters", "signature": "func() ([]*Filter, error)", "line": 157, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::filters; Client::list_filters", "evidence": "readonly-95"},
       {"kind": "method", "name": "*ThermalSubsystem.Heaters", "signature": "func() ([]*Heater, error)", "line": 165, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*ThermalSubsystem.LeakDetection", "signature": "func() (*LeakDetection, error)", "line": 173, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*ThermalSubsystem.Pumps", "signature": "func() ([]*Pump, error)", "line": 178, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

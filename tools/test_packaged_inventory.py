@@ -265,6 +265,14 @@ def check_inventory(output):
         record = f"    Part member=0 model={model} part_number={part} sku=not reported health=not reported"
         if output.count(head) != 1 or f"{head} reported_count=1\n{record}\n" not in "\n".join(sections[rack]):
             raise SystemExit(f"Unexpected power or cooling catalog for {head}")
+    filters = "/redfish/v1/Chassis/rack/ThermalSubsystem/LiquidFilters/current"
+    filter_inventory = [
+        f'failed to retrieve some items: [{{"link":"{filters}/unavailable","error":"HTTP 404"}}]',
+        f"  Filter {filters}/B model=Demo coolant filter service_hours=1200.5 rated_hours=5000 pressure_delta_kPa=1.45 health=OK",
+        f"  Filter {filters}/A model=Demo inlet filter service_hours=0 rated_hours=null pressure_delta_kPa=not reported health=Warning",
+    ]
+    if "\n".join(filter_inventory) not in "\n".join(sections[rack]):
+        raise SystemExit("Unexpected filter order, failure or service and pressure readings")
     environment_metrics = [
         "  Environment metrics /redfish/v1/Chassis/rack/Telemetry/environment",
         "    ambient_C=19.75 device_C=26 humidity_percent=40",
@@ -292,7 +300,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 9:
+    if missing or output.count("failed to retrieve some items:") != 10:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

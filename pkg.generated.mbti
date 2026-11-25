@@ -704,6 +704,7 @@ pub async fn Client::drives(Self, Resource) -> Field[Array[Drive]]
 pub async fn Client::environment_metrics(Self, Resource) -> Field[EnvironmentMetrics]
 pub async fn Client::ethernet_interfaces(Self, Resource) -> Field[Array[EthernetInterface]]
 pub async fn Client::fans(Self, Resource) -> Field[Array[Fan]]
+pub async fn Client::filters(Self, Resource) -> Field[Array[Filter]]
 pub async fn Client::firmware_inventory(Self, Resource) -> Field[Array[SoftwareInventory]]
 pub fn Client::from_inventory(Map[String, @json.Json]) -> Self raise RedfishError
 pub async fn Client::get(Self, String) -> Resource
@@ -720,6 +721,7 @@ pub async fn[T] Client::get_collection_objects(Self, String, (Resource) -> T rai
 pub async fn Client::get_drive_metrics(Self, String) -> DriveMetrics
 pub async fn Client::get_environment_metrics(Self, String) -> EnvironmentMetrics
 pub async fn Client::get_external_account_provider(Self, String) -> ExternalAccountProvider
+pub async fn Client::get_filter(Self, String) -> Filter
 pub async fn Client::get_key(Self, String) -> Key
 pub async fn Client::get_key_policy(Self, String) -> KeyPolicy
 pub async fn Client::get_key_service(Self, String) -> KeyService
@@ -746,6 +748,7 @@ pub async fn Client::get_virtual_media(Self, String) -> VirtualMedia
 pub async fn Client::list_batteries(Self, Resource) -> TypedCollection[Battery]
 pub async fn Client::list_chassis(Self, Resource) -> TypedCollection[ChassisInfo]
 pub async fn Client::list_fans(Self, Resource) -> TypedCollection[Fan]
+pub async fn Client::list_filters(Self, Resource) -> TypedCollection[Filter]
 pub async fn Client::list_firmware_inventory(Self, Resource) -> TypedCollection[SoftwareInventory]
 pub async fn Client::list_log_services(Self, Resource) -> TypedCollection[LogService]
 pub async fn Client::list_power_supplies(Self, Resource) -> TypedCollection[PowerSupply]
@@ -1015,6 +1018,23 @@ pub enum Field[T] {
 }
 pub fn Field::to_strings(Self[Array[Link]]) -> Self[Array[String]]
 pub fn[T] Field::value(Self[T]) -> T?
+
+pub struct Filter {
+  resource : Resource
+  manufacturer : Field[String]
+  model : Field[String]
+  part_number : Field[String]
+  spare_part_number : Field[String]
+  serial_number : Field[String]
+  physical_context : Field[String]
+  service_hours : Field[Double]
+  rated_service_hours : Field[Double]
+  serviced_date : Field[String]
+  delta_liquid_pressure_kpa : Field[SensorReading]
+  replaceable : Field[Bool]
+  hot_pluggable : Field[Bool]
+  status : Field[Health]
+}
 
 pub struct Health {
   json : @json.Json
@@ -1558,6 +1578,7 @@ pub fn Resource::ethernet_interface(Self) -> EthernetInterface raise RedfishErro
 pub fn Resource::external_account_provider(Self) -> ExternalAccountProvider raise RedfishError
 pub fn Resource::fan(Self) -> Fan raise RedfishError
 pub fn Resource::fan_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
+pub fn Resource::filter(Self) -> Filter raise RedfishError
 pub fn Resource::get_etag(Self) -> String
 pub fn Resource::headers(Self) -> Map[String, String]
 pub fn Resource::is_etag_match_disabled(Self) -> Bool
