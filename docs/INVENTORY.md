@@ -591,6 +591,16 @@ sensor and detector sources, or configuration endpoints.
 保留，不访问部件图片、传感器或检漏器源资源，也不执行配置操作。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#cooling-unit-declared-singletons)
 
+Cooling units also expose independent `filters(client)`, `pumps(client)`,
+`primary_coolant_connectors(client)`, and `secondary_coolant_connectors(client)`
+collection reads. A missing component link is not derived from another owner,
+and a failed member does not hide readable members or another collection.
+Reported speed, ratings and flow stay attached to their declared member URI.
+
+冷却单元可分别盘点滤芯、泵、主侧接头和次侧接头。未声明的入口不猜测，单个部件读取失败
+不影响已读部件或其他清单；转速、额定值、流量以部件资源 URI 区分。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#cooling-unit-component-collections)
+
 For physical containment, call `system.chassis_links()` on each system from
 `list_systems(root)`. It reads the declared `Links.Chassis` URIs from that
 system's response. Match those URIs against `chassis.resource.uri` from one

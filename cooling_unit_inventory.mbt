@@ -119,3 +119,39 @@ pub async fn CoolingUnit::leak_detection(
     Resource::leak_detection,
   )
 }
+
+///|
+/// Lists the filters declared by this cooling unit.
+pub async fn CoolingUnit::filters(
+  self : CoolingUnit,
+  client : Client,
+) -> TypedCollection[Filter] {
+  client.list_filters(self.resource)
+}
+
+///|
+/// Lists the pumps declared by this cooling unit.
+pub async fn CoolingUnit::pumps(
+  self : CoolingUnit,
+  client : Client,
+) -> TypedCollection[Pump] {
+  client.list_pumps(self.resource)
+}
+
+///|
+/// Lists only this unit's primary coolant connector collection.
+pub async fn CoolingUnit::primary_coolant_connectors(
+  self : CoolingUnit,
+  client : Client,
+) -> TypedCollection[CoolantConnector] {
+  client.collect_coolant_connectors(self.resource, "PrimaryCoolantConnectors")
+}
+
+///|
+/// Lists only this unit's secondary coolant connector collection.
+pub async fn CoolingUnit::secondary_coolant_connectors(
+  self : CoolingUnit,
+  client : Client,
+) -> TypedCollection[CoolantConnector] {
+  client.collect_coolant_connectors(self.resource, "SecondaryCoolantConnectors")
+}

@@ -1272,6 +1272,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestCoolingUnitDeclaredSin
 python3 tools/test_packaged_inventory.py
 ```
 
+## Cooling unit component collections
+
+[Redfish CoolingUnit v1.5.0](https://redfish.dmtf.org/schemas/v1/CoolingUnit.v1_5_0.json)
+declares independent filter, pump and connector collections. Both readers
+retain two paginated filters and one unavailable URI; other collections still
+report the pump's 35% measured speed and the two connectors' separate 7.25
+and zero L/min readings. Both connectors use local ID `0` but have distinct
+URIs. The individual getters read only their selected collection and members;
+they never request sensor sources, other collections or action targets.
+[GoFish v0.27.0 CoolingUnit collection getters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/coolingunit.go#L332-L376)
+
+```sh
+moon test cooling_unit_parts_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestCoolingUnitDeclaredComponentCollections$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

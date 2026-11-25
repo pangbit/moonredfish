@@ -221,7 +221,7 @@ fn[T] record_once(
 }
 
 ///|
-fn print_loop_connectors(
+fn print_connectors(
   side : String,
   inventory : @moonredfish.TypedCollection[@moonredfish.CoolantConnector],
 ) -> Unit {
@@ -267,6 +267,21 @@ async fn print_cooling_units(
       }
       Missing | Null => ()
     }
+    for filter in readable(unit.filters(client)) {
+      println(
+        "    Cooling unit filter \{filter.resource.uri} rated_service_hours=\{reported(filter.rated_service_hours)} health=\{reported_health(filter.status)}",
+      )
+    }
+    for pump in readable(unit.pumps(client)) {
+      println(
+        "    Cooling unit pump \{pump.resource.uri} speed_percent=\{reported_reading(pump.speed_percent)} health=\{reported_health(pump.status)}",
+      )
+    }
+    print_connectors("unit primary", unit.primary_coolant_connectors(client))
+    print_connectors(
+      "unit secondary",
+      unit.secondary_coolant_connectors(client),
+    )
   }
 }
 
@@ -299,11 +314,8 @@ async fn main {
         println(
           "    supply_equipment=\{reported_equipment_names(cooling.supply_equipment_name_entries())} consuming_equipment=\{reported_equipment_names(cooling.consuming_equipment_name_entries())}",
         )
-        print_loop_connectors(
-          "primary",
-          cooling.primary_coolant_connectors(client),
-        )
-        print_loop_connectors(
+        print_connectors("primary", cooling.primary_coolant_connectors(client))
+        print_connectors(
           "secondary",
           cooling.secondary_coolant_connectors(client),
         )

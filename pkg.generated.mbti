@@ -926,7 +926,11 @@ pub struct CoolingUnit {
 }
 pub async fn CoolingUnit::assembly(Self, Client) -> Field[Assembly]
 pub async fn CoolingUnit::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
+pub async fn CoolingUnit::filters(Self, Client) -> TypedCollection[Filter]
 pub async fn CoolingUnit::leak_detection(Self, Client) -> Field[LeakDetection]
+pub async fn CoolingUnit::primary_coolant_connectors(Self, Client) -> TypedCollection[CoolantConnector]
+pub async fn CoolingUnit::pumps(Self, Client) -> TypedCollection[Pump]
+pub async fn CoolingUnit::secondary_coolant_connectors(Self, Client) -> TypedCollection[CoolantConnector]
 
 pub struct DHCPv4Configuration {
   json : @json.Json

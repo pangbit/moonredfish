@@ -16,6 +16,10 @@ fn inventory_snapshot() -> Map[String, Json] {
   let exchangers = equipment + "/AirRejectors"
   let immersion = equipment + "/Tanks"
   let rpus = equipment + "/ReservoirPumps"
+  let unit_filters = cdus + "/B/Strainers"
+  let unit_pumps = cdus + "/B/PumpRack"
+  let unit_supply = cdus + "/B/Supply"
+  let unit_return = cdus + "/B/Return"
   let primary_ports = equipment_loops + "/B/SupplyPorts"
   let secondary_ports = equipment_loops + "/B/ReturnPorts"
   let systems = "/redfish/v1/Systems"
@@ -347,6 +351,10 @@ fn inventory_snapshot() -> Map[String, Json] {
           "PowerWatts": { "Reading": 0 },
         },
         "LeakDetection": link(cdus + "/B/Telemetry/spill"),
+        "Filters": link(unit_filters),
+        "Pumps": link(unit_pumps),
+        "PrimaryCoolantConnectors": link(unit_supply),
+        "SecondaryCoolantConnectors": link(unit_return),
         "Status": { "Health": "OK" },
       },
     ),
@@ -384,6 +392,14 @@ fn inventory_snapshot() -> Map[String, Json] {
     ),
     (immersion + "/0", { "Id": "0", "EquipmentType": "ImmersionUnit" }),
     (rpus + "/0", { "Id": "0", "Status": { "Health": "Warning" } }),
+    (unit_filters, collection([unit_filters + "/B", unit_filters + "/unavailable"])),
+    (unit_filters + "/B", { "Id": "B", "RatedServiceHours": 4000, "Status": { "Health": "OK" } }),
+    (unit_pumps, collection([unit_pumps + "/B"])),
+    (unit_pumps + "/B", { "Id": "B", "PumpSpeedPercent": { "Reading": 35 }, "Status": { "Health": "OK" } }),
+    (unit_supply, collection([unit_supply + "/0"])),
+    (unit_supply + "/0", { "Id": "0", "FlowLitersPerMinute": { "Reading": 7.25 } }),
+    (unit_return, collection([unit_return + "/0"])),
+    (unit_return + "/0", { "Id": "0", "FlowLitersPerMinute": { "Reading": 0 } }),
     (systems, collection([systems + "/unavailable", system, peer])),
     (
       system,
