@@ -3170,6 +3170,22 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReadsOnlyDeclar
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported volume cache policies and state
+
+[Swordfish Volume v1.10.2](https://redfish.dmtf.org/schemas/swordfish/v1/Volume.v1_10_2.json)
+and the [pinned GoFish fields](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/volume.go#L532-L603)
+represent distinct report fields. The example shows a protected write-back
+policy and degraded write-cache state together, with journaling reported
+independently. It does not infer controller or journal state or take
+action. MoonRedfish preserves null and absence apart from an empty
+string; these GoFish string-based enum fields collapse them.
+
+```sh
+moon test volume_cache_observations_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReportsCachePoliciesAndState|DoesNotDefaultCacheObservations)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

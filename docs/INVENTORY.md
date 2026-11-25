@@ -1389,6 +1389,15 @@ null entries; observing a target never enables replication.
 不合并、推断开关、访问目标或开启复制。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-replica-targets)
 
+Volume cache observations distinguish the reported read policy, write policy,
+write state and write-hole protection policy. A reported policy is not a
+guarantee about current protection or application durability. These reads
+do not adjust caching, trigger consistency checks, or inspect journal media.
+
+卷的读缓存策略、写缓存策略、当前写缓存状态与写洞防护策略独立报告；策略不等于实际保护或数据持久性。
+不修改缓存、不触发一致性检查、不访问日志介质。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-cache-policies-and-state)
+
 `volume.metrics(client)` reads the selected logical volume's declared
 metrics independently of any pool, controller or drive. It exposes reported
 lifetime I/O errors, current saved bytes and optional nested I/O totals as

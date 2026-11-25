@@ -2922,10 +2922,14 @@ pub async fn Volume::drives(Self, Client) -> TypedCollection[Drive]
 pub async fn Volume::metrics(Self, Client) -> Field[VolumeMetrics]
 pub async fn Volume::providing_storage_pool(Self, Client) -> Field[StoragePool]
 pub fn Volume::providing_storage_pool_uri(Self) -> Field[String] raise RedfishError
+pub fn Volume::read_cache_policy(Self) -> Field[String] raise RedfishError
 pub fn Volume::remote_replica_target_uris(Self) -> Field[Array[Field[String]]] raise RedfishError
 pub fn Volume::replica_target_uris(Self) -> Field[Array[String]] raise RedfishError
 pub fn Volume::replica_targets_count(Self) -> Field[Int64] raise RedfishError
 pub fn Volume::replication_enabled(Self) -> Field[Bool] raise RedfishError
+pub fn Volume::write_cache_policy(Self) -> Field[String] raise RedfishError
+pub fn Volume::write_cache_state(Self) -> Field[String] raise RedfishError
+pub fn Volume::write_hole_protection_policy(Self) -> Field[String] raise RedfishError
 
 pub struct VolumeMetrics {
   resource : Resource

@@ -700,6 +700,30 @@ fn print_capacity_sources(
 }
 
 ///|
+fn print_volume_cache_observations(
+  volume : @moonredfish.Volume,
+  indent : String,
+) -> Unit {
+  try {
+    let read_policy = volume.read_cache_policy()
+    let write_policy = volume.write_cache_policy()
+    let write_state = volume.write_cache_state()
+    let write_hole = volume.write_hole_protection_policy()
+    if !(read_policy is Missing &&
+      write_policy is Missing &&
+      write_state is Missing &&
+      write_hole is Missing) {
+      println(
+        indent +
+        "read_cache_policy=\{reported(read_policy)} write_cache_policy=\{reported(write_policy)} write_cache_state=\{reported(write_state)} write_hole_protection_policy=\{reported(write_hole)}",
+      )
+    }
+  } catch {
+    error => println(indent + "Volume cache metadata " + inventory_error(error))
+  }
+}
+
+///|
 fn print_volume_providing_pool(
   volume : @moonredfish.Volume,
   indent : String,
@@ -1520,6 +1544,7 @@ async fn main {
       print_volume_providing_pool(volume, "    ")
       print_volume_class_of_service(client, volume, "    ")
       print_volume_replication(volume, "    ")
+      print_volume_cache_observations(volume, "    ")
       print_capacity_sources(
         "    ",
         "Volume",
@@ -1873,6 +1898,7 @@ async fn main {
         print_volume_providing_pool(volume, "      ")
         print_volume_class_of_service(client, volume, "      ")
         print_volume_replication(volume, "      ")
+        print_volume_cache_observations(volume, "      ")
         print_capacity_sources(
           "      ",
           "Volume",
