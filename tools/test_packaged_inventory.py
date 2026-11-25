@@ -147,6 +147,12 @@ def check_inventory(output):
     ]
     if "\n".join(event_service) + "\n" not in output:
         raise SystemExit("Unexpected event service capabilities or declared stream URI")
+    job_service = [
+        "Job service /redfish/v1/JobService enabled=false time=2026-01-06T10:01:02+08:00 validation_policy=Manual health=Warning",
+        "  declared_jobs=/redfish/v1/JobService/History/current",
+    ]
+    if "\n".join(job_service) + "\n" not in output:
+        raise SystemExit("Unexpected job service metadata or declared jobs URI")
     telemetry_service = [
         "Telemetry service /redfish/v1/TelemetryService enabled=false min_collection_interval=PT5.25S max_reports=8 health=Warning",
         "  declared_metric_reports=/redfish/v1/TelemetryService/Archive/current declared_metric_report_definitions=/redfish/v1/TelemetryService/Policy/definitions",

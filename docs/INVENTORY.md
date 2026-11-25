@@ -602,6 +602,16 @@ is contacted, and no subscriptions or test events are read or changed.
 不建立连接、不访问目标，不读取或改动订阅，也不发送测试事件。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#service-root-event-capabilities)
 
+`client.job_service(root)` reads the advertised job service's own time text,
+enablement, health and document validation policy. It does not substitute a
+TaskService summary or infer system time. The Jobs collection URI is metadata;
+this read does not inspect jobs, validate documents, submit or cancel work,
+or contact an executor.
+
+`client.job_service(root)` 读取 JobService 自身报告的时间、启停、健康和文档验证策略，
+不当作系统时钟或 TaskService。只显示 Jobs URI，不读取、提交、验证、执行或取消作业。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#service-root-job-summary)
+
 A service-wide thermal equipment summary can be obtained with
 `client.thermal_equipment(root)` when the service root declares it.
 This reports equipment health and the declared cooling-loop redundancy

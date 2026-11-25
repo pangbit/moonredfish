@@ -2,11 +2,11 @@
 
 The [item matrix](api-v0.27.0.json) records the exported declarations, source locations
 and candidate states for 253 source files in the pinned GoFish version. Current totals
-are **1588 P / 9,992 U / 0 V**. See the [comparison summary](PUBLIC-EVIDENCE.md) for
+are **1595 P / 9,985 U / 0 V**. See the [comparison summary](PUBLIC-EVIDENCE.md) for
 the measured cases and reproduction commands.
 
 [逐项矩阵](api-v0.27.0.json)记录固定 GoFish 版本 253 个源码文件的公开声明、位置和候选状态。
-当前为 **1588 P / 9,992 U / 0 V**。实测用例和复现命令见[公开验证记录](PUBLIC-EVIDENCE.md)。
+当前为 **1595 P / 9,985 U / 0 V**。实测用例和复现命令见[公开验证记录](PUBLIC-EVIDENCE.md)。
 
 `P` = overlapping subset/candidate; `U` = unmapped gap/unverified. No `V` (verified parity) rows exist.
 `P` 为已有子集/映射候选，`U` 为未映射差距/未验证，当前没有完整对齐的 `V` 项。
@@ -137,7 +137,7 @@ Phase is model/read/support allocation; all mutations require the P4/P5/P6 gate,
 | [schemas/job.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/job.go) | Redfish | 5 | 19 | 47 | 1 | U | P3 |
 | [schemas/jobdocument.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/jobdocument.go) | Redfish | 4 | 5 | 30 | 1 | U | P3 |
 | [schemas/jobexecutor.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/jobexecutor.go) | Redfish | 1 | 6 | 6 | 1 | U | P3 |
-| [schemas/jobservice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/jobservice.go) | Redfish | 3 | 9 | 17 | 1 | U | P3 |
+| [schemas/jobservice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/jobservice.go) | Redfish | 3 | 9 | 17 | 1 | P | P3 |
 | [schemas/jsonschemafile.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/jsonschemafile.go) | Redfish | 2 | 2 | 11 | 1 | U | P3 |
 | [schemas/key.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/key.go) | Redfish | 6 | 4 | 35 | 1 | P | P3 |
 | [schemas/keypolicy.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/keypolicy.go) | Redfish | 8 | 4 | 29 | 1 | P | P3 |

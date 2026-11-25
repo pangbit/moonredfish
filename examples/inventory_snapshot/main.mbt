@@ -417,6 +417,17 @@ async fn print_cooling_units(
 async fn main {
   let client = @moonredfish.Client::from_inventory(inventory_snapshot())
   let root = client.service_root()
+  try client.job_service(root) catch {
+    error => println("Job service " + inventory_error(error))
+  } noraise {
+    Value(service) => {
+      println(
+        "Job service \{service.resource.uri} enabled=\{reported(service.service_enabled)} time=\{reported(service.date_time)} validation_policy=\{reported(service.validation_policy)} health=\{reported_health(service.status)}",
+      )
+      println("  declared_jobs=\{reported(service.jobs_uri)}")
+    }
+    Missing | Null => ()
+  }
   try client.event_service(root) catch {
     error => println("Event service " + inventory_error(error))
   } noraise {

@@ -10,6 +10,7 @@ fn collection(uris : Array[String]) -> Json {
 
 ///|
 fn inventory_snapshot() -> Map[String, Json] {
+  let job_service = "/redfish/v1/JobService"
   let event_service = "/redfish/v1/EventService"
   let telemetry = "/redfish/v1/TelemetryService"
   let reports = telemetry + "/Archive/current"
@@ -235,8 +236,18 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Systems": link(systems),
         "Chassis": link(chassis),
         "ThermalEquipment": link(equipment),
+        "JobService": link(job_service),
         "EventService": link(event_service),
         "TelemetryService": link(telemetry),
+      },
+    ),
+    (
+      job_service,
+      {
+        "Id": "job", "DateTime": "2026-01-06T10:01:02+08:00",
+        "ServiceEnabled": false, "ValidationPolicy": "Manual",
+        "Status": { "State": "Disabled", "Health": "Warning" },
+        "Jobs": link(job_service + "/History/current"),
       },
     ),
     (

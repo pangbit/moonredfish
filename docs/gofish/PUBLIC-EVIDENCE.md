@@ -1483,6 +1483,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestServiceRootEventCapabi
 python3 tools/test_packaged_inventory.py
 ```
 
+## Service root job summary
+
+[Redfish JobService v1.1.0](https://redfish.dmtf.org/schemas/v1/JobService.v1_1_0.json)
+defines independent job-service time, enablement, status and document
+validation policy. Both readers retain the reported timezone offset,
+`false` flag, `Manual` policy and `Warning` health. MoonRedfish also
+exposes the declared Jobs URI and distinguishes missing, null and false.
+Only the root and job service are requested; no TaskService, jobs, documents,
+executors, log or action endpoint is read by this summary.
+[GoFish v0.27.0 Service.JobService](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/serviceroot.go#L445-L449)
+
+```sh
+moon test job_service_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestServiceRootJobSummary$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

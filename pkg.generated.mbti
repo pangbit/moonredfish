@@ -734,6 +734,7 @@ pub async fn Client::get_external_account_provider(Self, String) -> ExternalAcco
 pub async fn Client::get_filter(Self, String) -> Filter
 pub async fn Client::get_heater(Self, String) -> Heater
 pub async fn Client::get_heater_metrics(Self, String) -> HeaterMetrics
+pub async fn Client::get_job_service(Self, String) -> JobService
 pub async fn Client::get_key(Self, String) -> Key
 pub async fn Client::get_key_policy(Self, String) -> KeyPolicy
 pub async fn Client::get_key_service(Self, String) -> KeyService
@@ -766,6 +767,7 @@ pub async fn Client::get_thermal_equipment(Self, String) -> ThermalEquipment
 pub async fn Client::get_thermal_metrics(Self, String) -> ThermalMetrics
 pub async fn Client::get_virtual_media(Self, String) -> VirtualMedia
 pub async fn Client::heaters(Self, Resource) -> Field[Array[Heater]]
+pub async fn Client::job_service(Self, Resource) -> Field[JobService]
 pub async fn Client::leak_detection(Self, Resource) -> Field[LeakDetection]
 pub async fn Client::leak_detectors(Self, Resource) -> Field[Array[LeakDetector]]
 pub async fn Client::list_batteries(Self, Resource) -> TypedCollection[Battery]
@@ -1197,6 +1199,15 @@ pub struct HttpResult {
 pub struct InterfaceAddress {
   address : Field[String]
   address_origin : Field[String]
+}
+
+pub struct JobService {
+  resource : Resource
+  date_time : Field[String]
+  service_enabled : Field[Bool]
+  validation_policy : Field[String]
+  jobs_uri : Field[String]
+  status : Field[Health]
 }
 
 pub struct Key {
@@ -1842,6 +1853,7 @@ pub fn Resource::headers(Self) -> Map[String, String]
 pub fn Resource::heater(Self) -> Heater raise RedfishError
 pub fn Resource::heater_metrics(Self) -> HeaterMetrics raise RedfishError
 pub fn Resource::is_etag_match_disabled(Self) -> Bool
+pub fn Resource::job_service(Self) -> JobService raise RedfishError
 pub fn Resource::key(Self) -> Key raise RedfishError
 pub fn Resource::key_policy(Self) -> KeyPolicy raise RedfishError
 pub fn Resource::key_service(Self) -> KeyService raise RedfishError
