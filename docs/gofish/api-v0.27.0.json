@@ -683,6 +683,11 @@
       "summary": "PUBLIC-EVIDENCE.md#declared-outlet-group-inventory",
       "review": "../INVENTORY.md",
       "scope": "Advertised outlet group metadata, group type/status and separate local outlet/nested declarations, no nested reads or controls."
+    },
+    "readonly-133": {
+      "summary": "PUBLIC-EVIDENCE.md#declared-power-distribution-redundancy",
+      "review": "../INVENTORY.md",
+      "scope": "Single mains redundancy group and separate distribution redundancy array, reported health and member URIs only; no failover or capacity computation."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -708,8 +713,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9896,
-      "P": 1684
+      "U": 9894,
+      "P": 1686
     }
   },
   "files": [
@@ -8895,7 +8900,7 @@
       {"kind": "field", "name": "PowerDistribution.EquipmentType", "signature": "PowerEquipmentType", "line": 62, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerDistribution.equipment_type", "evidence": "readonly-123"},
       {"kind": "field", "name": "PowerDistribution.FirmwareVersion", "signature": "string", "line": 68, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerDistribution.firmware_version", "evidence": "readonly-123"},
       {"kind": "field", "name": "PowerDistribution.Location", "signature": "Location", "line": 70, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerDistribution.MainsRedundancy", "signature": "RedundantGroup", "line": 80, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "PowerDistribution.MainsRedundancy", "signature": "RedundantGroup", "line": 80, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerDistribution::mains_redundancy", "evidence": "readonly-133"},
       {"kind": "field", "name": "PowerDistribution.Manufacturer", "signature": "string", "line": 84, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerDistribution.manufacturer", "evidence": "readonly-123"},
       {"kind": "field", "name": "PowerDistribution.Model", "signature": "string", "line": 91, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerDistribution.model", "evidence": "readonly-123"},
       {"kind": "field", "name": "PowerDistribution.MultipartImportConfigurationPushURI", "signature": "string", "line": 101, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -8904,7 +8909,7 @@
       {"kind": "field", "name": "PowerDistribution.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 109, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerDistribution.PartNumber", "signature": "string", "line": 118, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerDistribution.part_number", "evidence": "readonly-123"},
       {"kind": "field", "name": "PowerDistribution.PowerCapacityVA", "signature": "*uint `json:\",omitempty\"`", "line": 123, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerDistribution.power_capacity_va", "evidence": "readonly-123"},
-      {"kind": "field", "name": "PowerDistribution.PowerDistributionRedundancy", "signature": "[]RedundantGroup", "line": 128, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "PowerDistribution.PowerDistributionRedundancy", "signature": "[]RedundantGroup", "line": 128, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerDistribution::distribution_redundancy", "evidence": "readonly-133"},
       {"kind": "field", "name": "PowerDistribution.PowerSupplyRedundancy", "signature": "[]RedundantGroup", "line": 147, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerDistribution.ProductionDate", "signature": "string", "line": 150, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerDistribution.RawData", "signature": "[]byte", "line": 194, "state": "U", "acceptance": "A-API,A-DATA"},

@@ -444,6 +444,8 @@ fn inventory_snapshot() -> Map[String, Json] {
         "PowerCapacityVA": 6000, "Status": {"Health":"Warning"},
         "Metrics": link(rack_pdu_metrics),
         "Mains": link(rack_mains),
+        "MainsRedundancy": {"GroupName":"Input pair", "RedundancyGroup":[link(rack_mains + "/A"), link(rack_mains + "/B")], "Status":{"Health":"Warning"}},
+        "PowerDistributionRedundancy": [{"GroupName":"Backup unit", "RedundancyGroup":[link(rack_pdus + "/B"), link(rack_pdus + "/A")], "Status":{"Health":"OK"}}],
         "Branches": link(rack_branches),
         "Outlets": link(rack_outlets),
         "OutletGroups": link(rack_outlet_groups),

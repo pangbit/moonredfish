@@ -299,7 +299,20 @@ fn print_chassis_cooling_links(
 }
 
 ///|
-fn print_declared_cooling_redundancy(
+fn print_declared_redundancy_group(
+  label : String,
+  group : @moonredfish.RedundantGroup,
+) -> Unit {
+  println(
+    "    \{label} redundancy group \{reported(group.group_name)} health=\{reported_health(group.status)}",
+  )
+  for uri in group.member_links.value().unwrap_or([]) {
+    println("      declared member " + uri)
+  }
+}
+
+///|
+fn print_declared_redundancy(
   label : String,
   read : () -> @moonredfish.Field[Array[@moonredfish.RedundantGroup]] raise @moonredfish.RedfishError,
 ) -> Unit {
@@ -308,12 +321,7 @@ fn print_declared_cooling_redundancy(
   } noraise {
     Value(groups) =>
       for group in groups {
-        println(
-          "    \{label} redundancy group \{reported(group.group_name)} health=\{reported_health(group.status)}",
-        )
-        for uri in group.member_links.value().unwrap_or([]) {
-          println("      declared member " + uri)
-        }
+        print_declared_redundancy_group(label, group)
       }
     Missing | Null => ()
   }
@@ -349,14 +357,14 @@ async fn print_cooling_units(
         }
       Missing | Null => ()
     }
-    print_declared_cooling_redundancy("Cooling unit", () => {
+    print_declared_redundancy("Cooling unit", () => {
       unit.cooling_unit_redundancy()
     })
-    print_declared_cooling_redundancy("Coolant connector", () => {
+    print_declared_redundancy("Coolant connector", () => {
       unit.coolant_connector_redundancy()
     })
-    print_declared_cooling_redundancy("Filter", () => unit.filter_redundancy())
-    print_declared_cooling_redundancy("Pump", () => unit.pump_redundancy())
+    print_declared_redundancy("Filter", () => unit.filter_redundancy())
+    print_declared_redundancy("Pump", () => unit.pump_redundancy())
     print_component_assembly("Cooling unit assembly", "    ", async fn() {
       unit.assembly(client)
     })
@@ -517,6 +525,15 @@ async fn print_distribution_inventory(
     println(
       "    rated_capacity_VA=\{reported(item.power_capacity_va)} model=\{reported(item.model)} firmware=\{reported(item.firmware_version)}",
     )
+    try item.mains_redundancy() catch {
+      error => println("    Mains redundancy " + inventory_error(error))
+    } noraise {
+      Value(group) => print_declared_redundancy_group("Mains", group)
+      Missing | Null => ()
+    }
+    print_declared_redundancy("Power distribution", () => {
+      item.distribution_redundancy()
+    })
     try {
       if item.metrics(client) is Value(metrics) {
         println("    Power distribution metrics \{metrics.resource.uri}")

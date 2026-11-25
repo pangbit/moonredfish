@@ -731,6 +731,16 @@ operate, reset or reconfigure a group.
 展开、不用成员状态代替组健康，也不控制、重置或修改分组。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-outlet-group-inventory)
 
+`unit.mains_redundancy()` reads the single reported input group, while
+`unit.distribution_redundancy()` reads the declared groups for distribution
+units. Group health stays distinct from unit health. No member is fetched,
+legacy power-supply groups are not a fallback, and these declarations do not
+verify failover or available capacity.
+
+进线冗余单组与配电单元冗余组列表独立读取，组健康不代替设备健康；不抓成员、不借用旧电源冗余组，
+不推断故障切换能力或可用容量。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-power-distribution-redundancy)
+
 `client.list_message_registry_files(root)` reads the advertised registry
 locator resources. The registry name and version text, languages and
 colocated, publication and archive locations are shown without selecting a
