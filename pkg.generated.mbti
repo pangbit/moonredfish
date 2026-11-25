@@ -727,6 +727,7 @@ pub async fn Client::get_heater_metrics(Self, String) -> HeaterMetrics
 pub async fn Client::get_key(Self, String) -> Key
 pub async fn Client::get_key_policy(Self, String) -> KeyPolicy
 pub async fn Client::get_key_service(Self, String) -> KeyService
+pub async fn Client::get_leak_detection(Self, String) -> LeakDetection
 pub async fn Client::get_manager_account(Self, String) -> ManagerAccount
 pub async fn Client::get_memory_metrics(Self, String) -> MemoryMetrics
 pub async fn[T] Client::get_objects(Self, Array[String], (Resource) -> T raise RedfishError) -> TypedCollection[T]
@@ -749,6 +750,7 @@ pub async fn Client::get_task_service(Self, String) -> TaskService
 pub async fn Client::get_thermal_metrics(Self, String) -> ThermalMetrics
 pub async fn Client::get_virtual_media(Self, String) -> VirtualMedia
 pub async fn Client::heaters(Self, Resource) -> Field[Array[Heater]]
+pub async fn Client::leak_detection(Self, Resource) -> Field[LeakDetection]
 pub async fn Client::list_batteries(Self, Resource) -> TypedCollection[Battery]
 pub async fn Client::list_chassis(Self, Resource) -> TypedCollection[ChassisInfo]
 pub async fn Client::list_fans(Self, Resource) -> TypedCollection[Fan]
@@ -1140,6 +1142,29 @@ pub struct KeyService {
 }
 pub async fn KeyService::nvmeof_key_policies(Self, Client) -> TypedCollection[KeyPolicy]
 pub async fn KeyService::nvmeof_secrets(Self, Client) -> TypedCollection[Key]
+
+pub struct LeakDetection {
+  resource : Resource
+  groups : Field[Array[LeakDetectorGroup]]
+  status : Field[Health]
+}
+
+pub struct LeakDetectorGroup {
+  group_name : Field[String]
+  detectors : Field[Array[LeakDetectorObservation]]
+  reported_detector_count : Field[Int32]
+  humidity_percent : Field[SensorReading]
+  status : Field[Health]
+}
+
+pub struct LeakDetectorObservation {
+  json : @json.Json
+  state : Field[String]
+  device_name : Field[String]
+  physical_context : Field[String]
+  physical_sub_context : Field[String]
+  data_source_uri : Field[String]
+}
 
 pub struct Link {
   // private fields
@@ -1633,6 +1658,7 @@ pub fn Resource::is_etag_match_disabled(Self) -> Bool
 pub fn Resource::key(Self) -> Key raise RedfishError
 pub fn Resource::key_policy(Self) -> KeyPolicy raise RedfishError
 pub fn Resource::key_service(Self) -> KeyService raise RedfishError
+pub fn Resource::leak_detection(Self) -> LeakDetection raise RedfishError
 pub fn Resource::link(Self, String) -> String? raise RedfishError
 pub fn Resource::log_entry(Self) -> LogEntry raise RedfishError
 pub fn Resource::log_service(Self) -> LogService raise RedfishError

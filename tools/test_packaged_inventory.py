@@ -291,6 +291,14 @@ def check_inventory(output):
     ]
     if "\n".join(heater_inventory) not in "\n".join(sections[rack]):
         raise SystemExit("Unexpected heater order, failure URI or reported metadata")
+    leak_summary = [
+        "  Leak detection /redfish/v1/Chassis/rack/ThermalSubsystem/Telemetry/leak-status health=Warning",
+        "    Leak group Loop return humidity_percent=42.25 reported_detectors=2 health=Warning",
+        "      Detector Return sensor state=Critical",
+        "      Detector Inlet detector state=Unavailable",
+    ]
+    if "\n".join(leak_summary) not in "\n".join(sections[rack]):
+        raise SystemExit("Unexpected leak summary, reported group condition or detector order")
     environment_metrics = [
         "  Environment metrics /redfish/v1/Chassis/rack/Telemetry/environment",
         "    ambient_C=19.75 device_C=26 humidity_percent=40",

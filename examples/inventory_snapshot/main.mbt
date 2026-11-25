@@ -587,6 +587,27 @@ async fn main {
         }
         Missing | Null => ()
       }
+      try client.leak_detection(thermal) catch {
+        error => println("  Leak detection " + inventory_error(error))
+      } noraise {
+        Value(summary) => {
+          context.record(summary.resource.uri, "read")
+          println(
+            "  Leak detection \{summary.resource.uri} health=\{reported_health(summary.status)}",
+          )
+          for group in summary.groups.value().unwrap_or([]) {
+            println(
+              "    Leak group \{reported(group.group_name)} humidity_percent=\{reported_reading(group.humidity_percent)} reported_detectors=\{reported(group.reported_detector_count)} health=\{reported_health(group.status)}",
+            )
+            for detector in group.detectors.value().unwrap_or([]) {
+              println(
+                "      Detector \{reported(detector.device_name)} state=\{reported(detector.state)}",
+              )
+            }
+          }
+        }
+        Missing | Null => ()
+      }
       let inventory = client.list_fans(thermal)
       let health_by_uri : Map[String, String] = Map([])
       let fans = context.members(inventory, fan => fan.resource)

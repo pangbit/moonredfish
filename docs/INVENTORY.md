@@ -194,6 +194,7 @@ and [Thermal v1.7.3](https://redfish.dmtf.org/schemas/v1/Thermal.v1_7_3.json)
 | `sensors(chassis)` | Chassis.Sensors | `Array[Sensor]` |
 | `thermal_subsystem(chassis)` | Chassis.ThermalSubsystem | `Resource` |
 | `thermal_metrics(subsystem)` | ThermalSubsystem.ThermalMetrics | `ThermalMetrics` |
+| `leak_detection(subsystem)` | ThermalSubsystem.LeakDetection | `LeakDetection` |
 | `environment_metrics(chassis)` | Chassis.EnvironmentMetrics | `EnvironmentMetrics` |
 | `power_subsystem(chassis)` | Chassis.PowerSubsystem | `Resource` |
 | `fans(subsystem)` | ThermalSubsystem.Fans | `Array[Fan]` |
@@ -290,6 +291,19 @@ sources or reset any counters.
 `heater.metrics(client)` 只读取单个加热器已声明的指标。关机时加热与运行时加热秒数
 分别保留，和子系统汇总不相加；不跟读温度或功率传感器，也不重置计数。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#individual-heater-measurements)
+
+Read the thermal subsystem's explicitly advertised leak-detection summary
+with `client.leak_detection(subsystem)`. It reports group health, humidity
+percentage, ordered detector excerpts and the service-reported detector count.
+The summary health, group health and each reported detector state are not
+inferred from one another. The reader does not follow excerpt sources or the
+deprecated `LeakDetection.LeakDetectors` collection, and does not send alerts
+or change reactions.
+
+`leak_detection(subsystem)` 读取声明的漏液检测摘要，按原顺序保留分组与检测器报告。
+摘要健康、分组健康和各检测器状态各自独立，不相互推断；不访问传感器来源、不修改反应
+设置或发送告警。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#thermal-leak-detection-summary)
 
 `thermal.fan_redundancy()` and `power.power_supply_redundancy()` read embedded
 groups from the respective subsystems. Match each group's `member_links` against

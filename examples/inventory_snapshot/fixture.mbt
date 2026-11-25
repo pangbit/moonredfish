@@ -59,6 +59,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let battery_metrics = batteries + "/B/Telemetry/live"
   let supply_metrics = supplies + "/B/Telemetry/live"
   let thermal = rack + "/ThermalSubsystem"
+  let leak_detection = thermal + "/Telemetry/leak-status"
   let thermal_metrics = thermal + "/Telemetry/summary"
   let fans = thermal + "/Fans"
   let supply_assembly = supplies + "/B" + "/Parts/catalog"
@@ -604,6 +605,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "ThermalSubsystem",
         "ThermalMetrics": link(thermal_metrics),
+        "LeakDetection": link(leak_detection),
         "Fans": link(fans),
         "Filters": link(filters),
         "Pumps": link(pumps),
@@ -664,6 +666,29 @@ fn inventory_snapshot() -> Map[String, Json] {
         "PowerWatts": { "Reading": 825.5 },
         "EnergyJoules": { "Reading": 18000 },
         "EnergykWh": { "Reading": 0.005 },
+      },
+    ),
+    (
+      leak_detection,
+      {
+        "Id": "status",
+        "Status": { "Health": "Warning" },
+        "LeakDetectorGroups": [
+          {
+            "GroupName": "Loop return",
+            "Status": { "Health": "Warning" },
+            "HumidityPercent": { "Reading": 42.25 },
+            "Detectors@odata.count": 2,
+            "Detectors": [
+              {
+                "DetectorState": "Critical",
+                "DeviceName": "Return sensor",
+                "DataSourceUri": Json::string(rack + "/LeakDetectors/return"),
+              },
+              { "DetectorState": "Unavailable", "DeviceName": "Inlet detector" },
+            ],
+          },
+        ],
       },
     ),
     (

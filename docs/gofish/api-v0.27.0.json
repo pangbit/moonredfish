@@ -513,6 +513,11 @@
       "summary": "PUBLIC-EVIDENCE.md#individual-heater-measurements",
       "review": "../INVENTORY.md",
       "scope": "Explicit Heater.Metrics, exact reported active durations, measured power and ordered temperature excerpts. Separate from subsystem totals; no source requests, resets or actions."
+    },
+    "readonly-99": {
+      "summary": "PUBLIC-EVIDENCE.md#thermal-leak-detection-summary",
+      "review": "../INVENTORY.md",
+      "scope": "ThermalSubsystem.LeakDetection summary and embedded detector/humidity observations in declaration order. States and group health not inferred. No deprecated collection, detector or sensor-source read, and no action."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -538,8 +543,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10152,
-      "P": 1428
+      "U": 10135,
+      "P": 1445
     }
   },
   "files": [
@@ -5710,26 +5715,26 @@
       {"kind": "field", "name": "KeyService.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 35, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "KeyService.oem", "evidence": "readonly-32"},
       {"kind": "function", "name": "ListReferencedKeyServices", "signature": "func(c Client, link string) ([]*KeyService, error)", "line": 68, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::list_referenced_key_services", "evidence": "readonly-32"}
     ]},
-    {"path": "schemas/leakdetection.go", "package": "schemas", "sha256": "2d5b77744ac27edf20eeb136b7ab4e77a93e1c8723ecf193ab2e6f9e80e5bf64", "schema": "http://redfish.dmtf.org/schemas/v1/LeakDetection.v1_2_0.json", "release": "2025.4", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/leakdetection.go", "package": "schemas", "sha256": "2d5b77744ac27edf20eeb136b7ab4e77a93e1c8723ecf193ab2e6f9e80e5bf64", "schema": "http://redfish.dmtf.org/schemas/v1/LeakDetection.v1_2_0.json", "release": "2025.4", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*LeakDetection.LeakDetectors", "signature": "func() ([]*LeakDetector, error)", "line": 72, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*LeakDetection.UnmarshalJSON", "signature": "func(b []byte) error", "line": 40, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "function", "name": "GetLeakDetection", "signature": "func(c Client, uri string) (*LeakDetection, error)", "line": 61, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "type", "name": "LeakDetection", "signature": "struct", "line": 16, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "function", "name": "GetLeakDetection", "signature": "func(c Client, uri string) (*LeakDetection, error)", "line": 61, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::get_leak_detection", "evidence": "readonly-99"},
+      {"kind": "type", "name": "LeakDetection", "signature": "struct", "line": 16, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetection", "evidence": "readonly-99"},
       {"kind": "embed", "name": "LeakDetection.Entity", "signature": "Entity", "line": 17, "state": "U", "acceptance": "A-API,A-EMBED"},
-      {"kind": "field", "name": "LeakDetection.LeakDetectorGroups", "signature": "[]LeakDetectorGroup", "line": 19, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "LeakDetection.LeakDetectorGroups", "signature": "[]LeakDetectorGroup", "line": 19, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetection.groups", "evidence": "readonly-99"},
       {"kind": "field", "name": "LeakDetection.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 28, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "LeakDetection.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 30, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "LeakDetection.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 34, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "LeakDetection.Status", "signature": "Status", "line": 36, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "LeakDetectorGroup", "signature": "struct", "line": 81, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "LeakDetectorGroup.Detectors", "signature": "[]LeakDetectorArrayExcerpt", "line": 85, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "LeakDetectorGroup.DetectorsCount", "signature": "int `json:\"Detectors@odata.count\"`", "line": 87, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "LeakDetectorGroup.GroupName", "signature": "string", "line": 90, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "LeakDetectorGroup.HumidityPercent", "signature": "SensorExcerpt", "line": 95, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "LeakDetectorGroup.Status", "signature": "Status", "line": 99, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "LeakDetection.Status", "signature": "Status", "line": 36, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetection.status", "evidence": "readonly-99"},
+      {"kind": "type", "name": "LeakDetectorGroup", "signature": "struct", "line": 81, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetectorGroup", "evidence": "readonly-99"},
+      {"kind": "field", "name": "LeakDetectorGroup.Detectors", "signature": "[]LeakDetectorArrayExcerpt", "line": 85, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetectorGroup.detectors", "evidence": "readonly-99"},
+      {"kind": "field", "name": "LeakDetectorGroup.DetectorsCount", "signature": "int `json:\"Detectors@odata.count\"`", "line": 87, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetectorGroup.reported_detector_count", "evidence": "readonly-99"},
+      {"kind": "field", "name": "LeakDetectorGroup.GroupName", "signature": "string", "line": 90, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetectorGroup.group_name", "evidence": "readonly-99"},
+      {"kind": "field", "name": "LeakDetectorGroup.HumidityPercent", "signature": "SensorExcerpt", "line": 95, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetectorGroup.humidity_percent", "evidence": "readonly-99"},
+      {"kind": "field", "name": "LeakDetectorGroup.Status", "signature": "Status", "line": 99, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetectorGroup.status", "evidence": "readonly-99"},
       {"kind": "function", "name": "ListReferencedLeakDetections", "signature": "func(c Client, link string) ([]*LeakDetection, error)", "line": 67, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"}
     ]},
-    {"path": "schemas/leakdetector.go", "package": "schemas", "sha256": "3e369c7969da564b41af4204d84e26aea985dea19c5d7869d9793a9f87baf600", "schema": "http://redfish.dmtf.org/schemas/v1/LeakDetector.v1_6_0.json", "release": "2025.4", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/leakdetector.go", "package": "schemas", "sha256": "3e369c7969da564b41af4204d84e26aea985dea19c5d7869d9793a9f87baf600", "schema": "http://redfish.dmtf.org/schemas/v1/LeakDetector.v1_6_0.json", "release": "2025.4", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*LeakDetector.UnmarshalJSON", "signature": "func(b []byte) error", "line": 161, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*LeakDetector.Update", "signature": "func() error", "line": 183, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "const", "name": "AbsentDetectorState", "signature": "DetectorState = \"Absent\"", "line": 30, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -5765,12 +5770,12 @@
       {"kind": "field", "name": "LeakDetector.UserLabel", "signature": "string", "line": 143, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "LeakDetector.Voltage", "signature": "SensorVoltageExcerpt", "line": 150, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "LeakDetector.WarningReactionType", "signature": "ReactionType", "line": 155, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "LeakDetectorArrayExcerpt", "signature": "struct", "line": 208, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "LeakDetectorArrayExcerpt.DataSourceURI", "signature": "string `json:\"DataSourceUri\"`", "line": 211, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "LeakDetectorArrayExcerpt.DetectorState", "signature": "DetectorState", "line": 217, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "LeakDetectorArrayExcerpt.DeviceName", "signature": "string", "line": 223, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "LeakDetectorArrayExcerpt.PhysicalContext", "signature": "PhysicalContext", "line": 226, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "LeakDetectorArrayExcerpt.PhysicalSubContext", "signature": "PhysicalSubContext", "line": 231, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "LeakDetectorArrayExcerpt", "signature": "struct", "line": 208, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetectorObservation", "evidence": "readonly-99"},
+      {"kind": "field", "name": "LeakDetectorArrayExcerpt.DataSourceURI", "signature": "string `json:\"DataSourceUri\"`", "line": 211, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetectorObservation.data_source_uri (metadata only)", "evidence": "readonly-99"},
+      {"kind": "field", "name": "LeakDetectorArrayExcerpt.DetectorState", "signature": "DetectorState", "line": 217, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetectorObservation.state", "evidence": "readonly-99"},
+      {"kind": "field", "name": "LeakDetectorArrayExcerpt.DeviceName", "signature": "string", "line": 223, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetectorObservation.device_name", "evidence": "readonly-99"},
+      {"kind": "field", "name": "LeakDetectorArrayExcerpt.PhysicalContext", "signature": "PhysicalContext", "line": 226, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetectorObservation.physical_context", "evidence": "readonly-99"},
+      {"kind": "field", "name": "LeakDetectorArrayExcerpt.PhysicalSubContext", "signature": "PhysicalSubContext", "line": 231, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetectorObservation.physical_sub_context", "evidence": "readonly-99"},
       {"kind": "type", "name": "LeakDetectorExcerpt", "signature": "struct", "line": 236, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "LeakDetectorExcerpt.DataSourceURI", "signature": "string `json:\"DataSourceUri\"`", "line": 239, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "LeakDetectorExcerpt.DetectorState", "signature": "DetectorState", "line": 245, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -11832,7 +11837,7 @@
       {"kind": "method", "name": "*ThermalSubsystem.Fans", "signature": "func() ([]*ThermalFan, error)", "line": 149, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::fans and Client::list_fans", "evidence": "readonly-69"},
       {"kind": "method", "name": "*ThermalSubsystem.Filters", "signature": "func() ([]*Filter, error)", "line": 157, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::filters; Client::list_filters", "evidence": "readonly-95"},
       {"kind": "method", "name": "*ThermalSubsystem.Heaters", "signature": "func() ([]*Heater, error)", "line": 165, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::heaters; Client::list_heaters", "evidence": "readonly-97"},
-      {"kind": "method", "name": "*ThermalSubsystem.LeakDetection", "signature": "func() (*LeakDetection, error)", "line": 173, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*ThermalSubsystem.LeakDetection", "signature": "func() (*LeakDetection, error)", "line": 173, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::leak_detection", "evidence": "readonly-99"},
       {"kind": "method", "name": "*ThermalSubsystem.Pumps", "signature": "func() ([]*Pump, error)", "line": 178, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::pumps; Client::list_pumps", "evidence": "readonly-96"},
       {"kind": "method", "name": "*ThermalSubsystem.ThermalMetrics", "signature": "func() (*ThermalMetrics, error)", "line": 186, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::thermal_metrics", "evidence": "readonly-77"},
       {"kind": "method", "name": "*ThermalSubsystem.UnmarshalJSON", "signature": "func(b []byte) error", "line": 84, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

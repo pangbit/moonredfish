@@ -1130,6 +1130,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestHeaterMeasurements$' .
 python3 tools/test_packaged_inventory.py
 ```
 
+## Thermal leak detection summary
+
+[Redfish LeakDetection v1.2.0](https://redfish.dmtf.org/schemas/v1/LeakDetection.v1_2_0.json)
+describes reported leak detector groups. Both synthetic readers retain humidity
+42.25%, ordered detector states `Critical` and `Unavailable`, and reported
+group health `Warning`. The core case also observes an explicit null state
+and a count separate from the local array length. The traces do not request
+the detector, humidity sensor or deprecated detector collection. The SDK
+keeps null and missing separate and does not derive an alert.
+[GoFish v0.27.0 ThermalSubsystem.LeakDetection](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermalsubsystem.go#L172-L175)
+
+```sh
+moon test leak_detection_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestThermalSubsystemLeakDetection$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
