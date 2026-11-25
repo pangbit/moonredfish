@@ -2719,6 +2719,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestDrive(PoolMembershipAn
 python3 tools/test_packaged_inventory.py
 ```
 
+## Storage pool owners and direct allocations
+
+[Swordfish StoragePool v1.9.2](https://redfish.dmtf.org/schemas/swordfish/v1/StoragePool.v1_9_2.json)
+defines a separate owning Storage link and directly allocated pools.
+MoonRedfish and the [pinned GoFish readers](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storagepool.go#L430-L450)
+preserve direct child order across continuation and a middle 404 by full URI.
+The 64-bit fixture preserves the JSON number text for the exact allocated
+count of `9007199254740993` bytes.
+A child does not acquire the parent's Storage owner. No descendant pool,
+allocated volume, or owner inventory is visited; missing and null do not
+cause a guessed read. The offline example displays one direct child summary.
+
+```sh
+moon test storage_pool_topology_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStoragePool(DirectAllocationAndOwningStorage|TopologyDoesNotGuessFromNearbyLinks)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

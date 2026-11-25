@@ -1025,6 +1025,19 @@ as a fallback. The snapshot labels pool spares separately from RAID volume spare
 显式读取只访问各自目标摘要；快照将池备用盘与 RAID 卷备用盘分开显示。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#drive-pool-membership-and-pool-dedicated-spares)
 
+The pool's `owning_storage_resource_uri()` and
+`owning_storage_resource(client)` report and read its explicitly declared
+Storage owner; they do not derive an owner from the URI.
+`allocated_pools_uri()` and `allocated_pools(client)` expose only the
+directly allocated child collection, with bounded continuation.
+Neither follows a child's allocations or substitutes allocated volumes.
+The snapshot shows a child pool summary and the declared owner without
+opening the owner's inventories.
+
+存储池的所有者按明示链接读取，不由路径推断。直属分配池按明确集合及续页读取，
+不进入子池分配，也不把已分配卷当作池；快照展示子池和声明的所有者地址。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#storage-pool-owners-and-direct-allocations)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

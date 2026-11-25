@@ -633,6 +633,35 @@ fn print_pool_capacity_bucket(
 }
 
 ///|
+async fn print_pool_topology(
+  client : @moonredfish.Client,
+  pool : @moonredfish.StoragePool,
+  indentation : String,
+) -> Unit {
+  try pool.owning_storage_resource_uri() catch {
+    error =>
+      println(indentation + "Pool owning storage " + inventory_error(error))
+  } noraise {
+    Value(path) => println(indentation + "Declared owning storage " + path)
+    Missing | Null => ()
+  }
+  try pool.allocated_pools(client) catch {
+    error => println(indentation + "Allocated pools " + inventory_error(error))
+  } noraise {
+    inventory =>
+      for child in readable(inventory) {
+        println(
+          indentation +
+          "Allocated pool \{child.resource.uri} health=\{reported_health(child.status)}",
+        )
+        if child.capacity is Value(capacity) {
+          print_pool_capacity_bucket(indentation + "  ", "data", capacity.data)
+        }
+      }
+  }
+}
+
+///|
 async fn main {
   let client = @moonredfish.Client::from_inventory(inventory_snapshot())
   let root = client.service_root()
@@ -1130,6 +1159,7 @@ async fn main {
       print_declared_role_uris("    ", "pool dedicated spare", () => {
         pool.dedicated_spare_drive_uris()
       })
+      print_pool_topology(client, pool, "    ")
       match pool.capacity {
         Value(capacity) => {
           println(
@@ -1530,6 +1560,7 @@ async fn main {
             print_declared_role_uris("      ", "pool dedicated spare", () => {
               pool.dedicated_spare_drive_uris()
             })
+            print_pool_topology(client, pool, "      ")
           }
       }
     }

@@ -465,6 +465,9 @@ def check_inventory(output):
         "    Subsystem pool /redfish/v1/Systems/node/Storage/array/Pools/B health=OK",
         "      data allocated_bytes=3221225472 consumed_bytes=1073741824 guaranteed_bytes=not reported provisioned_bytes=not reported",
         "      Declared pool dedicated spare /redfish/v1/Chassis/rack/Drives/pool-spare",
+        "      Declared owning storage /redfish/v1/Systems/node/Storage/array",
+        "      Allocated pool /redfish/v1/Systems/node/Storage/array/Pools/B/Allocation/current/thin health=OK",
+        "        data allocated_bytes=9007199254740993 consumed_bytes=not reported guaranteed_bytes=not reported provisioned_bytes=not reported",
     ]
     if "\n".join(storage_inventory) + "\n" not in output:
         raise SystemExit("Unexpected storage order, failure URI or disk and RAID associations")
