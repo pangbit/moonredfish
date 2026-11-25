@@ -1909,6 +1909,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestComputeStorage(Declare
 python3 tools/test_packaged_inventory.py
 ```
 
+## Compute storage reported metrics
+
+[DMTF StorageMetrics v1.0.0](https://redfish.dmtf.org/schemas/v1/StorageMetrics.v1_0_0.json)
+describes a storage subsystem's current byte savings and optional I/O
+statistics. [GoFish v0.27.0 Storage.Metrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storage.go#L762-L765)
+and MoonRedfish read the declared resource independently of volumes, pools
+and storage services, using a supplied expanded result once. The 64-bit
+comparison retains `9007199254740993` saved bytes and `9007199254740992`
+I/O requests, distinct from the reported transfer in KiB and duration text.
+MoonRedfish leaves `StateChangeCount` raw because DMTF defines `number`
+while GoFish uses `*int`. No values are combined and no reset is invoked.
+
+```sh
+moon test storage_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestComputeStorage(ReportedMetrics|InlineMetrics)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

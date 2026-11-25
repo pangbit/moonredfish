@@ -69,6 +69,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let array = storage + "/array"
   let volumes = array + "/Volumes"
   let local_pools = array + "/Pools"
+  let subsystem_metrics = array + "/Telemetry/current"
   let volume_metrics = volumes + "/data/Telemetry/measurements"
   let disk = "/redfish/v1/Chassis/rack/Drives/disk"
   let spare = "/redfish/v1/Chassis/rack/Drives/spare"
@@ -1014,7 +1015,21 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Metrics": link(shelf_disk + "1/Telemetry/unavailable"),
       },
     ),
-    (array, { "Id": "array", "Volumes": link(volumes), "StoragePools":link(local_pools) }),
+    (
+      array,
+      {
+        "Id":"array", "Volumes":link(volumes), "StoragePools":link(local_pools),
+        "Metrics":link(subsystem_metrics),
+      },
+    ),
+    (
+      subsystem_metrics,
+      {
+        "CompressionSavingsBytes":16384, "DeduplicationSavingsBytes":0,
+        "ThinProvisioningSavingsBytes":null,
+        "IOStatistics":{"ReadIORequests":55,"ReadIOKiBytes":128,"WriteIORequests":0,"ReadIORequestTime":"PT2S"},
+      },
+    ),
     (local_pools, collection([local_pools + "/B"])),
     (
       local_pools + "/B",

@@ -783,6 +783,15 @@ short IDs, or follow pool relationships.
 不向服务根回退、不按短 ID 合并，也不跟踪池内关联。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#compute-storage-pool-inventory)
 
+`storage.metrics(client)` reads the declared storage subsystem's own
+metrics. Its exact, separately reported current byte savings and optional
+I/O counts, KiB and durations are not sums or substitutes for other
+storage service, pool, volume, controller or drive readings.
+
+`storage.metrics(client)` 只读取子系统自身的指标，分别保留当前节省的字节数与可选 I/O
+统计，不把其他服务、池、卷、控制器或磁盘读数相加或替代。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#compute-storage-reported-metrics)
+
 For an already selected pool, `pool.allocated_volumes_uri()` reports its own
 `AllocatedVolumes` declaration, and `pool.allocated_volumes(client)` reads
 the already allocated volumes it names. This is separate from the

@@ -733,6 +733,11 @@
       "summary": "PUBLIC-EVIDENCE.md#compute-storage-pool-inventory",
       "review": "../INVENTORY.md",
       "scope": "Explicit compute storage subsystem StoragePools collection, independent of root Swordfish storage services. No backing, allocation or child navigation."
+    },
+    "readonly-143": {
+      "summary": "PUBLIC-EVIDENCE.md#compute-storage-reported-metrics",
+      "review": "../INVENTORY.md",
+      "scope": "Explicit StorageMetrics for a compute subsystem. Selected byte savings and independently decoded I/O statistics do not aggregate children or execute resets."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -758,8 +763,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9838,
-      "P": 1742
+      "U": 9831,
+      "P": 1749
     }
   },
   "files": [
@@ -10947,7 +10952,7 @@
       {"kind": "method", "name": "*Storage.GetPersonalityNonce", "signature": "func() (*GetPersonalityNonceResponse, error)", "line": 488, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Storage.HostingStorageSystems", "signature": "func() ([]*ComputerSystem, error)", "line": 690, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Storage.ImportForeignDrives", "signature": "func(controllerPassword string, driveEncryptionKey string, driveEncryptionKeyIdentifier string) (*TaskMonitorInfo, error)", "line": 524, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Storage.Metrics", "signature": "func() (*StorageMetrics, error)", "line": 763, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Storage.Metrics", "signature": "func() (*StorageMetrics, error)", "line": 763, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Storage.metrics", "evidence": "readonly-143"},
       {"kind": "method", "name": "*Storage.NVMeoFDiscoverySubsystems", "signature": "func() ([]*Storage, error)", "line": 695, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Storage.Redundancy", "signature": "func() (*Redundancy, error)", "line": 768, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Storage.RekeyExternalKey", "signature": "func() (*TaskMonitorInfo, error)", "line": 539, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -11334,19 +11339,19 @@
       {"kind": "field", "name": "StorageGroup.VolumesAreExposed", "signature": "bool", "line": 119, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageGroup.VolumesCount", "signature": "int `json:\"Volumes@odata.count\"`", "line": 121, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/storagemetrics.go", "package": "schemas", "sha256": "b5197480594163577f2bb2a97c2880dff79532eda67479b530b2881971daa2cd", "schema": "http://redfish.dmtf.org/schemas/v1/StorageMetrics.v1_0_0.json", "release": "2024.4", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
-      {"kind": "function", "name": "GetStorageMetrics", "signature": "func(c Client, uri string) (*StorageMetrics, error)", "line": 43, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+    {"path": "schemas/storagemetrics.go", "package": "schemas", "sha256": "b5197480594163577f2bb2a97c2880dff79532eda67479b530b2881971daa2cd", "schema": "http://redfish.dmtf.org/schemas/v1/StorageMetrics.v1_0_0.json", "release": "2024.4", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
+      {"kind": "function", "name": "GetStorageMetrics", "signature": "func(c Client, uri string) (*StorageMetrics, error)", "line": 43, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client.get_storage_metrics", "evidence": "readonly-143"},
       {"kind": "function", "name": "ListReferencedStorageMetricss", "signature": "func(c Client, link string) ([]*StorageMetrics, error)", "line": 49, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "type", "name": "StorageMetrics", "signature": "struct", "line": 16, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StorageMetrics.CompressionSavingsBytes", "signature": "*int `json:\",omitempty\"`", "line": 20, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StorageMetrics.DeduplicationSavingsBytes", "signature": "*int `json:\",omitempty\"`", "line": 23, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "StorageMetrics", "signature": "struct", "line": 16, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageMetrics (selected savings and I/O statistics)", "evidence": "readonly-143"},
+      {"kind": "field", "name": "StorageMetrics.CompressionSavingsBytes", "signature": "*int `json:\",omitempty\"`", "line": 20, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageMetrics.compression_savings_bytes", "evidence": "readonly-143"},
+      {"kind": "field", "name": "StorageMetrics.DeduplicationSavingsBytes", "signature": "*int `json:\",omitempty\"`", "line": 23, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageMetrics.deduplication_savings_bytes", "evidence": "readonly-143"},
       {"kind": "embed", "name": "StorageMetrics.Entity", "signature": "Entity", "line": 17, "state": "U", "acceptance": "A-API,A-EMBED"},
-      {"kind": "field", "name": "StorageMetrics.IOStatistics", "signature": "IOStatistics", "line": 25, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "StorageMetrics.IOStatistics", "signature": "IOStatistics", "line": 25, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageMetrics.io_statistics", "evidence": "readonly-143"},
       {"kind": "field", "name": "StorageMetrics.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 27, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageMetrics.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 29, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageMetrics.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 33, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageMetrics.StateChangeCount", "signature": "*int `json:\",omitempty\"`", "line": 36, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StorageMetrics.ThinProvisioningSavingsBytes", "signature": "*int `json:\",omitempty\"`", "line": 39, "state": "U", "acceptance": "A-API,A-DATA"}
+      {"kind": "field", "name": "StorageMetrics.ThinProvisioningSavingsBytes", "signature": "*int `json:\",omitempty\"`", "line": 39, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageMetrics.thin_provisioning_savings_bytes", "evidence": "readonly-143"}
     ]},
     {"path": "schemas/storagepool.go", "package": "schemas", "sha256": "9f4887b2024bb08454da688e3aede9c91d1ff0a7a8bd463e4256da3c7e8ae3fd", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/StoragePool.v1_9_2.json", "phase": "P3", "track": "Swordfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*StoragePool.AddDrives", "signature": "func(capacitySource string, drives []string) (*TaskMonitorInfo, error)", "line": 352, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

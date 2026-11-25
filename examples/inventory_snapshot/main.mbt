@@ -1001,6 +1001,29 @@ async fn main {
         Some(storage.resource)
       }) {
       println("  Storage " + storage.resource.uri)
+      try storage.metrics(client) catch {
+        error => println("    Subsystem metrics " + inventory_error(error))
+      } noraise {
+        Value(metrics) => {
+          println("    Subsystem metrics " + metrics.resource.uri)
+          println(
+            "      compression_saved_bytes=\{reported(metrics.compression_savings_bytes)} dedup_saved_bytes=\{reported(metrics.deduplication_savings_bytes)} thin_provisioning_saved_bytes=\{reported(metrics.thin_provisioning_savings_bytes)}",
+          )
+          try metrics.io_statistics() catch {
+            error =>
+              println(
+                "      Subsystem I/O statistics " + inventory_error(error),
+              )
+          } noraise {
+            Value(stats) =>
+              println(
+                "      io_reads=\{reported(stats.read_io_requests)} io_writes=\{reported(stats.write_io_requests)} io_read_KiB=\{reported(stats.read_io_kib)} read_time=\{reported(stats.read_io_request_time)}",
+              )
+            Missing | Null => ()
+          }
+        }
+        Missing | Null => ()
+      }
       let disks = context.members(storage.drives(client), disk => {
         Some(disk.resource)
       }) catch {
