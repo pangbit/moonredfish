@@ -798,6 +798,11 @@
       "summary": "PUBLIC-EVIDENCE.md#pcie-function-declared-network-devices",
       "review": "../INVENTORY.md",
       "scope": "Explicit PCIe function's direct network-function links, separate from adapter collections. Ordered partial result and metadata without recursion or writes."
+    },
+    "readonly-156": {
+      "summary": "PUBLIC-EVIDENCE.md#pcie-device-declared-remote-ports",
+      "review": "../INVENTORY.md",
+      "scope": "PCIe device's explicitly declared remote Port URI array and guarded typed partial result. No fabric enumeration, recursive port metrics or updates."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -823,8 +828,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9744,
-      "P": 1836
+      "U": 9743,
+      "P": 1837
     }
   },
   "files": [
@@ -8137,7 +8142,7 @@
       {"kind": "method", "name": "*PCIeDevice.Assembly", "signature": "func() (*Assembly, error)", "line": 332, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PCIeDevice::assembly", "evidence": "readonly-93"},
       {"kind": "method", "name": "*PCIeDevice.CXLLogicalDevices", "signature": "func() ([]*CXLLogicalDevice, error)", "line": 337, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PCIeDevice.Chassis", "signature": "func() ([]*Chassis, error)", "line": 309, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*PCIeDevice.ConnectedPCIePorts", "signature": "func() ([]*Port, error)", "line": 314, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*PCIeDevice.ConnectedPCIePorts", "signature": "func() ([]*Port, error)", "line": 314, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PCIeDevice.connected_pcie_ports and PCIeDevice.connected_pcie_port_uris", "evidence": "readonly-156"},
       {"kind": "method", "name": "*PCIeDevice.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 345, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PCIeDevice.PCIeFunctions", "signature": "func() ([]*PCIeFunction, error)", "line": 350, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PCIeDevice::pcie_functions, Client::pcie_functions", "evidence": "readonly-03,tools/test_pcie_device_functions.py"},
       {"kind": "method", "name": "*PCIeDevice.Processors", "signature": "func() ([]*Processor, error)", "line": 319, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

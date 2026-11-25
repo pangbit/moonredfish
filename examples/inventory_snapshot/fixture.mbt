@@ -95,6 +95,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let shared_sensors = shared + "/Sensors"
   let device = rack + "/PCIeDevices/card"
   let pci_assembly = device + "/Parts/catalog"
+  let remote_pcie_port = "/redfish/v1/Fabrics/pcie/Switches/root/Ports/0"
   let adapters = rack + "/NetworkAdapters"
   let nic = adapters + "/0"
   let nic_assembly = nic + "/Parts/catalog"
@@ -957,8 +958,10 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "card",
         "PCIeFunctions": link(functions),
         "Assembly": link(pci_assembly),
+        "Links": {"ConnectedPCIePorts":[link(remote_pcie_port)]},
       },
     ),
+    (remote_pcie_port, {"Id":"0","LinkStatus":"LinkUp","CurrentSpeedGbps":32}),
     (adapters, collection([nic])),
     (
       nic,

@@ -338,6 +338,7 @@ def check_inventory(output):
         raise SystemExit("Unexpected chassis cooling unit snapshot associations")
     pcie_chain = [
         "  PCIe device /redfish/v1/Chassis/rack/PCIeDevices/card",
+        "    Connected PCIe port /redfish/v1/Fabrics/pcie/Switches/root/Ports/0 link=LinkUp speed_Gbps=32",
         "    PCIe function /redfish/v1/Chassis/rack/PCIeDevices/card/PCIeFunctions/0",
         "      Declared network device function /redfish/v1/Chassis/rack/NetworkAdapters/0/Functions/0",
         "      Declared network device function /redfish/v1/Chassis/rack/NetworkAdapters/0/Functions/1",

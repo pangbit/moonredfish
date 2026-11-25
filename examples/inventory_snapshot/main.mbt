@@ -998,6 +998,16 @@ async fn main {
         Some(card.resource)
       }) {
       println("  PCIe device " + card.resource.uri)
+      try card.connected_pcie_ports(client) catch {
+        error => println("    Connected PCIe ports " + inventory_error(error))
+      } noraise {
+        result =>
+          for port in readable(result) {
+            println(
+              "    Connected PCIe port \{port.resource.uri} link=\{reported(port.link_status)} speed_Gbps=\{reported(port.current_speed_gbps)}",
+            )
+          }
+      }
       for
         func in context.members(card.pcie_functions(client), func => {
           Some(func.resource)

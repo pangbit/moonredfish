@@ -1504,6 +1504,16 @@ PCIe 功能也可独立声明关联的网络功能。读取的是直接链接数
 不是网卡分页集合，也不证明存在反向关联。不会自动回读反向或其他关系。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#pcie-function-declared-network-devices)
 
+`device.connected_pcie_ports(client)` reads only remote PCIe Port
+resources explicitly declared in `Links.ConnectedPCIePorts`. These
+associations are separate from the NIC port collection and preserve
+full URIs and per-port failures. The read does not enumerate the
+fabric or follow port metrics, switches or PCIe function links.
+
+`device.connected_pcie_ports(client)` 只读取设备明示的远端 PCIe 端口，区别于网卡端口集合。
+保留完整 URI 和各端口的失败，不枚举 fabric，也不继续跟踪交换机、PCIe 功能或端口指标。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#pcie-device-declared-remote-ports)
+
 For one function, `function.metrics(client)` reads its explicitly declared
 traffic and queue observations, not the whole adapter's. Total frames,
 unicast and multicast frames, bytes, queue depth percentages, full queue

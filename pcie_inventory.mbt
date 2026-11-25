@@ -125,3 +125,23 @@ fn parse_pcie_interface(value : Json) -> PCIeInterface raise RedfishError {
     pcie_type: read_field(value, "PCIeType", string_value),
   }
 }
+
+///|
+/// Returns only the remote PCIe Port links declared by this device.
+pub fn PCIeDevice::connected_pcie_port_uris(
+  self : PCIeDevice,
+) -> Field[Array[String]] raise RedfishError {
+  nested_field(self.resource.json, "Links", "ConnectedPCIePorts", value => {
+    typed_collection_array(value).map(link_uri)
+  })
+}
+
+///|
+/// Reads the advertised remote ports without following fabric traversal links.
+pub async fn PCIeDevice::connected_pcie_ports(
+  self : PCIeDevice,
+  client : Client,
+) -> TypedCollection[Port] {
+  let paths = self.connected_pcie_port_uris()
+  client.get_objects(paths.value().unwrap_or([]), Resource::port)
+}

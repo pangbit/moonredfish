@@ -1743,6 +1743,8 @@ pub struct PCIeDevice {
   status : Field[Health]
 }
 pub async fn PCIeDevice::assembly(Self, Client) -> Field[Assembly]
+pub fn PCIeDevice::connected_pcie_port_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn PCIeDevice::connected_pcie_ports(Self, Client) -> TypedCollection[Port]
 pub async fn PCIeDevice::pcie_functions(Self, Client) -> TypedCollection[PCIeFunction]
 
 pub struct PCIeFunction {

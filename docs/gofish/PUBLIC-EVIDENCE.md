@@ -2150,6 +2150,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestPCIeFunction(DeclaredN
 python3 tools/test_packaged_inventory.py
 ```
 
+## PCIe device declared remote ports
+
+[DMTF PCIeDevice v1.21.0](https://redfish.dmtf.org/schemas/v1/PCIeDevice.v1_21_0.json)
+defines `Links.ConnectedPCIePorts` as a read-only array of remote Port URIs.
+[GoFish v0.27.0 ConnectedPCIePorts](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/pciedevice.go#L313-L316)
+and MoonRedfish read those declared members only. They retain two different
+full paths with short ID `0`, their independent link states and a 404 for
+the intervening port. Missing or null links do not fall back to a switch
+or other resource. The sample shows one advertised port's reported
+link and speed without enumerating the fabric.
+
+```sh
+moon test pcie_device_connected_ports_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestPCIeDevice(DeclaredRemotePorts|NoRemotePortFallback)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
