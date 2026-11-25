@@ -3472,6 +3472,22 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageController(Repo
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported volume ANA group ID
+
+[Swordfish Volume v1.10.2](https://redfish.dmtf.org/schemas/swordfish/v1/Volume.v1_10_2.json)
+describes a nullable number, and [pinned GoFish](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/volume.go#L1093-L1099)
+uses `*float64` for this field. The paired fixtures keep reported
+zero and the fractional numeric observation without casting to an
+integer. MoonRedfish preserves missing and null independently, where
+GoFish returns a nil pointer. The number does not supply a controller
+ANA state or a globally identifiable group.
+
+```sh
+moon test volume_ana_group_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReadsOwnANAGroupNumber|DoesNotInferANAGroupNumber)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

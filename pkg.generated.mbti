@@ -2966,6 +2966,7 @@ pub struct Volume {
   raid_type : Field[String]
   status : Field[Health]
 }
+pub fn Volume::ana_group_id(Self) -> Field[Double] raise RedfishError
 pub fn Volume::block_size_bytes(Self) -> Field[Int64] raise RedfishError
 pub fn Volume::capacity_breakdown(Self) -> Field[StoragePoolCapacity] raise RedfishError
 pub fn Volume::capacity_sources(Self) -> Field[Array[StorageCapacitySource]] raise RedfishError

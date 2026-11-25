@@ -1469,6 +1469,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "data",
         "RAIDType": "RAID1",
         "Metrics": link(volume_metrics),
+        "ALUA": { "ANAGroupId": 7 },
         "Encrypted": false,
         "EncryptionTypes": [],
         "BlockSizeBytes": 4096,

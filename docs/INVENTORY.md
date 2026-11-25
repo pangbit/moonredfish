@@ -1570,6 +1570,14 @@ and neither changes encryption.
 不访问密钥、凭据或卷内容，不更改加密。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-encryption-metadata)
 
+`volume.ana_group_id()` returns the numeric value from that
+volume's `ALUA.ANAGroupId` only. It remains scoped to the volume's
+report; the call does not match a global group, infer an access state
+or visit another resource.
+
+卷的 ANA 组 ID 只取该卷 `ALUA.ANAGroupId` 的数值，不用作全局关联键，不推断路径状态或访问其他资源。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-ana-group-id)
+
 `volume.metrics(client)` reads the selected logical volume's declared
 metrics independently of any pool, controller or drive. It exposes reported
 lifetime I/O errors, current saved bytes and optional nested I/O totals as

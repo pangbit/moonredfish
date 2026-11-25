@@ -43,3 +43,9 @@ pub fn Volume::nvme_active_lba_format(
     }
   })
 }
+
+///|
+/// Returns the volume's reported numeric ANA group identifier, scoped to its owner.
+pub fn Volume::ana_group_id(self : Volume) -> Field[Double] raise RedfishError {
+  nested_field(self.resource.json, "ALUA", "ANAGroupId", number_value)
+}

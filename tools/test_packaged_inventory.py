@@ -553,6 +553,7 @@ def check_inventory(output):
         "      io_reads=55 io_writes=0 io_read_KiB=128 read_time=PT2S",
         "    Volume /redfish/v1/Systems/node/Storage/array/Volumes/data RAID1",
         "      block_bytes=4096 max_block_bytes=null strip_bytes=not reported optimum_io_bytes=65536",
+        "      ana_group_id=7",
         "      encrypted=false encryption_types=[]",
         "      Declared providing pool /redfish/v1/Systems/node/Storage/array/Pools/B",
         "      replication_enabled=false replica_targets_reported_count=0",

@@ -886,6 +886,19 @@ fn print_drive_encryption(drive : @moonredfish.Drive, indent : String) -> Unit {
 }
 
 ///|
+fn print_volume_ana_group_id(
+  volume : @moonredfish.Volume,
+  indent : String,
+) -> Unit {
+  try volume.ana_group_id() catch {
+    error => println(indent + "Volume ANA group " + inventory_error(error))
+  } noraise {
+    Missing => ()
+    group => println(indent + "ana_group_id=\{reported(group)}")
+  }
+}
+
+///|
 fn print_volume_encryption(
   volume : @moonredfish.Volume,
   indent : String,
@@ -1877,6 +1890,7 @@ async fn main {
         "  Service volume \{volume.resource.uri} capacity_bytes=\{reported(volume.capacity_bytes)} raid=\{reported(volume.raid_type)} volume_type=\{reported(volume.volume_type)}",
       )
       print_volume_geometry(volume, "    ")
+      print_volume_ana_group_id(volume, "    ")
       print_volume_encryption(volume, "    ")
       print_volume_capacity_breakdown(volume, "    ")
       print_low_space_thresholds("    ", () => {
@@ -2242,6 +2256,7 @@ async fn main {
           "    Volume \{volume.resource.uri} \{reported(volume.raid_type)}",
         )
         print_volume_geometry(volume, "      ")
+        print_volume_ana_group_id(volume, "      ")
         print_volume_encryption(volume, "      ")
         print_volume_capacity_breakdown(volume, "      ")
         print_low_space_thresholds("      ", () => {
