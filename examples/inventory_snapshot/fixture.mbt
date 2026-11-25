@@ -480,6 +480,8 @@ fn inventory_snapshot() -> Map[String, Json] {
       service_exports + "/disk0",
       {
         "Id": "disk0", "CapacityBytes": 536870912, "RAIDType": "RAID1", "VolumeType": "Mirrored",
+        "Encrypted": true,
+        "EncryptionTypes": ["NativeDriveEncryption"],
         "Capacity": {
           "Data": { "AllocatedBytes": 536870912, "ConsumedBytes": 268435456 },
           "Metadata": null,
@@ -1460,6 +1462,8 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "data",
         "RAIDType": "RAID1",
         "Metrics": link(volume_metrics),
+        "Encrypted": false,
+        "EncryptionTypes": [],
         "BlockSizeBytes": 4096,
         "MaxBlockSizeBytes": null,
         "OptimumIOSizeBytes": 65536,

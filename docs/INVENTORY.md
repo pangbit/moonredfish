@@ -1469,6 +1469,16 @@ do not configure a warning, emit an event or subscribe to notifications.
 不跨资源继承、不调整、不判断当前告警，也不发布或订阅事件。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-low-space-thresholds)
 
+`volume.encrypted()` and `volume.encryption_types()` report the
+volume's separate encryption state and reported types. A type list
+does not replace an absent or false flag or prove encryption.
+Neither accessor reads keys, credentials or protected volume contents,
+and neither changes encryption.
+
+卷加密状态与类型分别按原报告读取，类型不替代状态，也不证明实际加密。
+不访问密钥、凭据或卷内容，不更改加密。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-encryption-metadata)
+
 `volume.metrics(client)` reads the selected logical volume's declared
 metrics independently of any pool, controller or drive. It exposes reported
 lifetime I/O errors, current saved bytes and optional nested I/O totals as

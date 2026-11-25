@@ -1123,6 +1123,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-storage-low-space-thresholds",
       "review": "../INVENTORY.md",
       "scope": "Per-resource observed integer-or-null low-space threshold lists; no alert evaluation"
+    },
+    "readonly-221": {
+      "summary": "PUBLIC-EVIDENCE.md#reported-volume-encryption-metadata",
+      "review": "../INVENTORY.md",
+      "scope": "Volume-reported encryption flag and type observations, without credential or content reads"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1148,8 +1153,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9517,
-      "P": 2063
+      "U": 9515,
+      "P": 2065
     }
   },
   "files": [
@@ -13052,8 +13057,8 @@
       {"kind": "field", "name": "Volume.ConnectionsCount", "signature": "int `json:\"Connections@odata.count\"`", "line": 420, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Volume.Deduplicated", "signature": "bool", "line": 425, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Volume.DisplayName", "signature": "string", "line": 429, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Volume.Encrypted", "signature": "bool", "line": 432, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Volume.EncryptionTypes", "signature": "[]EncryptionTypes", "line": 434, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Volume.Encrypted", "signature": "bool", "line": 432, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::encrypted", "evidence": "readonly-221"},
+      {"kind": "field", "name": "Volume.EncryptionTypes", "signature": "[]EncryptionTypes", "line": 434, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::encryption_types", "evidence": "readonly-221"},
       {"kind": "embed", "name": "Volume.Entity", "signature": "Entity", "line": 377, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "Volume.IOPerfModeEnabled", "signature": "bool", "line": 439, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Volume.IOStatistics", "signature": "IOStatistics", "line": 447, "state": "U", "acceptance": "A-API,A-DATA"},

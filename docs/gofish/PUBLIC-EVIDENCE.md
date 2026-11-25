@@ -3307,6 +3307,22 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorage(ThresholdsAreR
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported volume encryption metadata
+
+[Swordfish Volume v1.10.2](https://redfish.dmtf.org/schemas/swordfish/v1/Volume.v1_10_2.json)
+and the [pinned GoFish fields](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/volume.go#L430-L434)
+describe separate state and encryption type observations. Both readers
+keep source order and unrecognized strings, without opening a key
+service or reading content. MoonRedfish independently preserves false,
+missing and explicit null; GoFish's plain boolean maps them to false.
+No encryption action is exposed by these reads.
+
+```sh
+moon test volume_encryption_metadata_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReportsEncryptionMetadataOnly|DoesNotInferEncryptedState)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

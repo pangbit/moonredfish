@@ -700,6 +700,30 @@ fn print_capacity_sources(
 }
 
 ///|
+fn print_volume_encryption(
+  volume : @moonredfish.Volume,
+  indent : String,
+) -> Unit {
+  try {
+    let encrypted = volume.encrypted()
+    let types = volume.encryption_types()
+    if !(encrypted is Missing && types is Missing) {
+      let names = match types {
+        Missing => "not reported"
+        Null => "null"
+        Value(values) => Json::array(values.map(Json::string)).stringify()
+      }
+      println(
+        indent + "encrypted=\{reported(encrypted)} encryption_types=\{names}",
+      )
+    }
+  } catch {
+    error =>
+      println(indent + "Volume encryption metadata " + inventory_error(error))
+  }
+}
+
+///|
 fn print_volume_nvme_namespace(
   volume : @moonredfish.Volume,
   indent : String,
@@ -1666,6 +1690,7 @@ async fn main {
         "  Service volume \{volume.resource.uri} capacity_bytes=\{reported(volume.capacity_bytes)} raid=\{reported(volume.raid_type)} volume_type=\{reported(volume.volume_type)}",
       )
       print_volume_geometry(volume, "    ")
+      print_volume_encryption(volume, "    ")
       print_volume_capacity_breakdown(volume, "    ")
       print_low_space_thresholds("    ", () => {
         volume.low_space_warning_threshold_percents()
@@ -2030,6 +2055,7 @@ async fn main {
           "    Volume \{volume.resource.uri} \{reported(volume.raid_type)}",
         )
         print_volume_geometry(volume, "      ")
+        print_volume_encryption(volume, "      ")
         print_volume_capacity_breakdown(volume, "      ")
         print_low_space_thresholds("      ", () => {
           volume.low_space_warning_threshold_percents()
