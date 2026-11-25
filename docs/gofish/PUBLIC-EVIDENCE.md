@@ -3522,6 +3522,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReportsNVMeForm
 python3 tools/test_packaged_inventory.py
 ```
 
+## Declared root storage and volume inventory
+
+[DMTF ServiceRoot v1.20.0](https://redfish.dmtf.org/schemas/v1/ServiceRoot.v1_20_0.json)
+separates `Storage`, `StorageServices` and `StorageSystems`. The
+[SNIA Swordfish mockup catalogue](https://swordfishmockups.com/) describes
+direct root storage discovery, and [pinned GoFish Service.Storage](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/serviceroot.go#L515-L521)
+reads the advertised collection. Paired in-memory fixtures preserve
+both pages, one unreadable storage member, and a separate volume
+read on the selected subsystem. Neither reader guesses the directory
+or uses a sibling declaration as a fallback. The packaged snapshot
+prints the same flow in its larger synthetic archive, not on a device.
+
+```sh
+moon test root_storage_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestServiceRoot(StorageRetainsSubSystemsAndDeclaredVolumes|StorageDoesNotFallBack)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

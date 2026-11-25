@@ -1321,6 +1321,18 @@ or changes replication.
 不访问目标、不走弃用的副本集合、不更改复制。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-file-system-replica-targets)
 
+`client.list_root_storage(root)` follows only the service root's
+declared `Storage` collection. It returns readable storage subsystem
+summaries in service order and failures keyed by URI. It is separate
+from an individual system's `Storage`, the `StorageServices` directory,
+and `StorageSystems` (storage-host systems). A subsystem's advertised
+`storage.volumes(client)` is an explicit, separate read. The offline
+snapshot shows that path without walking other subsystem links.
+
+`client.list_root_storage(root)` 仅跟根的 `Storage` 目录，保留可读盘阵顺序和失败 URI；
+不混用系统内存储、`StorageServices` 或存储主机。读卷需要单独调用盘阵明示的接口。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-root-storage-and-volume-inventory)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

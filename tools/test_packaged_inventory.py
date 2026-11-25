@@ -366,6 +366,14 @@ def check_inventory(output):
     ]
     if "\n".join(registry_locators) + "\n" not in output:
         raise SystemExit("Unexpected registry locator metadata or location ordering")
+    root_storage = [
+        'Root storage: failed to retrieve some items: [{"link":"/redfish/v1/Storage/catalog/unavailable","error":"HTTP 404"}]',
+        "Root storage subsystem /redfish/v1/Storage/catalog/B health=OK rollup=Warning state=not reported",
+        "  Root storage volume /redfish/v1/Storage/catalog/B/Luns/current/public raid=RAID5 capacity_bytes=3221225472",
+        "Root storage subsystem /redfish/v1/Storage/catalog/A health=Warning rollup=null state=not reported",
+    ]
+    if [line for line in output.splitlines() if line.startswith(("Root storage", "  Root storage"))] != root_storage:
+        raise SystemExit("Unexpected root storage subsystems, failed member or declared volumes")
     storage_services = [
         'failed to retrieve some items: [{"link":"/redfish/v1/StorageServices/catalog/unavailable","error":"HTTP 404"}]',
         "Storage service /redfish/v1/StorageServices/catalog/B health=OK health_rollup=Warning",
@@ -1032,7 +1040,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 42:
+    if missing or output.count("failed to retrieve some items:") != 43:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

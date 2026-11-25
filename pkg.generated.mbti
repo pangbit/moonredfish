@@ -881,6 +881,7 @@ pub async fn Client::list_referenced_spare_resource_sets(Self, String) -> TypedC
 pub async fn Client::list_referenced_task_services(Self, String) -> TypedCollection[TaskService]
 pub async fn Client::list_referenced_tasks(Self, String) -> TypedCollection[Task]
 pub async fn Client::list_referenced_virtual_media(Self, String) -> TypedCollection[VirtualMedia]
+pub async fn Client::list_root_storage(Self, Resource) -> TypedCollection[Storage]
 pub async fn Client::list_software_inventory(Self, Resource) -> TypedCollection[SoftwareInventory]
 pub async fn Client::list_storage_services(Self, Resource) -> TypedCollection[StorageService]
 pub async fn Client::list_storage_systems(Self, Resource) -> TypedCollection[SystemInfo]

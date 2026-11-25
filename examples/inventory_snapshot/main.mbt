@@ -1765,6 +1765,26 @@ async fn main {
       "Storage system \{storage_system.resource.uri} roles=\{roles} health=\{reported_health(storage_system.status)}",
     )
   }
+  for
+    storage in readable(
+      client.list_root_storage(root),
+      error_prefix="Root storage: ",
+    ) {
+    println(
+      "Root storage subsystem \{storage.resource.uri} \{reported_health_summary(storage.status)}",
+    )
+    try storage.volumes(client) catch {
+      error => println("  Root storage volumes " + inventory_error(error))
+    } noraise {
+      inventory =>
+        for
+          volume in readable(inventory, error_prefix="  Root storage volumes: ") {
+          println(
+            "  Root storage volume \{volume.resource.uri} raid=\{reported(volume.raid_type)} capacity_bytes=\{reported(volume.capacity_bytes)}",
+          )
+        }
+    }
+  }
   for storage_service in readable(client.list_storage_services(root)) {
     let rollup = match storage_service.status {
       Value(health) => reported(health.health_rollup)

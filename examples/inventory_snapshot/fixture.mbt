@@ -23,6 +23,9 @@ fn inventory_snapshot() -> Map[String, Json] {
   let manager_diagnostics = manager + "/Telemetry/diagnostics"
   let manager_active = "/redfish/v1/UpdateService/FirmwareInventory/manager-current"
   let manager_applicable = "/redfish/v1/UpdateService/FirmwareInventory/manager-available"
+  let root_storage = "/redfish/v1/Storage/catalog"
+  let root_storage_page = root_storage + "?cursor=next"
+  let root_luns = root_storage + "/B/Luns/current"
   let storage_services = "/redfish/v1/StorageServices/catalog"
   let service_metrics = storage_services + "/B/Telemetry/current"
   let service_media = storage_services + "/B/Media"
@@ -308,6 +311,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "EventService": link(event_service),
         "TelemetryService": link(telemetry),
         "Registries": link(registries),
+        "Storage": link(root_storage),
         "StorageServices": link(storage_services),
         "StorageSystems": link(storage_systems),
       },
@@ -1132,6 +1136,21 @@ fn inventory_snapshot() -> Map[String, Json] {
     (unit_reservoirs + "/A", { "Id": "A", "CapacityLiters": 0, "FluidLevelPercent": null }),
     (reservoir_filters, collection([reservoir_filters + "/B", reservoir_filters + "/unavailable"])),
     (reservoir_filters + "/B", { "Id": "B", "ServiceHours": 0, "DeltaLiquidPressurekPa": { "Reading": 0.25 } }),
+    (
+      root_storage,
+      {
+        "Members": [link(root_storage + "/B"), link(root_storage + "/unavailable")],
+        "Members@odata.nextLink": Json::string(root_storage_page),
+      },
+    ),
+    (root_storage_page, collection([root_storage + "/A"])),
+    (
+      root_storage + "/B",
+      { "Id": "B", "Status": { "Health": "OK", "HealthRollup": "Warning" }, "Volumes": link(root_luns) },
+    ),
+    (root_storage + "/A", { "Id": "A", "Status": { "Health": "Warning", "HealthRollup": null } }),
+    (root_luns, collection([root_luns + "/public"])),
+    (root_luns + "/public", { "Id": "public", "RAIDType": "RAID5", "CapacityBytes": 3221225472 }),
     (storage_systems, collection([storage_host])),
     (storage_host, { "Id": "host", "Model": "Demo storage host", "HostingRoles": ["StorageServer", "VendorStorage"], "Status": { "Health": "OK" } }),
     (systems, collection([systems + "/unavailable", system, peer])),
