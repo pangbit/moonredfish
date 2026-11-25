@@ -37,6 +37,17 @@ fn reported_health(status : @moonredfish.Field[@moonredfish.Health]) -> String {
 }
 
 ///|
+fn reported_health_rollup(
+  status : @moonredfish.Field[@moonredfish.Health],
+) -> String {
+  match status {
+    Value(value) => reported(value.health_rollup)
+    Missing => "not reported"
+    Null => "null"
+  }
+}
+
+///|
 fn reported_nullable_names(
   names : @moonredfish.Field[Array[@moonredfish.Field[String]]],
 ) -> String {
@@ -2522,6 +2533,7 @@ async fn main {
     println(
       "Chassis \{chassis.resource.uri} health=\{reported_health(chassis.status)}",
     )
+    println("  Health rollup=\{reported_health_rollup(chassis.status)}")
     match systems_by_chassis.get(chassis.resource.uri) {
       Some(owners) =>
         for system in owners {
@@ -2979,7 +2991,7 @@ async fn main {
         Some(sensor.resource)
       }) {
       println(
-        "  \{reported(sensor.reading_type)} \{reported(sensor.reading)} \{reported(sensor.reading_units)}",
+        "  \{reported(sensor.reading_type)} \{reported(sensor.reading)} \{reported(sensor.reading_units)} uri=\{sensor.resource.uri}",
       )
     }
   }

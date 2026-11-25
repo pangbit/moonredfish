@@ -23,6 +23,17 @@ the packaged SDK in separate consumer modules for both use cases:
 模块中验证本地打包的 SDK：
 默认命令验证清单快照、DIMM 续页和磁盘、逻辑卷容量精确读取，`--drive-diff` 验证磁盘成员比对及其回归用例。
 
+The packaged snapshot asserts the rack chassis's `health=OK` and
+`Health rollup=Warning`. Ordered sensor rows at their resource URIs show
+`23.5 Cel`, `0 Cel`, `not reported Cel` and `null Cel`. The separate
+`/redfish/v1/Chassis/rack/Sensors/temperature-unavailable` member produces
+one HTTP 404 without hiding the readable sensors. The check is synthetic;
+it does not verify a live chassis or vendor compatibility.
+
+独立包快照断言同一机箱自身健康 OK 和汇总健康 Warning；温度依资源 URI 显示 23.5 Cel、
+真实 0 Cel、未报告及 null。另一个温度成员的 HTTP 404 显示完整 URI，其余读数仍保留。
+这是合成验证，不代表实机或厂商兼容验证。
+
 The sections below describe additional local checks and historical results.
 以下各节记录其他本地检查和历史结果。
 

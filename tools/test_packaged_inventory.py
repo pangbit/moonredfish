@@ -66,7 +66,6 @@ def check_inventory(output):
         "      current_period correctable_ECC=3 uncorrectable_ECC=0",
         "      lifetime correctable_ECC=21 uncorrectable_ECC=1",
         "Chassis /redfish/v1/Chassis/rack health=OK",
-        "  Temperature 23.5 Cel",
         "Historical log /redfish/v1/Chassis/rack/LogServices/environment",
         "    created=2026-01-06T09:00:00Z severity=Warning Inlet temperature above range.",
         "    created=2026-01-06T09:05:00Z severity=OK Inlet temperature returned to range.",
@@ -784,6 +783,29 @@ def check_inventory(output):
             section.append(line)
     if list(sections) != [bay, shared, rack]:
         raise SystemExit("Unexpected chassis inventory order")
+    sensors = "/redfish/v1/Chassis/rack/Sensors"
+    temperature_error = (
+        'failed to retrieve some items: [{"link":"' + sensors
+        + '/temperature-unavailable","error":"HTTP 404"}]'
+    )
+    temperatures = [
+        line for line in sections[rack]
+        if line.startswith("  Temperature ") or (
+            line.startswith("failed to retrieve some items:") and f"{sensors}/" in line
+        )
+    ]
+    if (
+        [line for line in sections[rack] if line.startswith("  Health rollup=")] != ["  Health rollup=Warning"]
+        or temperatures != [
+            temperature_error,
+            f"  Temperature 23.5 Cel uri={sensors}/inlet",
+            f"  Temperature 0 Cel uri={sensors}/cold-plate-zero",
+            f"  Temperature not reported Cel uri={sensors}/probe-unreported",
+            f"  Temperature null Cel uri={sensors}/probe-null",
+        ]
+        or output.count(temperature_error) != 1
+    ):
+        raise SystemExit("Unexpected chassis health rollup, temperature observations or failed sensor URI")
     for header, owners, supplies in [
         (bay, [peer], ["  PSU C rated_W=800 health=OK"]),
         (shared, [node, peer], []),
@@ -989,7 +1011,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 37:
+    if missing or output.count("failed to retrieve some items:") != 38:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

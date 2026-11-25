@@ -1691,7 +1691,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       rack,
       {
         "Id": "rack",
-        "Status": { "Health": "OK" },
+        "Status": { "Health": "OK", "HealthRollup": "Warning" },
         "Links": {
           "CoolingUnits": [link(cdus + "/B"), link(cdus + "/unavailable"), link(equipment + "/Unlisted/B")],
           "CooledBy": [link(fans + "/B")],
@@ -2259,7 +2259,16 @@ fn inventory_snapshot() -> Map[String, Json] {
         },
       },
     ),
-    (sensors, collection([sensors + "/inlet"])),
+    (
+      sensors,
+      collection([
+        sensors + "/inlet",
+        sensors + "/temperature-unavailable",
+        sensors + "/cold-plate-zero",
+        sensors + "/probe-unreported",
+        sensors + "/probe-null",
+      ]),
+    ),
     (
       sensors + "/inlet",
       {
@@ -2267,6 +2276,24 @@ fn inventory_snapshot() -> Map[String, Json] {
         "ReadingType": "Temperature",
         "Reading": 23.5,
         "ReadingUnits": "Cel",
+      },
+    ),
+    (
+      sensors + "/cold-plate-zero",
+      {
+        "Id": "cold-plate-zero", "ReadingType": "Temperature",
+        "Reading": 0, "ReadingUnits": "Cel",
+      },
+    ),
+    (
+      sensors + "/probe-unreported",
+      { "Id": "probe-unreported", "ReadingType": "Temperature", "ReadingUnits": "Cel" },
+    ),
+    (
+      sensors + "/probe-null",
+      {
+        "Id": "probe-null", "ReadingType": "Temperature",
+        "Reading": null, "ReadingUnits": "Cel",
       },
     ),
   ])

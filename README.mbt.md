@@ -128,7 +128,10 @@ drive's URI and retains the two readable disks before the example lists the RAID
 One advertised system and one chassis also return HTTP 404.
 `client.list_systems(root)` and `client.list_chassis(root)`
 report each failure by URI and return the readable members. The example prints
-the inlet temperature of the remaining chassis, then follows its event log
+the chassis's own health and rollup, and temperature rows with sensor URIs and
+units. A missing sensor reports HTTP 404 without hiding the other temperatures;
+a reading of zero, an unreported reading and explicit null remain distinct.
+The example then follows the chassis event log
 across two pages. A missing entry leaves the warning and recovery messages
 visible with their creation times and severities. All log text is synthetic.
 
@@ -139,8 +142,8 @@ checks for a 404 under the initial Memory collection URI, then follows the saved
 SDK error or a partial capture alone cannot tell you which continuation URI failed.
 
 With dependencies cached, run `python3 tools/test_packaged_inventory.py` from the
-checkout. It runs the inventory program and the missing-page tests in a separate
-consumer module using the examples and SDK extracted from the local ZIP.
+checkout. It runs the inventory program, missing-page tests and exact capacity
+checks in a separate consumer module using the source-derived local ZIP.
 
 To compare two snapshots of the same storage subsystem, run
 `python3 tools/test_packaged_inventory.py --drive-diff` with cached dependencies.
