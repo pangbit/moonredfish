@@ -532,6 +532,18 @@ Ethernet interfaces or PCIe functions.
 PCIe Function 的记录替代。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#network-and-pcie-assembly-catalogs)
 
+`client.telemetry_service(root)` reads only an advertised TelemetryService
+summary. A reported `false` or zero is not an unknown value. The minimum
+collection interval retains the reported duration string; it is not the
+current sampling schedule. Report and report-definition URIs are displayed
+as declarations, without reading a collection, creating a report, changing
+sampling or subscribing to events.
+
+`client.telemetry_service(root)` 只读服务根明确声明的遥测服务摘要。保留关闭、零、空值和
+未上报的区别；最小采集间隔不是当前采样频率。只显示报表与报表定义的声明 URI，不读取清单、
+生成报表、修改采样或订阅事件。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#service-root-telemetry-summary)
+
 A service-wide thermal equipment summary can be obtained with
 `client.thermal_equipment(root)` when the service root declares it.
 This reports equipment health and the declared cooling-loop redundancy

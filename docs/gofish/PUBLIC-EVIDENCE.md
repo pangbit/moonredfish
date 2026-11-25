@@ -1376,6 +1376,22 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestCoolantConnectorDeclar
 python3 tools/test_packaged_inventory.py
 ```
 
+## Service root telemetry summary
+
+[Redfish TelemetryService v1.4.1](https://redfish.dmtf.org/schemas/v1/TelemetryService.v1_4_1.json)
+defines service status, an enable flag, a minimum duration and a maximum
+report count. Both readers preserve the reported `false`, `PT5.25S`, zero
+and `Warning` values without touching report, trigger or action endpoints.
+MoonRedfish distinguishes explicit null and missing from those values and
+exposes the two declared report collection URIs as metadata only.
+[GoFish v0.27.0 Service.TelemetryService](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/serviceroot.go#L552-L556)
+
+```sh
+moon test telemetry_service_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestServiceRootTelemetrySummary$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

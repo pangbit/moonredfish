@@ -140,6 +140,12 @@ def check_inventory(output):
     ]
     if "\n".join(thermal_equipment) + "\n" not in output:
         raise SystemExit("Unexpected reported thermal equipment inventory")
+    telemetry_service = [
+        "Telemetry service /redfish/v1/TelemetryService enabled=false min_collection_interval=PT5.25S max_reports=0 health=Warning",
+        "  declared_metric_reports=/redfish/v1/TelemetryService/Archive/current declared_metric_report_definitions=/redfish/v1/TelemetryService/Policy/definitions",
+    ]
+    if "\n".join(telemetry_service) + "\n" not in output:
+        raise SystemExit("Unexpected telemetry service capabilities or declared report links")
     topology = [
         "  Declared contained cooling unit /redfish/v1/ThermalEquipment/plant/LiquidModules/B snapshot type=CDU health=OK",
         "  Declared contained cooling unit /redfish/v1/ThermalEquipment/plant/LiquidModules/unavailable HTTP 404",

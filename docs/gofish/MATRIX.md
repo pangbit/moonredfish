@@ -2,11 +2,11 @@
 
 The [item matrix](api-v0.27.0.json) records the exported declarations, source locations
 and candidate states for 253 source files in the pinned GoFish version. Current totals
-are **1540 P / 10,040 U / 0 V**. See the [comparison summary](PUBLIC-EVIDENCE.md) for
+are **1547 P / 10,033 U / 0 V**. See the [comparison summary](PUBLIC-EVIDENCE.md) for
 the measured cases and reproduction commands.
 
 [逐项矩阵](api-v0.27.0.json)记录固定 GoFish 版本 253 个源码文件的公开声明、位置和候选状态。
-当前为 **1540 P / 10,040 U / 0 V**。实测用例和复现命令见[公开验证记录](PUBLIC-EVIDENCE.md)。
+当前为 **1547 P / 10,033 U / 0 V**。实测用例和复现命令见[公开验证记录](PUBLIC-EVIDENCE.md)。
 
 `P` = overlapping subset/candidate; `U` = unmapped gap/unverified. No `V` (verified parity) rows exist.
 `P` 为已有子集/映射候选，`U` 为未映射差距/未验证，当前没有完整对齐的 `V` 项。
@@ -245,7 +245,7 @@ Phase is model/read/support allocation; all mutations require the P4/P5/P6 gate,
 | [schemas/task_monitor.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/task_monitor.go) | Core/support | 1 | 8 | 3 | 0 | U | P3 |
 | [schemas/taskservice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/taskservice.go) | Redfish | 2 | 6 | 13 | 1 | P | P3 |
 | [schemas/telemetrydata.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/telemetrydata.go) | Redfish | 2 | 2 | 10 | 1 | U | P3 |
-| [schemas/telemetryservice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/telemetryservice.go) | Redfish | 4 | 20 | 19 | 1 | U | P3 |
+| [schemas/telemetryservice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/telemetryservice.go) | Redfish | 4 | 20 | 19 | 1 | P | P3 |
 | [schemas/testclient.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/testclient.go) | Core/support | 2 | 15 | 6 | 0 | U | P1 |
 | [schemas/testutil.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/testutil.go) | Core/support | 0 | 6 | 0 | 0 | U | P1 |
 | [schemas/thermal.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermal.go) | Redfish | 4 | 17 | 63 | 3 | P | P2 |

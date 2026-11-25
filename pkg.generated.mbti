@@ -757,6 +757,7 @@ pub async fn Client::get_simple_storage(Self, String) -> SimpleStorage
 pub async fn Client::get_storage_controller_metrics(Self, String) -> StorageControllerMetrics
 pub async fn Client::get_task(Self, String) -> Task
 pub async fn Client::get_task_service(Self, String) -> TaskService
+pub async fn Client::get_telemetry_service(Self, String) -> TelemetryService
 pub async fn Client::get_thermal_equipment(Self, String) -> ThermalEquipment
 pub async fn Client::get_thermal_metrics(Self, String) -> ThermalMetrics
 pub async fn Client::get_virtual_media(Self, String) -> VirtualMedia
@@ -828,6 +829,7 @@ pub async fn Client::systems(Self) -> Array[Resource]
 pub async fn Client::task_created_resources(Self, Resource) -> Field[Array[Resource]]
 pub async fn Client::task_service(Self, Resource) -> Field[TaskService]
 pub async fn Client::tasks(Self, Resource) -> Field[Array[Task]]
+pub async fn Client::telemetry_service(Self, Resource) -> Field[TelemetryService]
 pub async fn Client::thermal(Self, Resource) -> Field[Thermal]
 pub async fn Client::thermal_equipment(Self, Resource) -> Field[ThermalEquipment]
 pub async fn Client::thermal_metrics(Self, Resource) -> Field[ThermalMetrics]
@@ -1818,6 +1820,7 @@ pub fn Resource::strip_etag_quotes(Self, Bool) -> Unit
 pub fn Resource::system_info(Self) -> SystemInfo raise RedfishError
 pub fn Resource::task(Self) -> Task raise RedfishError
 pub fn Resource::task_service(Self) -> TaskService raise RedfishError
+pub fn Resource::telemetry_service(Self) -> TelemetryService raise RedfishError
 pub fn Resource::thermal(Self) -> Thermal raise RedfishError
 pub fn Resource::thermal_equipment(Self) -> ThermalEquipment raise RedfishError
 pub fn Resource::thermal_metrics(Self) -> ThermalMetrics raise RedfishError
@@ -2074,6 +2077,16 @@ pub struct TaskService {
   // private fields
 }
 pub async fn TaskService::tasks(Self, Client) -> TypedCollection[Task]
+
+pub struct TelemetryService {
+  resource : Resource
+  service_enabled : Field[Bool]
+  min_collection_interval : Field[String]
+  max_reports : Field[Int64]
+  metric_reports_uri : Field[String]
+  metric_report_definitions_uri : Field[String]
+  status : Field[Health]
+}
 
 pub struct Temperature {
   json : @json.Json

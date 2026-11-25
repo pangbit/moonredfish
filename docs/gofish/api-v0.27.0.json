@@ -583,6 +583,11 @@
       "summary": "PUBLIC-EVIDENCE.md#coolant-connector-peer-declarations",
       "review": "../INVENTORY.md",
       "scope": "Independently declared chassis, loop and unit peers with local URI metadata and explicit typed bounded reads; no guesses or relationships recursed."
+    },
+    "readonly-113": {
+      "summary": "PUBLIC-EVIDENCE.md#service-root-telemetry-summary",
+      "review": "../INVENTORY.md",
+      "scope": "Explicit service-root TelemetryService metadata; reported enablement, minimum interval, count, health and declared report URIs without reading collections or writing."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -608,8 +613,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10040,
-      "P": 1540
+      "U": 10033,
+      "P": 1547
     }
   },
   "files": [
@@ -11685,7 +11690,7 @@
       {"kind": "field", "name": "TelemetryData.Timestamp", "signature": "string", "line": 62, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "TelemetryDataTypes", "signature": "string", "line": 14, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/telemetryservice.go", "package": "schemas", "sha256": "711f6ffc9cce57a216f35f0ed684df0ac3a4731562af1a052683f72896fc517a", "schema": "http://redfish.dmtf.org/schemas/v1/TelemetryService.v1_4_1.json", "release": "2025.2", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/telemetryservice.go", "package": "schemas", "sha256": "711f6ffc9cce57a216f35f0ed684df0ac3a4731562af1a052683f72896fc517a", "schema": "http://redfish.dmtf.org/schemas/v1/TelemetryService.v1_4_1.json", "release": "2025.2", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*CollectTelemetryDataResponse.TelemetryData", "signature": "func(client Client) ([]*TelemetryData, error)", "line": 364, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*CollectTelemetryDataResponse.UnmarshalJSON", "signature": "func(b []byte) error", "line": 343, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*TelemetryMetricValue.MetricDefinition", "signature": "func(client Client) (*MetricDefinition, error)", "line": 420, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -11707,7 +11712,7 @@
       {"kind": "const", "name": "AverageCollectionFunction", "signature": "CollectionFunction = \"Average\"", "line": 20, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "CollectTelemetryDataResponse", "signature": "struct", "line": 334, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "CollectionFunction", "signature": "string", "line": 16, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "function", "name": "GetTelemetryService", "signature": "func(c Client, uri string) (*TelemetryService, error)", "line": 169, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "function", "name": "GetTelemetryService", "signature": "func(c Client, uri string) (*TelemetryService, error)", "line": 169, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::get_telemetry_service", "evidence": "readonly-113"},
       {"kind": "function", "name": "ListReferencedTelemetryServices", "signature": "func(c Client, link string) ([]*TelemetryService, error)", "line": 175, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "const", "name": "MaximumCollectionFunction", "signature": "CollectionFunction = \"Maximum\"", "line": 22, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "MinimumCollectionFunction", "signature": "CollectionFunction = \"Minimum\"", "line": 24, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -11717,16 +11722,16 @@
       {"kind": "field", "name": "TelemetryMetricValue.MetricProperty", "signature": "string", "line": 386, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "TelemetryMetricValue.MetricValue", "signature": "string", "line": 390, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "TelemetryMetricValue.Timestamp", "signature": "string", "line": 395, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "TelemetryService", "signature": "struct", "line": 31, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "TelemetryService", "signature": "struct", "line": 31, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "TelemetryService", "evidence": "readonly-113"},
       {"kind": "embed", "name": "TelemetryService.Entity", "signature": "Entity", "line": 32, "state": "U", "acceptance": "A-API,A-EMBED"},
-      {"kind": "field", "name": "TelemetryService.MaxReports", "signature": "*int `json:\",omitempty\"`", "line": 39, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "TelemetryService.MinCollectionInterval", "signature": "string", "line": 51, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "TelemetryService.MaxReports", "signature": "*int `json:\",omitempty\"`", "line": 39, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "TelemetryService.max_reports", "evidence": "readonly-113"},
+      {"kind": "field", "name": "TelemetryService.MinCollectionInterval", "signature": "string", "line": 51, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "TelemetryService.min_collection_interval", "evidence": "readonly-113"},
       {"kind": "field", "name": "TelemetryService.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 53, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "TelemetryService.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 55, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "TelemetryService.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 59, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "TelemetryService.RawData", "signature": "[]byte", "line": 100, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "TelemetryService.ServiceEnabled", "signature": "bool", "line": 63, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "TelemetryService.Status", "signature": "Status", "line": 65, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "TelemetryService.ServiceEnabled", "signature": "bool", "line": 63, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "TelemetryService.service_enabled", "evidence": "readonly-113"},
+      {"kind": "field", "name": "TelemetryService.Status", "signature": "Status", "line": 65, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "TelemetryService.status", "evidence": "readonly-113"},
       {"kind": "field", "name": "TelemetryService.SupportedCollectionFunctions", "signature": "[]CollectionFunction", "line": 68, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "TelemetryService.SupportedOEMTelemetryDataTypes", "signature": "[]string", "line": 73, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "TelemetryService.SupportedTelemetryDataTypes", "signature": "[]TelemetryDataTypes", "line": 78, "state": "U", "acceptance": "A-API,A-DATA"}
@@ -12657,7 +12662,7 @@
       {"kind": "method", "name": "*Service.StorageSystems", "signature": "func() ([]*schemas.ComputerSystem, error)", "line": 532, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Service.Systems", "signature": "func() ([]*schemas.ComputerSystem, error)", "line": 540, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::systems, Client::list_systems", "evidence": "readonly-62"},
       {"kind": "method", "name": "*Service.Tasks", "signature": "func() (*schemas.TaskService, error)", "line": 548, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::task_service", "evidence": "readonly-05"},
-      {"kind": "method", "name": "*Service.TelemetryService", "signature": "func() (*schemas.TelemetryService, error)", "line": 553, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Service.TelemetryService", "signature": "func() (*schemas.TelemetryService, error)", "line": 553, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::telemetry_service", "evidence": "readonly-113"},
       {"kind": "method", "name": "*Service.ThermalEquipment", "signature": "func() (*schemas.ThermalEquipment, error)", "line": 558, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::thermal_equipment", "evidence": "readonly-102"},
       {"kind": "method", "name": "*Service.UnmarshalJSON", "signature": "func(b []byte) error", "line": 229, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Service.UpdateService", "signature": "func() (*schemas.UpdateService, error)", "line": 563, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::update_service"},

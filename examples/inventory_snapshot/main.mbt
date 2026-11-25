@@ -408,6 +408,19 @@ async fn print_cooling_units(
 async fn main {
   let client = @moonredfish.Client::from_inventory(inventory_snapshot())
   let root = client.service_root()
+  try client.telemetry_service(root) catch {
+    error => println("Telemetry service " + inventory_error(error))
+  } noraise {
+    Value(service) => {
+      println(
+        "Telemetry service \{service.resource.uri} enabled=\{reported(service.service_enabled)} min_collection_interval=\{reported(service.min_collection_interval)} max_reports=\{reported(service.max_reports)} health=\{reported_health(service.status)}",
+      )
+      println(
+        "  declared_metric_reports=\{reported(service.metric_reports_uri)} declared_metric_report_definitions=\{reported(service.metric_report_definitions_uri)}",
+      )
+    }
+    Missing | Null => ()
+  }
   let cooling_snapshot : CoolingTopologySnapshot = {
     by_uri: Map([]),
     failures: Map([]),
