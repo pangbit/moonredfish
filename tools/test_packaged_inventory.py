@@ -238,12 +238,21 @@ def check_inventory(output):
         "    Protected controller /redfish/v1/Systems/node/Storage/array/Controllers/primary: read in this snapshot",
         f"    Battery metrics {batteries}/B/Telemetry/live",
         "      charge_percent=67.5 stored_charge_Ah=5.25 stored_energy_Wh=63 temperature_C=27.75",
+        f"    Battery B assembly {batteries}/B/Parts/catalog reported_count=1",
+        "      Part member=0 model=Demo battery FRU part_number=DEMO-BATTERY-FRU sku=not reported health=not reported",
         f"  Battery {batteries}/A charge_state=Idle reported_actual_Wh=0 rated_Wh=null state_of_health_percent=not reported health=Warning",
     ]
     if "\n".join(battery_inventory) not in "\n".join(sections[rack]):
         raise SystemExit("Unexpected battery order, failure URI, charge state or capacity")
     if any(line.startswith("  Battery ") for header in (bay, shared) for line in sections[header]):
         raise SystemExit("Unexpected energy storage without a declared battery link")
+    for head, model, part in [
+        ("  PSU B assembly /redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/B/Parts/catalog", "Demo PSU FRU", "DEMO-PSU-FRU"),
+        ("  Fan B assembly /redfish/v1/Chassis/rack/ThermalSubsystem/Fans/B/Parts/catalog", "Demo fan FRU", "DEMO-FAN-FRU"),
+    ]:
+        record = f"    Part member=0 model={model} part_number={part} sku=not reported health=not reported"
+        if output.count(head) != 1 or f"{head} reported_count=1\n{record}\n" not in "\n".join(sections[rack]):
+            raise SystemExit(f"Unexpected power or cooling catalog for {head}")
     environment_metrics = [
         "  Environment metrics /redfish/v1/Chassis/rack/Telemetry/environment",
         "    ambient_C=19.75 device_C=26 humidity_percent=40",

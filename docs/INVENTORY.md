@@ -412,6 +412,17 @@ no binary image.
 部件的件号，也不跟读声明的二进制 URI。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#compute-and-storage-assembly-catalogs)
 
+Modern standalone fans and power supplies, and battery resources, expose
+`assembly(client)` for their own declared part catalog. Legacy embedded
+fans and supplies without a separate resource return Missing without a
+request. The SDK does not emulate the separate GoFish legacy ThermalFan
+assembly path. Reported part data does not operate a location indicator or
+make a claim about whether it is safe to remove hardware.
+
+独立的现代风扇、电源及电池可读取自身声明的部件清单。传统内嵌风扇、电源没有独立资源时
+返回 Missing，不推断目录、不访问二进制图片，也不控制定位灯或建议拆卸。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#power-and-cooling-assembly-catalogs)
+
 For physical containment, call `system.chassis_links()` on each system from
 `list_systems(root)`. It reads the declared `Links.Chassis` URIs from that
 system's response. Match those URIs against `chassis.resource.uri` from one

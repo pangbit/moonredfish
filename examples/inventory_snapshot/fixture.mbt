@@ -57,12 +57,60 @@ fn inventory_snapshot() -> Map[String, Json] {
   let thermal = rack + "/ThermalSubsystem"
   let thermal_metrics = thermal + "/Telemetry/summary"
   let fans = thermal + "/Fans"
+  let supply_assembly = supplies + "/B" + "/Parts/catalog"
+  let battery_assembly = batteries + "/B" + "/Parts/catalog"
+  let fan_assembly = fans + "/B" + "/Parts/catalog"
   let next_fans = fans + "?$skip=2"
   let sensors = rack + "/Sensors"
   let logs = rack + "/LogServices"
   let environment = logs + "/environment"
   let entries = environment + "/Entries"
   Map([
+    (
+      supply_assembly,
+      {
+        "Id": "catalog",
+        "Assemblies@odata.count": 1,
+        "Assemblies": [
+          {
+            "MemberId": "0",
+            "Model": "Demo PSU FRU",
+            "PartNumber": "DEMO-PSU-FRU",
+            "BinaryDataURI": Json::string(supplies + "/B" + "/Parts/image"),
+          },
+        ],
+      },
+    ),
+    (
+      battery_assembly,
+      {
+        "Id": "catalog",
+        "Assemblies@odata.count": 1,
+        "Assemblies": [
+          {
+            "MemberId": "0",
+            "Model": "Demo battery FRU",
+            "PartNumber": "DEMO-BATTERY-FRU",
+            "BinaryDataURI": Json::string(batteries + "/B" + "/Parts/image"),
+          },
+        ],
+      },
+    ),
+    (
+      fan_assembly,
+      {
+        "Id": "catalog",
+        "Assemblies@odata.count": 1,
+        "Assemblies": [
+          {
+            "MemberId": "0",
+            "Model": "Demo fan FRU",
+            "PartNumber": "DEMO-FAN-FRU",
+            "BinaryDataURI": Json::string(fans + "/B" + "/Parts/image"),
+          },
+        ],
+      },
+    ),
     (
       cpu_assembly,
       {
@@ -427,6 +475,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "B",
         "PowerCapacityWatts": 1600,
+        "Assembly": link(supply_assembly),
         "Metrics": link(supply_metrics),
         "Status": { "State": "Enabled", "Health": "OK" },
       },
@@ -454,6 +503,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "B",
         "EnergyStorageType": "Battery",
         "ChargeState": "Charging",
+        "Assembly": link(battery_assembly),
         "Metrics": link(battery_metrics),
         "Links": {
           "Memory": [
@@ -599,6 +649,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       fans + "/B",
       {
         "Id": "B",
+        "Assembly": link(fan_assembly),
         "SpeedPercent": { "Reading": 42.5 },
         "Status": { "Health": "OK" },
       },

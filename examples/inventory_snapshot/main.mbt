@@ -511,6 +511,12 @@ async fn main {
           Missing | Null => ()
         }
       }
+      for supply in supplies {
+        let id = reported(supply.id)
+        print_component_assembly("PSU \{id} assembly", "  ", async fn() {
+          supply.assembly(client)
+        })
+      }
       for
         battery in context.members(client.list_batteries(power), battery => {
           Some(battery.resource)
@@ -540,6 +546,10 @@ async fn main {
           }
           Missing | Null => ()
         }
+        let id = battery.resource.id.unwrap_or("not reported")
+        print_component_assembly("Battery \{id} assembly", "    ", async fn() {
+          battery.assembly(client)
+        })
       }
     }
     if client.thermal_subsystem(chassis.resource) is Value(thermal) {
@@ -563,7 +573,8 @@ async fn main {
       }
       let inventory = client.list_fans(thermal)
       let health_by_uri : Map[String, String] = Map([])
-      for fan in context.members(inventory, fan => fan.resource) {
+      let fans = context.members(inventory, fan => fan.resource)
+      for fan in fans {
         let health = reported_health(fan.status)
         if fan.resource is Some(source) {
           health_by_uri[source.uri] = health
@@ -579,6 +590,12 @@ async fn main {
         health_by_uri,
         inventory.failures,
       )
+      for fan in fans {
+        let id = reported(fan.id)
+        print_component_assembly("Fan \{id} assembly", "  ", async fn() {
+          fan.assembly(client)
+        })
+      }
     }
     for
       sensor in context.members(chassis.sensors(client), sensor => {

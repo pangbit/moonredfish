@@ -1013,6 +1013,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestComputeStorageComponen
 python3 tools/test_packaged_inventory.py
 ```
 
+## Power and cooling assembly catalogs
+
+The pinned [standalone fan](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/fan.go#L169-L173),
+[power supply unit](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powersupply.go#L287-L291)
+and [battery](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/battery.go#L299-L303)
+can read their advertised Assembly resources. Both synthetic readers retain
+the distinct supplied part numbers and never request the binary image URI.
+The MoonRedfish legacy embedded power and thermal models make no guessed
+assembly request. The separate legacy GoFish `ThermalFan.Assembly` capability
+is not covered. The packaged example distinguishes catalogs from metrics.
+
+```sh
+moon test power_cooling_assembly_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerCoolingComponentAssembly$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

@@ -495,6 +495,7 @@ pub struct Battery {
   state_of_health_percent : Field[SensorReading]
   status : Field[Health]
 }
+pub async fn Battery::assembly(Self, Client) -> Field[Assembly]
 pub async fn Battery::metrics(Self, Client) -> Field[BatteryMetrics]
 pub async fn Battery::protected_memory(Self, Client) -> TypedCollection[Memory]
 pub fn Battery::protected_memory_links(Self) -> Field[Array[String]] raise RedfishError
@@ -1004,6 +1005,7 @@ pub struct Fan {
   speed_percent : Field[SensorReading]
   status : Field[Health]
 }
+pub async fn Fan::assembly(Self, Client) -> Field[Assembly]
 
 pub enum Field[T] {
   Missing
@@ -1424,6 +1426,7 @@ pub struct PowerSupply {
   last_power_output_watts : Field[Double]
   status : Field[Health]
 }
+pub async fn PowerSupply::assembly(Self, Client) -> Field[Assembly]
 pub async fn PowerSupply::metrics(Self, Client) -> Field[PowerSupplyMetrics]
 
 pub struct PowerSupplyMetrics {

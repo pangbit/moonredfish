@@ -132,3 +132,47 @@ pub async fn StorageController::assembly(
     Resource::assembly,
   )
 }
+
+///|
+/// Reads the assembly catalog explicitly declared by this battery.
+pub async fn Battery::assembly(
+  self : Battery,
+  client : Client,
+) -> Field[Assembly] {
+  client.linked_inventory_singleton(
+    self.resource,
+    "Assembly",
+    Resource::assembly,
+  )
+}
+
+///|
+/// Reads a modern fan's declared assembly catalog, not a legacy embedded fan.
+pub async fn Fan::assembly(self : Fan, client : Client) -> Field[Assembly] {
+  match self.resource {
+    None => Missing
+    Some(resource) =>
+      client.linked_inventory_singleton(
+        resource,
+        "Assembly",
+        Resource::assembly,
+      )
+  }
+}
+
+///|
+/// Reads a modern power supply's declared assembly catalog.
+pub async fn PowerSupply::assembly(
+  self : PowerSupply,
+  client : Client,
+) -> Field[Assembly] {
+  match self.resource {
+    None => Missing
+    Some(resource) =>
+      client.linked_inventory_singleton(
+        resource,
+        "Assembly",
+        Resource::assembly,
+      )
+  }
+}
