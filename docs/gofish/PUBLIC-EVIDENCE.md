@@ -2877,6 +2877,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestStoragePool(DeclaredCl
 python3 tools/test_packaged_inventory.py
 ```
 
+## Storage service default and class catalog
+
+[Swordfish StorageService v1.7.0](https://redfish.dmtf.org/schemas/swordfish/v1/StorageService.v1_7_0.json)
+defines an advertised catalog and a separate modern default declaration.
+MoonRedfish and the pinned [catalog getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storageservice.go#L303-L310)
+and [default getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storageservice.go#L350-L354)
+preserve readable catalog order, a full-URI 404, and expanded-first
+default reads. The reported default need not be the first entry, and
+an absent or null default does not use the deprecated nested property.
+The summary does not read policy lines or modify any selection.
+
+```sh
+moon test storage_service_class_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageService(SeparateDefaultAndClassCatalog|DefaultDoesNotChooseFromCatalogOrDeprecatedLink)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

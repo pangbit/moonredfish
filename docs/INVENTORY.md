@@ -1125,6 +1125,17 @@ the example displays only the summary version and URI.
 也不修改配置。快照只显示地址与版本。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#storage-pool-class-of-service-catalog)
 
+`storage_service.classes_of_service(client)` reads the service's
+own catalog independently of any pool. `default_class_of_service(client)`
+reads the modern top-level declaration, using expanded metadata once
+when supplied. Neither the catalog's first entry nor the deprecated
+`Links` form fills an absent default. The snapshot distinguishes the
+reported default from the supported class list without selecting a class.
+
+存储服务自己的等级目录独立于各池。默认级别只读现代顶层声明，已展开元数据先用一次，
+不以目录第一项或弃用的 `Links` 补齐；不选择或修改策略。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#storage-service-default-and-class-catalog)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

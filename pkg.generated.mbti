@@ -2680,6 +2680,9 @@ pub struct StorageService {
   storage_pools_uri : Field[String]
   volumes_uri : Field[String]
 }
+pub async fn StorageService::classes_of_service(Self, Client) -> TypedCollection[ClassOfService]
+pub fn StorageService::classes_of_service_uri(Self) -> Field[String] raise RedfishError
+pub async fn StorageService::default_class_of_service(Self, Client) -> Field[ClassOfService]
 pub async fn StorageService::drives(Self, Client) -> TypedCollection[Drive]
 pub async fn StorageService::metrics(Self, Client) -> Field[StorageServiceMetrics]
 pub async fn StorageService::storage_pools(Self, Client) -> TypedCollection[StoragePool]

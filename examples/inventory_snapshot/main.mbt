@@ -1173,6 +1173,25 @@ async fn main {
     println(
       "  declared_drives=\{reported(storage_service.drives_uri)} declared_storage_pools=\{reported(storage_service.storage_pools_uri)} declared_volumes=\{reported(storage_service.volumes_uri)}",
     )
+    try storage_service.default_class_of_service(client) catch {
+      error => println("  Service default class " + inventory_error(error))
+    } noraise {
+      Value(summary) =>
+        println(
+          "  Service default class \{summary.resource.uri} version=\{reported(summary.version)}",
+        )
+      Missing | Null => ()
+    }
+    try storage_service.classes_of_service(client) catch {
+      error => println("  Service classes " + inventory_error(error))
+    } noraise {
+      inventory =>
+        for summary in readable(inventory) {
+          println(
+            "  Service class \{summary.resource.uri} version=\{reported(summary.version)}",
+          )
+        }
+    }
     try storage_service.metrics(client) catch {
       error => println("  Service storage metrics " + inventory_error(error))
     } noraise {
