@@ -959,6 +959,32 @@ fn print_volume_nvme_format_report(
 }
 
 ///|
+fn print_drive_role_row(label : String, drive : @moonredfish.Drive) -> Unit {
+  println(
+    label +
+    "\{drive.resource.uri} block_bytes=\{reported(drive.block_size_bytes())} capacity_bytes=\{reported(drive.capacity_bytes)}",
+  ) catch {
+    error => println(label + drive.resource.uri + " " + inventory_error(error))
+  }
+}
+
+///|
+async fn print_root_volume_drive_role(
+  row_label : String,
+  error_label : String,
+  read : async () -> @moonredfish.TypedCollection[@moonredfish.Drive],
+) -> Unit {
+  try read() catch {
+    error => println(error_label + inventory_error(error))
+  } noraise {
+    inventory =>
+      for drive in readable(inventory, error_prefix=error_label) {
+        print_drive_role_row(row_label, drive)
+      }
+  }
+}
+
+///|
 fn print_volume_nvme_features(
   volume : @moonredfish.Volume,
   indent : String,
@@ -1781,6 +1807,16 @@ async fn main {
           volume in readable(inventory, error_prefix="  Root storage volumes: ") {
           println(
             "  Root storage volume \{volume.resource.uri} raid=\{reported(volume.raid_type)} capacity_bytes=\{reported(volume.capacity_bytes)}",
+          )
+          print_root_volume_drive_role(
+            "    Root volume member ",
+            "    Root volume member drives: ",
+            async fn() { volume.drives(client) },
+          )
+          print_root_volume_drive_role(
+            "    Root volume spare ",
+            "    Root volume dedicated spare drives: ",
+            async fn() { volume.dedicated_spare_drives(client) },
           )
         }
     }

@@ -130,7 +130,9 @@ unavailable dedicated spare. Each failure is labeled with its role and URI,
 and readable drives stay in their advertised order and role.
 The snapshot also covers the root's independent `Storage` collection: a
 member 404 does not hide the readable subsystems or the volume advertised by
-one of them. This is distinct from `StorageServices`, `StorageSystems` and
+one of them. That volume's declared drive members and dedicated spares are
+printed separately, even when one member's resource returns 404. This is
+distinct from `StorageServices`, `StorageSystems` and
 the storage listed by an individual computer system.
 In the two-page system storage
 collection, the middle subsystem returns HTTP 404. `system.storage(client)`

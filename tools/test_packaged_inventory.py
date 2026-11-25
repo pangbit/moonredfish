@@ -373,10 +373,17 @@ def check_inventory(output):
         'Root storage: failed to retrieve some items: [{"link":"/redfish/v1/Storage/catalog/unavailable","error":"HTTP 404"}]',
         "Root storage subsystem /redfish/v1/Storage/catalog/B health=OK rollup=Warning state=not reported",
         "  Root storage volume /redfish/v1/Storage/catalog/B/Luns/current/public raid=RAID5 capacity_bytes=3221225472",
+        '    Root volume member drives: failed to retrieve some items: [{"link":"/redfish/v1/Chassis/root-array/Drives/member-unavailable","error":"HTTP 404"}]',
+        "    Root volume member /redfish/v1/Chassis/root-array/Drives/B block_bytes=4096 capacity_bytes=2147483648",
+        "    Root volume member /redfish/v1/Chassis/root-array/Drives/A block_bytes=4096 capacity_bytes=2147483648",
+        "    Root volume spare /redfish/v1/Chassis/root-array/Drives/S block_bytes=4096 capacity_bytes=2147483648",
         "Root storage subsystem /redfish/v1/Storage/catalog/A health=Warning rollup=null state=not reported",
     ]
-    if [line for line in output.splitlines() if line.startswith(("Root storage", "  Root storage"))] != root_storage:
-        raise SystemExit("Unexpected root storage subsystems, failed member or declared volumes")
+    if (
+        [line for line in output.splitlines() if line.startswith(("Root storage", "  Root storage", "    Root volume"))] != root_storage
+        or "unrequested-array-drive" in output
+    ):
+        raise SystemExit("Unexpected root storage, declared volume or drive roles")
     storage_services = [
         'failed to retrieve some items: [{"link":"/redfish/v1/StorageServices/catalog/unavailable","error":"HTTP 404"}]',
         "Storage service /redfish/v1/StorageServices/catalog/B health=OK health_rollup=Warning",
@@ -1043,7 +1050,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 43:
+    if missing or output.count("failed to retrieve some items:") != 44:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

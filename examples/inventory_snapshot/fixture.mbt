@@ -26,6 +26,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let root_storage = "/redfish/v1/Storage/catalog"
   let root_storage_page = root_storage + "?cursor=next"
   let root_luns = root_storage + "/B/Luns/current"
+  let root_media = "/redfish/v1/Chassis/root-array/Drives"
   let storage_services = "/redfish/v1/StorageServices/catalog"
   let service_metrics = storage_services + "/B/Telemetry/current"
   let service_media = storage_services + "/B/Media"
@@ -1146,11 +1147,26 @@ fn inventory_snapshot() -> Map[String, Json] {
     (root_storage_page, collection([root_storage + "/A"])),
     (
       root_storage + "/B",
-      { "Id": "B", "Status": { "Health": "OK", "HealthRollup": "Warning" }, "Volumes": link(root_luns) },
+      {
+        "Id": "B", "Status": { "Health": "OK", "HealthRollup": "Warning" },
+        "Volumes": link(root_luns), "Drives": [link(root_media + "/unrequested-array-drive")],
+      },
     ),
     (root_storage + "/A", { "Id": "A", "Status": { "Health": "Warning", "HealthRollup": null } }),
     (root_luns, collection([root_luns + "/public"])),
-    (root_luns + "/public", { "Id": "public", "RAIDType": "RAID5", "CapacityBytes": 3221225472 }),
+    (
+      root_luns + "/public",
+      {
+        "Id": "public", "RAIDType": "RAID5", "CapacityBytes": 3221225472,
+        "Links": {
+          "Drives": [link(root_media + "/B"), link(root_media + "/member-unavailable"), link(root_media + "/A")],
+          "DedicatedSpareDrives": [link(root_media + "/S")],
+        },
+      },
+    ),
+    (root_media + "/B", { "Id": "B", "CapacityBytes": 2147483648, "BlockSizeBytes": 4096 }),
+    (root_media + "/A", { "Id": "A", "CapacityBytes": 2147483648, "BlockSizeBytes": 4096 }),
+    (root_media + "/S", { "Id": "S", "CapacityBytes": 2147483648, "BlockSizeBytes": 4096 }),
     (storage_systems, collection([storage_host])),
     (storage_host, { "Id": "host", "Model": "Demo storage host", "HostingRoles": ["StorageServer", "VendorStorage"], "Status": { "Health": "OK" } }),
     (systems, collection([systems + "/unavailable", system, peer])),

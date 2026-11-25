@@ -1327,10 +1327,14 @@ summaries in service order and failures keyed by URI. It is separate
 from an individual system's `Storage`, the `StorageServices` directory,
 and `StorageSystems` (storage-host systems). A subsystem's advertised
 `storage.volumes(client)` is an explicit, separate read. The offline
-snapshot shows that path without walking other subsystem links.
+snapshot then uses each displayed volume's own member and dedicated-spare
+declarations, and retains successful drives plus the failed URI with its
+role. It does not turn the storage subsystem's drive list into a volume
+membership list or walk other subsystem links.
 
 `client.list_root_storage(root)` 仅跟根的 `Storage` 目录，保留可读盘阵顺序和失败 URI；
-不混用系统内存储、`StorageServices` 或存储主机。读卷需要单独调用盘阵明示的接口。
+不混用系统内存储、`StorageServices` 或存储主机。读卷需要单独调用盘阵明示的接口；
+只按卷各自声明的成员与专用热备读取，成员 404 不移入其他角色。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-root-storage-and-volume-inventory)
 
 `client.list_storage_services(root)` lists advertised Swordfish storage
