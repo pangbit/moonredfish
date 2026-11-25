@@ -1832,6 +1832,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestSwordfishPool(Allocate
 python3 tools/test_packaged_inventory.py
 ```
 
+## Swordfish pool reported metrics
+
+[Swordfish StoragePoolMetrics v1.1.0](https://redfish.dmtf.org/schemas/swordfish/v1/StoragePoolMetrics.v1_1_0.json)
+specifies four nullable integer lifetime I/O error counts and three current
+integer savings fields in bytes. [GoFish v0.27.0 StoragePool.Metrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storagepool.go#L467-L470)
+and MoonRedfish both return an expanded reading once before fetching the
+link. The pinned 64-bit check preserves counts `9007199254740993` and
+`9007199254740992`. The current savings are not added or interpreted as
+usable capacity. The typed view leaves nested I/O statistics and the three
+count fields defined as Swordfish `number` but GoFish `*int` in raw JSON.
+It does not substitute older pool-level statistics or invoke any action.
+
+```sh
+moon test storage_pool_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestSwordfishPool(ReportedMetrics|InlineReportedMetrics)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

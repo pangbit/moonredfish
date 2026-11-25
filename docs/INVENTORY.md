@@ -784,6 +784,19 @@ Missing or null declarations cause no request; nothing is allocated.
 保留卷的完整 URI 和失败成员，不跟踪磁盘或其他关联，不执行卷分配。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-pool-allocated-volumes)
 
+`pool.metrics(client)` reads the selected pool's declared metrics, preferring
+an already expanded response once before obtaining the linked resource.
+The typed view keeps lifetime correctable/uncorrectable read and write errors
+separate from the current reported compression, deduplication and
+thin-provisioning byte savings. These are observations, not rates or sums.
+Other count properties and nested I/O statistics remain raw; the reader
+does not consult deprecated pool-level statistics or perform an action.
+
+`pool.metrics(client)` 只读取该池明示的指标；有内联结果时先用一次，再读取其声明链接。
+分别报告读写可纠正、不可纠正的累计错误，以及当前压缩、去重和精简配置各自节省的字节数，
+不计算差值、速率或总和。不读取旧池级统计补值，不执行动作。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-pool-reported-metrics)
+
 `client.list_message_registry_files(root)` reads the advertised registry
 locator resources. The registry name and version text, languages and
 colocated, publication and archive locations are shown without selecting a

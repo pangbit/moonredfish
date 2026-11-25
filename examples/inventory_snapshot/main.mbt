@@ -840,6 +840,20 @@ async fn main {
         Missing => println("    capacity not reported")
         Null => println("    capacity null")
       }
+      try pool.metrics(client) catch {
+        error => println("    Pool metrics " + inventory_error(error))
+      } noraise {
+        Value(metrics) => {
+          println("    Pool metrics " + metrics.resource.uri)
+          println(
+            "      lifetime_correctable_reads=\{reported(metrics.correctable_io_read_error_count)} lifetime_correctable_writes=\{reported(metrics.correctable_io_write_error_count)} lifetime_uncorrectable_reads=\{reported(metrics.uncorrectable_io_read_error_count)} lifetime_uncorrectable_writes=\{reported(metrics.uncorrectable_io_write_error_count)}",
+          )
+          println(
+            "      compression_saved_bytes=\{reported(metrics.compression_savings_bytes)} dedup_saved_bytes=\{reported(metrics.deduplication_savings_bytes)} thin_provisioning_saved_bytes=\{reported(metrics.thin_provisioning_savings_bytes)}",
+          )
+        }
+        Missing | Null => ()
+      }
       let allocated = pool.allocated_volumes_uri()
       println("    declared_allocated_volumes=\{reported(allocated)}")
       if allocated is Value(_) {

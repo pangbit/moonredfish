@@ -15,6 +15,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let service_exports = storage_services + "/B/Exports"
   let service_pools = storage_services + "/B/Pools"
   let pool_volumes = service_pools + "/B/Allocated"
+  let pool_metrics = service_pools + "/B/Telemetry/live"
   let registries = "/redfish/v1/Registries/catalog"
   let job_service = "/redfish/v1/JobService"
   let jobs = job_service + "/History/current"
@@ -307,6 +308,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       service_pools + "/B",
       {
         "Id":"B", "Status":{"Health":"Warning"}, "AllocatedVolumes":link(pool_volumes),
+        "Metrics":link(pool_metrics),
         "Capacity": {
           "Data": {"AllocatedBytes":1073741824, "ConsumedBytes":536870912, "GuaranteedBytes":0, "ProvisionedBytes":null},
           "Metadata": {"ConsumedBytes":32}, "Snapshot":null, "IsThinProvisioned":false,
@@ -314,6 +316,14 @@ fn inventory_snapshot() -> Map[String, Json] {
       },
     ),
     (service_pools + "/A", {"Id":"A", "Capacity":null, "AllocatedVolumes":null}),
+    (
+      pool_metrics,
+      {
+        "Id":"pool-live", "CorrectableIOReadErrorCount":3, "CorrectableIOWriteErrorCount":0,
+        "UncorrectableIOReadErrorCount":null, "CompressionSavingsBytes":1024,
+        "DeduplicationSavingsBytes":64, "ThinProvisioningSavingsBytes":0,
+      },
+    ),
     (
       pool_volumes,
       {

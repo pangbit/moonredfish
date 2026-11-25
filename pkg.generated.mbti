@@ -790,6 +790,7 @@ pub async fn Client::get_signature(Self, String) -> Signature
 pub async fn Client::get_simple_storage(Self, String) -> SimpleStorage
 pub async fn Client::get_storage_controller_metrics(Self, String) -> StorageControllerMetrics
 pub async fn Client::get_storage_pool(Self, String) -> StoragePool
+pub async fn Client::get_storage_pool_metrics(Self, String) -> StoragePoolMetrics
 pub async fn Client::get_storage_service(Self, String) -> StorageService
 pub async fn Client::get_task(Self, String) -> Task
 pub async fn Client::get_task_service(Self, String) -> TaskService
@@ -2048,6 +2049,7 @@ pub fn Resource::storage(Self) -> Storage raise RedfishError
 pub fn Resource::storage_controller(Self) -> StorageController raise RedfishError
 pub fn Resource::storage_controller_metrics(Self) -> StorageControllerMetrics raise RedfishError
 pub fn Resource::storage_pool(Self) -> StoragePool raise RedfishError
+pub fn Resource::storage_pool_metrics(Self) -> StoragePoolMetrics raise RedfishError
 pub fn Resource::storage_service(Self) -> StorageService raise RedfishError
 pub fn Resource::string(Self, String) -> String?
 pub fn Resource::strip_etag_quotes(Self, Bool) -> Unit
@@ -2266,12 +2268,24 @@ pub struct StoragePool {
 }
 pub async fn StoragePool::allocated_volumes(Self, Client) -> TypedCollection[Volume]
 pub fn StoragePool::allocated_volumes_uri(Self) -> Field[String] raise RedfishError
+pub async fn StoragePool::metrics(Self, Client) -> Field[StoragePoolMetrics]
 
 pub struct StoragePoolCapacity {
   data : Field[StorageCapacityInfo]
   metadata : Field[StorageCapacityInfo]
   snapshot : Field[StorageCapacityInfo]
   is_thin_provisioned : Field[Bool]
+}
+
+pub struct StoragePoolMetrics {
+  resource : Resource
+  correctable_io_read_error_count : Field[Int64]
+  correctable_io_write_error_count : Field[Int64]
+  uncorrectable_io_read_error_count : Field[Int64]
+  uncorrectable_io_write_error_count : Field[Int64]
+  compression_savings_bytes : Field[Int64]
+  deduplication_savings_bytes : Field[Int64]
+  thin_provisioning_savings_bytes : Field[Int64]
 }
 
 pub struct StorageService {
