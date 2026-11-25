@@ -895,6 +895,7 @@ pub struct DriveMetrics {
   lifetime_start_datetime : Field[String]
   power_on_hours : Field[Double]
 }
+pub fn DriveMetrics::nvme_smart(Self) -> Field[NvmeSmartMetrics] raise RedfishError
 
 pub struct EnrollmentState {
   last_operation : Field[String]
@@ -1226,6 +1227,46 @@ pub struct NetworkAdapter {
   status : Field[Health]
 }
 pub async fn NetworkAdapter::ports(Self, Client) -> TypedCollection[Port]
+
+pub struct NvmeEnduranceGroupWarnings {
+  namespaces_read_only : Field[Bool]
+  reliability_degraded : Field[Bool]
+  spare_capacity_under_threshold : Field[Bool]
+}
+
+pub struct NvmeSmartCriticalWarnings {
+  media_read_only : Field[Bool]
+  subsystem_degraded : Field[Bool]
+  pmr_unreliable : Field[Bool]
+  power_backup_failed : Field[Bool]
+  spare_capacity_worn_out : Field[Bool]
+}
+
+pub struct NvmeSmartMetrics {
+  available_spare_percent : Field[Double]
+  available_spare_threshold_percent : Field[Double]
+  percentage_used : Field[Double]
+  composite_temperature_celsius : Field[Double]
+  power_on_hours : Field[Double]
+  controller_busy_time_minutes : Field[Int64]
+  critical_composite_temperature_minutes : Field[Int64]
+  warning_composite_temperature_minutes : Field[Int64]
+  data_units_read : Field[Int64]
+  data_units_written : Field[Int64]
+  host_read_commands : Field[Int64]
+  host_write_commands : Field[Int64]
+  media_and_data_integrity_errors : Field[Int64]
+  error_information_log_entries : Field[Int64]
+  power_cycles : Field[Int64]
+  thermal_management_temp1_time_seconds : Field[Int64]
+  thermal_management_temp1_transitions : Field[Int64]
+  thermal_management_temp2_time_seconds : Field[Int64]
+  thermal_management_temp2_transitions : Field[Int64]
+  unsafe_shutdowns : Field[Int64]
+  temperature_sensors_celsius : Field[Array[Field[Double]]]
+  critical_warnings : Field[NvmeSmartCriticalWarnings]
+  endurance_group_warnings : Field[NvmeEnduranceGroupWarnings]
+}
 
 pub struct OneTimePasscode {
   enabled : Field[Bool]
@@ -1696,6 +1737,7 @@ pub struct StorageControllerMetrics {
   state_change_count : Field[Int64]
   lifetime_start_datetime : Field[String]
 }
+pub fn StorageControllerMetrics::nvme_smart(Self) -> Field[NvmeSmartMetrics] raise RedfishError
 
 pub struct SystemInfo {
   resource : Resource

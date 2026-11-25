@@ -843,8 +843,8 @@ drive error counts and block counters above 2⁵³, including 9,223,372,036,854,
 KiB read, without rounding. MoonRedfish retains missing/null, rejects overflow and
 non-integral counters, and does not derive throughput. The packaged fixture
 reports one metrics result for a disk also listed under PCIe and RAID, followed
-by a separate metrics 404 for an otherwise readable shelf drive. NVMe-specific
-metrics remain raw.
+by a separate metrics 404 for an otherwise readable shelf drive. The separate
+[SMART check](#embedded-nvme-smart) covers optional NVMe-specific fields.
 [GoFish v0.27.0 Drive.Metrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/drive.go#L794-L797)
 
 ```sh
@@ -901,6 +901,25 @@ sum across DIMMs, fabricate a missing period or clear any counters.
 ```sh
 moon test memory_metrics_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestMemoryModuleMetricsInventory$' .
+python3 tools/test_packaged_inventory.py
+```
+
+## Embedded NVMe SMART
+
+[Redfish StorageControllerMetrics v1.1.0](https://redfish.dmtf.org/schemas/v1/StorageControllerMetrics.v1_1_0.json)
+defines the embedded SMART object shared by storage controllers and physical
+drives. Both readers preserve an explicit 112.5% wear estimate, exact integral
+data-unit counts greater than 2⁵³, the ordered temperatures 55.25 °C, null and
+0 °C, and the device and endurance-group warning values. The trace contains only
+the declared drive and controller metrics reads, not any extra SMART request.
+The MoonRedfish accessor independently checks missing, null, false and malformed
+values without invalidating generic metrics. The packaged snapshot reports drive
+and controller observations separately and does not infer health from wear.
+[GoFish v0.27.0 NVMeSMARTMetrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storagecontrollermetrics.go#L84-L195)
+
+```sh
+moon test nvme_smart_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestEmbeddedNvmeSMARTMetrics$' .
 python3 tools/test_packaged_inventory.py
 ```
 

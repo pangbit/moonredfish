@@ -316,7 +316,7 @@ For a physical drive from a storage, volume or PCIe inventory,
 The cumulative read and write counters are kibibytes, not transfer rates.
 Error counts and byte counters use exact signed 64-bit integers; a zero counter
 is not a null or missing counter. Elapsed power-on hours may be fractional.
-`NVMeSMART` stays in the original JSON. The snapshot example reads metrics
+`NVMeSMART` can be decoded separately as described below. The snapshot example reads metrics
 once per drive URI even when inventory also finds it through a RAID volume.
 
 `drive.metrics(client)` 仅跟随物理盘声明的指标链接。累计读写量以 KiB 表示，不等于传输速率。
@@ -328,12 +328,25 @@ to follow that controller's advertised metrics resource. ECC and parity counts
 describe controller memory, not attached drive media. State-change count is
 the reported number of changes and does not replace the controller's current
 `Status.State`. Counters keep exact signed 64-bit values and distinguish
-missing, null and zero. If firmware reports NVMe SMART data, it stays in the
-resource JSON; these reads do not reset counters.
+missing, null and zero. Embedded NVMe SMART data remains available without
+another request. These reads do not reset counters.
 
 `controller.metrics(client)` 仅跟随控制器明确声明的链接。ECC、奇偶校验计数属于控制器
 内存，不与磁盘介质错误合并；状态切换次数也不替代当前状态。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#storage-controller-counters)
+
+Call `metrics.nvme_smart()` on a drive or controller metrics result to decode
+its optional embedded `NVMeSMART` object locally. Its counters use exact signed
+64-bit integers. NVMe data units are not raw bytes and are not converted.
+The sensor array retains order and null slots. Device-critical flags and
+endurance-group flags stay separate. Reported `PercentageUsed` can exceed
+100%; it is a wear estimate, not proof of failure. A malformed SMART field
+raises only when decoding SMART, so it does not discard generic counters.
+
+磁盘和控制器的 `metrics.nvme_smart()` 只解析各自已获取的数据，不再次发请求。
+保留精确整数、温度数组的 null 占位，以及设备和耐久组各自的告警。已用寿命百分比可超过
+100%，不以此单独判定故障，也不把 NVMe 数据单元当作原始字节。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#embedded-nvme-smart)
 
 For physical containment, call `system.chassis_links()` on each system from
 `list_systems(root)`. It reads the declared `Links.Chassis` URIs from that

@@ -16,7 +16,7 @@ pub struct DriveMetrics {
 }
 
 ///|
-/// Decodes selected counters; NVMe-specific metrics remain in the resource JSON.
+/// Decodes generic counts. Use nvme_smart to read the optional embedded SMART metrics.
 pub fn Resource::drive_metrics(
   self : Resource,
 ) -> DriveMetrics raise RedfishError {

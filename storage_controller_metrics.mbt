@@ -11,7 +11,7 @@ pub struct StorageControllerMetrics {
 }
 
 ///|
-/// Decodes exact controller counters; NVMeSMART remains in the original JSON.
+/// Decodes exact controller counters. Use nvme_smart for embedded SMART metrics.
 pub fn Resource::storage_controller_metrics(
   self : Resource,
 ) -> StorageControllerMetrics raise RedfishError {

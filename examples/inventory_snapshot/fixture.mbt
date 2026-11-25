@@ -195,6 +195,11 @@ fn inventory_snapshot() -> Map[String, Json] {
         "ReadIOKiBytes": 204800,
         "WriteIOKiBytes": 102400,
         "PowerOnHours": 341.5,
+        "NVMeSMART": {
+          "PercentageUsed": 112.5,
+          "AvailableSparePercent": 7.5,
+          "MediaAndDataIntegrityErrors": 0,
+        },
       },
     ),
     (
@@ -224,6 +229,11 @@ fn inventory_snapshot() -> Map[String, Json] {
         "UncorrectableParityErrorCount": null,
         "StateChangeCount": 3,
         "LifetimeStartDateTime": "2025-01-01T00:00:00Z",
+        "NVMeSMART": {
+          "PercentageUsed": 2,
+          "AvailableSparePercent": 99,
+          "MediaAndDataIntegrityErrors": 3,
+        },
       },
     ),
     (chassis, collection([chassis + "/unavailable", bay, shared, rack])),

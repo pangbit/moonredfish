@@ -64,6 +64,21 @@ fn print_redundancy_groups(
 }
 
 ///|
+fn print_nvme_smart(
+  read : () -> @moonredfish.Field[@moonredfish.NvmeSmartMetrics] raise @moonredfish.RedfishError,
+) -> Unit {
+  try read() catch {
+    _ => println("  NVMe SMART malformed")
+  } noraise {
+    Value(smart) =>
+      println(
+        "  NVMe SMART percent_used=\{reported(smart.percentage_used)} available_spare_percent=\{reported(smart.available_spare_percent)} media_errors=\{reported(smart.media_and_data_integrity_errors)}",
+      )
+    Missing | Null => ()
+  }
+}
+
+///|
 fn[T] record_once(
   items : Array[T],
   seen : Map[String, Bool],
@@ -255,6 +270,7 @@ async fn main {
         println(
           "  bad_blocks=\{reported(metrics.bad_block_count)} correctable_read_errors=\{reported(metrics.correctable_read_error_count)} uncorrectable_write_errors=\{reported(metrics.uncorrectable_write_error_count)}",
         )
+        print_nvme_smart(() => metrics.nvme_smart())
       }
       Missing | Null => ()
     }
@@ -272,6 +288,7 @@ async fn main {
         println(
           "  correctable_parity=\{reported(metrics.correctable_parity_error_count)} uncorrectable_parity=\{reported(metrics.uncorrectable_parity_error_count)} state_changes=\{reported(metrics.state_change_count)}",
         )
+        print_nvme_smart(() => metrics.nvme_smart())
       }
       Missing | Null => ()
     }

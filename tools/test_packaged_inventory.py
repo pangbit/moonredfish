@@ -108,6 +108,7 @@ def check_inventory(output):
         drive_metrics[0],
         "  read_KiB=204800 write_KiB=102400 power_on_hours=341.5",
         "  bad_blocks=0 correctable_read_errors=7 uncorrectable_write_errors=null",
+        "  NVMe SMART percent_used=112.5 available_spare_percent=7.5 media_errors=0",
     ]
     if observed != drive_metrics or "\n".join(counter_lines) not in output:
         raise SystemExit("Unexpected drive metrics, counters or duplicate reads by drive URI")
@@ -116,6 +117,7 @@ def check_inventory(output):
         f"Controller metrics {controller} via {controller}/Telemetry/errors",
         "  correctable_ECC=19 uncorrectable_ECC=0",
         "  correctable_parity=2 uncorrectable_parity=null state_changes=3",
+        "  NVMe SMART percent_used=2 available_spare_percent=99 media_errors=3",
     ]
     if output.count(controller_metrics[0]) != 1 or "\n".join(controller_metrics) not in output:
         raise SystemExit("Unexpected controller counters or duplicate metrics report")
