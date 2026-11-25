@@ -1008,6 +1008,15 @@ async fn main {
     }
     context.record(system.resource.uri, "read")
     println("System " + system.resource.uri)
+    try system.managing_manager_uris() catch {
+      error => println("  Managing managers " + inventory_error(error))
+    } noraise {
+      Value(paths) =>
+        for path in paths {
+          println("  Declared managing manager " + path)
+        }
+      Missing | Null => ()
+    }
     match system.chassis_links() {
       Missing => println("  Chassis links not reported")
       Null => println("  Chassis links null")
@@ -1396,6 +1405,15 @@ async fn main {
           println("  Declared by system " + system)
         }
       None => println("  No readable system declared this chassis")
+    }
+    try chassis.managing_manager_uris() catch {
+      error => println("  Managing managers " + inventory_error(error))
+    } noraise {
+      Value(paths) =>
+        for path in paths {
+          println("  Declared managing manager " + path)
+        }
+      Missing | Null => ()
     }
     try chassis.contained_manager_uris() catch {
       error => println("  Contained managers " + inventory_error(error))

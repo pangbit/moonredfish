@@ -2334,6 +2334,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestManager(ExplicitPhysic
 python3 tools/test_packaged_inventory.py
 ```
 
+## System and chassis managing peers
+
+[DMTF ComputerSystem v1.25.0](https://redfish.dmtf.org/schemas/v1/ComputerSystem.v1_25_0.json)
+and [DMTF Chassis v1.27.0](https://redfish.dmtf.org/schemas/v1/Chassis.v1_27_0.json)
+define each resource's declared `Links.ManagedBy` array. MoonRedfish and
+[GoFish system](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/computersystem.go#L1396-L1400)
+and [chassis](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/chassis.go#L891-L895)
+readers retain separate declaration order and a middle manager's 404 by
+full URI, without reading diagnostics, physical placement or reverse
+associations. Missing, null and explicitly empty arrays issue no GET;
+the MoonRedfish URI view distinguishes the three. The packaged report
+prints only each resource's own declaration.
+
+```sh
+moon test resource_managing_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(SystemAndChassisDeclareManagingPeers|ManagingPeersDoNotUsePhysicalLocation)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

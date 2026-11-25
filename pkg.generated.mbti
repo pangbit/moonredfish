@@ -680,6 +680,8 @@ pub async fn ChassisInfo::contained_managers(Self, Client) -> TypedCollection[Ma
 pub fn ChassisInfo::cooling_unit_links(Self) -> Field[Array[String]] raise RedfishError
 pub async fn ChassisInfo::cooling_units(Self, Client) -> TypedCollection[CoolingUnit]
 pub async fn ChassisInfo::leak_detectors(Self, Client) -> TypedCollection[LeakDetector]
+pub fn ChassisInfo::managing_manager_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn ChassisInfo::managing_managers(Self, Client) -> TypedCollection[ManagerInfo]
 pub async fn ChassisInfo::network_adapters(Self, Client) -> TypedCollection[NetworkAdapter]
 pub async fn ChassisInfo::pcie_devices(Self, Client) -> TypedCollection[PCIeDevice]
 pub async fn ChassisInfo::sensors(Self, Client) -> TypedCollection[Sensor]
@@ -2561,6 +2563,8 @@ pub struct SystemInfo {
   total_persistent_memory_gib : Field[Double]
 }
 pub fn SystemInfo::chassis_links(Self) -> Field[Array[String]] raise RedfishError
+pub fn SystemInfo::managing_manager_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn SystemInfo::managing_managers(Self, Client) -> TypedCollection[ManagerInfo]
 pub async fn SystemInfo::memory(Self, Client) -> TypedCollection[Memory]
 pub async fn SystemInfo::pcie_devices(Self, Client) -> TypedCollection[PCIeDevice]
 pub async fn SystemInfo::pcie_functions(Self, Client) -> TypedCollection[PCIeFunction]

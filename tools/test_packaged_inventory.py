@@ -89,6 +89,18 @@ def check_inventory(output):
         re.MULTILINE,
     ) or output.count("  Declared contained manager ") != 1:
         raise SystemExit("Unexpected manager physical containment output")
+    managing_peer = "  Declared managing manager /redfish/v1/Managers/demo"
+    if (
+        "System /redfish/v1/Systems/node\n" + managing_peer + "\n" not in output
+        or not re.search(
+            r"^Chassis /redfish/v1/Chassis/rack health=OK\n(?:  [^\n]*\n)*"
+            + re.escape(managing_peer) + r"$",
+            output,
+            re.MULTILINE,
+        )
+        or output.count("  Declared managing manager ") != 2
+    ):
+        raise SystemExit("Unexpected per-resource managing declarations")
     manager_diagnostics = [
         "Manager diagnostics /redfish/v1/Managers/demo/Telemetry/diagnostics",
         "  service_root_uptime_s=3600.25 free_storage_KiB=524288",

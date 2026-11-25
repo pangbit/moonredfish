@@ -84,3 +84,43 @@ pub async fn ChassisInfo::contained_managers(
     Resource::manager_info,
   )
 }
+
+///|
+/// Returns this system's reported managing peers without reading their resources.
+pub fn SystemInfo::managing_manager_uris(
+  self : SystemInfo,
+) -> Field[Array[String]] raise RedfishError {
+  manager_inventory_link_uris(self.resource, "ManagedBy")
+}
+
+///|
+/// Reads only managers in the system's declared ManagedBy array.
+pub async fn SystemInfo::managing_managers(
+  self : SystemInfo,
+  client : Client,
+) -> TypedCollection[ManagerInfo] {
+  client.get_objects(
+    self.managing_manager_uris().value().unwrap_or([]),
+    Resource::manager_info,
+  )
+}
+
+///|
+/// Returns reported managing peers, independently of physically contained ones.
+pub fn ChassisInfo::managing_manager_uris(
+  self : ChassisInfo,
+) -> Field[Array[String]] raise RedfishError {
+  manager_inventory_link_uris(self.resource, "ManagedBy")
+}
+
+///|
+/// Reads only managers in the chassis's declared ManagedBy array.
+pub async fn ChassisInfo::managing_managers(
+  self : ChassisInfo,
+  client : Client,
+) -> TypedCollection[ManagerInfo] {
+  client.get_objects(
+    self.managing_manager_uris().value().unwrap_or([]),
+    Resource::manager_info,
+  )
+}

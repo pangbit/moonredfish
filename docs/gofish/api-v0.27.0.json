@@ -848,6 +848,11 @@
       "summary": "PUBLIC-EVIDENCE.md#manager-physical-chassis-placement",
       "review": "../INVENTORY.md",
       "scope": "Separately declared physical manager locations and contained managers; exact URI and scoped reads only"
+    },
+    "readonly-166": {
+      "summary": "PUBLIC-EVIDENCE.md#system-and-chassis-managing-peers",
+      "review": "../INVENTORY.md",
+      "scope": "Independently declared system and chassis managing peers; no location, reverse inference or recursive reads"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -873,8 +878,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9671,
-      "P": 1909
+      "U": 9669,
+      "P": 1911
     }
   },
   "files": [
@@ -2887,7 +2892,7 @@
       {"kind": "method", "name": "*Chassis.GetSupportedResetTypes", "signature": "func() ([]ResetType, error)", "line": 766, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Chassis.LeakDetectors", "signature": "func() ([]*LeakDetector, error)", "line": 979, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::leak_detectors; ChassisInfo::leak_detectors", "evidence": "readonly-100"},
       {"kind": "method", "name": "*Chassis.LogServices", "signature": "func() ([]*LogService, error)", "line": 987, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::log_services, Client::list_log_services", "evidence": "readonly-64"},
-      {"kind": "method", "name": "*Chassis.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 892, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Chassis.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 892, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ChassisInfo.managing_managers and ChassisInfo.managing_manager_uris", "evidence": "readonly-166"},
       {"kind": "method", "name": "*Chassis.ManagersInChassis", "signature": "func() ([]*Manager, error)", "line": 897, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ChassisInfo.contained_managers and ChassisInfo.contained_manager_uris", "evidence": "readonly-165"},
       {"kind": "method", "name": "*Chassis.MediaControllers", "signature": "func() ([]*MediaController, error)", "line": 995, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Chassis.Memory", "signature": "func() ([]*Memory, error)", "line": 1003, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -3451,7 +3456,7 @@
       {"kind": "method", "name": "*ComputerSystem.GraphicsControllers", "signature": "func() ([]*GraphicsController, error)", "line": 1468, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*ComputerSystem.HostingComputerSystem", "signature": "func() (*ComputerSystem, error)", "line": 1389, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*ComputerSystem.LogServices", "signature": "func() ([]*LogService, error)", "line": 1476, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::log_services, Client::list_log_services", "evidence": "readonly-64"},
-      {"kind": "method", "name": "*ComputerSystem.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 1397, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*ComputerSystem.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 1397, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "SystemInfo.managing_managers and SystemInfo.managing_manager_uris", "evidence": "readonly-166"},
       {"kind": "method", "name": "*ComputerSystem.Memory", "signature": "func() ([]*Memory, error)", "line": 1484, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::memory, SystemInfo::memory", "evidence": "readonly-59"},
       {"kind": "method", "name": "*ComputerSystem.MemoryDomains", "signature": "func() ([]*MemoryDomain, error)", "line": 1492, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*ComputerSystem.NetworkInterfaces", "signature": "func() ([]*NetworkInterface, error)", "line": 1500, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
