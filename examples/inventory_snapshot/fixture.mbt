@@ -977,6 +977,10 @@ fn inventory_snapshot() -> Map[String, Json] {
           "RXUnicastFrames":30,"TXUnicastFrames":20,"RXMulticastFrames":4,"TXMulticastFrames":5,
           "RXDiscards":2,"TXDiscards":null,"RXFCSErrors":0,
         },
+        "Transceivers":[
+          {"RXInputPowerMilliWatts":0.375,"TXOutputPowerMilliWatts":0.65,"TXBiasCurrentMilliAmps":7.25,"SupplyVoltage":3.31,"WavelengthNanometers":"01310.0"},
+          {"RXInputPowerMilliWatts":null,"TXOutputPowerMilliWatts":0,"SupplyVoltage":3.28},
+        ],
       },
     ),
     (

@@ -1288,6 +1288,18 @@ async fn main {
               }
               Missing | Null => ()
             }
+            try metrics.transceivers() catch {
+              error =>
+                println("    Port transceivers " + inventory_error(error))
+            } noraise {
+              Value(transceivers) =>
+                for index, transceiver in transceivers {
+                  println(
+                    "    Transceiver index=\{index} rx_input_mW=\{reported(transceiver.rx_input_power_milliwatts)} tx_output_mW=\{reported(transceiver.tx_output_power_milliwatts)} tx_bias_mA=\{reported(transceiver.tx_bias_current_milliamps)} supply_V=\{reported(transceiver.supply_voltage)} wavelength_nm=\{reported(transceiver.wavelength_nanometers)}",
+                  )
+                }
+              Missing | Null => ()
+            }
           }
           Missing | Null => ()
         }

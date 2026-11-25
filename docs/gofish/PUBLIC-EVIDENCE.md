@@ -2039,6 +2039,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedPortNetworking
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported port transceiver totals
+
+[DMTF PortMetrics v1.8.1 Transceivers](https://redfish.dmtf.org/schemas/v1/PortMetrics.v1_8_1.json)
+specifies power in mW, TX bias current in mA, supply voltage in V and
+wavelength as optional nm text. MoonRedfish and
+[GoFish v0.27.0 Transceiver](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/portmetrics.go#L472-L503)
+retain original array order, fractional measurements and wavelength
+`01310.0`. The MoonRedfish view distinguishes missing values, explicit
+null and reported zero. It decodes the already reported nested array,
+does not visit transceiver links, and does not derive totals or
+convert units from lane observations.
+
+```sh
+moon test port_transceiver_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedPortTransceiverTotals$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

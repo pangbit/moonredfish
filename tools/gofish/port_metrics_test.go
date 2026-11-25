@@ -121,3 +121,44 @@ func TestReportedPortNetworkingCounters(t *testing.T) {
 		t.Fatalf("unexpected discard presence or extra lookup: %+v %v", net, f.calls)
 	}
 }
+
+func TestReportedPortTransceiverTotals(t *testing.T) {
+	const port = "/redfish/v1/Chassis/rack/NetworkAdapters/0/Ports/0"
+	const metric = port + "/Telemetry/wire"
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+		port: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{"Metrics":{"@odata.id":%q}}`, metric)),
+		metric: driveVolumeReply(http.StatusOK, `{
+			"RXBytes":1048576,"Transceivers":[
+				{"RXInputPowerMilliWatts":0.375,"TXOutputPowerMilliWatts":0.65,"TXBiasCurrentMilliAmps":7.25,
+				"SupplyVoltage":3.31,"WavelengthNanometers":"01310.0","ByLane":[{"LaneId":0,"RXInputPowerMilliWatts":0.125}]},
+				{"RXInputPowerMilliWatts":null,"TXOutputPowerMilliWatts":0.0,"SupplyVoltage":3.28}
+			]
+		}`),
+	}}
+	owner, err := schemas.GetPort(f, port)
+	if err != nil {
+		t.Fatal(err)
+	}
+	value, err := owner.Metrics()
+	if err != nil || value == nil || len(value.Transceivers) != 2 || value.RXBytes == nil || *value.RXBytes != 1048576 {
+		t.Fatalf("unexpected transceiver list or base counter: %+v %v", value, err)
+	}
+	first, second := value.Transceivers[0], value.Transceivers[1]
+	for _, v := range []struct {
+		actual *float64
+		want   float64
+	}{
+		{first.RXInputPowerMilliWatts, 0.375}, {first.TXOutputPowerMilliWatts, 0.65},
+		{first.TXBiasCurrentMilliAmps, 7.25}, {first.SupplyVoltage, 3.31},
+		{second.TXOutputPowerMilliWatts, 0.0}, {second.SupplyVoltage, 3.28},
+	} {
+		if v.actual == nil || *v.actual != v.want {
+			t.Fatalf("unexpected reported measurements: %+v", value.Transceivers)
+		}
+	}
+	if first.WavelengthNanometers != "01310.0" || second.WavelengthNanometers != "" ||
+		second.RXInputPowerMilliWatts != nil || second.TXBiasCurrentMilliAmps != nil ||
+		!slices.Equal(f.calls, []string{port, metric}) {
+		t.Fatalf("unexpected transceiver spelling, presence or extra lookup: %+v %v", value, f.calls)
+	}
+}

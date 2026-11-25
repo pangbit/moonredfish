@@ -92,6 +92,8 @@ def check_inventory(output):
         "    rx_bytes=262144 tx_bytes=131072 rx_errors=0 tx_errors=null",
         "    rx_frames=42 tx_frames=31 rx_discards=2 tx_discards=null rx_fcs_errors=0",
         "    rx_unicast_frames=30 tx_unicast_frames=20 rx_multicast_frames=4 tx_multicast_frames=5 rx_broadcast_frames=4 tx_broadcast_frames=1",
+        "    Transceiver index=0 rx_input_mW=0.375 tx_output_mW=0.65 tx_bias_mA=7.25 supply_V=3.31 wavelength_nm=01310.0",
+        "    Transceiver index=1 rx_input_mW=null tx_output_mW=0 tx_bias_mA=not reported supply_V=3.28 wavelength_nm=not reported",
     ]
     if "\n".join(adapter_metrics) + "\n" not in output:
         raise SystemExit("Unexpected reported adapter, host bus or NC-SI metrics")

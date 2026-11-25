@@ -1507,6 +1507,16 @@ the port's byte and error totals. RDMA and protocol-specific data remain raw.
 也不附加请求；RDMA 和协议专有字段仍保留原始数据。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#physical-port-networking-counters)
 
+`metrics.transceivers()` exposes each reported transceiver in source order.
+Aggregate RX input/TX output power stays in mW, bias in mA, and supply in V.
+Wavelength is the device's text in nm when reported, not a converted number
+or a guess based on the port type. No transceiver is fetched or recalculated
+from lanes.
+
+`metrics.transceivers()` 保留报告顺序与光收发模块原始量纲：mW、mA 和 V。
+已报告的 nm 波长保留为原字符串，不根据端口类型推断；不访问模块或由通道重新计算总值。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-port-transceiver-totals)
+
 | Client method / 方法 | Explicit owner link / 显式来源链接 |
 | --- | --- |
 | `storage(system)` | ComputerSystem.Storage collection |
