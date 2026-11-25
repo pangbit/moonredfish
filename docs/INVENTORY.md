@@ -462,6 +462,16 @@ relationships separate from these values.
 不控制指示灯。快照将原有成员/热备拓扑与盘自报值分开。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-drive-spare-type-and-indicator)
 
+`drive.operation_observations()` lists only the drive's already
+reported operation rows. The modern type, deprecated name and
+unsigned integer progress are independent observations; a reported
+value is not clamped or used as a task state. No task is fetched,
+started, cancelled or polled.
+
+物理盘的操作列表只观察已有报告，分别保留现代类型、旧名字和无符号进度原值。
+不夹断原值、不推断任务状态，不查询、启动、取消或轮询任务。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-drive-operation-observations)
+
 `drive.metrics(client)` follows the drive's explicit `Metrics` link.
 `client.get_drive_metrics(uri)` reads a known metrics URI directly.
 The cumulative read and write counters are kibibytes, not transfer rates.

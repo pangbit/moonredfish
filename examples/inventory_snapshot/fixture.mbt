@@ -1523,6 +1523,13 @@ fn inventory_snapshot() -> Map[String, Json] {
         "EncryptionStatus": "Unecrypted",
         "HotspareType": "None",
         "StatusIndicator": "OK",
+        "Operations": [
+          {
+            "Operation": "Rebuild", "PercentageComplete": 0,
+            "AssociatedTask": link("/redfish/v1/TaskService/Tasks/unrequested-drive-rebuild"),
+          },
+          { "OperationName": "Legacy verify", "PercentageComplete": null },
+        ],
         "Links": {
           "Chassis": link(rack),
           "Storage": link(array),

@@ -700,6 +700,26 @@ fn print_capacity_sources(
 }
 
 ///|
+fn print_drive_operation_observations(drive : @moonredfish.Drive) -> Unit {
+  let label = "Drive " + drive.resource.uri
+  try drive.operation_observations() catch {
+    error =>
+      println(label + " operation observations " + inventory_error(error))
+  } noraise {
+    Value(entries) => {
+      println(label + " operations_reported=\{entries.length()}")
+      for index, entry in entries {
+        println(
+          "  operation[\{index}] type=\{reported(entry.operation_type)} legacy_name=\{reported(entry.legacy_name)} percent_complete=\{reported(entry.percentage_complete)}",
+        )
+      }
+    }
+    Null => println(label + " operations_reported=null")
+    Missing => ()
+  }
+}
+
+///|
 fn print_drive_spare_observations(drive : @moonredfish.Drive) -> Unit {
   let label = "Drive " + drive.resource.uri
   try {
@@ -2200,6 +2220,7 @@ async fn main {
     let uri = drive.resource.uri
     print_drive_encryption(drive, "")
     print_drive_spare_observations(drive)
+    print_drive_operation_observations(drive)
     try drive.containing_chassis_uri() catch {
       error =>
         println("Drive \{uri} chassis declaration " + inventory_error(error))

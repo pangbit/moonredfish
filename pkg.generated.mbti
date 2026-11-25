@@ -1110,6 +1110,7 @@ pub async fn Drive::metrics(Self, Client) -> Field[DriveMetrics]
 pub fn Drive::negotiated_speed_gbps(Self) -> Field[Double] raise RedfishError
 pub fn Drive::network_device_function_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Drive::network_device_functions(Self, Client) -> TypedCollection[NetworkDeviceFunction]
+pub fn Drive::operation_observations(Self) -> Field[Array[DriveOperationObservation]] raise RedfishError
 pub fn Drive::pcie_function_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Drive::pcie_functions(Self, Client) -> TypedCollection[PCIeFunction]
 pub fn Drive::software_image_uris(Self) -> Field[Array[String]] raise RedfishError
@@ -1144,6 +1145,12 @@ pub struct DriveMetrics {
   power_on_hours : Field[Double]
 }
 pub fn DriveMetrics::nvme_smart(Self) -> Field[NvmeSmartMetrics] raise RedfishError
+
+pub struct DriveOperationObservation {
+  operation_type : Field[String]
+  legacy_name : Field[String]
+  percentage_complete : Field[UInt64]
+}
 
 pub struct EnrollmentState {
   last_operation : Field[String]

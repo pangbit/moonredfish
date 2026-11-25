@@ -3356,6 +3356,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestDrive(SpareObservation
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported drive operation observations
+
+[DMTF Drive v1.22.0](https://redfish.dmtf.org/schemas/v1/Drive.v1_22_0.json)
+and [pinned GoFish Drive operations](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/drive.go#L815-L838)
+describe reported progress on an existing drive. Both readers preserve
+its order, unsigned integer progress and separate names, without
+following the associated task. The schema describes 0 to 100; both
+readers retain a reported 101 rather than claiming to validate the
+range. MoonRedfish preserves null and absence separately and never
+treats a legacy name as a modern type.
+
+```sh
+moon test drive_operation_observations_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestDrive(ReportsOperationObservationsWithoutTasks|OperationProgressIsUnsignedAndSeparate)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

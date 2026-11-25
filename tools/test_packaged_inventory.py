@@ -627,6 +627,16 @@ def check_inventory(output):
         f"Drive {drives}/spare hot_spare_type=Dedicated status_indicator=Hotspare",
     ]):
         raise SystemExit("Unexpected reported physical drive hot-spare observations")
+    drive_operations = [
+        f"Drive {drives}/disk0 operations_reported=2",
+        "  operation[0] type=Rebuild legacy_name=not reported percent_complete=0",
+        "  operation[1] type=not reported legacy_name=Legacy verify percent_complete=null",
+    ]
+    if (
+        "\n".join(drive_operations) + "\n" not in output
+        or "unrequested-drive-rebuild" in output
+    ):
+        raise SystemExit("Unexpected physical drive operation observations")
     drive_pools = [line for line in output.splitlines() if line.startswith("Drive ") and " declared storage pool " in line]
     if drive_pools != [f"Drive {drives}/disk0 declared storage pool {systems_storage}/array/Pools/B"]:
         raise SystemExit("Unexpected drive pool membership")
