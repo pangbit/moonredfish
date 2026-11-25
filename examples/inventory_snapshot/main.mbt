@@ -1228,6 +1228,30 @@ async fn main {
           } noraise {
             capacity => print_pool_capacity_bucket("    ", "data", capacity)
           }
+          try fs.metrics(client) catch {
+            error =>
+              println("    File system metrics " + inventory_error(error))
+          } noraise {
+            Value(data) => {
+              println("    File system metrics " + data.resource.uri)
+              println(
+                "      compression_saved_bytes=\{reported(data.compression_savings_bytes)} dedup_saved_bytes=\{reported(data.deduplication_savings_bytes)} thin_provisioning_saved_bytes=\{reported(data.thin_provisioning_savings_bytes)}",
+              )
+              try data.io_statistics() catch {
+                error =>
+                  println(
+                    "      File system IO statistics " + inventory_error(error),
+                  )
+              } noraise {
+                Value(io) =>
+                  println(
+                    "      io_reads=\{reported(io.read_io_requests)} io_written_KiB=\{reported(io.write_io_kib)} write_time=\{reported(io.write_io_request_time)}",
+                  )
+                Missing | Null => ()
+              }
+            }
+            Missing | Null => ()
+          }
         }
     }
     try storage_service.metrics(client) catch {

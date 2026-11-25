@@ -1013,6 +1013,11 @@
       "summary": "PUBLIC-EVIDENCE.md#declared-file-system-metadata",
       "review": "../INVENTORY.md",
       "scope": "Explicit file-system catalog, exact block size and selected Data capacity; no share or metrics access"
+    },
+    "readonly-199": {
+      "summary": "PUBLIC-EVIDENCE.md#declared-file-system-savings-and-io",
+      "review": "../INVENTORY.md",
+      "scope": "Separate file system metrics for exact savings and selected I/O; no legacy substitution, share access or operations"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1038,8 +1043,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9581,
-      "P": 1999
+      "U": 9574,
+      "P": 2006
     }
   },
   "files": [
@@ -5557,7 +5562,7 @@
     {"path": "schemas/filesystem.go", "package": "schemas", "sha256": "2537120f8f426ea630e74d7c2c50cde42f1b05db1f388caf71efdaed85ff7c95", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/FileSystem.v1_4_2.json", "phase": "P3", "track": "Swordfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*FileSystem.ClassOfService", "signature": "func() (*ClassOfService, error)", "line": 272, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*FileSystem.ExportedShares", "signature": "func() ([]*FileShare, error)", "line": 290, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*FileSystem.Metrics", "signature": "func() (*FileSystemMetrics, error)", "line": 298, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*FileSystem.Metrics", "signature": "func() (*FileSystemMetrics, error)", "line": 298, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "FileSystem.metrics", "evidence": "readonly-199"},
       {"kind": "method", "name": "*FileSystem.ReplicaCollection", "signature": "func() ([]*FileSystem, error)", "line": 280, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*FileSystem.SpareResourceSets", "signature": "func() ([]*SpareResourceSet, error)", "line": 285, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*FileSystem.UnmarshalJSON", "signature": "func(b []byte) error", "line": 207, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -5610,17 +5615,17 @@
       {"kind": "const", "name": "UTF8CharacterCodeSet", "signature": "CharacterCodeSet = \"UTF_8\"", "line": 36, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "UnicodeCharacterCodeSet", "signature": "CharacterCodeSet = \"Unicode\"", "line": 24, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/filesystemmetrics.go", "package": "schemas", "sha256": "1508996647d53168c8e8a83d8c9e8bbe64665d330b7c77b5ce1e3ef543b49165", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/FileSystemMetrics.v1_1_0.json", "phase": "P3", "track": "Swordfish", "state": "U", "symbols": [
-      {"kind": "type", "name": "FileSystemMetrics", "signature": "struct", "line": 16, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "FileSystemMetrics.CompressionSavingsBytes", "signature": "*int `json:\",omitempty\"`", "line": 22, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "FileSystemMetrics.DeduplicationSavingsBytes", "signature": "*int `json:\",omitempty\"`", "line": 27, "state": "U", "acceptance": "A-API,A-DATA"},
+    {"path": "schemas/filesystemmetrics.go", "package": "schemas", "sha256": "1508996647d53168c8e8a83d8c9e8bbe64665d330b7c77b5ce1e3ef543b49165", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/FileSystemMetrics.v1_1_0.json", "phase": "P3", "track": "Swordfish", "state": "P", "symbols": [
+      {"kind": "type", "name": "FileSystemMetrics", "signature": "struct", "line": 16, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystemMetrics selected savings and I/O", "evidence": "readonly-199"},
+      {"kind": "field", "name": "FileSystemMetrics.CompressionSavingsBytes", "signature": "*int `json:\",omitempty\"`", "line": 22, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystemMetrics.compression_savings_bytes", "evidence": "readonly-199"},
+      {"kind": "field", "name": "FileSystemMetrics.DeduplicationSavingsBytes", "signature": "*int `json:\",omitempty\"`", "line": 27, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystemMetrics.deduplication_savings_bytes", "evidence": "readonly-199"},
       {"kind": "embed", "name": "FileSystemMetrics.Entity", "signature": "Entity", "line": 17, "state": "U", "acceptance": "A-API,A-EMBED"},
-      {"kind": "field", "name": "FileSystemMetrics.IOStatistics", "signature": "IOStatistics", "line": 29, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "FileSystemMetrics.IOStatistics", "signature": "IOStatistics", "line": 29, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystemMetrics.io_statistics", "evidence": "readonly-199"},
       {"kind": "field", "name": "FileSystemMetrics.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 31, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileSystemMetrics.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 33, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileSystemMetrics.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 37, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "FileSystemMetrics.ThinProvisioningSavingsBytes", "signature": "*int `json:\",omitempty\"`", "line": 42, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "function", "name": "GetFileSystemMetrics", "signature": "func(c Client, uri string) (*FileSystemMetrics, error)", "line": 46, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "field", "name": "FileSystemMetrics.ThinProvisioningSavingsBytes", "signature": "*int `json:\",omitempty\"`", "line": 42, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystemMetrics.thin_provisioning_savings_bytes", "evidence": "readonly-199"},
+      {"kind": "function", "name": "GetFileSystemMetrics", "signature": "func(c Client, uri string) (*FileSystemMetrics, error)", "line": 46, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client.get_file_system_metrics", "evidence": "readonly-199"},
       {"kind": "function", "name": "ListReferencedFileSystemMetricss", "signature": "func(c Client, link string) ([]*FileSystemMetrics, error)", "line": 52, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"}
     ]},
     {"path": "schemas/filter.go", "package": "schemas", "sha256": "6daa795e0fed91ffa45550bd62a4730ca72b28f55a2f5667d7198ae688140c02", "schema": "http://redfish.dmtf.org/schemas/v1/Filter.v1_1_0.json", "release": "2025.2", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [

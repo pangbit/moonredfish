@@ -31,6 +31,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let service_classes = storage_services + "/B/Policy/options"
   let service_spares = storage_services + "/B/SpareProfile/present"
   let service_file_systems = storage_services + "/B/Files/Inventory"
+  let fs_metrics = service_file_systems + "/demofs/Telemetry/current"
   let pool_volumes = service_pools + "/B/Allocated"
   let pool_metrics = service_pools + "/B/Telemetry/live"
   let registries = "/redfish/v1/Registries/catalog"
@@ -391,6 +392,15 @@ fn inventory_snapshot() -> Map[String, Json] {
     (service_spares, { "Id": "present", "OnLine": true, "ResourceType": "Drive", "TimeToProvision": "PT00H02M" }),
     (service_file_systems, collection([service_file_systems + "/demofs"])),
     (
+      fs_metrics,
+      {
+        "CompressionSavingsBytes": 0,
+        "DeduplicationSavingsBytes": Json::number(9007199254740993L.to_double(), repr="9007199254740993"),
+        "ThinProvisioningSavingsBytes": null,
+        "IOStatistics": { "ReadIORequests": 0, "WriteIOKiBytes": 33, "WriteIORequestTime": "PT0.003S" },
+      },
+    ),
+    (
       service_file_systems + "/demofs",
       {
         "Id": "demofs",
@@ -402,6 +412,7 @@ fn inventory_snapshot() -> Map[String, Json] {
           },
         },
         "ExportedShares": link(service_file_systems + "/unreported-file-share-location"),
+        "Metrics": link(fs_metrics),
       },
     ),
     (service_classes + "/other", { "Id": "other", "ClassOfServiceVersion": "09.0.0" }),

@@ -1158,6 +1158,17 @@ Swordfish 文件系统目录只读取声明的元数据，保留块大小与明�
 不以剩余容量补值或计算。可显式读取已知 URI，不展示或访问共享文件、挂载、读取内容或指标。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-file-system-metadata)
 
+`file_system.metrics(client)` reads only the explicitly advertised
+modern resource. It keeps compression, deduplication and thin provisioning
+savings independent, and decodes I/O counts, KiB and duration text as
+reported. It does not use the deprecated embedded `IOStatistics`, derive
+capacity, or open shares or files. The offline snapshot shows measurements
+separately from the file system's metadata.
+
+文件系统指标只读取明示的现代资源，保留压缩、去重和精简节省字节及 I/O 次数、KiB、
+原时长。未声明时不借弃用的内嵌统计，不据此算容量或访问共享内容。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-file-system-savings-and-io)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

@@ -783,6 +783,7 @@ pub async fn Client::get_event_service(Self, String) -> EventService
 pub async fn Client::get_external_account_provider(Self, String) -> ExternalAccountProvider
 pub async fn Client::get_facility(Self, String) -> Facility
 pub async fn Client::get_file_system(Self, String) -> FileSystem
+pub async fn Client::get_file_system_metrics(Self, String) -> FileSystemMetrics
 pub async fn Client::get_filter(Self, String) -> Filter
 pub async fn Client::get_heater(Self, String) -> Heater
 pub async fn Client::get_heater_metrics(Self, String) -> HeaterMetrics
@@ -1276,6 +1277,15 @@ pub struct FileSystem {
   block_size_bytes : Field[Int64]
 }
 pub fn FileSystem::data_capacity(Self) -> Field[StorageCapacityInfo] raise RedfishError
+pub async fn FileSystem::metrics(Self, Client) -> Field[FileSystemMetrics]
+
+pub struct FileSystemMetrics {
+  resource : Resource
+  compression_savings_bytes : Field[Int64]
+  deduplication_savings_bytes : Field[Int64]
+  thin_provisioning_savings_bytes : Field[Int64]
+}
+pub fn FileSystemMetrics::io_statistics(Self) -> Field[StorageIOStatistics] raise RedfishError
 
 pub struct Filter {
   resource : Resource
@@ -2327,6 +2337,7 @@ pub fn Resource::facility(Self) -> Facility raise RedfishError
 pub fn Resource::fan(Self) -> Fan raise RedfishError
 pub fn Resource::fan_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
 pub fn Resource::file_system(Self) -> FileSystem raise RedfishError
+pub fn Resource::file_system_metrics(Self) -> FileSystemMetrics raise RedfishError
 pub fn Resource::filter(Self) -> Filter raise RedfishError
 pub fn Resource::get_etag(Self) -> String
 pub fn Resource::headers(Self) -> Map[String, String]

@@ -2930,6 +2930,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageService(Declare
 python3 tools/test_packaged_inventory.py
 ```
 
+## Declared file system savings and I/O
+
+[Swordfish FileSystemMetrics v1.1.0](https://redfish.dmtf.org/schemas/swordfish/v1/FileSystemMetrics.v1_1_0.json)
+defines separately reported byte savings and I/O observations.
+MoonRedfish and the [pinned GoFish getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/filesystem.go#L297-L301)
+use already expanded metadata once, then follow only its declared link.
+The 64-bit fixture retains the exact decimal value
+`9007199254740993` alongside zero, null, `33` KiB and `PT0.003S`.
+No fallback uses legacy inline FileSystem statistics; no share,
+file contents, or operation is accessed.
+
+```sh
+moon test file_system_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestFileSystem(DeclaredMetricsAndExactSavings|MetricsDoNotUseEmbeddedLegacyIOStatistics)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
