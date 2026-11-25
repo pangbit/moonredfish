@@ -165,9 +165,9 @@ def check_inventory(output):
         "    direct drive /redfish/v1/Chassis/rack/Drives/bay1 block_bytes=4096",
         f"  Storage {systems_storage}/array",
         "    Volume /redfish/v1/Systems/node/Storage/array/Volumes/data RAID1",
-        "      member /redfish/v1/Chassis/rack/Drives/disk0 block_bytes=4096",
-        "      member /redfish/v1/Chassis/rack/Drives/disk1 block_bytes=4096",
-        "      spare /redfish/v1/Chassis/rack/Drives/spare block_bytes=4096",
+        "      member /redfish/v1/Chassis/rack/Drives/disk0 block_bytes=4096 capacity_bytes=1073741824",
+        "      member /redfish/v1/Chassis/rack/Drives/disk1 block_bytes=4096 capacity_bytes=1073741824",
+        "      spare /redfish/v1/Chassis/rack/Drives/spare block_bytes=4096 capacity_bytes=1073741824",
         "      controller Demo controller firmware=2.1",
     ]
     if "\n".join(storage_inventory) + "\n" not in output:

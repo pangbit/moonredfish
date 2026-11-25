@@ -618,7 +618,7 @@ async fn main {
           }) {
           record_once(drives, seen_drives, disk, disk.resource.uri)
           println(
-            "      member \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
+            "      member \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())} capacity_bytes=\{reported(disk.capacity_bytes)}",
           )
         }
         for
@@ -627,7 +627,7 @@ async fn main {
           }) {
           record_once(drives, seen_drives, disk, disk.resource.uri)
           println(
-            "      spare \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
+            "      spare \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())} capacity_bytes=\{reported(disk.capacity_bytes)}",
           )
         }
         for
