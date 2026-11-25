@@ -2916,6 +2916,10 @@ pub async fn Volume::controllers(Self, Client) -> TypedCollection[StorageControl
 pub async fn Volume::dedicated_spare_drives(Self, Client) -> TypedCollection[Drive]
 pub async fn Volume::drives(Self, Client) -> TypedCollection[Drive]
 pub async fn Volume::metrics(Self, Client) -> Field[VolumeMetrics]
+pub fn Volume::remote_replica_target_uris(Self) -> Field[Array[Field[String]]] raise RedfishError
+pub fn Volume::replica_target_uris(Self) -> Field[Array[String]] raise RedfishError
+pub fn Volume::replica_targets_count(Self) -> Field[Int64] raise RedfishError
+pub fn Volume::replication_enabled(Self) -> Field[Bool] raise RedfishError
 
 pub struct VolumeMetrics {
   resource : Resource

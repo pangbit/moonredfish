@@ -480,6 +480,10 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "disk0", "CapacityBytes": 536870912, "RAIDType": "RAID1", "VolumeType": "Mirrored",
         "CapacitySources@odata.count": 1,
+        "ReplicationEnabled": true,
+        "ReplicaTargets@odata.count": 1,
+        "ReplicaTargets": [link(service_exports + "/unrequested-replica")],
+        "RemoteReplicaTargets": ["https://replica.example.invalid/redfish/v1/StorageServices/target/Volumes/disk0", null],
         "CapacitySources": [
           {
             "ProvidedCapacity": { "Data": { "AllocatedBytes": 536870912 } },
@@ -1415,6 +1419,10 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "data",
         "RAIDType": "RAID1",
         "Metrics": link(volume_metrics),
+        "ReplicationEnabled": false,
+        "ReplicaTargets@odata.count": 0,
+        "ReplicaTargets": [],
+        "RemoteReplicaTargets": null,
         "CapacitySources@odata.count": 2,
         "CapacitySources": [
           { "ProvidedCapacity": { "Snapshot": { "AllocatedBytes": 0, "ConsumedBytes": null } } },

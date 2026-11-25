@@ -159,12 +159,7 @@ pub fn FileSystem::replication_enabled(
 pub fn FileSystem::replica_target_uris(
   self : FileSystem,
 ) -> Field[Array[String]] raise RedfishError {
-  read_array(self.resource.json, "ReplicaTargets", value => {
-    guard optional_string(value, "@odata.id") is Some(uri) && !uri.is_empty() else {
-      raise InvalidResponse("missing replica target reference")
-    }
-    uri
-  })
+  read_replica_target_references(self.resource.json)
 }
 
 ///|

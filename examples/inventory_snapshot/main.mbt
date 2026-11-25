@@ -700,6 +700,49 @@ fn print_capacity_sources(
 }
 
 ///|
+fn print_volume_replication(
+  volume : @moonredfish.Volume,
+  indent : String,
+) -> Unit {
+  try {
+    let state = volume.replication_enabled()
+    let count = volume.replica_targets_count()
+    if !(state is Missing && count is Missing) {
+      println(
+        indent +
+        "replication_enabled=\{reported(state)} replica_targets_reported_count=\{reported(count)}",
+      )
+    }
+  } catch {
+    error => println(indent + "Volume replication " + inventory_error(error))
+  }
+  try volume.replica_target_uris() catch {
+    error =>
+      println(indent + "Volume replica declarations " + inventory_error(error))
+  } noraise {
+    Value(uris) =>
+      for uri in uris {
+        println(
+          indent + "Declared replica target \{Json::string(uri).stringify()}",
+        )
+      }
+    Missing | Null => ()
+  }
+  try volume.remote_replica_target_uris() catch {
+    error =>
+      println(
+        indent + "Volume remote replica declarations " + inventory_error(error),
+      )
+  } noraise {
+    Missing => ()
+    remote =>
+      println(
+        indent + "remote_replica_targets=\{reported_nullable_names(remote)}",
+      )
+  }
+}
+
+///|
 fn print_pool_remaining_capacity(
   pool : @moonredfish.StoragePool,
   indentation : String,
@@ -1418,6 +1461,7 @@ async fn main {
       println(
         "  Service volume \{volume.resource.uri} capacity_bytes=\{reported(volume.capacity_bytes)} raid=\{reported(volume.raid_type)} volume_type=\{reported(volume.volume_type)}",
       )
+      print_volume_replication(volume, "    ")
       print_capacity_sources(
         "    ",
         "Volume",
@@ -1767,6 +1811,7 @@ async fn main {
         println(
           "    Volume \{volume.resource.uri} \{reported(volume.raid_type)}",
         )
+        print_volume_replication(volume, "      ")
         print_capacity_sources(
           "      ",
           "Volume",

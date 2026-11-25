@@ -3102,6 +3102,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestFileSystem(ReportsRepl
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported volume replica targets
+
+[Swordfish Volume v1.10.2](https://redfish.dmtf.org/schemas/swordfish/v1/Volume.v1_10_2.json)
+and [pinned GoFish Volume fields](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/volume.go#L549-L572)
+separately describe replica object references, remote URI strings,
+the count and flag. Both readers retain the source order and do not
+visit advertised targets. The flag and count are read, never inferred;
+MoonRedfish keeps missing and null separate from false or zero.
+MoonRedfish also distinguishes a remote-list null entry from an empty
+string; GoFish reads both as an empty string.
+
+```sh
+moon test volume_replication_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(SeparatesReplicaTargetDeclarations|ReplicationFieldsRemainIndependent)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

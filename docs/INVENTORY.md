@@ -1348,6 +1348,16 @@ source-row bytes for the volume's own capacity or drive membership.
 不额外访问提供方，不用来源字节替代卷容量或磁盘成员关系。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#volume-inline-capacity-sources)
 
+Volume replication reports the volume's own flag and count, its object
+references in `replica_target_uris()`, and the separately declared remote
+strings in `remote_replica_target_uris()`. Joins, state inference and target
+requests are not performed. Remote references preserve reported order and
+null entries; observing a target never enables replication.
+
+卷的复制开关、报告数量、目标对象引用、远端文本列表分别读取。保留远端列表的顺序和 null，
+不合并、推断开关、访问目标或开启复制。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-replica-targets)
+
 `volume.metrics(client)` reads the selected logical volume's declared
 metrics independently of any pool, controller or drive. It exposes reported
 lifetime I/O errors, current saved bytes and optional nested I/O totals as
