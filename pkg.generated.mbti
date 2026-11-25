@@ -2905,6 +2905,8 @@ pub struct Volume {
   raid_type : Field[String]
   status : Field[Health]
 }
+pub fn Volume::capacity_sources(Self) -> Field[Array[StorageCapacitySource]] raise RedfishError
+pub fn Volume::capacity_sources_count(Self) -> Field[Int64] raise RedfishError
 pub async fn Volume::controllers(Self, Client) -> TypedCollection[StorageController]
 pub async fn Volume::dedicated_spare_drives(Self, Client) -> TypedCollection[Drive]
 pub async fn Volume::drives(Self, Client) -> TypedCollection[Drive]

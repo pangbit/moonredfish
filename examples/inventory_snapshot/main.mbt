@@ -1386,6 +1386,12 @@ async fn main {
       println(
         "  Service volume \{volume.resource.uri} capacity_bytes=\{reported(volume.capacity_bytes)} raid=\{reported(volume.raid_type)} volume_type=\{reported(volume.volume_type)}",
       )
+      print_capacity_sources(
+        "    ",
+        "Volume",
+        () => volume.capacity_sources_count(),
+        () => volume.capacity_sources(),
+      )
     }
     for pool in readable(storage_service.storage_pools(client)) {
       println(
@@ -1728,6 +1734,12 @@ async fn main {
         }) {
         println(
           "    Volume \{volume.resource.uri} \{reported(volume.raid_type)}",
+        )
+        print_capacity_sources(
+          "      ",
+          "Volume",
+          () => volume.capacity_sources_count(),
+          () => volume.capacity_sources(),
         )
         try volume.metrics(client) catch {
           error => println("      Volume metrics " + inventory_error(error))

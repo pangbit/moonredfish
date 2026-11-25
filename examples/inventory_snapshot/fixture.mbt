@@ -460,7 +460,20 @@ fn inventory_snapshot() -> Map[String, Json] {
     (service_media + "/disk0", {"Id":"disk0", "CapacityBytes":1073741824, "BlockSizeBytes":4096, "Protocol":"NVMe", "MediaType":"SSD"}),
     (service_media + "/disk1", {"Id":"disk1", "CapacityBytes":null}),
     (service_exports, collection([service_exports + "/disk0"])),
-    (service_exports + "/disk0", {"Id":"disk0", "CapacityBytes":536870912, "RAIDType":"RAID1", "VolumeType":"Mirrored", "Links":{"Drives":[link(service_media + "/disk0")]}}),
+    (
+      service_exports + "/disk0",
+      {
+        "Id": "disk0", "CapacityBytes": 536870912, "RAIDType": "RAID1", "VolumeType": "Mirrored",
+        "CapacitySources@odata.count": 1,
+        "CapacitySources": [
+          {
+            "ProvidedCapacity": { "Data": { "AllocatedBytes": 536870912 } },
+            "ProvidingPools": link(service_pools + "/unrequested-volume-source-pools"),
+          },
+        ],
+        "Links": { "Drives": [link(service_media + "/disk0")] },
+      },
+    ),
     (
       service_pools,
       {
@@ -1387,6 +1400,10 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "data",
         "RAIDType": "RAID1",
         "Metrics": link(volume_metrics),
+        "CapacitySources@odata.count": 2,
+        "CapacitySources": [
+          { "ProvidedCapacity": { "Snapshot": { "AllocatedBytes": 0, "ConsumedBytes": null } } },
+        ],
         "Links": {
           "Drives": [link(disk + "0"), link(disk + "1")],
           "DedicatedSpareDrives": [link(spare)],

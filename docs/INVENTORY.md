@@ -1317,6 +1317,16 @@ throughput or invokes a reset.
 内嵌统计出错不影响已报告的节省量和错误数。不读取旧池级统计补值，不执行重置。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-pool-reported-metrics) · [I/O 统计对照](gofish/PUBLIC-EVIDENCE.md#swordfish-pool-io-statistics)
 
+`volume.capacity_sources()` reports the selected volume's supplied
+capacity-source rows and exact bytes. `capacity_sources_count()` reads its
+separately reported total. The example preserves both service and
+system volume scopes. It neither follows provider links nor substitutes
+source-row bytes for the volume's own capacity or drive membership.
+
+逻辑卷的容量来源以该卷的内联行和独立总数为准，服务层和系统层分别显示。
+不额外访问提供方，不用来源字节替代卷容量或磁盘成员关系。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#volume-inline-capacity-sources)
+
 `volume.metrics(client)` reads the selected logical volume's declared
 metrics independently of any pool, controller or drive. It exposes reported
 lifetime I/O errors, current saved bytes and optional nested I/O totals as
