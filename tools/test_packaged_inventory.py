@@ -464,6 +464,7 @@ def check_inventory(output):
         "      controller Demo controller firmware=2.1",
         "    Subsystem pool /redfish/v1/Systems/node/Storage/array/Pools/B health=OK",
         "      data allocated_bytes=3221225472 consumed_bytes=1073741824 guaranteed_bytes=not reported provisioned_bytes=not reported",
+        "      Declared pool dedicated spare /redfish/v1/Chassis/rack/Drives/pool-spare",
     ]
     if "\n".join(storage_inventory) + "\n" not in output:
         raise SystemExit("Unexpected storage order, failure URI or disk and RAID associations")
@@ -477,6 +478,9 @@ def check_inventory(output):
         f"Drive {drives}/disk0 declared storage subsystem {systems_storage}/array",
     ]:
         raise SystemExit("Unexpected drive enclosure or storage-subsystem declaration")
+    drive_pools = [line for line in output.splitlines() if line.startswith("Drive ") and " declared storage pool " in line]
+    if drive_pools != [f"Drive {drives}/disk0 declared storage pool {systems_storage}/array/Pools/B"]:
+        raise SystemExit("Unexpected drive pool membership")
     drive_metrics = [
         f"Drive metrics {drives}/disk0 via {drives}/disk0/Telemetry/counters",
         f"Drive metrics {drives}/bay1 HTTP 404",

@@ -1014,6 +1014,17 @@ two declarations without rereading the target resources.
 索引推断。声明目标不可读时保留 HTTP 失败；快照分别显示声明，不重复读资源。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#drive-enclosure-and-storage-declarations)
 
+`drive.storage_pool_uris()` reflects a drive's declared pool membership.
+`pool.dedicated_spare_drive_uris()` instead reflects currently assigned
+dedicated spares for that pool. Both can be read explicitly as target
+summaries. A pool member is not inferred to be a spare, a pool spare does
+not imply a reverse membership declaration, and volume spares are not used
+as a fallback. The snapshot labels pool spares separately from RAID volume spares.
+
+磁盘所属池、池的专用备用盘、卷的专用备用盘是独立声明，不相互推断或补齐。
+显式读取只访问各自目标摘要；快照将池备用盘与 RAID 卷备用盘分开显示。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#drive-pool-membership-and-pool-dedicated-spares)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

@@ -2700,6 +2700,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestDrive(DeclaredEnclosur
 python3 tools/test_packaged_inventory.py
 ```
 
+## Drive pool membership and pool dedicated spares
+
+[DMTF Drive v1.22.0](https://redfish.dmtf.org/schemas/v1/Drive.v1_22_0.json)
+declares pool membership; [Swordfish StoragePool v1.9.2](https://redfish.dmtf.org/schemas/swordfish/v1/StoragePool.v1_9_2.json)
+separately declares dedicated spare drives. MoonRedfish and pinned GoFish
+read the [drive pool](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/drive.go#L766-L770)
+or [pool spare](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storagepool.go#L425-L429)
+declarations only. Spare order, a middle 404 and byte versus block size
+are preserved. A spare does not acquire a reverse membership link and
+no allocated volume is used to synthesize a pool spare. The snapshot
+labels pool and RAID volume spares distinctly. There are no pool or
+drive assignment operations.
+
+```sh
+moon test drive_pool_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestDrive(PoolMembershipAndPoolDedicatedSpares|AndPoolLinksDoNotFallbackToVolumes)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

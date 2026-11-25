@@ -1241,11 +1241,13 @@ fn inventory_snapshot() -> Map[String, Json] {
       },
     ),
     (local_pools, collection([local_pools + "/B"])),
+    (rack + "/Drives/pool-spare", { "Id": "pool-spare", "CapacityBytes": 1073741824, "BlockSizeBytes": 4096 }),
     (
       local_pools + "/B",
       {
         "Id":"B", "Status":{"Health":"OK"},
         "Capacity":{"Data":{"AllocatedBytes":3221225472,"ConsumedBytes":1073741824}},
+        "Links": { "DedicatedSpareDrives": [link(rack + "/Drives/pool-spare")] },
       },
     ),
     (volumes, collection([volumes + "/data"])),
@@ -1278,7 +1280,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       disk + "0",
       {
         "Id": "disk0",
-        "Links": { "Chassis": link(rack), "Storage": link(array) },
+        "Links": { "Chassis": link(rack), "Storage": link(array), "StoragePools": [link(local_pools + "/B")] },
         "Metrics": link(drive_metrics),
         "EnvironmentMetrics": link(drive_environment),
         "Assembly": link(drive_assembly),

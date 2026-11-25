@@ -1127,6 +1127,9 @@ async fn main {
       println(
         "  Storage pool \{pool.resource.uri} health=\{reported_health(pool.status)}",
       )
+      print_declared_role_uris("    ", "pool dedicated spare", () => {
+        pool.dedicated_spare_drive_uris()
+      })
       match pool.capacity {
         Value(capacity) => {
           println(
@@ -1524,6 +1527,9 @@ async fn main {
             if pool.capacity is Value(capacity) {
               print_pool_capacity_bucket("      ", "data", capacity.data)
             }
+            print_declared_role_uris("      ", "pool dedicated spare", () => {
+              pool.dedicated_spare_drive_uris()
+            })
           }
       }
     }
@@ -1542,6 +1548,16 @@ async fn main {
         println("Drive \{uri} storage declaration " + inventory_error(error))
     } noraise {
       Value(path) => println("Drive \{uri} declared storage subsystem \{path}")
+      Missing | Null => ()
+    }
+    try drive.storage_pool_uris() catch {
+      error =>
+        println("Drive \{uri} pool declarations " + inventory_error(error))
+    } noraise {
+      Value(paths) =>
+        for path in paths {
+          println("Drive \{uri} declared storage pool \{path}")
+        }
       Missing | Null => ()
     }
     try drive.metrics(client) catch {

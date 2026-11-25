@@ -948,6 +948,11 @@
       "summary": "PUBLIC-EVIDENCE.md#drive-enclosure-and-storage-declarations",
       "review": "../INVENTORY.md",
       "scope": "Independent direct drive enclosure and storage associations; no path inference, descendants or lost 404"
+    },
+    "readonly-186": {
+      "summary": "PUBLIC-EVIDENCE.md#drive-pool-membership-and-pool-dedicated-spares",
+      "review": "../INVENTORY.md",
+      "scope": "Direct drive pool membership and independently declared pool spares; no reverse inference or volume fallback"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -973,8 +978,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9616,
-      "P": 1964
+      "U": 9614,
+      "P": 1966
     }
   },
   "files": [
@@ -4597,7 +4602,7 @@
       {"kind": "method", "name": "*Drive.SetPersonalityKey", "signature": "func(algorithm NMVePersonalityKeyAlgorithm, key string) (*TaskMonitorInfo, error)", "line": 677, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Drive.SoftwareImages", "signature": "func() ([]*SoftwareInventory, error)", "line": 754, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Drive.Storage", "signature": "func() (*Storage, error)", "line": 759, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Drive.storage_subsystem and Drive.storage_subsystem_uri", "evidence": "readonly-185"},
-      {"kind": "method", "name": "*Drive.StoragePools", "signature": "func() ([]*StoragePool, error)", "line": 767, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Drive.StoragePools", "signature": "func() ([]*StoragePool, error)", "line": 767, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Drive.storage_pools and Drive.storage_pool_uris", "evidence": "readonly-186"},
       {"kind": "method", "name": "*Drive.UnfreezePersonality", "signature": "func(params *DriveUnfreezePersonalityParameters) (*TaskMonitorInfo, error)", "line": 715, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Drive.UnmarshalJSON", "signature": "func(b []byte) error", "line": 455, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Drive selected-field decoding", "evidence": "readonly-01"},
       {"kind": "method", "name": "*Drive.Update", "signature": "func() error", "line": 527, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -11568,7 +11573,7 @@
       {"kind": "method", "name": "*StoragePool.AllocatedPools", "signature": "func() ([]*StoragePool, error)", "line": 444, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StoragePool.AllocatedVolumes", "signature": "func() ([]*Volume, error)", "line": 452, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "StoragePool.allocated_volumes and StoragePool.allocated_volumes_uri", "evidence": "readonly-138"},
       {"kind": "method", "name": "*StoragePool.ClassesOfService", "signature": "func() ([]*ClassOfService, error)", "line": 460, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*StoragePool.DedicatedSpareDrives", "signature": "func() ([]*Drive, error)", "line": 426, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*StoragePool.DedicatedSpareDrives", "signature": "func() ([]*Drive, error)", "line": 426, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "StoragePool.dedicated_spare_drives and StoragePool.dedicated_spare_drive_uris", "evidence": "readonly-186"},
       {"kind": "method", "name": "*StoragePool.Metrics", "signature": "func() (*StoragePoolMetrics, error)", "line": 468, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "StoragePool.metrics", "evidence": "readonly-139"},
       {"kind": "method", "name": "*StoragePool.OwningStorageResource", "signature": "func() (*Storage, error)", "line": 431, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StoragePool.RemoveDrives", "signature": "func(drives []string) (*TaskMonitorInfo, error)", "line": 371, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
