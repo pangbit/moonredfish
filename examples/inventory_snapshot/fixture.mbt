@@ -10,6 +10,7 @@ fn collection(uris : Array[String]) -> Json {
 
 ///|
 fn inventory_snapshot() -> Map[String, Json] {
+  let storage_services = "/redfish/v1/StorageServices/catalog"
   let registries = "/redfish/v1/Registries/catalog"
   let job_service = "/redfish/v1/JobService"
   let jobs = job_service + "/History/current"
@@ -257,8 +258,27 @@ fn inventory_snapshot() -> Map[String, Json] {
         "EventService": link(event_service),
         "TelemetryService": link(telemetry),
         "Registries": link(registries),
+        "StorageServices": link(storage_services),
       },
     ),
+    (
+      storage_services,
+      {
+        "Members": [link(storage_services + "/B"), link(storage_services + "/unavailable")],
+        "Members@odata.nextLink": Json::string(storage_services + "?$skiptoken=second"),
+      },
+    ),
+    (storage_services + "?$skiptoken=second", collection([storage_services + "/A"])),
+    (
+      storage_services + "/B",
+      {
+        "Id":"B", "Status": { "Health":"OK", "HealthRollup":"Warning" },
+        "Drives": link(storage_services + "/B/Media"),
+        "StoragePools": link(storage_services + "/B/Pools"),
+        "Volumes": link(storage_services + "/B/Exports"),
+      },
+    ),
+    (storage_services + "/A", { "Id":"A", "Status":{"Health":"Warning"}, "StoragePools":null }),
     (
       registries,
       {

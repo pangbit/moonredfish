@@ -741,6 +741,15 @@ verify failover or available capacity.
 不推断故障切换能力或可用容量。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-power-distribution-redundancy)
 
+`client.list_storage_services(root)` lists advertised Swordfish storage
+service summaries. Service health and its drive, pool and volume collection
+declarations are separate from root or system `Storage` inventory. These
+reads do not visit devices, pools, exports, endpoints or provisioning policy.
+
+`list_storage_services(root)` 只按根服务声明盘点 Swordfish 存储服务摘要。服务健康和其声明的
+磁盘、存储池、卷地址，不替代根或计算系统的 `Storage`；不访问子项、访问端点或配置策略。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-storage-service-summaries)
+
 `client.list_message_registry_files(root)` reads the advertised registry
 locator resources. The registry name and version text, languages and
 colocated, publication and archive locations are shown without selecting a

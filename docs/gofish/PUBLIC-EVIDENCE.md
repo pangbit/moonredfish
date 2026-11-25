@@ -1738,6 +1738,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerDistributionDecla
 python3 tools/test_packaged_inventory.py
 ```
 
+## Swordfish storage service summaries
+
+[Swordfish StorageService v1.7.0](https://redfish.dmtf.org/schemas/swordfish/v1/StorageService.v1_7_0.json)
+declares service-specific drive, pool and volume collections. Both readers
+retain the service's ordered paginated summaries and unavailable URI,
+alongside independent health and health rollup. MoonRedfish reports three
+collection addresses as metadata only and keeps null distinct from missing.
+No root/system storage, subordinate devices, exports, policy or provisioning
+endpoint is requested.
+[GoFish v0.27.0 Service.StorageServices](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/serviceroot.go#L523-L530)
+
+```sh
+moon test storage_service_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestServiceRootSwordfishStorageMetadata$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

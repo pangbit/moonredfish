@@ -688,6 +688,11 @@
       "summary": "PUBLIC-EVIDENCE.md#declared-power-distribution-redundancy",
       "review": "../INVENTORY.md",
       "scope": "Single mains redundancy group and separate distribution redundancy array, reported health and member URIs only; no failover or capacity computation."
+    },
+    "readonly-134": {
+      "summary": "PUBLIC-EVIDENCE.md#swordfish-storage-service-summaries",
+      "review": "../INVENTORY.md",
+      "scope": "Explicit root Swordfish StorageServices inventory with service status and declared collection URI metadata, no subordinate resources or provisioning."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -713,8 +718,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9894,
-      "P": 1686
+      "U": 9890,
+      "P": 1690
     }
   },
   "files": [
@@ -11527,7 +11532,7 @@
       {"kind": "const", "name": "UnsynchronizedReplicaState", "signature": "ReplicaState = \"Unsynchronized\"", "line": 220, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "UrgentReplicaPriority", "signature": "ReplicaPriority = \"Urgent\"", "line": 85, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/storageservice.go", "package": "schemas", "sha256": "2fcc44b9ffd04fc0255c8be1862c338f8d111f7faaba90168b9aad63030d7d14", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/StorageService.v1_7_0.json", "phase": "P3", "track": "Swordfish", "state": "U", "symbols": [
+    {"path": "schemas/storageservice.go", "package": "schemas", "sha256": "2fcc44b9ffd04fc0255c8be1862c338f8d111f7faaba90168b9aad63030d7d14", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/StorageService.v1_7_0.json", "phase": "P3", "track": "Swordfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*StorageService.ClassesOfService", "signature": "func() ([]*ClassOfService, error)", "line": 304, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StorageService.ClientEndpointGroups", "signature": "func() ([]*EndpointGroup, error)", "line": 312, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StorageService.Connections", "signature": "func() ([]*Connection, error)", "line": 320, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -11554,9 +11559,9 @@
       {"kind": "method", "name": "*StorageService.UnmarshalJSON", "signature": "func(b []byte) error", "line": 165, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StorageService.Update", "signature": "func() error", "line": 249, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StorageService.Volumes", "signature": "func() ([]*Volume, error)", "line": 442, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "function", "name": "GetStorageService", "signature": "func(c Client, uri string) (*StorageService, error)", "line": 272, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "function", "name": "GetStorageService", "signature": "func(c Client, uri string) (*StorageService, error)", "line": 272, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::get_storage_service", "evidence": "readonly-134"},
       {"kind": "function", "name": "ListReferencedStorageServices", "signature": "func(c Client, link string) ([]*StorageService, error)", "line": 278, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "type", "name": "StorageService", "signature": "struct", "line": 19, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "StorageService", "signature": "struct", "line": 19, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageService", "evidence": "readonly-134"},
       {"kind": "embed", "name": "StorageService.Entity", "signature": "Entity", "line": 20, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "StorageService.IOStatistics", "signature": "IOStatistics", "line": 92, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageService.Identifier", "signature": "Identifier", "line": 94, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -11568,7 +11573,7 @@
       {"kind": "field", "name": "StorageService.RawData", "signature": "[]byte", "line": 161, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageService.RedundancyCount", "signature": "int `json:\"Redundancy@odata.count\"`", "line": 122, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageService.SpareResourceSetsCount", "signature": "int `json:\"SpareResourceSets@odata.count\"`", "line": 135, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StorageService.Status", "signature": "Status", "line": 137, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "StorageService.Status", "signature": "Status", "line": 137, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageService.status", "evidence": "readonly-134"},
       {"kind": "field", "name": "StorageService.StorageSubsystemsCount", "signature": "int `json:\"StorageSubsystems@odata.count\"`", "line": 152, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
     {"path": "schemas/storageservicemetrics.go", "package": "schemas", "sha256": "f4eac2c65f723d279bb7dc44a41d81a95d2ea2cd59540e0bf4ebf8d1317b0a4f", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/StorageServiceMetrics.v1_1_0.json", "phase": "P3", "track": "Swordfish", "state": "U", "symbols": [
@@ -12758,7 +12763,7 @@
       {"kind": "method", "name": "*Service.SessionService", "signature": "func() (*schemas.SessionService, error)", "line": 511, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Service.Sessions", "signature": "func() (*schemas.Session, error)", "line": 357, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Service.Storage", "signature": "func() ([]*schemas.Storage, error)", "line": 516, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Service.StorageServices", "signature": "func() ([]*schemas.StorageService, error)", "line": 524, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Service.StorageServices", "signature": "func() ([]*schemas.StorageService, error)", "line": 524, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::list_storage_services", "evidence": "readonly-134"},
       {"kind": "method", "name": "*Service.StorageSystems", "signature": "func() ([]*schemas.ComputerSystem, error)", "line": 532, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Service.Systems", "signature": "func() ([]*schemas.ComputerSystem, error)", "line": 540, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::systems, Client::list_systems", "evidence": "readonly-62"},
       {"kind": "method", "name": "*Service.Tasks", "signature": "func() (*schemas.TaskService, error)", "line": 548, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::task_service", "evidence": "readonly-05"},

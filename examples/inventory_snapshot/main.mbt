@@ -787,6 +787,19 @@ async fn main {
     }
     Missing | Null => ()
   }
+  for storage_service in readable(client.list_storage_services(root)) {
+    let rollup = match storage_service.status {
+      Value(health) => reported(health.health_rollup)
+      Missing => "not reported"
+      Null => "null"
+    }
+    println(
+      "Storage service \{storage_service.resource.uri} health=\{reported_health(storage_service.status)} health_rollup=\{rollup}",
+    )
+    println(
+      "  declared_drives=\{reported(storage_service.drives_uri)} declared_storage_pools=\{reported(storage_service.storage_pools_uri)} declared_volumes=\{reported(storage_service.volumes_uri)}",
+    )
+  }
   let systems_by_chassis : Map[String, Array[String]] = Map([])
   let components : Map[String, Array[ComponentMatch]] = Map([])
   let drives : Array[@moonredfish.Drive] = []

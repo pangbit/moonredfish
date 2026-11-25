@@ -789,6 +789,7 @@ pub fn Client::get_settings(Self) -> ClientSettings
 pub async fn Client::get_signature(Self, String) -> Signature
 pub async fn Client::get_simple_storage(Self, String) -> SimpleStorage
 pub async fn Client::get_storage_controller_metrics(Self, String) -> StorageControllerMetrics
+pub async fn Client::get_storage_service(Self, String) -> StorageService
 pub async fn Client::get_task(Self, String) -> Task
 pub async fn Client::get_task_service(Self, String) -> TaskService
 pub async fn Client::get_telemetry_service(Self, String) -> TelemetryService
@@ -831,6 +832,7 @@ pub async fn Client::list_referenced_task_services(Self, String) -> TypedCollect
 pub async fn Client::list_referenced_tasks(Self, String) -> TypedCollection[Task]
 pub async fn Client::list_referenced_virtual_media(Self, String) -> TypedCollection[VirtualMedia]
 pub async fn Client::list_software_inventory(Self, Resource) -> TypedCollection[SoftwareInventory]
+pub async fn Client::list_storage_services(Self, Resource) -> TypedCollection[StorageService]
 pub async fn Client::list_systems(Self, Resource) -> TypedCollection[SystemInfo]
 pub async fn Client::log_entries(Self, Resource) -> Field[Array[LogEntry]]
 pub async fn Client::log_services(Self, Resource) -> Field[Array[LogService]]
@@ -2043,6 +2045,7 @@ pub fn Resource::software_inventory(Self) -> SoftwareInventory raise RedfishErro
 pub fn Resource::storage(Self) -> Storage raise RedfishError
 pub fn Resource::storage_controller(Self) -> StorageController raise RedfishError
 pub fn Resource::storage_controller_metrics(Self) -> StorageControllerMetrics raise RedfishError
+pub fn Resource::storage_service(Self) -> StorageService raise RedfishError
 pub fn Resource::string(Self, String) -> String?
 pub fn Resource::strip_etag_quotes(Self, Bool) -> Unit
 pub fn Resource::system_info(Self) -> SystemInfo raise RedfishError
@@ -2245,6 +2248,14 @@ pub struct StorageControllerMetrics {
   lifetime_start_datetime : Field[String]
 }
 pub fn StorageControllerMetrics::nvme_smart(Self) -> Field[NvmeSmartMetrics] raise RedfishError
+
+pub struct StorageService {
+  resource : Resource
+  status : Field[Health]
+  drives_uri : Field[String]
+  storage_pools_uri : Field[String]
+  volumes_uri : Field[String]
+}
 
 pub struct SystemInfo {
   resource : Resource

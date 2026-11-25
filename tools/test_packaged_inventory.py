@@ -212,6 +212,15 @@ def check_inventory(output):
     ]
     if "\n".join(registry_locators) + "\n" not in output:
         raise SystemExit("Unexpected registry locator metadata or location ordering")
+    storage_services = [
+        'failed to retrieve some items: [{"link":"/redfish/v1/StorageServices/catalog/unavailable","error":"HTTP 404"}]',
+        "Storage service /redfish/v1/StorageServices/catalog/B health=OK health_rollup=Warning",
+        "  declared_drives=/redfish/v1/StorageServices/catalog/B/Media declared_storage_pools=/redfish/v1/StorageServices/catalog/B/Pools declared_volumes=/redfish/v1/StorageServices/catalog/B/Exports",
+        "Storage service /redfish/v1/StorageServices/catalog/A health=Warning health_rollup=not reported",
+        "  declared_drives=not reported declared_storage_pools=null declared_volumes=not reported",
+    ]
+    if "\n".join(storage_services) + "\n" not in output:
+        raise SystemExit("Unexpected Swordfish storage service metadata or ordering")
     event_service = [
         "Event service /redfish/v1/EventService enabled=false retry_attempts=0 retry_interval_s=15 health=Warning",
         '  formats=["Event",null,"MetricReport"] registries=["Base","DemoOps"] resource_types=["Chassis","Sensor"]',
@@ -543,7 +552,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 30:
+    if missing or output.count("failed to retrieve some items:") != 31:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None
