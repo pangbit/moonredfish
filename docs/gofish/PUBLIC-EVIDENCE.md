@@ -2553,6 +2553,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestFacility(DeclaredCooli
 python3 tools/test_packaged_inventory.py
 ```
 
+## Facility declared distribution equipment
+
+[DMTF Facility v1.4.0](https://redfish.dmtf.org/schemas/v1/Facility.v1_4_0.json)
+defines six separate direct power distribution role arrays. MoonRedfish
+and the [pinned GoFish getters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/facility.go#L186-L225)
+read only the selected list, keeping full URI identities for devices
+with equal short IDs, available rack order and a middle 404. Equipment
+type is not inferred, and missing, null and empty lists do not fall back
+to power domain or global equipment. The snapshot shows deliberately
+different rack and shelf declarations at the facility and domain levels.
+These reads do not open metrics, circuits, outlets or actions.
+
+```sh
+moon test facility_power_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestFacility(DeclaredDistributionEquipment|PowerRolesDoNotFallbackToDomainInventory)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

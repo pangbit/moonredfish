@@ -1179,7 +1179,11 @@ pub async fn Facility::contained_chassis(Self, Client) -> TypedCollection[Chassi
 pub fn Facility::contained_chassis_uris(Self) -> Field[Array[String]] raise RedfishError
 pub fn Facility::cooling_loop_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Facility::cooling_loops(Self, Client) -> TypedCollection[CoolingLoop]
+pub fn Facility::electrical_bus_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn Facility::electrical_buses(Self, Client) -> TypedCollection[PowerDistribution]
 pub async fn Facility::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
+pub fn Facility::floor_pdu_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn Facility::floor_pdus(Self, Client) -> TypedCollection[PowerDistribution]
 pub fn Facility::immersion_unit_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Facility::immersion_units(Self, Client) -> TypedCollection[CoolingUnit]
 pub fn Facility::managing_manager_uris(Self) -> Field[Array[String]] raise RedfishError
@@ -1188,6 +1192,14 @@ pub async fn Facility::parent_facility(Self, Client) -> Field[Self]
 pub fn Facility::parent_facility_uri(Self) -> Field[String] raise RedfishError
 pub async fn Facility::power_domains(Self, Client) -> TypedCollection[PowerDomain]
 pub fn Facility::power_domains_uri(Self) -> Field[String] raise RedfishError
+pub fn Facility::power_shelf_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn Facility::power_shelves(Self, Client) -> TypedCollection[PowerDistribution]
+pub fn Facility::rack_pdu_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn Facility::rack_pdus(Self, Client) -> TypedCollection[PowerDistribution]
+pub async fn Facility::switchgear(Self, Client) -> TypedCollection[PowerDistribution]
+pub fn Facility::switchgear_uris(Self) -> Field[Array[String]] raise RedfishError
+pub fn Facility::transfer_switch_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn Facility::transfer_switches(Self, Client) -> TypedCollection[PowerDistribution]
 
 pub struct Fan {
   json : @json.Json

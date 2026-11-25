@@ -908,6 +908,11 @@
       "summary": "PUBLIC-EVIDENCE.md#facility-declared-cooling-equipment",
       "review": "../INVENTORY.md",
       "scope": "Independent explicit facility CDU, cooling loop, and immersion unit summaries without global or nested reads"
+    },
+    "readonly-178": {
+      "summary": "PUBLIC-EVIDENCE.md#facility-declared-distribution-equipment",
+      "review": "../INVENTORY.md",
+      "scope": "Separate facility direct power distribution role summaries, not inferred from domains or service-wide collections"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -933,8 +938,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9638,
-      "P": 1942
+      "U": 9632,
+      "P": 1948
     }
   },
   "files": [
@@ -5328,16 +5333,16 @@
       {"kind": "method", "name": "*Facility.ContainsChassis", "signature": "func() ([]*Chassis, error)", "line": 172, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Facility.contained_chassis and Facility.contained_chassis_uris", "evidence": "readonly-170"},
       {"kind": "method", "name": "*Facility.ContainsFacilities", "signature": "func() ([]*Facility, error)", "line": 177, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Facility.child_facilities and Facility.child_facility_uris", "evidence": "readonly-176"},
       {"kind": "method", "name": "*Facility.CoolingLoops", "signature": "func() ([]*CoolingLoop, error)", "line": 182, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Facility.cooling_loops and Facility.cooling_loop_uris", "evidence": "readonly-177"},
-      {"kind": "method", "name": "*Facility.ElectricalBuses", "signature": "func() ([]*PowerDistribution, error)", "line": 187, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Facility.ElectricalBuses", "signature": "func() ([]*PowerDistribution, error)", "line": 187, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Facility.electrical_buses and Facility.electrical_bus_uris", "evidence": "readonly-178"},
       {"kind": "method", "name": "*Facility.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 232, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Facility.environment_metrics", "evidence": "readonly-171"},
-      {"kind": "method", "name": "*Facility.FloorPDUs", "signature": "func() ([]*PowerDistribution, error)", "line": 192, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Facility.FloorPDUs", "signature": "func() ([]*PowerDistribution, error)", "line": 192, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Facility.floor_pdus and Facility.floor_pdu_uris", "evidence": "readonly-178"},
       {"kind": "method", "name": "*Facility.ImmersionUnits", "signature": "func() ([]*CoolingUnit, error)", "line": 197, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Facility.immersion_units and Facility.immersion_unit_uris", "evidence": "readonly-177"},
       {"kind": "method", "name": "*Facility.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 202, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Facility.managing_managers and Facility.managing_manager_uris", "evidence": "readonly-175"},
       {"kind": "method", "name": "*Facility.PowerDomains", "signature": "func() ([]*PowerDomain, error)", "line": 237, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Facility.power_domains and Facility.power_domains_uri", "evidence": "readonly-172"},
-      {"kind": "method", "name": "*Facility.PowerShelves", "signature": "func() ([]*PowerDistribution, error)", "line": 207, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Facility.RackPDUs", "signature": "func() ([]*PowerDistribution, error)", "line": 212, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Facility.Switchgear", "signature": "func() ([]*PowerDistribution, error)", "line": 217, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Facility.TransferSwitches", "signature": "func() ([]*PowerDistribution, error)", "line": 222, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Facility.PowerShelves", "signature": "func() ([]*PowerDistribution, error)", "line": 207, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Facility.power_shelves and Facility.power_shelf_uris", "evidence": "readonly-178"},
+      {"kind": "method", "name": "*Facility.RackPDUs", "signature": "func() ([]*PowerDistribution, error)", "line": 212, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Facility.rack_pdus and Facility.rack_pdu_uris", "evidence": "readonly-178"},
+      {"kind": "method", "name": "*Facility.Switchgear", "signature": "func() ([]*PowerDistribution, error)", "line": 217, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Facility.switchgear and Facility.switchgear_uris", "evidence": "readonly-178"},
+      {"kind": "method", "name": "*Facility.TransferSwitches", "signature": "func() ([]*PowerDistribution, error)", "line": 222, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Facility.transfer_switches and Facility.transfer_switch_uris", "evidence": "readonly-178"},
       {"kind": "method", "name": "*Facility.UnmarshalJSON", "signature": "func(b []byte) error", "line": 92, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "const", "name": "BuildingFacilityType", "signature": "FacilityType = \"Building\"", "line": 22, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "Facility", "signature": "struct", "line": 29, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Facility selected identity, type and status", "evidence": "readonly-169"},

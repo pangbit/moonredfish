@@ -766,6 +766,24 @@ async fn main {
     print_declared_role_uris("  ", "facility immersion unit", () => {
       facility.immersion_unit_uris()
     })
+    print_declared_role_uris("  ", "facility rack PDU", () => {
+      facility.rack_pdu_uris()
+    })
+    print_declared_role_uris("  ", "facility floor PDU", () => {
+      facility.floor_pdu_uris()
+    })
+    print_declared_role_uris("  ", "facility electrical bus", () => {
+      facility.electrical_bus_uris()
+    })
+    print_declared_role_uris("  ", "facility power shelf", () => {
+      facility.power_shelf_uris()
+    })
+    print_declared_role_uris("  ", "facility switchgear", () => {
+      facility.switchgear_uris()
+    })
+    print_declared_role_uris("  ", "facility transfer switch", () => {
+      facility.transfer_switch_uris()
+    })
     print_facility_environment("Facility environment", async fn() {
       facility.environment_metrics(client)
     })

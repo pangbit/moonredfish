@@ -923,6 +923,17 @@ opening the same equipment twice.
 子设施补齐，也不读取设备内部组件。示例仅显示地址，不重复读取。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#facility-declared-cooling-equipment)
 
+The facility's six direct power distribution role accessors use only its
+own links. Rack and floor PDUs, electrical buses, power shelves,
+switchgear and transfer switches can be read role by role; neither a
+power domain nor the service-wide equipment catalog supplies missing
+declarations. The snapshot labels facility and power domain roles
+separately and does not refetch these devices.
+
+设施自己的六类配电设备分别按直接链接读取，不用电源域或全局清单补齐。快照将设施和
+电源域的角色分别标注，不重复读取设备，也不进入控制或下级电路。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#facility-declared-distribution-equipment)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

@@ -1,5 +1,5 @@
 ///|
-fn Facility::cooling_link_uris(
+fn Facility::declared_peer_uris(
   self : Facility,
   role : String,
 ) -> Field[Array[String]] raise RedfishError {
@@ -13,7 +13,7 @@ fn Facility::cooling_link_uris(
 pub fn Facility::cdu_uris(
   self : Facility,
 ) -> Field[Array[String]] raise RedfishError {
-  self.cooling_link_uris("CDUs")
+  self.declared_peer_uris("CDUs")
 }
 
 ///|
@@ -30,7 +30,7 @@ pub async fn Facility::cdus(
 pub fn Facility::cooling_loop_uris(
   self : Facility,
 ) -> Field[Array[String]] raise RedfishError {
-  self.cooling_link_uris("CoolingLoops")
+  self.declared_peer_uris("CoolingLoops")
 }
 
 ///|
@@ -50,7 +50,7 @@ pub async fn Facility::cooling_loops(
 pub fn Facility::immersion_unit_uris(
   self : Facility,
 ) -> Field[Array[String]] raise RedfishError {
-  self.cooling_link_uris("ImmersionUnits")
+  self.declared_peer_uris("ImmersionUnits")
 }
 
 ///|
