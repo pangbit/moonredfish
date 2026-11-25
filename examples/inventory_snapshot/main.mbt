@@ -700,6 +700,33 @@ fn print_capacity_sources(
 }
 
 ///|
+fn print_controller_capabilities(
+  controller : @moonredfish.StorageController,
+) -> Unit {
+  let label = "Controller " + controller.resource.uri
+  let encode = fn(value : @moonredfish.Field[Array[String]]) -> String {
+    match value {
+      Missing => "not reported"
+      Null => "null"
+      Value(items) => Json::array(items.map(Json::string)).stringify()
+    }
+  }
+  try {
+    let control = controller.supported_controller_protocols()
+    let devices = controller.supported_device_protocols()
+    let raid = controller.supported_raid_types()
+    if !(control is Missing && devices is Missing && raid is Missing) {
+      println(
+        label +
+        " controller_protocols=\{encode(control)} device_protocols=\{encode(devices)} raid_types=\{reported_nullable_names(raid)}",
+      )
+    }
+  } catch {
+    error => println(label + " capabilities " + inventory_error(error))
+  }
+}
+
+///|
 fn print_drive_operation_observations(drive : @moonredfish.Drive) -> Unit {
   let label = "Drive " + drive.resource.uri
   try drive.operation_observations() catch {
@@ -2286,6 +2313,7 @@ async fn main {
     })
   }
   for controller in controllers {
+    print_controller_capabilities(controller)
     let uri = controller.resource.uri
     try controller.metrics(client) catch {
       error => println("Controller metrics \{uri} " + inventory_error(error))

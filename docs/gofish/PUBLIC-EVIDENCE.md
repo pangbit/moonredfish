@@ -3373,6 +3373,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestDrive(ReportsOperation
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported storage controller protocols and RAID capabilities
+
+[DMTF StorageController v1.11.0](https://redfish.dmtf.org/schemas/v1/StorageController.v1_11_0.json)
+and [pinned GoFish fields](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storagecontroller.go#L146-L154)
+distinguish the two protocol lists and the supported RAID list.
+Both readers keep the reported order and unfamiliar labels.
+MoonRedfish preserves a nullable RAID entry separately from an empty
+string, where GoFish's RAID enum slice represents both as empty
+strings. Neither reader opens drives, volumes or a legacy resource
+to derive capabilities.
+
+```sh
+moon test storage_controller_capabilities_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageController(ReportsIndependentCapabilities|CapabilitiesAreNotInferred)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

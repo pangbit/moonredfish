@@ -673,6 +673,9 @@ def check_inventory(output):
     if observed != drive_metrics or "\n".join(counter_lines) not in output:
         raise SystemExit("Unexpected drive metrics, counters or duplicate reads by drive URI")
     controller = "/redfish/v1/Systems/node/Storage/array/Controllers/primary"
+    capability_line = f'Controller {controller} controller_protocols=["PCIe"] device_protocols=["SAS","SATA"] raid_types=["RAID1",null,"RAID5"]'
+    if output.splitlines().count(capability_line) != 1:
+        raise SystemExit("Unexpected storage controller capability observations")
     controller_metrics = [
         f"Controller metrics {controller} via {controller}/Telemetry/errors",
         "  correctable_ECC=19 uncorrectable_ECC=0",

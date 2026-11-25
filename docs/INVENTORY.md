@@ -484,6 +484,17 @@ once per drive URI even when inventory also finds it through a RAID volume.
 计数保留精确的 64 位整数，区分零、null 和缺失。示例按完整盘 URI 去重，不重复读取同一块盘的指标。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#physical-drive-counters)
 
+A modern storage controller reports separate lists from
+`supported_controller_protocols()`, `supported_device_protocols()`
+and `supported_raid_types()`. They are declarations, not the
+active protocol or current array layout. Order, unknown names and
+nullable RAID entries are preserved. This does not inspect devices
+or a legacy embedded controller to fill missing values.
+
+现代存储控制器的管理通信协议、连接设备协议、支持的 RAID 类型分别读取；不将能力当作实际配置，
+不访问设备或借旧内嵌控制器补值。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-controller-protocols-and-raid-capabilities)
+
 Use `controller.metrics(client)` on a controller from `volume.controllers(client)`
 to follow that controller's advertised metrics resource. ECC and parity counts
 describe controller memory, not attached drive media. State-change count is
