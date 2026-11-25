@@ -443,7 +443,7 @@ async fn print_saved_archive(
     @snapshot_archive.InputError(message) => fail(message)
     _ => fail("Inventory archive could not be read")
   }
-  let client = @moonredfish.Client::from_inventory(archive.resources) catch {
+  let client = @moonredfish.Client::from_inventory(archive.replay_resources()) catch {
     _ => fail("Inventory archive contains an invalid Redfish URI")
   }
   guard archive.resources.contains("/redfish/v1/") else {

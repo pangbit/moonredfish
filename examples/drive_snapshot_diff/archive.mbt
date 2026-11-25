@@ -57,11 +57,11 @@ async fn compare_archive_files(
       "Later archive does not contain the selected " + kind + " resource",
     )
   }
-  let before = @moonredfish.Client::from_inventory(earlier.resources) catch {
+  let before = @moonredfish.Client::from_inventory(earlier.replay_resources()) catch {
     _ =>
       raise ArchiveInputError("Earlier archive contains an invalid Redfish URI")
   }
-  let after = @moonredfish.Client::from_inventory(later.resources) catch {
+  let after = @moonredfish.Client::from_inventory(later.replay_resources()) catch {
     _ =>
       raise ArchiveInputError("Later archive contains an invalid Redfish URI")
   }

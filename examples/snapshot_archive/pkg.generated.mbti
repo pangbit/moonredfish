@@ -18,6 +18,7 @@ pub struct SnapshotArchive {
   service : String
   resources : Map[String, @json.Json]
 }
+pub fn SnapshotArchive::replay_resources(Self) -> Map[String, @json.Json]
 
 // Type aliases
 

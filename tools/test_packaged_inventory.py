@@ -1293,12 +1293,17 @@ def check_drive_diff_archives(directory, native_flags, package="."):
 
         queried_shelf = shelf + "?cursor=" + synthetic_marker
         queried_disk = stable + "?cursor=" + synthetic_marker
+        saved_error_disk = a + "saved-error"
+        error_envelope = {"error": {"code": synthetic_marker, "message": synthetic_marker}}
+        reported_drives = {"Drives": [link(queried_disk), link(saved_error_disk)]}
         same_uri = write("queried-storage-before.json", archive({
-            queried_shelf: {"Drives": [link(queried_disk)]},
-            queried_disk: {"Name": synthetic_marker},
+            queried_shelf: reported_drives,
+            queried_disk: {"Name": synthetic_marker, **error_envelope},
+            saved_error_disk: drive("stored"),
         }))
         lost_capture = write("queried-storage-after.json", archive({
-            queried_shelf: {"Drives": [link(queried_disk)]},
+            queried_shelf: reported_drives,
+            saved_error_disk: error_envelope,
         }))
         storage_diff = read_json(run(same_uri, lost_capture, storage_uri=queried_shelf, as_json=True))
         plain = run(before, after)
@@ -1318,10 +1323,14 @@ def check_drive_diff_archives(directory, native_flags, package="."):
                     "uri": stable, "membership": "still_declared",
                     "earlier": {"declared": True, "capture": "read"},
                     "later": {"declared": True, "capture": "not_captured"},
+                }, {
+                    "uri": saved_error_disk, "membership": "still_declared",
+                    "earlier": {"declared": True, "capture": "read"},
+                    "later": {"declared": True, "capture": "unreadable"},
                 }],
             }]
         ):
-            raise SystemExit("JSON Storage diff did not preserve membership while redacting queries")
+            raise SystemExit("JSON Storage diff conflated a saved error with an absent capture")
     print("Drive snapshot diff: local archive text, JSON, volume roles and required-capture statuses passed")
 
 
@@ -1573,6 +1582,33 @@ def check_inventory_archive(directory, native_flags, package="."):
             or private in result.stdout or private in result.stderr
         ):
             raise SystemExit("An undeclared optional collection failed the required-capture check")
+
+        saved_error_page = systems + "/Pages/unreadable"
+        lookup_page = saved_error_page + "?cursor=" + private
+        saved_error = {
+            **complete_declared,
+            systems: {**collection(system), "Members@odata.nextLink": lookup_page},
+            lookup_page: {"error": {"code": private, "message": private}},
+            system: {"Processors": link(cpus)},
+            cpus: collection(cpus + "/0"),
+            cpus + "/0": {"ProcessorType": "CPU", "TotalCores": 16},
+        }
+        path.write_text(json.dumps({"service": private, "resources": saved_error}), encoding="utf-8")
+        result = run(path, as_json=True, require_captured=True)
+        if (
+            result.returncode != 2 or not result.stdout.strip()
+            or private in result.stdout or private in result.stderr
+        ):
+            raise SystemExit("Saved error page was treated as an empty collection or leaked")
+        saved_report = json.loads(result.stdout)
+        if not saved_report["incomplete"] or saved_report["records"][:2] != [
+            {
+                "record": "diagnostic", "scope": "systems", "owner_uri": root,
+                "location": "page", "reason": "unreadable", "uri": saved_error_page, "page_number": 2,
+            },
+            {"record": "cpu", "uri": cpus + "/0", "system_uri": system, "cores": value(16)},
+        ]:
+            raise SystemExit("A captured error page did not retain the earlier readable page")
 
         path.write_text(json.dumps({"service": private, "resources": {}}), encoding="utf-8")
         result = run(path, as_json=True, require_captured=True)

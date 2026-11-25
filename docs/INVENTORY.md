@@ -2036,8 +2036,12 @@ fragments or use legacy values to replace missing modern sensors or pages.
 [GoFish v0.27.0 Chassis.Thermal](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/chassis.go#L1061-L1065)
 
 A declared resource or continuation without a saved body is an incomplete
-capture, not a response from a BMC. An incomplete collection page is identified
-by its page number and path without a query, distinct from missing members.
+capture, not a response from a BMC. A saved standard Redfish error object is
+instead unreadable, not an empty collection or a missing capture. The offline
+report never infers an HTTP status or prints error codes or messages.
+An incomplete collection page is identified by its page number and path
+without a query, distinct from missing members.
+[DMTF Redfish error response format](https://redfish.dmtf.org/schemas/DSP0266_1.20.1.html#error-responses)
 Earlier readable members still appear. Undeclared links are shown separately
 from empty collections. The archive report uses the exact volume and drive
 capacity readers, not the legacy Double inventory fields. Valid nonnegative
@@ -2117,7 +2121,10 @@ files only, does not capture anything or contact a device, and never
 prints raw archive bodies. It rejects malformed archives, differing
 labels, or a missing selected storage resource. A declared drive with
 no saved body is `not captured in this snapshot`, not a confirmed HTTP
-404; unparseable captured drive inventory is `unreadable`. Keep local
+404; an unparseable captured drive body or a saved standard error response
+is `unreadable`. The archive recognizes the envelope only if the sole
+top-level property is `error` with string `code` and `message` fields inside.
+Keep local
 files and output private if they include real asset metadata.
 
 Compare the same service and storage subsystem URI in both snapshots.
