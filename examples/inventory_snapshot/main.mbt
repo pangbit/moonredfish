@@ -1316,22 +1316,30 @@ async fn print_pool_topology(
 
 ///|
 async fn main {
-  let usage = "usage: inventory_snapshot [--archive snapshot.json [--json] [--include-direct-drives] [--require-captured]]"
+  let usage = "usage: inventory_snapshot [--archive snapshot.json [--json] [--include-direct-drives] [--include-storage-hosts] [--require-captured]]"
   match @env.args() {
     [_] => ()
     [_, "--archive", path, .. flags] => {
       let mut json = false
       let mut include_direct = false
+      let mut include_storage_hosts = false
       let mut require_captured = false
       for flag in flags {
         match flag {
           "--json" if !json => json = true
           "--include-direct-drives" if !include_direct => include_direct = true
+          "--include-storage-hosts" if !include_storage_hosts =>
+            include_storage_hosts = true
           "--require-captured" if !require_captured => require_captured = true
           _ => fail(usage)
         }
       }
-      let incomplete = print_saved_archive(path, json~, include_direct~)
+      let incomplete = print_saved_archive(
+        path,
+        json~,
+        include_direct~,
+        include_storage_hosts~,
+      )
       if require_captured && incomplete {
         @env.exit(2)
       }

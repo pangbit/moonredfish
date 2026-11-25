@@ -316,14 +316,39 @@ async fn archive_storage_direct_drives(
 }
 
 ///|
+priv enum ArchiveStorageSource {
+  RootStorage
+  SystemStorage
+  StorageHost
+}
+
+///|
+fn ArchiveStorageSource::scope(self : ArchiveStorageSource) -> String {
+  match self {
+    RootStorage => "Root storage"
+    SystemStorage => "System storage"
+    StorageHost => "Storage host storage"
+  }
+}
+
+///|
+fn ArchiveStorageSource::context(self : ArchiveStorageSource) -> String {
+  match self {
+    RootStorage => "root"
+    SystemStorage => "system"
+    StorageHost => "storage_host"
+  }
+}
+
+///|
 async fn archive_storage(
   report : ArchiveReport,
   client : @moonredfish.Client,
   owner : @moonredfish.Resource,
-  root~ : Bool = false,
+  source : ArchiveStorageSource,
   include_direct~ : Bool = false,
 ) -> Unit {
-  let scope = if root { "Root storage" } else { "System storage" }
+  let scope = source.scope()
   for
     storage in archive_children(
       report,
@@ -336,11 +361,7 @@ async fn archive_storage(
     let storage_uri = archive_path(storage.resource.uri)
     report.row("\{scope} \{storage_uri}", {
       "record": "storage",
-      "context": if root {
-        Json::string("root")
-      } else {
-        Json::string("system")
-      },
+      "context": Json::string(source.context()),
       "uri": archive_location(storage_uri),
       "owner_uri": archive_location(archive_path(owner.uri)),
     })
@@ -386,6 +407,31 @@ async fn archive_storage(
         report, client, volume, "DedicatedSpareDrives", "Dedicated spare",
       )
     }
+  }
+}
+
+///|
+async fn archive_storage_hosts(
+  report : ArchiveReport,
+  client : @moonredfish.Client,
+  root : @moonredfish.Resource,
+  include_direct~ : Bool,
+) -> Unit {
+  for
+    host in archive_children(
+      report,
+      client,
+      root,
+      "StorageSystems",
+      "Storage hosts",
+      resource => resource,
+    ) {
+    let uri = archive_path(host.uri)
+    report.row("Storage host \{uri}", {
+      "record": "storage_host",
+      "uri": archive_location(uri),
+    })
+    archive_storage(report, client, host, StorageHost, include_direct~)
   }
 }
 
@@ -461,6 +507,7 @@ async fn print_saved_archive(
   path : String,
   json~ : Bool = false,
   include_direct~ : Bool = false,
+  include_storage_hosts~ : Bool = false,
 ) -> Bool {
   let archive = @snapshot_archive.load(path, "Inventory") catch {
     @snapshot_archive.InputError(message) => fail(message)
@@ -532,9 +579,18 @@ async fn print_saved_archive(
     }
   }
   report.section("RAID volume and drive inventory:")
-  archive_storage(report, client, root, root=true, include_direct~)
+  archive_storage(report, client, root, RootStorage, include_direct~)
   for system in systems {
-    archive_storage(report, client, system.resource, include_direct~)
+    archive_storage(
+      report,
+      client,
+      system.resource,
+      SystemStorage,
+      include_direct~,
+    )
+  }
+  if include_storage_hosts {
+    archive_storage_hosts(report, client, root, include_direct~)
   }
   report.section("Chassis health and temperature:")
   for

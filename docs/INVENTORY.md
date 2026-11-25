@@ -2069,6 +2069,16 @@ does not infer allocation or fill in unknown volume role declarations. Without
 the flag, this archive command does not follow these direct drive links.
 [DMTF Storage v1.21.0](https://redfish.dmtf.org/schemas/v1/Storage.v1_21_0.json)
 
+To inspect storage hosts declared in a separate root catalog, append
+`--include-storage-hosts`. It follows only `ServiceRoot.StorageSystems` and
+each captured host's own `Storage` link, then uses the same volume and drive role
+readers. The JSON identifies the host and the storage context separately from
+root Storage and ordinary Systems storage. No volume role is inferred, and the
+flag does not read the host's CPU, memory or a sibling StorageServices catalog.
+The direct drive flag can be used at the same time for those declared subsystems.
+[DMTF ServiceRoot v1.20.0](https://redfish.dmtf.org/schemas/v1/ServiceRoot.v1_20_0.json) ·
+[GoFish v0.27.0 Service.StorageSystems](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/serviceroot.go#L531-L537)
+
 For automation, append `--json` after the archive path. Stdout is one JSON
 object with `schema_version: 1`, `scope: "declared_archived_inventory"`,
 `incomplete`, `truncated` and ordered `records`. The text and JSON modes

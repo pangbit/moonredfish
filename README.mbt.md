@@ -176,6 +176,8 @@ continuations are reported as an incomplete capture, not as HTTP 404.
 Append `--json` for one versioned, redacted report on stdout; the default
 text output and exit behavior are unchanged. Add `--include-direct-drives`
 to inspect storage subsystems' declared drives separately from RAID roles.
+Add `--include-storage-hosts` to inspect storage declared by a separate root
+`StorageSystems` catalog without treating it as ordinary system storage.
 Use `--require-captured` in scripts to keep the report but exit with status 2
 when the attempted archive reads are incomplete.
 [Archive format and limits](docs/INVENTORY.md#reading-a-local-inventory-archive)

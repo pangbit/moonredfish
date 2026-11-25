@@ -1355,6 +1355,15 @@ def check_inventory_archive(directory, native_flags, package="."):
     direct_shelf = root_storage + "/B"
     direct_disk = direct_shelf + "/Bay/1"
     direct_missing = direct_shelf + "/Bay/2"
+    host_catalog = root + "StorageSystems/known"
+    host_page = host_catalog + "/Pages/next"
+    storage_host = host_catalog + "/edge"
+    peer_host = host_catalog + "/node"
+    uncaptured_host = host_catalog + "/uncaptured"
+    host_subsystems = storage_host + "/Storage"
+    host_storage = host_subsystems + "/array"
+    host_volume = host_storage + "/Luns/primary"
+    host_drive = host_storage + "/Disk/1"
     private = "SYNTHETIC_PRIVATE_ARCHIVE_MARKER"
     large_volume = 9007199254740995
     large_drive = 9007199254740993
@@ -1369,6 +1378,7 @@ def check_inventory_archive(directory, native_flags, package="."):
         root: {
             "Systems": link(systems), "Storage": link(root_storage),
             "Chassis": link(chassis), "Managers": link(root + private),
+            "StorageSystems": link(host_catalog), "StorageServices": link(root + private),
         },
         systems: collection(system),
         system: {"Processors": link(cpus), "Memory": link(memory), "Storage": link(storage)},
@@ -1382,6 +1392,24 @@ def check_inventory_archive(directory, native_flags, package="."):
         root_storage: collection(direct_shelf),
         direct_shelf: {"Name": private, "Drives": [link(direct_disk), link(direct_missing)]},
         direct_disk: {"Name": private, "CapacityBytes": large_drive + 8, "BlockSizeBytes": 4096},
+        host_catalog: {
+            **collection(storage_host, uncaptured_host),
+            "Members@odata.nextLink": host_page + "?cursor=" + private,
+        },
+        host_page + "?cursor=" + private: collection(peer_host),
+        storage_host: {
+            "Name": private, "HostingRoles": ["StorageServer"],
+            "Storage": link(host_subsystems), "Processors": link(root + private),
+        },
+        peer_host: {"HostingRoles": ["StorageServer"], "Id": "node"},
+        host_subsystems: collection(host_storage),
+        host_storage: {"Volumes": link(host_storage + "/Luns")},
+        host_storage + "/Luns": collection(host_volume),
+        host_volume: {
+            "RAIDType": "RAID1", "CapacityBytes": large_volume,
+            "Links": {"Drives": [link(host_drive)], "DedicatedSpareDrives": []},
+        },
+        host_drive: {"CapacityBytes": large_drive, "BlockSizeBytes": 4096},
         storage: collection(subsystem),
         subsystem: {"Volumes": link(volumes), "Drives": [link(drives + "/decoy")]},
         volumes: collection(volume),
@@ -1417,10 +1445,12 @@ def check_inventory_archive(directory, native_flags, package="."):
         sensors + "/null": {"ReadingType": "Temperature", "ReadingUnits": "Cel", "Reading": None},
     }
 
-    def run(path, *, as_json=False, include_direct=False, require_captured=False):
+    def run(path, *, as_json=False, include_direct=False, include_hosts=False, require_captured=False):
         flags = ["--json"] if as_json else []
         if include_direct:
             flags.append("--include-direct-drives")
+        if include_hosts:
+            flags.append("--include-storage-hosts")
         if require_captured:
             flags.append("--require-captured")
         return subprocess.run(
@@ -1569,6 +1599,38 @@ def check_inventory_archive(directory, native_flags, package="."):
             ]
         ):
             raise SystemExit("Optional direct Storage drive rows changed or conflated volume roles")
+
+        hosts = run(path, as_json=True, include_hosts=True)
+        if (
+            hosts.returncode != 0 or len(hosts.stdout.splitlines()) != 1
+            or private in hosts.stdout or private in hosts.stderr
+        ):
+            raise SystemExit("Unexpected or private output in explicit storage host inventory")
+        chassis_offset = next(i for i, row in enumerate(rows) if row["record"] == "chassis")
+        if json.loads(hosts.stdout)["records"] != [
+            *rows[:chassis_offset],
+            {
+                "record": "diagnostic", "scope": "storage_hosts", "owner_uri": root,
+                "location": "member", "reason": "not_captured", "uri": uncaptured_host,
+            },
+            {"record": "storage_host", "uri": storage_host},
+            {"record": "storage", "context": "storage_host", "uri": host_storage, "owner_uri": storage_host},
+            {
+                "record": "volume", "uri": host_volume, "storage_uri": host_storage,
+                "raid": value("RAID1"), "capacity_bytes": value(str(large_volume)),
+            },
+            {
+                "record": "volume_drive", "uri": host_drive, "volume_uri": host_volume, "role": "member",
+                "capacity_bytes": value(str(large_drive)), "block_bytes": value("4096"),
+            },
+            {"record": "storage_host", "uri": peer_host},
+            {
+                "record": "diagnostic", "scope": "storage_host_storage", "owner_uri": peer_host,
+                "location": "collection_link", "reason": "not_declared", "uri": None,
+            },
+            *rows[chassis_offset:],
+        ]:
+            raise SystemExit("StorageSystems scope merged or did not reach a host's declared inventory")
 
         complete_declared = {
             root: {"Systems": link(systems), "Chassis": link(chassis)},
