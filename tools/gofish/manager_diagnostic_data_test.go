@@ -70,3 +70,45 @@ func TestManagerInlineDiagnosticSummary(t *testing.T) {
 		t.Fatalf("unexpected linked observation: %+v %v %v", next, err, f.calls)
 	}
 }
+
+func TestManagerReportedMemoryAndECCSummary(t *testing.T) {
+	const manager = "/redfish/v1/Managers/demo"
+	const diagnostic = manager + "/Telemetry/diagnostics"
+	total, available := int64(9007199254740993), int64(9007199254740992)
+	if strconv.IntSize < 64 {
+		total, available = 1025, 1024
+	}
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+		manager: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{
+			"ManagerDiagnosticData":{"@odata.id":%q},"Links":{"ManagerForServers":[{"@odata.id":"/redfish/v1/Systems/node"}]}
+		}`, diagnostic)),
+		diagnostic: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{
+			"FreeStorageSpaceKiB":512,
+			"MemoryStatistics":{"TotalBytes":%d,"AvailableBytes":%d,"FreeBytes":0,"UsedBytes":null,"BuffersAndCacheBytes":128},
+			"MemoryECCStatistics":{"CorrectableECCErrorCount":3,"UncorrectableECCErrorCount":0}
+		}`, total, available)),
+	}}
+	owner, err := schemas.GetManager(f, manager)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := owner.ManagerDiagnosticData()
+	if err != nil || result == nil || result.FreeStorageSpaceKiB == nil || *result.FreeStorageSpaceKiB != 512 {
+		t.Fatalf("unexpected requested manager diagnostics: %+v %v", result, err)
+	}
+	mem, ecc := result.MemoryStatistics, result.MemoryECCStatistics
+	for _, v := range []struct {
+		actual *int
+		want   int64
+	}{
+		{mem.TotalBytes, total}, {mem.AvailableBytes, available}, {mem.FreeBytes, 0},
+		{mem.BuffersAndCacheBytes, 128}, {ecc.CorrectableECCErrorCount, 3}, {ecc.UncorrectableECCErrorCount, 0},
+	} {
+		if v.actual == nil || int64(*v.actual) != v.want {
+			t.Fatalf("unexpected independent manager memory or ECC counter: %+v %+v", mem, ecc)
+		}
+	}
+	if mem.UsedBytes != nil || mem.SharedBytes != nil || !slices.Equal(f.calls, []string{manager, diagnostic}) {
+		t.Fatalf("unexpected computed memory, host call, or field presence: %+v %v", mem, f.calls)
+	}
+}

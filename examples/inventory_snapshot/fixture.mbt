@@ -293,6 +293,11 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "ServiceRootUptimeSeconds":3600.25,"FreeStorageSpaceKiB":524288,
         "BootTimeStatistics":{"FirmwareTimeSeconds":2.25,"InitrdTimeSeconds":null,"KernelTimeSeconds":0,"LoaderTimeSeconds":1.5},
+        "MemoryStatistics":{
+          "TotalBytes":1073741824,"AvailableBytes":335544320,"FreeBytes":134217728,
+          "UsedBytes":671088640,"SharedBytes":null,"BuffersAndCacheBytes":268435456,
+        },
+        "MemoryECCStatistics":{"CorrectableECCErrorCount":3,"UncorrectableECCErrorCount":0},
         "TopProcesses":[{"CommandLine":"synthetic-private-process-details"}],
       },
     ),

@@ -78,6 +78,8 @@ def check_inventory(output):
         "Manager diagnostics /redfish/v1/Managers/demo/Telemetry/diagnostics",
         "  service_root_uptime_s=3600.25 free_storage_KiB=524288",
         "  boot_firmware_s=2.25 boot_loader_s=1.5 boot_kernel_s=0 boot_initrd_s=null boot_user_space_s=not reported",
+        "  manager_memory_total_bytes=1073741824 available_bytes=335544320 free_bytes=134217728 used_bytes=671088640 buffers_cache_bytes=268435456 shared_bytes=null",
+        "  manager_memory_correctable_ECC=3 uncorrectable_ECC=0",
     ]
     if "\n".join(manager_diagnostics) + "\n" not in output or "synthetic-private-process-details" in output:
         raise SystemExit("Unexpected manager diagnostic summary or process output")

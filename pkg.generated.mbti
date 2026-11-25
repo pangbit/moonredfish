@@ -1435,6 +1435,8 @@ pub struct ManagerDiagnosticData {
   free_storage_space_kib : Field[Int64]
 }
 pub fn ManagerDiagnosticData::boot_time_statistics(Self) -> Field[ManagerBootTimeStatistics] raise RedfishError
+pub fn ManagerDiagnosticData::memory_ecc_statistics(Self) -> Field[ManagerMemoryECCStatistics] raise RedfishError
+pub fn ManagerDiagnosticData::memory_statistics(Self) -> Field[ManagerMemoryStatistics] raise RedfishError
 
 pub struct ManagerInfo {
   resource : Resource
@@ -1448,6 +1450,20 @@ pub struct ManagerInfo {
   status : Field[Health]
 }
 pub async fn ManagerInfo::diagnostic_data(Self, Client) -> Field[ManagerDiagnosticData]
+
+pub struct ManagerMemoryECCStatistics {
+  correctable_ecc_error_count : Field[Int64]
+  uncorrectable_ecc_error_count : Field[Int64]
+}
+
+pub struct ManagerMemoryStatistics {
+  total_bytes : Field[Int64]
+  available_bytes : Field[Int64]
+  free_bytes : Field[Int64]
+  used_bytes : Field[Int64]
+  shared_bytes : Field[Int64]
+  buffers_and_cache_bytes : Field[Int64]
+}
 
 pub struct Memory {
   resource : Resource

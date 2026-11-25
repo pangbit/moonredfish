@@ -828,6 +828,11 @@
       "summary": "PUBLIC-EVIDENCE.md#manager-reported-diagnostic-summary",
       "review": "../INVENTORY.md",
       "scope": "Read explicitly declared manager diagnostic uptime, storage and boot-stage durations only. No process display, enacted alerts, resets or other operations."
+    },
+    "readonly-162": {
+      "summary": "PUBLIC-EVIDENCE.md#manager-reported-memory-and-ecc",
+      "review": "../INVENTORY.md",
+      "scope": "Independent already-reported manager memory bytes and ECC counts. No inferred memory, host or extra lookup, alerts or resets."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -853,8 +858,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9697,
-      "P": 1883
+      "U": 9685,
+      "P": 1895
     }
   },
   "files": [
@@ -6705,24 +6710,24 @@
       {"kind": "embed", "name": "ManagerDiagnosticData.Entity", "signature": "Entity", "line": 19, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "ManagerDiagnosticData.FreeStorageSpaceKiB", "signature": "*int `json:\",omitempty\"`", "line": 24, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ManagerDiagnosticData.free_storage_space_kib", "evidence": "readonly-161"},
       {"kind": "field", "name": "ManagerDiagnosticData.I2CBuses", "signature": "[]I2CBusStatistics", "line": 29, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "ManagerDiagnosticData.MemoryECCStatistics", "signature": "MemoryECCStatistics", "line": 31, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "ManagerDiagnosticData.MemoryStatistics", "signature": "MemoryStatistics", "line": 33, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "ManagerDiagnosticData.MemoryECCStatistics", "signature": "MemoryECCStatistics", "line": 31, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ManagerDiagnosticData.memory_ecc_statistics", "evidence": "readonly-162"},
+      {"kind": "field", "name": "ManagerDiagnosticData.MemoryStatistics", "signature": "MemoryStatistics", "line": 33, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ManagerDiagnosticData.memory_statistics", "evidence": "readonly-162"},
       {"kind": "field", "name": "ManagerDiagnosticData.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 35, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ManagerDiagnosticData.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 37, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ManagerDiagnosticData.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 41, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ManagerDiagnosticData.ProcessorStatistics", "signature": "ProcessorStatistics", "line": 43, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ManagerDiagnosticData.ServiceRootUptimeSeconds", "signature": "*float64 `json:\",omitempty\"`", "line": 48, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ManagerDiagnosticData.service_root_uptime_seconds", "evidence": "readonly-161"},
       {"kind": "field", "name": "ManagerDiagnosticData.TopProcesses", "signature": "[]ProcessStatistics", "line": 51, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "MemoryECCStatistics", "signature": "struct", "line": 140, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MemoryECCStatistics.CorrectableECCErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 143, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MemoryECCStatistics.UncorrectableECCErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 146, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "MemoryStatistics", "signature": "struct", "line": 150, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MemoryStatistics.AvailableBytes", "signature": "*int `json:\",omitempty\"`", "line": 154, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MemoryStatistics.BuffersAndCacheBytes", "signature": "*int `json:\",omitempty\"`", "line": 157, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MemoryStatistics.FreeBytes", "signature": "*int `json:\",omitempty\"`", "line": 159, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MemoryStatistics.SharedBytes", "signature": "*int `json:\",omitempty\"`", "line": 162, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MemoryStatistics.TotalBytes", "signature": "*int `json:\",omitempty\"`", "line": 164, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MemoryStatistics.UsedBytes", "signature": "*int `json:\",omitempty\"`", "line": 167, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "MemoryECCStatistics", "signature": "struct", "line": 140, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ManagerMemoryECCStatistics (manager diagnostics)", "evidence": "readonly-162"},
+      {"kind": "field", "name": "MemoryECCStatistics.CorrectableECCErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 143, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ManagerMemoryECCStatistics.correctable_ecc_error_count", "evidence": "readonly-162"},
+      {"kind": "field", "name": "MemoryECCStatistics.UncorrectableECCErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 146, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ManagerMemoryECCStatistics.uncorrectable_ecc_error_count", "evidence": "readonly-162"},
+      {"kind": "type", "name": "MemoryStatistics", "signature": "struct", "line": 150, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ManagerMemoryStatistics", "evidence": "readonly-162"},
+      {"kind": "field", "name": "MemoryStatistics.AvailableBytes", "signature": "*int `json:\",omitempty\"`", "line": 154, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ManagerMemoryStatistics.available_bytes", "evidence": "readonly-162"},
+      {"kind": "field", "name": "MemoryStatistics.BuffersAndCacheBytes", "signature": "*int `json:\",omitempty\"`", "line": 157, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ManagerMemoryStatistics.buffers_and_cache_bytes", "evidence": "readonly-162"},
+      {"kind": "field", "name": "MemoryStatistics.FreeBytes", "signature": "*int `json:\",omitempty\"`", "line": 159, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ManagerMemoryStatistics.free_bytes", "evidence": "readonly-162"},
+      {"kind": "field", "name": "MemoryStatistics.SharedBytes", "signature": "*int `json:\",omitempty\"`", "line": 162, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ManagerMemoryStatistics.shared_bytes", "evidence": "readonly-162"},
+      {"kind": "field", "name": "MemoryStatistics.TotalBytes", "signature": "*int `json:\",omitempty\"`", "line": 164, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ManagerMemoryStatistics.total_bytes", "evidence": "readonly-162"},
+      {"kind": "field", "name": "MemoryStatistics.UsedBytes", "signature": "*int `json:\",omitempty\"`", "line": 167, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ManagerMemoryStatistics.used_bytes", "evidence": "readonly-162"},
       {"kind": "type", "name": "ProcessStatistics", "signature": "struct", "line": 172, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ProcessStatistics.CommandLine", "signature": "string", "line": 174, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ProcessStatistics.KernelTimeSeconds", "signature": "*float64 `json:\",omitempty\"`", "line": 177, "state": "U", "acceptance": "A-API,A-DATA"},

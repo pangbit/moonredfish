@@ -598,6 +598,24 @@ async fn main {
               )
             Missing | Null => ()
           }
+          try data.memory_statistics() catch {
+            error => println("  Manager memory " + inventory_error(error))
+          } noraise {
+            Value(memory) =>
+              println(
+                "  manager_memory_total_bytes=\{reported(memory.total_bytes)} available_bytes=\{reported(memory.available_bytes)} free_bytes=\{reported(memory.free_bytes)} used_bytes=\{reported(memory.used_bytes)} buffers_cache_bytes=\{reported(memory.buffers_and_cache_bytes)} shared_bytes=\{reported(memory.shared_bytes)}",
+              )
+            Missing | Null => ()
+          }
+          try data.memory_ecc_statistics() catch {
+            error => println("  Manager memory ECC " + inventory_error(error))
+          } noraise {
+            Value(ecc) =>
+              println(
+                "  manager_memory_correctable_ECC=\{reported(ecc.correctable_ecc_error_count)} uncorrectable_ECC=\{reported(ecc.uncorrectable_ecc_error_count)}",
+              )
+            Missing | Null => ()
+          }
         }
         Missing | Null => ()
       }

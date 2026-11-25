@@ -753,6 +753,16 @@ a basis for alerts or actions. The read does not reset data.
 操作或重置。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#manager-reported-diagnostic-summary)
 
+The already fetched diagnostic data also exposes optional
+`memory_statistics()` and `memory_ecc_statistics()`. Available memory
+and free memory are distinct reported bytes; used memory is not recomputed
+if omitted or null. ECC counts belong to the manager, not the host DIMMs,
+and do not trigger alerts or actions.
+
+可从同一诊断资源独立读取管理器内存字节及 ECC 计数。可用与空闲内存分开，未报告的已用
+字节不补算；管理器 ECC 不等于计算主机 DIMM 错误，也不据此告警或执行动作。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#manager-reported-memory-and-ecc)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

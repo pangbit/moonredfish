@@ -70,3 +70,51 @@ pub fn ManagerDiagnosticData::boot_time_statistics(
     }
   })
 }
+
+///|
+/// Manager memory observations in bytes, not host memory inventory.
+pub struct ManagerMemoryStatistics {
+  total_bytes : Field[Int64]
+  available_bytes : Field[Int64]
+  free_bytes : Field[Int64]
+  used_bytes : Field[Int64]
+  shared_bytes : Field[Int64]
+  buffers_and_cache_bytes : Field[Int64]
+}
+
+///|
+/// Reported manager memory ECC totals, not host DIMM errors.
+pub struct ManagerMemoryECCStatistics {
+  correctable_ecc_error_count : Field[Int64]
+  uncorrectable_ecc_error_count : Field[Int64]
+}
+
+///|
+/// Decodes reported memory bytes without deriving used or available memory.
+pub fn ManagerDiagnosticData::memory_statistics(
+  self : ManagerDiagnosticData,
+) -> Field[ManagerMemoryStatistics] raise RedfishError {
+  read_field(self.resource.json, "MemoryStatistics", value => {
+    {
+      total_bytes: read_field(value, "TotalBytes", model_integer),
+      available_bytes: read_field(value, "AvailableBytes", model_integer),
+      free_bytes: read_field(value, "FreeBytes", model_integer),
+      used_bytes: read_field(value, "UsedBytes", model_integer),
+      shared_bytes: read_field(value, "SharedBytes", model_integer),
+      buffers_and_cache_bytes: read_field(value, "BuffersAndCacheBytes", model_integer),
+    }
+  })
+}
+
+///|
+/// Decodes manager ECC counts from the same already-fetched resource.
+pub fn ManagerDiagnosticData::memory_ecc_statistics(
+  self : ManagerDiagnosticData,
+) -> Field[ManagerMemoryECCStatistics] raise RedfishError {
+  read_field(self.resource.json, "MemoryECCStatistics", value => {
+    {
+      correctable_ecc_error_count: read_field(value, "CorrectableECCErrorCount", model_integer),
+      uncorrectable_ecc_error_count: read_field(value, "UncorrectableECCErrorCount", model_integer),
+    }
+  })
+}

@@ -2259,6 +2259,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestManager(ReportedDiagno
 python3 tools/test_packaged_inventory.py
 ```
 
+## Manager reported memory and ECC
+
+[DMTF ManagerDiagnosticData v1.2.3](https://redfish.dmtf.org/schemas/v1/ManagerDiagnosticData.v1_2_3.json)
+defines separate manager-memory bytes and ECC counters. The
+[GoFish v0.27.0 fields](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/managerdiagnosticdata.go#L138-L169)
+and MoonRedfish retain `9007199254740993` total and
+`9007199254740992` available bytes, and independent 3/0 correctable
+and uncorrectable counts. A null used-byte observation is not inferred
+from other fields. MoonRedfish validates memory and ECC independently,
+without consulting a host, adding a request or interpreting the figures
+as alerts or actions.
+
+```sh
+moon test manager_diagnostic_memory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestManagerReportedMemoryAndECCSummary$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
