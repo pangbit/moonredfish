@@ -1018,6 +1018,18 @@ async fn main {
           "    PCIe connection negotiated_generation=\{reported(connection.pcie_type)} lanes_in_use=\{reported(connection.lanes_in_use)}",
         )
       }
+      try card.environment_metrics(client) catch {
+        error =>
+          println("    PCIe device environment " + inventory_error(error))
+      } noraise {
+        Value(metrics) => {
+          println("    PCIe device environment " + metrics.resource.uri)
+          println(
+            "      device_C=\{reported_reading(metrics.temperature_celsius)} power_W=\{reported_reading(metrics.power_watts)}",
+          )
+        }
+        Missing | Null => ()
+      }
       try card.connected_pcie_ports(client) catch {
         error => println("    Connected PCIe ports " + inventory_error(error))
       } noraise {

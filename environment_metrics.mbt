@@ -152,3 +152,16 @@ pub async fn Port::environment_metrics(
     Resource::environment_metrics,
   )
 }
+
+///|
+/// Reads only the EnvironmentMetrics declared on this PCIe device.
+pub async fn PCIeDevice::environment_metrics(
+  self : PCIeDevice,
+  client : Client,
+) -> Field[EnvironmentMetrics] {
+  client.linked_inventory_singleton(
+    self.resource,
+    "EnvironmentMetrics",
+    Resource::environment_metrics,
+  )
+}

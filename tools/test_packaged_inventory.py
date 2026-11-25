@@ -340,6 +340,8 @@ def check_inventory(output):
         "  PCIe device /redfish/v1/Chassis/rack/PCIeDevices/card",
         "    PCIe slot label=SLOT 1 device_state=Enabled type=FullLength max_generation=Gen5 max_lanes=16 lane_splitting=Bifurcated hot_pluggable=false",
         "    PCIe connection negotiated_generation=Gen4 lanes_in_use=8",
+        "    PCIe device environment /redfish/v1/Chassis/rack/PCIeDevices/card/Telemetry/environment",
+        "      device_C=46.25 power_W=14.5",
         "    Connected PCIe port /redfish/v1/Fabrics/pcie/Switches/root/Ports/0 link=LinkUp speed_Gbps=32",
         "    PCIe function /redfish/v1/Chassis/rack/PCIeDevices/card/PCIeFunctions/0",
         "      Declared network device function /redfish/v1/Chassis/rack/NetworkAdapters/0/Functions/0",

@@ -2187,6 +2187,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedPCIeDeviceSlot
 python3 tools/test_packaged_inventory.py
 ```
 
+## PCIe device reported environment
+
+[DMTF PCIeDevice v1.21.0](https://redfish.dmtf.org/schemas/v1/PCIeDevice.v1_21_0.json)
+specifies a distinct EnvironmentMetrics link.
+[GoFish v0.27.0 EnvironmentMetrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/pciedevice.go#L344-L347)
+and MoonRedfish read the advertised card temperature (46.25 °C) and power
+(14.5 W) without consulting the chassis, port, interface speed or source
+sensor. The MoonRedfish fixture also verifies that absent or explicit
+null links cause no request and supplied expanded data is used once.
+The sample displays the reading separately from slot/negotiated values.
+
+```sh
+moon test component_environment_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestComponentEnvironmentMetrics$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

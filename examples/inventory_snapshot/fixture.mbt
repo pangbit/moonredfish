@@ -96,6 +96,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let device = rack + "/PCIeDevices/card"
   let absent_device = rack + "/PCIeDevices/empty-slot"
   let pci_assembly = device + "/Parts/catalog"
+  let pcie_environment = device + "/Telemetry/environment"
   let remote_pcie_port = "/redfish/v1/Fabrics/pcie/Switches/root/Ports/0"
   let adapters = rack + "/NetworkAdapters"
   let nic = adapters + "/0"
@@ -965,7 +966,15 @@ fn inventory_snapshot() -> Map[String, Json] {
         },
         "PCIeFunctions": link(functions),
         "Assembly": link(pci_assembly),
+        "EnvironmentMetrics": link(pcie_environment),
         "Links": {"ConnectedPCIePorts":[link(remote_pcie_port)]},
+      },
+    ),
+    (
+      pcie_environment,
+      {
+        "TemperatureCelsius":{"Reading":46.25,"DataSourceUri":Json::string(rack + "/Sensors/not-requested")},
+        "PowerWatts":{"Reading":14.5},
       },
     ),
     (

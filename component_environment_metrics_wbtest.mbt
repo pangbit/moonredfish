@@ -6,6 +6,7 @@ async test "component environment metrics are scoped to each explicit owner inde
   let controller = "/redfish/v1/Systems/node/Storage/array/Controllers/0"
   let adapter = "/redfish/v1/Chassis/rack/NetworkAdapters/0"
   let port = adapter + "/Ports/0"
+  let pcie = "/redfish/v1/Chassis/rack/PCIeDevices/card"
   let sensor = "/redfish/v1/Chassis/rack/Sensors/temperature"
   let resources : Map[String, Json] = Map([])
   let cases = [
@@ -15,6 +16,7 @@ async test "component environment metrics are scoped to each explicit owner inde
     (controller, 48.0, 11.5),
     (adapter, 49.75, 8.5),
     (port, 43.25, 1.25),
+    (pcie, 46.25, 14.5),
   ]
   let expected_reads : Array[String] = []
   for case_ in cases {
@@ -50,6 +52,7 @@ async test "component environment metrics are scoped to each explicit owner inde
     client.get(controller).storage_controller().environment_metrics(client),
     client.get(adapter).network_adapter().environment_metrics(client),
     client.get(port).port().environment_metrics(client),
+    client.get(pcie).pcie_device().environment_metrics(client),
   ]
   for i, item in observed {
     let (owner, expected_temperature, expected_watts) = cases[i]
@@ -182,4 +185,52 @@ async test "network adapter and port environment links are optional and consume 
   assert_eq(c.temperature_celsius.value().unwrap().reading.value(), Some(49.75))
   assert_eq(d.temperature_celsius.value().unwrap().reading.value(), Some(43.25))
   assert_eq(reads, [adapter_env, port_env])
+}
+
+///|
+async test "a PCIe device does not substitute chassis or negotiated link data for environment metrics" {
+  let card = "/redfish/v1/Chassis/rack/PCIeDevices/card"
+  let uri = card + "/Telemetry/environment"
+  let chassis = "/redfish/v1/Chassis/rack"
+  let snapshot = Client::from_inventory(
+    Map([(uri, { "TemperatureCelsius": { "Reading": 46.25 } })]),
+  )
+  let reads : Array[String] = []
+  let client = {
+    ..snapshot,
+    resource_get: (c, path, headers, budget) => {
+      reads.push(path)
+      (snapshot.resource_get)(c, path, headers, budget)
+    },
+  }
+  let absent = parse_resource(card, {
+    "Links": { "Chassis": [{ "@odata.id": Json::string(chassis) }] },
+    "PCIeInterface": { "LanesInUse": 8 },
+  }).pcie_device()
+  let explicit = parse_resource(card, { "EnvironmentMetrics": null }).pcie_device()
+  assert_true(absent.environment_metrics(client) is Missing)
+  assert_true(explicit.environment_metrics(client) is Null)
+  let owner = parse_resource(card, {
+    "EnvironmentMetrics": {
+      "@odata.id": Json::string(uri),
+      "Id": "expanded",
+      "TemperatureCelsius": { "Reading": 0 },
+    },
+  }).pcie_device()
+  guard owner.environment_metrics(client) is Value(first) else {
+    fail("expected the expanded card reading")
+  }
+  assert_eq(
+    first.temperature_celsius.value().unwrap().reading.value(),
+    Some(0.0),
+  )
+  assert_eq(reads, [])
+  guard owner.environment_metrics(client) is Value(second) else {
+    fail("expected only the card's own declared metrics")
+  }
+  assert_eq(
+    second.temperature_celsius.value().unwrap().reading.value(),
+    Some(46.25),
+  )
+  assert_eq(reads, [uri])
 }

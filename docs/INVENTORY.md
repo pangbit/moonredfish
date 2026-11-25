@@ -1525,6 +1525,15 @@ resource is not consulted.
 槽位上限与设备已协商的规格和使用通道数分开，不推断占用或移除条件，不读取已弃用的机箱槽表。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#modern-pcie-device-slot-metadata)
 
+`device.environment_metrics(client)` reads the PCIe card's separately
+declared environment excerpts. Temperature and power are not derived
+from negotiated lanes, slot data, the chassis or the remote port. Sensor
+source URIs are retained without a sensor request.
+
+`device.environment_metrics(client)` 只读取 PCIe 设备明示的环境摘录，温度、功率不从通道、
+槽位、机箱或远端端口推算。保留原传感器 URI，不另行请求。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#pcie-device-reported-environment)
+
 For one function, `function.metrics(client)` reads its explicitly declared
 traffic and queue observations, not the whole adapter's. Total frames,
 unicast and multicast frames, bytes, queue depth percentages, full queue
