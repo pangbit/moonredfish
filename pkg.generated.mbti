@@ -1174,6 +1174,8 @@ pub async fn Facility::ambient_metrics(Self, Client) -> Field[EnvironmentMetrics
 pub async fn Facility::contained_chassis(Self, Client) -> TypedCollection[ChassisInfo]
 pub fn Facility::contained_chassis_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Facility::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
+pub fn Facility::managing_manager_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn Facility::managing_managers(Self, Client) -> TypedCollection[ManagerInfo]
 pub async fn Facility::power_domains(Self, Client) -> TypedCollection[PowerDomain]
 pub fn Facility::power_domains_uri(Self) -> Field[String] raise RedfishError
 
@@ -2019,6 +2021,8 @@ pub fn PowerDomain::electrical_bus_uris(Self) -> Field[Array[String]] raise Redf
 pub async fn PowerDomain::electrical_buses(Self, Client) -> TypedCollection[PowerDistribution]
 pub fn PowerDomain::floor_pdu_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn PowerDomain::floor_pdus(Self, Client) -> TypedCollection[PowerDistribution]
+pub fn PowerDomain::managing_manager_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn PowerDomain::managing_managers(Self, Client) -> TypedCollection[ManagerInfo]
 pub fn PowerDomain::power_shelf_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn PowerDomain::power_shelves(Self, Client) -> TypedCollection[PowerDistribution]
 pub fn PowerDomain::rack_pdu_uris(Self) -> Field[Array[String]] raise RedfishError

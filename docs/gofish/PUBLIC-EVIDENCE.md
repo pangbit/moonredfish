@@ -2501,6 +2501,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerDomain(DeclaredDi
 python3 tools/test_packaged_inventory.py
 ```
 
+## Facility and power domain managing peers
+
+[DMTF Facility v1.4.0](https://redfish.dmtf.org/schemas/v1/Facility.v1_4_0.json)
+and [DMTF PowerDomain v1.2.2](https://redfish.dmtf.org/schemas/v1/PowerDomain.v1_2_2.json)
+define independent `Links.ManagedBy` arrays. MoonRedfish and the
+[pinned facility getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/facility.go#L201-L205)
+and [domain getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powerdomain.go#L100-L104)
+retain available manager order and a middle 404 by full URI. An absent
+domain declaration is never inherited from its facility. A summary read
+does not follow diagnostic, equipment or action links; the offline report
+prints only the declared manager addresses without fetching them.
+
+```sh
+moon test facility_domain_manager_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(FacilityAndPowerDomainDeclareManagingPeers|PowerDomainDoesNotInheritFacilityManagers)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

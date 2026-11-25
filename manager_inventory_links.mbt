@@ -124,3 +124,43 @@ pub async fn ChassisInfo::managing_managers(
     Resource::manager_info,
   )
 }
+
+///|
+/// Returns this facility's own management declarations, not those of its equipment.
+pub fn Facility::managing_manager_uris(
+  self : Facility,
+) -> Field[Array[String]] raise RedfishError {
+  manager_inventory_link_uris(self.resource, "ManagedBy")
+}
+
+///|
+/// Reads only the managing peers declared by this facility.
+pub async fn Facility::managing_managers(
+  self : Facility,
+  client : Client,
+) -> TypedCollection[ManagerInfo] {
+  client.get_objects(
+    self.managing_manager_uris().value().unwrap_or([]),
+    Resource::manager_info,
+  )
+}
+
+///|
+/// Returns the domain's managing peers without borrowing from its facility.
+pub fn PowerDomain::managing_manager_uris(
+  self : PowerDomain,
+) -> Field[Array[String]] raise RedfishError {
+  manager_inventory_link_uris(self.resource, "ManagedBy")
+}
+
+///|
+/// Reads only the managing peers declared by this power domain.
+pub async fn PowerDomain::managing_managers(
+  self : PowerDomain,
+  client : Client,
+) -> TypedCollection[ManagerInfo] {
+  client.get_objects(
+    self.managing_manager_uris().value().unwrap_or([]),
+    Resource::manager_info,
+  )
+}

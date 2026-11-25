@@ -214,7 +214,7 @@ fn reported_health_summary(
 }
 
 ///|
-fn print_domain_equipment_declarations(
+fn print_domain_declarations(
   label : String,
   read : () -> @moonredfish.Field[Array[String]] raise @moonredfish.RedfishError,
 ) -> Unit {
@@ -716,6 +716,15 @@ async fn main {
       "Facility \{facility.resource.uri} type=\{reported(facility.facility_type)} " +
       reported_health_summary(facility.status),
     )
+    try facility.managing_manager_uris() catch {
+      error => println("  Facility managing peers " + inventory_error(error))
+    } noraise {
+      Value(paths) =>
+        for path in paths {
+          println("  Declared facility manager " + path)
+        }
+      Missing | Null => ()
+    }
     try facility.contained_chassis_uris() catch {
       error =>
         println("  Facility chassis declarations " + inventory_error(error))
@@ -737,22 +746,17 @@ async fn main {
         "  Power domain \{domain.resource.uri} " +
         reported_health_summary(domain.status),
       )
-      print_domain_equipment_declarations("rack PDU", () => {
-        domain.rack_pdu_uris()
+      print_domain_declarations("power domain manager", () => {
+        domain.managing_manager_uris()
       })
-      print_domain_equipment_declarations("floor PDU", () => {
-        domain.floor_pdu_uris()
-      })
-      print_domain_equipment_declarations("electrical bus", () => {
+      print_domain_declarations("rack PDU", () => domain.rack_pdu_uris())
+      print_domain_declarations("floor PDU", () => domain.floor_pdu_uris())
+      print_domain_declarations("electrical bus", () => {
         domain.electrical_bus_uris()
       })
-      print_domain_equipment_declarations("power shelf", () => {
-        domain.power_shelf_uris()
-      })
-      print_domain_equipment_declarations("switchgear", () => {
-        domain.switchgear_uris()
-      })
-      print_domain_equipment_declarations("transfer switch", () => {
+      print_domain_declarations("power shelf", () => domain.power_shelf_uris())
+      print_domain_declarations("switchgear", () => domain.switchgear_uris())
+      print_domain_declarations("transfer switch", () => {
         domain.transfer_switch_uris()
       })
     }

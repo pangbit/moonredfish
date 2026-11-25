@@ -891,6 +891,16 @@ labels each declared role without visiting a device twice.
 缺失的角色不使用其他角色或根服务集合补齐；示例不重复读取设备。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#power-domain-distribution-role-declarations)
 
+A facility and a power domain each expose their own
+`managing_manager_uris()` and `managing_managers(client)` from
+`Links.ManagedBy`. The domain does not inherit the facility's declarations,
+and neither read opens equipment, diagnostics or manager actions.
+The snapshot displays only each declaring resource's addresses.
+
+设施和电源域分别读取自身明确声明的管理器；电源域不继承设施的声明，不查询设备、
+诊断或任何管理动作。快照只展示各自的地址。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#facility-and-power-domain-managing-peers)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These
