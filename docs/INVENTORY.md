@@ -1995,6 +1995,34 @@ from the separate inventory read.
 true、false、未报告及 null；严重级别为 OK 时忽略该标记。关联条目时不会再次读取目标。
 [Historical log relationships](gofish/PUBLIC-EVIDENCE.md#historical-log-relationships)
 
+## Reading a local inventory archive
+
+Run the inventory example with the one file you want to inspect:
+
+```sh
+moon run examples/inventory_snapshot --frozen --target native -- --archive snapshot.json
+```
+
+Use the [same UTF-8 archive format and file limits](#comparing-drive-snapshots)
+as the drive comparison. Include the saved `/redfish/v1/` response and the exact
+request URI for each captured response, including its query when there was one.
+The service label is required by the format but is neither verified nor printed.
+
+This command opens only the selected local file. It follows declarations
+reachable from the saved root and prints only CPU core counts and DIMM capacity,
+root or system storage with RAID volume/member/spare capacity and drive block
+size, and chassis health, rollup and temperature. It does not print raw bodies,
+invent missing links, or visit logs or configuration. Paths in the report omit
+queries. Unrecognized health/RAID strings and nonstandard temperature units are
+labeled `unrecognized`, not copied into the summary.
+
+A declared resource or continuation without a saved body is an incomplete
+capture, not a response from a BMC. A missing continuation is reported against
+its starting collection; earlier readable members still appear. Undeclared
+links are shown separately from empty collections. No rows for a group does not
+establish that the hardware has none. Running without arguments
+still shows the full built-in synthetic example.
+
 ## Comparing drive snapshots
 
 Run `python3 tools/test_packaged_inventory.py --drive-diff` to execute the

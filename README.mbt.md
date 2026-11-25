@@ -156,8 +156,21 @@ checks for a 404 under the initial Memory collection URI, then follows the saved
 SDK error or a partial capture alone cannot tell you which continuation URI failed.
 
 With dependencies cached, run `python3 tools/test_packaged_inventory.py` from the
-checkout. It runs the inventory program, missing-page tests and exact capacity
-checks in a separate consumer module using the source-derived local ZIP.
+checkout. It runs the inventory program with both synthetic and local-file
+inputs, plus missing-page and exact capacity tests, in a separate consumer
+module using the source-derived local ZIP.
+
+To summarize a Redfish archive you already saved, pass its local file to the same
+example:
+
+```sh
+moon run examples/inventory_snapshot --frozen --target native -- --archive snapshot.json
+```
+
+This reports captured CPU and DIMM inventory, RAID volume drive roles, and
+chassis health and temperature. It never contacts a BMC. Missing resources or
+continuations are reported as an incomplete capture, not as HTTP 404.
+[Archive format and limits](docs/INVENTORY.md#reading-a-local-inventory-archive)
 
 To compare two snapshots of the same storage subsystem, run
 `python3 tools/test_packaged_inventory.py --drive-diff` with cached dependencies.

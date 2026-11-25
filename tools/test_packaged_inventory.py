@@ -18,7 +18,7 @@ def module_version(directory):
     return re.search(r'^version = "([^"]+)"$', manifest, re.MULTILINE).group(1)
 
 
-def run_packaged_example(name, sources, test_file, additional_tests=(), *, verify_archives=False):
+def run_packaged_example(name, sources, test_file, additional_tests=(), *, archive_check=None):
     subprocess.run(["moon", "package", "--frozen"], cwd=ROOT, check=True)
     version = module_version(ROOT)
     archive = ROOT / "_build" / "publish" / f"pangbit-moonredfish-{version}.zip"
@@ -51,8 +51,8 @@ def run_packaged_example(name, sources, test_file, additional_tests=(), *, verif
         ).stdout
         for filename in (test_file, *additional_tests):
             subprocess.run(["moon", "test", filename, *native_flags], cwd=consumer, check=True)
-        if verify_archives:
-            check_drive_diff_archives(consumer, native_flags)
+        if archive_check is not None:
+            archive_check(consumer, native_flags)
         return output
 
 
@@ -1188,21 +1188,134 @@ def check_drive_diff_archives(directory, native_flags, package="."):
     print("Drive snapshot diff: local archive input and failure boundaries passed")
 
 
+def check_inventory_archive(directory, native_flags, package="."):
+    root = "/redfish/v1/"
+    systems = root + "Systems/known"
+    system = systems + "/node"
+    cpus, memory, storage = (system + "/" + group for group in ("CPU", "DIMMs", "Storage"))
+    subsystem = storage + "/array"
+    volumes = subsystem + "/Luns"
+    volume = volumes + "/primary"
+    drives = subsystem + "/Drives"
+    chassis = root + "Chassis"
+    rack = chassis + "/rack"
+    sensors = rack + "/Sensors"
+    root_storage = root + "Storage/catalog"
+    private = "SYNTHETIC_PRIVATE_ARCHIVE_MARKER"
+
+    def link(uri):
+        return {"@odata.id": uri}
+
+    def collection(*paths):
+        return {"Members": [link(path) for path in paths]}
+
+    resources = {
+        root: {
+            "Systems": link(systems), "Storage": link(root_storage),
+            "Chassis": link(chassis), "Managers": link(root + private),
+        },
+        systems: collection(system),
+        system: {"Processors": link(cpus), "Memory": link(memory), "Storage": link(storage)},
+        cpus: collection(cpus + "/0", cpus + "/1"),
+        cpus + "/0": {"ProcessorType": "CPU", "TotalCores": 16, "Name": private},
+        memory: {
+            **collection(memory + "/0"),
+            "Members@odata.nextLink": memory + "?cursor=" + private,
+        },
+        memory + "/0": {"CapacityMiB": 32768, "SerialNumber": private},
+        root_storage: collection(root_storage + "/B"),
+        root_storage + "/B": {"Name": private},
+        storage: collection(subsystem),
+        subsystem: {"Volumes": link(volumes), "Drives": [link(drives + "/decoy")]},
+        volumes: collection(volume),
+        volume: {
+            "RAIDType": "RAID5", "CapacityBytes": 3221225472,
+            "Links": {
+                "Drives": [link(drives + "/absent"), link(drives + "/member")],
+                "DedicatedSpareDrives": [link(drives + "/spare")],
+            },
+        },
+        drives + "/member": {"CapacityBytes": 1073741824, "BlockSizeBytes": 512},
+        drives + "/spare": {"CapacityBytes": 2147483648, "BlockSizeBytes": 4096},
+        chassis: collection(rack),
+        rack: {
+            "Status": {"Health": "OK", "HealthRollup": "Warning"},
+            "Sensors": link(sensors), "LogServices": link(root + private),
+        },
+        sensors: collection(*(sensors + "/" + name for name in ("inlet", "zero", "unset", "null"))),
+        sensors + "/inlet": {"ReadingType": "Temperature", "ReadingUnits": "Cel", "Reading": 23.5},
+        sensors + "/zero": {"ReadingType": "Temperature", "ReadingUnits": "Cel", "Reading": 0},
+        sensors + "/unset": {"ReadingType": "Temperature", "ReadingUnits": "Cel"},
+        sensors + "/null": {"ReadingType": "Temperature", "ReadingUnits": "Cel", "Reading": None},
+    }
+
+    def run(path):
+        return subprocess.run(
+            ["moon", "run", package, *native_flags, "--", "--archive", str(path)],
+            cwd=directory, capture_output=True, text=True, timeout=60,
+        )
+
+    with tempfile.TemporaryDirectory(prefix="moonredfish-inventory-archive-") as temp:
+        path = Path(temp) / "snapshot.json"
+        path.write_text(json.dumps({"service": private, "resources": resources}), encoding="utf-8")
+        result = run(path)
+        expected = [
+            "Saved archive inventory (only captured, declared data)",
+            "CPU and DIMM inventory:",
+            f"CPU under {system} incomplete {cpus}/1: not captured in this snapshot",
+            f"CPU {cpus}/0 cores=16",
+            f"DIMM under {system} incomplete {memory}: a continuation page is not captured in this snapshot",
+            f"DIMM {memory}/0 capacity_MiB=32768",
+            "RAID volume and drive inventory:",
+            f"Root storage {root_storage}/B",
+            f"Volume under {root_storage}/B: collection not declared in this archive",
+            f"System storage {subsystem}",
+            f"Volume {volume} raid=RAID5 capacity_bytes=3221225472",
+            f"Member drive under {volume} incomplete {drives}/absent: not captured in this snapshot",
+            f"Member drive under {volume} {drives}/member capacity_bytes=1073741824 block_bytes=512",
+            f"Dedicated spare under {volume} {drives}/spare capacity_bytes=2147483648 block_bytes=4096",
+            "Chassis health and temperature:",
+            f"Chassis {rack} health=OK rollup=Warning",
+            f"Temperature {sensors}/inlet reading=23.5 units=Cel",
+            f"Temperature {sensors}/zero reading=0 units=Cel",
+            f"Temperature {sensors}/unset reading=not reported units=Cel",
+            f"Temperature {sensors}/null reading=null units=Cel",
+        ]
+        if (
+            result.returncode != 0
+            or result.stdout.splitlines() != expected
+            or private in result.stderr
+        ):
+            raise SystemExit("Unexpected selected inventory from a local archive")
+
+        path.write_text(json.dumps({"service": private, "resources": {}}), encoding="utf-8")
+        result = run(path)
+        if (
+            result.returncode == 0
+            or result.stdout.strip()
+            or "Inventory archive does not contain the service root" not in result.stderr
+            or private in result.stderr
+        ):
+            raise SystemExit("Missing archive root was not reported safely")
+    print("Inventory snapshot: local archive sections and incomplete capture boundaries passed")
+
+
 def main(drive_diff=False):
     if drive_diff:
         output = run_packaged_example(
             "drive_snapshot_diff", ("main.mbt", "archive.mbt", "moon.pkg"),
-            "membership_wbtest.mbt", verify_archives=True,
+            "membership_wbtest.mbt", archive_check=check_drive_diff_archives,
         )
         print(output, end="")
         check_drive_diff(output)
     else:
-        sources = ("fixture.mbt", "log_origins.mbt", "main.mbt", "moon.pkg")
+        sources = ("fixture.mbt", "log_origins.mbt", "archive_inventory.mbt", "main.mbt", "moon.pkg")
         output = run_packaged_example(
             "inventory_snapshot",
             sources,
             "continuation_wbtest.mbt",
             ("drive_capacity_wbtest.mbt", "volume_capacity_wbtest.mbt"),
+            archive_check=check_inventory_archive,
         )
         print(output, end="")
         check_inventory(output)

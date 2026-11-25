@@ -1,0 +1,24 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pangbit/moonredfish/examples/snapshot_archive"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub async fn load(String, String) -> SnapshotArchive
+
+// Errors
+pub suberror InputError {
+  InputError(String)
+}
+
+// Types and methods
+pub struct SnapshotArchive {
+  service : String
+  resources : Map[String, @json.Json]
+}
+
+// Type aliases
+
+// Traits

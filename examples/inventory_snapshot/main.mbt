@@ -1316,6 +1316,14 @@ async fn print_pool_topology(
 
 ///|
 async fn main {
+  match @env.args() {
+    [_] => ()
+    [_, "--archive", path] => {
+      print_saved_archive(path)
+      return
+    }
+    _ => fail("usage: inventory_snapshot [--archive snapshot.json]")
+  }
   let client = @moonredfish.Client::from_inventory(inventory_snapshot())
   let root = client.service_root()
   try root.manager_providing_service_uri() catch {
