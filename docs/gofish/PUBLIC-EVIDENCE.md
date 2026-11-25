@@ -1413,6 +1413,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestInlineTelemetryMetricR
 python3 tools/test_packaged_inventory.py
 ```
 
+## Telemetry metric report definition metadata
+
+[Redfish MetricReportDefinition v1.4.7](https://redfish.dmtf.org/schemas/v1/MetricReportDefinition.v1_4_7.json)
+distinguishes definition mode and settings from report data. Both readers
+preserve `Periodic` and `OnRequest` definitions in service order across pages
+and retain the unavailable definition URI. The periodic definition reports
+`false`, `PT5.25S` and zero occurrences; MoonRedfish separately preserves the
+second definition's null enable flag and schedule. The explicit saved-report
+definition read fetches only that definition. No report, trigger or metric
+property is read; the MoonRedfish fixture also verifies that default expansion
+is not applied to definition collection navigation.
+[GoFish v0.27.0 TelemetryService.MetricReportDefinitions](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/telemetryservice.go#L300-L307)
+
+```sh
+moon test metric_report_definition_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestTelemetryMetricReportDefinitionMetadata$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

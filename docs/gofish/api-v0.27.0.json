@@ -593,6 +593,11 @@
       "summary": "PUBLIC-EVIDENCE.md#inline-telemetry-metric-reports",
       "review": "../INVENTORY.md",
       "scope": "Collection pages only; already-inline or saved report decoding with independent timestamps, repeated ordered samples and exact text. No expansion, member or definition GET."
+    },
+    "readonly-115": {
+      "summary": "PUBLIC-EVIDENCE.md#telemetry-metric-report-definition-metadata",
+      "review": "../INVENTORY.md",
+      "scope": "Explicit existing report definitions with mode, enablement, selected schedule, status and unchanged report references; no expansion, report member reads or writes."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -618,8 +623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10025,
-      "P": 1555
+      "U": 10015,
+      "P": 1565
     }
   },
   "files": [
@@ -7180,7 +7185,7 @@
       {"kind": "field", "name": "Wildcard.Values", "signature": "[]string", "line": 297, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
     {"path": "schemas/metricreport.go", "package": "schemas", "sha256": "c8eda4d46a075f4feff69655734132b3454fbc9ed479f1ab4db25d7fec3dd72a", "schema": "http://redfish.dmtf.org/schemas/v1/MetricReport.v1_5_2.json", "release": "2022.2", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
-      {"kind": "method", "name": "*MetricReport.MetricReportDefinition", "signature": "func() (*MetricReportDefinition, error)", "line": 87, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*MetricReport.MetricReportDefinition", "signature": "func() (*MetricReportDefinition, error)", "line": 87, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "MetricReport::metric_report_definition", "evidence": "readonly-115"},
       {"kind": "method", "name": "*MetricReport.UnmarshalJSON", "signature": "func(b []byte) error", "line": 55, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*MetricValue.MetricDefinition", "signature": "func(client Client) (*MetricDefinition, error)", "line": 149, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*MetricValue.UnmarshalJSON", "signature": "func(b []byte) error", "line": 128, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -7202,7 +7207,7 @@
       {"kind": "field", "name": "MetricValue.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 121, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MetricValue.Timestamp", "signature": "string", "line": 124, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MetricValue.timestamp", "evidence": "readonly-114"}
     ]},
-    {"path": "schemas/metricreportdefinition.go", "package": "schemas", "sha256": "629af059143deecb8f3f633296745e5cc1af7031495f98e565b72baae8917ecc", "schema": "http://redfish.dmtf.org/schemas/v1/MetricReportDefinition.v1_4_7.json", "release": "2020.4", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/metricreportdefinition.go", "package": "schemas", "sha256": "629af059143deecb8f3f633296745e5cc1af7031495f98e565b72baae8917ecc", "schema": "http://redfish.dmtf.org/schemas/v1/MetricReportDefinition.v1_4_7.json", "release": "2020.4", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*MetricReportDefinition.MetricReport", "signature": "func() (*MetricReport, error)", "line": 258, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*MetricReportDefinition.Triggers", "signature": "func() ([]*Triggers, error)", "line": 253, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*MetricReportDefinition.UnmarshalJSON", "signature": "func(b []byte) error", "line": 197, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -7210,7 +7215,7 @@
       {"kind": "const", "name": "AppendStopsWhenFullReportUpdatesEnum", "signature": "ReportUpdatesEnum = \"AppendStopsWhenFull\"", "line": 90, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "AppendWrapsWhenFullReportUpdatesEnum", "signature": "ReportUpdatesEnum = \"AppendWrapsWhenFull\"", "line": 83, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "CollectionTimeScope", "signature": "string", "line": 16, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "function", "name": "GetMetricReportDefinition", "signature": "func(c Client, uri string) (*MetricReportDefinition, error)", "line": 242, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "function", "name": "GetMetricReportDefinition", "signature": "func(c Client, uri string) (*MetricReportDefinition, error)", "line": 242, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::get_metric_report_definition", "evidence": "readonly-115"},
       {"kind": "const", "name": "IntervalCollectionTimeScope", "signature": "CollectionTimeScope = \"Interval\"", "line": 29, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "function", "name": "ListReferencedMetricReportDefinitions", "signature": "func(c Client, link string) ([]*MetricReportDefinition, error)", "line": 248, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "const", "name": "LogToMetricReportsCollectionReportActionsEnum", "signature": "ReportActionsEnum = \"LogToMetricReportsCollection\"", "line": 64, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -7221,12 +7226,12 @@
       {"kind": "field", "name": "Metric.MetricID", "signature": "string `json:\"MetricId\"`", "line": 284, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Metric.MetricProperties", "signature": "[]string", "line": 293, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Metric.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 299, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "MetricReportDefinition", "signature": "struct", "line": 101, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "MetricReportDefinition", "signature": "struct", "line": 101, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MetricReportDefinition", "evidence": "readonly-115"},
       {"kind": "field", "name": "MetricReportDefinition.AppendLimit", "signature": "uint", "line": 108, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "embed", "name": "MetricReportDefinition.Entity", "signature": "Entity", "line": 102, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "MetricReportDefinition.MetricProperties", "signature": "[]string", "line": 116, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MetricReportDefinition.MetricReportDefinitionEnabled", "signature": "bool", "line": 126, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MetricReportDefinition.MetricReportDefinitionType", "signature": "MetricReportDefinitionType", "line": 130, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "MetricReportDefinition.MetricReportDefinitionEnabled", "signature": "bool", "line": 126, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MetricReportDefinition.enabled", "evidence": "readonly-115"},
+      {"kind": "field", "name": "MetricReportDefinition.MetricReportDefinitionType", "signature": "MetricReportDefinitionType", "line": 130, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MetricReportDefinition.definition_type", "evidence": "readonly-115"},
       {"kind": "field", "name": "MetricReportDefinition.MetricReportHeartbeatInterval", "signature": "string", "line": 138, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MetricReportDefinition.Metrics", "signature": "[]Metric", "line": 141, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MetricReportDefinition.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 143, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -7234,10 +7239,10 @@
       {"kind": "field", "name": "MetricReportDefinition.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 149, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MetricReportDefinition.RawData", "signature": "[]byte", "line": 193, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MetricReportDefinition.ReportActions", "signature": "[]ReportActionsEnum", "line": 153, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MetricReportDefinition.ReportTimespan", "signature": "string", "line": 158, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MetricReportDefinition.ReportUpdates", "signature": "ReportUpdatesEnum", "line": 163, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MetricReportDefinition.Schedule", "signature": "Schedule", "line": 172, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MetricReportDefinition.Status", "signature": "Status", "line": 174, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "MetricReportDefinition.ReportTimespan", "signature": "string", "line": 158, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MetricReportDefinition.report_timespan", "evidence": "readonly-115"},
+      {"kind": "field", "name": "MetricReportDefinition.ReportUpdates", "signature": "ReportUpdatesEnum", "line": 163, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MetricReportDefinition.report_updates", "evidence": "readonly-115"},
+      {"kind": "field", "name": "MetricReportDefinition.Schedule", "signature": "Schedule", "line": 172, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MetricReportDefinition.schedule (selected recurrence and occurrences)", "evidence": "readonly-115"},
+      {"kind": "field", "name": "MetricReportDefinition.Status", "signature": "Status", "line": 174, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MetricReportDefinition.status", "evidence": "readonly-115"},
       {"kind": "field", "name": "MetricReportDefinition.SuppressRepeatedMetricValue", "signature": "bool", "line": 184, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MetricReportDefinition.Wildcards", "signature": "[]Wildcard", "line": 189, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "MetricReportDefinitionType", "signature": "string", "line": 41, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -11705,7 +11710,7 @@
       {"kind": "method", "name": "*TelemetryService.CollectTelemetryData", "signature": "func(oEMTelemetryDataType string, targetDevices []Entity, telemetryDataType TelemetryDataTypes) (*CollectTelemetryDataResponse, error)", "line": 215, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*TelemetryService.LogService", "signature": "func() (*LogService, error)", "line": 288, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*TelemetryService.MetricDefinitions", "signature": "func() ([]*MetricDefinition, error)", "line": 293, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*TelemetryService.MetricReportDefinitions", "signature": "func() ([]*MetricReportDefinition, error)", "line": 301, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*TelemetryService.MetricReportDefinitions", "signature": "func() ([]*MetricReportDefinition, error)", "line": 301, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "TelemetryService::metric_report_definitions", "evidence": "readonly-115"},
       {"kind": "method", "name": "*TelemetryService.MetricReports", "signature": "func() ([]*MetricReport, error)", "line": 309, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*TelemetryService.ResetMetricReportDefinitionsToDefaults", "signature": "func() (*TaskMonitorInfo, error)", "line": 245, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*TelemetryService.ResetTriggersToDefaults", "signature": "func() (*TaskMonitorInfo, error)", "line": 257, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

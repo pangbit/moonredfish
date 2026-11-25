@@ -559,6 +559,18 @@ are metadata only.
 解析，保留报表和样本各自的时间、重复样本、原始文本、JSON 空值和未上报。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#inline-telemetry-metric-reports)
 
+`telemetry.metric_report_definitions(client)` inventories existing definitions
+and their reported mode, enablement, selected schedule settings, status and
+report link. It never expands a definition's linked report, even when the
+client has collection expansion defaults. For an already-available report,
+`report.metric_report_definition(client)` may explicitly read its definition.
+`OnRequest`, a vendor mode, or a missing rule is displayed as reported. No
+setting, schedule, report member, trigger or source property is changed or run.
+
+报表定义按声明清单读取，保留模式、启停、计划和报表链接。即使客户端默认配置展开，也不展开
+报表。已获得的报表可另行读取其声明的定义；不跟随定义指回的报表，不执行计划、规则或采集。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#telemetry-metric-report-definition-metadata)
+
 A service-wide thermal equipment summary can be obtained with
 `client.thermal_equipment(root)` when the service root declares it.
 This reports equipment health and the declared cooling-loop redundancy

@@ -443,6 +443,23 @@ async fn main {
           )
         }
       }
+      for definition in readable(service.metric_report_definitions(client)) {
+        println(
+          "  Metric report definition \{definition.resource.uri} mode=\{reported(definition.definition_type)} enabled=\{reported(definition.enabled)} health=\{reported_health(definition.status)}",
+        )
+        let (interval, occurrences) = match definition.schedule {
+          Value(schedule) =>
+            (
+              reported(schedule.recurrence_interval),
+              reported(schedule.max_occurrences),
+            )
+          Missing => ("not reported", "not reported")
+          Null => ("null", "null")
+        }
+        println(
+          "    recurrence_interval=\{interval} max_occurrences=\{occurrences} report_updates=\{reported(definition.report_updates)} timespan=\{reported(definition.report_timespan)} declared_report=\{reported(definition.metric_report_uri)}",
+        )
+      }
     }
     Missing | Null => ()
   }

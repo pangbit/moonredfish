@@ -151,6 +151,11 @@ def check_inventory(output):
         "    metric=not-reported value=not reported sample_timestamp=not reported property=not reported",
         "  Declared metric report /redfish/v1/TelemetryService/Archive/current/unclassified inline report not supplied",
         "  Inline metric report /redfish/v1/TelemetryService/Archive/current/A report_timestamp=null declared_definition=not reported",
+        'failed to retrieve some items: [{"link":"/redfish/v1/TelemetryService/Policy/definitions/unavailable","error":"HTTP 404"}]',
+        "  Metric report definition /redfish/v1/TelemetryService/Policy/definitions/d1 mode=Periodic enabled=false health=OK",
+        "    recurrence_interval=PT5.25S max_occurrences=0 report_updates=AppendStopsWhenFull timespan=PT10M declared_report=/redfish/v1/TelemetryService/Archive/current/B",
+        "  Metric report definition /redfish/v1/TelemetryService/Policy/definitions/request mode=OnRequest enabled=null health=not reported",
+        "    recurrence_interval=null max_occurrences=null report_updates=not reported timespan=not reported declared_report=/redfish/v1/TelemetryService/Archive/current/unclassified",
     ]
     if "\n".join(telemetry_service) + "\n" not in output:
         raise SystemExit("Unexpected telemetry capabilities or ordered existing report values")
@@ -437,7 +442,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 20:
+    if missing or output.count("failed to retrieve some items:") != 21:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

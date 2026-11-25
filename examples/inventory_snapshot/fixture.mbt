@@ -12,6 +12,7 @@ fn collection(uris : Array[String]) -> Json {
 fn inventory_snapshot() -> Map[String, Json] {
   let telemetry = "/redfish/v1/TelemetryService"
   let reports = telemetry + "/Archive/current"
+  let report_defs = telemetry + "/Policy/definitions"
   let equipment = "/redfish/v1/ThermalEquipment/plant"
   let equipment_loops = equipment + "/CoolingLoops"
   let cdus = equipment + "/LiquidModules"
@@ -244,7 +245,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "MaxReports": 8,
         "Status": { "State": "Disabled", "Health": "Warning" },
         "MetricReports": link(reports),
-        "MetricReportDefinitions": link(telemetry + "/Policy/definitions"),
+        "MetricReportDefinitions": link(report_defs),
       },
     ),
     (
@@ -254,7 +255,7 @@ fn inventory_snapshot() -> Map[String, Json] {
           "@odata.id": Json::string(reports + "/B"),
           "Id": "B",
           "Timestamp": "2026-01-06T10:00:00Z",
-          "MetricReportDefinition": link(telemetry + "/Policy/definitions/d1"),
+            "MetricReportDefinition": link(report_defs + "/d1"),
           "MetricValues": [
             {"MetricId":"counter", "MetricProperty": Json::string(rack + "/Sensors/flow#/Reading"), "MetricValue":"9007199254740993", "Timestamp":"2026-01-06T09:02:00Z"},
             {"MetricId":"counter", "MetricProperty": Json::string(rack + "/Sensors/flow#/Reading"), "MetricValue":"9007199254740992", "Timestamp":"2026-01-06T09:00:00Z"},
@@ -270,6 +271,30 @@ fn inventory_snapshot() -> Map[String, Json] {
       reports + "?$skiptoken=second",
       {
         "Members": [{ "@odata.id": Json::string(reports + "/A"), "Id": "A", "Timestamp": null, "MetricValues": [] }],
+      },
+    ),
+    (
+      report_defs,
+      {
+        "Members": [link(report_defs + "/d1"), link(report_defs + "/unavailable")],
+        "Members@odata.nextLink": Json::string(report_defs + "?$skiptoken=second"),
+      },
+    ),
+    (report_defs + "?$skiptoken=second", collection([report_defs + "/request"])),
+    (
+      report_defs + "/d1",
+      {
+        "Id": "d1", "MetricReportDefinitionType": "Periodic", "MetricReportDefinitionEnabled": false,
+        "Schedule": { "RecurrenceInterval": "PT5.25S", "MaxOccurrences": 0 },
+        "ReportUpdates": "AppendStopsWhenFull", "ReportTimespan": "PT10M",
+        "MetricReport": link(reports + "/B"), "Status": { "Health": "OK" },
+      },
+    ),
+    (
+      report_defs + "/request",
+      {
+        "Id": "request", "MetricReportDefinitionType": "OnRequest", "MetricReportDefinitionEnabled": null,
+        "Schedule": null, "MetricReport": link(reports + "/unclassified"),
       },
     ),
     (
