@@ -700,6 +700,25 @@ fn print_capacity_sources(
 }
 
 ///|
+fn print_controller_nvme_queues(
+  controller : @moonredfish.StorageController,
+) -> Unit {
+  let label = "Controller " + controller.resource.uri
+  try controller.nvme_queue_info() catch {
+    error =>
+      println(label + " NVMe queue observations " + inventory_error(error))
+  } noraise {
+    Value(info) =>
+      println(
+        label +
+        " nvme_type=\{reported(info.controller_type)} nvme_version=\{reported(info.nvme_version)} submission_queues=\{reported(info.allocated_submission_queues)} completion_queues=\{reported(info.allocated_completion_queues)} max_queue_size_index=\{reported(info.max_queue_size)}",
+      )
+    Null => println(label + " nvme_queue_info=null")
+    Missing => ()
+  }
+}
+
+///|
 fn print_controller_rates(controller : @moonredfish.StorageController) -> Unit {
   let label = "Controller " + controller.resource.uri
   try controller.controller_rates() catch {
@@ -2350,6 +2369,7 @@ async fn main {
     print_controller_capabilities(controller)
     print_controller_cache_summary(controller)
     print_controller_rates(controller)
+    print_controller_nvme_queues(controller)
     let uri = controller.resource.uri
     try controller.metrics(client) catch {
       error => println("Controller metrics \{uri} " + inventory_error(error))

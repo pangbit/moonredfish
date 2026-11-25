@@ -514,6 +514,16 @@ not change settings or run any of those operations.
 不改设置、不触发操作。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-controller-resource-rates)
 
+`controller.nvme_queue_info()` reports the inline NVMe controller
+type and version, allocated submission and completion queues and the
+raw zero-based maximum queue size. Queue counts and the index are
+separate. The accessor does not identify transport discovery endpoints,
+enumerate attachments, compute throughput or send commands.
+
+控制器 NVMe 类型、版本、已分配的提交/完成队列和零基最大队列尺寸分别显示原值；
+不探测发现地址、不枚举挂接设备、不计算吞吐或下发命令。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-controller-nvme-queues)
+
 Use `controller.metrics(client)` on a controller from `volume.controllers(client)`
 to follow that controller's advertised metrics resource. ECC and parity counts
 describe controller memory, not attached drive media. State-change count is

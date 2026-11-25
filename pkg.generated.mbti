@@ -2657,6 +2657,7 @@ pub fn StorageController::cache_summary(Self) -> Field[StorageControllerCacheSum
 pub fn StorageController::controller_rates(Self) -> Field[StorageControllerRates] raise RedfishError
 pub async fn StorageController::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub async fn StorageController::metrics(Self, Client) -> Field[StorageControllerMetrics]
+pub fn StorageController::nvme_queue_info(Self) -> Field[StorageControllerNvmeQueueInfo] raise RedfishError
 pub fn StorageController::supported_controller_protocols(Self) -> Field[Array[String]] raise RedfishError
 pub fn StorageController::supported_device_protocols(Self) -> Field[Array[String]] raise RedfishError
 pub fn StorageController::supported_raid_types(Self) -> Field[Array[Field[String]]] raise RedfishError
@@ -2677,6 +2678,14 @@ pub struct StorageControllerMetrics {
   lifetime_start_datetime : Field[String]
 }
 pub fn StorageControllerMetrics::nvme_smart(Self) -> Field[NvmeSmartMetrics] raise RedfishError
+
+pub struct StorageControllerNvmeQueueInfo {
+  controller_type : Field[String]
+  nvme_version : Field[String]
+  allocated_submission_queues : Field[Int64]
+  allocated_completion_queues : Field[Int64]
+  max_queue_size : Field[Int64]
+}
 
 pub struct StorageControllerRates {
   consistency_check_rate_percent : Field[UInt64]

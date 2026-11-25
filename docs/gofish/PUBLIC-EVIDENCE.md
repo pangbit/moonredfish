@@ -3423,6 +3423,22 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageController(Repo
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported storage controller NVMe queues
+
+[DMTF StorageController v1.11.0](https://redfish.dmtf.org/schemas/v1/StorageController.v1_11_0.json)
+and [pinned GoFish NVMe controller fields](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storagecontroller.go#L594-L637)
+describe these separate inline observations. The sample keeps a
+zero-based maximum queue-size index of 63, not a computed entry count.
+Both readers preserve zero for an allocated count and do not visit
+an attachment or discovery endpoint. MoonRedfish distinguishes
+missing from null; the GoFish pointers collapse them.
+
+```sh
+moon test storage_controller_nvme_queues_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageController(ReportsNVMeQueuesWithoutConvertingIndex|DoesNotInferNVMeQueueProperties)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

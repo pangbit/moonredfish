@@ -1585,6 +1585,13 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Metrics": link(controller_metrics),
         "SupportedControllerProtocols": ["PCIe"],
         "SupportedDeviceProtocols": ["SAS", "SATA"],
+        "NVMeControllerProperties": {
+          "ControllerType": "IO",
+          "NVMeVersion": "2.0c",
+          "AllocatedSubmissionQueues": 8,
+          "AllocatedCompletionQueues": 4,
+          "MaxQueueSize": 63,
+        },
         "ControllerRates": {
           "ConsistencyCheckRatePercent": 0,
           "RebuildRatePercent": 35,

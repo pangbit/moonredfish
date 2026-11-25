@@ -682,6 +682,9 @@ def check_inventory(output):
     rates_line = f"Controller {controller} consistency_check_rate_percent=0 rebuild_rate_percent=35 transformation_rate_percent=null"
     if output.splitlines().count(rates_line) != 1:
         raise SystemExit("Unexpected storage controller rate observations")
+    controller_nvme_line = f"Controller {controller} nvme_type=IO nvme_version=2.0c submission_queues=8 completion_queues=4 max_queue_size_index=63"
+    if output.splitlines().count(controller_nvme_line) != 1:
+        raise SystemExit("Unexpected NVMe controller queue observations")
     controller_metrics = [
         f"Controller metrics {controller} via {controller}/Telemetry/errors",
         "  correctable_ECC=19 uncorrectable_ECC=0",

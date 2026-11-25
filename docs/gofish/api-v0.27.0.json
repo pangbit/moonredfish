@@ -1158,6 +1158,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-storage-controller-resource-rates",
       "review": "../INVENTORY.md",
       "scope": "Reported modern controller resource-share settings separate from progress"
+    },
+    "readonly-228": {
+      "summary": "PUBLIC-EVIDENCE.md#reported-storage-controller-nvme-queues",
+      "review": "../INVENTORY.md",
+      "scope": "Selected modern NVMe controller type, version and queue observations"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1183,8 +1188,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9493,
-      "P": 2087
+      "U": 9486,
+      "P": 2094
     }
   },
   "files": [
@@ -11608,17 +11613,17 @@
       {"kind": "field", "name": "NVMeControllerAttributes.SupportsReservations", "signature": "bool", "line": 584, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NVMeControllerAttributes.SupportsSQAssociations", "signature": "bool", "line": 587, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NVMeControllerAttributes.SupportsTrafficBasedKeepAlive", "signature": "bool", "line": 591, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "NVMeControllerProperties", "signature": "struct", "line": 596, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "NVMeControllerProperties", "signature": "struct", "line": 596, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageControllerNvmeQueueInfo (selected report fields)", "evidence": "readonly-228"},
       {"kind": "field", "name": "NVMeControllerProperties.ANACharacteristics", "signature": "[]ANACharacteristics", "line": 599, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NVMeControllerProperties.AllocatedCompletionQueues", "signature": "*int `json:\",omitempty\"`", "line": 604, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NVMeControllerProperties.AllocatedSubmissionQueues", "signature": "*int `json:\",omitempty\"`", "line": 609, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NVMeControllerProperties.ControllerType", "signature": "NVMeControllerType", "line": 611, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NVMeControllerProperties.AllocatedCompletionQueues", "signature": "*int `json:\",omitempty\"`", "line": 604, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageControllerNvmeQueueInfo.allocated_completion_queues", "evidence": "readonly-228"},
+      {"kind": "field", "name": "NVMeControllerProperties.AllocatedSubmissionQueues", "signature": "*int `json:\",omitempty\"`", "line": 609, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageControllerNvmeQueueInfo.allocated_submission_queues", "evidence": "readonly-228"},
+      {"kind": "field", "name": "NVMeControllerProperties.ControllerType", "signature": "NVMeControllerType", "line": 611, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageControllerNvmeQueueInfo.controller_type", "evidence": "readonly-228"},
       {"kind": "field", "name": "NVMeControllerProperties.DiscoveryTransportServiceID", "signature": "*int `json:\"DiscoveryTransportServiceId,omitempty\"`", "line": 618, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NVMeControllerProperties.MaxAttachedNamespaces", "signature": "*uint `json:\",omitempty\"`", "line": 623, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NVMeControllerProperties.MaxQueueSize", "signature": "*int `json:\",omitempty\"`", "line": 628, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NVMeControllerProperties.MaxQueueSize", "signature": "*int `json:\",omitempty\"`", "line": 628, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageControllerNvmeQueueInfo.max_queue_size", "evidence": "readonly-228"},
       {"kind": "field", "name": "NVMeControllerProperties.NVMeControllerAttributes", "signature": "NVMeControllerAttributes", "line": 630, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NVMeControllerProperties.NVMeSMARTCriticalWarnings", "signature": "NVMeSMARTCriticalWarnings", "line": 634, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NVMeControllerProperties.NVMeVersion", "signature": "string", "line": 637, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NVMeControllerProperties.NVMeVersion", "signature": "string", "line": 637, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageControllerNvmeQueueInfo.nvme_version", "evidence": "readonly-228"},
       {"kind": "type", "name": "NVMeControllerType", "signature": "string", "line": 34, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "NVMeSMARTCriticalWarnings", "signature": "struct", "line": 642, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NvmeSmartCriticalWarnings", "evidence": "readonly-86"},
       {"kind": "field", "name": "NVMeSMARTCriticalWarnings.MediaInReadOnly", "signature": "bool", "line": 646, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NvmeSmartCriticalWarnings.media_read_only", "evidence": "readonly-86"},
@@ -11644,7 +11649,7 @@
       {"kind": "field", "name": "StorageController.Manufacturer", "signature": "string", "line": 96, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageController.Measurements", "signature": "[]MeasurementBlock", "line": 104, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageController.Model", "signature": "string", "line": 113, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageController.model", "evidence": "readonly-58"},
-      {"kind": "field", "name": "StorageController.NVMeControllerProperties", "signature": "NVMeControllerProperties", "line": 116, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "StorageController.NVMeControllerProperties", "signature": "NVMeControllerProperties", "line": 116, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageController::nvme_queue_info", "evidence": "readonly-228"},
       {"kind": "field", "name": "StorageController.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 118, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageController.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 120, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageController.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 124, "state": "U", "acceptance": "A-API,A-DATA"},
