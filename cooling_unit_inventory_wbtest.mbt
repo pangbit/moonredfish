@@ -1,0 +1,178 @@
+///|
+async test "cooling equipment reads only its declared unit category, preserving independent ratings" {
+  let root = "/redfish/v1/"
+  let equipment = root + "ThermalEquipment/plant"
+  let cdus = equipment + "/LiquidModules"
+  let next = cdus + "?$skiptoken=second"
+  let exchangers = equipment + "/AirRejectors"
+  let immersion = equipment + "/Tanks"
+  let rpus = equipment + "/ReservoirPumps"
+  let first = cdus + "/B"
+  let missing = cdus + "/unavailable"
+  let last = cdus + "/A"
+  let exchanger = exchangers + "/B"
+  let bath = immersion + "/0"
+  let rpu = rpus + "/0"
+  let link = fn(uri : String) -> Json { { "@odata.id": Json::string(uri) } }
+  let cdu = @json.parse(
+    (
+      #|{"Id":"B","EquipmentType":"CDU","Manufacturer":"Demo Cooling","Model":"CDU-2",
+      #|"CoolingCapacityWatts":9007199254740993,"RatedThermalLossToAirWatts":125,
+      #|"PartNumber":"DEMO-CDU","SerialNumber":"DEMO-CDU-2","FirmwareVersion":"1.4.0",
+      #|"Status":{"Health":"OK"},"Assembly":{"@odata.id":"/redfish/v1/Assembly/ignored"},
+      #|"Filters":{"@odata.id":"/redfish/v1/Filters/ignored"},
+      #|"EnvironmentMetrics":{"@odata.id":"/redfish/v1/EnvironmentMetrics/ignored"},
+      #|"Actions":{"#CoolingUnit.SetMode":{"target":"/redfish/v1/Actions/ignored"}}}
+    ),
+    preserve_number_repr=true,
+  )
+  let snapshot = Client::from_inventory(
+    Map([
+      (root, { "ThermalEquipment": link(equipment) }),
+      (
+        equipment,
+        {
+          "CDUs": link(cdus),
+          "HeatExchangers": link(exchangers),
+          "ImmersionUnits": link(immersion),
+          "RPUs": link(rpus),
+        },
+      ),
+      (
+        cdus,
+        {
+          "Members": [link(first), link(missing)],
+          "Members@odata.nextLink": Json::string(next),
+        },
+      ),
+      (next, { "Members": [link(last)] }),
+      (exchangers, { "Members": [link(exchanger)] }),
+      (immersion, { "Members": [link(bath)] }),
+      (rpus, { "Members": [link(rpu)] }),
+      (first, cdu),
+      (
+        last,
+        {
+          "Id": "A",
+          "CoolingCapacityWatts": 0,
+          "RatedThermalLossToAirWatts": null,
+        },
+      ),
+      (
+        exchanger,
+        {
+          "Id": "B",
+          "EquipmentType": "HeatExchanger",
+          "CoolingCapacityWatts": 8000,
+        },
+      ),
+      (bath, { "Id": "0", "EquipmentType": "ImmersionUnit" }),
+      (rpu, { "Id": "0", "Status": { "Health": "Warning" } }),
+    ]),
+  )
+  let reads : Array[String] = []
+  let client = {
+    ..snapshot,
+    resource_get: (c, uri, headers, budget) => {
+      reads.push(uri)
+      (snapshot.resource_get)(c, uri, headers, budget)
+    },
+  }
+  guard client.thermal_equipment(client.service_root()) is Value(owner) else {
+    fail("expected declared equipment")
+  }
+  let inventory = owner.cdus(client)
+  guard inventory.items is Value([b, a]) && b.status is Value(health) else {
+    fail("expected the two available CDUs with reported status on B")
+  }
+  assert_eq([b.resource.uri, a.resource.uri], [first, last])
+  assert_eq(b.equipment_type.value(), Some("CDU"))
+  assert_eq(b.manufacturer.value(), Some("Demo Cooling"))
+  assert_eq(b.model.value(), Some("CDU-2"))
+  assert_eq(b.part_number.value(), Some("DEMO-CDU"))
+  assert_eq(b.serial_number.value(), Some("DEMO-CDU-2"))
+  assert_eq(b.firmware_version.value(), Some("1.4.0"))
+  assert_eq(b.cooling_capacity_watts.value(), Some(9007199254740993L))
+  assert_eq(b.rated_thermal_loss_to_air_watts.value(), Some(125L))
+  assert_eq(health.health.value(), Some("OK"))
+  assert_eq(a.cooling_capacity_watts.value(), Some(0L))
+  assert_true(a.rated_thermal_loss_to_air_watts is Null)
+  assert_eq(inventory.failures.length(), 1)
+  assert_true(inventory.failures.get(missing) is Some(HttpStatus(404)))
+  assert_eq(reads, [root, equipment, cdus, next, first, missing, last])
+  guard owner.heat_exchangers(client).items is Value([hx]) &&
+    owner.immersion_units(client).items is Value([tank]) &&
+    owner.rpus(client).items is Value([pump]) else {
+    fail("expected the other three independent categories")
+  }
+  assert_eq([hx.resource.uri, tank.resource.uri, pump.resource.uri], [
+    exchanger, bath, rpu,
+  ])
+  assert_eq([hx.equipment_type.value(), tank.equipment_type.value()], [
+    Some("HeatExchanger"),
+    Some("ImmersionUnit"),
+  ])
+  assert_true(
+    pump.equipment_type is Missing && pump.cooling_capacity_watts is Missing,
+  )
+  let direct = client.get_cooling_unit(exchanger)
+  assert_eq(direct.cooling_capacity_watts.value(), Some(8000L))
+  assert_eq(reads, [
+    root, equipment, cdus, next, first, missing, last, exchangers, exchanger, immersion,
+    bath, rpus, rpu, exchanger,
+  ])
+}
+
+///|
+async test "missing cooling unit categories are not guessed and empty collections stay local" {
+  let equipment = "/redfish/v1/ThermalEquipment/plant"
+  let rp = equipment + "/ReservoirPumps"
+  let snapshot = Client::from_inventory(Map([(rp, { "Members": [] })]))
+  let reads : Array[String] = []
+  let client = {
+    ..snapshot,
+    resource_get: (c, uri, headers, budget) => {
+      reads.push(uri)
+      (snapshot.resource_get)(c, uri, headers, budget)
+    },
+  }
+  let owner = parse_resource(equipment, {
+    "HeatExchangers": null,
+    "RPUs": { "@odata.id": Json::string(rp) },
+  }).thermal_equipment()
+  for
+    inventory in [
+      owner.cdus(client),
+      owner.heat_exchangers(client),
+      owner.immersion_units(client),
+      owner.rpus(client),
+    ] {
+    assert_true(inventory.items is Null && inventory.failures.is_empty())
+  }
+  assert_eq(reads, [rp])
+}
+
+///|
+test "cooling unit ratings reject fractions and preserve null or zero" {
+  let path = "/redfish/v1/ThermalEquipment/plant/LiquidModules/Z"
+  let accepted = parse_resource(path, {
+    "CoolingCapacityWatts": null,
+    "RatedThermalLossToAirWatts": 0,
+    "EquipmentType": "VendorNewType",
+  }).cooling_unit()
+  assert_true(accepted.cooling_capacity_watts is Null)
+  assert_eq(accepted.rated_thermal_loss_to_air_watts.value(), Some(0L))
+  assert_eq(accepted.equipment_type.value(), Some("VendorNewType"))
+  for
+    body in [
+      ({ "CoolingCapacityWatts": 1.5 } : Json),
+      { "RatedThermalLossToAirWatts": "0" },
+    ] {
+    try parse_resource(path, body).cooling_unit() catch {
+      InvalidResponse(_) => ()
+      error => raise error
+    } noraise {
+      _ => fail("expected a malformed cooling unit rating to fail")
+    }
+  }
+}

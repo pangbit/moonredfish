@@ -12,6 +12,10 @@ fn collection(uris : Array[String]) -> Json {
 fn inventory_snapshot() -> Map[String, Json] {
   let equipment = "/redfish/v1/ThermalEquipment/plant"
   let equipment_loops = equipment + "/CoolingLoops"
+  let cdus = equipment + "/LiquidModules"
+  let exchangers = equipment + "/AirRejectors"
+  let immersion = equipment + "/Tanks"
+  let rpus = equipment + "/ReservoirPumps"
   let primary_ports = equipment_loops + "/B/SupplyPorts"
   let secondary_ports = equipment_loops + "/B/ReturnPorts"
   let systems = "/redfish/v1/Systems"
@@ -228,6 +232,10 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "plant",
         "Status": { "Health": "OK", "HealthRollup": "Warning" },
         "CoolingLoops": link(equipment_loops),
+        "CDUs": link(cdus),
+        "HeatExchangers": link(exchangers),
+        "ImmersionUnits": link(immersion),
+        "RPUs": link(rpus),
         "CoolingLoopRedundancy": [
           {
             "GroupName": "Liquid Loop A",
@@ -310,6 +318,48 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Status": { "Health": "Warning" },
       },
     ),
+    (
+      cdus,
+      {
+        "Members": [link(cdus + "/B"), link(cdus + "/unavailable")],
+        "Members@odata.nextLink": Json::string(cdus + "?$skiptoken=second"),
+      },
+    ),
+    (cdus + "?$skiptoken=second", collection([cdus + "/A"])),
+    (exchangers, collection([exchangers + "/B"])),
+    (immersion, collection([immersion + "/0"])),
+    (rpus, collection([rpus + "/0"])),
+    (
+      cdus + "/B",
+      {
+        "Id": "B",
+        "EquipmentType": "CDU",
+        "Manufacturer": "Demo Cooling",
+        "Model": "CDU-2",
+        "FirmwareVersion": "1.4.0",
+        "CoolingCapacityWatts": 24000,
+        "RatedThermalLossToAirWatts": 125,
+        "Status": { "Health": "OK" },
+      },
+    ),
+    (
+      cdus + "/A",
+      {
+        "Id": "A",
+        "CoolingCapacityWatts": 0,
+        "RatedThermalLossToAirWatts": null,
+      },
+    ),
+    (
+      exchangers + "/B",
+      {
+        "Id": "B",
+        "EquipmentType": "HeatExchanger",
+        "CoolingCapacityWatts": 8000,
+      },
+    ),
+    (immersion + "/0", { "Id": "0", "EquipmentType": "ImmersionUnit" }),
+    (rpus + "/0", { "Id": "0", "Status": { "Health": "Warning" } }),
     (systems, collection([systems + "/unavailable", system, peer])),
     (
       system,

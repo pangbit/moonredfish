@@ -1237,6 +1237,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestCoolingLoopConnectorSi
 python3 tools/test_packaged_inventory.py
 ```
 
+## Thermal equipment cooling unit categories
+
+[Redfish CoolingUnit v1.5.0](https://redfish.dmtf.org/schemas/v1/CoolingUnit.v1_5_0.json)
+defines the selected identity and watt ratings. Both readers use four separate
+advertised collections. The paginated CDU listing keeps B then A and the
+unavailable member by URI. On 64-bit hosts both read a synthetic 9,007,199,254,740,993 W
+capacity exactly; A has zero capacity and no reported numeric heat-loss value.
+The RPU member reports health but no type; the collection name is not a fallback.
+No configuration, component or metrics resources are requested.
+[GoFish v0.27.0 ThermalEquipment collection getters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermalequipment.go#L94-L134)
+
+```sh
+moon test cooling_unit_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestThermalEquipmentCoolingUnitCategories$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

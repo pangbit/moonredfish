@@ -1,0 +1,86 @@
+///|
+/// Reported cooling unit identity, ratings, and health.
+pub struct CoolingUnit {
+  resource : Resource
+  equipment_type : Field[String]
+  manufacturer : Field[String]
+  model : Field[String]
+  part_number : Field[String]
+  serial_number : Field[String]
+  firmware_version : Field[String]
+  cooling_capacity_watts : Field[Int64]
+  rated_thermal_loss_to_air_watts : Field[Int64]
+  status : Field[Health]
+}
+
+///|
+/// Decodes a CoolingUnit without inferring equipment type or following links.
+pub fn Resource::cooling_unit(self : Resource) -> CoolingUnit raise RedfishError {
+  let json = self.json
+  {
+    resource: self,
+    equipment_type: read_field(json, "EquipmentType", string_value),
+    manufacturer: read_field(json, "Manufacturer", string_value),
+    model: read_field(json, "Model", string_value),
+    part_number: read_field(json, "PartNumber", string_value),
+    serial_number: read_field(json, "SerialNumber", string_value),
+    firmware_version: read_field(json, "FirmwareVersion", string_value),
+    cooling_capacity_watts: read_field(json, "CoolingCapacityWatts", model_integer),
+    rated_thermal_loss_to_air_watts: read_field(
+      json, "RatedThermalLossToAirWatts", model_integer,
+    ),
+    status: read_field(json, "Status", parse_health),
+  }
+}
+
+///|
+/// Reads a CoolingUnit at an already-known URI.
+pub async fn Client::get_cooling_unit(self : Client, path : String) -> CoolingUnit {
+  self.get(path).cooling_unit()
+}
+
+///|
+async fn ThermalEquipment::collect_cooling_units(
+  self : ThermalEquipment,
+  client : Client,
+  property : String,
+) -> TypedCollection[CoolingUnit] {
+  let path = self.resource.link(property).unwrap_or("")
+  client.get_collection_objects(path, Resource::cooling_unit)
+}
+
+///|
+/// Lists only the coolant distribution units declared by this equipment.
+pub async fn ThermalEquipment::cdus(
+  self : ThermalEquipment,
+  client : Client,
+) -> TypedCollection[CoolingUnit] {
+  self.collect_cooling_units(client, "CDUs")
+}
+
+///|
+/// Lists only the heat exchangers declared by this equipment.
+pub async fn ThermalEquipment::heat_exchangers(
+  self : ThermalEquipment,
+  client : Client,
+) -> TypedCollection[CoolingUnit] {
+  self.collect_cooling_units(client, "HeatExchangers")
+}
+
+///|
+/// Lists only the immersion units declared by this equipment.
+pub async fn ThermalEquipment::immersion_units(
+  self : ThermalEquipment,
+  client : Client,
+) -> TypedCollection[CoolingUnit] {
+  self.collect_cooling_units(client, "ImmersionUnits")
+}
+
+///|
+/// Lists only the reservoir and pumping units declared by this equipment.
+pub async fn ThermalEquipment::rpus(
+  self : ThermalEquipment,
+  client : Client,
+) -> TypedCollection[CoolingUnit] {
+  self.collect_cooling_units(client, "RPUs")
+}

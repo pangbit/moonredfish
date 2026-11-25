@@ -723,6 +723,7 @@ pub async fn Client::get_certificate_service(Self, String) -> CertificateService
 pub async fn[T] Client::get_collection_objects(Self, String, (Resource) -> T raise RedfishError, query? : Array[(QueryGroup) -> Unit]) -> TypedCollection[T]
 pub async fn Client::get_coolant_connector(Self, String) -> CoolantConnector
 pub async fn Client::get_cooling_loop(Self, String) -> CoolingLoop
+pub async fn Client::get_cooling_unit(Self, String) -> CoolingUnit
 pub async fn Client::get_drive_metrics(Self, String) -> DriveMetrics
 pub async fn Client::get_environment_metrics(Self, String) -> EnvironmentMetrics
 pub async fn Client::get_external_account_provider(Self, String) -> ExternalAccountProvider
@@ -910,6 +911,19 @@ pub fn CoolingLoop::consuming_equipment_name_entries(Self) -> Field[Array[Field[
 pub async fn CoolingLoop::primary_coolant_connectors(Self, Client) -> TypedCollection[CoolantConnector]
 pub async fn CoolingLoop::secondary_coolant_connectors(Self, Client) -> TypedCollection[CoolantConnector]
 pub fn CoolingLoop::supply_equipment_name_entries(Self) -> Field[Array[Field[String]]] raise RedfishError
+
+pub struct CoolingUnit {
+  resource : Resource
+  equipment_type : Field[String]
+  manufacturer : Field[String]
+  model : Field[String]
+  part_number : Field[String]
+  serial_number : Field[String]
+  firmware_version : Field[String]
+  cooling_capacity_watts : Field[Int64]
+  rated_thermal_loss_to_air_watts : Field[Int64]
+  status : Field[Health]
+}
 
 pub struct DHCPv4Configuration {
   json : @json.Json
@@ -1702,6 +1716,7 @@ pub fn Resource::certificate_service(Self) -> CertificateService raise RedfishEr
 pub fn Resource::chassis_info(Self) -> ChassisInfo raise RedfishError
 pub fn Resource::coolant_connector(Self) -> CoolantConnector raise RedfishError
 pub fn Resource::cooling_loop(Self) -> CoolingLoop raise RedfishError
+pub fn Resource::cooling_unit(Self) -> CoolingUnit raise RedfishError
 pub fn Resource::disable_etag_match(Self, Bool) -> Unit
 pub fn Resource::drive(Self) -> Drive raise RedfishError
 pub fn Resource::drive_measurements(Self) -> DriveMeasurements
@@ -2047,7 +2062,11 @@ pub struct ThermalEquipment {
   status : Field[Health]
   cooling_loop_redundancy : Field[Array[RedundantGroup]]
 }
+pub async fn ThermalEquipment::cdus(Self, Client) -> TypedCollection[CoolingUnit]
 pub async fn ThermalEquipment::cooling_loops(Self, Client) -> TypedCollection[CoolingLoop]
+pub async fn ThermalEquipment::heat_exchangers(Self, Client) -> TypedCollection[CoolingUnit]
+pub async fn ThermalEquipment::immersion_units(Self, Client) -> TypedCollection[CoolingUnit]
+pub async fn ThermalEquipment::rpus(Self, Client) -> TypedCollection[CoolingUnit]
 
 pub struct ThermalMetrics {
   resource : Resource

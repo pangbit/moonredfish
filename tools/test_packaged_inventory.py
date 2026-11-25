@@ -90,9 +90,20 @@ def check_inventory(output):
         "  Cooling loop /redfish/v1/ThermalEquipment/plant/CoolingLoops/A type=RowTCS health=Warning",
         "    level_percent=null level_status=not reported quality=not reported rated_flow_L_per_min=0 rated_pressure_kPa=not reported",
         "    supply_equipment=not reported consuming_equipment=not reported",
+        'failed to retrieve some items: [{"link":"/redfish/v1/ThermalEquipment/plant/LiquidModules/unavailable","error":"HTTP 404"}]',
+        "  Cooling unit /redfish/v1/ThermalEquipment/plant/LiquidModules/B collection=CDUs type=CDU health=OK",
+        "    cooling_capacity_W=24000 rated_thermal_loss_to_air_W=125 model=CDU-2 firmware=1.4.0",
+        "  Cooling unit /redfish/v1/ThermalEquipment/plant/LiquidModules/A collection=CDUs type=not reported health=not reported",
+        "    cooling_capacity_W=0 rated_thermal_loss_to_air_W=null model=not reported firmware=not reported",
+        "  Cooling unit /redfish/v1/ThermalEquipment/plant/AirRejectors/B collection=HeatExchangers type=HeatExchanger health=not reported",
+        "    cooling_capacity_W=8000 rated_thermal_loss_to_air_W=not reported model=not reported firmware=not reported",
+        "  Cooling unit /redfish/v1/ThermalEquipment/plant/Tanks/0 collection=ImmersionUnits type=ImmersionUnit health=not reported",
+        "    cooling_capacity_W=not reported rated_thermal_loss_to_air_W=not reported model=not reported firmware=not reported",
+        "  Cooling unit /redfish/v1/ThermalEquipment/plant/ReservoirPumps/0 collection=RPUs type=not reported health=Warning",
+        "    cooling_capacity_W=not reported rated_thermal_loss_to_air_W=not reported model=not reported firmware=not reported",
     ]
     if "\n".join(thermal_equipment) + "\n" not in output:
-        raise SystemExit("Unexpected reported thermal equipment, loop or connector order")
+        raise SystemExit("Unexpected reported thermal equipment inventory")
     pcie_chain = [
         "  PCIe device /redfish/v1/Chassis/rack/PCIeDevices/card",
         "    PCIe function /redfish/v1/Chassis/rack/PCIeDevices/card/PCIeFunctions/0",
@@ -369,7 +380,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 16:
+    if missing or output.count("failed to retrieve some items:") != 17:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

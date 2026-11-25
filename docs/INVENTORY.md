@@ -570,6 +570,17 @@ manager application or measurement sources.
 只读取声明的清单与成员，不访问管理器或测量来源。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#cooling-loop-connector-sides)
 
+The service-level `cdus(client)`, `heat_exchangers(client)`,
+`immersion_units(client)`, and `rpus(client)` read each advertised cooling-unit
+collection independently. A unit's reported type is not inferred from its
+collection. Cooling capacity and maximum heat lost to air remain separate
+integer watt ratings, not measured heat or power. A readable unit does not
+trigger reads of its component resources or any configuration action.
+
+服务级热管理清单分别读取 CDU、换热器、浸没式冷却单元和储液泵组。清单类别不代替资源自身
+声明的类型，额定制冷量与额定对空气散热量是两个独立的瓦数，不视为实测值。不自动访问部件或配置。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#thermal-equipment-cooling-unit-categories)
+
 For physical containment, call `system.chassis_links()` on each system from
 `list_systems(root)`. It reads the declared `Links.Chassis` URIs from that
 system's response. Match those URIs against `chassis.resource.uri` from one

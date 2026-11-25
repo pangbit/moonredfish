@@ -233,6 +233,21 @@ fn print_loop_connectors(
 }
 
 ///|
+fn print_cooling_units(
+  category : String,
+  inventory : @moonredfish.TypedCollection[@moonredfish.CoolingUnit],
+) -> Unit {
+  for unit in readable(inventory) {
+    println(
+      "  Cooling unit \{unit.resource.uri} collection=\{category} type=\{reported(unit.equipment_type)} health=\{reported_health(unit.status)}",
+    )
+    println(
+      "    cooling_capacity_W=\{reported(unit.cooling_capacity_watts)} rated_thermal_loss_to_air_W=\{reported(unit.rated_thermal_loss_to_air_watts)} model=\{reported(unit.model)} firmware=\{reported(unit.firmware_version)}",
+    )
+  }
+}
+
+///|
 async fn main {
   let client = @moonredfish.Client::from_inventory(inventory_snapshot())
   let root = client.service_root()
@@ -270,6 +285,10 @@ async fn main {
           cooling.secondary_coolant_connectors(client),
         )
       }
+      print_cooling_units("CDUs", equipment.cdus(client))
+      print_cooling_units("HeatExchangers", equipment.heat_exchangers(client))
+      print_cooling_units("ImmersionUnits", equipment.immersion_units(client))
+      print_cooling_units("RPUs", equipment.rpus(client))
     }
     Missing | Null => ()
   }
