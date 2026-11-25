@@ -11,6 +11,7 @@ fn collection(uris : Array[String]) -> Json {
 ///|
 fn inventory_snapshot() -> Map[String, Json] {
   let storage_services = "/redfish/v1/StorageServices/catalog"
+  let service_metrics = storage_services + "/B/Telemetry/current"
   let service_media = storage_services + "/B/Media"
   let service_exports = storage_services + "/B/Exports"
   let service_pools = storage_services + "/B/Pools"
@@ -284,9 +285,18 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Drives": link(service_media),
         "StoragePools": link(service_pools),
         "Volumes": link(service_exports),
+        "Metrics": link(service_metrics),
       },
     ),
     (storage_services + "/A", { "Id":"A", "Status":{"Health":"Warning"}, "StoragePools":null }),
+    (
+      service_metrics,
+      {
+        "CompressionSavingsBytes":0, "DeduplicationSavingsBytes":32768,
+        "ThinProvisioningSavingsBytes":null,
+        "IOStatistics":{"ReadIOKiBytes":3072,"WriteIORequests":16,"NonIORequests":null,"WriteIORequestTime":"PT3.25S"},
+      },
+    ),
     (
       service_media,
       {

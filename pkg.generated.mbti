@@ -793,6 +793,7 @@ pub async fn Client::get_storage_metrics(Self, String) -> StorageMetrics
 pub async fn Client::get_storage_pool(Self, String) -> StoragePool
 pub async fn Client::get_storage_pool_metrics(Self, String) -> StoragePoolMetrics
 pub async fn Client::get_storage_service(Self, String) -> StorageService
+pub async fn Client::get_storage_service_metrics(Self, String) -> StorageServiceMetrics
 pub async fn Client::get_task(Self, String) -> Task
 pub async fn Client::get_task_service(Self, String) -> TaskService
 pub async fn Client::get_telemetry_service(Self, String) -> TelemetryService
@@ -2054,6 +2055,7 @@ pub fn Resource::storage_metrics(Self) -> StorageMetrics raise RedfishError
 pub fn Resource::storage_pool(Self) -> StoragePool raise RedfishError
 pub fn Resource::storage_pool_metrics(Self) -> StoragePoolMetrics raise RedfishError
 pub fn Resource::storage_service(Self) -> StorageService raise RedfishError
+pub fn Resource::storage_service_metrics(Self) -> StorageServiceMetrics raise RedfishError
 pub fn Resource::string(Self, String) -> String?
 pub fn Resource::strip_etag_quotes(Self, Bool) -> Unit
 pub fn Resource::system_info(Self) -> SystemInfo raise RedfishError
@@ -2325,8 +2327,17 @@ pub struct StorageService {
   volumes_uri : Field[String]
 }
 pub async fn StorageService::drives(Self, Client) -> TypedCollection[Drive]
+pub async fn StorageService::metrics(Self, Client) -> Field[StorageServiceMetrics]
 pub async fn StorageService::storage_pools(Self, Client) -> TypedCollection[StoragePool]
 pub async fn StorageService::volumes(Self, Client) -> TypedCollection[Volume]
+
+pub struct StorageServiceMetrics {
+  resource : Resource
+  compression_savings_bytes : Field[Int64]
+  deduplication_savings_bytes : Field[Int64]
+  thin_provisioning_savings_bytes : Field[Int64]
+}
+pub fn StorageServiceMetrics::io_statistics(Self) -> Field[StorageIOStatistics] raise RedfishError
 
 pub struct SystemInfo {
   resource : Resource

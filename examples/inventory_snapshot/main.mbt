@@ -815,6 +815,27 @@ async fn main {
     println(
       "  declared_drives=\{reported(storage_service.drives_uri)} declared_storage_pools=\{reported(storage_service.storage_pools_uri)} declared_volumes=\{reported(storage_service.volumes_uri)}",
     )
+    try storage_service.metrics(client) catch {
+      error => println("  Service storage metrics " + inventory_error(error))
+    } noraise {
+      Value(metrics) => {
+        println("  Service storage metrics " + metrics.resource.uri)
+        println(
+          "    compression_saved_bytes=\{reported(metrics.compression_savings_bytes)} dedup_saved_bytes=\{reported(metrics.deduplication_savings_bytes)} thin_provisioning_saved_bytes=\{reported(metrics.thin_provisioning_savings_bytes)}",
+        )
+        try metrics.io_statistics() catch {
+          error =>
+            println("    Service I/O statistics " + inventory_error(error))
+        } noraise {
+          Value(stats) =>
+            println(
+              "    io_read_KiB=\{reported(stats.read_io_kib)} io_writes=\{reported(stats.write_io_requests)} non_io_requests=\{reported(stats.non_io_requests)} write_time=\{reported(stats.write_io_request_time)}",
+            )
+          Missing | Null => ()
+        }
+      }
+      Missing | Null => ()
+    }
     for drive in readable(storage_service.drives(client)) {
       println(
         "  Service drive \{drive.resource.uri} capacity_bytes=\{reported(drive.capacity_bytes)} block_bytes=\{reported(drive.block_size_bytes())} protocol=\{reported(drive.protocol)} media=\{reported(drive.media_type)}",

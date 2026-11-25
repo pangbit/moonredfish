@@ -1927,6 +1927,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestComputeStorage(Reporte
 python3 tools/test_packaged_inventory.py
 ```
 
+## Swordfish storage service reported metrics
+
+[SNIA Swordfish 1.2.8 §9.5.38, StorageServiceMetrics 1.1.0](https://snia.org/sites/default/files/technical-work/swordfish/release/v1.2.8/html/Specification/Swordfish_v1.2.8_Specification.html)
+defines current byte savings and optional I/O totals at service scope. Both
+MoonRedfish and [GoFish v0.27.0 StorageService.Metrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storageservice.go#L397-L400)
+read the explicit service metrics and use a supplied expanded observation
+once before the link. The paired 64-bit fixture preserves
+`9007199254740993` saved bytes, `9007199254740992` read KiB, and the
+unmodified duration `PT3.25S`. This is the service's own reading, not
+an estimate from subordinate resources. The reader does not fetch pools,
+volumes or storage subsystems, derive throughput or perform a reset.
+
+```sh
+moon test storage_service_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestSwordfishStorageService(ReportedMetrics|InlineMetrics)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

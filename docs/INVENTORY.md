@@ -750,6 +750,15 @@ reads do not visit devices, pools, exports, endpoints or provisioning policy.
 磁盘、存储池、卷地址，不替代根或计算系统的 `Storage`；不访问子项、访问端点或配置策略。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-storage-service-summaries)
 
+For a selected Swordfish storage service, `service.metrics(client)`
+reads the service's own declared current savings and optional I/O totals.
+It does not add or substitute subordinate compute storage, pool or volume
+readings. A supplied expanded result is used once before a linked read.
+
+`service.metrics(client)` 读取 Swordfish 存储服务自身的节省量与可选 I/O 数据；
+不累加或替代计算存储、池、卷的读数。有内联结果时先用一次，再读取明示链接。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-storage-service-reported-metrics)
+
 `service.drives(client)` and `service.volumes(client)` separately read the
 physical-media and logical-volume collections declared by one Swordfish
 storage service. They reuse the existing drive and volume field contracts;
