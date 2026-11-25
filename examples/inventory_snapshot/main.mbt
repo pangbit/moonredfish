@@ -1246,6 +1246,23 @@ async fn main {
         println(
           "    capabilities=\{reported_nullable_names(function.capabilities)} virtual_functions_enabled=\{reported(function.virtual_functions_enabled)} max_virtual_functions=\{reported(function.max_virtual_functions)}",
         )
+        try function.metrics(client) catch {
+          error => println("    Function metrics " + inventory_error(error))
+        } noraise {
+          Value(metrics) => {
+            println("    Function metrics " + metrics.resource.uri)
+            println(
+              "      rx_bytes=\{reported(metrics.rx_bytes)} tx_bytes=\{reported(metrics.tx_bytes)} rx_frames=\{reported(metrics.rx_frames)} tx_frames=\{reported(metrics.tx_frames)}",
+            )
+            println(
+              "      rx_unicast_frames=\{reported(metrics.rx_unicast_frames)} tx_unicast_frames=\{reported(metrics.tx_unicast_frames)} rx_multicast_frames=\{reported(metrics.rx_multicast_frames)} tx_multicast_frames=\{reported(metrics.tx_multicast_frames)}",
+            )
+            println(
+              "      rx_queue_depth_percent=\{reported(metrics.rx_avg_queue_depth_percent)} tx_queue_depth_percent=\{reported(metrics.tx_avg_queue_depth_percent)} rx_queues_full=\{reported(metrics.rx_queues_full)} tx_queues_full=\{reported(metrics.tx_queues_full)} rx_queues_empty=\{reported(metrics.rx_queues_empty)} tx_queues_empty=\{reported(metrics.tx_queues_empty)}",
+            )
+          }
+          Missing | Null => ()
+        }
       }
       print_component_assembly("Network adapter assembly", "  ", async fn() {
         adapter.assembly(client)

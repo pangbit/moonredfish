@@ -1983,6 +1983,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestNetworkAdapter(Declare
 python3 tools/test_packaged_inventory.py
 ```
 
+## Network function reported metrics
+
+[DMTF NetworkDeviceFunctionMetrics v1.2.0](https://redfish.dmtf.org/schemas/v1/NetworkDeviceFunctionMetrics.v1_2_0.json)
+defines reported traffic, queue depth percentages and independently
+observed full and empty queue properties for a specific function.
+[GoFish v0.27.0 NetworkDeviceFunction.Metrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/networkdevicefunction.go#L356-L359)
+and MoonRedfish use a supplied expanded result once before resolving its
+declared link. Both retain the distinct 64-bit RX/TX counts
+`9007199254740993` and `9007199254740992`. MoonRedfish distinguishes
+false, missing and null queue flags where the Go boolean collapses them.
+The protocol-specific Ethernet/Fibre Channel objects remain raw; neither
+reader consults adapter totals or a port, computes rates, or runs a reset.
+
+```sh
+moon test network_device_function_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestNetworkFunction(DeclaredMetrics|InlineMetrics)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

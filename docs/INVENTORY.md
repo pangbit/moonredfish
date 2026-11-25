@@ -1474,6 +1474,18 @@ settings or fetches performance metrics implicitly.
 空值和未识别的能力名称，不解析或展示协议配置与凭据，也不改设置、不自动读取指标。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-network-device-function-inventory)
 
+For one function, `function.metrics(client)` reads its explicitly declared
+traffic and queue observations, not the whole adapter's. Total frames,
+unicast and multicast frames, bytes, queue depth percentages, full queue
+counts and empty flags retain separate values; zero, null and missing are
+not interchangeable. Protocol-specific metrics remain raw and this read
+does not follow the port or run a reset.
+
+`function.metrics(client)` 单独读取该功能明示的收发量与队列指标，不用网卡总值代替。
+分别保留帧、字节、队列深度百分比、满队列数和是否为空，不混淆零、空与未报告；
+协议专有指标仍保留原文，不访问端口、不执行重置。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#network-function-reported-metrics)
+
 | Client method / 方法 | Explicit owner link / 显式来源链接 |
 | --- | --- |
 | `storage(system)` | ComputerSystem.Storage collection |

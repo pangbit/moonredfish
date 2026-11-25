@@ -100,6 +100,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let nic_assembly = nic + "/Parts/catalog"
   let nic_metrics = nic + "/Telemetry/counters"
   let nic_functions = nic + "/Functions"
+  let function_metrics = nic_functions + "/0/Telemetry/live"
   let functions = device + "/PCIeFunctions"
   let power = rack + "/PowerSubsystem"
   let supplies = power + "/PowerSupplies"
@@ -974,12 +975,21 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id":"0","NetDevFuncType":"Ethernet","NetDevFuncCapabilities":["Ethernet",null,"VendorTransport"],
         "DeviceEnabled":false,"VirtualFunctionsEnabled":true,"MaxVirtualFunctions":64,
-        "Status":{"Health":"OK"},
+        "Status":{"Health":"OK"},"Metrics":link(function_metrics),
       },
     ),
     (
       nic_functions + "/1",
       {"Id":"1","NetDevFuncType":"VendorTransport","DeviceEnabled":null,"MaxVirtualFunctions":0},
+    ),
+    (
+      function_metrics,
+      {
+        "RXBytes":32768,"TXBytes":8192,"RXFrames":16,"TXFrames":12,
+        "RXUnicastFrames":12,"TXUnicastFrames":8,"RXMulticastFrames":2,"TXMulticastFrames":1,
+        "RXAvgQueueDepthPercent":13.25,"TXAvgQueueDepthPercent":0,
+        "RXQueuesFull":0,"TXQueuesFull":null,"RXQueuesEmpty":false,
+      },
     ),
     (
       nic_metrics,
