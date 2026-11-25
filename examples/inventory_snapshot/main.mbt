@@ -1239,6 +1239,14 @@ async fn main {
         }
         Missing | Null => ()
       }
+      for function in readable(adapter.network_device_functions(client)) {
+        println(
+          "  Network device function \{function.resource.uri} technology=\{reported(function.technology)} device_enabled=\{reported(function.device_enabled)} health=\{reported_health(function.status)}",
+        )
+        println(
+          "    capabilities=\{reported_nullable_names(function.capabilities)} virtual_functions_enabled=\{reported(function.virtual_functions_enabled)} max_virtual_functions=\{reported(function.max_virtual_functions)}",
+        )
+      }
       print_component_assembly("Network adapter assembly", "  ", async fn() {
         adapter.assembly(client)
       })

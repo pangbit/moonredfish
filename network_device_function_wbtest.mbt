@@ -1,0 +1,116 @@
+///|
+async test "adapter network device functions use the advertised collection, not ports or PCIe functions" {
+  let adapter = "/redfish/v1/Chassis/rack/NetworkAdapters/B"
+  let functions = adapter + "/Functions"
+  let next = functions + "?cursor=second"
+  let first = functions + "/0"
+  let unavailable = functions + "/unavailable"
+  let last = functions + "/1"
+  let link = fn(uri : String) -> Json { { "@odata.id": Json::string(uri) } }
+  let archive = Client::from_inventory(
+    Map([
+      (
+        adapter,
+        {
+          "NetworkDeviceFunctions": link(functions),
+          "Ports": link(adapter + "/Ports"),
+          "PCIeFunctions": link(adapter + "/PCIeFunctions"),
+        },
+      ),
+      (
+        functions,
+        {
+          "Members": [link(first), link(unavailable)],
+          "Members@odata.nextLink": Json::string(next),
+        },
+      ),
+      (next, { "Members": [link(last)] }),
+      (
+        first,
+        {
+          "Id": "0",
+          "NetDevFuncType": "Ethernet",
+          "NetDevFuncCapabilities": ["Ethernet", null, "VendorTransport"],
+          "DeviceEnabled": false,
+          "VirtualFunctionsEnabled": true,
+          "MaxVirtualFunctions": 64,
+          "Status": { "Health": "OK" },
+          "Metrics": link(first + "/Telemetry"),
+        },
+      ),
+      (
+        last,
+        {
+          "Id": "1",
+          "NetDevFuncType": "VendorTransport",
+          "NetDevFuncCapabilities": [],
+          "DeviceEnabled": null,
+          "MaxVirtualFunctions": 0,
+        },
+      ),
+    ]),
+  )
+  let reads : Array[String] = []
+  let client = {
+    ..archive,
+    default_query_options: [with_collection_query_opts([with_expand("*")])],
+    resource_get: (c, path, headers, budget) => {
+      reads.push(path)
+      (archive.resource_get)(c, path, headers, budget)
+    },
+  }
+  let nic = client.get(adapter).network_adapter()
+  let result = nic.network_device_functions(client)
+  guard result.items is Value([a, b]) else {
+    fail("expected two declared network functions")
+  }
+  assert_eq([a.resource.uri, b.resource.uri], [first, last])
+  assert_eq(a.technology.value(), Some("Ethernet"))
+  assert_eq(b.technology.value(), Some("VendorTransport"))
+  guard a.capabilities
+    is Value([Value("Ethernet"), Null, Value("VendorTransport")]) else {
+    fail("expected original capabilities order and null entry")
+  }
+  assert_true(b.capabilities is Value([]))
+  assert_eq(a.device_enabled.value(), Some(false))
+  assert_eq(a.virtual_functions_enabled.value(), Some(true))
+  assert_eq(a.max_virtual_functions.value(), Some(64L))
+  assert_eq(a.status.value().unwrap().health.value(), Some("OK"))
+  assert_true(
+    b.device_enabled is Null && b.virtual_functions_enabled is Missing,
+  )
+  assert_eq(b.max_virtual_functions.value(), Some(0L))
+  assert_eq(result.failures.length(), 1)
+  assert_true(result.failures.get(unavailable) is Some(HttpStatus(404)))
+  assert_eq(reads, [adapter, functions, next, first, unavailable, last])
+  assert_eq(client.get_network_device_function(last).resource.uri, last)
+}
+
+///|
+async test "network functions are not inferred without a declared collection" {
+  let adapter = "/redfish/v1/Chassis/rack/NetworkAdapters/B"
+  let archive = Client::from_inventory(Map([]))
+  let reads : Array[String] = []
+  let client = {
+    ..archive,
+    resource_get: (c, path, headers, budget) => {
+      reads.push(path)
+      (archive.resource_get)(c, path, headers, budget)
+    },
+  }
+  let bodies : Array[Json] = [
+    {
+      "Ports": {
+        "@odata.id": "/redfish/v1/Chassis/rack/NetworkAdapters/B/Ports",
+      },
+    },
+    { "NetworkDeviceFunctions": null },
+  ]
+  for body in bodies {
+    let result = parse_resource(adapter, body)
+      .network_adapter()
+      .network_device_functions(client)
+    assert_true(result.items is Null && result.failures.is_empty())
+  }
+  assert_eq(reads, [])
+}

@@ -2,11 +2,11 @@
 
 The [item matrix](api-v0.27.0.json) records the exported declarations, source locations
 and candidate states for 253 source files in the pinned GoFish version. Current totals
-are **1772 P / 9,808 U / 0 V**. See the [comparison summary](PUBLIC-EVIDENCE.md) for
+are **1781 P / 9,799 U / 0 V**. See the [comparison summary](PUBLIC-EVIDENCE.md) for
 the measured cases and reproduction commands.
 
 [逐项矩阵](api-v0.27.0.json)记录固定 GoFish 版本 253 个源码文件的公开声明、位置和候选状态。
-当前为 **1772 P / 9,808 U / 0 V**。实测用例和复现命令见[公开验证记录](PUBLIC-EVIDENCE.md)。
+当前为 **1781 P / 9,799 U / 0 V**。实测用例和复现命令见[公开验证记录](PUBLIC-EVIDENCE.md)。
 
 `P` = overlapping subset/candidate; `U` = unmapped gap/unverified. No `V` (verified parity) rows exist.
 `P` 为已有子集/映射候选，`U` 为未映射差距/未验证，当前没有完整对齐的 `V` 项。
@@ -168,7 +168,7 @@ Phase is model/read/support allocation; all mutations require the P4/P5/P6 gate,
 | [schemas/metricreportdefinition.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/metricreportdefinition.go) | Redfish | 6 | 6 | 35 | 1 | P | P3 |
 | [schemas/networkadapter.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/networkadapter.go) | Redfish | 14 | 21 | 62 | 1 | P | P2 |
 | [schemas/networkadaptermetrics.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/networkadaptermetrics.go) | Redfish | 1 | 4 | 16 | 1 | P | P3 |
-| [schemas/networkdevicefunction.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/networkdevicefunction.go) | Redfish | 12 | 19 | 97 | 1 | U | P3 |
+| [schemas/networkdevicefunction.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/networkdevicefunction.go) | Redfish | 12 | 19 | 97 | 1 | P | P3 |
 | [schemas/networkdevicefunctionmetrics.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/networkdevicefunctionmetrics.go) | Redfish | 3 | 4 | 36 | 1 | U | P3 |
 | [schemas/networkinterface.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/networkinterface.go) | Redfish | 1 | 7 | 4 | 1 | U | P3 |
 | [schemas/networkport.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/networkport.go) | Redfish | 7 | 8 | 46 | 1 | U | P3 |

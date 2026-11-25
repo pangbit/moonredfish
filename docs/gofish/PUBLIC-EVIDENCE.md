@@ -1963,6 +1963,26 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^(TestChassisDeclaredNetwor
 python3 tools/test_packaged_inventory.py
 ```
 
+## Chassis network device function inventory
+
+[DMTF NetworkDeviceFunction v1.11.1](https://redfish.dmtf.org/schemas/v1/NetworkDeviceFunction.v1_11_1.json)
+defines configured technology, advertised capabilities, enabled state,
+health and SR-IOV availability. MoonRedfish and
+[GoFish v0.27.0 NetworkAdapter.NetworkDeviceFunctions](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/networkadapter.go#L249-L255)
+read two functions over two advertised pages and retain the unavailable
+member's full URI. Both retain unknown technology strings and reported zero
+virtual functions. MoonRedfish preserves null capability entries and
+distinguishes false, null and missing booleans; the pinned Go model uses
+empty strings and false for null/omitted values of its nonpointer types.
+Ports, PCIe functions, metrics, protocol configuration and actions are
+outside the selected view and are not automatically followed.
+
+```sh
+moon test network_device_function_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestNetworkAdapter(DeclaredFunctions|MissingFunctions)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

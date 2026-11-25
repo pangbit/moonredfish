@@ -1,0 +1,58 @@
+///|
+/// Reported function type, capabilities and availability on one physical adapter.
+pub struct NetworkDeviceFunction {
+  resource : Resource
+  technology : Field[String]
+  capabilities : Field[Array[Field[String]]]
+  device_enabled : Field[Bool]
+  virtual_functions_enabled : Field[Bool]
+  max_virtual_functions : Field[Int64]
+  status : Field[Health]
+}
+
+///|
+/// Reads selected reported function fields without interpreting protocol settings.
+pub fn Resource::network_device_function(
+  self : Resource,
+) -> NetworkDeviceFunction raise RedfishError {
+  let json = self.json
+  {
+    resource: self,
+    technology: read_field(json, "NetDevFuncType", string_value),
+    capabilities: read_array(json, "NetDevFuncCapabilities", value => {
+      match value {
+        Null => Null
+        value => Value(string_value(value))
+      }
+    }),
+    device_enabled: read_field(json, "DeviceEnabled", bool_value),
+    virtual_functions_enabled: read_field(
+      json, "VirtualFunctionsEnabled", bool_value,
+    ),
+    max_virtual_functions: read_field(json, "MaxVirtualFunctions", model_integer),
+    status: read_field(json, "Status", parse_health),
+  }
+}
+
+///|
+/// Reads an already-known NetworkDeviceFunction URI.
+pub async fn Client::get_network_device_function(
+  self : Client,
+  path : String,
+) -> NetworkDeviceFunction {
+  self.get(path).network_device_function()
+}
+
+///|
+/// Lists network device functions expressly declared by this adapter.
+pub async fn NetworkAdapter::network_device_functions(
+  self : NetworkAdapter,
+  client : Client,
+) -> TypedCollection[NetworkDeviceFunction] {
+  let navigation = { ..client, default_query_options: [], }
+  let uri = read_field(self.resource.json, "NetworkDeviceFunctions", link_uri)
+  navigation.get_collection_objects(
+    uri.value().unwrap_or(""),
+    Resource::network_device_function,
+  )
+}

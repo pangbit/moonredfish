@@ -1461,6 +1461,19 @@ subtract the traffic categories, read ports or functions, or reset counters.
 功能或执行重置。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-network-adapter-reported-metrics)
 
+`adapter.network_device_functions(client)` reads the separately declared
+network functions. A function's configured technology, advertised capabilities,
+enabled/health and reported SR-IOV availability remain separate from physical
+ports and PCIe functions. Source order, explicit null entries and unknown
+capability names are preserved. The view and example do not decode or print
+protocol configuration or credentials, and the reader never changes function
+settings or fetches performance metrics implicitly.
+
+`adapter.network_device_functions(client)` 只读取网卡明示的功能集合，分别报告配置类型、
+能力、启用及健康状态和 SR-IOV 可用信息，不混用物理端口或 PCIe 功能。保留顺序、显式
+空值和未识别的能力名称，不解析或展示协议配置与凭据，也不改设置、不自动读取指标。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-network-device-function-inventory)
+
 | Client method / 方法 | Explicit owner link / 显式来源链接 |
 | --- | --- |
 | `storage(system)` | ComputerSystem.Storage collection |

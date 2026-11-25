@@ -79,6 +79,11 @@ def check_inventory(output):
         "    cpu_percent=23.5 bus_rx_percent=0 bus_tx_percent=null",
         "    rx_bytes=1048576 tx_bytes=524288 rx_unicast_frames=16 tx_unicast_frames=17 rx_multicast_frames=3 tx_multicast_frames=0",
         "    ncsi_rx_bytes=256 ncsi_tx_bytes=null ncsi_rx_frames=2 ncsi_tx_frames=not reported",
+        'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/rack/NetworkAdapters/0/Functions/unavailable","error":"HTTP 404"}]',
+        "  Network device function /redfish/v1/Chassis/rack/NetworkAdapters/0/Functions/0 technology=Ethernet device_enabled=false health=OK",
+        '    capabilities=["Ethernet",null,"VendorTransport"] virtual_functions_enabled=true max_virtual_functions=64',
+        "  Network device function /redfish/v1/Chassis/rack/NetworkAdapters/0/Functions/1 technology=VendorTransport device_enabled=null health=not reported",
+        "    capabilities=not reported virtual_functions_enabled=not reported max_virtual_functions=0",
     ]
     if "\n".join(adapter_metrics) + "\n" not in output:
         raise SystemExit("Unexpected reported adapter, host bus or NC-SI metrics")
@@ -595,7 +600,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 34:
+    if missing or output.count("failed to retrieve some items:") != 35:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

@@ -99,6 +99,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let nic = adapters + "/0"
   let nic_assembly = nic + "/Parts/catalog"
   let nic_metrics = nic + "/Telemetry/counters"
+  let nic_functions = nic + "/Functions"
   let functions = device + "/PCIeFunctions"
   let power = rack + "/PowerSubsystem"
   let supplies = power + "/PowerSupplies"
@@ -953,7 +954,33 @@ fn inventory_snapshot() -> Map[String, Json] {
       },
     ),
     (adapters, collection([nic])),
-    (nic, { "Id": "nic", "Assembly": link(nic_assembly), "Metrics":link(nic_metrics) }),
+    (
+      nic,
+      {
+        "Id":"nic", "Assembly":link(nic_assembly), "Metrics":link(nic_metrics),
+        "NetworkDeviceFunctions":link(nic_functions),
+      },
+    ),
+    (
+      nic_functions,
+      {
+        "Members":[link(nic_functions + "/0"),link(nic_functions + "/unavailable")],
+        "Members@odata.nextLink":Json::string(nic_functions + "?cursor=second"),
+      },
+    ),
+    (nic_functions + "?cursor=second", collection([nic_functions + "/1"])),
+    (
+      nic_functions + "/0",
+      {
+        "Id":"0","NetDevFuncType":"Ethernet","NetDevFuncCapabilities":["Ethernet",null,"VendorTransport"],
+        "DeviceEnabled":false,"VirtualFunctionsEnabled":true,"MaxVirtualFunctions":64,
+        "Status":{"Health":"OK"},
+      },
+    ),
+    (
+      nic_functions + "/1",
+      {"Id":"1","NetDevFuncType":"VendorTransport","DeviceEnabled":null,"MaxVirtualFunctions":0},
+    ),
     (
       nic_metrics,
       {

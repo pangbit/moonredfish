@@ -748,6 +748,11 @@
       "summary": "PUBLIC-EVIDENCE.md#chassis-network-adapter-reported-metrics",
       "review": "../INVENTORY.md",
       "scope": "Read a selected chassis adapter's explicitly declared utilization and independent exact traffic counts. No port/function traversal, traffic inference or reset."
+    },
+    "readonly-146": {
+      "summary": "PUBLIC-EVIDENCE.md#chassis-network-device-function-inventory",
+      "review": "../INVENTORY.md",
+      "scope": "Explicit NetworkAdapter NetworkDeviceFunctions collection with selected identity, health, technology, capabilities and reported SR-IOV metadata. No protocol settings, credential interpretation, metrics or actions."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -773,8 +778,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9808,
-      "P": 1772
+      "U": 9799,
+      "P": 1781
     }
   },
   "files": [
@@ -7419,7 +7424,7 @@
       {"kind": "method", "name": "*NetworkAdapter.Certificates", "signature": "func() ([]*Certificate, error)", "line": 232, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*NetworkAdapter.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 240, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*NetworkAdapter.Metrics", "signature": "func() (*NetworkAdapterMetrics, error)", "line": 245, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "NetworkAdapter.metrics", "evidence": "readonly-145"},
-      {"kind": "method", "name": "*NetworkAdapter.NetworkDeviceFunctions", "signature": "func() ([]*NetworkDeviceFunction, error)", "line": 250, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*NetworkAdapter.NetworkDeviceFunctions", "signature": "func() ([]*NetworkDeviceFunction, error)", "line": 250, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "NetworkAdapter.network_device_functions", "evidence": "readonly-146"},
       {"kind": "method", "name": "*NetworkAdapter.NetworkPorts", "signature": "func() ([]*NetworkPort, error)", "line": 258, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*NetworkAdapter.Ports", "signature": "func() ([]*Port, error)", "line": 266, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*NetworkAdapter.Processors", "signature": "func() ([]*Processor, error)", "line": 274, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -7531,7 +7536,7 @@
       {"kind": "field", "name": "NetworkAdapterMetrics.TXMulticastFrames", "signature": "*int `json:\",omitempty\"`", "line": 65, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterMetrics.tx_multicast_frames", "evidence": "readonly-145"},
       {"kind": "field", "name": "NetworkAdapterMetrics.TXUnicastFrames", "signature": "*int `json:\",omitempty\"`", "line": 68, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterMetrics.tx_unicast_frames", "evidence": "readonly-145"}
     ]},
-    {"path": "schemas/networkdevicefunction.go", "package": "schemas", "sha256": "bc07a484b79538f4c7a47726ff6fb9c6bf83f1ac1db99e0e134ddb6bb13f9c0c", "schema": "http://redfish.dmtf.org/schemas/v1/NetworkDeviceFunction.v1_11_1.json", "release": "2025.2", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/networkdevicefunction.go", "package": "schemas", "sha256": "bc07a484b79538f4c7a47726ff6fb9c6bf83f1ac1db99e0e134ddb6bb13f9c0c", "schema": "http://redfish.dmtf.org/schemas/v1/NetworkDeviceFunction.v1_11_1.json", "release": "2025.2", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*Ethernet.EthernetInterfaces", "signature": "func(client Client) (*EthernetInterface, error)", "line": 461, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Ethernet.UnmarshalJSON", "signature": "func(b []byte) error", "line": 438, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Ethernet.VLANs", "signature": "func(client Client) ([]*VLanNetworkInterface, error)", "line": 469, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -7580,7 +7585,7 @@
       {"kind": "const", "name": "FibreChannelNetworkDeviceTechnology", "signature": "NetworkDeviceTechnology = \"FibreChannel\"", "line": 59, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "FibreChannelOverEthernetBootMode", "signature": "BootMode = \"FibreChannelOverEthernet\"", "line": 33, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "FibreChannelOverEthernetNetworkDeviceTechnology", "signature": "NetworkDeviceTechnology = \"FibreChannelOverEthernet\"", "line": 65, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "function", "name": "GetNetworkDeviceFunction", "signature": "func(c Client, uri string) (*NetworkDeviceFunction, error)", "line": 281, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "function", "name": "GetNetworkDeviceFunction", "signature": "func(c Client, uri string) (*NetworkDeviceFunction, error)", "line": 281, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client.get_network_device_function", "evidence": "readonly-146"},
       {"kind": "type", "name": "HTTPBoot", "signature": "struct", "line": 529, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "HTTPBoot.BootMediaURI", "signature": "string", "line": 535, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "HTTPBootMode", "signature": "BootMode = \"HTTP\"", "line": 36, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -7634,11 +7639,11 @@
       {"kind": "field", "name": "Limit.SustainedBytesPerSecond", "signature": "*int `json:\",omitempty\"`", "line": 611, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Limit.SustainedPacketsPerSecond", "signature": "*int `json:\",omitempty\"`", "line": 616, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "function", "name": "ListReferencedNetworkDeviceFunctions", "signature": "func(c Client, link string) ([]*NetworkDeviceFunction, error)", "line": 287, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "type", "name": "NetworkDeviceFunction", "signature": "struct", "line": 84, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "NetworkDeviceFunction", "signature": "struct", "line": 84, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunction (selected function identity/status)", "evidence": "readonly-146"},
       {"kind": "field", "name": "NetworkDeviceFunction.AssignablePhysicalNetworkPortsCount", "signature": "int `json:\"AssignablePhysicalNetworkPorts@odata.count\"`", "line": 99, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkDeviceFunction.AssignablePhysicalPortsCount", "signature": "int `json:\"AssignablePhysicalPorts@odata.count\"`", "line": 109, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkDeviceFunction.BootMode", "signature": "BootMode", "line": 113, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkDeviceFunction.DeviceEnabled", "signature": "bool", "line": 117, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NetworkDeviceFunction.DeviceEnabled", "signature": "bool", "line": 117, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunction.device_enabled", "evidence": "readonly-146"},
       {"kind": "embed", "name": "NetworkDeviceFunction.Entity", "signature": "Entity", "line": 85, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "NetworkDeviceFunction.Ethernet", "signature": "Ethernet", "line": 120, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkDeviceFunction.FibreChannel", "signature": "FibreChannel", "line": 123, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -7646,17 +7651,17 @@
       {"kind": "field", "name": "NetworkDeviceFunction.ISCSIBoot", "signature": "ISCSIBoot", "line": 194, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkDeviceFunction.InfiniBand", "signature": "InfiniBand", "line": 133, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkDeviceFunction.Limits", "signature": "[]Limit", "line": 138, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkDeviceFunction.MaxVirtualFunctions", "signature": "*int `json:\",omitempty\"`", "line": 141, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkDeviceFunction.NetDevFuncCapabilities", "signature": "[]NetworkDeviceTechnology", "line": 151, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkDeviceFunction.NetDevFuncType", "signature": "NetworkDeviceTechnology", "line": 154, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NetworkDeviceFunction.MaxVirtualFunctions", "signature": "*int `json:\",omitempty\"`", "line": 141, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunction.max_virtual_functions", "evidence": "readonly-146"},
+      {"kind": "field", "name": "NetworkDeviceFunction.NetDevFuncCapabilities", "signature": "[]NetworkDeviceTechnology", "line": 151, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunction.capabilities", "evidence": "readonly-146"},
+      {"kind": "field", "name": "NetworkDeviceFunction.NetDevFuncType", "signature": "NetworkDeviceTechnology", "line": 154, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunction.technology", "evidence": "readonly-146"},
       {"kind": "field", "name": "NetworkDeviceFunction.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 156, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkDeviceFunction.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 158, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkDeviceFunction.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 162, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkDeviceFunction.RawData", "signature": "[]byte", "line": 210, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkDeviceFunction.SAVIEnabled", "signature": "bool", "line": 176, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkDeviceFunction.Status", "signature": "Status", "line": 178, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NetworkDeviceFunction.Status", "signature": "Status", "line": 178, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunction.status", "evidence": "readonly-146"},
       {"kind": "field", "name": "NetworkDeviceFunction.VirtualFunctionAllocation", "signature": "int", "line": 187, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkDeviceFunction.VirtualFunctionsEnabled", "signature": "bool", "line": 191, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NetworkDeviceFunction.VirtualFunctionsEnabled", "signature": "bool", "line": 191, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunction.virtual_functions_enabled", "evidence": "readonly-146"},
       {"kind": "type", "name": "NetworkDeviceTechnology", "signature": "string", "line": 48, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "PXEBootMode", "signature": "BootMode = \"PXE\"", "line": 21, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "ProvidedByFabricWWNSource", "signature": "WWNSource = \"ProvidedByFabric\"", "line": 79, "state": "U", "acceptance": "A-API,A-DATA"},
