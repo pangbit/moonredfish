@@ -68,6 +68,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let shelf_disk = "/redfish/v1/Chassis/rack/Drives/bay"
   let array = storage + "/array"
   let volumes = array + "/Volumes"
+  let volume_metrics = volumes + "/data/Telemetry/measurements"
   let disk = "/redfish/v1/Chassis/rack/Drives/disk"
   let spare = "/redfish/v1/Chassis/rack/Drives/spare"
   let drive_metrics = disk + "0/Telemetry/counters"
@@ -1019,10 +1020,23 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "data",
         "RAIDType": "RAID1",
+        "Metrics": link(volume_metrics),
         "Links": {
           "Drives": [link(disk + "0"), link(disk + "1")],
           "DedicatedSpareDrives": [link(spare)],
           "Controllers": [link(controller)],
+        },
+      },
+    ),
+    (
+      volume_metrics,
+      {
+        "Id":"live", "CorrectableIOReadErrorCount":4, "CorrectableIOWriteErrorCount":0,
+        "UncorrectableIOReadErrorCount":null, "UncorrectableIOWriteErrorCount":1,
+        "CompressionSavingsBytes":null, "DeduplicationSavingsBytes":8192,
+        "IOStatistics":{
+          "ReadIORequests":11, "WriteIORequests":0, "ReadIOKiBytes":1024,
+          "ReadIORequestTime":"PT1.5S",
         },
       },
     ),

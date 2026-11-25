@@ -798,6 +798,7 @@ pub async fn Client::get_telemetry_service(Self, String) -> TelemetryService
 pub async fn Client::get_thermal_equipment(Self, String) -> ThermalEquipment
 pub async fn Client::get_thermal_metrics(Self, String) -> ThermalMetrics
 pub async fn Client::get_virtual_media(Self, String) -> VirtualMedia
+pub async fn Client::get_volume_metrics(Self, String) -> VolumeMetrics
 pub async fn Client::heaters(Self, Resource) -> Field[Array[Heater]]
 pub async fn Client::job_service(Self, Resource) -> Field[JobService]
 pub async fn Client::leak_detection(Self, Resource) -> Field[LeakDetection]
@@ -2062,6 +2063,7 @@ pub fn Resource::thermal_equipment(Self) -> ThermalEquipment raise RedfishError
 pub fn Resource::thermal_metrics(Self) -> ThermalMetrics raise RedfishError
 pub fn Resource::virtual_media(Self) -> VirtualMedia raise RedfishError
 pub fn Resource::volume(Self) -> Volume raise RedfishError
+pub fn Resource::volume_metrics(Self) -> VolumeMetrics raise RedfishError
 
 pub struct Role {
   resource : Resource
@@ -2480,6 +2482,19 @@ pub struct Volume {
 pub async fn Volume::controllers(Self, Client) -> TypedCollection[StorageController]
 pub async fn Volume::dedicated_spare_drives(Self, Client) -> TypedCollection[Drive]
 pub async fn Volume::drives(Self, Client) -> TypedCollection[Drive]
+pub async fn Volume::metrics(Self, Client) -> Field[VolumeMetrics]
+
+pub struct VolumeMetrics {
+  resource : Resource
+  correctable_io_read_error_count : Field[Int64]
+  correctable_io_write_error_count : Field[Int64]
+  uncorrectable_io_read_error_count : Field[Int64]
+  uncorrectable_io_write_error_count : Field[Int64]
+  compression_savings_bytes : Field[Int64]
+  deduplication_savings_bytes : Field[Int64]
+  thin_provisioning_savings_bytes : Field[Int64]
+}
+pub fn VolumeMetrics::io_statistics(Self) -> Field[StorageIOStatistics] raise RedfishError
 
 // Type aliases
 pub type ACMEChallengeType = String

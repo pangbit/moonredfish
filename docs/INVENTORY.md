@@ -802,6 +802,16 @@ throughput or invokes a reset.
 内嵌统计出错不影响已报告的节省量和错误数。不读取旧池级统计补值，不执行重置。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-pool-reported-metrics) · [I/O 统计对照](gofish/PUBLIC-EVIDENCE.md#swordfish-pool-io-statistics)
 
+`volume.metrics(client)` reads the selected logical volume's declared
+metrics independently of any pool, controller or drive. It exposes reported
+lifetime I/O errors, current saved bytes and optional nested I/O totals as
+separate readings. The accessor never replaces these with deprecated
+volume-level statistics or performs an operation on the volume.
+
+`volume.metrics(client)` 读取逻辑卷本身明示的指标，独立于存储池、控制器和磁盘。
+累计错误数、当前节省的字节数和累计 I/O 各自保留，不用旧卷级统计补值，不执行卷操作。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-volume-reported-metrics)
+
 `client.list_message_registry_files(root)` reads the advertised registry
 locator resources. The registry name and version text, languages and
 colocated, publication and archive locations are shown without selecting a

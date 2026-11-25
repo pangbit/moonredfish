@@ -1021,6 +1021,32 @@ async fn main {
         println(
           "    Volume \{volume.resource.uri} \{reported(volume.raid_type)}",
         )
+        try volume.metrics(client) catch {
+          error => println("      Volume metrics " + inventory_error(error))
+        } noraise {
+          Value(metrics) => {
+            println("      Volume metrics " + metrics.resource.uri)
+            println(
+              "        lifetime_correctable_reads=\{reported(metrics.correctable_io_read_error_count)} lifetime_correctable_writes=\{reported(metrics.correctable_io_write_error_count)} lifetime_uncorrectable_reads=\{reported(metrics.uncorrectable_io_read_error_count)} lifetime_uncorrectable_writes=\{reported(metrics.uncorrectable_io_write_error_count)}",
+            )
+            println(
+              "        compression_saved_bytes=\{reported(metrics.compression_savings_bytes)} dedup_saved_bytes=\{reported(metrics.deduplication_savings_bytes)} thin_provisioning_saved_bytes=\{reported(metrics.thin_provisioning_savings_bytes)}",
+            )
+            try metrics.io_statistics() catch {
+              error =>
+                println(
+                  "        Volume I/O statistics " + inventory_error(error),
+                )
+            } noraise {
+              Value(stats) =>
+                println(
+                  "        io_reads=\{reported(stats.read_io_requests)} io_writes=\{reported(stats.write_io_requests)} io_read_KiB=\{reported(stats.read_io_kib)} io_written_KiB=\{reported(stats.write_io_kib)} read_time=\{reported(stats.read_io_request_time)}",
+                )
+              Missing | Null => ()
+            }
+          }
+          Missing | Null => ()
+        }
         for
           disk in context.members(volume.drives(client), disk => {
             Some(disk.resource)

@@ -1870,6 +1870,26 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestSwordfishPoolIOStatist
 python3 tools/test_packaged_inventory.py
 ```
 
+## Swordfish volume reported metrics
+
+[SNIA Swordfish 1.2.8 §9.5.42, VolumeMetrics 1.2.0](https://www.snia.org/sites/default/files/technical-work/swordfish/release/v1.2.8/html/Specification/Swordfish_v1.2.8_Specification.html)
+defines separate lifetime I/O errors, current byte savings and optional
+I/O statistics for a volume. Both readers follow the selected RAID1
+volume's explicit link and return already expanded metrics once before a
+linked read. [GoFish v0.27.0 Volume.Metrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/volume.go#L1088-L1091).
+The 64-bit comparison retains the integer error/savings values
+`9007199254740993` and `9007199254740992`. Observed I/O totals are in
+requests and KiB, and duration strings are not converted. The four counts
+defined as Swordfish `number` but GoFish `*int` remain in raw JSON. The
+metrics reader does not read drives or pools, consult deprecated
+volume-level statistics, or trigger a consistency check.
+
+```sh
+moon test volume_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestSwordfishVolume(ReportedMetrics|InlineMetrics)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
