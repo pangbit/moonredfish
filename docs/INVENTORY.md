@@ -871,6 +871,16 @@ traverses the domain's power distribution equipment or changes power state.
 不跟随配电设备，不改变电源状态。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#facility-power-domain-summaries)
 
+`domain.rack_pdu_uris()` and `domain.floor_pdu_uris()` show the domain's
+two declared PDU roles, independently of service-wide collections.
+Explicit `rack_pdus(client)` and `floor_pdus(client)` read those summaries
+without inferring equipment type, combining shared short IDs, or visiting
+metrics, circuits or other equipment. The snapshot shows only the addresses.
+
+电源域的机架与楼层 PDU 分别读取本域的声明，不使用服务全局集合补齐。显式读取有对应
+摘要，不根据角色补类型、不按短 ID 合并，也不读取指标或电路。快照只显示地址。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#power-domain-rack-and-floor-pdu-declarations)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

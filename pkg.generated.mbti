@@ -2015,6 +2015,10 @@ pub struct PowerDomain {
   resource : Resource
   status : Field[Health]
 }
+pub fn PowerDomain::floor_pdu_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn PowerDomain::floor_pdus(Self, Client) -> TypedCollection[PowerDistribution]
+pub fn PowerDomain::rack_pdu_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn PowerDomain::rack_pdus(Self, Client) -> TypedCollection[PowerDistribution]
 
 pub struct PowerEquipment {
   resource : Resource

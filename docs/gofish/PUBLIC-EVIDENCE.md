@@ -2466,6 +2466,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestFacility(DeclaredPower
 python3 tools/test_packaged_inventory.py
 ```
 
+## Power domain rack and floor PDU declarations
+
+[DMTF PowerDomain v1.2.2](https://redfish.dmtf.org/schemas/v1/PowerDomain.v1_2_2.json)
+declares separate direct `Links.RackPDUs` and `Links.FloorPDUs` arrays.
+MoonRedfish and the pinned [GoFish readers](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powerdomain.go#L95-L114)
+keep same-ID devices separate by URI and retain readable ordering and
+a 404 by its declared URI. They do not substitute service-wide results
+or infer a missing equipment type. URI accessors keep missing and null
+distinct. No PDU metric, circuit, outlet or other domain equipment is
+opened by this read. The snapshot prints role-specific declarations only.
+
+```sh
+moon test power_domain_pdu_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerDomain(DeclaredRackAndFloorPDUs|NoFallbackPDUInventory)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

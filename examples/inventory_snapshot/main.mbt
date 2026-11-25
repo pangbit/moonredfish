@@ -214,6 +214,22 @@ fn reported_health_summary(
 }
 
 ///|
+fn print_domain_equipment_declarations(
+  label : String,
+  read : () -> @moonredfish.Field[Array[String]] raise @moonredfish.RedfishError,
+) -> Unit {
+  try read() catch {
+    error => println("    " + label + " " + inventory_error(error))
+  } noraise {
+    Value(paths) =>
+      for path in paths {
+        println("    Declared " + label + " " + path)
+      }
+    Missing | Null => ()
+  }
+}
+
+///|
 async fn print_facility_environment(
   label : String,
   read : async () -> @moonredfish.Field[@moonredfish.EnvironmentMetrics],
@@ -721,6 +737,12 @@ async fn main {
         "  Power domain \{domain.resource.uri} " +
         reported_health_summary(domain.status),
       )
+      print_domain_equipment_declarations("rack PDU", () => {
+        domain.rack_pdu_uris()
+      })
+      print_domain_equipment_declarations("floor PDU", () => {
+        domain.floor_pdu_uris()
+      })
     }
   }
   for registry in readable(client.list_message_registry_files(root)) {

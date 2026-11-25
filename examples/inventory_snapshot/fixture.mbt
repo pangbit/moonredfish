@@ -297,7 +297,7 @@ fn inventory_snapshot() -> Map[String, Json] {
     (facilities + "/B", {"Id":"B","Name":"Demo building","FacilityType":"Building","Status":{"Health":"OK","HealthRollup":"Warning","State":"Enabled"},"Links":{"ContainsChassis":[link(rack)]},"PowerDomains":link(facility_domains),"EnvironmentMetrics":link(facility_reading),"AmbientMetrics":{"@odata.id":Json::string(outdoor_reading),"Id":"outdoors","TemperatureCelsius":{"Reading":0,"DataSourceUri":Json::string(facilities + "/B/Sensors/unrequested-outdoor-sensor")},"HumidityPercent":{"Reading":null}}}),
     (facility_reading, {"Id":"facility","TemperatureCelsius":{"Reading":25.75},"HumidityPercent":{"Reading":40.5}}),
     (facility_domains, collection([facility_domains + "/B", facility_domains + "/A"])),
-    (facility_domains + "/B", {"Id":"B","Name":"Demo primary domain","Status":{"Health":"OK","HealthRollup":"Warning","State":"Enabled"},"Links":{"RackPDUs":[link(rack_pdus + "/B")]}}),
+    (facility_domains + "/B", {"Id":"B","Name":"Demo primary domain","Status":{"Health":"OK","HealthRollup":"Warning","State":"Enabled"},"Links":{"RackPDUs":[link(rack_pdus + "/B")],"FloorPDUs":[link(floor_pdus + "/B")]}}),
     (facility_domains + "/A", {"Id":"A","Name":"Demo secondary domain","Status":{"Health":null,"State":"VendorStandby"}}),
     (facilities + "/A", {"Id":"A","Name":"Demo room","FacilityType":"Room","Status":{"Health":null}}),
     (managers, collection([manager])),

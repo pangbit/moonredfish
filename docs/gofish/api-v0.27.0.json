@@ -883,6 +883,11 @@
       "summary": "PUBLIC-EVIDENCE.md#facility-power-domain-summaries",
       "review": "../INVENTORY.md",
       "scope": "Declared facility power-domain collections and selected domain identity/status; no equipment traversal or power operations"
+    },
+    "readonly-173": {
+      "summary": "PUBLIC-EVIDENCE.md#power-domain-rack-and-floor-pdu-declarations",
+      "review": "../INVENTORY.md",
+      "scope": "Separately declared rack and floor PDU links; exact identity and read-only summary without metrics or other equipment"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -908,8 +913,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9651,
-      "P": 1929
+      "U": 9649,
+      "P": 1931
     }
   },
   "files": [
@@ -9163,10 +9168,10 @@
     ]},
     {"path": "schemas/powerdomain.go", "package": "schemas", "sha256": "61396b9728bcf7b14cebcab0eaef0d3e415bfe3a8af41723c6549963cdac0dfb", "schema": "http://redfish.dmtf.org/schemas/v1/PowerDomain.v1_2_2.json", "release": "2021.3", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*PowerDomain.ElectricalBuses", "signature": "func() ([]*PowerDistribution, error)", "line": 91, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*PowerDomain.FloorPDUs", "signature": "func() ([]*PowerDistribution, error)", "line": 96, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*PowerDomain.FloorPDUs", "signature": "func() ([]*PowerDistribution, error)", "line": 96, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PowerDomain.floor_pdus and PowerDomain.floor_pdu_uris", "evidence": "readonly-173"},
       {"kind": "method", "name": "*PowerDomain.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 101, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerDomain.PowerShelves", "signature": "func() ([]*PowerDistribution, error)", "line": 106, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*PowerDomain.RackPDUs", "signature": "func() ([]*PowerDistribution, error)", "line": 111, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*PowerDomain.RackPDUs", "signature": "func() ([]*PowerDistribution, error)", "line": 111, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PowerDomain.rack_pdus and PowerDomain.rack_pdu_uris", "evidence": "readonly-173"},
       {"kind": "method", "name": "*PowerDomain.Switchgear", "signature": "func() ([]*PowerDistribution, error)", "line": 116, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerDomain.TransferSwitches", "signature": "func() ([]*PowerDistribution, error)", "line": 121, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerDomain.UnmarshalJSON", "signature": "func(b []byte) error", "line": 44, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
