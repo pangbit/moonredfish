@@ -2167,6 +2167,26 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestPCIeDevice(DeclaredRem
 python3 tools/test_packaged_inventory.py
 ```
 
+## Modern PCIe device slot metadata
+
+[DMTF PCIeDevice v1.21.0](https://redfish.dmtf.org/schemas/v1/PCIeDevice.v1_21_0.json)
+places slot metadata directly on the device record and represents an
+empty location with reported `Status.State=Absent`.
+[GoFish v0.27.0 Slot](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/pciedevice.go#L678-L708)
+and MoonRedfish retain both a populated and an empty location, the
+service labels and separate slot capability and negotiated device
+interface. The sample shows Gen5/16 for the slot and Gen4/8 in use.
+MoonRedfish distinguishes hotplug false, null and missing; those are
+reported properties, not advice to remove or install components.
+Decoding the embedded slot makes no additional request and does not
+consult the deprecated chassis PCIeSlots resource.
+
+```sh
+moon test pcie_device_slot_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedPCIeDeviceSlots$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

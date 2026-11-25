@@ -145,3 +145,37 @@ pub async fn PCIeDevice::connected_pcie_ports(
   let paths = self.connected_pcie_port_uris()
   client.get_objects(paths.value().unwrap_or([]), Resource::port)
 }
+
+///|
+/// Reported capacity and location metadata of a PCIe device's slot.
+pub struct PCIeDeviceSlot {
+  service_label : Field[String]
+  slot_type : Field[String]
+  pcie_type : Field[String]
+  lanes : Field[Int64]
+  lane_splitting : Field[String]
+  hot_pluggable : Field[Bool]
+}
+
+///|
+/// Decodes only this device's embedded Slot, never a chassis slot catalog.
+pub fn PCIeDevice::slot(
+  self : PCIeDevice,
+) -> Field[PCIeDeviceSlot] raise RedfishError {
+  read_field(self.resource.json, "Slot", value => {
+    let location = read_field(value, "Location", object_value)
+    let label = match location {
+      Missing => Missing
+      Null => Null
+      Value(location) => nested_field(location, "PartLocation", "ServiceLabel", string_value)
+    }
+    {
+      service_label: label,
+      slot_type: read_field(value, "SlotType", string_value),
+      pcie_type: read_field(value, "PCIeType", string_value),
+      lanes: read_field(value, "Lanes", model_integer),
+      lane_splitting: read_field(value, "LaneSplitting", string_value),
+      hot_pluggable: read_field(value, "HotPluggable", bool_value),
+    }
+  })
+}

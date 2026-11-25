@@ -998,6 +998,26 @@ async fn main {
         Some(card.resource)
       }) {
       println("  PCIe device " + card.resource.uri)
+      try card.slot() catch {
+        error => println("    PCIe slot " + inventory_error(error))
+      } noraise {
+        Value(slot) => {
+          let state = match card.status {
+            Value(status) => reported(status.state)
+            Null => "null"
+            Missing => "not reported"
+          }
+          println(
+            "    PCIe slot label=\{reported(slot.service_label)} device_state=\{state} type=\{reported(slot.slot_type)} max_generation=\{reported(slot.pcie_type)} max_lanes=\{reported(slot.lanes)} lane_splitting=\{reported(slot.lane_splitting)} hot_pluggable=\{reported(slot.hot_pluggable)}",
+          )
+        }
+        Missing | Null => ()
+      }
+      if card.pcie_interface is Value(connection) {
+        println(
+          "    PCIe connection negotiated_generation=\{reported(connection.pcie_type)} lanes_in_use=\{reported(connection.lanes_in_use)}",
+        )
+      }
       try card.connected_pcie_ports(client) catch {
         error => println("    Connected PCIe ports " + inventory_error(error))
       } noraise {

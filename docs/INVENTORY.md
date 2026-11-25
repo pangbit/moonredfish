@@ -1514,6 +1514,17 @@ fabric or follow port metrics, switches or PCIe function links.
 保留完整 URI 和各端口的失败，不枚举 fabric，也不继续跟踪交换机、PCIe 功能或端口指标。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#pcie-device-declared-remote-ports)
 
+`device.slot()` reads embedded modern slot metadata even when the
+device record's reported state is `Absent`. Slot type, service label, lane
+limit and maximum generation describe the slot; negotiated generation
+and lanes in use describe the separate device connection. No occupancy
+or removal advice is inferred, and the deprecated chassis PCIeSlots
+resource is not consulted.
+
+`device.slot()` 读取已返回的 PCIeDevice 中的槽位信息，包括状态明确为 `Absent` 的位置。
+槽位上限与设备已协商的规格和使用通道数分开，不推断占用或移除条件，不读取已弃用的机箱槽表。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#modern-pcie-device-slot-metadata)
+
 For one function, `function.metrics(client)` reads its explicitly declared
 traffic and queue observations, not the whole adapter's. Total frames,
 unicast and multicast frames, bytes, queue depth percentages, full queue

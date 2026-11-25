@@ -94,6 +94,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let bay_entries = bay_history + "/Entries"
   let shared_sensors = shared + "/Sensors"
   let device = rack + "/PCIeDevices/card"
+  let absent_device = rack + "/PCIeDevices/empty-slot"
   let pci_assembly = device + "/Parts/catalog"
   let remote_pcie_port = "/redfish/v1/Fabrics/pcie/Switches/root/Ports/0"
   let adapters = rack + "/NetworkAdapters"
@@ -892,7 +893,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Links": { "Chassis": [link(rack), link(shared)] },
         "Processors": link(cpus),
         "Memory": link(memory),
-        "PCIeDevices": [link(device)],
+        "PCIeDevices": [link(device), link(absent_device)],
         "Storage": link(storage),
       },
     ),
@@ -956,9 +957,25 @@ fn inventory_snapshot() -> Map[String, Json] {
       device,
       {
         "Id": "card",
+        "Status":{"State":"Enabled"},
+        "PCIeInterface":{"PCIeType":"Gen4","LanesInUse":8,"MaxLanes":16},
+        "Slot":{
+          "Location":{"PartLocation":{"ServiceLabel":"SLOT 1"}},"SlotType":"FullLength",
+          "PCIeType":"Gen5","Lanes":16,"LaneSplitting":"Bifurcated","HotPluggable":false,
+        },
         "PCIeFunctions": link(functions),
         "Assembly": link(pci_assembly),
         "Links": {"ConnectedPCIePorts":[link(remote_pcie_port)]},
+      },
+    ),
+    (
+      absent_device,
+      {
+        "Id":"empty-slot","Status":{"State":"Absent"},
+        "Slot":{
+          "Location":{"PartLocation":{"ServiceLabel":"SLOT 2"}},"SlotType":"LowProfile",
+          "PCIeType":"Gen4","Lanes":8,"HotPluggable":null,
+        },
       },
     ),
     (remote_pcie_port, {"Id":"0","LinkStatus":"LinkUp","CurrentSpeedGbps":32}),

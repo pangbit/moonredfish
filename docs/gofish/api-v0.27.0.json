@@ -803,6 +803,11 @@
       "summary": "PUBLIC-EVIDENCE.md#pcie-device-declared-remote-ports",
       "review": "../INVENTORY.md",
       "scope": "PCIe device's explicitly declared remote Port URI array and guarded typed partial result. No fabric enumeration, recursive port metrics or updates."
+    },
+    "readonly-157": {
+      "summary": "PUBLIC-EVIDENCE.md#modern-pcie-device-slot-metadata",
+      "review": "../INVENTORY.md",
+      "scope": "Embedded PCIe device slot metadata, including reported empty locations. No legacy chassis PCIeSlots lookup, cross-device inference, or actions."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -828,8 +833,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9743,
-      "P": 1837
+      "U": 9735,
+      "P": 1845
     }
   },
   "files": [
@@ -8226,7 +8231,7 @@
       {"kind": "field", "name": "PCIeDevice.ReadyToRemove", "signature": "bool", "line": 201, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PCIeDevice.ready_to_remove", "evidence": "readonly-03"},
       {"kind": "field", "name": "PCIeDevice.SKU", "signature": "string", "line": 203, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PCIeDevice.sku", "evidence": "readonly-03"},
       {"kind": "field", "name": "PCIeDevice.SerialNumber", "signature": "string", "line": 206, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PCIeDevice.serial_number", "evidence": "readonly-03"},
-      {"kind": "field", "name": "PCIeDevice.Slot", "signature": "Slot", "line": 210, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "PCIeDevice.Slot", "signature": "Slot", "line": 210, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PCIeDevice.slot", "evidence": "readonly-157"},
       {"kind": "field", "name": "PCIeDevice.SparePartNumber", "signature": "string", "line": 214, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PCIeDevice.spare_part_number", "evidence": "readonly-03"},
       {"kind": "field", "name": "PCIeDevice.StagedVersion", "signature": "string", "line": 219, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PCIeDevice.staged_version", "evidence": "readonly-03"},
       {"kind": "field", "name": "PCIeDevice.Status", "signature": "Status", "line": 221, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PCIeDevice.status", "evidence": "readonly-03"},
@@ -8265,13 +8270,13 @@
       {"kind": "const", "name": "RetimerDeviceType", "signature": "DeviceType = \"Retimer\"", "line": 68, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "SimulatedDeviceType", "signature": "DeviceType = \"Simulated\"", "line": 66, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "SingleFunctionDeviceType", "signature": "DeviceType = \"SingleFunction\"", "line": 61, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "Slot", "signature": "struct", "line": 680, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Slot.HotPluggable", "signature": "bool", "line": 684, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Slot.LaneSplitting", "signature": "LaneSplittingType", "line": 689, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Slot.Lanes", "signature": "*int `json:\",omitempty\"`", "line": 693, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Slot.Location", "signature": "Location", "line": 698, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Slot.PCIeType", "signature": "PCIeTypes", "line": 703, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Slot.SlotType", "signature": "SlotType", "line": 707, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "Slot", "signature": "struct", "line": 680, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PCIeDeviceSlot (selected slot metadata)", "evidence": "readonly-157"},
+      {"kind": "field", "name": "Slot.HotPluggable", "signature": "bool", "line": 684, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PCIeDeviceSlot.hot_pluggable", "evidence": "readonly-157"},
+      {"kind": "field", "name": "Slot.LaneSplitting", "signature": "LaneSplittingType", "line": 689, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PCIeDeviceSlot.lane_splitting", "evidence": "readonly-157"},
+      {"kind": "field", "name": "Slot.Lanes", "signature": "*int `json:\",omitempty\"`", "line": 693, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PCIeDeviceSlot.lanes", "evidence": "readonly-157"},
+      {"kind": "field", "name": "Slot.Location", "signature": "Location", "line": 698, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PCIeDeviceSlot.service_label (selected PartLocation.ServiceLabel)", "evidence": "readonly-157"},
+      {"kind": "field", "name": "Slot.PCIeType", "signature": "PCIeTypes", "line": 703, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PCIeDeviceSlot.pcie_type", "evidence": "readonly-157"},
+      {"kind": "field", "name": "Slot.SlotType", "signature": "SlotType", "line": 707, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PCIeDeviceSlot.slot_type", "evidence": "readonly-157"},
       {"kind": "type", "name": "SlotType", "signature": "string", "line": 101, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "TagBasedCXLDynamicCapacityPolicies", "signature": "CXLDynamicCapacityPolicies = \"TagBased\"", "line": 39, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "Type1CXLDeviceType", "signature": "CXLDeviceType = \"Type1\"", "line": 18, "state": "U", "acceptance": "A-API,A-DATA"},

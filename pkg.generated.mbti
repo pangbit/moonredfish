@@ -1746,6 +1746,16 @@ pub async fn PCIeDevice::assembly(Self, Client) -> Field[Assembly]
 pub fn PCIeDevice::connected_pcie_port_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn PCIeDevice::connected_pcie_ports(Self, Client) -> TypedCollection[Port]
 pub async fn PCIeDevice::pcie_functions(Self, Client) -> TypedCollection[PCIeFunction]
+pub fn PCIeDevice::slot(Self) -> Field[PCIeDeviceSlot] raise RedfishError
+
+pub struct PCIeDeviceSlot {
+  service_label : Field[String]
+  slot_type : Field[String]
+  pcie_type : Field[String]
+  lanes : Field[Int64]
+  lane_splitting : Field[String]
+  hot_pluggable : Field[Bool]
+}
 
 pub struct PCIeFunction {
   resource : Resource

@@ -338,6 +338,8 @@ def check_inventory(output):
         raise SystemExit("Unexpected chassis cooling unit snapshot associations")
     pcie_chain = [
         "  PCIe device /redfish/v1/Chassis/rack/PCIeDevices/card",
+        "    PCIe slot label=SLOT 1 device_state=Enabled type=FullLength max_generation=Gen5 max_lanes=16 lane_splitting=Bifurcated hot_pluggable=false",
+        "    PCIe connection negotiated_generation=Gen4 lanes_in_use=8",
         "    Connected PCIe port /redfish/v1/Fabrics/pcie/Switches/root/Ports/0 link=LinkUp speed_Gbps=32",
         "    PCIe function /redfish/v1/Chassis/rack/PCIeDevices/card/PCIeFunctions/0",
         "      Declared network device function /redfish/v1/Chassis/rack/NetworkAdapters/0/Functions/0",
@@ -345,6 +347,10 @@ def check_inventory(output):
         'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/rack/Drives/unavailable","error":"HTTP 404"}]',
         "      drive /redfish/v1/Chassis/rack/Drives/disk1 block_bytes=4096",
         "      drive /redfish/v1/Chassis/rack/Drives/disk0 block_bytes=4096",
+        "  PCIe assembly /redfish/v1/Chassis/rack/PCIeDevices/card/Parts/catalog reported_count=1",
+        "    Part member=0 model=Demo PCIe card part_number=DEMO-PCIE-FRU sku=not reported health=not reported",
+        "  PCIe device /redfish/v1/Chassis/rack/PCIeDevices/empty-slot",
+        "    PCIe slot label=SLOT 2 device_state=Absent type=LowProfile max_generation=Gen4 max_lanes=8 lane_splitting=not reported hot_pluggable=null",
     ]
     if "\n".join(pcie_chain) + "\n" not in output:
         raise SystemExit("Unexpected PCIe device, function, or associated drive order")
