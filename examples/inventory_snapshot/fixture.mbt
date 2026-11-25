@@ -1443,6 +1443,15 @@ fn inventory_snapshot() -> Map[String, Json] {
         "WriteCachePolicy": "ProtectedWriteBack",
         "WriteCacheState": "Degraded",
         "WriteHoleProtectionPolicy": "Journaling",
+        "Operations": [
+          {
+            "Operation": "Rebuild",
+            "OperationName": "Legacy reported name",
+            "PercentageComplete": 0,
+            "AssociatedFeaturesRegistry": link(volumes + "/unrequested-volume-operation-details"),
+          },
+          { "OperationName": "Old reported scrub", "PercentageComplete": null },
+        ],
         "ReplicationEnabled": false,
         "ReplicaTargets@odata.count": 0,
         "ReplicaTargets": [],

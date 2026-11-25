@@ -700,6 +700,31 @@ fn print_capacity_sources(
 }
 
 ///|
+fn print_volume_operation_observations(
+  volume : @moonredfish.Volume,
+  indent : String,
+) -> Unit {
+  try volume.operation_observations() catch {
+    error =>
+      println(
+        indent + "Volume operation observations " + inventory_error(error),
+      )
+  } noraise {
+    Value(entries) => {
+      println(indent + "volume_operations_reported=\{entries.length()}")
+      for index, entry in entries {
+        println(
+          indent +
+          "  operation[\{index}] type=\{reported(entry.operation_type)} legacy_name=\{reported(entry.legacy_name)} percent_complete=\{reported(entry.percentage_complete)}",
+        )
+      }
+    }
+    Null => println(indent + "volume_operations_reported=null")
+    Missing => ()
+  }
+}
+
+///|
 fn print_volume_cache_observations(
   volume : @moonredfish.Volume,
   indent : String,
@@ -1545,6 +1570,7 @@ async fn main {
       print_volume_class_of_service(client, volume, "    ")
       print_volume_replication(volume, "    ")
       print_volume_cache_observations(volume, "    ")
+      print_volume_operation_observations(volume, "    ")
       print_capacity_sources(
         "    ",
         "Volume",
@@ -1899,6 +1925,7 @@ async fn main {
         print_volume_class_of_service(client, volume, "      ")
         print_volume_replication(volume, "      ")
         print_volume_cache_observations(volume, "      ")
+        print_volume_operation_observations(volume, "      ")
         print_capacity_sources(
           "      ",
           "Volume",

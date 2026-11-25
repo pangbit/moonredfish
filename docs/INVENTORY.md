@@ -1398,6 +1398,16 @@ do not adjust caching, trigger consistency checks, or inspect journal media.
 不修改缓存、不触发一致性检查、不访问日志介质。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-cache-policies-and-state)
 
+`volume.operation_observations()` reads the volume's inline declarations
+about already-running work. It keeps the modern type, legacy name and
+reported integer progress apart, without treating missing as idle or
+using the old name as a new type. It does not trigger, cancel or poll
+work, or visit associated registry or task links.
+
+仅观察卷已报告的运行中操作；现代类型、旧名字与进度分别保留。未报告不等于空闲，
+不启动、取消或轮询操作，不访问关联注册表或任务。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-operation-observations)
+
 `volume.metrics(client)` reads the selected logical volume's declared
 metrics independently of any pool, controller or drive. It exposes reported
 lifetime I/O errors, current saved bytes and optional nested I/O totals as

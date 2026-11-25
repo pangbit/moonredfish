@@ -543,6 +543,9 @@ def check_inventory(output):
         "      replication_enabled=false replica_targets_reported_count=0",
         "      remote_replica_targets=null",
         "      read_cache_policy=AdaptiveReadAhead write_cache_policy=ProtectedWriteBack write_cache_state=Degraded write_hole_protection_policy=Journaling",
+        "      volume_operations_reported=2",
+        "        operation[0] type=Rebuild legacy_name=Legacy reported name percent_complete=0",
+        "        operation[1] type=not reported legacy_name=Old reported scrub percent_complete=null",
         "      capacity_sources_reported_count=2",
         "      capacity_sources_inline=1",
         "        Capacity source[0] provided_capacity=reported",
@@ -578,6 +581,7 @@ def check_inventory(output):
     if (
         "\n".join(storage_inventory) + "\n" not in output
         or "unreported-storage-location-sentinel" in output
+        or "unrequested-volume-operation-details" in output
         or "unused-class-policy-detail" in output
     ):
         raise SystemExit("Unexpected storage order, failure URI or disk and RAID associations")

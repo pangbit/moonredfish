@@ -3186,6 +3186,22 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReportsCachePol
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported volume operation observations
+
+[Swordfish Volume v1.10.2](https://redfish.dmtf.org/schemas/swordfish/v1/Volume.v1_10_2.json)
+and [pinned GoFish operation fields](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/volume.go#L1241-L1257)
+expose operations already reported on a volume. Both readers preserve order,
+reported zero and the raw progress integer rather than inferring or
+clamping it. Legacy names never provide a modern type. MoonRedfish
+separates missing from null, and neither reader visits the declared
+associated registry or starts, polls, or cancels work.
+
+```sh
+moon test volume_operation_observations_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReportsOperationObservations|DoesNotDeriveOperationFields)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
