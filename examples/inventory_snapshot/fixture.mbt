@@ -475,6 +475,13 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id":"B", "Status":{"Health":"Warning"}, "AllocatedVolumes":link(pool_volumes),
         "Metrics":link(pool_metrics),
         "RemainingCapacityPercent": 50,
+        "CapacitySources@odata.count": 1,
+        "CapacitySources": [
+          {
+            "ProvidedCapacity": { "Data": { "AllocatedBytes": 1073741824, "ConsumedBytes": 536870912 } },
+            "ProvidingDrives": link(service_pools + "/unrequested-provider-media"),
+          },
+        ],
         "Capacity": {
           "Data": {"AllocatedBytes":1073741824, "ConsumedBytes":536870912, "GuaranteedBytes":0, "ProvisionedBytes":null},
           "Metadata": {"ConsumedBytes":32}, "Snapshot":null, "IsThinProvisioned":false,
@@ -1357,6 +1364,13 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id":"B", "Status":{"Health":"OK"},
         "Capacity":{"Data":{"AllocatedBytes":3221225472,"ConsumedBytes":1073741824}},
         "RemainingCapacityPercent": 67,
+        "CapacitySources@odata.count": 2,
+        "CapacitySources": [
+          {
+            "ProvidedCapacity": { "Metadata": { "GuaranteedBytes": 0 } },
+            "ProvidingPools": link(local_pools + "/unrequested-provider-pools"),
+          },
+        ],
         "Links": {
           "DedicatedSpareDrives": [link(rack + "/Drives/pool-spare")],
           "SpareResourceSets": [link(local_spare_sets + "/B"), link(local_spare_sets + "/A")],

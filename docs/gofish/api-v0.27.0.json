@@ -1043,6 +1043,11 @@
       "summary": "PUBLIC-EVIDENCE.md#file-system-inline-capacity-sources",
       "review": "../INVENTORY.md",
       "scope": "Inline file-system capacity-source rows, exact categories and reported count"
+    },
+    "readonly-205": {
+      "summary": "PUBLIC-EVIDENCE.md#storage-pool-inline-capacity-sources",
+      "review": "../INVENTORY.md",
+      "scope": "Pool-specific inline provided-capacity rows and separately reported count"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1068,8 +1073,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9561,
-      "P": 2019
+      "U": 9559,
+      "P": 2021
     }
   },
   "files": [
@@ -11706,8 +11711,8 @@
       {"kind": "type", "name": "StoragePool", "signature": "struct", "line": 44, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool (identity, status and selected capacity)", "evidence": "readonly-136"},
       {"kind": "field", "name": "StoragePool.BlockSizeBytes", "signature": "*uint `json:\",omitempty\"`", "line": 60, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StoragePool.Capacity", "signature": "Capacity", "line": 63, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool.capacity", "evidence": "readonly-136"},
-      {"kind": "field", "name": "StoragePool.CapacitySources", "signature": "[]CapacitySource", "line": 66, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StoragePool.CapacitySourcesCount", "signature": "int `json:\"CapacitySources@odata.count\"`", "line": 68, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "StoragePool.CapacitySources", "signature": "[]CapacitySource", "line": 66, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool::capacity_sources", "evidence": "readonly-205"},
+      {"kind": "field", "name": "StoragePool.CapacitySourcesCount", "signature": "int `json:\"CapacitySources@odata.count\"`", "line": 68, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool::capacity_sources_count", "evidence": "readonly-205"},
       {"kind": "field", "name": "StoragePool.Compressed", "signature": "bool", "line": 81, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StoragePool.CompressionEnabled", "signature": "bool", "line": 86, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StoragePool.Deduplicated", "signature": "bool", "line": 95, "state": "U", "acceptance": "A-API,A-DATA"},

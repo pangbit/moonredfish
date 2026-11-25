@@ -119,3 +119,21 @@ pub fn StoragePool::remaining_capacity_percent(
 ) -> Field[Int64] raise RedfishError {
   read_field(self.resource.json, "RemainingCapacityPercent", model_integer)
 }
+
+///|
+/// Returns the capacity-source rows supplied on this pool, without following providers.
+pub fn StoragePool::capacity_sources(
+  self : StoragePool,
+) -> Field[Array[StorageCapacitySource]] raise RedfishError {
+  read_array(self.resource.json, "CapacitySources", parse_storage_capacity_source)
+}
+
+///|
+/// Returns the pool's reported source count independently of the supplied rows.
+pub fn StoragePool::capacity_sources_count(
+  self : StoragePool,
+) -> Field[Int64] raise RedfishError {
+  read_field(
+    self.resource.json, "CapacitySources@odata.count", storage_capacity_source_count,
+  )
+}

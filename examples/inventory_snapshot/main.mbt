@@ -646,34 +646,55 @@ fn print_spare_resource_set_summary(
 }
 
 ///|
-fn print_file_system_capacity_sources(fs : @moonredfish.FileSystem) -> Unit {
-  println(
-    "    capacity_sources_reported_count=\{reported(fs.capacity_sources_count())}",
-  ) catch {
+fn print_capacity_sources(
+  indent : String,
+  label : String,
+  read_count : () -> @moonredfish.Field[Int64] raise @moonredfish.RedfishError,
+  read_rows : () -> @moonredfish.Field[
+    Array[@moonredfish.StorageCapacitySource],
+  ] raise @moonredfish.RedfishError,
+) -> Unit {
+  try read_count() catch {
     error =>
-      println("    File system capacity source count " + inventory_error(error))
+      println(
+        indent + label + " capacity source count " + inventory_error(error),
+      )
+  } noraise {
+    Missing => ()
+    count =>
+      println(indent + "capacity_sources_reported_count=\{reported(count)}")
   }
-  try fs.capacity_sources() catch {
+  try read_rows() catch {
     error =>
-      println("    File system capacity sources " + inventory_error(error))
+      println(indent + label + " capacity sources " + inventory_error(error))
   } noraise {
     Value(sources) => {
-      println("    capacity_sources_inline=\{sources.length()}")
+      println(indent + "capacity_sources_inline=\{sources.length()}")
       for index, source in sources {
         let state = match source.provided_capacity {
           Missing => "not reported"
           Null => "null"
           Value(_) => "reported"
         }
-        println("      Capacity source[\{index}] provided_capacity=\{state}")
+        println(
+          indent + "  Capacity source[\{index}] provided_capacity=\{state}",
+        )
         if source.provided_capacity is Value(capacity) {
-          print_pool_capacity_bucket("        ", "data", capacity.data)
-          print_pool_capacity_bucket("        ", "metadata", capacity.metadata)
-          print_pool_capacity_bucket("        ", "snapshot", capacity.snapshot)
+          print_pool_capacity_bucket(indent + "    ", "data", capacity.data)
+          print_pool_capacity_bucket(
+            indent + "    ",
+            "metadata",
+            capacity.metadata,
+          )
+          print_pool_capacity_bucket(
+            indent + "    ",
+            "snapshot",
+            capacity.snapshot,
+          )
         }
       }
     }
-    Null => println("    capacity_sources_inline=null")
+    Null => println(indent + "capacity_sources_inline=null")
     Missing => ()
   }
 }
@@ -1303,7 +1324,12 @@ async fn main {
             percent =>
               println("    remaining_capacity_percent=\{reported(percent)}")
           }
-          print_file_system_capacity_sources(fs)
+          print_capacity_sources(
+            "    ",
+            "File system",
+            () => fs.capacity_sources_count(),
+            () => fs.capacity_sources(),
+          )
           try fs.metrics(client) catch {
             error =>
               println("    File system metrics " + inventory_error(error))
@@ -1382,6 +1408,12 @@ async fn main {
         Null => println("    capacity null")
       }
       print_pool_remaining_capacity(pool, "    ")
+      print_capacity_sources(
+        "    ",
+        "Pool",
+        () => pool.capacity_sources_count(),
+        () => pool.capacity_sources(),
+      )
       try pool.metrics(client) catch {
         error => println("    Pool metrics " + inventory_error(error))
       } noraise {
@@ -1772,6 +1804,12 @@ async fn main {
             })
             print_pool_topology(client, pool, "      ")
             print_pool_remaining_capacity(pool, "      ")
+            print_capacity_sources(
+              "      ",
+              "Pool",
+              () => pool.capacity_sources_count(),
+              () => pool.capacity_sources(),
+            )
           }
       }
     }

@@ -398,6 +398,12 @@ def check_inventory(output):
         "    metadata allocated_bytes=not reported consumed_bytes=32 guaranteed_bytes=not reported provisioned_bytes=not reported",
         "    snapshot null",
         "    remaining_capacity_percent=50",
+        "    capacity_sources_reported_count=1",
+        "    capacity_sources_inline=1",
+        "      Capacity source[0] provided_capacity=reported",
+        "        data allocated_bytes=1073741824 consumed_bytes=536870912 guaranteed_bytes=not reported provisioned_bytes=not reported",
+        "        metadata not reported",
+        "        snapshot not reported",
         "    Pool metrics /redfish/v1/StorageServices/catalog/B/Pools/B/Telemetry/live",
         "      lifetime_correctable_reads=3 lifetime_correctable_writes=0 lifetime_uncorrectable_reads=null lifetime_uncorrectable_writes=not reported",
         "      compression_saved_bytes=1024 dedup_saved_bytes=64 thin_provisioning_saved_bytes=0",
@@ -529,6 +535,12 @@ def check_inventory(output):
         "      Spare resource set /redfish/v1/Systems/node/Storage/array/Spares/sets/A online=null type=VendorSpare provision=null replenish=not reported",
         "      Storage class of service /redfish/v1/Systems/node/Storage/array/Pools/B/Policy/options/balanced version=01.02.003",
         "      remaining_capacity_percent=67",
+        "      capacity_sources_reported_count=2",
+        "      capacity_sources_inline=1",
+        "        Capacity source[0] provided_capacity=reported",
+        "          data not reported",
+        "          metadata allocated_bytes=not reported consumed_bytes=not reported guaranteed_bytes=0 provisioned_bytes=not reported",
+        "          snapshot not reported",
     ]
     if (
         "\n".join(storage_inventory) + "\n" not in output

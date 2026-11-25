@@ -1259,6 +1259,16 @@ capacity sources, or check available storage.
 不推算、不查询容量来源或检查可用空间。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-pool-remaining-percentage)
 
+`pool.capacity_sources()` gives that pool's inline provided-capacity
+rows with exact bytes, and `capacity_sources_count()` gives the independently
+reported source count. A service's pool and a system's pool with the same
+local ID are not the same owner. Neither call follows provider links,
+derives available space, or changes allocations.
+
+池的容量来源内联行和原报告总数，按各自的池资源分别保留。即使短 ID 相同也不跨服务与子系统合并；
+不访问提供方、不计算可用空间、不分配存储。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#storage-pool-inline-capacity-sources)
+
 A computer system's storage subsystem can separately declare pools.
 `storage.storage_pools_uri()` reports that subsystem's own collection URI
 and `storage.storage_pools(client)` returns the same typed pool summaries.
