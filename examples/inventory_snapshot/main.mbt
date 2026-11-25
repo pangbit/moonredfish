@@ -517,6 +517,27 @@ async fn main {
     }
     Missing | Null => ()
   }
+  try client.power_equipment(root) catch {
+    error => println("Power equipment " + inventory_error(error))
+  } noraise {
+    Value(equipment) => {
+      let rollup = match equipment.status {
+        Value(health) => reported(health.health_rollup)
+        Missing => "not reported"
+        Null => "null"
+      }
+      println(
+        "Power equipment \{equipment.resource.uri} health=\{reported_health(equipment.status)} health_rollup=\{rollup}",
+      )
+      println(
+        "  declared_rack_pdus=\{reported(equipment.rack_pdus_uri)} declared_floor_pdus=\{reported(equipment.floor_pdus_uri)} declared_power_shelves=\{reported(equipment.power_shelves_uri)}",
+      )
+      println(
+        "  declared_electrical_buses=\{reported(equipment.electrical_buses_uri)} declared_switchgear=\{reported(equipment.switchgear_uri)} declared_transfer_switches=\{reported(equipment.transfer_switches_uri)}",
+      )
+    }
+    Missing | Null => ()
+  }
   let cooling_snapshot : CoolingTopologySnapshot = {
     by_uri: Map([]),
     failures: Map([]),

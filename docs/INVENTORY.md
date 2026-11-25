@@ -625,6 +625,16 @@ messages, and the read does not follow steps, executors or action links.
 分别保留，零、空值和未上报不混同；不输出请求体、请求头、参数或消息，不读取步骤或执行器。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#existing-job-progress-inventory)
 
+`client.power_equipment(root)` reads only the advertised service-level
+power equipment summary. Reported health and rollup stay distinct. The six
+declared equipment collection URIs are metadata; missing and null categories
+are not guessed. The reader does not navigate to a distribution unit,
+manager or chassis power subsystem, and it does not operate power equipment.
+
+`client.power_equipment(root)` 只读服务根声明的供电设施摘要。设备健康与汇总状态分别保留，
+六类设备只显示声明地址；不猜测未上报项，不访问配电单元、管理器或机箱电源子系统，不控制供电。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#service-root-power-equipment-summary)
+
 A service-wide thermal equipment summary can be obtained with
 `client.thermal_equipment(root)` when the service root declares it.
 This reports equipment health and the declared cooling-loop redundancy

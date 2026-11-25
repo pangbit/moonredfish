@@ -18,6 +18,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let report_defs = telemetry + "/Policy/definitions"
   let metric_defs = telemetry + "/MetricCatalog/current"
   let equipment = "/redfish/v1/ThermalEquipment/plant"
+  let power_equipment = "/redfish/v1/PowerEquipment/site"
   let equipment_loops = equipment + "/CoolingLoops"
   let cdus = equipment + "/LiquidModules"
   let exchangers = equipment + "/AirRejectors"
@@ -237,6 +238,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Systems": link(systems),
         "Chassis": link(chassis),
         "ThermalEquipment": link(equipment),
+        "PowerEquipment": link(power_equipment),
         "JobService": link(job_service),
         "EventService": link(event_service),
         "TelemetryService": link(telemetry),
@@ -375,6 +377,16 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "state", "MetricType": "Discrete", "MetricDataType": "Enumeration",
         "Implementation": "VendorMeter", "Precision": null, "Units": null,
+      },
+    ),
+    (
+      power_equipment,
+      {
+        "Id": "site", "Status": { "Health": "OK", "HealthRollup": "Warning" },
+        "RackPDUs": link(power_equipment + "/Rack"),
+        "PowerShelves": link(power_equipment + "/Shelves"),
+        "FloorPDUs": link(power_equipment + "/Floor"),
+        "TransferSwitches": null,
       },
     ),
     (

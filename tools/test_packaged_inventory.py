@@ -140,6 +140,13 @@ def check_inventory(output):
     ]
     if "\n".join(thermal_equipment) + "\n" not in output:
         raise SystemExit("Unexpected reported thermal equipment inventory")
+    power_equipment = [
+        "Power equipment /redfish/v1/PowerEquipment/site health=OK health_rollup=Warning",
+        "  declared_rack_pdus=/redfish/v1/PowerEquipment/site/Rack declared_floor_pdus=/redfish/v1/PowerEquipment/site/Floor declared_power_shelves=/redfish/v1/PowerEquipment/site/Shelves",
+        "  declared_electrical_buses=not reported declared_switchgear=not reported declared_transfer_switches=null",
+    ]
+    if "\n".join(power_equipment) + "\n" not in output:
+        raise SystemExit("Unexpected service power equipment summary or collection declarations")
     event_service = [
         "Event service /redfish/v1/EventService enabled=false retry_attempts=0 retry_interval_s=15 health=Warning",
         '  formats=["Event",null,"MetricReport"] registries=["Base","DemoOps"] resource_types=["Chassis","Sensor"]',

@@ -623,6 +623,11 @@
       "summary": "PUBLIC-EVIDENCE.md#existing-job-progress-inventory",
       "review": "../INVENTORY.md",
       "scope": "Explicit existing Jobs inventory with separate reported identity, state, health, timestamps and integer progress; no payload output, sibling resource navigation or actions."
+    },
+    "readonly-121": {
+      "summary": "PUBLIC-EVIDENCE.md#service-root-power-equipment-summary",
+      "review": "../INVENTORY.md",
+      "scope": "Advertised PowerEquipment status and six independent collection URI declarations without device, manager or control requests."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -648,8 +653,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9977,
-      "P": 1603
+      "U": 9973,
+      "P": 1607
     }
   },
   "files": [
@@ -8919,7 +8924,7 @@
       {"kind": "field", "name": "PowerDomain.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 24, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerDomain.Status", "signature": "Status", "line": 26, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/powerequipment.go", "package": "schemas", "sha256": "c188f3cb07020303a9001cc7cb6aa55c54896a6affedda3647144f2d266e34df", "schema": "http://redfish.dmtf.org/schemas/v1/PowerEquipment.v1_2_3.json", "release": "2021.3", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/powerequipment.go", "package": "schemas", "sha256": "c188f3cb07020303a9001cc7cb6aa55c54896a6affedda3647144f2d266e34df", "schema": "http://redfish.dmtf.org/schemas/v1/PowerEquipment.v1_2_3.json", "release": "2021.3", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*PowerEquipment.ElectricalBuses", "signature": "func() ([]*PowerDistribution, error)", "line": 109, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerEquipment.FloorPDUs", "signature": "func() ([]*PowerDistribution, error)", "line": 117, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerEquipment.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 104, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -8928,14 +8933,14 @@
       {"kind": "method", "name": "*PowerEquipment.Switchgear", "signature": "func() ([]*PowerDistribution, error)", "line": 141, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerEquipment.TransferSwitches", "signature": "func() ([]*PowerDistribution, error)", "line": 149, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerEquipment.UnmarshalJSON", "signature": "func(b []byte) error", "line": 57, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "function", "name": "GetPowerEquipment", "signature": "func(c Client, uri string) (*PowerEquipment, error)", "line": 93, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "function", "name": "GetPowerEquipment", "signature": "func(c Client, uri string) (*PowerEquipment, error)", "line": 93, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::get_power_equipment", "evidence": "readonly-121"},
       {"kind": "function", "name": "ListReferencedPowerEquipments", "signature": "func(c Client, link string) ([]*PowerEquipment, error)", "line": 99, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "type", "name": "PowerEquipment", "signature": "struct", "line": 16, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "PowerEquipment", "signature": "struct", "line": 16, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerEquipment", "evidence": "readonly-121"},
       {"kind": "embed", "name": "PowerEquipment.Entity", "signature": "Entity", "line": 17, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "PowerEquipment.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 28, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerEquipment.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 30, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerEquipment.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 34, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerEquipment.Status", "signature": "Status", "line": 45, "state": "U", "acceptance": "A-API,A-DATA"}
+      {"kind": "field", "name": "PowerEquipment.Status", "signature": "Status", "line": 45, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerEquipment.status", "evidence": "readonly-121"}
     ]},
     {"path": "schemas/powersubsystem.go", "package": "schemas", "sha256": "a988ed6369e56757966db15727fa3fd5ecc6b6f2597b032423883b28e634beb4", "schema": "http://redfish.dmtf.org/schemas/v1/PowerSubsystem.v1_1_3.json", "release": "2021.2", "phase": "P2", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*PowerSubsystem.Batteries", "signature": "func() ([]*Battery, error)", "line": 133, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::batteries, Client::list_batteries", "evidence": "readonly-80"},
@@ -12685,7 +12690,7 @@
       {"kind": "method", "name": "*Service.ManagerProvidingService", "signature": "func() (*schemas.Manager, error)", "line": 349, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Service.Managers", "signature": "func() ([]*schemas.Manager, error)", "line": 461, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::managers"},
       {"kind": "method", "name": "*Service.NVMeDomains", "signature": "func() ([]*schemas.NVMeDomain, error)", "line": 469, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Service.PowerEquipment", "signature": "func() (*schemas.PowerEquipment, error)", "line": 477, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Service.PowerEquipment", "signature": "func() (*schemas.PowerEquipment, error)", "line": 477, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::power_equipment", "evidence": "readonly-121"},
       {"kind": "method", "name": "*Service.RegisteredClients", "signature": "func() ([]*schemas.RegisteredClient, error)", "line": 482, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Service.Registries", "signature": "func() ([]*schemas.MessageRegistryFile, error)", "line": 490, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Service.ResourceBlocks", "signature": "func() ([]*schemas.ResourceBlock, error)", "line": 498, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

@@ -1520,6 +1520,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestExistingJobProgressInv
 python3 tools/test_packaged_inventory.py
 ```
 
+## Service root power equipment summary
+
+[Redfish PowerEquipment v1.2.3](https://redfish.dmtf.org/schemas/v1/PowerEquipment.v1_2_3.json)
+defines separate equipment collections and a service-level status. Both
+readers retain `OK` health and `Warning` rollup. MoonRedfish exposes six
+separate declarations and keeps missing/null states instead of guessing
+a collection URI. Both request traces contain only the service root,
+the advertised summary and an explicit repeat of that summary. No PDU,
+manager, chassis power subsystem or action endpoint is requested.
+[GoFish v0.27.0 Service.PowerEquipment](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/serviceroot.go#L476-L480)
+
+```sh
+moon test power_equipment_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestServiceRootPowerEquipmentSummary$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
