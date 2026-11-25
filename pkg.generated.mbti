@@ -763,6 +763,7 @@ pub async fn Client::get_drive_metrics(Self, String) -> DriveMetrics
 pub async fn Client::get_environment_metrics(Self, String) -> EnvironmentMetrics
 pub async fn Client::get_event_service(Self, String) -> EventService
 pub async fn Client::get_external_account_provider(Self, String) -> ExternalAccountProvider
+pub async fn Client::get_facility(Self, String) -> Facility
 pub async fn Client::get_filter(Self, String) -> Filter
 pub async fn Client::get_heater(Self, String) -> Heater
 pub async fn Client::get_heater_metrics(Self, String) -> HeaterMetrics
@@ -823,6 +824,7 @@ pub async fn Client::leak_detectors(Self, Resource) -> Field[Array[LeakDetector]
 pub async fn Client::list_batteries(Self, Resource) -> TypedCollection[Battery]
 pub async fn Client::list_chassis(Self, Resource) -> TypedCollection[ChassisInfo]
 pub async fn Client::list_coolant_connectors(Self, Resource) -> TypedCollection[CoolantConnector]
+pub async fn Client::list_facilities(Self, Resource) -> TypedCollection[Facility]
 pub async fn Client::list_fans(Self, Resource) -> TypedCollection[Fan]
 pub async fn Client::list_filters(Self, Resource) -> TypedCollection[Filter]
 pub async fn Client::list_firmware_inventory(Self, Resource) -> TypedCollection[SoftwareInventory]
@@ -837,6 +839,7 @@ pub async fn Client::list_referenced_certificate_locations(Self, String) -> Type
 pub async fn Client::list_referenced_certificate_services(Self, String) -> TypedCollection[CertificateService]
 pub async fn Client::list_referenced_certificates(Self, String) -> TypedCollection[Certificate]
 pub async fn Client::list_referenced_external_account_providers(Self, String) -> TypedCollection[ExternalAccountProvider]
+pub async fn Client::list_referenced_facilities(Self, String) -> TypedCollection[Facility]
 pub async fn Client::list_referenced_key_policys(Self, String) -> TypedCollection[KeyPolicy]
 pub async fn Client::list_referenced_key_services(Self, String) -> TypedCollection[KeyService]
 pub async fn Client::list_referenced_keys(Self, String) -> TypedCollection[Key]
@@ -1156,6 +1159,12 @@ pub struct ExternalAccountProvider {
   service_addresses : Field[Array[String]]
   service_enabled : Field[Bool]
   timeout_seconds : Field[Int64]
+}
+
+pub struct Facility {
+  resource : Resource
+  facility_type : Field[String]
+  status : Field[Health]
 }
 
 pub struct Fan {
@@ -2198,6 +2207,7 @@ pub fn Resource::environment_metrics(Self) -> EnvironmentMetrics raise RedfishEr
 pub fn Resource::ethernet_interface(Self) -> EthernetInterface raise RedfishError
 pub fn Resource::event_service(Self) -> EventService raise RedfishError
 pub fn Resource::external_account_provider(Self) -> ExternalAccountProvider raise RedfishError
+pub fn Resource::facility(Self) -> Facility raise RedfishError
 pub fn Resource::fan(Self) -> Fan raise RedfishError
 pub fn Resource::fan_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
 pub fn Resource::filter(Self) -> Filter raise RedfishError

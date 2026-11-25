@@ -74,6 +74,13 @@ def check_inventory(output):
         'failed to retrieve some items: [{"link":"/redfish/v1/Systems/unavailable","error":"HTTP 404"}]',
         'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/unavailable","error":"HTTP 404"}]',
     ]
+    facility_lines = [
+        'failed to retrieve some items: [{"link":"/redfish/v1/Facilities/catalog/unavailable","error":"HTTP 404"}]',
+        "Facility /redfish/v1/Facilities/catalog/B type=Building health=OK rollup=Warning state=Enabled",
+        "Facility /redfish/v1/Facilities/catalog/A type=Room health=null rollup=not reported state=not reported",
+    ]
+    if "\n".join(facility_lines) + "\n" not in output:
+        raise SystemExit("Unexpected facility summary order, status or partial collection")
     manager_inventory = [
         "Manager /redfish/v1/Managers/demo manages system /redfish/v1/Systems/node",
         "Manager /redfish/v1/Managers/demo manages chassis /redfish/v1/Chassis/rack",
@@ -696,7 +703,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 35:
+    if missing or output.count("failed to retrieve some items:") != 36:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

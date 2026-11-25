@@ -828,6 +828,17 @@ which indexes the existing `ComputerSystem.Links.Chassis` declarations.
 声明反推，也不把子机箱的系统并入。快照将两种来源分开显示。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-directly-contained-systems)
 
+`client.list_facilities(root)` reads the explicitly advertised facility
+collection; `list_referenced_facilities(uri)` accepts an already known
+collection, and `get_facility(uri)` reads an already known member. The
+selected view reports identity, facility type, and distinct health,
+rollup, and state. It follows standard continuation without automatically
+expanding or opening a facility's equipment, location details, or metrics.
+
+设施清单只读取服务根明确声明的 `Facilities` 集合，亦可显式读取已知集合或设施。
+类型和各状态字段按报告值保留；只跟标准续页，不自动展开，也不跟随设备、位置细节或指标。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-facility-collection-summary)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

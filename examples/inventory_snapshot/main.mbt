@@ -667,6 +667,21 @@ async fn main {
       }
     }
   }
+  for facility in readable(client.list_facilities(root)) {
+    let rollup = match facility.status {
+      Value(status) => reported(status.health_rollup)
+      Missing => "not reported"
+      Null => "null"
+    }
+    let state = match facility.status {
+      Value(status) => reported(status.state)
+      Missing => "not reported"
+      Null => "null"
+    }
+    println(
+      "Facility \{facility.resource.uri} type=\{reported(facility.facility_type)} health=\{reported_health(facility.status)} rollup=\{rollup} state=\{state}",
+    )
+  }
   for registry in readable(client.list_message_registry_files(root)) {
     let languages = match registry.languages {
       Value(names) =>

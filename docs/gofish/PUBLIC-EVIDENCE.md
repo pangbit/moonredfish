@@ -2390,6 +2390,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestChassis(DirectlyContai
 python3 tools/test_packaged_inventory.py
 ```
 
+## Declared facility collection summary
+
+[DMTF ServiceRoot v1.19.0](https://redfish.dmtf.org/schemas/v1/ServiceRoot.v1_19_0.json)
+advertises the Facilities collection, whose selected identity, type and
+status follow [DMTF Facility v1.4.0](https://redfish.dmtf.org/schemas/v1/Facility.v1_4_0.json).
+MoonRedfish and the pinned [GoFish service-root getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/serviceroot.go#L429-L436)
+preserve member order across a declared continuation and a middle member's
+404. The typed view keeps reported health, rollup and state independent and
+does not translate unknown type strings. MoonRedfish distinguishes missing
+and explicit null. The pinned [direct and collection reads](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/facility.go#L147-L156)
+pair with reads of already known URIs. Neither the fixture nor the example
+opens equipment, environment metrics, or power domains as part of the summary.
+
+```sh
+moon test facility_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(DeclaredFacilityCollectionSummary|MissingServiceFacilitiesDoesNotFallback)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

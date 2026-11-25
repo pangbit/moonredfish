@@ -10,6 +10,8 @@ fn collection(uris : Array[String]) -> Json {
 
 ///|
 fn inventory_snapshot() -> Map[String, Json] {
+  let facilities = "/redfish/v1/Facilities/catalog"
+  let facility_page = facilities + "?cursor=next"
   let managers = "/redfish/v1/Managers"
   let manager = managers + "/demo"
   let manager_diagnostics = manager + "/Telemetry/diagnostics"
@@ -277,6 +279,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Systems": link(systems),
         "Chassis": link(chassis),
         "Managers": link(managers),
+        "Facilities": link(facilities),
         "ThermalEquipment": link(equipment),
         "PowerEquipment": link(power_equipment),
         "JobService": link(job_service),
@@ -286,6 +289,10 @@ fn inventory_snapshot() -> Map[String, Json] {
         "StorageServices": link(storage_services),
       },
     ),
+    (facilities, {"Members":[link(facilities + "/B"),link(facilities + "/unavailable")],"Members@odata.nextLink":Json::string(facility_page)}),
+    (facility_page, collection([facilities + "/A"])),
+    (facilities + "/B", {"Id":"B","Name":"Demo building","FacilityType":"Building","Status":{"Health":"OK","HealthRollup":"Warning","State":"Enabled"},"Links":{"ContainsChassis":[link(rack)]}}),
+    (facilities + "/A", {"Id":"A","Name":"Demo room","FacilityType":"Room","Status":{"Health":null}}),
     (managers, collection([manager])),
     (manager, {"Id":"demo","ManagerType":"BMC","ManagerDiagnosticData":link(manager_diagnostics),"Links":{"ManagerForServers":[link(system)],"ManagerForChassis":[link(rack),link(shared)],"ManagerInChassis":link(shared)}}),
     (
