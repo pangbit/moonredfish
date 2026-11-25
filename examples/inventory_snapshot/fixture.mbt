@@ -1335,7 +1335,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "shared",
         "Status": { "Health": "OK" },
-        "Links": { "CoolingUnits": [link(cdus + "/B")], "ManagersInChassis": [link(manager)] },
+        "Links": { "CoolingUnits": [link(cdus + "/B")], "ManagersInChassis": [link(manager)], "ContainedBy": link(rack) },
         "Sensors": link(shared_sensors),
       },
     ),
@@ -1358,6 +1358,7 @@ fn inventory_snapshot() -> Map[String, Json] {
           "CoolingUnits": [link(cdus + "/B"), link(cdus + "/unavailable"), link(equipment + "/Unlisted/B")],
           "CooledBy": [link(fans + "/B")],
           "ManagedBy": [link(manager)],
+          "Contains": [link(shared)],
         },
         "PowerSubsystem": link(power),
         "ThermalSubsystem": link(thermal),

@@ -2353,6 +2353,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^Test(SystemAndChassisDecla
 python3 tools/test_packaged_inventory.py
 ```
 
+## Direct chassis enclosure links
+
+[DMTF Chassis v1.27.0](https://redfish.dmtf.org/schemas/v1/Chassis.v1_27_0.json)
+separately defines the `Links.ContainedBy` singleton and `Links.Contains`
+array. The pinned [GoFish chassis getters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/chassis.go#L839-L850)
+and MoonRedfish only read the selected direct declaration. The parent is
+not a URI prefix; a failed middle child is retained by exact URI while
+the other children keep order. There is no grandparent, grandchild,
+facility or reciprocal inference. Missing/null are distinguishable in
+the MoonRedfish URI view, and the report labels optional declarations
+without an extra request. No link mutation is included.
+
+```sh
+moon test chassis_enclosure_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestChassis(DeclaredDirectParentAndChildren|NoInferredEnclosureFromURIOrFacility)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

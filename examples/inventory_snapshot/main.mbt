@@ -1424,6 +1424,21 @@ async fn main {
         }
       Missing | Null => ()
     }
+    try chassis.parent_chassis_uri() catch {
+      error => println("  Parent chassis " + inventory_error(error))
+    } noraise {
+      Value(path) => println("  Declared parent chassis " + path)
+      Missing | Null => ()
+    }
+    try chassis.child_chassis_uris() catch {
+      error => println("  Child chassis " + inventory_error(error))
+    } noraise {
+      Value(paths) =>
+        for path in paths {
+          println("  Declared child chassis " + path)
+        }
+      Missing | Null => ()
+    }
     print_chassis_cooling_links(chassis, cooling_snapshot)
     try chassis.assembly(client) catch {
       error => println("  Assembly " + inventory_error(error))

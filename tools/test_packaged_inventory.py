@@ -536,6 +536,17 @@ def check_inventory(output):
         ]
         if supply_inventory != supplies:
             raise SystemExit(f"Incorrect power supplies for {header}")
+    for header, expected in [
+        (bay, []),
+        (shared, ["  Declared parent chassis /redfish/v1/Chassis/rack"]),
+        (rack, ["  Declared child chassis /redfish/v1/Chassis/shared"]),
+    ]:
+        placement = [
+            line for line in sections[header]
+            if line.startswith(("  Declared parent chassis ", "  Declared child chassis "))
+        ]
+        if placement != expected:
+            raise SystemExit(f"Unexpected physical enclosure declarations for {header}")
     assembly = [
         "  Assembly /redfish/v1/Chassis/rack/Parts/catalog reported_count=2",
         "    Part member=0 model=Demo system board part_number=DEMO-B-1 sku=DEMO-BOARD-SKU health=OK",
