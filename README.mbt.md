@@ -269,9 +269,10 @@ All data in this runner is synthetic. It never uses a real BMC or external test 
 Python rather than directly running `examples/integration`.
 
 The SDK review workflow checks and builds native code on Linux x86_64 and macOS arm64.
-It runs the in-memory system discovery and snapshot tests, then runs the packaged
-inventory example from a separate module. Check the workflow run for the exact commit. Device interoperability, other platforms, and full Redfish conformance
-remain unverified until separately tested.
+It runs in-memory system discovery, snapshot, and DIMM pagination tests, then verifies
+the packaged inventory and drive membership examples from separate consumer modules.
+Check the workflow run for the exact commit. Device interoperability, other platforms,
+and full Redfish conformance remain unverified until separately tested.
 
 ## References and design
 

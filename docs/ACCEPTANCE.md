@@ -6,13 +6,23 @@ certification, vendor compatibility claim, or an organizer's acceptance decision
 
 ## Automated SDK review / SDK 自动审阅
 
-Pushes to `release/sdk-review-ci` and pull requests targeting that branch run the
-native review workflow in the source checkout (`.github/workflows/ci.yml`). It checks and builds the SDK,
-runs two in-memory test files, and exercises the packaged inventory example from a
-separate module. The sections below describe additional local checks and historical results.
+Pushes to `main` or `release/sdk-review-ci` and pull requests targeting either branch
+run the [native review workflow](../.github/workflows/ci.yml) on Linux x86_64 and
+macOS arm64. It checks and builds the SDK and runs three in-memory test files:
+`root_systems_wbtest.mbt`, `inventory_snapshot_wbtest.mbt` and
+`system_memory_pagination_wbtest.mbt`. It also exercises the packaged SDK in
+separate consumer modules for both use cases:
 
-向 `release/sdk-review-ci` 推送或以它为目标的拉取请求会触发上述工作流。工作流检查并构建
-SDK，运行两份内存测试文件，并在仓外模块中运行包内清单示例。以下各节记录其他本地检查和历史结果。
+- `python3 tools/test_packaged_inventory.py`: inventory snapshot and DIMM continuation tests.
+- `python3 tools/test_packaged_inventory.py --drive-diff`: drive membership comparison and regression tests.
+
+向 `main` 或 `release/sdk-review-ci` 推送，或发起以其中任一分支为目标的拉取请求，均会
+触发上述工作流。工作流在 Linux x86_64 和 macOS arm64 上检查并构建 SDK，运行系统发现、
+清单快照和 DIMM 分页三份内存测试，再在独立的调用方模块中验证本地打包的 SDK：
+默认命令验证清单快照与 DIMM 续页，`--drive-diff` 验证磁盘成员比对及其回归用例。
+
+The sections below describe additional local checks and historical results.
+以下各节记录其他本地检查和历史结果。
 
 ## One local review / 一次本地验证
 
@@ -161,11 +171,11 @@ TLS 验证或提交凭据，也不能从本地样例推断真实设备互通已�
 | Bounded requests / 有限请求 | Per-request and operation deadlines, per-response and total body limits, unique-member cap, no redirects / 请求及操作总时限、单次及累计正文限制、唯一成员上限、不跟随重定向 |
 | Output minimization / 输出最小化 | Example prints counts; tests exclude synthetic passwords, tokens and private response bodies / 示例仅打印数量，测试排除合成密码、令牌与私密响应正文 |
 
-The GitHub Actions workflow repeats these checks on Linux x86_64 and macOS arm64.
-Inspect the workflow result for the exact commit under review, not just the presence of
-a workflow file. `moon package --list` is packaging, not registry publication.
-GitHub Actions 在 Linux x86_64 与 macOS arm64 重复这些检查。请查看待审提交对应的实际结果，
-不能只看工作流文件是否存在。`moon package --list` 仅打包，不发布到 registry。
+The evidence map includes local checks beyond the automated SDK review above.
+Inspect the workflow result for the exact commit and check any local-only cases
+separately. `moon package --list` lists package contents without publishing.
+此表也包含自动审阅之外的本地检查。请查看待审提交对应的工作流结果，另行验证仅在本地
+运行的用例。`moon package --list` 仅列出包内容，不发布到 registry。
 
 ## Independent sample check / 独立样例检查
 
