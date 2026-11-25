@@ -591,6 +591,17 @@ def check_inventory(output):
         placed = ["  Declared containing facility /redfish/v1/Facilities/catalog/B"] if header == rack else []
         if facilities != placed:
             raise SystemExit(f"Unexpected declared facility for {header}")
+    for header in (bay, shared, rack):
+        power_links = [
+            line for line in sections[header]
+            if line.startswith(("  Declared contained distribution ", "  Declared supplying outlet "))
+        ]
+        expected = [
+            "  Declared contained distribution /redfish/v1/PowerEquipment/site/Rack/B",
+            "  Declared supplying outlet /redfish/v1/PowerEquipment/site/Floor/B/ExternalOutlets/0",
+        ] if header == rack else []
+        if power_links != expected:
+            raise SystemExit(f"Unexpected chassis-contained distribution or supplying outlets for {header}")
     assembly = [
         "  Assembly /redfish/v1/Chassis/rack/Parts/catalog reported_count=2",
         "    Part member=0 model=Demo system board part_number=DEMO-B-1 sku=DEMO-BOARD-SKU health=OK",

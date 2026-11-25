@@ -934,6 +934,18 @@ separately and does not refetch these devices.
 电源域的角色分别标注，不重复读取设备，也不进入控制或下级电路。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#facility-declared-distribution-equipment)
 
+`chassis.power_distribution_uri()` describes a declared contained
+distribution unit, whereas `chassis.power_outlet_uris()` lists the
+outlets reported as supplying the chassis. The two explicit summary
+reads use just their respective direct declarations. Neither follows a
+parent chassis, older `PoweredBy` links, circuits, or control operations.
+The offline report prints the declarations separately without fetching
+the same equipment again.
+
+机箱内置配电单元和声明供电的插座是不同关系，显式读取不使用父机箱或旧
+`PoweredBy` 补齐，也不访问电路或执行供电操作。示例分别显示声明，不重复查询。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-contained-distribution-and-supplying-outlets)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

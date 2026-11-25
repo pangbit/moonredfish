@@ -2571,6 +2571,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestFacility(DeclaredDistr
 python3 tools/test_packaged_inventory.py
 ```
 
+## Chassis contained distribution and supplying outlets
+
+[DMTF Chassis v1.27.0](https://redfish.dmtf.org/schemas/v1/Chassis.v1_27_0.json)
+distinguishes a contained `Links.PowerDistribution` resource from
+supplying `Links.PowerOutlets`. MoonRedfish and the
+[pinned GoFish getters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/chassis.go#L901-L913)
+read only each declaration's own targets. The readable outlet order
+and exact URI of a middle 404 remain intact; matching IDs on different
+distribution units stay distinct. The fixture does not substitute
+`PoweredBy` or follow the parent when `PoweredByParent` is true.
+No outlet/circuit traversal of the contained unit or power action
+is part of either read. The snapshot keeps the two roles separate.
+
+```sh
+moon test chassis_power_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestChassis(DirectDistributionAndSupplyingOutlets|PowerLinksDoNotFallBack)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

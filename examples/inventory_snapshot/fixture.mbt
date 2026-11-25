@@ -1375,6 +1375,8 @@ fn inventory_snapshot() -> Map[String, Json] {
           "Contains": [link(shared)],
           "ComputerSystems": [link(system)],
           "Facility": link(facilities + "/B"),
+          "PowerDistribution": link(rack_pdus + "/B"),
+          "PowerOutlets": [link(floor_pdus + "/B/ExternalOutlets/0")],
         },
         "PowerSubsystem": link(power),
         "ThermalSubsystem": link(thermal),

@@ -692,6 +692,10 @@ pub async fn ChassisInfo::network_adapters(Self, Client) -> TypedCollection[Netw
 pub async fn ChassisInfo::parent_chassis(Self, Client) -> Field[Self]
 pub fn ChassisInfo::parent_chassis_uri(Self) -> Field[String] raise RedfishError
 pub async fn ChassisInfo::pcie_devices(Self, Client) -> TypedCollection[PCIeDevice]
+pub async fn ChassisInfo::power_distribution(Self, Client) -> Field[PowerDistribution]
+pub fn ChassisInfo::power_distribution_uri(Self) -> Field[String] raise RedfishError
+pub fn ChassisInfo::power_outlet_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn ChassisInfo::power_outlets(Self, Client) -> TypedCollection[Outlet]
 pub async fn ChassisInfo::sensors(Self, Client) -> TypedCollection[Sensor]
 
 pub struct Circuit {

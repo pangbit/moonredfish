@@ -1597,6 +1597,15 @@ async fn main {
       Value(path) => println("  Declared containing facility " + path)
       Missing | Null => ()
     }
+    try chassis.power_distribution_uri() catch {
+      error => println("  Chassis power distribution " + inventory_error(error))
+    } noraise {
+      Value(path) => println("  Declared contained distribution " + path)
+      Missing | Null => ()
+    }
+    print_declared_role_uris("  ", "supplying outlet", () => {
+      chassis.power_outlet_uris()
+    })
     print_chassis_cooling_links(chassis, cooling_snapshot)
     try chassis.assembly(client) catch {
       error => println("  Assembly " + inventory_error(error))
