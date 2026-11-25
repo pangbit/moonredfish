@@ -928,6 +928,11 @@
       "summary": "PUBLIC-EVIDENCE.md#cooling-loop-connectivity-and-placement",
       "review": "../INVENTORY.md",
       "scope": "Separate direct chassis cooling-loop connections and loop-declared physical containers; no connector or recursive reads"
+    },
+    "readonly-182": {
+      "summary": "PUBLIC-EVIDENCE.md#cooling-equipment-facility-and-managers",
+      "review": "../INVENTORY.md",
+      "scope": "Direct cooling unit facility and independently declared unit and loop managers; no inherited or diagnostic reads"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -953,8 +958,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9625,
-      "P": 1955
+      "U": 9622,
+      "P": 1958
     }
   },
   "files": [
@@ -4244,7 +4249,7 @@
     {"path": "schemas/coolingloop.go", "package": "schemas", "sha256": "bf9f68be6482b96a160ae43cf52677e4d949d02ee649b14f6b6157642ee02d7b", "schema": "http://redfish.dmtf.org/schemas/v1/CoolingLoop.v1_1_0.json", "release": "2025.3", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*CoolingLoop.Chassis", "signature": "func() (*Chassis, error)", "line": 176, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "CoolingLoop.containing_chassis and CoolingLoop.containing_chassis_uri", "evidence": "readonly-181"},
       {"kind": "method", "name": "*CoolingLoop.Facility", "signature": "func() (*Facility, error)", "line": 184, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "CoolingLoop.containing_facility and CoolingLoop.containing_facility_uri", "evidence": "readonly-181"},
-      {"kind": "method", "name": "*CoolingLoop.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 192, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*CoolingLoop.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 192, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "CoolingLoop.managing_managers and CoolingLoop.managing_manager_uris", "evidence": "readonly-182"},
       {"kind": "method", "name": "*CoolingLoop.PrimaryCoolantConnectors", "signature": "func() ([]*CoolantConnector, error)", "line": 197, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::primary_coolant_connectors; CoolingLoop::primary_coolant_connectors", "evidence": "readonly-104"},
       {"kind": "method", "name": "*CoolingLoop.SecondaryCoolantConnectors", "signature": "func() ([]*CoolantConnector, error)", "line": 205, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::secondary_coolant_connectors; CoolingLoop::secondary_coolant_connectors", "evidence": "readonly-104"},
       {"kind": "method", "name": "*CoolingLoop.UnmarshalJSON", "signature": "func(b []byte) error", "line": 116, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -4294,10 +4299,10 @@
       {"kind": "method", "name": "*CoolingUnit.Chassis", "signature": "func() ([]*Chassis, error)", "line": 305, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "CoolingUnit::chassis_links; CoolingUnit::chassis", "evidence": "readonly-109"},
       {"kind": "method", "name": "*CoolingUnit.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 328, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "CoolingUnit::environment_metrics", "evidence": "readonly-106"},
       {"kind": "method", "name": "*CoolingUnit.ExportConfiguration", "signature": "func(params *CoolingUnitExportConfigurationParameters) (*TaskMonitorInfo, error)", "line": 283, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*CoolingUnit.Facility", "signature": "func() (*Facility, error)", "line": 310, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*CoolingUnit.Facility", "signature": "func() (*Facility, error)", "line": 310, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "CoolingUnit.containing_facility and CoolingUnit.containing_facility_uri", "evidence": "readonly-182"},
       {"kind": "method", "name": "*CoolingUnit.Filters", "signature": "func() ([]*Filter, error)", "line": 333, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "CoolingUnit::filters", "evidence": "readonly-107"},
       {"kind": "method", "name": "*CoolingUnit.LeakDetection", "signature": "func() (*LeakDetection, error)", "line": 341, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "CoolingUnit::leak_detection", "evidence": "readonly-106"},
-      {"kind": "method", "name": "*CoolingUnit.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 318, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*CoolingUnit.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 318, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "CoolingUnit.managing_managers and CoolingUnit.managing_manager_uris", "evidence": "readonly-182"},
       {"kind": "method", "name": "*CoolingUnit.PrimaryCoolantConnectors", "signature": "func() ([]*CoolantConnector, error)", "line": 346, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "CoolingUnit::primary_coolant_connectors", "evidence": "readonly-107"},
       {"kind": "method", "name": "*CoolingUnit.Pumps", "signature": "func() ([]*Pump, error)", "line": 354, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "CoolingUnit::pumps", "evidence": "readonly-107"},
       {"kind": "method", "name": "*CoolingUnit.Reservoirs", "signature": "func() ([]*Reservoir, error)", "line": 362, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "CoolingUnit::reservoirs", "evidence": "readonly-108"},

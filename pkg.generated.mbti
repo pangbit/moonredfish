@@ -999,6 +999,8 @@ pub async fn CoolingLoop::containing_chassis(Self, Client) -> Field[ChassisInfo]
 pub fn CoolingLoop::containing_chassis_uri(Self) -> Field[String] raise RedfishError
 pub async fn CoolingLoop::containing_facility(Self, Client) -> Field[Facility]
 pub fn CoolingLoop::containing_facility_uri(Self) -> Field[String] raise RedfishError
+pub fn CoolingLoop::managing_manager_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn CoolingLoop::managing_managers(Self, Client) -> TypedCollection[ManagerInfo]
 pub async fn CoolingLoop::primary_coolant_connectors(Self, Client) -> TypedCollection[CoolantConnector]
 pub async fn CoolingLoop::secondary_coolant_connectors(Self, Client) -> TypedCollection[CoolantConnector]
 pub fn CoolingLoop::supply_equipment_name_entries(Self) -> Field[Array[Field[String]]] raise RedfishError
@@ -1018,12 +1020,16 @@ pub struct CoolingUnit {
 pub async fn CoolingUnit::assembly(Self, Client) -> Field[Assembly]
 pub async fn CoolingUnit::chassis(Self, Client) -> TypedCollection[ChassisInfo]
 pub fn CoolingUnit::chassis_links(Self) -> Field[Array[String]] raise RedfishError
+pub async fn CoolingUnit::containing_facility(Self, Client) -> Field[Facility]
+pub fn CoolingUnit::containing_facility_uri(Self) -> Field[String] raise RedfishError
 pub fn CoolingUnit::coolant_connector_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
 pub fn CoolingUnit::cooling_unit_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
 pub async fn CoolingUnit::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub fn CoolingUnit::filter_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
 pub async fn CoolingUnit::filters(Self, Client) -> TypedCollection[Filter]
 pub async fn CoolingUnit::leak_detection(Self, Client) -> Field[LeakDetection]
+pub fn CoolingUnit::managing_manager_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn CoolingUnit::managing_managers(Self, Client) -> TypedCollection[ManagerInfo]
 pub async fn CoolingUnit::primary_coolant_connectors(Self, Client) -> TypedCollection[CoolantConnector]
 pub fn CoolingUnit::pump_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
 pub async fn CoolingUnit::pumps(Self, Client) -> TypedCollection[Pump]

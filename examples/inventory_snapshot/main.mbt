@@ -410,6 +410,15 @@ async fn print_cooling_units(
         }
       Missing | Null => ()
     }
+    try unit.containing_facility_uri() catch {
+      error => println("    Cooling unit facility " + inventory_error(error))
+    } noraise {
+      Value(path) => println("    Declared cooling unit facility " + path)
+      Missing | Null => ()
+    }
+    print_declared_role_uris("    ", "cooling unit manager", () => {
+      unit.managing_manager_uris()
+    })
     print_declared_redundancy("Cooling unit", () => {
       unit.cooling_unit_redundancy()
     })
@@ -1020,6 +1029,9 @@ async fn main {
           Value(path) => println("    Declared loop enclosure facility " + path)
           Missing | Null => ()
         }
+        print_declared_role_uris("    ", "cooling loop manager", () => {
+          cooling.managing_manager_uris()
+        })
         print_connectors("primary", cooling.primary_coolant_connectors(client))
         print_connectors(
           "secondary",

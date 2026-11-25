@@ -968,6 +968,16 @@ relationships from them.
 不互相推断，也不自动查询下级设备。示例分别显示连接与物理位置。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#cooling-loop-connectivity-and-placement)
 
+A cooling unit separately declares its containing facility, and
+the unit and loop each expose their own `managing_manager_uris()`
+and `managing_managers(client)`. These reads do not inherit managers
+from the facility, probe a physical chassis, or use `CoolingManagerURI`
+as a request target. The snapshot prints the declarations only.
+
+冷却单元可单独声明所在设施，单元与回路各自声明管理器；不从所在设施继承管理，
+不探测机箱，不访问 `CoolingManagerURI`。示例只显示明示地址。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#cooling-equipment-facility-and-managers)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

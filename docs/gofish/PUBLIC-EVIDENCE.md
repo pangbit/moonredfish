@@ -2628,6 +2628,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestCoolingLoop(Connectivi
 python3 tools/test_packaged_inventory.py
 ```
 
+## Cooling equipment facility and managers
+
+[DMTF CoolingUnit v1.5.0](https://redfish.dmtf.org/schemas/v1/CoolingUnit.v1_5_0.json)
+and [DMTF CoolingLoop v1.1.0](https://redfish.dmtf.org/schemas/v1/CoolingLoop.v1_1_0.json)
+define physical placement separately from managing equipment.
+MoonRedfish and pinned GoFish keep the
+[unit facility and manager links](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/coolingunit.go#L309-L321)
+separate from the [loop's managers](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/coolingloop.go#L191-L195).
+Declaration order and a middle manager 404 remain visible. Missing or
+null links do not borrow from a facility, follow a chassis, or fetch an
+alternative `CoolingManagerURI`; manager diagnostic data is also out of scope.
+The example prints each declaration on the describing resource.
+
+```sh
+moon test cooling_equipment_organization_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestCoolingEquipment(DeclaredFacilityAndManagers|OrganizationDoesNotInfer)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

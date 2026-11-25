@@ -742,7 +742,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "B",
         "CoolingLoopType": "TCS",
-        "Links": { "Chassis": link(bay), "Facility": link(facilities + "/B") },
+        "Links": { "Chassis": link(bay), "Facility": link(facilities + "/B"), "ManagedBy": [link(manager)] },
         "SupplyEquipmentNames": ["Demo CDU 2", null, "", "Demo CDU 1"],
         "ConsumingEquipmentNames": ["Demo chassis B", "Demo chassis A"],
         "CoolantLevelPercent": { "Reading": 89.5 },
@@ -828,7 +828,11 @@ fn inventory_snapshot() -> Map[String, Json] {
         "PrimaryCoolantConnectors": link(unit_supply),
         "SecondaryCoolantConnectors": link(unit_return),
         "Reservoirs": link(unit_reservoirs),
-        "Links": { "Chassis": [link(shared), link(chassis + "/outside")] },
+        "Links": {
+          "Chassis": [link(shared), link(chassis + "/outside")],
+          "Facility": link(facilities + "/B"),
+          "ManagedBy": [link(manager)],
+        },
         "CoolingUnitRedundancy": [{
           "GroupName": "Shared load",
           "RedundancyGroup": [link(cdus + "/B"), link(cdus + "/A")],
