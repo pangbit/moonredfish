@@ -44,10 +44,10 @@ fn archive_volume_path(uri : String) -> Bool {
 ///|
 async fn volume_role_inventory(
   client : @moonredfish.Client,
-  volume : @moonredfish.Volume,
+  volume : @moonredfish.Resource,
   role : VolumeDriveRole,
 ) -> ArchiveRoleInventory {
-  let links = match volume.resource.json {
+  let links = match volume.json {
     { "Links": Object(roles), .. } =>
       match roles.get(role.property()) {
         None => return DeclarationMissing
@@ -62,20 +62,17 @@ async fn volume_role_inventory(
   // Match the current snapshot client member limit before making a report map.
   guard links.length() <= 10000 else { return DeclarationUnreadable }
   let members : Map[String, DriveObservation] = Map([])
+  let paths = []
   for link in links {
     guard link is { "@odata.id": String(uri), .. } && archive_volume_path(uri) else {
       return DeclarationUnreadable
     }
+    paths.push(uri)
     members[uri] = { text: "read not observed", capture: "read_not_observed", }
   }
-  let result = try {
-    match role {
-      Member => volume.drives(client)
-      DedicatedSpare => volume.dedicated_spare_drives(client)
-    }
-  } catch {
-    _ => return DeclarationUnreadable
-  }
+  // The role array belongs to the already fetched volume. Do not require the
+  // unrelated legacy Double volume geometry to decode before following it.
+  let result = client.get_objects(paths, @moonredfish.Resource::drive)
   for drive in result.items.value().unwrap_or([]) {
     members[drive.resource.uri] = { text: "read", capture: "read", }
   }
@@ -104,8 +101,8 @@ async fn compare_volume_roles(
   uri : String,
   structured~ : Bool = false,
 ) -> Array[String] {
-  let earlier = before.get(uri).volume()
-  let later = after.get(uri).volume()
+  let earlier = before.get(uri)
+  let later = after.get(uri)
   let rows = ["Volume " + uri]
   let scopes = []
   for role in [Member, DedicatedSpare] {

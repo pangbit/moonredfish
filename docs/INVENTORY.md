@@ -2121,8 +2121,10 @@ changes for only that role. Neither another role nor `Drive.HotspareType` is a
 fallback. A URI can leave one role and enter the other in the report, but that
 only describes the two saved declarations, not a physical change or its cause.
 The volume and member identities are bounded query-free Redfish paths; names,
-serials and service labels are not printed in this mode. The volume must be
-readable by the typed SDK in both archives.
+serials and service labels are not printed in this mode. The volume needs a
+captured resource in both files, but unrelated geometry such as a capacity
+outside the legacy Double range does not block its role comparison. Drive read
+status still reflects the typed drive observation.
 [GoFish v0.27.0 volume drive roles](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/volume.go#L1018-L1026)
 
 Append `--json` to either archive comparison for one stdout JSON object with

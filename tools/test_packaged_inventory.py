@@ -1194,15 +1194,21 @@ def check_drive_diff_archives(directory, native_flags, package="."):
         old_spare = a + "old-spare"
         member_links = [link(retained), link(uncaptured)]
         old_volume = write("earlier-volume.json", archive({
-            volume: {"Links": {
-                "Drives": [link(changed), *member_links],
-                "DedicatedSpareDrives": [link(old_spare)],
-            }},
+            volume: {
+                "CapacityBytes": 9007199254740993,
+                "Links": {
+                    "Drives": [link(changed), *member_links],
+                    "DedicatedSpareDrives": [link(old_spare)],
+                },
+            },
             changed: {"Id": synthetic_marker, "Name": synthetic_marker},
             retained: drive("steady"), uncaptured: drive("missing"), old_spare: drive("old-spare"),
         }))
         later_volume = write("later-volume.json", archive({
-            volume: {"Links": {"Drives": member_links, "DedicatedSpareDrives": [link(changed)]}},
+            volume: {
+                "CapacityBytes": 9007199254740995,
+                "Links": {"Drives": member_links, "DedicatedSpareDrives": [link(changed)]},
+            },
             changed: {"Name": synthetic_marker},
             retained: drive("steady"),
         }))
