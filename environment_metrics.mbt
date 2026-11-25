@@ -126,3 +126,29 @@ pub async fn StorageController::environment_metrics(
     Resource::environment_metrics,
   )
 }
+
+///|
+/// Reads only the EnvironmentMetrics declared by this network adapter.
+pub async fn NetworkAdapter::environment_metrics(
+  self : NetworkAdapter,
+  client : Client,
+) -> Field[EnvironmentMetrics] {
+  client.linked_inventory_singleton(
+    self.resource,
+    "EnvironmentMetrics",
+    Resource::environment_metrics,
+  )
+}
+
+///|
+/// Reads only the EnvironmentMetrics declared by this port or its attached SFP.
+pub async fn Port::environment_metrics(
+  self : Port,
+  client : Client,
+) -> Field[EnvironmentMetrics] {
+  client.linked_inventory_singleton(
+    self.resource,
+    "EnvironmentMetrics",
+    Resource::environment_metrics,
+  )
+}

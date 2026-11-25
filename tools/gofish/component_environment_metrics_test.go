@@ -23,6 +23,8 @@ func TestComponentEnvironmentMetrics(t *testing.T) {
 		{"memory", "/redfish/v1/Systems/node/Memory/dimm0", 46.5, 5.25},
 		{"drive", "/redfish/v1/Chassis/rack/Drives/disk0", 33.625, 8.125},
 		{"controller", "/redfish/v1/Systems/node/Storage/array/Controllers/0", 48, 11.5},
+		{"adapter", "/redfish/v1/Chassis/rack/NetworkAdapters/0", 49.75, 8.5},
+		{"port", "/redfish/v1/Chassis/rack/NetworkAdapters/0/Ports/0", 43.25, 1.25},
 	} {
 		t.Run(tc.kind, func(t *testing.T) {
 			environment := tc.uri + "/Telemetry/environment"
@@ -43,6 +45,10 @@ func TestComponentEnvironmentMetrics(t *testing.T) {
 				owner, err = schemas.GetDrive(f, tc.uri)
 			case "controller":
 				owner, err = schemas.GetStorageController(f, tc.uri)
+			case "adapter":
+				owner, err = schemas.GetNetworkAdapter(f, tc.uri)
+			case "port":
+				owner, err = schemas.GetPort(f, tc.uri)
 			}
 			if err != nil {
 				t.Fatal(err)

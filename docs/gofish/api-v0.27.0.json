@@ -778,6 +778,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-port-transceiver-lanes",
       "review": "../INVENTORY.md",
       "scope": "Selected already-reported ByLane identities and mW/mA observations, independent of totals. No requests, aggregation, inference or actions."
+    },
+    "readonly-152": {
+      "summary": "PUBLIC-EVIDENCE.md#network-adapter-and-port-environment-metrics",
+      "review": "../INVENTORY.md",
+      "scope": "Independent EnvironmentMetrics owners for a network adapter and a physical port. Reuses safe typed excerpts and never requests a referenced sensor."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -803,8 +808,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9749,
-      "P": 1831
+      "U": 9747,
+      "P": 1833
     }
   },
   "files": [
@@ -7447,7 +7452,7 @@
       {"kind": "method", "name": "*ControllerLinks.UnmarshalJSON", "signature": "func(b []byte) error", "line": 357, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*NetworkAdapter.Assembly", "signature": "func() (*Assembly, error)", "line": 227, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "NetworkAdapter::assembly", "evidence": "readonly-93"},
       {"kind": "method", "name": "*NetworkAdapter.Certificates", "signature": "func() ([]*Certificate, error)", "line": 232, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*NetworkAdapter.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 240, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*NetworkAdapter.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 240, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "NetworkAdapter.environment_metrics", "evidence": "readonly-152"},
       {"kind": "method", "name": "*NetworkAdapter.Metrics", "signature": "func() (*NetworkAdapterMetrics, error)", "line": 245, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "NetworkAdapter.metrics", "evidence": "readonly-145"},
       {"kind": "method", "name": "*NetworkAdapter.NetworkDeviceFunctions", "signature": "func() ([]*NetworkDeviceFunction, error)", "line": 250, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "NetworkAdapter.network_device_functions", "evidence": "readonly-146"},
       {"kind": "method", "name": "*NetworkAdapter.NetworkPorts", "signature": "func() ([]*NetworkPort, error)", "line": 258, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -8436,7 +8441,7 @@
       {"kind": "method", "name": "*Port.ConnectedPorts", "signature": "func() ([]*Port, error)", "line": 722, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Port.ConnectedSwitchPorts", "signature": "func() ([]*Port, error)", "line": 727, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Port.ConnectedSwitches", "signature": "func() ([]*Switch, error)", "line": 732, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Port.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 742, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Port.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 742, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Port.environment_metrics", "evidence": "readonly-152"},
       {"kind": "method", "name": "*Port.EthernetInterfaces", "signature": "func() ([]*EthernetInterface, error)", "line": 737, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Port::ethernet_interface_links and Client::get_objects", "evidence": "readonly-53"},
       {"kind": "method", "name": "*Port.Metrics", "signature": "func() (*PortMetrics, error)", "line": 747, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Port.metrics", "evidence": "readonly-148"},
       {"kind": "method", "name": "*Port.Reset", "signature": "func(resetType ResetType) (*TaskMonitorInfo, error)", "line": 686, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

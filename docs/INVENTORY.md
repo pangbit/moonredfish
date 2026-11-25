@@ -1527,6 +1527,17 @@ transceiver totals, and are decoded separately with no request.
 缺失通道号不按数组位置猜测。通道的 mW、mA 独立于模块总值，解码时不请求设备。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-port-transceiver-lanes)
 
+`adapter.environment_metrics(client)` and `port.environment_metrics(client)`
+read separately advertised temperature and power excerpts. The port can
+report its own environment or an attached SFP's; the reader does not infer
+which sensor made that measurement, substitute chassis values or combine
+adapter and port readings. A sensor `DataSourceUri` is retained as metadata
+and is not fetched.
+
+网卡与物理端口各自读取明示的温度及功率摘录。端口可能报告自身或附接 SFP 的读数，
+不猜测具体传感器，不用机箱或网卡数值代替。传感器 `DataSourceUri` 仅作元数据保留。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#network-adapter-and-port-environment-metrics)
+
 | Client method / 方法 | Explicit owner link / 显式来源链接 |
 | --- | --- |
 | `storage(system)` | ComputerSystem.Storage collection |

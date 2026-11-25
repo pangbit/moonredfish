@@ -1585,6 +1585,7 @@ pub struct NetworkAdapter {
   status : Field[Health]
 }
 pub async fn NetworkAdapter::assembly(Self, Client) -> Field[Assembly]
+pub async fn NetworkAdapter::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub async fn NetworkAdapter::metrics(Self, Client) -> Field[NetworkAdapterMetrics]
 pub async fn NetworkAdapter::network_device_functions(Self, Client) -> TypedCollection[NetworkDeviceFunction]
 pub async fn NetworkAdapter::ports(Self, Client) -> TypedCollection[Port]
@@ -1781,6 +1782,7 @@ pub struct Port {
   link_status : Field[String]
   current_speed_gbps : Field[Double]
 }
+pub async fn Port::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub fn Port::ethernet_interface_links(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Port::metrics(Self, Client) -> Field[PortMetrics]
 

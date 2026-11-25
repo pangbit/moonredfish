@@ -1239,6 +1239,18 @@ async fn main {
         }
         Missing | Null => ()
       }
+      try adapter.environment_metrics(client) catch {
+        error =>
+          println("  Network adapter environment " + inventory_error(error))
+      } noraise {
+        Value(metrics) => {
+          println("  Network adapter environment " + metrics.resource.uri)
+          println(
+            "    device_C=\{reported_reading(metrics.temperature_celsius)} power_W=\{reported_reading(metrics.power_watts)}",
+          )
+        }
+        Missing | Null => ()
+      }
       for function in readable(adapter.network_device_functions(client)) {
         println(
           "  Network device function \{function.resource.uri} technology=\{reported(function.technology)} device_enabled=\{reported(function.device_enabled)} health=\{reported_health(function.status)}",
@@ -1314,6 +1326,18 @@ async fn main {
                 }
               Missing | Null => ()
             }
+          }
+          Missing | Null => ()
+        }
+        try port.environment_metrics(client) catch {
+          error =>
+            println("  Physical port environment " + inventory_error(error))
+        } noraise {
+          Value(metrics) => {
+            println("  Physical port environment " + metrics.resource.uri)
+            println(
+              "    device_C=\{reported_reading(metrics.temperature_celsius)} power_W=\{reported_reading(metrics.power_watts)}",
+            )
           }
           Missing | Null => ()
         }

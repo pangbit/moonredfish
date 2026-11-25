@@ -4,6 +4,8 @@ async test "component environment metrics are scoped to each explicit owner inde
   let dimm = "/redfish/v1/Systems/node/Memory/dimm0"
   let drive = "/redfish/v1/Chassis/rack/Drives/disk0"
   let controller = "/redfish/v1/Systems/node/Storage/array/Controllers/0"
+  let adapter = "/redfish/v1/Chassis/rack/NetworkAdapters/0"
+  let port = adapter + "/Ports/0"
   let sensor = "/redfish/v1/Chassis/rack/Sensors/temperature"
   let resources : Map[String, Json] = Map([])
   let cases = [
@@ -11,6 +13,8 @@ async test "component environment metrics are scoped to each explicit owner inde
     (dimm, 46.5, 5.25),
     (drive, 33.625, 8.125),
     (controller, 48.0, 11.5),
+    (adapter, 49.75, 8.5),
+    (port, 43.25, 1.25),
   ]
   let expected_reads : Array[String] = []
   for case_ in cases {
@@ -44,6 +48,8 @@ async test "component environment metrics are scoped to each explicit owner inde
     client.get(dimm).memory().environment_metrics(client),
     client.get(drive).drive().environment_metrics(client),
     client.get(controller).storage_controller().environment_metrics(client),
+    client.get(adapter).network_adapter().environment_metrics(client),
+    client.get(port).port().environment_metrics(client),
   ]
   for i, item in observed {
     let (owner, expected_temperature, expected_watts) = cases[i]
@@ -116,4 +122,64 @@ async test "component environment and specialized metrics consume their own inli
   assert_eq(cpu_linked.operating_speed_mhz.value(), Some(2700L))
   assert_eq(second.reading.value(), Some(30.0))
   assert_eq(reads, [environment, metrics])
+}
+
+///|
+async test "network adapter and port environment links are optional and consume inline readings independently" {
+  let adapter = "/redfish/v1/Chassis/rack/NetworkAdapters/0"
+  let port = adapter + "/Ports/0"
+  let adapter_env = adapter + "/Telemetry/environment"
+  let port_env = port + "/Telemetry/environment"
+  let fake = Client::from_inventory(
+    Map([
+      (adapter_env, { "TemperatureCelsius": { "Reading": 49.75 } }),
+      (port_env, { "TemperatureCelsius": { "Reading": 43.25 } }),
+    ]),
+  )
+  let reads : Array[String] = []
+  let client = {
+    ..fake,
+    resource_get: (c, path, headers, budget) => {
+      reads.push(path)
+      (fake.resource_get)(c, path, headers, budget)
+    },
+  }
+  assert_true(
+    parse_resource(adapter, {}).network_adapter().environment_metrics(client)
+    is Missing,
+  )
+  assert_true(
+    parse_resource(port, { "EnvironmentMetrics": null })
+    .port()
+    .environment_metrics(client)
+    is Null,
+  )
+  let owner = parse_resource(adapter, {
+    "EnvironmentMetrics": {
+      "@odata.id": Json::string(adapter_env),
+      "Id": "saved",
+      "TemperatureCelsius": { "Reading": 48.5 },
+    },
+  }).network_adapter()
+  let physical = parse_resource(port, {
+    "EnvironmentMetrics": {
+      "@odata.id": Json::string(port_env),
+      "Id": "saved",
+      "TemperatureCelsius": { "Reading": 0 },
+    },
+  }).port()
+  guard owner.environment_metrics(client) is Value(a) &&
+    physical.environment_metrics(client) is Value(b) else {
+    fail("expected both owner-specific expanded readings")
+  }
+  assert_eq(a.temperature_celsius.value().unwrap().reading.value(), Some(48.5))
+  assert_eq(b.temperature_celsius.value().unwrap().reading.value(), Some(0.0))
+  assert_eq(reads, [])
+  guard owner.environment_metrics(client) is Value(c) &&
+    physical.environment_metrics(client) is Value(d) else {
+    fail("expected both owner-specific linked readings")
+  }
+  assert_eq(c.temperature_celsius.value().unwrap().reading.value(), Some(49.75))
+  assert_eq(d.temperature_celsius.value().unwrap().reading.value(), Some(43.25))
+  assert_eq(reads, [adapter_env, port_env])
 }

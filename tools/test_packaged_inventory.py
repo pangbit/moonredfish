@@ -79,6 +79,8 @@ def check_inventory(output):
         "    cpu_percent=23.5 bus_rx_percent=0 bus_tx_percent=null",
         "    rx_bytes=1048576 tx_bytes=524288 rx_unicast_frames=16 tx_unicast_frames=17 rx_multicast_frames=3 tx_multicast_frames=0",
         "    ncsi_rx_bytes=256 ncsi_tx_bytes=null ncsi_rx_frames=2 ncsi_tx_frames=not reported",
+        "  Network adapter environment /redfish/v1/Chassis/rack/NetworkAdapters/0/Telemetry/environment",
+        "    device_C=49.75 power_W=8.5",
         'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/rack/NetworkAdapters/0/Functions/unavailable","error":"HTTP 404"}]',
         "  Network device function /redfish/v1/Chassis/rack/NetworkAdapters/0/Functions/0 technology=Ethernet device_enabled=false health=OK",
         '    capabilities=["Ethernet",null,"VendorTransport"] virtual_functions_enabled=true max_virtual_functions=64',
@@ -97,6 +99,8 @@ def check_inventory(output):
         "      lane_id=0 rx_input_mW=0 tx_output_mW=null tx_bias_mA=not reported",
         "    Transceiver index=1 rx_input_mW=null tx_output_mW=0 tx_bias_mA=not reported supply_V=3.28 wavelength_nm=not reported",
         "      lane_id=0 rx_input_mW=0.375 tx_output_mW=not reported tx_bias_mA=not reported",
+        "  Physical port environment /redfish/v1/Chassis/rack/NetworkAdapters/0/Ports/0/Telemetry/environment",
+        "    device_C=43.25 power_W=1.25",
     ]
     if "\n".join(adapter_metrics) + "\n" not in output:
         raise SystemExit("Unexpected reported adapter, host bus or NC-SI metrics")

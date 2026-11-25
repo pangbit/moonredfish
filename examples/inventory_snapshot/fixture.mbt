@@ -99,11 +99,13 @@ fn inventory_snapshot() -> Map[String, Json] {
   let nic = adapters + "/0"
   let nic_assembly = nic + "/Parts/catalog"
   let nic_metrics = nic + "/Telemetry/counters"
+  let nic_environment = nic + "/Telemetry/environment"
   let nic_functions = nic + "/Functions"
   let function_metrics = nic_functions + "/0/Telemetry/live"
   let nic_ports = nic + "/Ports"
   let nic_port = nic_ports + "/0"
   let port_metrics = nic_port + "/Telemetry/wire"
+  let port_environment = nic_port + "/Telemetry/environment"
   let functions = device + "/PCIeFunctions"
   let power = rack + "/PowerSubsystem"
   let supplies = power + "/PowerSupplies"
@@ -964,10 +966,31 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id":"nic", "Assembly":link(nic_assembly), "Metrics":link(nic_metrics),
         "NetworkDeviceFunctions":link(nic_functions),
         "Ports":link(nic_ports),
+        "EnvironmentMetrics":link(nic_environment),
       },
     ),
     (nic_ports, collection([nic_port])),
-    (nic_port, {"Id":"0","LinkStatus":"LinkUp","CurrentSpeedGbps":25,"Metrics":link(port_metrics)}),
+    (
+      nic_port,
+      {
+        "Id":"0","LinkStatus":"LinkUp","CurrentSpeedGbps":25,"Metrics":link(port_metrics),
+        "EnvironmentMetrics":link(port_environment),
+      },
+    ),
+    (
+      nic_environment,
+      {
+        "TemperatureCelsius":{"Reading":49.75,"DataSourceUri":Json::string(rack + "/Sensors/not-requested")},
+        "PowerWatts":{"Reading":8.5},
+      },
+    ),
+    (
+      port_environment,
+      {
+        "TemperatureCelsius":{"Reading":43.25,"DataSourceUri":Json::string(rack + "/Sensors/not-requested")},
+        "PowerWatts":{"Reading":1.25},
+      },
+    ),
     (
       port_metrics,
       {

@@ -2076,6 +2076,27 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedPortTransceive
 python3 tools/test_packaged_inventory.py
 ```
 
+## Network adapter and port environment metrics
+
+The [NetworkAdapter v1.14.0](https://redfish.dmtf.org/schemas/v1/NetworkAdapter.v1_14_0.json)
+and [Port v1.18.0](https://redfish.dmtf.org/schemas/v1/Port.v1_18_0.json)
+schemas separately declare EnvironmentMetrics links. Pinned GoFish
+[NetworkAdapter.EnvironmentMetrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/networkadapter.go#L239-L242)
+and [Port.EnvironmentMetrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/port.go#L741-L744)
+resolve the owning resource; the shared MoonRedfish decoder retains
+each owner's temperature and power. The paired synthetic results are
+49.75 °C and 8.5 W, and 43.25 °C and 1.25 W, respectively. The common
+sensor URI in the excerpts remains data, not a GET. The MoonRedfish
+fixture also checks owner-scoped inline results and that missing/null
+links request nothing. Neither reader uses specialized traffic metrics,
+chassis readings or control actions as part of this navigation.
+
+```sh
+moon test component_environment_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestComponentEnvironmentMetrics$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
