@@ -782,6 +782,7 @@ pub async fn Client::get_environment_metrics(Self, String) -> EnvironmentMetrics
 pub async fn Client::get_event_service(Self, String) -> EventService
 pub async fn Client::get_external_account_provider(Self, String) -> ExternalAccountProvider
 pub async fn Client::get_facility(Self, String) -> Facility
+pub async fn Client::get_file_system(Self, String) -> FileSystem
 pub async fn Client::get_filter(Self, String) -> Filter
 pub async fn Client::get_heater(Self, String) -> Heater
 pub async fn Client::get_heater_metrics(Self, String) -> HeaterMetrics
@@ -862,6 +863,7 @@ pub async fn Client::list_referenced_certificates(Self, String) -> TypedCollecti
 pub async fn Client::list_referenced_classes_of_service(Self, String) -> TypedCollection[ClassOfService]
 pub async fn Client::list_referenced_external_account_providers(Self, String) -> TypedCollection[ExternalAccountProvider]
 pub async fn Client::list_referenced_facilities(Self, String) -> TypedCollection[Facility]
+pub async fn Client::list_referenced_file_systems(Self, String) -> TypedCollection[FileSystem]
 pub async fn Client::list_referenced_key_policys(Self, String) -> TypedCollection[KeyPolicy]
 pub async fn Client::list_referenced_key_services(Self, String) -> TypedCollection[KeyService]
 pub async fn Client::list_referenced_keys(Self, String) -> TypedCollection[Key]
@@ -1268,6 +1270,12 @@ pub enum Field[T] {
 }
 pub fn Field::to_strings(Self[Array[Link]]) -> Self[Array[String]]
 pub fn[T] Field::value(Self[T]) -> T?
+
+pub struct FileSystem {
+  resource : Resource
+  block_size_bytes : Field[Int64]
+}
+pub fn FileSystem::data_capacity(Self) -> Field[StorageCapacityInfo] raise RedfishError
 
 pub struct Filter {
   resource : Resource
@@ -2318,6 +2326,7 @@ pub fn Resource::external_account_provider(Self) -> ExternalAccountProvider rais
 pub fn Resource::facility(Self) -> Facility raise RedfishError
 pub fn Resource::fan(Self) -> Fan raise RedfishError
 pub fn Resource::fan_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
+pub fn Resource::file_system(Self) -> FileSystem raise RedfishError
 pub fn Resource::filter(Self) -> Filter raise RedfishError
 pub fn Resource::get_etag(Self) -> String
 pub fn Resource::headers(Self) -> Map[String, String]
@@ -2685,6 +2694,8 @@ pub async fn StorageService::classes_of_service(Self, Client) -> TypedCollection
 pub fn StorageService::classes_of_service_uri(Self) -> Field[String] raise RedfishError
 pub async fn StorageService::default_class_of_service(Self, Client) -> Field[ClassOfService]
 pub async fn StorageService::drives(Self, Client) -> TypedCollection[Drive]
+pub async fn StorageService::file_systems(Self, Client) -> TypedCollection[FileSystem]
+pub fn StorageService::file_systems_uri(Self) -> Field[String] raise RedfishError
 pub async fn StorageService::metrics(Self, Client) -> Field[StorageServiceMetrics]
 pub fn StorageService::spare_resource_set_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn StorageService::spare_resource_sets(Self, Client) -> TypedCollection[SpareResourceSet]

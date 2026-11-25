@@ -1214,6 +1214,22 @@ async fn main {
           )
         }
     }
+    try storage_service.file_systems(client) catch {
+      error => println("  Service file systems " + inventory_error(error))
+    } noraise {
+      inventory =>
+        for fs in readable(inventory) {
+          println(
+            "  Service file system \{fs.resource.uri} block_bytes=\{reported(fs.block_size_bytes)}",
+          )
+          try fs.data_capacity() catch {
+            error =>
+              println("    File system capacity " + inventory_error(error))
+          } noraise {
+            capacity => print_pool_capacity_bucket("    ", "data", capacity)
+          }
+        }
+    }
     try storage_service.metrics(client) catch {
       error => println("  Service storage metrics " + inventory_error(error))
     } noraise {

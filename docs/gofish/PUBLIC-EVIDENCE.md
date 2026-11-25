@@ -2912,6 +2912,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageService(TopLeve
 python3 tools/test_packaged_inventory.py
 ```
 
+## Declared file system metadata
+
+[Swordfish StorageService v1.7.0](https://redfish.dmtf.org/schemas/swordfish/v1/StorageService.v1_7_0.json)
+and [FileSystem v1.4.2](https://redfish.dmtf.org/schemas/swordfish/v1/FileSystem.v1_4_2.json)
+describe an advertised metadata collection and separate block size and
+capacity fields. MoonRedfish and the [pinned GoFish getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storageservice.go#L379-L386)
+keep readable order through continuation and the full URI of a middle
+404. The 64-bit fixture preserves `9007199254740993` allocated bytes
+from the original JSON number text. The model does not infer capacity
+from `RemainingCapacity` or visit shares and metrics; the example
+prints the metadata without mounting or accessing any filesystem.
+
+```sh
+moon test file_system_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageService(DeclaredFileSystemInventory|FileSystemsDoNotUseNestedAlias)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

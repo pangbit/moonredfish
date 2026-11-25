@@ -1147,6 +1147,17 @@ replacement sets. The snapshot labels service and pool summaries separately.
 读取已知目录。两种入口只读摘要，不跟随实物、位置、替换组。快照区分服务和池。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#storage-service-spare-resource-sets)
 
+`storage_service.file_systems(client)` reads only the explicit
+Swordfish `FileSystems` metadata collection. The selected model retains
+block size and the reported `Capacity.Data` byte fields;
+`RemainingCapacity` is neither substituted nor computed. An explicitly
+known collection or member URI can also be read. The snapshot does not
+show or open shares, mount filesystems, read contents, or follow metrics.
+
+Swordfish 文件系统目录只读取声明的元数据，保留块大小与明确报告的数据容量字节；
+不以剩余容量补值或计算。可显式读取已知 URI，不展示或访问共享文件、挂载、读取内容或指标。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-file-system-metadata)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

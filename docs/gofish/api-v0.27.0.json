@@ -1008,6 +1008,11 @@
       "summary": "PUBLIC-EVIDENCE.md#storage-service-spare-resource-sets",
       "review": "../INVENTORY.md",
       "scope": "Top-level service spare sets and explicitly supplied collection summaries; no pool or replacement fallback"
+    },
+    "readonly-198": {
+      "summary": "PUBLIC-EVIDENCE.md#declared-file-system-metadata",
+      "review": "../INVENTORY.md",
+      "scope": "Explicit file-system catalog, exact block size and selected Data capacity; no share or metrics access"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1033,8 +1038,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9587,
-      "P": 1993
+      "U": 9581,
+      "P": 1999
     }
   },
   "files": [
@@ -5549,7 +5554,7 @@
       {"kind": "type", "name": "QuotaType", "signature": "string", "line": 18, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "SoftQuotaType", "signature": "QuotaType = \"Soft\"", "line": 22, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/filesystem.go", "package": "schemas", "sha256": "2537120f8f426ea630e74d7c2c50cde42f1b05db1f388caf71efdaed85ff7c95", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/FileSystem.v1_4_2.json", "phase": "P3", "track": "Swordfish", "state": "U", "symbols": [
+    {"path": "schemas/filesystem.go", "package": "schemas", "sha256": "2537120f8f426ea630e74d7c2c50cde42f1b05db1f388caf71efdaed85ff7c95", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/FileSystem.v1_4_2.json", "phase": "P3", "track": "Swordfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*FileSystem.ClassOfService", "signature": "func() (*ClassOfService, error)", "line": 272, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*FileSystem.ExportedShares", "signature": "func() ([]*FileShare, error)", "line": 290, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*FileSystem.Metrics", "signature": "func() (*FileSystemMetrics, error)", "line": 298, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -5561,10 +5566,10 @@
       {"kind": "type", "name": "CharacterCodeSet", "signature": "string", "line": 16, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "ExtendedUNIXCodeCharacterCodeSet", "signature": "CharacterCodeSet = \"ExtendedUNIXCode\"", "line": 33, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "FileProtocol", "signature": "string", "line": 47, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "FileSystem", "signature": "struct", "line": 78, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "FileSystem", "signature": "struct", "line": 78, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem selected metadata", "evidence": "readonly-198"},
       {"kind": "field", "name": "FileSystem.AccessCapabilities", "signature": "[]StorageAccessCapability", "line": 83, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "FileSystem.BlockSizeBytes", "signature": "*int `json:\",omitempty\"`", "line": 85, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "FileSystem.Capacity", "signature": "Capacity", "line": 87, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "FileSystem.BlockSizeBytes", "signature": "*int `json:\",omitempty\"`", "line": 85, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem.block_size_bytes", "evidence": "readonly-198"},
+      {"kind": "field", "name": "FileSystem.Capacity", "signature": "Capacity", "line": 87, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem.data_capacity selected Data fields", "evidence": "readonly-198"},
       {"kind": "field", "name": "FileSystem.CapacitySources", "signature": "[]CapacitySource", "line": 91, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileSystem.CapacitySourcesCount", "signature": "int `json:\"CapacitySources@odata.count\"`", "line": 93, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileSystem.CasePreserved", "signature": "bool", "line": 97, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -5588,10 +5593,10 @@
       {"kind": "field", "name": "FileSystem.ReplicaTargets", "signature": "[]Entity", "line": 187, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileSystem.ReplicaTargetsCount", "signature": "int `json:\"ReplicaTargets@odata.count\"`", "line": 189, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileSystem.ReplicationEnabled", "signature": "bool", "line": 195, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "function", "name": "GetFileSystem", "signature": "func(c Client, uri string) (*FileSystem, error)", "line": 261, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "function", "name": "GetFileSystem", "signature": "func(c Client, uri string) (*FileSystem, error)", "line": 261, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client.get_file_system", "evidence": "readonly-198"},
       {"kind": "const", "name": "ISO2022CharacterCodeSet", "signature": "CharacterCodeSet = \"ISO2022\"", "line": 27, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "ISO88591CharacterCodeSet", "signature": "CharacterCodeSet = \"ISO8859_1\"", "line": 30, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "function", "name": "ListReferencedFileSystems", "signature": "func(c Client, link string) ([]*FileSystem, error)", "line": 267, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "function", "name": "ListReferencedFileSystems", "signature": "func(c Client, link string) ([]*FileSystem, error)", "line": 267, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client.list_referenced_file_systems", "evidence": "readonly-198"},
       {"kind": "const", "name": "NFSv3FileProtocol", "signature": "FileProtocol = \"NFSv3\"", "line": 52, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "NFSv40FileProtocol", "signature": "FileProtocol = \"NFSv4_0\"", "line": 55, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "NFSv41FileProtocol", "signature": "FileProtocol = \"NFSv4_1\"", "line": 58, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -11859,7 +11864,7 @@
       {"kind": "method", "name": "*StorageService.Drives", "signature": "func() ([]*Drive, error)", "line": 356, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "StorageService::drives", "evidence": "readonly-135"},
       {"kind": "method", "name": "*StorageService.EndpointGroups", "signature": "func() ([]*EndpointGroup, error)", "line": 364, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StorageService.Endpoints", "signature": "func() ([]*Endpoint, error)", "line": 372, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*StorageService.FileSystems", "signature": "func() ([]*FileSystem, error)", "line": 380, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*StorageService.FileSystems", "signature": "func() ([]*FileSystem, error)", "line": 380, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "StorageService.file_systems and StorageService.file_systems_uri", "evidence": "readonly-198"},
       {"kind": "method", "name": "*StorageService.HostingSystem", "signature": "func() (*Resource, error)", "line": 296, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StorageService.IOConnectivityLoSCapabilities", "signature": "func() (*IOConnectivityLoSCapabilities, error)", "line": 388, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*StorageService.IOPerformanceLoSCapabilities", "signature": "func() (*IOPerformanceLoSCapabilities, error)", "line": 393, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

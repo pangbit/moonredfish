@@ -1,0 +1,56 @@
+///|
+/// Selected file-system identity and reported block geometry.
+pub struct FileSystem {
+  resource : Resource
+  block_size_bytes : Field[Int64]
+}
+
+///|
+/// Decodes file-system metadata without opening shares or file content.
+pub fn Resource::file_system(self : Resource) -> FileSystem raise RedfishError {
+  {
+    resource: self,
+    block_size_bytes: read_field(self.json, "BlockSizeBytes", model_integer),
+  }
+}
+
+///|
+/// Returns the file system's reported Data capacity category without computing a total.
+pub fn FileSystem::data_capacity(
+  self : FileSystem,
+) -> Field[StorageCapacityInfo] raise RedfishError {
+  nested_field(self.resource.json, "Capacity", "Data", parse_storage_capacity_info)
+}
+
+///|
+/// Reads a known file-system metadata URI, not a filesystem mount or share.
+pub async fn Client::get_file_system(self : Client, uri : String) -> FileSystem {
+  self.get(uri).file_system()
+}
+
+///|
+/// Lists a known file-system collection without requesting expansion.
+pub async fn Client::list_referenced_file_systems(
+  self : Client,
+  uri : String,
+) -> TypedCollection[FileSystem] {
+  let navigation = { ..self, default_query_options: [], }
+  navigation.get_collection_objects(uri, Resource::file_system)
+}
+
+///|
+/// Returns the file-system collection advertised by this storage service.
+pub fn StorageService::file_systems_uri(
+  self : StorageService,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "FileSystems", link_uri)
+}
+
+///|
+/// Reads the advertised file-system metadata collection, not file contents.
+pub async fn StorageService::file_systems(
+  self : StorageService,
+  client : Client,
+) -> TypedCollection[FileSystem] {
+  client.list_referenced_file_systems(self.file_systems_uri().value().unwrap_or(""))
+}
