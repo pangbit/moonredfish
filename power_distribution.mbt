@@ -69,3 +69,39 @@ pub async fn PowerEquipment::floor_pdus(
 ) -> TypedCollection[PowerDistribution] {
   collect_power_distribution(client, self.floor_pdus_uri)
 }
+
+///|
+/// Lists only the advertised electrical buses.
+pub async fn PowerEquipment::electrical_buses(
+  self : PowerEquipment,
+  client : Client,
+) -> TypedCollection[PowerDistribution] {
+  collect_power_distribution(client, self.electrical_buses_uri)
+}
+
+///|
+/// Lists only the advertised power shelves.
+pub async fn PowerEquipment::power_shelves(
+  self : PowerEquipment,
+  client : Client,
+) -> TypedCollection[PowerDistribution] {
+  collect_power_distribution(client, self.power_shelves_uri)
+}
+
+///|
+/// Lists the advertised switchgear without operations.
+pub async fn PowerEquipment::switchgear(
+  self : PowerEquipment,
+  client : Client,
+) -> TypedCollection[PowerDistribution] {
+  collect_power_distribution(client, self.switchgear_uri)
+}
+
+///|
+/// Lists the advertised transfer switches without reading or changing controls.
+pub async fn PowerEquipment::transfer_switches(
+  self : PowerEquipment,
+  client : Client,
+) -> TypedCollection[PowerDistribution] {
+  collect_power_distribution(client, self.transfer_switches_uri)
+}

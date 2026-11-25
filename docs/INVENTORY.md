@@ -645,6 +645,16 @@ do not access circuits, outlets, metric sources or transfer controls.
 不转换成实测瓦数或电流，不访问电路、插座、指标来源或转换控制。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#rack-and-floor-power-distribution)
 
+The same selected unit metadata is available from the separately advertised
+`electrical_buses(client)`, `power_shelves(client)`, `switchgear(client)`, and
+`transfer_switches(client)` collections. The selected view does not interpret
+transfer criteria or switch configuration and never follows attached circuits
+or operates equipment. A unit's local ID is not a cross-category identity.
+
+电气母线、电源架、开关设备和转换开关也独立按声明清单盘点。只展示身份、健康和额定容量，
+不解释或修改切换配置、条件，不追踪相连电路；不按本地 ID 跨清单合并设备。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#facility-power-distribution-categories)
+
 `client.list_message_registry_files(root)` reads the advertised registry
 locator resources. The registry name and version text, languages and
 colocated, publication and archive locations are shown without selecting a

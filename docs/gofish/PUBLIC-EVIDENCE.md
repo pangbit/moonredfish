@@ -1572,6 +1572,22 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestDeclaredPDUInventories
 python3 tools/test_packaged_inventory.py
 ```
 
+## Facility power distribution categories
+
+[Redfish PowerEquipment v1.2.3](https://redfish.dmtf.org/schemas/v1/PowerEquipment.v1_2_3.json)
+declares independent electrical-bus, power-shelf, switchgear and transfer-switch
+collections. Both readers retain two ordered shelves and one unavailable URI;
+three other units use the same local ID but have distinct resource URIs and
+reported types. A shelf with no type does not get one from the collection name.
+Only listed resources are read, not circuit links, transfer operations or controls.
+[GoFish v0.27.0 PowerEquipment](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powerequipment.go#L106-L155)
+
+```sh
+moon test power_distribution_categories_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestDeclaredFacilityDistributionCategories$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

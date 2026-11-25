@@ -1710,8 +1710,12 @@ pub struct PowerEquipment {
   switchgear_uri : Field[String]
   transfer_switches_uri : Field[String]
 }
+pub async fn PowerEquipment::electrical_buses(Self, Client) -> TypedCollection[PowerDistribution]
 pub async fn PowerEquipment::floor_pdus(Self, Client) -> TypedCollection[PowerDistribution]
+pub async fn PowerEquipment::power_shelves(Self, Client) -> TypedCollection[PowerDistribution]
 pub async fn PowerEquipment::rack_pdus(Self, Client) -> TypedCollection[PowerDistribution]
+pub async fn PowerEquipment::switchgear(Self, Client) -> TypedCollection[PowerDistribution]
+pub async fn PowerEquipment::transfer_switches(Self, Client) -> TypedCollection[PowerDistribution]
 
 pub struct PowerSubsystemSummary {
   resource : Resource

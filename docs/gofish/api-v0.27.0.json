@@ -638,6 +638,11 @@
       "summary": "PUBLIC-EVIDENCE.md#rack-and-floor-power-distribution",
       "review": "../INVENTORY.md",
       "scope": "Independent advertised rack and floor PDU inventories with selected reported identity/status and exact VA rating; no component or power operations."
+    },
+    "readonly-124": {
+      "summary": "PUBLIC-EVIDENCE.md#facility-power-distribution-categories",
+      "review": "../INVENTORY.md",
+      "scope": "Four additional independently declared PowerDistribution collections, selected identity and rated apparent capacity only; no transfer/circuit/navigation or controls."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -663,8 +668,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9949,
-      "P": 1631
+      "U": 9945,
+      "P": 1635
     }
   },
   "files": [
@@ -8935,13 +8940,13 @@
       {"kind": "field", "name": "PowerDomain.Status", "signature": "Status", "line": 26, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
     {"path": "schemas/powerequipment.go", "package": "schemas", "sha256": "c188f3cb07020303a9001cc7cb6aa55c54896a6affedda3647144f2d266e34df", "schema": "http://redfish.dmtf.org/schemas/v1/PowerEquipment.v1_2_3.json", "release": "2021.3", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
-      {"kind": "method", "name": "*PowerEquipment.ElectricalBuses", "signature": "func() ([]*PowerDistribution, error)", "line": 109, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*PowerEquipment.ElectricalBuses", "signature": "func() ([]*PowerDistribution, error)", "line": 109, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PowerEquipment::electrical_buses", "evidence": "readonly-124"},
       {"kind": "method", "name": "*PowerEquipment.FloorPDUs", "signature": "func() ([]*PowerDistribution, error)", "line": 117, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PowerEquipment::floor_pdus", "evidence": "readonly-123"},
       {"kind": "method", "name": "*PowerEquipment.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 104, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*PowerEquipment.PowerShelves", "signature": "func() ([]*PowerDistribution, error)", "line": 125, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*PowerEquipment.PowerShelves", "signature": "func() ([]*PowerDistribution, error)", "line": 125, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PowerEquipment::power_shelves", "evidence": "readonly-124"},
       {"kind": "method", "name": "*PowerEquipment.RackPDUs", "signature": "func() ([]*PowerDistribution, error)", "line": 133, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PowerEquipment::rack_pdus", "evidence": "readonly-123"},
-      {"kind": "method", "name": "*PowerEquipment.Switchgear", "signature": "func() ([]*PowerDistribution, error)", "line": 141, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*PowerEquipment.TransferSwitches", "signature": "func() ([]*PowerDistribution, error)", "line": 149, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*PowerEquipment.Switchgear", "signature": "func() ([]*PowerDistribution, error)", "line": 141, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PowerEquipment::switchgear", "evidence": "readonly-124"},
+      {"kind": "method", "name": "*PowerEquipment.TransferSwitches", "signature": "func() ([]*PowerDistribution, error)", "line": 149, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PowerEquipment::transfer_switches", "evidence": "readonly-124"},
       {"kind": "method", "name": "*PowerEquipment.UnmarshalJSON", "signature": "func(b []byte) error", "line": 57, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "function", "name": "GetPowerEquipment", "signature": "func(c Client, uri string) (*PowerEquipment, error)", "line": 93, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::get_power_equipment", "evidence": "readonly-121"},
       {"kind": "function", "name": "ListReferencedPowerEquipments", "signature": "func(c Client, link string) ([]*PowerEquipment, error)", "line": 99, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

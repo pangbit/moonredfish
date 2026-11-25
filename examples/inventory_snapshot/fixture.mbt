@@ -22,6 +22,10 @@ fn inventory_snapshot() -> Map[String, Json] {
   let power_equipment = "/redfish/v1/PowerEquipment/site"
   let rack_pdus = power_equipment + "/Rack"
   let floor_pdus = power_equipment + "/Floor"
+  let power_shelves = power_equipment + "/Shelves"
+  let power_buses = power_equipment + "/Buses"
+  let power_switchgear = power_equipment + "/Switches"
+  let power_transfers = power_equipment + "/Transfer"
   let equipment_loops = equipment + "/CoolingLoops"
   let cdus = equipment + "/LiquidModules"
   let exchangers = equipment + "/AirRejectors"
@@ -410,9 +414,11 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "site", "Status": { "Health": "OK", "HealthRollup": "Warning" },
         "RackPDUs": link(rack_pdus),
-        "PowerShelves": link(power_equipment + "/Shelves"),
+        "PowerShelves": link(power_shelves),
         "FloorPDUs": link(floor_pdus),
-        "TransferSwitches": null,
+        "ElectricalBuses": link(power_buses),
+        "Switchgear": link(power_switchgear),
+        "TransferSwitches": link(power_transfers),
       },
     ),
     (
@@ -433,6 +439,22 @@ fn inventory_snapshot() -> Map[String, Json] {
     ),
     (rack_pdus + "/A", { "Id": "A", "PowerCapacityVA": null }),
     (floor_pdus + "/B", { "Id": "B", "EquipmentType": "FloorPDU", "PowerCapacityVA": 0 }),
+    (
+      power_shelves,
+      {
+        "Members": [link(power_shelves + "/B"), link(power_shelves + "/unavailable")],
+        "Members@odata.nextLink": Json::string(power_shelves + "?$skiptoken=second"),
+      },
+    ),
+    (power_shelves + "?$skiptoken=second", collection([power_shelves + "/A"])),
+    (power_shelves + "/B", { "Id": "B", "EquipmentType": "PowerShelf", "PowerCapacityVA": 12000 }),
+    (power_shelves + "/A", { "Id": "A", "PowerCapacityVA": null }),
+    (power_buses, collection([power_buses + "/B"])),
+    (power_buses + "/B", { "Id": "B", "EquipmentType": "Bus", "PowerCapacityVA": 0 }),
+    (power_switchgear, collection([power_switchgear + "/B"])),
+    (power_switchgear + "/B", { "Id": "B", "EquipmentType": "Switchgear" }),
+    (power_transfers, collection([power_transfers + "/B"])),
+    (power_transfers + "/B", { "Id": "B", "EquipmentType": "AutomaticTransferSwitch" }),
     (
       equipment,
       {

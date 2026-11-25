@@ -568,6 +568,19 @@ async fn main {
       )
       print_distribution_inventory("RackPDUs", equipment.rack_pdus(client))
       print_distribution_inventory("FloorPDUs", equipment.floor_pdus(client))
+      print_distribution_inventory(
+        "PowerShelves",
+        equipment.power_shelves(client),
+      )
+      print_distribution_inventory(
+        "ElectricalBuses",
+        equipment.electrical_buses(client),
+      )
+      print_distribution_inventory("Switchgear", equipment.switchgear(client))
+      print_distribution_inventory(
+        "TransferSwitches",
+        equipment.transfer_switches(client),
+      )
     }
     Missing | Null => ()
   }
