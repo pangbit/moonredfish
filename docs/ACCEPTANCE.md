@@ -14,7 +14,7 @@ macOS arm64. It checks and builds the SDK and runs six in-memory test files:
 `volume_drives_wbtest.mbt` and `chassis_sensors_wbtest.mbt`. It also exercises
 the packaged SDK in separate consumer modules for both use cases:
 
-- `python3 tools/test_packaged_inventory.py`: built-in inventory and one synthetic local file read by the archive CLI in text and JSON, plus DIMM continuation diagnostics and exact drive and volume capacity tests.
+- `python3 tools/test_packaged_inventory.py`: built-in inventory and one synthetic local file read by the archive CLI in text and JSON (including exact capacities above 2^53), plus DIMM continuation diagnostics and exact drive and volume capacity tests.
 - `python3 tools/test_packaged_inventory.py --drive-diff`: drive membership regression and file-backed comparisons of subsystem drives and volume member/spare roles, plus failure-boundary checks.
 
 向 `main` 或 `release/sdk-review-ci` 推送，或发起以其中任一分支为目标的拉取请求，均会

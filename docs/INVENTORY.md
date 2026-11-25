@@ -2030,8 +2030,12 @@ A declared resource or continuation without a saved body is an incomplete
 capture, not a response from a BMC. An incomplete collection page is identified
 by its page number and path without a query, distinct from missing members.
 Earlier readable members still appear. Undeclared links are shown separately
-from empty collections. No rows for a group does not
-establish that the hardware has none. Running without arguments
+from empty collections. The archive report uses the exact volume and drive
+capacity readers, not the legacy Double inventory fields. Valid nonnegative
+integer tokens through signed 64-bit range are preserved. An unreadable
+capacity does not hide the drive URI, readable block size, or another drive
+role. No rows for a group does not establish that the hardware has none.
+Running without arguments
 still shows the full built-in synthetic example.
 
 For automation, append `--json` after the archive path. Stdout is one JSON

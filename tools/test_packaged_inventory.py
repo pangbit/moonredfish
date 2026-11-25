@@ -1251,6 +1251,8 @@ def check_inventory_archive(directory, native_flags, package="."):
     sensors = rack + "/Sensors"
     root_storage = root + "Storage/catalog"
     private = "SYNTHETIC_PRIVATE_ARCHIVE_MARKER"
+    large_volume = 9007199254740995
+    large_drive = 9007199254740993
 
     def link(uri):
         return {"@odata.id": uri}
@@ -1278,13 +1280,14 @@ def check_inventory_archive(directory, native_flags, package="."):
         subsystem: {"Volumes": link(volumes), "Drives": [link(drives + "/decoy")]},
         volumes: collection(volume),
         volume: {
-            "RAIDType": "RAID5", "CapacityBytes": 3221225472,
+            "RAIDType": "RAID5", "CapacityBytes": large_volume,
             "Links": {
-                "Drives": [link(drives + "/absent"), link(drives + "/member")],
+                "Drives": [link(drives + "/absent"), link(drives + "/member"), link(drives + "/unreadable-capacity")],
                 "DedicatedSpareDrives": [link(drives + "/spare")],
             },
         },
-        drives + "/member": {"CapacityBytes": 1073741824, "BlockSizeBytes": 512},
+        drives + "/member": {"CapacityBytes": large_drive, "BlockSizeBytes": 512},
+        drives + "/unreadable-capacity": {"CapacityBytes": "unusable", "BlockSizeBytes": 1024},
         drives + "/spare": {"CapacityBytes": 2147483648, "BlockSizeBytes": 4096},
         chassis: collection(rack),
         rack: {
@@ -1320,9 +1323,10 @@ def check_inventory_archive(directory, native_flags, package="."):
             f"Root storage {root_storage}/B",
             f"Volume under {root_storage}/B: collection not declared in this archive",
             f"System storage {subsystem}",
-            f"Volume {volume} raid=RAID5 capacity_bytes=3221225472",
+            f"Volume {volume} raid=RAID5 capacity_bytes={large_volume}",
             f"Member drive under {volume} incomplete {drives}/absent: not captured in this snapshot",
-            f"Member drive under {volume} {drives}/member capacity_bytes=1073741824 block_bytes=512",
+            f"Member drive under {volume} {drives}/member capacity_bytes={large_drive} block_bytes=512",
+            f"Member drive under {volume} {drives}/unreadable-capacity capacity_bytes=unreadable block_bytes=1024",
             f"Dedicated spare under {volume} {drives}/spare capacity_bytes=2147483648 block_bytes=4096",
             "Chassis health and temperature:",
             f"Chassis {rack} health=OK rollup=Warning",
@@ -1352,7 +1356,7 @@ def check_inventory_archive(directory, native_flags, package="."):
         } or [row["record"] for row in rows] != [
             "diagnostic", "cpu", "diagnostic", "dimm", "storage", "diagnostic",
             "storage", "volume", "diagnostic", "volume_drive", "volume_drive",
-            "chassis", "temperature", "temperature", "temperature", "temperature",
+            "volume_drive", "chassis", "temperature", "temperature", "temperature", "temperature",
         ]:
             raise SystemExit("Unexpected JSON archive report metadata or record order")
 
@@ -1373,14 +1377,19 @@ def check_inventory_archive(directory, native_flags, package="."):
             or rows[3]["capacity_mib"] != value(32768)
             or rows[5]["reason"] != "not_declared"
             or rows[7]["raid"] != value("RAID5")
+            or rows[7]["capacity_bytes"] != value(str(large_volume))
             or rows[9]["role"] != "member" or rows[9]["block_bytes"] != value("512")
-            or rows[10]["role"] != "dedicated_spare"
-            or rows[10]["capacity_bytes"] != value("2147483648")
-            or rows[11]["rollup"] != value("Warning")
-            or [row["reading"] for row in rows[12:]] != [
+            or rows[9]["capacity_bytes"] != value(str(large_drive))
+            or rows[10]["uri"] != drives + "/unreadable-capacity"
+            or rows[10]["capacity_bytes"] != {"state": "unreadable"}
+            or rows[10]["block_bytes"] != value("1024")
+            or rows[11]["role"] != "dedicated_spare"
+            or rows[11]["capacity_bytes"] != value("2147483648")
+            or rows[12]["rollup"] != value("Warning")
+            or [row["reading"] for row in rows[13:]] != [
                 value(23.5), value(0), {"state": "missing"}, {"state": "null"},
             ]
-            or any(row["units"] != value("Cel") for row in rows[12:])
+            or any(row["units"] != value("Cel") for row in rows[13:])
         ):
             raise SystemExit("Unexpected measurements or diagnostics in JSON archive output")
 

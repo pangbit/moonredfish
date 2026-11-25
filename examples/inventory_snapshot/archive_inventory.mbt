@@ -13,14 +13,23 @@ fn archive_path(uri : String) -> String {
 }
 
 ///|
+fn archive_enum_value(value : String, allowed : Array[String]) -> ArchiveField {
+  if allowed.contains(value) {
+    { text: value, json: { "state": "value", "value": Json::string(value) }, }
+  } else {
+    archive_field_state("unrecognized", "unrecognized")
+  }
+}
+
+///|
 fn archive_enum(
   field : @moonredfish.Field[String],
   allowed : Array[String],
 ) -> ArchiveField {
-  if field is Value(value) && !allowed.contains(value) {
-    archive_field_state("unrecognized", "unrecognized")
-  } else {
-    archive_field(field, Json::string)
+  match field {
+    Value(value) => archive_enum_value(value, allowed)
+    Missing => archive_field_state("not reported", "missing")
+    Null => archive_field_state("null", "null")
   }
 }
 
@@ -132,49 +141,47 @@ async fn[T] archive_children(
 }
 
 ///|
+priv suberror ArchiveMalformedRole
+
+///|
+fn archive_volume_role_uris(
+  volume : @moonredfish.Resource,
+  key : String,
+) -> Array[String]? raise {
+  let links = match volume.json {
+    { "Links": Object(fields), .. } =>
+      match fields.get(key) {
+        None | Some(Null) => return None
+        Some(Array(links)) => links
+        _ => raise ArchiveMalformedRole
+      }
+    { "Links": Null, .. } => return None
+    { "Links": _, .. } => raise ArchiveMalformedRole
+    _ => return None
+  }
+  // Use the same explicit @odata.id links as the typed role readers.
+  // Validate the declarations before resolving the role through the SDK.
+  Some(
+    links.map(link => {
+      guard link is { "@odata.id": String(uri), .. } else {
+        raise ArchiveMalformedRole
+      }
+      ignore(@moonredfish.parse_resource(uri, Json::empty_object()))
+      uri
+    }),
+  )
+}
+
+///|
 async fn archive_drive_role(
   report : ArchiveReport,
-  volume : @moonredfish.Volume,
+  client : @moonredfish.Client,
+  volume : @moonredfish.Resource,
   link : String,
   role : String,
-  read : async () -> @moonredfish.TypedCollection[@moonredfish.Drive],
 ) -> Unit {
-  let scope = ArchiveScope::{
-    kind: role,
-    owner: archive_path(volume.resource.uri),
-  }
-  match volume.resource.json {
-    { "Links": Object(links), .. } =>
-      if links.get(link) is (None | Some(Null)) {
-        report.diagnostic(
-          scope,
-          "\{scope.text()}: role not declared in this archive",
-          "drive_role",
-          "not_declared",
-        )
-        return
-      }
-    { "Links": Null, .. } => {
-      report.diagnostic(
-        scope,
-        "\{scope.text()}: role not declared in this archive",
-        "drive_role",
-        "not_declared",
-      )
-      return
-    }
-    { "Links": _, .. } => ()
-    _ => {
-      report.diagnostic(
-        scope,
-        "\{scope.text()}: role not declared in this archive",
-        "drive_role",
-        "not_declared",
-      )
-      return
-    }
-  }
-  let result = read() catch {
+  let scope = ArchiveScope::{ kind: role, owner: archive_path(volume.uri), }
+  let declared = archive_volume_role_uris(volume, link) catch {
     _ => {
       report.diagnostic(
         scope,
@@ -185,14 +192,23 @@ async fn archive_drive_role(
       return
     }
   }
-  for drive in archive_items(report, scope, result) {
-    let uri = archive_path(drive.resource.uri)
-    let blocks = archive_bytes(drive.block_size_bytes()) catch {
+  guard declared is Some(paths) else {
+    report.diagnostic(
+      scope,
+      "\{scope.text()}: role not declared in this archive",
+      "drive_role",
+      "not_declared",
+    )
+    return
+  }
+  let result = client.get_objects(paths, resource => resource)
+  for resource in archive_items(report, scope, result) {
+    let uri = archive_path(resource.uri)
+    let measurements = resource.drive_measurements()
+    let blocks = archive_bytes(measurements.block_size_bytes()) catch {
       _ => report.unreadable_field()
     }
-    let capacity = archive_bytes(
-      drive.resource.drive_measurements().capacity_bytes_exact(),
-    ) catch {
+    let capacity = archive_bytes(measurements.capacity_bytes_exact()) catch {
       _ => report.unreadable_field()
     }
     report.row(
@@ -248,17 +264,21 @@ async fn archive_storage(
         storage.resource,
         "Volumes",
         "Volume",
-        @moonredfish.Resource::volume,
+        resource => resource,
       ) {
-      let uri = archive_path(volume.resource.uri)
-      let raid = archive_enum(volume.raid_type, [
-        "RAID0", "RAID1", "RAID3", "RAID4", "RAID5", "RAID6", "RAID10", "RAID01",
-        "RAID6TP", "RAID1E", "RAID50", "RAID60", "RAID00", "RAID10E", "RAID1Triple",
-        "RAID10Triple", "None",
-      ])
-      let capacity = archive_bytes(
-        volume.resource.volume_capacity_bytes_exact(),
-      ) catch {
+      let uri = archive_path(volume.uri)
+      let raid = match volume.json {
+        { "RAIDType": String(value), .. } =>
+          archive_enum_value(value, [
+            "RAID0", "RAID1", "RAID3", "RAID4", "RAID5", "RAID6", "RAID10", "RAID01",
+            "RAID6TP", "RAID1E", "RAID50", "RAID60", "RAID00", "RAID10E", "RAID1Triple",
+            "RAID10Triple", "None",
+          ])
+        { "RAIDType": Null, .. } => archive_field_state("null", "null")
+        { "RAIDType": _, .. } => report.unreadable_field()
+        _ => archive_field_state("not reported", "missing")
+      }
+      let capacity = archive_bytes(volume.volume_capacity_bytes_exact()) catch {
         _ => report.unreadable_field()
       }
       report.row(
@@ -271,15 +291,9 @@ async fn archive_storage(
           "capacity_bytes": capacity.json,
         },
       )
-      archive_drive_role(report, volume, "Drives", "Member drive", async fn() {
-        volume.drives(client)
-      })
+      archive_drive_role(report, client, volume, "Drives", "Member drive")
       archive_drive_role(
-        report,
-        volume,
-        "DedicatedSpareDrives",
-        "Dedicated spare",
-        async fn() { volume.dedicated_spare_drives(client) },
+        report, client, volume, "DedicatedSpareDrives", "Dedicated spare",
       )
     }
   }
