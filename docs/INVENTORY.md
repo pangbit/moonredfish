@@ -1588,6 +1588,17 @@ NVMe 命名空间五个功能支持标志只取自该对象，精简配置支持
 不更改功能、调整 I/O 或访问命名空间。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-nvme-namespace-feature-flags)
 
+`volume.nvme_lba_format_report()` separately reports the
+`FormattedLBASize` code, `NumberLBAFormats` scalar and ordered
+`LBAFormatsSupported` text. It neither decodes the code to bytes,
+derives the number from the list, selects a format or assumes any
+supported format is active. Use the separate active-format accessor
+for current reported byte sizes.
+
+格式代码、报告数量与支持格式文本分别保留，不解码为字节、不从列表推算、不选格式；
+当前格式字节数仍从独立接口读取。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-nvme-lba-format-options)
+
 `volume.metrics(client)` reads the selected logical volume's declared
 metrics independently of any pool, controller or drive. It exposes reported
 lifetime I/O errors, current saved bytes and optional nested I/O totals as

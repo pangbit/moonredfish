@@ -923,6 +923,28 @@ fn print_volume_encryption(
 }
 
 ///|
+fn print_volume_nvme_format_report(
+  volume : @moonredfish.Volume,
+  indent : String,
+) -> Unit {
+  try volume.nvme_lba_format_report() catch {
+    error =>
+      println(indent + "Volume NVMe format report " + inventory_error(error))
+  } noraise {
+    Value(info) =>
+      if !(info.formatted_size_code is Missing &&
+        info.number_lba_formats is Missing &&
+        info.supported_formats is Missing) {
+        println(
+          indent +
+          "formatted_lba_size_code=\{reported(info.formatted_size_code)} number_lba_formats=\{reported(info.number_lba_formats)} supported_lba_formats=\{reported_nullable_names(info.supported_formats)}",
+        )
+      }
+    Missing | Null => ()
+  }
+}
+
+///|
 fn print_volume_nvme_features(
   volume : @moonredfish.Volume,
   indent : String,
@@ -1918,6 +1940,7 @@ async fn main {
         volume.low_space_warning_threshold_percents()
       })
       print_volume_nvme_namespace(volume, "    ")
+      print_volume_nvme_format_report(volume, "    ")
       print_volume_nvme_features(volume, "    ")
       print_volume_providing_pool(volume, "    ")
       print_volume_class_of_service(client, volume, "    ")
@@ -2285,6 +2308,7 @@ async fn main {
           volume.low_space_warning_threshold_percents()
         })
         print_volume_nvme_namespace(volume, "      ")
+        print_volume_nvme_format_report(volume, "      ")
         print_volume_nvme_features(volume, "      ")
         print_volume_providing_pool(volume, "      ")
         print_volume_class_of_service(client, volume, "      ")

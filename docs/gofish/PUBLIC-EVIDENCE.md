@@ -3503,6 +3503,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReportsNVMeName
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported NVMe LBA format options
+
+[Swordfish Volume v1.10.2](https://redfish.dmtf.org/schemas/swordfish/v1/Volume.v1_10_2.json)
+and [pinned GoFish namespace fields](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/volume.go#L1127-L1188)
+separate the formatted-size code, format list and count. The example
+keeps a reported count of four and only three list entries alongside
+the current reported data bytes. The schema describes the count as
+the number of combinations, despite its `By` annotation; the
+snapshot shows that raw scalar without a unit or conversion.
+MoonRedfish preserves null list entries separately from empty text,
+where the GoFish string-based enum represents both as empty.
+Neither reader chooses, derives, or applies a format.
+
+```sh
+moon test volume_nvme_format_report_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolume(ReportsNVMeFormatOptionsSeparately|NVMeFormatOptionsAreNotInferred)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
