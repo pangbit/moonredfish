@@ -64,11 +64,25 @@ fn print_redundancy_groups(
 }
 
 ///|
+fn record_drive(
+  drives : Array[@moonredfish.Drive],
+  seen : Map[String, Bool],
+  drive : @moonredfish.Drive,
+) -> Unit {
+  if !seen.contains(drive.resource.uri) {
+    seen[drive.resource.uri] = true
+    drives.push(drive)
+  }
+}
+
+///|
 async fn main {
   let client = @moonredfish.Client::from_inventory(inventory_snapshot())
   let root = client.service_root()
   let systems_by_chassis : Map[String, Array[String]] = Map([])
   let components : Map[String, Array[ComponentMatch]] = Map([])
+  let drives : Array[@moonredfish.Drive] = []
+  let seen_drives : Map[String, Bool] = Map([])
   for system in readable(client.list_systems(root)) {
     let context : InventoryContext = {
       uri: system.resource.uri,
@@ -120,6 +134,7 @@ async fn main {
           disk in context.members(func.drives(client), disk => {
             Some(disk.resource)
           }) {
+          record_drive(drives, seen_drives, disk)
           println(
             "      drive \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
           )
@@ -140,6 +155,7 @@ async fn main {
         }
       }
       for disk in disks {
+        record_drive(drives, seen_drives, disk)
         println(
           "    direct drive \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
         )
@@ -155,6 +171,7 @@ async fn main {
           disk in context.members(volume.drives(client), disk => {
             Some(disk.resource)
           }) {
+          record_drive(drives, seen_drives, disk)
           println(
             "      member \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
           )
@@ -163,6 +180,7 @@ async fn main {
           disk in context.members(volume.dedicated_spare_drives(client), disk => {
             Some(disk.resource)
           }) {
+          record_drive(drives, seen_drives, disk)
           println(
             "      spare \{disk.resource.uri} block_bytes=\{reported(disk.block_size_bytes())}",
           )
@@ -176,6 +194,23 @@ async fn main {
           )
         }
       }
+    }
+  }
+  for drive in drives {
+    let uri = drive.resource.uri
+    try drive.metrics(client) catch {
+      error => println("Drive metrics \{uri} " + inventory_error(error))
+    } noraise {
+      Value(metrics) => {
+        println("Drive metrics \{uri} via " + metrics.resource.uri)
+        println(
+          "  read_KiB=\{reported(metrics.read_io_kibibytes)} write_KiB=\{reported(metrics.write_io_kibibytes)} power_on_hours=\{reported(metrics.power_on_hours)}",
+        )
+        println(
+          "  bad_blocks=\{reported(metrics.bad_block_count)} correctable_read_errors=\{reported(metrics.correctable_read_error_count)} uncorrectable_write_errors=\{reported(metrics.uncorrectable_write_error_count)}",
+        )
+      }
+      Missing | Null => ()
     }
   }
   let chassis_items = readable(client.list_chassis(root))

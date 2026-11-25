@@ -835,6 +835,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestBatteryMetricsInventor
 python3 tools/test_packaged_inventory.py
 ```
 
+## Physical drive counters
+
+[Redfish DriveMetrics v1.3.0](https://redfish.dmtf.org/schemas/v1/DriveMetrics.v1_3_0.json)
+defines cumulative usage and health counters. The synthetic readers agree on
+drive error counts and block counters above 2⁵³, including 9,223,372,036,854,775,807
+KiB read, without rounding. MoonRedfish retains missing/null, rejects overflow and
+non-integral counters, and does not derive throughput. The packaged fixture
+reports one metrics result for a disk also listed under PCIe and RAID, followed
+by a separate metrics 404 for an otherwise readable shelf drive. NVMe-specific
+metrics remain raw.
+[GoFish v0.27.0 Drive.Metrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/drive.go#L794-L797)
+
+```sh
+moon test drive_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestDriveMetricsInventory$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

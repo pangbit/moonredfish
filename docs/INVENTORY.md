@@ -310,6 +310,19 @@ sensor excerpt sources.
 电池单体电压、输入/输出电压与电流分开读取，保留数组顺序和服务端计数。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#battery-measurements)
 
+For a physical drive from a storage, volume or PCIe inventory,
+`drive.metrics(client)` follows the drive's explicit `Metrics` link.
+`client.get_drive_metrics(uri)` reads a known metrics URI directly.
+The cumulative read and write counters are kibibytes, not transfer rates.
+Error counts and byte counters use exact signed 64-bit integers; a zero counter
+is not a null or missing counter. Elapsed power-on hours may be fractional.
+`NVMeSMART` stays in the original JSON. The snapshot example reads metrics
+once per drive URI even when inventory also finds it through a RAID volume.
+
+`drive.metrics(client)` 仅跟随物理盘声明的指标链接。累计读写量以 KiB 表示，不等于传输速率。
+计数保留精确的 64 位整数，区分零、null 和缺失。示例按完整盘 URI 去重，不重复读取同一块盘的指标。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#physical-drive-counters)
+
 For physical containment, call `system.chassis_links()` on each system from
 `list_systems(root)`. It reads the declared `Links.Chassis` URIs from that
 system's response. Match those URIs against `chassis.resource.uri` from one

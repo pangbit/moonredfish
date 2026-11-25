@@ -22,6 +22,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let volumes = array + "/Volumes"
   let disk = "/redfish/v1/Chassis/rack/Drives/disk"
   let spare = "/redfish/v1/Chassis/rack/Drives/spare"
+  let drive_metrics = disk + "0/Telemetry/counters"
   let controller = array + "/Controllers/primary"
   let chassis = "/redfish/v1/Chassis"
   let rack = chassis + "/rack"
@@ -114,7 +115,14 @@ fn inventory_snapshot() -> Map[String, Json] {
       },
     ),
     (shelf_disk + "2", { "Id": "bay2", "BlockSizeBytes": 512 }),
-    (shelf_disk + "1", { "Id": "bay1", "BlockSizeBytes": 4096 }),
+    (
+      shelf_disk + "1",
+      {
+        "Id": "bay1",
+        "BlockSizeBytes": 4096,
+        "Metrics": link(shelf_disk + "1/Telemetry/unavailable"),
+      },
+    ),
     (array, { "Id": "array", "Volumes": link(volumes) }),
     (volumes, collection([volumes + "/data"])),
     (
@@ -131,7 +139,24 @@ fn inventory_snapshot() -> Map[String, Json] {
     ),
     (
       disk + "0",
-      { "Id": "disk0", "CapacityBytes": 1073741824, "BlockSizeBytes": 4096 },
+      {
+        "Id": "disk0",
+        "Metrics": link(drive_metrics),
+        "CapacityBytes": 1073741824,
+        "BlockSizeBytes": 4096,
+      },
+    ),
+    (
+      drive_metrics,
+      {
+        "Id": "counters",
+        "BadBlockCount": 0,
+        "CorrectableIOReadErrorCount": 7,
+        "UncorrectableIOWriteErrorCount": null,
+        "ReadIOKiBytes": 204800,
+        "WriteIOKiBytes": 102400,
+        "PowerOnHours": 341.5,
+      },
     ),
     (
       disk + "1",

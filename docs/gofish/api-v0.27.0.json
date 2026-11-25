@@ -428,6 +428,11 @@
       "summary": "PUBLIC-EVIDENCE.md#battery-measurements",
       "review": "../INVENTORY.md",
       "scope": "Explicit Battery.Metrics and direct measurements of charge, stored energy, temperature, rates and ordered electrical readings. No calculation, source sensor requests, controls or full parity claim."
+    },
+    "readonly-82": {
+      "summary": "PUBLIC-EVIDENCE.md#physical-drive-counters",
+      "review": "../INVENTORY.md",
+      "scope": "Explicit physical Drive.Metrics and exact signed 64-bit selected counters, elapsed hours and lifetime start. No reset, throughput calculation or SMART decoding."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -453,8 +458,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10360,
-      "P": 1220
+      "U": 10347,
+      "P": 1233
     }
   },
   "files": [
@@ -4067,7 +4072,7 @@
       {"kind": "method", "name": "*Drive.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 790, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Drive.FreezePersonality", "signature": "func(personality uint) (*TaskMonitorInfo, error)", "line": 564, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Drive.GetPersonalityNonce", "signature": "func() (*GetPersonalityNonceResponse, error)", "line": 576, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Drive.Metrics", "signature": "func() (*DriveMetrics, error)", "line": 795, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Drive.Metrics", "signature": "func() (*DriveMetrics, error)", "line": 795, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Drive::metrics", "evidence": "readonly-82"},
       {"kind": "method", "name": "*Drive.NetworkDeviceFunctions", "signature": "func() ([]*NetworkDeviceFunction, error)", "line": 744, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Drive.PCIeFunctions", "signature": "func() ([]*PCIeFunction, error)", "line": 749, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Drive.Reset", "signature": "func(resetType ResetType) (*TaskMonitorInfo, error)", "line": 604, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -4201,24 +4206,24 @@
       {"kind": "const", "name": "UnencryptedEncryptionStatus", "signature": "EncryptionStatus = \"Unencrypted\"", "line": 62, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "UnlockedEncryptionStatus", "signature": "EncryptionStatus = \"Unlocked\"", "line": 52, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/drivemetrics.go", "package": "schemas", "sha256": "8dbb263c9653c7e79f22b3ffcdc8f9641d28132ca838aa04dd8f118a0112972a", "schema": "http://redfish.dmtf.org/schemas/v1/DriveMetrics.v1_3_0.json", "release": "2025.3", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
-      {"kind": "type", "name": "DriveMetrics", "signature": "struct", "line": 16, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "DriveMetrics.BadBlockCount", "signature": "*int `json:\",omitempty\"`", "line": 20, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "DriveMetrics.CorrectableIOReadErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 23, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "DriveMetrics.CorrectableIOWriteErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 26, "state": "U", "acceptance": "A-API,A-DATA"},
+    {"path": "schemas/drivemetrics.go", "package": "schemas", "sha256": "8dbb263c9653c7e79f22b3ffcdc8f9641d28132ca838aa04dd8f118a0112972a", "schema": "http://redfish.dmtf.org/schemas/v1/DriveMetrics.v1_3_0.json", "release": "2025.3", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
+      {"kind": "type", "name": "DriveMetrics", "signature": "struct", "line": 16, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "DriveMetrics", "evidence": "readonly-82"},
+      {"kind": "field", "name": "DriveMetrics.BadBlockCount", "signature": "*int `json:\",omitempty\"`", "line": 20, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "DriveMetrics.bad_block_count", "evidence": "readonly-82"},
+      {"kind": "field", "name": "DriveMetrics.CorrectableIOReadErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 23, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "DriveMetrics.correctable_read_error_count", "evidence": "readonly-82"},
+      {"kind": "field", "name": "DriveMetrics.CorrectableIOWriteErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 26, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "DriveMetrics.correctable_write_error_count", "evidence": "readonly-82"},
       {"kind": "embed", "name": "DriveMetrics.Entity", "signature": "Entity", "line": 17, "state": "U", "acceptance": "A-API,A-EMBED"},
-      {"kind": "field", "name": "DriveMetrics.LifetimeStartDateTime", "signature": "string", "line": 33, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "DriveMetrics.LifetimeStartDateTime", "signature": "string", "line": 33, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "DriveMetrics.lifetime_start_datetime", "evidence": "readonly-82"},
       {"kind": "field", "name": "DriveMetrics.NVMeSMART", "signature": "NVMeSMARTMetrics", "line": 38, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "DriveMetrics.NativeCommandQueueDepth", "signature": "*int `json:\",omitempty\"`", "line": 43, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "DriveMetrics.NativeCommandQueueDepth", "signature": "*int `json:\",omitempty\"`", "line": 43, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "DriveMetrics.native_command_queue_depth", "evidence": "readonly-82"},
       {"kind": "field", "name": "DriveMetrics.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 45, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "DriveMetrics.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 47, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "DriveMetrics.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 51, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "DriveMetrics.PowerOnHours", "signature": "*float64 `json:\",omitempty\"`", "line": 54, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "DriveMetrics.ReadIOKiBytes", "signature": "*int `json:\",omitempty\"`", "line": 59, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "DriveMetrics.UncorrectableIOReadErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 62, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "DriveMetrics.UncorrectableIOWriteErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 65, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "DriveMetrics.WriteIOKiBytes", "signature": "*int `json:\",omitempty\"`", "line": 70, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "function", "name": "GetDriveMetrics", "signature": "func(c Client, uri string) (*DriveMetrics, error)", "line": 74, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "field", "name": "DriveMetrics.PowerOnHours", "signature": "*float64 `json:\",omitempty\"`", "line": 54, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "DriveMetrics.power_on_hours", "evidence": "readonly-82"},
+      {"kind": "field", "name": "DriveMetrics.ReadIOKiBytes", "signature": "*int `json:\",omitempty\"`", "line": 59, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "DriveMetrics.read_io_kibibytes", "evidence": "readonly-82"},
+      {"kind": "field", "name": "DriveMetrics.UncorrectableIOReadErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 62, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "DriveMetrics.uncorrectable_read_error_count", "evidence": "readonly-82"},
+      {"kind": "field", "name": "DriveMetrics.UncorrectableIOWriteErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 65, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "DriveMetrics.uncorrectable_write_error_count", "evidence": "readonly-82"},
+      {"kind": "field", "name": "DriveMetrics.WriteIOKiBytes", "signature": "*int `json:\",omitempty\"`", "line": 70, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "DriveMetrics.write_io_kibibytes", "evidence": "readonly-82"},
+      {"kind": "function", "name": "GetDriveMetrics", "signature": "func(c Client, uri string) (*DriveMetrics, error)", "line": 74, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::get_drive_metrics", "evidence": "readonly-82"},
       {"kind": "function", "name": "ListReferencedDriveMetricss", "signature": "func(c Client, link string) ([]*DriveMetrics, error)", "line": 80, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"}
     ]},
     {"path": "schemas/endpoint.go", "package": "schemas", "sha256": "5f01920c045264e169818b69cbe74bb69b8fb2ba9e5a004d9b5f519a1a097d8f", "schema": "http://redfish.dmtf.org/schemas/v1/Endpoint.v1_8_2.json", "release": "2022.3", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [

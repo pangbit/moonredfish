@@ -683,6 +683,7 @@ pub async fn Client::get_certificate_enrollment(Self, String) -> CertificateEnro
 pub async fn Client::get_certificate_locations(Self, String) -> CertificateLocations
 pub async fn Client::get_certificate_service(Self, String) -> CertificateService
 pub async fn[T] Client::get_collection_objects(Self, String, (Resource) -> T raise RedfishError, query? : Array[(QueryGroup) -> Unit]) -> TypedCollection[T]
+pub async fn Client::get_drive_metrics(Self, String) -> DriveMetrics
 pub async fn Client::get_environment_metrics(Self, String) -> EnvironmentMetrics
 pub async fn Client::get_external_account_provider(Self, String) -> ExternalAccountProvider
 pub async fn Client::get_key(Self, String) -> Key
@@ -866,6 +867,7 @@ pub struct Drive {
 }
 pub fn Drive::block_size_bytes(Self) -> Field[Int64] raise RedfishError
 pub fn Drive::capable_speed_gbps(Self) -> Field[Double] raise RedfishError
+pub async fn Drive::metrics(Self, Client) -> Field[DriveMetrics]
 pub fn Drive::negotiated_speed_gbps(Self) -> Field[Double] raise RedfishError
 pub async fn Drive::volumes(Self, Client) -> TypedCollection[Volume]
 
@@ -876,6 +878,20 @@ pub fn DriveMeasurements::block_size_bytes(Self) -> Field[Int64] raise RedfishEr
 pub fn DriveMeasurements::capable_speed_gbps(Self) -> Field[Double] raise RedfishError
 pub fn DriveMeasurements::capacity_bytes(Self) -> Field[Double] raise RedfishError
 pub fn DriveMeasurements::negotiated_speed_gbps(Self) -> Field[Double] raise RedfishError
+
+pub struct DriveMetrics {
+  resource : Resource
+  bad_block_count : Field[Int64]
+  correctable_read_error_count : Field[Int64]
+  correctable_write_error_count : Field[Int64]
+  uncorrectable_read_error_count : Field[Int64]
+  uncorrectable_write_error_count : Field[Int64]
+  native_command_queue_depth : Field[Int64]
+  read_io_kibibytes : Field[Int64]
+  write_io_kibibytes : Field[Int64]
+  lifetime_start_datetime : Field[String]
+  power_on_hours : Field[Double]
+}
 
 pub struct EnrollmentState {
   last_operation : Field[String]
@@ -1378,6 +1394,7 @@ pub fn Resource::chassis_info(Self) -> ChassisInfo raise RedfishError
 pub fn Resource::disable_etag_match(Self, Bool) -> Unit
 pub fn Resource::drive(Self) -> Drive raise RedfishError
 pub fn Resource::drive_measurements(Self) -> DriveMeasurements
+pub fn Resource::drive_metrics(Self) -> DriveMetrics raise RedfishError
 pub fn Resource::environment_metrics(Self) -> EnvironmentMetrics raise RedfishError
 pub fn Resource::ethernet_interface(Self) -> EthernetInterface raise RedfishError
 pub fn Resource::external_account_provider(Self) -> ExternalAccountProvider raise RedfishError

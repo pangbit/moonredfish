@@ -91,6 +91,19 @@ def check_inventory(output):
     ]
     if "\n".join(storage_inventory) + "\n" not in output:
         raise SystemExit("Unexpected storage order, failure URI or disk and RAID associations")
+    drives = "/redfish/v1/Chassis/rack/Drives"
+    drive_metrics = [
+        f"Drive metrics {drives}/disk0 via {drives}/disk0/Telemetry/counters",
+        f"Drive metrics {drives}/bay1 HTTP 404",
+    ]
+    observed = [line for line in output.splitlines() if line.startswith("Drive metrics ")]
+    counter_lines = [
+        drive_metrics[0],
+        "  read_KiB=204800 write_KiB=102400 power_on_hours=341.5",
+        "  bad_blocks=0 correctable_read_errors=7 uncorrectable_write_errors=null",
+    ]
+    if observed != drive_metrics or "\n".join(counter_lines) not in output:
+        raise SystemExit("Unexpected drive metrics, counters or duplicate reads by drive URI")
     power_inventory = [
         'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/unavailable","error":"HTTP 404"}]',
         "  PSU B rated_W=1600 health=OK",
