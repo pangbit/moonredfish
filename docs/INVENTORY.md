@@ -665,6 +665,17 @@ is fetched and no counters are reset.
 不与额定容量混用，不访问传感器来源或重置计数。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#power-distribution-observations)
 
+`unit.mains(client)` and `unit.branches(client)` list the two declared
+circuit collections independently. The device's reported circuit type, health,
+voltage class, nominal frequency and rated current stay with the full URI.
+No type is inferred from the collection; nominal/rated fields are not replaced
+with live sensor observations. These readers do not operate breakers, reset
+counters or follow other circuit links.
+
+进线和支路按各自声明读取。保留电路类型、健康、标称电压等级、频率和额定电流，不由清单
+推定类型或以实测值填补额定值；不操作断路器、不重置、不追踪其他线路。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#power-distribution-mains-and-branches)
+
 `client.list_message_registry_files(root)` reads the advertised registry
 locator resources. The registry name and version text, languages and
 colocated, publication and archive locations are shown without selecting a

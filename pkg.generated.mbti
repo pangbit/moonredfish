@@ -682,6 +682,15 @@ pub async fn ChassisInfo::network_adapters(Self, Client) -> TypedCollection[Netw
 pub async fn ChassisInfo::pcie_devices(Self, Client) -> TypedCollection[PCIeDevice]
 pub async fn ChassisInfo::sensors(Self, Client) -> TypedCollection[Sensor]
 
+pub struct Circuit {
+  resource : Resource
+  circuit_type : Field[String]
+  nominal_voltage : Field[String]
+  nominal_frequency_hz : Field[Double]
+  rated_current_amps : Field[Double]
+  status : Field[Health]
+}
+
 type Client
 pub async fn Client::account_keys(Self, Resource) -> TypedCollection[Key]
 pub async fn Client::account_role(Self, Resource) -> Field[Role]
@@ -723,6 +732,7 @@ pub async fn Client::get_certificate(Self, String) -> Certificate
 pub async fn Client::get_certificate_enrollment(Self, String) -> CertificateEnrollment
 pub async fn Client::get_certificate_locations(Self, String) -> CertificateLocations
 pub async fn Client::get_certificate_service(Self, String) -> CertificateService
+pub async fn Client::get_circuit(Self, String) -> Circuit
 pub async fn[T] Client::get_collection_objects(Self, String, (Resource) -> T raise RedfishError, query? : Array[(QueryGroup) -> Unit]) -> TypedCollection[T]
 pub async fn Client::get_coolant_connector(Self, String) -> CoolantConnector
 pub async fn Client::get_cooling_loop(Self, String) -> CoolingLoop
@@ -1700,6 +1710,8 @@ pub struct PowerDistribution {
   power_capacity_va : Field[UInt64]
   status : Field[Health]
 }
+pub async fn PowerDistribution::branches(Self, Client) -> TypedCollection[Circuit]
+pub async fn PowerDistribution::mains(Self, Client) -> TypedCollection[Circuit]
 pub async fn PowerDistribution::metrics(Self, Client) -> Field[PowerDistributionMetrics]
 
 pub struct PowerDistributionMetrics {
@@ -1909,6 +1921,7 @@ pub fn Resource::certificate_enrollment(Self) -> CertificateEnrollment raise Red
 pub fn Resource::certificate_locations(Self) -> CertificateLocations raise RedfishError
 pub fn Resource::certificate_service(Self) -> CertificateService raise RedfishError
 pub fn Resource::chassis_info(Self) -> ChassisInfo raise RedfishError
+pub fn Resource::circuit(Self) -> Circuit raise RedfishError
 pub fn Resource::coolant_connector(Self) -> CoolantConnector raise RedfishError
 pub fn Resource::cooling_loop(Self) -> CoolingLoop raise RedfishError
 pub fn Resource::cooling_unit(Self) -> CoolingUnit raise RedfishError

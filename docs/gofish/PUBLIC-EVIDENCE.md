@@ -1605,6 +1605,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerDistributionRepor
 python3 tools/test_packaged_inventory.py
 ```
 
+## Power distribution mains and branches
+
+[Redfish Circuit v1.9.0](https://redfish.dmtf.org/schemas/v1/Circuit.v1_9_0.json)
+distinguishes nominal voltage and frequency, rated current and measured
+excerpts. Both readers retain ordered mains with one unavailable URI and
+a separate branch with the same local ID as an input. `AC200To240V`, 50 Hz
+and 16.25 A are reported without conversion. MoonRedfish keeps null, zero
+and missing fields separate and does not fill a missing circuit type.
+No feeder, subfeed, sensor or control is requested.
+[GoFish v0.27.0 PowerDistribution.Branches and Mains](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powerdistribution.go#L338-L361)
+
+```sh
+moon test power_circuit_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerDistributionDeclaredMainsAndBranches$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

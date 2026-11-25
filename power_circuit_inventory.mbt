@@ -1,0 +1,59 @@
+///|
+/// Circuit identity, reported health and nominal/rated electrical values.
+pub struct Circuit {
+  resource : Resource
+  circuit_type : Field[String]
+  nominal_voltage : Field[String]
+  nominal_frequency_hz : Field[Double]
+  rated_current_amps : Field[Double]
+  status : Field[Health]
+}
+
+///|
+/// Decodes selected circuit metadata without following sensors or controls.
+pub fn Resource::circuit(self : Resource) -> Circuit raise RedfishError {
+  let json = self.json
+  {
+    resource: self,
+    circuit_type: read_field(json, "CircuitType", string_value),
+    nominal_voltage: read_field(json, "NominalVoltage", string_value),
+    nominal_frequency_hz: read_field(json, "NominalFrequencyHz", number_value),
+    rated_current_amps: read_field(json, "RatedCurrentAmps", number_value),
+    status: read_field(json, "Status", parse_health),
+  }
+}
+
+///|
+/// Reads a circuit at its already-known URI.
+pub async fn Client::get_circuit(self : Client, path : String) -> Circuit {
+  self.get(path).circuit()
+}
+
+///|
+async fn PowerDistribution::collect_circuits(
+  self : PowerDistribution,
+  client : Client,
+  property : String,
+) -> TypedCollection[Circuit] {
+  let path = read_field(self.resource.json, property, link_uri).value().unwrap_or("")
+  let navigation = { ..client, default_query_options: [], }
+  navigation.get_collection_objects(path, Resource::circuit)
+}
+
+///|
+/// Lists only the input circuits explicitly advertised by this distribution unit.
+pub async fn PowerDistribution::mains(
+  self : PowerDistribution,
+  client : Client,
+) -> TypedCollection[Circuit] {
+  self.collect_circuits(client, "Mains")
+}
+
+///|
+/// Lists only the branch circuits explicitly advertised by this distribution unit.
+pub async fn PowerDistribution::branches(
+  self : PowerDistribution,
+  client : Client,
+) -> TypedCollection[Circuit] {
+  self.collect_circuits(client, "Branches")
+}

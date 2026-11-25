@@ -22,6 +22,8 @@ fn inventory_snapshot() -> Map[String, Json] {
   let power_equipment = "/redfish/v1/PowerEquipment/site"
   let rack_pdus = power_equipment + "/Rack"
   let rack_pdu_metrics = rack_pdus + "/B/Telemetry/live"
+  let rack_mains = rack_pdus + "/B/Inputs"
+  let rack_branches = rack_pdus + "/B/BranchOutputs"
   let floor_pdus = power_equipment + "/Floor"
   let power_shelves = power_equipment + "/Shelves"
   let power_buses = power_equipment + "/Buses"
@@ -437,6 +439,8 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "B", "EquipmentType": "RackPDU", "Manufacturer": "Demo Power", "Model": "Rack-6", "FirmwareVersion": "1.1",
         "PowerCapacityVA": 6000, "Status": {"Health":"Warning"},
         "Metrics": link(rack_pdu_metrics),
+        "Mains": link(rack_mains),
+        "Branches": link(rack_branches),
       },
     ),
     (
@@ -449,6 +453,24 @@ fn inventory_snapshot() -> Map[String, Json] {
         "TemperatureCelsius": { "Reading": 31.2 },
       },
     ),
+    (
+      rack_mains,
+      {
+        "Members": [link(rack_mains + "/B"), link(rack_mains + "/unavailable")],
+        "Members@odata.nextLink": Json::string(rack_mains + "?$skiptoken=second"),
+      },
+    ),
+    (rack_mains + "?$skiptoken=second", collection([rack_mains + "/A"])),
+    (rack_branches, collection([rack_branches + "/B"])),
+    (
+      rack_mains + "/B",
+      {
+        "Id":"B", "CircuitType":"Mains", "NominalVoltage":"AC200To240V", "NominalFrequencyHz":50,
+        "RatedCurrentAmps":16.25, "Status":{"Health":"Warning"},
+      },
+    ),
+    (rack_mains + "/A", { "Id": "A", "RatedCurrentAmps": null }),
+    (rack_branches + "/B", { "Id":"B", "CircuitType":"Branch", "NominalVoltage":"AC230V", "RatedCurrentAmps":0 }),
     (rack_pdus + "/A", { "Id": "A", "PowerCapacityVA": null }),
     (floor_pdus + "/B", { "Id": "B", "EquipmentType": "FloorPDU", "PowerCapacityVA": 0 }),
     (

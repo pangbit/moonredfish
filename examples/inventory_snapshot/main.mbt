@@ -414,6 +414,21 @@ async fn print_cooling_units(
 }
 
 ///|
+fn print_power_circuits(
+  category : String,
+  inventory : @moonredfish.TypedCollection[@moonredfish.Circuit],
+) -> Unit {
+  for circuit in readable(inventory) {
+    println(
+      "    Circuit \{circuit.resource.uri} collection=\{category} type=\{reported(circuit.circuit_type)} health=\{reported_health(circuit.status)}",
+    )
+    println(
+      "      nominal_voltage=\{reported(circuit.nominal_voltage)} nominal_frequency_Hz=\{reported(circuit.nominal_frequency_hz)} rated_current_A=\{reported(circuit.rated_current_amps)}",
+    )
+  }
+}
+
+///|
 async fn print_distribution_inventory(
   client : @moonredfish.Client,
   category : String,
@@ -437,6 +452,8 @@ async fn print_distribution_inventory(
       error =>
         println("    Power distribution metrics " + inventory_error(error))
     }
+    print_power_circuits("Mains", item.mains(client))
+    print_power_circuits("Branches", item.branches(client))
   }
 }
 
