@@ -37,7 +37,7 @@ fn reported_health(status : @moonredfish.Field[@moonredfish.Health]) -> String {
 }
 
 ///|
-fn reported_equipment_names(
+fn reported_nullable_names(
   names : @moonredfish.Field[Array[@moonredfish.Field[String]]],
 ) -> String {
   match names {
@@ -417,6 +417,22 @@ async fn print_cooling_units(
 async fn main {
   let client = @moonredfish.Client::from_inventory(inventory_snapshot())
   let root = client.service_root()
+  try client.event_service(root) catch {
+    error => println("Event service " + inventory_error(error))
+  } noraise {
+    Value(service) => {
+      println(
+        "Event service \{service.resource.uri} enabled=\{reported(service.service_enabled)} retry_attempts=\{reported(service.delivery_retry_attempts)} retry_interval_s=\{reported(service.delivery_retry_interval_seconds)} health=\{reported_health(service.status)}",
+      )
+      println(
+        "  formats=\{reported_nullable_names(service.event_format_types)} registries=\{reported_nullable_names(service.registry_prefixes)} resource_types=\{reported_nullable_names(service.resource_types)}",
+      )
+      println(
+        "  declared_event_stream=\{reported(service.server_sent_event_uri)}",
+      )
+    }
+    Missing | Null => ()
+  }
   try client.telemetry_service(root) catch {
     error => println("Telemetry service " + inventory_error(error))
   } noraise {
@@ -509,7 +525,7 @@ async fn main {
           "    level_percent=\{reported_reading(cooling.coolant_level_percent)} level_status=\{reported(cooling.coolant_level_status)} quality=\{reported(cooling.coolant_quality)} rated_flow_L_per_min=\{reported(cooling.rated_flow_liters_per_minute)} rated_pressure_kPa=\{reported(cooling.rated_pressure_kpa)}",
         )
         println(
-          "    supply_equipment=\{reported_equipment_names(cooling.supply_equipment_name_entries())} consuming_equipment=\{reported_equipment_names(cooling.consuming_equipment_name_entries())}",
+          "    supply_equipment=\{reported_nullable_names(cooling.supply_equipment_name_entries())} consuming_equipment=\{reported_nullable_names(cooling.consuming_equipment_name_entries())}",
         )
         print_connectors("primary", cooling.primary_coolant_connectors(client))
         print_connectors(

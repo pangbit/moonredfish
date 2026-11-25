@@ -608,6 +608,11 @@
       "summary": "PUBLIC-EVIDENCE.md#legacy-metric-value-definition-links",
       "review": "../INVENTORY.md",
       "scope": "Deprecated explicitly linked sample definition access; local declaration and optional exact-URI read, no fallback to MetricId or property pointers."
+    },
+    "readonly-118": {
+      "summary": "PUBLIC-EVIDENCE.md#service-root-event-capabilities",
+      "review": "../INVENTORY.md",
+      "scope": "Advertised EventService summary metadata, reported formats/filters/retry counts and SSE URI only; no streams, subscriptions, target communications or event operations."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -633,8 +638,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10003,
-      "P": 1577
+      "U": 9992,
+      "P": 1588
     }
   },
   "files": [
@@ -4850,7 +4855,7 @@
       {"kind": "const", "name": "SyslogUDPEventDestinationProtocol", "signature": "EventDestinationProtocol = \"SyslogUDP\"", "line": 79, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "TerminateAfterRetriesDeliveryRetryPolicy", "signature": "DeliveryRetryPolicy = \"TerminateAfterRetries\"", "line": 24, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/eventservice.go", "package": "schemas", "sha256": "8b1f8353ea35dc872c55c963d0bb2e4414950158091ca9811fcb19b30c8b2a02", "schema": "http://redfish.dmtf.org/schemas/v1/EventService.v1_12_0.json", "release": "2025.4", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/eventservice.go", "package": "schemas", "sha256": "8b1f8353ea35dc872c55c963d0bb2e4414950158091ca9811fcb19b30c8b2a02", "schema": "http://redfish.dmtf.org/schemas/v1/EventService.v1_12_0.json", "release": "2025.4", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*EventService.CreateEventSubscription", "signature": "func( destination string, eventTypes []EventType, httpHeaders map[string]string, protocol EventDestinationProtocol, context string, oem any, ) (string, error)", "line": 240, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*EventService.CreateEventSubscriptionInstance", "signature": "func( destination string, registryPrefixes []string, resourceTypes []string, httpHeaders map[string]string, protocol EventDestinationProtocol, context string, deliveryRetryPolicy DeliveryRetryPolicy, oem any, ) (string, error)", "line": 283, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*EventService.DeleteEventSubscription", "signature": "func(uri string) error", "line": 312, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -4864,11 +4869,11 @@
       {"kind": "const", "name": "AutoDetectSMTPAuthenticationMethods", "signature": "SMTPAuthenticationMethods = \"AutoDetect\"", "line": 24, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "AutoDetectSMTPConnectionProtocol", "signature": "SMTPConnectionProtocol = \"AutoDetect\"", "line": 43, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "CRAMMD5SMTPAuthenticationMethods", "signature": "SMTPAuthenticationMethods = \"CRAM_MD5\"", "line": 33, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "EventService", "signature": "struct", "line": 52, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "EventService.DeliveryRetryAttempts", "signature": "int", "line": 63, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "EventService.DeliveryRetryIntervalSeconds", "signature": "int", "line": 66, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "EventService", "signature": "struct", "line": 52, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "EventService", "evidence": "readonly-118"},
+      {"kind": "field", "name": "EventService.DeliveryRetryAttempts", "signature": "int", "line": 63, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "EventService.delivery_retry_attempts", "evidence": "readonly-118"},
+      {"kind": "field", "name": "EventService.DeliveryRetryIntervalSeconds", "signature": "int", "line": 66, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "EventService.delivery_retry_interval_seconds", "evidence": "readonly-118"},
       {"kind": "embed", "name": "EventService.Entity", "signature": "Entity", "line": 53, "state": "U", "acceptance": "A-API,A-EMBED"},
-      {"kind": "field", "name": "EventService.EventFormatTypes", "signature": "[]EventFormatType", "line": 72, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "EventService.EventFormatTypes", "signature": "[]EventFormatType", "line": 72, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "EventService.event_format_types", "evidence": "readonly-118"},
       {"kind": "field", "name": "EventService.EventTypesForSubscription", "signature": "[]EventType", "line": 81, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "EventService.ExcludeMessageID", "signature": "bool `json:\"ExcludeMessageId\"`", "line": 86, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "EventService.ExcludeRegistryPrefix", "signature": "bool", "line": 91, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -4878,15 +4883,15 @@
       {"kind": "field", "name": "EventService.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 106, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "EventService.OriginResourcesSupported", "signature": "bool", "line": 111, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "EventService.RawData", "signature": "[]byte", "line": 169, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "EventService.RegistryPrefixes", "signature": "[]string", "line": 116, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "EventService.ResourceTypes", "signature": "[]string", "line": 121, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "EventService.RegistryPrefixes", "signature": "[]string", "line": 116, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "EventService.registry_prefixes", "evidence": "readonly-118"},
+      {"kind": "field", "name": "EventService.ResourceTypes", "signature": "[]string", "line": 121, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "EventService.resource_types", "evidence": "readonly-118"},
       {"kind": "field", "name": "EventService.SMTP", "signature": "SMTP", "line": 125, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "EventService.SSEFilterPropertiesSupported", "signature": "SSEFilterPropertiesSupported", "line": 131, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "EventService.SSEIncludeOriginOfConditionSupported", "signature": "bool", "line": 137, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "EventService.ServerSentEventURI", "signature": "string `json:\"ServerSentEventUri\"`", "line": 142, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "EventService.ServiceEnabled", "signature": "bool", "line": 146, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "EventService.ServerSentEventURI", "signature": "string `json:\"ServerSentEventUri\"`", "line": 142, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "EventService.server_sent_event_uri", "evidence": "readonly-118"},
+      {"kind": "field", "name": "EventService.ServiceEnabled", "signature": "bool", "line": 146, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "EventService.service_enabled", "evidence": "readonly-118"},
       {"kind": "field", "name": "EventService.Severities", "signature": "[]Health", "line": 152, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "EventService.Status", "signature": "Status", "line": 154, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "EventService.Status", "signature": "Status", "line": 154, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "EventService.status", "evidence": "readonly-118"},
       {"kind": "field", "name": "EventService.SubmitTestEventTarget", "signature": "string", "line": 165, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "EventService.SubordinateResourcesSupported", "signature": "bool", "line": 160, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "EventService.SubscriptionsLink", "signature": "string", "line": 163, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -4901,7 +4906,7 @@
       {"kind": "field", "name": "EventServiceSubmitTestEventParameters.MessageSeverity", "signature": "Health `json:\"MessageSeverity,omitempty\"`", "line": 354, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "EventServiceSubmitTestEventParameters.OriginOfCondition", "signature": "string `json:\"OriginOfCondition,omitempty\"`", "line": 359, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "EventServiceSubmitTestEventParameters.Severity", "signature": "string `json:\"Severity,omitempty\"`", "line": 364, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "function", "name": "GetEventService", "signature": "func(c Client, uri string) (*EventService, error)", "line": 215, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "function", "name": "GetEventService", "signature": "func(c Client, uri string) (*EventService, error)", "line": 215, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::get_event_service", "evidence": "readonly-118"},
       {"kind": "function", "name": "ListReferencedEventServices", "signature": "func(c Client, link string) ([]*EventService, error)", "line": 221, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "const", "name": "LoginSMTPAuthenticationMethods", "signature": "SMTPAuthenticationMethods = \"Login\"", "line": 30, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "NoneSMTPAuthenticationMethods", "signature": "SMTPAuthenticationMethods = \"None\"", "line": 21, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -12660,7 +12665,7 @@
       {"kind": "method", "name": "*Service.CompositionService", "signature": "func() (*schemas.CompositionService, error)", "line": 412, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Service.CreateSession", "signature": "func(username, password string) (*schemas.AuthToken, error)", "line": 568, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::login"},
       {"kind": "method", "name": "*Service.DeleteSession", "signature": "func(url string) error", "line": 573, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::logout"},
-      {"kind": "method", "name": "*Service.EventService", "signature": "func() (*schemas.EventService, error)", "line": 417, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Service.EventService", "signature": "func() (*schemas.EventService, error)", "line": 417, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::event_service", "evidence": "readonly-118"},
       {"kind": "method", "name": "*Service.Fabrics", "signature": "func() ([]*schemas.Fabric, error)", "line": 422, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Service.Facilities", "signature": "func() ([]*schemas.Facility, error)", "line": 430, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Service.JSONSchemas", "signature": "func() ([]*schemas.JSONSchemaFile, error)", "line": 438, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

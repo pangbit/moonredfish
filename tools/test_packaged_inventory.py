@@ -140,6 +140,13 @@ def check_inventory(output):
     ]
     if "\n".join(thermal_equipment) + "\n" not in output:
         raise SystemExit("Unexpected reported thermal equipment inventory")
+    event_service = [
+        "Event service /redfish/v1/EventService enabled=false retry_attempts=0 retry_interval_s=15 health=Warning",
+        '  formats=["Event",null,"MetricReport"] registries=["Base","DemoOps"] resource_types=["Chassis","Sensor"]',
+        "  declared_event_stream=/redfish/v1/EventService/Events",
+    ]
+    if "\n".join(event_service) + "\n" not in output:
+        raise SystemExit("Unexpected event service capabilities or declared stream URI")
     telemetry_service = [
         "Telemetry service /redfish/v1/TelemetryService enabled=false min_collection_interval=PT5.25S max_reports=8 health=Warning",
         "  declared_metric_reports=/redfish/v1/TelemetryService/Archive/current declared_metric_report_definitions=/redfish/v1/TelemetryService/Policy/definitions",

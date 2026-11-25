@@ -708,6 +708,7 @@ pub async fn Client::drive_volumes(Self, Resource) -> Field[Array[Volume]]
 pub async fn Client::drives(Self, Resource) -> Field[Array[Drive]]
 pub async fn Client::environment_metrics(Self, Resource) -> Field[EnvironmentMetrics]
 pub async fn Client::ethernet_interfaces(Self, Resource) -> Field[Array[EthernetInterface]]
+pub async fn Client::event_service(Self, Resource) -> Field[EventService]
 pub async fn Client::fans(Self, Resource) -> Field[Array[Fan]]
 pub async fn Client::filters(Self, Resource) -> Field[Array[Filter]]
 pub async fn Client::firmware_inventory(Self, Resource) -> Field[Array[SoftwareInventory]]
@@ -728,6 +729,7 @@ pub async fn Client::get_cooling_loop(Self, String) -> CoolingLoop
 pub async fn Client::get_cooling_unit(Self, String) -> CoolingUnit
 pub async fn Client::get_drive_metrics(Self, String) -> DriveMetrics
 pub async fn Client::get_environment_metrics(Self, String) -> EnvironmentMetrics
+pub async fn Client::get_event_service(Self, String) -> EventService
 pub async fn Client::get_external_account_provider(Self, String) -> ExternalAccountProvider
 pub async fn Client::get_filter(Self, String) -> Filter
 pub async fn Client::get_heater(Self, String) -> Heater
@@ -1077,6 +1079,18 @@ pub struct EthernetInterface {
 }
 pub fn EthernetInterface::ipv4_addresses(Self) -> Field[Array[InterfaceAddress]] raise RedfishError
 pub fn EthernetInterface::ipv6_addresses(Self) -> Field[Array[InterfaceAddress]] raise RedfishError
+
+pub struct EventService {
+  resource : Resource
+  service_enabled : Field[Bool]
+  delivery_retry_attempts : Field[Int64]
+  delivery_retry_interval_seconds : Field[Int64]
+  event_format_types : Field[Array[Field[String]]]
+  registry_prefixes : Field[Array[Field[String]]]
+  resource_types : Field[Array[Field[String]]]
+  server_sent_event_uri : Field[String]
+  status : Field[Health]
+}
 
 pub struct ExternalAccountProvider {
   resource : Resource
@@ -1818,6 +1832,7 @@ pub fn Resource::drive_measurements(Self) -> DriveMeasurements
 pub fn Resource::drive_metrics(Self) -> DriveMetrics raise RedfishError
 pub fn Resource::environment_metrics(Self) -> EnvironmentMetrics raise RedfishError
 pub fn Resource::ethernet_interface(Self) -> EthernetInterface raise RedfishError
+pub fn Resource::event_service(Self) -> EventService raise RedfishError
 pub fn Resource::external_account_provider(Self) -> ExternalAccountProvider raise RedfishError
 pub fn Resource::fan(Self) -> Fan raise RedfishError
 pub fn Resource::fan_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError

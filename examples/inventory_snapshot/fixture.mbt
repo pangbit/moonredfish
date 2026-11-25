@@ -10,6 +10,7 @@ fn collection(uris : Array[String]) -> Json {
 
 ///|
 fn inventory_snapshot() -> Map[String, Json] {
+  let event_service = "/redfish/v1/EventService"
   let telemetry = "/redfish/v1/TelemetryService"
   let reports = telemetry + "/Archive/current"
   let report_defs = telemetry + "/Policy/definitions"
@@ -234,7 +235,19 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Systems": link(systems),
         "Chassis": link(chassis),
         "ThermalEquipment": link(equipment),
+        "EventService": link(event_service),
         "TelemetryService": link(telemetry),
+      },
+    ),
+    (
+      event_service,
+      {
+        "Id": "event", "ServiceEnabled": false,
+        "DeliveryRetryAttempts": 0, "DeliveryRetryIntervalSeconds": 15,
+        "EventFormatTypes": ["Event", null, "MetricReport"],
+        "RegistryPrefixes": ["Base", "DemoOps"], "ResourceTypes": ["Chassis", "Sensor"],
+        "ServerSentEventUri": Json::string(event_service + "/Events"),
+        "Status": { "State": "Disabled", "Health": "Warning" },
       },
     ),
     (

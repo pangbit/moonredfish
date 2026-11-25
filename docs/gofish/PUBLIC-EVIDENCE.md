@@ -1466,6 +1466,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestExplicitLegacyMetricVa
 python3 tools/test_packaged_inventory.py
 ```
 
+## Service root event capabilities
+
+[Redfish EventService v1.12.0](https://redfish.dmtf.org/schemas/v1/EventService.v1_12_0.json)
+defines the advertised event formats, registry/resource filters, retries and
+SSE endpoint. Both readers retain the reported false flag, zero retries,
+15-second interval and `Warning` health, and do not connect to an event
+stream, inspect subscriptions, send events or contact a destination.
+MoonRedfish preserves null entries separately from empty names; the pinned
+GoFish string arrays project null entries to empty names.
+[GoFish v0.27.0 Service.EventService](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/serviceroot.go#L416-L420)
+
+```sh
+moon test event_service_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestServiceRootEventCapabilities$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

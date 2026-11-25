@@ -592,6 +592,16 @@ separate; a missing or null link never falls back to another field.
 指针不互相代替，缺失或空值时不访问任何地址。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#legacy-metric-value-definition-links)
 
+`client.event_service(root)` reads the advertised event-service capabilities:
+reported format names, registry prefixes, resource types, retry settings and
+status. The SSE endpoint is a declared address only. An absent format list is
+not filled in by the inventory reader. No event stream is opened, no target
+is contacted, and no subscriptions or test events are read or changed.
+
+`client.event_service(root)` 只读服务根声明的事件能力、重试设置和状态。SSE 地址仅显示，
+不建立连接、不访问目标，不读取或改动订阅，也不发送测试事件。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#service-root-event-capabilities)
+
 A service-wide thermal equipment summary can be obtained with
 `client.thermal_equipment(root)` when the service root declares it.
 This reports equipment health and the declared cooling-loop redundancy
