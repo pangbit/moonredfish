@@ -164,3 +164,43 @@ pub async fn PowerDomain::managing_managers(
     Resource::manager_info,
   )
 }
+
+///|
+/// Returns managers this manager explicitly describes as managed.
+pub fn ManagerInfo::managed_manager_uris(
+  self : ManagerInfo,
+) -> Field[Array[String]] raise RedfishError {
+  manager_inventory_link_uris(self.resource, "ManagerForManagers")
+}
+
+///|
+/// Reads only the managers in the declared managed array.
+pub async fn ManagerInfo::managed_managers(
+  self : ManagerInfo,
+  client : Client,
+) -> TypedCollection[ManagerInfo] {
+  client.get_objects(
+    self.managed_manager_uris().value().unwrap_or([]),
+    Resource::manager_info,
+  )
+}
+
+///|
+/// Returns the distinct managers responsible for managing this manager.
+pub fn ManagerInfo::managing_manager_uris(
+  self : ManagerInfo,
+) -> Field[Array[String]] raise RedfishError {
+  manager_inventory_link_uris(self.resource, "ManagedBy")
+}
+
+///|
+/// Reads only the declared managing peers without continuing through them.
+pub async fn ManagerInfo::managing_managers(
+  self : ManagerInfo,
+  client : Client,
+) -> TypedCollection[ManagerInfo] {
+  client.get_objects(
+    self.managing_manager_uris().value().unwrap_or([]),
+    Resource::manager_info,
+  )
+}

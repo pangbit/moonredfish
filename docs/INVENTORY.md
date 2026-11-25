@@ -1093,6 +1093,16 @@ role without opening the provider again.
 声明目标不可读保留错误；快照仅显示地址，不重复查询管理器。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-redfish-service-provider)
 
+A manager's `managed_manager_uris()` and
+`managing_manager_uris()` are separate arrays. The corresponding
+explicit summary reads visit only the named peers, without following
+their own links or inferring a reciprocal relationship.
+The snapshot shows only declared peer addresses.
+
+管理器声明的被管理方、管理方各自独立，只显式读取对应摘要，不递归或反推双向关系。
+快照仅显示明示的同类资源地址。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#manager-managed-and-managing-peers)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

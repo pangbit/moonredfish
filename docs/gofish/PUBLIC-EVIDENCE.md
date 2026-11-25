@@ -2824,6 +2824,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ServiceRootDeclaredPr
 python3 tools/test_packaged_inventory.py
 ```
 
+## Manager managed and managing peers
+
+[DMTF Manager v1.24.0](https://redfish.dmtf.org/schemas/v1/Manager.v1_24_0.json)
+defines independent `ManagerForManagers` and `ManagedBy` link arrays.
+MoonRedfish and the [pinned GoFish readers](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/manager.go#L781-L800)
+retain available order and a middle 404 by full URI. The fixture has a
+back reference and an omitted reverse declaration; neither changes the
+requested traversal or implies a reciprocal link. No system, diagnosis,
+session or manager action is accessed. The snapshot prints the two roles
+separately from the manager collection.
+
+```sh
+moon test manager_peer_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestManager(SeparateManagedAndManagingPeers|PeersDoNotFallbackToOtherRoles)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

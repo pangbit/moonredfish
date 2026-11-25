@@ -1555,8 +1555,12 @@ pub fn ManagerInfo::containing_chassis_uri(Self) -> Field[String] raise RedfishE
 pub async fn ManagerInfo::diagnostic_data(Self, Client) -> Field[ManagerDiagnosticData]
 pub async fn ManagerInfo::managed_chassis(Self, Client) -> TypedCollection[ChassisInfo]
 pub fn ManagerInfo::managed_chassis_uris(Self) -> Field[Array[String]] raise RedfishError
+pub fn ManagerInfo::managed_manager_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn ManagerInfo::managed_managers(Self, Client) -> TypedCollection[Self]
 pub fn ManagerInfo::managed_system_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn ManagerInfo::managed_systems(Self, Client) -> TypedCollection[SystemInfo]
+pub fn ManagerInfo::managing_manager_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn ManagerInfo::managing_managers(Self, Client) -> TypedCollection[Self]
 pub fn ManagerInfo::software_image_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn ManagerInfo::software_images(Self, Client) -> TypedCollection[SoftwareInventory]
 

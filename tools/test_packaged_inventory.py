@@ -138,6 +138,15 @@ def check_inventory(output):
         or output.count("  Declared managing manager ") != 2
     ):
         raise SystemExit("Unexpected per-resource managing declarations")
+    manager_peers = [
+        line for line in output.splitlines()
+        if line.startswith("Declared manager ") and (" managed peer " in line or " managing peer " in line)
+    ]
+    if manager_peers != [
+        "Declared manager /redfish/v1/Managers/demo managed peer /redfish/v1/Managers/managed-peer",
+        "Declared manager /redfish/v1/Managers/demo managing peer /redfish/v1/Managers/managing-peer",
+    ]:
+        raise SystemExit("Unexpected manager peer roles or inferred relationship")
     manager_firmware = [
         line for line in output.splitlines()
         if (line.startswith("Manager ") and " active firmware " in line)

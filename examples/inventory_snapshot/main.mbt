@@ -714,6 +714,16 @@ async fn main {
           println("Manager \{manager.resource.uri} located in chassis \{path}")
         Missing | Null => ()
       }
+      print_declared_role_uris(
+        "",
+        "manager \{manager.resource.uri} managed peer",
+        () => manager.managed_manager_uris(),
+      )
+      print_declared_role_uris(
+        "",
+        "manager \{manager.resource.uri} managing peer",
+        () => manager.managing_manager_uris(),
+      )
       try manager.active_software_image(client) catch {
         error =>
           println(
