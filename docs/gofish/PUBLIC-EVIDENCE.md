@@ -2664,6 +2664,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorage(DeclaredEnclos
 python3 tools/test_packaged_inventory.py
 ```
 
+## Declared storage system catalog and roles
+
+[DMTF ServiceRoot v1.19.0](https://redfish.dmtf.org/schemas/v1/ServiceRoot.v1_19_0.json)
+defines an advertised `StorageSystems` collection for storage servers.
+MoonRedfish and the pinned
+[GoFish getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/serviceroot.go#L531-L538)
+read that collection and preserve order through continuation and a middle
+member 404. `HostingRoles` is read as reported, including an unknown role.
+The DMTF collection expects a `StorageServer` role; this read view exposes
+missing/null/empty rather than inventing it or removing that member.
+No generic Systems, Swordfish services, or subordinate Storage is read.
+
+```sh
+moon test storage_system_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(DeclaredStorageSystemCatalogAndRoles|StorageSystemsCatalogDoesNotFallback)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

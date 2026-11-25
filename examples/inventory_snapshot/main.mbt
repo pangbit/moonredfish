@@ -1065,6 +1065,21 @@ async fn main {
     }
     Missing | Null => ()
   }
+  for storage_system in readable(client.list_storage_systems(root)) {
+    let roles = try storage_system.hosting_roles() catch {
+      error => inventory_error(error)
+    } noraise {
+      Value(entries) =>
+        "[" +
+        entries.map(entry => Json::string(entry).stringify()).join(",") +
+        "]"
+      Missing => "not reported"
+      Null => "null"
+    }
+    println(
+      "Storage system \{storage_system.resource.uri} roles=\{roles} health=\{reported_health(storage_system.status)}",
+    )
+  }
   for storage_service in readable(client.list_storage_services(root)) {
     let rollup = match storage_service.status {
       Value(health) => reported(health.health_rollup)

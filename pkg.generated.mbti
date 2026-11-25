@@ -870,6 +870,7 @@ pub async fn Client::list_referenced_tasks(Self, String) -> TypedCollection[Task
 pub async fn Client::list_referenced_virtual_media(Self, String) -> TypedCollection[VirtualMedia]
 pub async fn Client::list_software_inventory(Self, Resource) -> TypedCollection[SoftwareInventory]
 pub async fn Client::list_storage_services(Self, Resource) -> TypedCollection[StorageService]
+pub async fn Client::list_storage_systems(Self, Resource) -> TypedCollection[SystemInfo]
 pub async fn Client::list_systems(Self, Resource) -> TypedCollection[SystemInfo]
 pub async fn Client::log_entries(Self, Resource) -> Field[Array[LogEntry]]
 pub async fn Client::log_services(Self, Resource) -> Field[Array[LogService]]
@@ -2657,6 +2658,7 @@ pub struct SystemInfo {
   total_persistent_memory_gib : Field[Double]
 }
 pub fn SystemInfo::chassis_links(Self) -> Field[Array[String]] raise RedfishError
+pub fn SystemInfo::hosting_roles(Self) -> Field[Array[String]] raise RedfishError
 pub fn SystemInfo::managing_manager_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn SystemInfo::managing_managers(Self, Client) -> TypedCollection[ManagerInfo]
 pub async fn SystemInfo::memory(Self, Client) -> TypedCollection[Memory]

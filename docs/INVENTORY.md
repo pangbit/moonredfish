@@ -990,6 +990,18 @@ on either target. The snapshot prints the declarations separately.
 不枚举根 `StorageSystems`、读取 NVMe 发现，或沿链接打开下级清单。示例分别显示声明。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#storage-enclosures-and-hosting-systems)
 
+`client.list_storage_systems(root)` reads the explicitly advertised
+storage-server collection rather than filtering `Systems` or querying
+`StorageServices`. `system.hosting_roles()` preserves the reported
+order, spelling, and missing/null/empty distinctions. The model does not
+invent `StorageServer` when the service fails to report it and does not
+visit a listed system's storage. The snapshot has a separately labeled
+storage-server summary.
+
+根 `StorageSystems` 只按服务声明读取，不筛选普通系统或合并 `StorageServices`。
+宿主角色保留顺序、原值和缺失/空状态，不补 `StorageServer`，也不访问该系统的下级存储。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-storage-system-catalog-and-roles)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

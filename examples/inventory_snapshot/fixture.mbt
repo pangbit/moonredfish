@@ -934,7 +934,7 @@ fn inventory_snapshot() -> Map[String, Json] {
     (reservoir_filters, collection([reservoir_filters + "/B", reservoir_filters + "/unavailable"])),
     (reservoir_filters + "/B", { "Id": "B", "ServiceHours": 0, "DeltaLiquidPressurekPa": { "Reading": 0.25 } }),
     (storage_systems, collection([storage_host])),
-    (storage_host, { "Id": "host", "Model": "Demo storage host", "Status": { "Health": "OK" } }),
+    (storage_host, { "Id": "host", "Model": "Demo storage host", "HostingRoles": ["StorageServer", "VendorStorage"], "Status": { "Health": "OK" } }),
     (systems, collection([systems + "/unavailable", system, peer])),
     (
       system,

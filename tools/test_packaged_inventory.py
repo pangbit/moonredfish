@@ -105,6 +105,9 @@ def check_inventory(output):
     ]
     if "\n".join(facility_lines) + "\n" not in output or "unrequested-outdoor-sensor" in output:
         raise SystemExit("Unexpected facility summary order, status, environment or partial collection")
+    storage_systems = [line for line in output.splitlines() if line.startswith("Storage system ")]
+    if storage_systems != ['Storage system /redfish/v1/StorageSystems/catalog/host roles=["StorageServer","VendorStorage"] health=OK']:
+        raise SystemExit("Unexpected storage system catalog or reported hosting roles")
     manager_inventory = [
         "Manager /redfish/v1/Managers/demo manages system /redfish/v1/Systems/node",
         "Manager /redfish/v1/Managers/demo manages chassis /redfish/v1/Chassis/rack",
