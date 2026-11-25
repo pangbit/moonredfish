@@ -109,17 +109,41 @@ moon run examples/offline --target native
 示例继续读取可用系统的硬件和可用机箱的进风温度，再沿机箱链接读取两页合成事件日志。
 一个条目缺失时，仍会显示告警与恢复记录的创建时间、级别和摘要。
 
-如果需要定位 DIMM 的缺页，请保留传给 `Client::from_inventory` 的完整原始映射，并保持其内容不变。
-[缺页示例](examples/inventory_snapshot/continuation_wbtest.mbt) 先检查 Memory 集合起始 URI 对应的
-404，再沿映射中已声明的 `next_link` 找到缺少的页，全程无需再发 GET。仅凭实时 SDK 错误或部分响应记录，
-无法确定失败的续页 URI。
+定位 DIMM 缺页时，可调用 `system.memory_with_page_diagnostic(client)`。它返回原部分清单和可选
+诊断，给出失败页的页码、不带查询串的路径和原因；成员失败仍保留在原结果中，不增加请求。
+若需恢复包含不透明游标的精确续页 URI，可参考
+[缺页示例](examples/inventory_snapshot/continuation_wbtest.mbt)，离线追踪传给
+`Client::from_inventory` 的完整未修改映射。
 
-依赖已缓存时，在源码目录运行 `python3 tools/test_packaged_inventory.py`。该命令从本地 ZIP 解出示例和 SDK，
-在独立的调用方模块中运行清单程序和缺页测试。
+### 读取已保存的归档
 
-用 `python3 tools/test_packaged_inventory.py --drive-diff` 可在仓外比对同一存储子系统的
-两份合成快照。示例按完整 URI 区分撤销声明、仍被声明但返回 404 的盘，以及同名同局部 Id 的新增盘。
-[快照比对与判读边界](docs/INVENTORY.md#comparing-drive-snapshots)
+```sh
+moon run examples/inventory_snapshot --frozen --target native -- --archive snapshot.json --json
+```
+
+只读所选本地文件，不连接设备。归档可查看 CPU/DIMM、RAID 成员与专用热备，以及机箱健康和
+温度。`--json` 输出脱敏、带版本的结构化报告；省略它则输出文本。`--include-direct-drives`
+单独列出存储子系统自己声明的磁盘，不改变卷的盘角色。缺少响应是「未捕获」，归档中的标准
+错误响应是「不可读」；两者均不等同于设备实际返回 HTTP 404。
+
+脚本可加 `--require-captured`：已尝试的归档读取不完整时保留报告并返回状态码 2。
+未声明的可选链接不算读失败，成功也不代表已覆盖整个服务。
+[归档格式与限制](docs/INVENTORY.md#reading-a-local-inventory-archive)
+
+### 比对两份已保存的归档
+
+```sh
+moon run examples/drive_snapshot_diff --frozen --target native -- --archives earlier.json later.json --volume /redfish/v1/Storage/catalog/B/Luns/primary --json
+```
+
+两份归档应来自同一个服务，并使用相同的调用方标签。要比对存储子系统磁盘而不是卷角色，
+去掉 `--volume` 并传入已知的 Storage URI。报告分别记录声明变化和捕获状态；角色未报告时
+不推断移除，也不推断物理换盘。可同样加 `--require-captured`，在选定比较不完整时保留输出并返回
+状态码 2。[比对格式与判读边界](docs/INVENTORY.md#comparing-drive-snapshots)
+
+依赖已缓存时，可运行 `python3 tools/test_packaged_inventory.py` 和
+`python3 tools/test_packaged_inventory.py --drive-diff`。这两个命令会用本地 ZIP 在独立调用方
+模块验证合成快照和实际文件入口，不会访问设备。
 
 使用 `moon add pangbit/moonredfish@0.1.0` 安装 0.1.0，在调用方的 `moon.pkg` 中
 导入 `pangbit/moonredfish`。
@@ -213,8 +237,9 @@ HTTP 错误、正文/页数/时间限制、不可信证书、主机名不匹配�
 该脚本的所有凭据与设备信息均为合成数据。脚本不访问真实设备或外部测试服务。
 请通过 Python 脚本运行，不要单独启动 `examples/integration`。
 
-SDK 审阅工作流在 Linux x86_64 和 macOS arm64 上检查并构建 native 代码，运行内存中的
-系统发现、清单快照和 DIMM 分页测试，再在独立的调用方模块中验证包内清单与磁盘成员比对示例。
+SDK 审阅工作流在 Linux x86_64 和 macOS arm64 上检查并构建 native 代码，运行系统发现、
+清单快照、DIMM 分页、处理器、卷成员/专用热备和机箱传感器六份内存测试，再在独立调用方模块
+验证包内清单及存储子系统、卷角色的归档比对。
 远端结果请查看对应提交的工作流记录。
 真实设备互通、其他平台和 Redfish 完整符合性均需独立验证。
 
