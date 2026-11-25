@@ -818,6 +818,16 @@ from its existing chassis entries rather than walking the hierarchy.
 快照只展示现有机箱的关系声明，不递归读取。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#direct-chassis-enclosure-links)
 
+`chassis.contained_system_uris()` and `chassis.contained_systems(client)`
+read the chassis's own `Links.ComputerSystems` declaration. It describes
+directly contained systems, not every system that names this chassis or
+a child. The snapshot prints it separately from “Declared by system,”
+which indexes the existing `ComputerSystem.Links.Chassis` declarations.
+
+机箱直属系统清单独立读取机箱自身的 `Links.ComputerSystems`，不由系统端的机箱
+声明反推，也不把子机箱的系统并入。快照将两种来源分开显示。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-directly-contained-systems)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

@@ -679,6 +679,8 @@ pub async fn ChassisInfo::child_chassis(Self, Client) -> TypedCollection[Self]
 pub fn ChassisInfo::child_chassis_uris(Self) -> Field[Array[String]] raise RedfishError
 pub fn ChassisInfo::contained_manager_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn ChassisInfo::contained_managers(Self, Client) -> TypedCollection[ManagerInfo]
+pub fn ChassisInfo::contained_system_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn ChassisInfo::contained_systems(Self, Client) -> TypedCollection[SystemInfo]
 pub fn ChassisInfo::cooling_unit_links(Self) -> Field[Array[String]] raise RedfishError
 pub async fn ChassisInfo::cooling_units(Self, Client) -> TypedCollection[CoolingUnit]
 pub async fn ChassisInfo::leak_detectors(Self, Client) -> TypedCollection[LeakDetector]

@@ -1439,6 +1439,15 @@ async fn main {
         }
       Missing | Null => ()
     }
+    try chassis.contained_system_uris() catch {
+      error => println("  Contained systems " + inventory_error(error))
+    } noraise {
+      Value(paths) =>
+        for path in paths {
+          println("  Declared directly contained system " + path)
+        }
+      Missing | Null => ()
+    }
     print_chassis_cooling_links(chassis, cooling_snapshot)
     try chassis.assembly(client) catch {
       error => println("  Assembly " + inventory_error(error))

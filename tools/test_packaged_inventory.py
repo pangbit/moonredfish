@@ -547,6 +547,14 @@ def check_inventory(output):
         ]
         if placement != expected:
             raise SystemExit(f"Unexpected physical enclosure declarations for {header}")
+    for header in (bay, shared, rack):
+        systems_in_chassis = [
+            line for line in sections[header]
+            if line.startswith("  Declared directly contained system ")
+        ]
+        direct_node = "  Declared directly contained system /redfish/v1/Systems/node"
+        if systems_in_chassis != ([direct_node] if header == rack else []):
+            raise SystemExit(f"Unexpected directly contained systems for {header}")
     assembly = [
         "  Assembly /redfish/v1/Chassis/rack/Parts/catalog reported_count=2",
         "    Part member=0 model=Demo system board part_number=DEMO-B-1 sku=DEMO-BOARD-SKU health=OK",

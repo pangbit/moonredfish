@@ -858,6 +858,11 @@
       "summary": "PUBLIC-EVIDENCE.md#direct-chassis-enclosure-links",
       "review": "../INVENTORY.md",
       "scope": "Direct chassis enclosure parent and children only; no inferred URI prefix, facility, recursion, or mutation"
+    },
+    "readonly-168": {
+      "summary": "PUBLIC-EVIDENCE.md#chassis-directly-contained-systems",
+      "review": "../INVENTORY.md",
+      "scope": "Explicit chassis-side system list only; no reverse association, hierarchy traversal or inferred system"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -883,8 +888,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9667,
-      "P": 1913
+      "U": 9666,
+      "P": 1914
     }
   },
   "files": [
@@ -2882,7 +2887,7 @@
       {"kind": "method", "name": "*Chassis.AutomationNodes", "signature": "func() ([]*AutomationNode, error)", "line": 820, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Chassis.Cables", "signature": "func() ([]*Cable, error)", "line": 825, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Chassis.Certificates", "signature": "func() ([]*Certificate, error)", "line": 950, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Chassis.ComputerSystems", "signature": "func() ([]*ComputerSystem, error)", "line": 830, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Chassis.ComputerSystems", "signature": "func() ([]*ComputerSystem, error)", "line": 830, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ChassisInfo.contained_systems and ChassisInfo.contained_system_uris", "evidence": "readonly-168"},
       {"kind": "method", "name": "*Chassis.ConnectedCoolingLoops", "signature": "func() ([]*CoolingLoop, error)", "line": 835, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Chassis.ContainedBy", "signature": "func() (*Chassis, error)", "line": 840, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ChassisInfo.parent_chassis and ChassisInfo.parent_chassis_uri", "evidence": "readonly-167"},
       {"kind": "method", "name": "*Chassis.Contains", "signature": "func() ([]*Chassis, error)", "line": 848, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ChassisInfo.child_chassis and ChassisInfo.child_chassis_uris", "evidence": "readonly-167"},

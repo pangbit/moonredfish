@@ -2371,6 +2371,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestChassis(DeclaredDirect
 python3 tools/test_packaged_inventory.py
 ```
 
+## Chassis directly contained systems
+
+[DMTF Chassis v1.27.0](https://redfish.dmtf.org/schemas/v1/Chassis.v1_27_0.json)
+describes systems directly contained in the declaring chassis.
+[DMTF ComputerSystem v1.25.0](https://redfish.dmtf.org/schemas/v1/ComputerSystem.v1_25_0.json)
+describes physical chassis associations from the system side; those are
+not a replacement for the chassis's own list. MoonRedfish and the pinned
+[GoFish chassis getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/chassis.go#L829-L833)
+read only declared systems, keep their order and report a 404 by full URI.
+No child, related system or reverse association is followed. The snapshot
+labels direct enclosure and declarations sourced from each system
+separately, with no extra read.
+
+```sh
+moon test chassis_contained_systems_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestChassis(DirectlyContainedSystems|AbsentSystemsDoNotOpenChildren)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

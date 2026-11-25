@@ -40,3 +40,25 @@ pub async fn ChassisInfo::child_chassis(
     Resource::chassis_info,
   )
 }
+
+///|
+/// Returns the systems this chassis explicitly declares as directly contained.
+pub fn ChassisInfo::contained_system_uris(
+  self : ChassisInfo,
+) -> Field[Array[String]] raise RedfishError {
+  nested_field(self.resource.json, "Links", "ComputerSystems", value => {
+    typed_collection_array(value).map(link_uri)
+  })
+}
+
+///|
+/// Reads only the declared systems; does not infer a list from system or child links.
+pub async fn ChassisInfo::contained_systems(
+  self : ChassisInfo,
+  client : Client,
+) -> TypedCollection[SystemInfo] {
+  client.get_objects(
+    self.contained_system_uris().value().unwrap_or([]),
+    Resource::system_info,
+  )
+}
