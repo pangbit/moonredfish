@@ -2002,6 +2002,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestNetworkFunction(Declar
 python3 tools/test_packaged_inventory.py
 ```
 
+## Physical port reported metrics
+
+[DMTF PortMetrics v1.8.1](https://redfish.dmtf.org/schemas/v1/PortMetrics.v1_8_1.json)
+defines nullable integer receive/transmit byte and error totals per port.
+MoonRedfish and [GoFish v0.27.0 Port.Metrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/port.go#L746-L749)
+follow its explicit Metrics declaration and can use provided expanded
+data once. The paired 64-bit fixture keeps `9007199254740993` RX bytes
+distinct from `9007199254740992` TX bytes. Zero means a reported zero;
+MoonRedfish preserves null and omitted values separately. Nested protocol
+metrics are not included in this view. Neither reader fetches the port's
+interfaces, other owner metrics or any reset target.
+
+```sh
+moon test port_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^(TestDeclaredPhysicalPortMetrics|TestPhysicalPortInlineMetrics)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

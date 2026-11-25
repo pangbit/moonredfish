@@ -1264,6 +1264,21 @@ async fn main {
           Missing | Null => ()
         }
       }
+      for port in readable(adapter.ports(client)) {
+        try port.metrics(client) catch {
+          error => println("  Physical port metrics " + inventory_error(error))
+        } noraise {
+          Value(metrics) => {
+            println(
+              "  Physical port metrics \{metrics.resource.uri} link=\{reported(port.link_status)} speed_Gbps=\{reported(port.current_speed_gbps)}",
+            )
+            println(
+              "    rx_bytes=\{reported(metrics.rx_bytes)} tx_bytes=\{reported(metrics.tx_bytes)} rx_errors=\{reported(metrics.rx_errors)} tx_errors=\{reported(metrics.tx_errors)}",
+            )
+          }
+          Missing | Null => ()
+        }
+      }
       print_component_assembly("Network adapter assembly", "  ", async fn() {
         adapter.assembly(client)
       })

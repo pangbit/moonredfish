@@ -1486,6 +1486,16 @@ does not follow the port or run a reset.
 协议专有指标仍保留原文，不访问端口、不执行重置。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#network-function-reported-metrics)
 
+`port.metrics(client)` reads the selected port's declared metrics, separate
+from adapter and function totals. Its exact receive/transmit byte and error
+counts describe what that port reports since reset. The reader does not
+convert speed to traffic, open interface/protocol-specific resources or
+reset the counters.
+
+`port.metrics(client)` 只读取该端口明示的收发字节和错误计数，独立于网卡及功能总量。
+不按链路速率推算流量，不访问接口或协议资源，不执行重置。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#physical-port-reported-metrics)
+
 | Client method / 方法 | Explicit owner link / 显式来源链接 |
 | --- | --- |
 | `storage(system)` | ComputerSystem.Storage collection |

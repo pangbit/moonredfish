@@ -758,6 +758,11 @@
       "summary": "PUBLIC-EVIDENCE.md#network-function-reported-metrics",
       "review": "../INVENTORY.md",
       "scope": "Explicit function metrics: generic traffic and queue observations only. No protocol-specific metrics decode, port traversal, inference, controls or resets."
+    },
+    "readonly-148": {
+      "summary": "PUBLIC-EVIDENCE.md#physical-port-reported-metrics",
+      "review": "../INVENTORY.md",
+      "scope": "Read selected port's explicit receive/transmit byte and error counters, without nested protocol fields, interface traversal or resets."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -783,8 +788,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9782,
-      "P": 1798
+      "U": 9775,
+      "P": 1805
     }
   },
   "files": [
@@ -8418,7 +8423,7 @@
       {"kind": "method", "name": "*Port.ConnectedSwitches", "signature": "func() ([]*Switch, error)", "line": 732, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Port.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 742, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Port.EthernetInterfaces", "signature": "func() ([]*EthernetInterface, error)", "line": 737, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Port::ethernet_interface_links and Client::get_objects", "evidence": "readonly-53"},
-      {"kind": "method", "name": "*Port.Metrics", "signature": "func() (*PortMetrics, error)", "line": 747, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Port.Metrics", "signature": "func() (*PortMetrics, error)", "line": 747, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Port.metrics", "evidence": "readonly-148"},
       {"kind": "method", "name": "*Port.Reset", "signature": "func(resetType ResetType) (*TaskMonitorInfo, error)", "line": 686, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Port.ResetPPB", "signature": "func() (*TaskMonitorInfo, error)", "line": 698, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Port.UnmarshalJSON", "signature": "func(b []byte) error", "line": 602, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -8693,7 +8698,7 @@
       {"kind": "const", "name": "WLANAccessPointLLDPSystemCapabilities", "signature": "LLDPSystemCapabilities = \"WLANAccessPoint\"", "line": 171, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "WakeOnLANSupportedEthernetCapabilities", "signature": "SupportedEthernetCapabilities = \"WakeOnLAN\"", "line": 345, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/portmetrics.go", "package": "schemas", "sha256": "4ab97d0be6e371a6b3ef437bc51079c8cf75ba02e372cc2ab34f6bc42d9946ec", "schema": "http://redfish.dmtf.org/schemas/v1/PortMetrics.v1_8_1.json", "release": "2025.3", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/portmetrics.go", "package": "schemas", "sha256": "4ab97d0be6e371a6b3ef437bc51079c8cf75ba02e372cc2ab34f6bc42d9946ec", "schema": "http://redfish.dmtf.org/schemas/v1/PortMetrics.v1_8_1.json", "release": "2025.3", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*PortMetrics.ResetMetrics", "signature": "func() (*TaskMonitorInfo, error)", "line": 126, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PortMetrics.UnmarshalJSON", "signature": "func(b []byte) error", "line": 88, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "type", "name": "GenZPortMetrics", "signature": "struct", "line": 224, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -8708,7 +8713,7 @@
       {"kind": "field", "name": "GenZPortMetrics.RXStompedECRC", "signature": "*int `json:\",omitempty\"`", "line": 256, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "GenZPortMetrics.ReceivedECN", "signature": "*int `json:\",omitempty\"`", "line": 259, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "GenZPortMetrics.TXStompedECRC", "signature": "*int `json:\",omitempty\"`", "line": 262, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "function", "name": "GetPortMetrics", "signature": "func(c Client, uri string) (*PortMetrics, error)", "line": 112, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "function", "name": "GetPortMetrics", "signature": "func(c Client, uri string) (*PortMetrics, error)", "line": 112, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client.get_port_metrics", "evidence": "readonly-148"},
       {"kind": "function", "name": "ListReferencedPortMetricss", "signature": "func(c Client, link string) ([]*PortMetrics, error)", "line": 118, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "type", "name": "Networking", "signature": "struct", "line": 268, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Networking.RDMAProtectionErrors", "signature": "*int `json:\",omitempty\"`", "line": 273, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -8745,7 +8750,7 @@
       {"kind": "field", "name": "Networking.TXPauseXONFrames", "signature": "*int `json:\",omitempty\"`", "line": 431, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Networking.TXSingleCollisions", "signature": "*int `json:\",omitempty\"`", "line": 436, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Networking.TXUnicastFrames", "signature": "*int `json:\",omitempty\"`", "line": 442, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "PortMetrics", "signature": "struct", "line": 16, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "PortMetrics", "signature": "struct", "line": 16, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortMetrics (selected physical port byte and error counts)", "evidence": "readonly-148"},
       {"kind": "field", "name": "PortMetrics.CXL", "signature": "PortMetricsCXL", "line": 21, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "embed", "name": "PortMetrics.Entity", "signature": "Entity", "line": 17, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "PortMetrics.FibreChannel", "signature": "PortMetricsFibreChannel", "line": 26, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -8756,11 +8761,11 @@
       {"kind": "field", "name": "PortMetrics.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 42, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PortMetrics.PCIeErrors", "signature": "PCIeErrors", "line": 46, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PortMetrics.PCIeMetrics", "signature": "PCIeMetrics", "line": 50, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PortMetrics.RXBytes", "signature": "*int `json:\",omitempty\"`", "line": 56, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PortMetrics.RXErrors", "signature": "*int `json:\",omitempty\"`", "line": 61, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "PortMetrics.RXBytes", "signature": "*int `json:\",omitempty\"`", "line": 56, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortMetrics.rx_bytes", "evidence": "readonly-148"},
+      {"kind": "field", "name": "PortMetrics.RXErrors", "signature": "*int `json:\",omitempty\"`", "line": 61, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortMetrics.rx_errors", "evidence": "readonly-148"},
       {"kind": "field", "name": "PortMetrics.SAS", "signature": "[]SAS", "line": 66, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PortMetrics.TXBytes", "signature": "*int `json:\",omitempty\"`", "line": 72, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PortMetrics.TXErrors", "signature": "*int `json:\",omitempty\"`", "line": 77, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "PortMetrics.TXBytes", "signature": "*int `json:\",omitempty\"`", "line": 72, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortMetrics.tx_bytes", "evidence": "readonly-148"},
+      {"kind": "field", "name": "PortMetrics.TXErrors", "signature": "*int `json:\",omitempty\"`", "line": 77, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortMetrics.tx_errors", "evidence": "readonly-148"},
       {"kind": "field", "name": "PortMetrics.Transceivers", "signature": "[]Transceiver", "line": 82, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "PortMetricsCXL", "signature": "struct", "line": 135, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PortMetricsCXL.BackpressureAveragePercentage", "signature": "int", "line": 140, "state": "U", "acceptance": "A-API,A-DATA"},

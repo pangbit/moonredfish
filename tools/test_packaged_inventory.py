@@ -88,6 +88,8 @@ def check_inventory(output):
         "      rx_queue_depth_percent=13.25 tx_queue_depth_percent=0 rx_queues_full=0 tx_queues_full=null rx_queues_empty=false tx_queues_empty=not reported",
         "  Network device function /redfish/v1/Chassis/rack/NetworkAdapters/0/Functions/1 technology=VendorTransport device_enabled=null health=not reported",
         "    capabilities=not reported virtual_functions_enabled=not reported max_virtual_functions=0",
+        "  Physical port metrics /redfish/v1/Chassis/rack/NetworkAdapters/0/Ports/0/Telemetry/wire link=LinkUp speed_Gbps=25",
+        "    rx_bytes=262144 tx_bytes=131072 rx_errors=0 tx_errors=null",
     ]
     if "\n".join(adapter_metrics) + "\n" not in output:
         raise SystemExit("Unexpected reported adapter, host bus or NC-SI metrics")

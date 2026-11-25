@@ -774,6 +774,7 @@ pub async fn Client::get_network_device_function_metrics(Self, String) -> Networ
 pub async fn[T] Client::get_objects(Self, Array[String], (Resource) -> T raise RedfishError) -> TypedCollection[T]
 pub async fn Client::get_outlet(Self, String) -> Outlet
 pub async fn Client::get_outlet_group(Self, String) -> OutletGroup
+pub async fn Client::get_port_metrics(Self, String) -> PortMetrics
 pub async fn Client::get_power_distribution(Self, String) -> PowerDistribution
 pub async fn Client::get_power_distribution_metrics(Self, String) -> PowerDistributionMetrics
 pub async fn Client::get_power_equipment(Self, String) -> PowerEquipment
@@ -1781,6 +1782,15 @@ pub struct Port {
   current_speed_gbps : Field[Double]
 }
 pub fn Port::ethernet_interface_links(Self) -> Field[Array[String]] raise RedfishError
+pub async fn Port::metrics(Self, Client) -> Field[PortMetrics]
+
+pub struct PortMetrics {
+  resource : Resource
+  rx_bytes : Field[Int64]
+  tx_bytes : Field[Int64]
+  rx_errors : Field[Int64]
+  tx_errors : Field[Int64]
+}
 
 pub struct Power {
   resource : Resource
@@ -2077,6 +2087,7 @@ pub fn Resource::outlet_group(Self) -> OutletGroup raise RedfishError
 pub fn Resource::pcie_device(Self) -> PCIeDevice raise RedfishError
 pub fn Resource::pcie_function(Self) -> PCIeFunction raise RedfishError
 pub fn Resource::port(Self) -> Port raise RedfishError
+pub fn Resource::port_metrics(Self) -> PortMetrics raise RedfishError
 pub fn Resource::power(Self) -> Power raise RedfishError
 pub fn Resource::power_distribution(Self) -> PowerDistribution raise RedfishError
 pub fn Resource::power_distribution_metrics(Self) -> PowerDistributionMetrics raise RedfishError
