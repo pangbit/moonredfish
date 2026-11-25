@@ -488,6 +488,23 @@ fn print_power_outlets(
 }
 
 ///|
+fn print_power_outlet_groups(
+  inventory : @moonredfish.TypedCollection[@moonredfish.OutletGroup],
+) -> Unit {
+  for group in readable(inventory) {
+    println(
+      "    Outlet group \{group.resource.uri} type=\{reported(group.group_type)} health=\{reported_health(group.status)}",
+    )
+    for uri in group.outlet_links.value().unwrap_or([]) {
+      println("      Declared member outlet " + uri)
+    }
+    for uri in group.group_links.value().unwrap_or([]) {
+      println("      Declared member outlet group " + uri)
+    }
+  }
+}
+
+///|
 async fn print_distribution_inventory(
   client : @moonredfish.Client,
   category : String,
@@ -516,6 +533,7 @@ async fn print_distribution_inventory(
     print_power_circuits("Feeders", item.feeders(client))
     print_power_circuits("Subfeeds", item.subfeeds(client))
     print_power_outlets(item.outlets(client))
+    print_power_outlet_groups(item.outlet_groups(client))
   }
 }
 

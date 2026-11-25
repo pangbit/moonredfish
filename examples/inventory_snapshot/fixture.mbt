@@ -25,6 +25,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let rack_mains = rack_pdus + "/B/Inputs"
   let rack_branches = rack_pdus + "/B/BranchOutputs"
   let rack_outlets = rack_pdus + "/B/Receptacles"
+  let rack_outlet_groups = rack_pdus + "/B/OutletGroups"
   let floor_pdus = power_equipment + "/Floor"
   let floor_feeders = floor_pdus + "/B/FeederOutputs"
   let floor_subfeeds = floor_pdus + "/B/AuxiliaryOutputs"
@@ -445,6 +446,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Mains": link(rack_mains),
         "Branches": link(rack_branches),
         "Outlets": link(rack_outlets),
+        "OutletGroups": link(rack_outlet_groups),
       },
     ),
     (
@@ -504,6 +506,23 @@ fn inventory_snapshot() -> Map[String, Json] {
       },
     ),
     (rack_outlets + "/A", { "Id":"A", "OutletType":"VendorReceptacle", "RatedCurrentAmps":null }),
+    (
+      rack_outlet_groups,
+      {
+        "Members": [link(rack_outlet_groups + "/B"), link(rack_outlet_groups + "/unavailable")],
+        "Members@odata.nextLink": Json::string(rack_outlet_groups + "?$skiptoken=second"),
+      },
+    ),
+    (rack_outlet_groups + "?$skiptoken=second", collection([rack_outlet_groups + "/A"])),
+    (
+      rack_outlet_groups + "/B",
+      {
+        "Id": "B", "OutletGroupType": "HardwareDefined", "Status": {"Health":"Warning"},
+        "Links": {"Outlets": [link(rack_outlets + "/B"), link(rack_outlets + "/A")],
+          "OutletGroups": [link(rack_outlet_groups + "/outside")]},
+      },
+    ),
+    (rack_outlet_groups + "/A", { "Id": "A", "OutletGroupType": "UserDefined", "Links": {"Outlets": [], "OutletGroups":null} }),
     (rack_pdus + "/A", { "Id": "A", "PowerCapacityVA": null }),
     (
       floor_pdus + "/B",

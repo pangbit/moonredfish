@@ -1706,6 +1706,22 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedOutletMeasurem
 python3 tools/test_packaged_inventory.py
 ```
 
+## Declared outlet group inventory
+
+[Redfish OutletGroup v1.2.0](https://redfish.dmtf.org/schemas/v1/OutletGroup.v1_2_0.json)
+defines outlet and nested-group member declarations separately. Both readers
+retain ordered `HardwareDefined` and `UserDefined` groups and an unavailable
+URI. The MoonRedfish snapshot reports the first group's own `Warning` health,
+two ordered outlet URIs and a separate nested-group URI. No reader expands
+members, follows other collections or operates a group.
+[GoFish v0.27.0 PowerDistribution.OutletGroups](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powerdistribution.go#L367-L374)
+
+```sh
+moon test outlet_group_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestDeclaredOutletGroupMetadata$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

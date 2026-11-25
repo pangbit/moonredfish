@@ -2,11 +2,11 @@
 
 The [item matrix](api-v0.27.0.json) records the exported declarations, source locations
 and candidate states for 253 source files in the pinned GoFish version. Current totals
-are **1679 P / 9,901 U / 0 V**. See the [comparison summary](PUBLIC-EVIDENCE.md) for
+are **1684 P / 9,896 U / 0 V**. See the [comparison summary](PUBLIC-EVIDENCE.md) for
 the measured cases and reproduction commands.
 
 [逐项矩阵](api-v0.27.0.json)记录固定 GoFish 版本 253 个源码文件的公开声明、位置和候选状态。
-当前为 **1679 P / 9,901 U / 0 V**。实测用例和复现命令见[公开验证记录](PUBLIC-EVIDENCE.md)。
+当前为 **1684 P / 9,896 U / 0 V**。实测用例和复现命令见[公开验证记录](PUBLIC-EVIDENCE.md)。
 
 `P` = overlapping subset/candidate; `U` = unmapped gap/unverified. No `V` (verified parity) rows exist.
 `P` 为已有子集/映射候选，`U` 为未映射差距/未验证，当前没有完整对齐的 `V` 项。
@@ -179,7 +179,7 @@ Phase is model/read/support allocation; all mutations require the P4/P5/P6 gate,
 | [schemas/operatingsystem.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/operatingsystem.go) | Redfish | 8 | 7 | 48 | 1 | U | P3 |
 | [schemas/outboundconnection.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/outboundconnection.go) | Redfish | 4 | 7 | 22 | 1 | U | P3 |
 | [schemas/outlet.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/outlet.go) | Redfish | 4 | 10 | 52 | 1 | P | P3 |
-| [schemas/outletgroup.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/outletgroup.go) | Redfish | 2 | 8 | 21 | 1 | U | P3 |
+| [schemas/outletgroup.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/outletgroup.go) | Redfish | 2 | 8 | 21 | 1 | P | P3 |
 | [schemas/pciedevice.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/pciedevice.go) | Redfish | 16 | 13 | 109 | 1 | P | P3 |
 | [schemas/pciefunction.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/pciefunction.go) | Redfish | 4 | 12 | 49 | 1 | P | P3 |
 | [schemas/pcieslots.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/pcieslots.go) | Redfish | 4 | 5 | 24 | 1 | U | P3 |

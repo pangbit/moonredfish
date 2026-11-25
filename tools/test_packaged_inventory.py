@@ -166,6 +166,12 @@ def check_inventory(output):
         "      outlet_measured_V=227.5 measured_A=0 measured_Hz=49.95 measured_W=0 load_percent=null energy_kWh=2.25",
         "    Outlet /redfish/v1/PowerEquipment/site/Rack/B/Receptacles/A receptacle=VendorReceptacle voltage_type=not reported health=not reported",
         "      nominal_voltage=not reported phase_wiring=not reported rated_current_A=null",
+        'failed to retrieve some items: [{"link":"/redfish/v1/PowerEquipment/site/Rack/B/OutletGroups/unavailable","error":"HTTP 404"}]',
+        "    Outlet group /redfish/v1/PowerEquipment/site/Rack/B/OutletGroups/B type=HardwareDefined health=Warning",
+        "      Declared member outlet /redfish/v1/PowerEquipment/site/Rack/B/Receptacles/B",
+        "      Declared member outlet /redfish/v1/PowerEquipment/site/Rack/B/Receptacles/A",
+        "      Declared member outlet group /redfish/v1/PowerEquipment/site/Rack/B/OutletGroups/outside",
+        "    Outlet group /redfish/v1/PowerEquipment/site/Rack/B/OutletGroups/A type=UserDefined health=not reported",
         "  Power distribution /redfish/v1/PowerEquipment/site/Rack/A collection=RackPDUs type=not reported health=not reported",
         "    rated_capacity_VA=null model=not reported firmware=not reported",
         "  Power distribution /redfish/v1/PowerEquipment/site/Floor/B collection=FloorPDUs type=FloorPDU health=not reported",
@@ -531,7 +537,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 29:
+    if missing or output.count("failed to retrieve some items:") != 30:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None

@@ -770,6 +770,7 @@ pub async fn Client::get_metric_definition(Self, String) -> MetricDefinition
 pub async fn Client::get_metric_report_definition(Self, String) -> MetricReportDefinition
 pub async fn[T] Client::get_objects(Self, Array[String], (Resource) -> T raise RedfishError) -> TypedCollection[T]
 pub async fn Client::get_outlet(Self, String) -> Outlet
+pub async fn Client::get_outlet_group(Self, String) -> OutletGroup
 pub async fn Client::get_power_distribution(Self, String) -> PowerDistribution
 pub async fn Client::get_power_distribution_metrics(Self, String) -> PowerDistributionMetrics
 pub async fn Client::get_power_equipment(Self, String) -> PowerEquipment
@@ -1641,6 +1642,14 @@ pub async fn Outlet::branch_circuit(Self, Client) -> Field[Circuit]
 pub fn Outlet::branch_circuit_link(Self) -> Field[String] raise RedfishError
 pub fn Outlet::measurements(Self) -> OutletMeasurements raise RedfishError
 
+pub struct OutletGroup {
+  resource : Resource
+  group_type : Field[String]
+  outlet_links : Field[Array[String]]
+  group_links : Field[Array[String]]
+  status : Field[Health]
+}
+
 pub struct OutletMeasurements {
   voltage_volts : Field[SensorReading]
   current_amps : Field[SensorReading]
@@ -1749,6 +1758,7 @@ pub async fn PowerDistribution::branches(Self, Client) -> TypedCollection[Circui
 pub async fn PowerDistribution::feeders(Self, Client) -> TypedCollection[Circuit]
 pub async fn PowerDistribution::mains(Self, Client) -> TypedCollection[Circuit]
 pub async fn PowerDistribution::metrics(Self, Client) -> Field[PowerDistributionMetrics]
+pub async fn PowerDistribution::outlet_groups(Self, Client) -> TypedCollection[OutletGroup]
 pub async fn PowerDistribution::outlets(Self, Client) -> TypedCollection[Outlet]
 pub async fn PowerDistribution::subfeeds(Self, Client) -> TypedCollection[Circuit]
 
@@ -1999,6 +2009,7 @@ pub fn Resource::metric_report(Self) -> MetricReport raise RedfishError
 pub fn Resource::metric_report_definition(Self) -> MetricReportDefinition raise RedfishError
 pub fn Resource::network_adapter(Self) -> NetworkAdapter raise RedfishError
 pub fn Resource::outlet(Self) -> Outlet raise RedfishError
+pub fn Resource::outlet_group(Self) -> OutletGroup raise RedfishError
 pub fn Resource::pcie_device(Self) -> PCIeDevice raise RedfishError
 pub fn Resource::pcie_function(Self) -> PCIeFunction raise RedfishError
 pub fn Resource::port(Self) -> Port raise RedfishError

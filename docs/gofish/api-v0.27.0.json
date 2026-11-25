@@ -678,6 +678,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-outlet-measurements",
       "review": "../INVENTORY.md",
       "scope": "Local outlet voltage, current, frequency, real power, load and energy excerpts independent of ratings, no source, phase aggregation or control."
+    },
+    "readonly-132": {
+      "summary": "PUBLIC-EVIDENCE.md#declared-outlet-group-inventory",
+      "review": "../INVENTORY.md",
+      "scope": "Advertised outlet group metadata, group type/status and separate local outlet/nested declarations, no nested reads or controls."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -703,8 +708,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9901,
-      "P": 1679
+      "U": 9896,
+      "P": 1684
     }
   },
   "files": [
@@ -7979,17 +7984,17 @@
       {"kind": "const", "name": "SEV1011TYPE23ReceptacleType", "signature": "ReceptacleType = \"SEV_1011_TYPE_23\"", "line": 71, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "VoltageType", "signature": "string", "line": 80, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/outletgroup.go", "package": "schemas", "sha256": "84e4e4d6a468962866ee972609b7041ec3647a1c32cf2032123460c04a7655ba", "schema": "http://redfish.dmtf.org/schemas/v1/OutletGroup.v1_2_0.json", "release": "2024.1", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/outletgroup.go", "package": "schemas", "sha256": "84e4e4d6a468962866ee972609b7041ec3647a1c32cf2032123460c04a7655ba", "schema": "http://redfish.dmtf.org/schemas/v1/OutletGroup.v1_2_0.json", "release": "2024.1", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*OutletGroup.OutletGroups", "signature": "func() ([]*OutletGroup, error)", "line": 205, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*OutletGroup.Outlets", "signature": "func() ([]*Outlet, error)", "line": 210, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*OutletGroup.PowerControl", "signature": "func(powerState OutletPowerState) (*TaskMonitorInfo, error)", "line": 183, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*OutletGroup.ResetMetrics", "signature": "func() (*TaskMonitorInfo, error)", "line": 196, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*OutletGroup.UnmarshalJSON", "signature": "func(b []byte) error", "line": 116, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*OutletGroup.Update", "signature": "func() error", "line": 152, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "function", "name": "GetOutletGroup", "signature": "func(c Client, uri string) (*OutletGroup, error)", "line": 168, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "function", "name": "GetOutletGroup", "signature": "func(c Client, uri string) (*OutletGroup, error)", "line": 168, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::get_outlet_group", "evidence": "readonly-132"},
       {"kind": "const", "name": "HardwareDefinedOutletGroupType", "signature": "OutletGroupType = \"HardwareDefined\"", "line": 19, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "function", "name": "ListReferencedOutletGroups", "signature": "func(c Client, link string) ([]*OutletGroup, error)", "line": 174, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "type", "name": "OutletGroup", "signature": "struct", "line": 27, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "OutletGroup", "signature": "struct", "line": 27, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "OutletGroup", "evidence": "readonly-132"},
       {"kind": "field", "name": "OutletGroup.ConfigurationLocked", "signature": "bool", "line": 34, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "OutletGroup.CreatedBy", "signature": "string", "line": 37, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "OutletGroup.EnergykWh", "signature": "SensorEnergykWhExcerpt", "line": 43, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -7997,7 +8002,7 @@
       {"kind": "field", "name": "OutletGroup.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 45, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "OutletGroup.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 47, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "OutletGroup.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 51, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "OutletGroup.OutletGroupType", "signature": "OutletGroupType", "line": 55, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "OutletGroup.OutletGroupType", "signature": "OutletGroupType", "line": 55, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "OutletGroup.group_type", "evidence": "readonly-132"},
       {"kind": "field", "name": "OutletGroup.PowerControlLocked", "signature": "bool", "line": 61, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "OutletGroup.PowerCycleDelaySeconds", "signature": "*float64 `json:\",omitempty\"`", "line": 65, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "OutletGroup.PowerEnabled", "signature": "bool", "line": 69, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -8009,7 +8014,7 @@
       {"kind": "field", "name": "OutletGroup.PowerStateInTransition", "signature": "bool", "line": 94, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "OutletGroup.PowerWatts", "signature": "SensorPowerExcerpt", "line": 100, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "OutletGroup.RawData", "signature": "[]byte", "line": 112, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "OutletGroup.Status", "signature": "Status", "line": 102, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "OutletGroup.Status", "signature": "Status", "line": 102, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "OutletGroup.status", "evidence": "readonly-132"},
       {"kind": "type", "name": "OutletGroupType", "signature": "string", "line": 14, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "UserDefinedOutletGroupType", "signature": "OutletGroupType = \"UserDefined\"", "line": 22, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
@@ -8866,7 +8871,7 @@
       {"kind": "method", "name": "*PowerDistribution.Mains", "signature": "func() ([]*Circuit, error)", "line": 355, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PowerDistribution::mains", "evidence": "readonly-126"},
       {"kind": "method", "name": "*PowerDistribution.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 334, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerDistribution.Metrics", "signature": "func() (*PowerDistributionMetrics, error)", "line": 363, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PowerDistribution::metrics", "evidence": "readonly-125"},
-      {"kind": "method", "name": "*PowerDistribution.OutletGroups", "signature": "func() ([]*OutletGroup, error)", "line": 368, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*PowerDistribution.OutletGroups", "signature": "func() ([]*OutletGroup, error)", "line": 368, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PowerDistribution::outlet_groups", "evidence": "readonly-132"},
       {"kind": "method", "name": "*PowerDistribution.Outlets", "signature": "func() ([]*Outlet, error)", "line": 376, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PowerDistribution::outlets", "evidence": "readonly-129"},
       {"kind": "method", "name": "*PowerDistribution.PowerSupplies", "signature": "func() ([]*PowerSupply, error)", "line": 384, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerDistribution.Sensors", "signature": "func() ([]*Sensor, error)", "line": 392, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

@@ -722,6 +722,15 @@ readings are not replaced by ratings or derived from polyphase excerpts.
 的读数填补，也不访问传感器或操作插座。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-outlet-measurements)
 
+`unit.outlet_groups(client)` lists the advertised group resources. It shows
+group type, health and separate ordered outlet and nested-group URIs, without
+expanding group membership or deriving group health from outlets. It does not
+operate, reset or reconfigure a group.
+
+插座组只按配电单元声明的清单读取。分别展示组类型、健康、成员插座和下级组 URI，不递归
+展开、不用成员状态代替组健康，也不控制、重置或修改分组。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-outlet-group-inventory)
+
 `client.list_message_registry_files(root)` reads the advertised registry
 locator resources. The registry name and version text, languages and
 colocated, publication and archive locations are shown without selecting a
