@@ -82,12 +82,14 @@ def check_inventory(output):
         'failed to retrieve some items: [{"link":"/redfish/v1/ThermalEquipment/plant/CoolingLoops/unavailable","error":"HTTP 404"}]',
         "  Cooling loop /redfish/v1/ThermalEquipment/plant/CoolingLoops/B type=TCS health=OK",
         "    level_percent=89.5 level_status=OK quality=Warning rated_flow_L_per_min=12.5 rated_pressure_kPa=100",
+        '    supply_equipment=["Demo CDU 2",null,"","Demo CDU 1"] consuming_equipment=["Demo chassis B","Demo chassis A"]',
         'failed to retrieve some items: [{"link":"/redfish/v1/ThermalEquipment/plant/CoolingLoops/B/SupplyPorts/unavailable","error":"HTTP 404"}]',
         "    primary coolant connector /redfish/v1/ThermalEquipment/plant/CoolingLoops/B/SupplyPorts/0 flow_L_per_min=7.25 heat_removed_kW=1.5 health=OK",
         "    primary coolant connector /redfish/v1/ThermalEquipment/plant/CoolingLoops/B/SupplyPorts/1 flow_L_per_min=null heat_removed_kW=not reported health=not reported",
         "    secondary coolant connector /redfish/v1/ThermalEquipment/plant/CoolingLoops/B/ReturnPorts/0 flow_L_per_min=0 heat_removed_kW=null health=Warning",
         "  Cooling loop /redfish/v1/ThermalEquipment/plant/CoolingLoops/A type=RowTCS health=Warning",
         "    level_percent=null level_status=not reported quality=not reported rated_flow_L_per_min=0 rated_pressure_kPa=not reported",
+        "    supply_equipment=not reported consuming_equipment=not reported",
     ]
     if "\n".join(thermal_equipment) + "\n" not in output:
         raise SystemExit("Unexpected reported thermal equipment, loop or connector order")

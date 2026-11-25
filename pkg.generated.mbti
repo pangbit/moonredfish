@@ -906,8 +906,10 @@ pub struct CoolingLoop {
   rated_pressure_kpa : Field[Double]
   status : Field[Health]
 }
+pub fn CoolingLoop::consuming_equipment_name_entries(Self) -> Field[Array[Field[String]]] raise RedfishError
 pub async fn CoolingLoop::primary_coolant_connectors(Self, Client) -> TypedCollection[CoolantConnector]
 pub async fn CoolingLoop::secondary_coolant_connectors(Self, Client) -> TypedCollection[CoolantConnector]
+pub fn CoolingLoop::supply_equipment_name_entries(Self) -> Field[Array[Field[String]]] raise RedfishError
 
 pub struct DHCPv4Configuration {
   json : @json.Json

@@ -14,7 +14,39 @@ pub struct CoolingLoop {
 }
 
 ///|
+fn parse_cooling_equipment_name(
+  value : Json,
+) -> Field[String] raise RedfishError {
+  if value is Null {
+    Null
+  } else {
+    Value(string_value(value))
+  }
+}
+
+///|
+fn parse_cooling_equipment_names(
+  json : Json,
+  property : String,
+) -> Field[Array[Field[String]]] raise RedfishError {
+  read_array(json, property, parse_cooling_equipment_name)
+}
+
+///|
+fn plain_cooling_equipment_names(
+  entries : Field[Array[Field[String]]],
+) -> Field[Array[String]] {
+  match entries {
+    Missing => Missing
+    Null => Null
+    Value(names) => Value(names.map(name => name.value().unwrap_or("")))
+  }
+}
+
+///|
 /// Decodes a loop without following equipment names, sensor or manager sources.
+/// The string arrays match GoFish: a null slot is projected to an empty string.
+/// Use the `*_equipment_name_entries` methods to distinguish them.
 pub fn Resource::cooling_loop(
   self : Resource,
 ) -> CoolingLoop raise RedfishError {
@@ -22,11 +54,11 @@ pub fn Resource::cooling_loop(
   {
     resource: self,
     loop_type: read_field(json, "CoolingLoopType", string_value),
-    supply_equipment_names: read_array(
-      json, "SupplyEquipmentNames", string_value,
+    supply_equipment_names: plain_cooling_equipment_names(
+      parse_cooling_equipment_names(json, "SupplyEquipmentNames"),
     ),
-    consuming_equipment_names: read_array(
-      json, "ConsumingEquipmentNames", string_value,
+    consuming_equipment_names: plain_cooling_equipment_names(
+      parse_cooling_equipment_names(json, "ConsumingEquipmentNames"),
     ),
     coolant_level_percent: read_field(
       json, "CoolantLevelPercent", parse_sensorreading,
@@ -39,6 +71,22 @@ pub fn Resource::cooling_loop(
     rated_pressure_kpa: read_field(json, "RatedPressurekPa", number_value),
     status: read_field(json, "Status", parse_health),
   }
+}
+
+///|
+/// Reads local supply equipment names while preserving explicit null slots.
+pub fn CoolingLoop::supply_equipment_name_entries(
+  self : CoolingLoop,
+) -> Field[Array[Field[String]]] raise RedfishError {
+  parse_cooling_equipment_names(self.resource.json, "SupplyEquipmentNames")
+}
+
+///|
+/// Reads local consuming equipment names while preserving explicit null slots.
+pub fn CoolingLoop::consuming_equipment_name_entries(
+  self : CoolingLoop,
+) -> Field[Array[Field[String]]] raise RedfishError {
+  parse_cooling_equipment_names(self.resource.json, "ConsumingEquipmentNames")
 }
 
 ///|

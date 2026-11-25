@@ -259,6 +259,8 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "B",
         "CoolingLoopType": "TCS",
+        "SupplyEquipmentNames": ["Demo CDU 2", null, "", "Demo CDU 1"],
+        "ConsumingEquipmentNames": ["Demo chassis B", "Demo chassis A"],
         "CoolantLevelPercent": { "Reading": 89.5 },
         "CoolantLevelStatus": "OK",
         "CoolantQuality": "Warning",

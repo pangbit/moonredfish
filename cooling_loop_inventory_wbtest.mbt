@@ -26,7 +26,7 @@ async test "thermal equipment cooling loops retain reported capacity and conditi
         {
           "Id": "B",
           "CoolingLoopType": "TCS",
-          "SupplyEquipmentNames": ["Demo CDU 2", "Demo CDU 1"],
+          "SupplyEquipmentNames": ["Demo CDU 2", null, "", "Demo CDU 1"],
           "ConsumingEquipmentNames": ["Demo chassis B", "Demo chassis A"],
           "CoolantLevelPercent": {
             "Reading": 89.5,
@@ -76,14 +76,12 @@ async test "thermal equipment cooling loops retain reported capacity and conditi
     Some("TCS"),
     Some("RowTCS"),
   ])
-  assert_eq(
-    b.supply_equipment_names.value(),
-    Some(["Demo CDU 2", "Demo CDU 1"]),
+  assert_true(
+    b.supply_equipment_name_entries() is Value([Value("Demo CDU 2"), Null, Value(""), Value("Demo CDU 1")]) &&
+    b.consuming_equipment_name_entries() is Value([Value("Demo chassis B"), Value("Demo chassis A")]),
   )
-  assert_eq(
-    b.consuming_equipment_names.value(),
-    Some(["Demo chassis B", "Demo chassis A"]),
-  )
+  assert_eq(b.supply_equipment_names.value(), Some(["Demo CDU 2", "", "", "Demo CDU 1"]))
+  assert_eq(b.consuming_equipment_names.value(), Some(["Demo chassis B", "Demo chassis A"]))
   assert_eq(level.reading.value(), Some(89.5))
   assert_eq(level.data_source_uri().value(), Some(source))
   assert_eq(b.coolant_level_status.value(), Some("OK"))
@@ -129,6 +127,21 @@ async test "cooling loops honor missing, null and valid empty collection links" 
     let result = owner.thermal_equipment().cooling_loops(client)
     assert_true(result.items is Null && result.failures.is_empty())
   }
+}
+
+///|
+test "cooling loop keeps array absence separate from a null item" {
+  let path = "/redfish/v1/ThermalEquipment/plant/CoolingLoops/B"
+  let absent = parse_resource(path, {}).cooling_loop()
+  let present = parse_resource(path, {
+    "SupplyEquipmentNames": [],
+    "ConsumingEquipmentNames": [null],
+  }).cooling_loop()
+  let unreported = parse_resource(path, { "SupplyEquipmentNames": null }).cooling_loop()
+  assert_true(absent.supply_equipment_name_entries() is Missing)
+  assert_true(present.supply_equipment_name_entries() is Value([]))
+  assert_true(present.consuming_equipment_name_entries() is Value([Null]))
+  assert_true(unreported.supply_equipment_name_entries() is Null)
 }
 
 ///|

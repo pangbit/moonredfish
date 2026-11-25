@@ -28,6 +28,27 @@ fn reported_health(status : @moonredfish.Field[@moonredfish.Health]) -> String {
 }
 
 ///|
+fn reported_equipment_names(
+  names : @moonredfish.Field[Array[@moonredfish.Field[String]]],
+) -> String {
+  match names {
+    Missing => "not reported"
+    Null => "null"
+    Value(values) =>
+      "[" +
+      values
+      .map(name => {
+        match name {
+          Value(value) => Json::string(value).stringify()
+          Missing | Null => "null"
+        }
+      })
+      .join(",") +
+      "]"
+  }
+}
+
+///|
 fn[T] readable(result : @moonredfish.TypedCollection[T]) -> Array[T] {
   if result.collection_error() is Some(error) {
     println(error.to_string())
@@ -236,6 +257,9 @@ async fn main {
         )
         println(
           "    level_percent=\{reported_reading(cooling.coolant_level_percent)} level_status=\{reported(cooling.coolant_level_status)} quality=\{reported(cooling.coolant_quality)} rated_flow_L_per_min=\{reported(cooling.rated_flow_liters_per_minute)} rated_pressure_kPa=\{reported(cooling.rated_pressure_kpa)}",
+        )
+        println(
+          "    supply_equipment=\{reported_equipment_names(cooling.supply_equipment_name_entries())} consuming_equipment=\{reported_equipment_names(cooling.consuming_equipment_name_entries())}",
         )
         print_loop_connectors(
           "primary",

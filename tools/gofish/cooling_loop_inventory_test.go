@@ -24,7 +24,7 @@ func TestThermalEquipmentCoolingLoopInventory(t *testing.T) {
 		loops:                      driveVolumeReply(http.StatusOK, fmt.Sprintf(`{"Members":[{"@odata.id":%q},{"@odata.id":%q}],"Members@odata.nextLink":%q}`, first, missing, next)),
 		next:                       driveVolumeReply(http.StatusOK, fmt.Sprintf(`{"Members":[{"@odata.id":%q}]}`, last)),
 		first: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{
-		  "Id":"B","CoolingLoopType":"TCS","SupplyEquipmentNames":["Demo CDU 2","Demo CDU 1"],
+		  "Id":"B","CoolingLoopType":"TCS","SupplyEquipmentNames":["Demo CDU 2",null,"","Demo CDU 1"],
 		  "ConsumingEquipmentNames":["Demo chassis B","Demo chassis A"],
 		  "CoolantLevelPercent":{"Reading":89.5,"DataSourceUri":%q},"CoolantLevelStatus":"OK","CoolantQuality":"Warning",
 		  "RatedFlowLitersPerMinute":12.5,"RatedPressurekPa":100,"CoolingManagerURI":"https://cooling-manager.example.invalid",
@@ -51,7 +51,7 @@ func TestThermalEquipmentCoolingLoopInventory(t *testing.T) {
 	}
 	b, a := items[0], items[1]
 	if b.CoolingLoopType != "TCS" || a.CoolingLoopType != "RowTCS" ||
-		!slices.Equal(b.SupplyEquipmentNames, []string{"Demo CDU 2", "Demo CDU 1"}) ||
+		!slices.Equal(b.SupplyEquipmentNames, []string{"Demo CDU 2", "", "", "Demo CDU 1"}) ||
 		!slices.Equal(b.ConsumingEquipmentNames, []string{"Demo chassis B", "Demo chassis A"}) ||
 		b.CoolantLevelPercent.Reading == nil || *b.CoolantLevelPercent.Reading != 89.5 ||
 		b.CoolantLevelPercent.DataSourceURI != source || b.CoolantLevelStatus != "OK" || b.CoolantQuality != "Warning" ||

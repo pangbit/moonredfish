@@ -1208,6 +1208,10 @@ the unavailable member by URI. B has 89.5% coolant level, separate level
 and quality statuses, and ordered equipment names. A has null level and zero
 rated flow. MoonRedfish retains missing/null distinctions and does not request
 equipment names, manager addresses, connector links or the sensor source.
+The schema permits null name entries. Pinned GoFish decodes a null slot to an
+empty string, as does the existing MoonRedfish string-array view. MoonRedfish's
+additional entry accessors and inventory example preserve the distinct null
+and empty slots in order without adding requests.
 [GoFish v0.27.0 ThermalEquipment.CoolingLoops](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermalequipment.go#L102-L109)
 
 ```sh
