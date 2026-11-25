@@ -368,45 +368,84 @@ async fn archive_storage(
     if include_direct {
       archive_storage_direct_drives(report, client, storage.resource)
     }
-    for
-      volume in archive_children(
-        report,
-        client,
-        storage.resource,
-        "Volumes",
-        "Volume",
-        resource => resource,
-      ) {
-      let uri = archive_path(volume.uri)
-      let raid = match volume.json {
-        { "RAIDType": String(value), .. } =>
-          archive_enum_value(value, [
-            "RAID0", "RAID1", "RAID3", "RAID4", "RAID5", "RAID6", "RAID10", "RAID01",
-            "RAID6TP", "RAID1E", "RAID50", "RAID60", "RAID00", "RAID10E", "RAID1Triple",
-            "RAID10Triple", "None",
-          ])
-        { "RAIDType": Null, .. } => archive_field_state("null", "null")
-        { "RAIDType": _, .. } => report.unreadable_field()
-        _ => archive_field_state("not reported", "missing")
-      }
-      let capacity = archive_bytes(volume.volume_capacity_bytes_exact()) catch {
-        _ => report.unreadable_field()
-      }
-      report.row(
-        "Volume \{uri} raid=\{raid.text} capacity_bytes=\{capacity.text}",
-        {
-          "record": "volume",
-          "uri": archive_location(uri),
-          "storage_uri": archive_location(storage_uri),
-          "raid": raid.json,
-          "capacity_bytes": capacity.json,
-        },
-      )
-      archive_drive_role(report, client, volume, "Drives", "Member drive")
-      archive_drive_role(
-        report, client, volume, "DedicatedSpareDrives", "Dedicated spare",
-      )
+    archive_volumes(report, client, storage.resource)
+  }
+}
+
+///|
+async fn archive_volumes(
+  report : ArchiveReport,
+  client : @moonredfish.Client,
+  owner : @moonredfish.Resource,
+  from_service~ : Bool = false,
+) -> Unit {
+  let scope = if from_service { "Service volume" } else { "Volume" }
+  let owner_key = if from_service {
+    "storage_service_uri"
+  } else {
+    "storage_uri"
+  }
+  let owner_uri = archive_path(owner.uri)
+  let volumes = archive_children(report, client, owner, "Volumes", scope, resource => {
+    return resource
+  })
+  for volume in volumes {
+    let uri = archive_path(volume.uri)
+    let raid = match volume.json {
+      { "RAIDType": String(value), .. } =>
+        archive_enum_value(value, [
+          "RAID0", "RAID1", "RAID3", "RAID4", "RAID5", "RAID6", "RAID10", "RAID01",
+          "RAID6TP", "RAID1E", "RAID50", "RAID60", "RAID00", "RAID10E", "RAID1Triple",
+          "RAID10Triple", "None",
+        ])
+      { "RAIDType": Null, .. } => archive_field_state("null", "null")
+      { "RAIDType": _, .. } => report.unreadable_field()
+      _ => archive_field_state("not reported", "missing")
     }
+    let capacity = archive_bytes(volume.volume_capacity_bytes_exact()) catch {
+      _ => report.unreadable_field()
+    }
+    let detail : Json = {
+      "record": "volume",
+      "uri": archive_location(uri),
+      "raid": raid.json,
+      "capacity_bytes": capacity.json,
+    }
+    if detail is Object(fields) {
+      fields[owner_key] = archive_location(owner_uri)
+    }
+    report.row(
+      "\{scope} \{uri} raid=\{raid.text} capacity_bytes=\{capacity.text}",
+      detail,
+    )
+    archive_drive_role(report, client, volume, "Drives", "Member drive")
+    archive_drive_role(
+      report, client, volume, "DedicatedSpareDrives", "Dedicated spare",
+    )
+  }
+}
+
+///|
+async fn archive_storage_services(
+  report : ArchiveReport,
+  client : @moonredfish.Client,
+  root : @moonredfish.Resource,
+) -> Unit {
+  for
+    service in archive_children(
+      report,
+      client,
+      root,
+      "StorageServices",
+      "Storage services",
+      resource => resource,
+    ) {
+    let uri = archive_path(service.uri)
+    report.row("Storage service \{uri}", {
+      "record": "storage_service",
+      "uri": archive_location(uri),
+    })
+    archive_volumes(report, client, service, from_service=true)
   }
 }
 
@@ -508,6 +547,7 @@ async fn print_saved_archive(
   json~ : Bool = false,
   include_direct~ : Bool = false,
   include_storage_hosts~ : Bool = false,
+  include_storage_services~ : Bool = false,
 ) -> Bool {
   let archive = @snapshot_archive.load(path, "Inventory") catch {
     @snapshot_archive.InputError(message) => fail(message)
@@ -591,6 +631,9 @@ async fn print_saved_archive(
   }
   if include_storage_hosts {
     archive_storage_hosts(report, client, root, include_direct~)
+  }
+  if include_storage_services {
+    archive_storage_services(report, client, root)
   }
   report.section("Chassis health and temperature:")
   for

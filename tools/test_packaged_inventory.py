@@ -1364,6 +1364,12 @@ def check_inventory_archive(directory, native_flags, package="."):
     host_storage = host_subsystems + "/array"
     host_volume = host_storage + "/Luns/primary"
     host_drive = host_storage + "/Disk/1"
+    service_catalog = root + "StorageServices/known"
+    service_site = service_catalog + "/remote"
+    service_volumes = service_site + "/Luns"
+    service_volume = service_volumes + "/primary"
+    absent_service_volume = service_volumes + "/uncaptured"
+    service_disk = service_site + "/Disk/spare"
     private = "SYNTHETIC_PRIVATE_ARCHIVE_MARKER"
     large_volume = 9007199254740995
     large_drive = 9007199254740993
@@ -1378,7 +1384,7 @@ def check_inventory_archive(directory, native_flags, package="."):
         root: {
             "Systems": link(systems), "Storage": link(root_storage),
             "Chassis": link(chassis), "Managers": link(root + private),
-            "StorageSystems": link(host_catalog), "StorageServices": link(root + private),
+            "StorageSystems": link(host_catalog), "StorageServices": link(service_catalog),
         },
         systems: collection(system),
         system: {"Processors": link(cpus), "Memory": link(memory), "Storage": link(storage)},
@@ -1410,6 +1416,18 @@ def check_inventory_archive(directory, native_flags, package="."):
             "Links": {"Drives": [link(host_drive)], "DedicatedSpareDrives": []},
         },
         host_drive: {"CapacityBytes": large_drive, "BlockSizeBytes": 4096},
+        service_catalog: collection(service_site),
+        service_site: {
+            "Name": private, "Volumes": link(service_volumes),
+            "Drives": link(root + private), "StoragePools": link(root + private),
+            "Links": {"StorageSubsystems": [link(root + private)]},
+        },
+        service_volumes: collection(service_volume, absent_service_volume),
+        service_volume: {
+            "RAIDType": "RAID1", "CapacityBytes": large_volume,
+            "Links": {"Drives": [], "DedicatedSpareDrives": [link(service_disk)]},
+        },
+        service_disk: {"CapacityBytes": large_drive, "BlockSizeBytes": 4096},
         storage: collection(subsystem),
         subsystem: {"Volumes": link(volumes), "Drives": [link(drives + "/decoy")]},
         volumes: collection(volume),
@@ -1445,12 +1463,15 @@ def check_inventory_archive(directory, native_flags, package="."):
         sensors + "/null": {"ReadingType": "Temperature", "ReadingUnits": "Cel", "Reading": None},
     }
 
-    def run(path, *, as_json=False, include_direct=False, include_hosts=False, require_captured=False):
+    def run(path, *, as_json=False, include_direct=False, include_hosts=False,
+            include_services=False, require_captured=False):
         flags = ["--json"] if as_json else []
         if include_direct:
             flags.append("--include-direct-drives")
         if include_hosts:
             flags.append("--include-storage-hosts")
+        if include_services:
+            flags.append("--include-storage-services")
         if require_captured:
             flags.append("--require-captured")
         return subprocess.run(
@@ -1631,6 +1652,32 @@ def check_inventory_archive(directory, native_flags, package="."):
             *rows[chassis_offset:],
         ]:
             raise SystemExit("StorageSystems scope merged or did not reach a host's declared inventory")
+
+        services = run(path, as_json=True, include_services=True)
+        if (
+            services.returncode != 0 or len(services.stdout.splitlines()) != 1
+            or private in services.stdout or private in services.stderr
+        ):
+            raise SystemExit("Unexpected output in explicit StorageServices inventory")
+        if json.loads(services.stdout)["records"] != [
+            *rows[:chassis_offset],
+            {"record": "storage_service", "uri": service_site},
+            {
+                "record": "diagnostic", "scope": "service_volume", "owner_uri": service_site,
+                "location": "member", "reason": "not_captured", "uri": absent_service_volume,
+            },
+            {
+                "record": "volume", "uri": service_volume, "storage_service_uri": service_site,
+                "raid": value("RAID1"), "capacity_bytes": value(str(large_volume)),
+            },
+            {
+                "record": "volume_drive", "uri": service_disk, "volume_uri": service_volume,
+                "role": "dedicated_spare", "capacity_bytes": value(str(large_drive)),
+                "block_bytes": value("4096"),
+            },
+            *rows[chassis_offset:],
+        ]:
+            raise SystemExit("Storage service volume scope was lost or inferred from another path")
 
         complete_declared = {
             root: {"Systems": link(systems), "Chassis": link(chassis)},

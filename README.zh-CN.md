@@ -124,7 +124,8 @@ moon run examples/inventory_snapshot --frozen --target native -- --archive snaps
 只读所选本地文件，不连接设备。归档可查看 CPU/DIMM、RAID 成员与专用热备，以及机箱健康和
 温度。`--json` 输出脱敏、带版本的结构化报告；省略它则输出文本。`--include-direct-drives`
 单独列出存储子系统自己声明的磁盘，不改变卷的盘角色。`--include-storage-hosts`
-另读根 `StorageSystems` 中主机自己声明的存储，不混入普通系统或根存储。缺少响应是「未捕获」，归档中的标准
+另读根 `StorageSystems` 中主机自己声明的存储，不混入普通系统或根存储。
+`--include-storage-services` 单独显示 Swordfish 存储服务直接声明的卷。缺少响应是「未捕获」，归档中的标准
 错误响应是「不可读」；两者均不等同于设备实际返回 HTTP 404。
 
 脚本可加 `--require-captured`：已尝试的归档读取不完整时保留报告并返回状态码 2。

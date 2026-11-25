@@ -2079,6 +2079,16 @@ The direct drive flag can be used at the same time for those declared subsystems
 [DMTF ServiceRoot v1.20.0](https://redfish.dmtf.org/schemas/v1/ServiceRoot.v1_20_0.json) ·
 [GoFish v0.27.0 Service.StorageSystems](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/serviceroot.go#L531-L537)
 
+Use `--include-storage-services` to report volumes declared directly by a
+captured Swordfish storage service. This follows `ServiceRoot.StorageServices`
+then each service's `Volumes` link, and does not follow `StorageSubsystems`,
+service drives, pool, policy or share links. The usual exact capacity and
+volume drive roles are shown; JSON associates a volume through
+`storage_service_uri`, not `storage_uri`. It does not replace any other
+storage inventory path.
+[Swordfish StorageService v1.7.0](https://redfish.dmtf.org/schemas/swordfish/v1/StorageService.v1_7_0.json) ·
+[GoFish v0.27.0 StorageService.Volumes](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storageservice.go#L440-L449)
+
 For automation, append `--json` after the archive path. Stdout is one JSON
 object with `schema_version: 1`, `scope: "declared_archived_inventory"`,
 `incomplete`, `truncated` and ordered `records`. The text and JSON modes
