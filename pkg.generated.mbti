@@ -897,6 +897,12 @@ pub struct CoolantConnector {
   valve_position_percent : Field[SensorReading]
   status : Field[Health]
 }
+pub async fn CoolantConnector::connected_chassis(Self, Client) -> TypedCollection[ChassisInfo]
+pub fn CoolantConnector::connected_chassis_links(Self) -> Field[Array[String]] raise RedfishError
+pub async fn CoolantConnector::connected_cooling_loop(Self, Client) -> Field[CoolingLoop]
+pub fn CoolantConnector::connected_cooling_loop_link(Self) -> Field[String] raise RedfishError
+pub async fn CoolantConnector::connected_cooling_unit(Self, Client) -> Field[CoolingUnit]
+pub fn CoolantConnector::connected_cooling_unit_link(Self) -> Field[String] raise RedfishError
 
 pub struct CoolingLoop {
   resource : Resource

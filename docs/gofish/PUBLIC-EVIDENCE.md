@@ -1359,6 +1359,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestCoolingUnitDeclaredRed
 python3 tools/test_packaged_inventory.py
 ```
 
+## Coolant connector peer declarations
+
+[Redfish CoolantConnector v1.3.0](https://redfish.dmtf.org/schemas/v1/CoolantConnector.v1_3_0.json)
+defines separate links to peer chassis, the peer loop and the peer unit.
+Both readers fetch only explicitly selected peer resources, retain an
+unavailable chassis by URI, and do not follow further relationships.
+MoonRedfish also exposes the locally declared URIs with missing/null
+distinctions, which the snapshot prints without extra requests. Neither
+reader follows the operator's loop label or cooling manager address.
+[GoFish v0.27.0 CoolantConnector peer getters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/coolantconnector.go#L339-L358)
+
+```sh
+moon test coolant_connector_topology_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestCoolantConnectorDeclaredPeers$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

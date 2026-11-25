@@ -413,7 +413,20 @@ fn inventory_snapshot() -> Map[String, Json] {
     (unit_pumps, collection([unit_pumps + "/B"])),
     (unit_pumps + "/B", { "Id": "B", "PumpSpeedPercent": { "Reading": 35 }, "Status": { "Health": "OK" } }),
     (unit_supply, collection([unit_supply + "/0"])),
-    (unit_supply + "/0", { "Id": "0", "FlowLitersPerMinute": { "Reading": 7.25 } }),
+    (
+      unit_supply + "/0",
+      {
+        "Id": "0",
+        "CoolingLoopName": "Operator label only",
+        "CoolingManagerURI": "https://cooling-manager.example.invalid",
+        "FlowLitersPerMinute": { "Reading": 7.25 },
+        "Links": {
+          "ConnectedChassis": [link(rack), link(chassis + "/outside")],
+          "ConnectedCoolingLoop": link(equipment_loops + "/B"),
+          "ConnectedCoolingUnit": link(cdus + "/A"),
+        },
+      },
+    ),
     (unit_return, collection([unit_return + "/0"])),
     (unit_return + "/0", { "Id": "0", "FlowLitersPerMinute": { "Reading": 0 } }),
     (

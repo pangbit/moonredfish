@@ -221,6 +221,22 @@ fn[T] record_once(
 }
 
 ///|
+fn print_declared_peer(
+  label : String,
+  read : () -> @moonredfish.Field[String] raise @moonredfish.RedfishError,
+) -> Unit {
+  try read() catch {
+    error =>
+      println(
+        "      Declared connected " + label + " " + inventory_error(error),
+      )
+  } noraise {
+    Value(uri) => println("      Declared connected " + label + " " + uri)
+    Missing | Null => ()
+  }
+}
+
+///|
 fn print_connectors(
   side : String,
   inventory : @moonredfish.TypedCollection[@moonredfish.CoolantConnector],
@@ -229,6 +245,18 @@ fn print_connectors(
     println(
       "    \{side} coolant connector \{port.resource.uri} flow_L_per_min=\{reported_reading(port.flow_liters_per_minute)} heat_removed_kW=\{reported_reading(port.heat_removed_kw)} health=\{reported_health(port.status)}",
     )
+    try port.connected_chassis_links() catch {
+      error =>
+        println("      Declared connected chassis " + inventory_error(error))
+    } noraise {
+      Value(links) =>
+        for uri in links {
+          println("      Declared connected chassis " + uri)
+        }
+      Missing | Null => ()
+    }
+    print_declared_peer("cooling loop", () => port.connected_cooling_loop_link())
+    print_declared_peer("cooling unit", () => port.connected_cooling_unit_link())
   }
 }
 

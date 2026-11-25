@@ -570,6 +570,16 @@ manager application or measurement sources.
 只读取声明的清单与成员，不访问管理器或测量来源。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#cooling-loop-connector-sides)
 
+Each coolant connector can declare connected chassis, a cooling loop, and
+a cooling unit. The `connected_*_link(s)()` accessors inspect only those
+declarations. This does not infer direction, use `CoolingLoopName` as a
+URI, or visit the manager. The matching `connected_*` read methods fetch
+typed resources only on explicit calls and do not follow further peers.
+
+接头对端的机箱、冷却回路与冷却单元按各自声明查看。名称不当作 URI，不访问管理器，不推断
+流向；只有显式调用对应读取方法才访问已声明对端，不递归。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#coolant-connector-peer-declarations)
+
 The service-level `cdus(client)`, `heat_exchangers(client)`,
 `immersion_units(client)`, and `rpus(client)` read each advertised cooling-unit
 collection independently. A unit's reported type is not inferred from its
