@@ -1592,6 +1592,11 @@ fn inventory_snapshot() -> Map[String, Json] {
           "AllocatedCompletionQueues": 4,
           "MaxQueueSize": 63,
           "MaxAttachedNamespaces": 64,
+          "ANACharacteristics": [
+            { "AccessState": "Optimized", "Volume": link(volumes + "/data") },
+            null,
+            { "AccessState": "NonOptimized", "Volume": link(volumes + "/data") },
+          ],
           "NVMeControllerAttributes": {
             "ReportsNamespaceGranularity": true,
             "SupportsNVMSets": false,

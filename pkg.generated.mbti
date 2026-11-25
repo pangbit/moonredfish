@@ -2657,6 +2657,7 @@ pub fn StorageController::cache_summary(Self) -> Field[StorageControllerCacheSum
 pub fn StorageController::controller_rates(Self) -> Field[StorageControllerRates] raise RedfishError
 pub async fn StorageController::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub async fn StorageController::metrics(Self, Client) -> Field[StorageControllerMetrics]
+pub fn StorageController::nvme_ana_observations(Self) -> Field[Array[Field[StorageControllerNvmeAnaObservation]]] raise RedfishError
 pub fn StorageController::nvme_max_attached_namespaces(Self) -> Field[UInt64] raise RedfishError
 pub fn StorageController::nvme_placement_capabilities(Self) -> Field[StorageControllerNvmePlacementCapabilities] raise RedfishError
 pub fn StorageController::nvme_queue_info(Self) -> Field[StorageControllerNvmeQueueInfo] raise RedfishError
@@ -2680,6 +2681,11 @@ pub struct StorageControllerMetrics {
   lifetime_start_datetime : Field[String]
 }
 pub fn StorageControllerMetrics::nvme_smart(Self) -> Field[NvmeSmartMetrics] raise RedfishError
+
+pub struct StorageControllerNvmeAnaObservation {
+  access_state : Field[String]
+  volume_uri : Field[String]
+}
 
 pub struct StorageControllerNvmePlacementCapabilities {
   reports_namespace_granularity : Field[Bool]

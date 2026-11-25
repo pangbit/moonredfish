@@ -691,6 +691,14 @@ def check_inventory(output):
     ]
     if "\n".join(controller_placement) + "\n" not in output:
         raise SystemExit("Unexpected NVMe controller placement capability observations")
+    controller_ana = [
+        f"Controller {controller} nvme_ana_reported=3",
+        f"  ana[0] state=Optimized declared_volume={systems_storage}/array/Volumes/data",
+        "  ana[1]=null",
+        f"  ana[2] state=NonOptimized declared_volume={systems_storage}/array/Volumes/data",
+    ]
+    if "\n".join(controller_ana) + "\n" not in output:
+        raise SystemExit("Unexpected ordered NVMe controller ANA observations")
     controller_metrics = [
         f"Controller metrics {controller} via {controller}/Telemetry/errors",
         "  correctable_ECC=19 uncorrectable_ECC=0",

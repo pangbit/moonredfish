@@ -535,6 +535,16 @@ queries one of the supported resource groups.
 不推导拓扑，不访问或挂接资源。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-controller-nvme-placement-capabilities)
 
+`controller.nvme_ana_observations()` gives the selected controller's
+reported Asymmetric Namespace Access rows. A row retains the reported
+state and declared volume URI without visiting the target. Same-URI
+rows, ordered null entries and unknown state names are not merged
+or resolved into an effective availability decision.
+
+控制器 ANA 行保留原状态和声明卷地址，不访问卷；同地址、null 行与未识别状态原样保留，
+不合并或推断实际可用性。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-controller-nvme-ana-observations)
+
 Use `controller.metrics(client)` on a controller from `volume.controllers(client)`
 to follow that controller's advertised metrics resource. ECC and parity counts
 describe controller memory, not attached drive media. State-change count is

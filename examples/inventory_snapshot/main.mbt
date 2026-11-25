@@ -700,6 +700,32 @@ fn print_capacity_sources(
 }
 
 ///|
+fn print_controller_nvme_ana(
+  controller : @moonredfish.StorageController,
+) -> Unit {
+  let label = "Controller " + controller.resource.uri
+  try controller.nvme_ana_observations() catch {
+    error => println(label + " NVMe ANA observations " + inventory_error(error))
+  } noraise {
+    Value(rows) => {
+      println(label + " nvme_ana_reported=\{rows.length()}")
+      for index, row in rows {
+        match row {
+          Value(entry) =>
+            println(
+              "  ana[\{index}] state=\{reported(entry.access_state)} declared_volume=\{reported(entry.volume_uri)}",
+            )
+          Null => println("  ana[\{index}]=null")
+          Missing => ()
+        }
+      }
+    }
+    Null => println(label + " nvme_ana_reported=null")
+    Missing => ()
+  }
+}
+
+///|
 fn print_controller_nvme_placement(
   controller : @moonredfish.StorageController,
 ) -> Unit {
@@ -2397,6 +2423,7 @@ async fn main {
     print_controller_rates(controller)
     print_controller_nvme_queues(controller)
     print_controller_nvme_placement(controller)
+    print_controller_nvme_ana(controller)
     let uri = controller.resource.uri
     try controller.metrics(client) catch {
       error => println("Controller metrics \{uri} " + inventory_error(error))

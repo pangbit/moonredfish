@@ -3455,6 +3455,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageController(Repo
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported storage controller NVMe ANA observations
+
+[DMTF StorageController v1.11.0](https://redfish.dmtf.org/schemas/v1/StorageController.v1_11_0.json)
+and the [pinned GoFish ANA type](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storagecontroller.go#L466-L492)
+describe ordered Asymmetric Namespace Access report entries. Neither
+observation reads a target. MoonRedfish retains an inline volume
+URI as data and distinguishes an explicit null entry from an empty
+object; a GoFish null entry is a zero-valued ANA struct. The GoFish
+separate `Volume(client)` navigation is not matched by this API
+or exercised as part of the observation. No path availability is inferred.
+
+```sh
+moon test storage_controller_nvme_ana_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageController(ReportsNVMeANAWithoutReadingVolumes|NVMeANADoesNotInferRows)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
