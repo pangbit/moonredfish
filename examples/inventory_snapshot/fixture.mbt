@@ -64,6 +64,8 @@ fn inventory_snapshot() -> Map[String, Json] {
   let systems = "/redfish/v1/Systems"
   let system = systems + "/node"
   let peer = systems + "/peer"
+  let storage_systems = "/redfish/v1/StorageSystems/catalog"
+  let storage_host = storage_systems + "/host"
   let cpus = system + "/Processors"
   let cpu_metrics = cpus + "/cpu0/Telemetry/current"
   let cpu_environment = cpus + "/cpu0/Telemetry/environment"
@@ -290,6 +292,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "TelemetryService": link(telemetry),
         "Registries": link(registries),
         "StorageServices": link(storage_services),
+        "StorageSystems": link(storage_systems),
       },
     ),
     (facilities, {"Members":[link(facilities + "/B"),link(facilities + "/unavailable")],"Members@odata.nextLink":Json::string(facility_page)}),
@@ -930,6 +933,8 @@ fn inventory_snapshot() -> Map[String, Json] {
     (unit_reservoirs + "/A", { "Id": "A", "CapacityLiters": 0, "FluidLevelPercent": null }),
     (reservoir_filters, collection([reservoir_filters + "/B", reservoir_filters + "/unavailable"])),
     (reservoir_filters + "/B", { "Id": "B", "ServiceHours": 0, "DeltaLiquidPressurekPa": { "Reading": 0.25 } }),
+    (storage_systems, collection([storage_host])),
+    (storage_host, { "Id": "host", "Model": "Demo storage host", "Status": { "Health": "OK" } }),
     (systems, collection([systems + "/unavailable", system, peer])),
     (
       system,
@@ -1223,6 +1228,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       array,
       {
         "Id":"array", "Volumes":link(volumes), "StoragePools":link(local_pools),
+        "Links": { "Enclosures": [link(rack)], "HostingStorageSystems": [link(storage_host)] },
         "Metrics":link(subsystem_metrics),
       },
     ),

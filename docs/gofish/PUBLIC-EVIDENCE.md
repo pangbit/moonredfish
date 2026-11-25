@@ -2647,6 +2647,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestCoolingEquipment(Decla
 python3 tools/test_packaged_inventory.py
 ```
 
+## Storage enclosures and hosting systems
+
+[DMTF Storage v1.21.0](https://redfish.dmtf.org/schemas/v1/Storage.v1_21_0.json)
+separates attached enclosure chassis from hosting storage systems.
+MoonRedfish and the [pinned GoFish getters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storage.go#L684-L693)
+read only the requested declared targets. A failed enclosure URI
+remains visible and available enclosure order is retained. A host and
+enclosure with the same short ID remain distinct. The snapshot reports
+each declaration without opening it. No topology is inferred from a
+URI or NVMe discovery, and no descendant storage or drive is accessed.
+
+```sh
+moon test storage_placement_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorage(DeclaredEnclosuresAndHosts|PlacementDoesNotFallBackOrDiscover)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

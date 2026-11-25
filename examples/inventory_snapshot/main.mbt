@@ -1389,6 +1389,12 @@ async fn main {
         Some(storage.resource)
       }) {
       println("  Storage " + storage.resource.uri)
+      print_declared_role_uris("    ", "storage enclosure", () => {
+        storage.enclosure_uris()
+      })
+      print_declared_role_uris("    ", "hosting storage system", () => {
+        storage.hosting_storage_system_uris()
+      })
       try storage.metrics(client) catch {
         error => println("    Subsystem metrics " + inventory_error(error))
       } noraise {

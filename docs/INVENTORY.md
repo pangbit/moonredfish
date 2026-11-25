@@ -978,6 +978,18 @@ as a request target. The snapshot prints the declarations only.
 不探测机箱，不访问 `CoolingManagerURI`。示例只显示明示地址。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#cooling-equipment-facility-and-managers)
 
+Storage subsystem `enclosure_uris()` and
+`hosting_storage_system_uris()` expose two independent declarations.
+`enclosures(client)` and `hosting_storage_systems(client)` read only
+their explicitly linked chassis and system summaries. They do not
+infer a host from the subsystem's URI, enumerate the service's
+`StorageSystems` collection, query NVMe discovery, or open inventories
+on either target. The snapshot prints the declarations separately.
+
+存储子系统分别声明连接的机箱与宿主存储系统，按各自明示地址读取摘要；不从路径推断宿主，
+不枚举根 `StorageSystems`、读取 NVMe 发现，或沿链接打开下级清单。示例分别显示声明。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#storage-enclosures-and-hosting-systems)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

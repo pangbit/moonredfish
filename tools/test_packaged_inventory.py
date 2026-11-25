@@ -445,6 +445,8 @@ def check_inventory(output):
         "    direct drive /redfish/v1/Chassis/rack/Drives/bay2 block_bytes=512",
         "    direct drive /redfish/v1/Chassis/rack/Drives/bay1 block_bytes=4096",
         f"  Storage {systems_storage}/array",
+        "    Declared storage enclosure /redfish/v1/Chassis/rack",
+        "    Declared hosting storage system /redfish/v1/StorageSystems/catalog/host",
         "    Subsystem metrics /redfish/v1/Systems/node/Storage/array/Telemetry/current",
         "      compression_saved_bytes=16384 dedup_saved_bytes=0 thin_provisioning_saved_bytes=null",
         "      io_reads=55 io_writes=0 io_read_KiB=128 read_time=PT2S",
