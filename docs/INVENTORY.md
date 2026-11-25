@@ -1136,6 +1136,17 @@ reported default from the supported class list without selecting a class.
 不以目录第一项或弃用的 `Links` 补齐；不选择或修改策略。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#storage-service-default-and-class-catalog)
 
+`storage_service.spare_resource_set_uris()` and
+`spare_resource_sets(client)` use the service's own top-level links, not
+its pools or a nested alias. A previously known collection can also be
+read via `list_referenced_spare_resource_sets(uri)`. Both produce
+summary metadata without opening on-hand spares, location details or
+replacement sets. The snapshot labels service and pool summaries separately.
+
+存储服务的备用组按其顶层明示链接读取，不以池级备用组或同名嵌套字段补齐；也可显式
+读取已知目录。两种入口只读摘要，不跟随实物、位置、替换组。快照区分服务和池。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#storage-service-spare-resource-sets)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

@@ -633,6 +633,19 @@ fn print_pool_capacity_bucket(
 }
 
 ///|
+fn print_spare_resource_set_summary(
+  indentation : String,
+  label : String,
+  spares : @moonredfish.SpareResourceSet,
+) -> Unit {
+  println(
+    indentation +
+    label +
+    " \{spares.resource.uri} online=\{reported(spares.online)} type=\{reported(spares.resource_type)} provision=\{reported(spares.time_to_provision)} replenish=\{reported(spares.time_to_replenish)}",
+  )
+}
+
+///|
 async fn print_pool_topology(
   client : @moonredfish.Client,
   pool : @moonredfish.StoragePool,
@@ -664,9 +677,8 @@ async fn print_pool_topology(
   } noraise {
     inventory =>
       for spares in readable(inventory) {
-        println(
-          indentation +
-          "Spare resource set \{spares.resource.uri} online=\{reported(spares.online)} type=\{reported(spares.resource_type)} provision=\{reported(spares.time_to_provision)} replenish=\{reported(spares.time_to_replenish)}",
+        print_spare_resource_set_summary(
+          indentation, "Spare resource set", spares,
         )
       }
   }
@@ -1189,6 +1201,16 @@ async fn main {
         for summary in readable(inventory) {
           println(
             "  Service class \{summary.resource.uri} version=\{reported(summary.version)}",
+          )
+        }
+    }
+    try storage_service.spare_resource_sets(client) catch {
+      error => println("  Service spare sets " + inventory_error(error))
+    } noraise {
+      inventory =>
+        for spares in readable(inventory) {
+          print_spare_resource_set_summary(
+            "  ", "Service spare resource set", spares,
           )
         }
     }

@@ -874,6 +874,7 @@ pub async fn Client::list_referenced_session_services(Self, String) -> TypedColl
 pub async fn Client::list_referenced_sessions(Self, String) -> TypedCollection[Session]
 pub async fn Client::list_referenced_signatures(Self, String) -> TypedCollection[Signature]
 pub async fn Client::list_referenced_simple_storages(Self, String) -> TypedCollection[SimpleStorage]
+pub async fn Client::list_referenced_spare_resource_sets(Self, String) -> TypedCollection[SpareResourceSet]
 pub async fn Client::list_referenced_task_services(Self, String) -> TypedCollection[TaskService]
 pub async fn Client::list_referenced_tasks(Self, String) -> TypedCollection[Task]
 pub async fn Client::list_referenced_virtual_media(Self, String) -> TypedCollection[VirtualMedia]
@@ -2685,6 +2686,8 @@ pub fn StorageService::classes_of_service_uri(Self) -> Field[String] raise Redfi
 pub async fn StorageService::default_class_of_service(Self, Client) -> Field[ClassOfService]
 pub async fn StorageService::drives(Self, Client) -> TypedCollection[Drive]
 pub async fn StorageService::metrics(Self, Client) -> Field[StorageServiceMetrics]
+pub fn StorageService::spare_resource_set_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn StorageService::spare_resource_sets(Self, Client) -> TypedCollection[SpareResourceSet]
 pub async fn StorageService::storage_pools(Self, Client) -> TypedCollection[StoragePool]
 pub async fn StorageService::volumes(Self, Client) -> TypedCollection[Volume]
 

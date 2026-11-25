@@ -364,6 +364,7 @@ def check_inventory(output):
         "  Service default class /redfish/v1/StorageServices/catalog/B/Policy/options/current version=01.02.000",
         "  Service class /redfish/v1/StorageServices/catalog/B/Policy/options/other version=09.0.0",
         "  Service class /redfish/v1/StorageServices/catalog/B/Policy/options/current version=01.02.000",
+        "  Service spare resource set /redfish/v1/StorageServices/catalog/B/SpareProfile/present online=true type=Drive provision=PT00H02M replenish=not reported",
         "  Service storage metrics /redfish/v1/StorageServices/catalog/B/Telemetry/current",
         "    compression_saved_bytes=0 dedup_saved_bytes=32768 thin_provisioning_saved_bytes=null",
         "    io_read_KiB=3072 io_writes=16 non_io_requests=null write_time=PT3.25S",

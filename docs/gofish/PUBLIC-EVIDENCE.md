@@ -2894,6 +2894,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageService(Separat
 python3 tools/test_packaged_inventory.py
 ```
 
+## Storage service spare resource sets
+
+[Swordfish StorageService v1.7.0](https://redfish.dmtf.org/schemas/swordfish/v1/StorageService.v1_7_0.json)
+defines a top-level spare-set array separate from the pool declarations.
+MoonRedfish and the [pinned GoFish reader](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storageservice.go#L415-L419)
+use that array's ordered readable members and retain the full URI of a
+middle 404. The reported duration `PT00H02M` is not normalized. An
+explicitly supplied collection pairs with the
+[GoFish collection reader](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/spareresourceset.go#L92-L96).
+Neither path opens pools, physical spares, or replacement sets. The
+snapshot labels service spare summaries separately from pool summaries.
+
+```sh
+moon test storage_service_spare_sets_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageService(TopLevelSpareSets|SpareSetsDoNotFallBack)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
