@@ -974,15 +974,15 @@ Thermal/Power arrays are bounded by the response body limit, not `max_members`.
 这些预算按方法调用计算，不覆盖应用自行串联的整次全资产扫描。嵌入数组受正文大小限制，
 不使用集合成员数上限。
 
-The modern subset covers Sensors, Fan SpeedPercent, declared fan and power supply
-redundancy groups, and PowerSupply asset/capacity/status fields. PowerSupplyMetrics, thermal metrics
-and other resource families
-remain accessible as raw resources through validated links and `get()`; they are not
-claimed as dedicated typed capabilities in this phase.
+The modern subset includes Sensors, Fan SpeedPercent, declared fan and power supply
+redundancy groups, and PowerSupply asset/capacity/status fields. The typed
+ThermalMetrics and PowerSupplyMetrics readers cover the reported measurements
+listed above. Fields outside those summaries remain available through raw
+resources and validated `get()` links.
 
 现代资源子集包含 Sensor、Fan 速度百分比、声明的风扇与电源冗余组及 PowerSupply 资产/容量/状态。
-PowerSupplyMetrics、热指标和其他资源族仍可经安全链接及 get() 读取原始资源，
-本阶段不宣称提供这些专门类型化能力。
+ThermalMetrics 和 PowerSupplyMetrics 提供上文列出的类型化读数；摘要之外的字段仍可从
+原始资源或由安全链接经 `get()` 读取。
 
 For each readable memory module, `memory.metrics(client)` reads its advertised
 measurements. `CurrentPeriod` and `LifeTime` counters stay separate; an absent
