@@ -599,6 +599,13 @@ async fn main {
           }
         Missing | Null => ()
       }
+      try manager.containing_chassis_uri() catch {
+        error => println("Manager physical chassis " + inventory_error(error))
+      } noraise {
+        Value(path) =>
+          println("Manager \{manager.resource.uri} located in chassis \{path}")
+        Missing | Null => ()
+      }
       try manager.diagnostic_data(client) catch {
         error => println("Manager diagnostics " + inventory_error(error))
       } noraise {
@@ -1389,6 +1396,15 @@ async fn main {
           println("  Declared by system " + system)
         }
       None => println("  No readable system declared this chassis")
+    }
+    try chassis.contained_manager_uris() catch {
+      error => println("  Contained managers " + inventory_error(error))
+    } noraise {
+      Value(paths) =>
+        for path in paths {
+          println("  Declared contained manager " + path)
+        }
+      Missing | Null => ()
     }
     print_chassis_cooling_links(chassis, cooling_snapshot)
     try chassis.assembly(client) catch {

@@ -786,6 +786,17 @@ and never fills or contributes to either set.
 管理器自身所在机箱是独立关系，不补填任一集合。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#manager-declared-systems-and-chassis)
 
+For physical placement, `manager.containing_chassis_uri()` and
+`chassis.contained_manager_uris()` expose the two separately declared
+directions. `containing_chassis(client)` and `contained_managers(client)`
+only read the explicit link or links. Neither direction fills the other,
+and neither falls back to or implies management responsibility. The
+snapshot labels physical placement separately and does not refetch peers.
+
+物理位置的两个方向分别取各自声明的 URI；显式读取不会沿关系继续展开。两个方向不互相
+补填，也不由管理关系推断物理位置。快照分别标注物理与管理关系，不重复读取资源。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#manager-physical-chassis-placement)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

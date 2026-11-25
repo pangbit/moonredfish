@@ -287,7 +287,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       },
     ),
     (managers, collection([manager])),
-    (manager, {"Id":"demo","ManagerType":"BMC","ManagerDiagnosticData":link(manager_diagnostics),"Links":{"ManagerForServers":[link(system)],"ManagerForChassis":[link(rack),link(shared)],"ManagerInChassis":link("/redfish/v1/Chassis/manager-location")}}),
+    (manager, {"Id":"demo","ManagerType":"BMC","ManagerDiagnosticData":link(manager_diagnostics),"Links":{"ManagerForServers":[link(system)],"ManagerForChassis":[link(rack),link(shared)],"ManagerInChassis":link(shared)}}),
     (
       manager_diagnostics,
       {
@@ -1335,7 +1335,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "shared",
         "Status": { "Health": "OK" },
-        "Links": { "CoolingUnits": [link(cdus + "/B")] },
+        "Links": { "CoolingUnits": [link(cdus + "/B")], "ManagersInChassis": [link(manager)] },
         "Sensors": link(shared_sensors),
       },
     ),

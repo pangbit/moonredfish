@@ -78,9 +78,17 @@ def check_inventory(output):
         "Manager /redfish/v1/Managers/demo manages system /redfish/v1/Systems/node",
         "Manager /redfish/v1/Managers/demo manages chassis /redfish/v1/Chassis/rack",
         "Manager /redfish/v1/Managers/demo manages chassis /redfish/v1/Chassis/shared",
+        "Manager /redfish/v1/Managers/demo located in chassis /redfish/v1/Chassis/shared",
     ]
-    if "\n".join(manager_inventory) + "\n" not in output or "/redfish/v1/Chassis/manager-location" in output:
+    if "\n".join(manager_inventory) + "\n" not in output or "located in chassis /redfish/v1/Chassis/rack" in output:
         raise SystemExit("Unexpected manager inventory association output")
+    if not re.search(
+        r"^Chassis /redfish/v1/Chassis/shared health=OK\n(?:  [^\n]*\n)*"
+        r"  Declared contained manager /redfish/v1/Managers/demo$",
+        output,
+        re.MULTILINE,
+    ) or output.count("  Declared contained manager ") != 1:
+        raise SystemExit("Unexpected manager physical containment output")
     manager_diagnostics = [
         "Manager diagnostics /redfish/v1/Managers/demo/Telemetry/diagnostics",
         "  service_root_uptime_s=3600.25 free_storage_KiB=524288",

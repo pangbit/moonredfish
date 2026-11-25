@@ -2314,6 +2314,26 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestManager(DeclaredInvent
 python3 tools/test_packaged_inventory.py
 ```
 
+## Manager physical chassis placement
+
+[DMTF Manager v1.24.0](https://redfish.dmtf.org/schemas/v1/Manager.v1_24_0.json)
+and [DMTF Chassis v1.27.0](https://redfish.dmtf.org/schemas/v1/Chassis.v1_27_0.json)
+define separate declarations for a manager's physical location and managers
+physically present in a chassis. The pinned [GoFish manager getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/manager.go#L811-L817)
+and [GoFish chassis getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/chassis.go#L896-L899)
+and MoonRedfish read only the selected declaration. Neither direction is
+inferred from the other, `ManagerForChassis`, or `ManagedBy`. With an absent
+middle URI, readable contained managers keep declaration order and the
+error identifies that URI. MoonRedfish URI accessors distinguish missing
+from null without fetching peers; the snapshot labels both directions
+without making extra requests.
+
+```sh
+moon test manager_physical_location_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestManager(ExplicitPhysicalLocation|DoesNotInferPhysicalLocation)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

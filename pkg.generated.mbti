@@ -675,6 +675,8 @@ pub struct ChassisInfo {
   status : Field[Health]
 }
 pub async fn ChassisInfo::assembly(Self, Client) -> Field[Assembly]
+pub fn ChassisInfo::contained_manager_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn ChassisInfo::contained_managers(Self, Client) -> TypedCollection[ManagerInfo]
 pub fn ChassisInfo::cooling_unit_links(Self) -> Field[Array[String]] raise RedfishError
 pub async fn ChassisInfo::cooling_units(Self, Client) -> TypedCollection[CoolingUnit]
 pub async fn ChassisInfo::leak_detectors(Self, Client) -> TypedCollection[LeakDetector]
@@ -1458,6 +1460,8 @@ pub struct ManagerInfo {
   power_state : Field[String]
   status : Field[Health]
 }
+pub async fn ManagerInfo::containing_chassis(Self, Client) -> Field[ChassisInfo]
+pub fn ManagerInfo::containing_chassis_uri(Self) -> Field[String] raise RedfishError
 pub async fn ManagerInfo::diagnostic_data(Self, Client) -> Field[ManagerDiagnosticData]
 pub async fn ManagerInfo::managed_chassis(Self, Client) -> TypedCollection[ChassisInfo]
 pub fn ManagerInfo::managed_chassis_uris(Self) -> Field[Array[String]] raise RedfishError

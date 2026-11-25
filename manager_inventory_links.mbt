@@ -43,3 +43,44 @@ pub async fn ManagerInfo::managed_chassis(
   let paths = self.managed_chassis_uris()
   client.get_objects(paths.value().unwrap_or([]), Resource::chassis_info)
 }
+
+///|
+/// Returns the manager's declared physical chassis, not an item it manages.
+pub fn ManagerInfo::containing_chassis_uri(
+  self : ManagerInfo,
+) -> Field[String] raise RedfishError {
+  nested_field(self.resource.json, "Links", "ManagerInChassis", link_uri)
+}
+
+///|
+/// Reads only the manager's declared physical chassis without following peers.
+pub async fn ManagerInfo::containing_chassis(
+  self : ManagerInfo,
+  client : Client,
+) -> Field[ChassisInfo] {
+  match self.containing_chassis_uri() {
+    Missing => Missing
+    Null => Null
+    Value(uri) => Value(client.get(uri).chassis_info())
+  }
+}
+
+///|
+/// Returns managers physically located in this chassis, not its managing peers.
+pub fn ChassisInfo::contained_manager_uris(
+  self : ChassisInfo,
+) -> Field[Array[String]] raise RedfishError {
+  manager_inventory_link_uris(self.resource, "ManagersInChassis")
+}
+
+///|
+/// Reads only managers explicitly declared as located in this chassis.
+pub async fn ChassisInfo::contained_managers(
+  self : ChassisInfo,
+  client : Client,
+) -> TypedCollection[ManagerInfo] {
+  client.get_objects(
+    self.contained_manager_uris().value().unwrap_or([]),
+    Resource::manager_info,
+  )
+}
