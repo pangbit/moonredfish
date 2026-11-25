@@ -1591,6 +1591,12 @@ fn inventory_snapshot() -> Map[String, Json] {
           "AllocatedSubmissionQueues": 8,
           "AllocatedCompletionQueues": 4,
           "MaxQueueSize": 63,
+          "MaxAttachedNamespaces": 64,
+          "NVMeControllerAttributes": {
+            "ReportsNamespaceGranularity": true,
+            "SupportsNVMSets": false,
+            "SupportsEnduranceGroups": true,
+          },
         },
         "ControllerRates": {
           "ConsistencyCheckRatePercent": 0,

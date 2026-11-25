@@ -685,6 +685,12 @@ def check_inventory(output):
     controller_nvme_line = f"Controller {controller} nvme_type=IO nvme_version=2.0c submission_queues=8 completion_queues=4 max_queue_size_index=63"
     if output.splitlines().count(controller_nvme_line) != 1:
         raise SystemExit("Unexpected NVMe controller queue observations")
+    controller_placement = [
+        f"Controller {controller} max_attached_namespaces=64",
+        f"Controller {controller} reports_namespace_granularity=true supports_nvm_sets=false supports_endurance_groups=true",
+    ]
+    if "\n".join(controller_placement) + "\n" not in output:
+        raise SystemExit("Unexpected NVMe controller placement capability observations")
     controller_metrics = [
         f"Controller metrics {controller} via {controller}/Telemetry/errors",
         "  correctable_ECC=19 uncorrectable_ECC=0",

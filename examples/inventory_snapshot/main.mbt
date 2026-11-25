@@ -700,6 +700,32 @@ fn print_capacity_sources(
 }
 
 ///|
+fn print_controller_nvme_placement(
+  controller : @moonredfish.StorageController,
+) -> Unit {
+  let label = "Controller " + controller.resource.uri
+  try controller.nvme_max_attached_namespaces() catch {
+    error => println(label + " NVMe namespace limit " + inventory_error(error))
+  } noraise {
+    Missing => ()
+    max_count =>
+      println(label + " max_attached_namespaces=\{reported(max_count)}")
+  }
+  try controller.nvme_placement_capabilities() catch {
+    error =>
+      println(label + " NVMe placement capabilities " + inventory_error(error))
+  } noraise {
+    Value(info) =>
+      println(
+        label +
+        " reports_namespace_granularity=\{reported(info.reports_namespace_granularity)} supports_nvm_sets=\{reported(info.supports_nvm_sets)} supports_endurance_groups=\{reported(info.supports_endurance_groups)}",
+      )
+    Null => println(label + " nvme_placement_capabilities=null")
+    Missing => ()
+  }
+}
+
+///|
 fn print_controller_nvme_queues(
   controller : @moonredfish.StorageController,
 ) -> Unit {
@@ -2370,6 +2396,7 @@ async fn main {
     print_controller_cache_summary(controller)
     print_controller_rates(controller)
     print_controller_nvme_queues(controller)
+    print_controller_nvme_placement(controller)
     let uri = controller.resource.uri
     try controller.metrics(client) catch {
       error => println("Controller metrics \{uri} " + inventory_error(error))

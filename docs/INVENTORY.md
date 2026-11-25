@@ -524,6 +524,17 @@ enumerate attachments, compute throughput or send commands.
 不探测发现地址、不枚举挂接设备、不计算吞吐或下发命令。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-controller-nvme-queues)
 
+`controller.nvme_max_attached_namespaces()` exposes a limit,
+not the number of namespaces currently attached.
+`nvme_placement_capabilities()` separately reports the ability to
+report namespace granularity and support for NVM sets and endurance
+groups. Neither accessor derives topology, attaches a namespace or
+queries one of the supported resource groups.
+
+控制器最大附接命名空间数是上限，不是当前数量。粒度报告、NVM 集合和耐久组支持能力独立读取；
+不推导拓扑，不访问或挂接资源。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-controller-nvme-placement-capabilities)
+
 Use `controller.metrics(client)` on a controller from `volume.controllers(client)`
 to follow that controller's advertised metrics resource. ECC and parity counts
 describe controller memory, not attached drive media. State-change count is
