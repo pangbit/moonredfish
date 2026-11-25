@@ -74,6 +74,13 @@ def check_inventory(output):
         'failed to retrieve some items: [{"link":"/redfish/v1/Systems/unavailable","error":"HTTP 404"}]',
         'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/unavailable","error":"HTTP 404"}]',
     ]
+    manager_inventory = [
+        "Manager /redfish/v1/Managers/demo manages system /redfish/v1/Systems/node",
+        "Manager /redfish/v1/Managers/demo manages chassis /redfish/v1/Chassis/rack",
+        "Manager /redfish/v1/Managers/demo manages chassis /redfish/v1/Chassis/shared",
+    ]
+    if "\n".join(manager_inventory) + "\n" not in output or "/redfish/v1/Chassis/manager-location" in output:
+        raise SystemExit("Unexpected manager inventory association output")
     manager_diagnostics = [
         "Manager diagnostics /redfish/v1/Managers/demo/Telemetry/diagnostics",
         "  service_root_uptime_s=3600.25 free_storage_KiB=524288",

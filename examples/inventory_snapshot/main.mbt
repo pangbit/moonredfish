@@ -581,6 +581,24 @@ async fn main {
           resource.manager_info()
         }),
       ) {
+      try manager.managed_system_uris() catch {
+        error => println("Manager managed systems " + inventory_error(error))
+      } noraise {
+        Value(paths) =>
+          for path in paths {
+            println("Manager \{manager.resource.uri} manages system \{path}")
+          }
+        Missing | Null => ()
+      }
+      try manager.managed_chassis_uris() catch {
+        error => println("Manager managed chassis " + inventory_error(error))
+      } noraise {
+        Value(paths) =>
+          for path in paths {
+            println("Manager \{manager.resource.uri} manages chassis \{path}")
+          }
+        Missing | Null => ()
+      }
       try manager.diagnostic_data(client) catch {
         error => println("Manager diagnostics " + inventory_error(error))
       } noraise {

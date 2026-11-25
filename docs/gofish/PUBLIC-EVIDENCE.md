@@ -2295,6 +2295,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestManagerReportedProcess
 python3 tools/test_packaged_inventory.py
 ```
 
+## Manager declared systems and chassis
+
+[DMTF Manager v1.24.0](https://redfish.dmtf.org/schemas/v1/Manager.v1_24_0.json)
+specifies two separate arrays under `Links` for managed computer systems and
+managed chassis, distinct from `ManagerInChassis`.
+[GoFish v0.27.0](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/manager.go#L786-L804)
+and MoonRedfish read only the requested direct array and keep its readable
+member order and a failed system's complete URI. A system and chassis that
+share a short ID stay separate. Missing and null are exposed separately by
+the MoonRedfish URI accessors and issue no request; the pinned Go getters
+return empty for either state. The snapshot displays declarations without
+traversing them. These checks do not infer a link in either direction.
+
+```sh
+moon test manager_inventory_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestManager(DeclaredInventoryAssociations|NoInferredInventoryAssociations)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

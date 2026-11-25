@@ -838,6 +838,11 @@
       "summary": "PUBLIC-EVIDENCE.md#manager-reported-processor-and-bus-summary",
       "review": "../INVENTORY.md",
       "scope": "Already-reported manager CPU percentages and ordered I2C statistics, excluding process details, bus commands, alerts, resets or other actions."
+    },
+    "readonly-164": {
+      "summary": "PUBLIC-EVIDENCE.md#manager-declared-systems-and-chassis",
+      "review": "../INVENTORY.md",
+      "scope": "Declared manager system and chassis arrays; explicit reads, order and per-URI partial failure only"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -863,8 +868,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9675,
-      "P": 1905
+      "U": 9673,
+      "P": 1907
     }
   },
   "files": [
@@ -6512,10 +6517,10 @@
       {"kind": "method", "name": "*Manager.LogServices", "signature": "func() ([]*LogService, error)", "line": 865, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::log_services"},
       {"kind": "method", "name": "*Manager.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 782, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Manager.ManagerDiagnosticData", "signature": "func() (*ManagerDiagnosticData, error)", "line": 873, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ManagerInfo.diagnostic_data", "evidence": "readonly-161"},
-      {"kind": "method", "name": "*Manager.ManagerForChassis", "signature": "func() ([]*Chassis, error)", "line": 787, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Manager.ManagerForChassis", "signature": "func() ([]*Chassis, error)", "line": 787, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ManagerInfo.managed_chassis and ManagerInfo.managed_chassis_uris", "evidence": "readonly-164"},
       {"kind": "method", "name": "*Manager.ManagerForFabrics", "signature": "func() ([]*Fabric, error)", "line": 792, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Manager.ManagerForManagers", "signature": "func() ([]*Manager, error)", "line": 797, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Manager.ManagerForServers", "signature": "func() ([]*ComputerSystem, error)", "line": 802, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Manager.ManagerForServers", "signature": "func() ([]*ComputerSystem, error)", "line": 802, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ManagerInfo.managed_systems and ManagerInfo.managed_system_uris", "evidence": "readonly-164"},
       {"kind": "method", "name": "*Manager.ManagerForSwitches", "signature": "func() ([]*Switch, error)", "line": 807, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Manager.ManagerInChassis", "signature": "func() (*Chassis, error)", "line": 812, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Manager.ModifyRedundancySet", "signature": "func(add []string, remove []string) (*TaskMonitorInfo, error)", "line": 604, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

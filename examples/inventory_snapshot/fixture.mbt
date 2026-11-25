@@ -287,7 +287,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       },
     ),
     (managers, collection([manager])),
-    (manager, {"Id":"demo","ManagerType":"BMC","ManagerDiagnosticData":link(manager_diagnostics)}),
+    (manager, {"Id":"demo","ManagerType":"BMC","ManagerDiagnosticData":link(manager_diagnostics),"Links":{"ManagerForServers":[link(system)],"ManagerForChassis":[link(rack),link(shared)],"ManagerInChassis":link("/redfish/v1/Chassis/manager-location")}}),
     (
       manager_diagnostics,
       {
