@@ -16,6 +16,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let cpus = system + "/Processors"
   let cpu_metrics = cpus + "/cpu0/Telemetry/current"
   let memory = system + "/Memory"
+  let memory_metrics = memory + "/dimm0/Telemetry/summary"
   let storage = system + "/Storage"
   let shelf = storage + "/shelf"
   let shelf_disk = "/redfish/v1/Chassis/rack/Drives/bay"
@@ -95,7 +96,28 @@ fn inventory_snapshot() -> Map[String, Json] {
     (memory, collection([memory + "/dimm0"])),
     (
       memory + "/dimm0",
-      { "Id": "dimm0", "DeviceLocator": "A1", "CapacityMiB": 32768 },
+      {
+        "Id": "dimm0",
+        "DeviceLocator": "A1",
+        "CapacityMiB": 32768,
+        "Metrics": link(memory_metrics),
+      },
+    ),
+    (
+      memory_metrics,
+      {
+        "Id": "summary",
+        "BandwidthPercent": 36.5,
+        "OperatingSpeedMHz": 4800,
+        "CurrentPeriod": {
+          "CorrectableECCErrorCount": 3,
+          "UncorrectableECCErrorCount": 0,
+        },
+        "LifeTime": {
+          "CorrectableECCErrorCount": 21,
+          "UncorrectableECCErrorCount": 1,
+        },
+      },
     ),
     (device, { "Id": "card", "PCIeFunctions": link(functions) }),
     (functions, collection([functions + "/0"])),

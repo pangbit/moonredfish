@@ -690,6 +690,7 @@ pub async fn Client::get_key(Self, String) -> Key
 pub async fn Client::get_key_policy(Self, String) -> KeyPolicy
 pub async fn Client::get_key_service(Self, String) -> KeyService
 pub async fn Client::get_manager_account(Self, String) -> ManagerAccount
+pub async fn Client::get_memory_metrics(Self, String) -> MemoryMetrics
 pub async fn[T] Client::get_objects(Self, Array[String], (Resource) -> T raise RedfishError) -> TypedCollection[T]
 pub async fn Client::get_power_supply_metrics(Self, String) -> PowerSupplyMetrics
 pub async fn Client::get_processor_metrics(Self, String) -> ProcessorMetrics
@@ -1151,6 +1152,39 @@ pub struct Memory {
   operating_speed_mhz : Field[Double]
   status : Field[Health]
 }
+pub async fn Memory::metrics(Self, Client) -> Field[MemoryMetrics]
+
+pub struct MemoryMetrics {
+  resource : Resource
+  bandwidth_percent : Field[Double]
+  block_size_bytes : Field[Int64]
+  capacity_utilization_percent : Field[Double]
+  corrected_persistent_error_count : Field[Int64]
+  corrected_volatile_error_count : Field[Int64]
+  dirty_shutdown_count : Field[Int64]
+  operating_speed_reported : Field[Int64]
+  current_period : Field[MemoryMetricsCounters]
+  lifetime : Field[MemoryMetricsCounters]
+  lifetime_start_datetime : Field[String]
+  health_data : Field[MemoryMetricsHealth]
+}
+
+pub struct MemoryMetricsCounters {
+  blocks_read : Field[Int64]
+  blocks_written : Field[Int64]
+  correctable_ecc_error_count : Field[Int64]
+  uncorrectable_ecc_error_count : Field[Int64]
+  indeterminate_correctable_error_count : Field[Int64]
+  indeterminate_uncorrectable_error_count : Field[Int64]
+}
+
+pub struct MemoryMetricsHealth {
+  data_loss_detected : Field[Bool]
+  last_shutdown_success : Field[Bool]
+  performance_degraded : Field[Bool]
+  predicted_media_life_left_percent : Field[Double]
+  remaining_spare_block_percent : Field[Double]
+}
 
 pub struct Message {
   json : @json.Json
@@ -1438,6 +1472,7 @@ pub fn Resource::log_service(Self) -> LogService raise RedfishError
 pub fn Resource::manager_account(Self) -> ManagerAccount raise RedfishError
 pub fn Resource::manager_info(Self) -> ManagerInfo raise RedfishError
 pub fn Resource::memory(Self) -> Memory raise RedfishError
+pub fn Resource::memory_metrics(Self) -> MemoryMetrics raise RedfishError
 pub fn Resource::network_adapter(Self) -> NetworkAdapter raise RedfishError
 pub fn Resource::pcie_device(Self) -> PCIeDevice raise RedfishError
 pub fn Resource::pcie_function(Self) -> PCIeFunction raise RedfishError

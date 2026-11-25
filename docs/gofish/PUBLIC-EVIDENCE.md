@@ -886,6 +886,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestProcessorMetricsInvent
 python3 tools/test_packaged_inventory.py
 ```
 
+## Module memory counters
+
+[Redfish MemoryMetrics v1.8.0](https://redfish.dmtf.org/schemas/v1/MemoryMetrics.v1_8_0.json)
+reports counters by interval. The synthetic DIMM reports 3 corrected and 0
+uncorrectable ECC errors in its current period, versus 21 and 1 over its
+lifetime. Both readers retain the exact 64-bit block and error counts, separate
+indeterminate errors, and selected health and bandwidth observations. The
+example displays reported speed 4800 without inventing the unit; the schema
+permits MHz or MT/s depending on the memory technology. MoonRedfish does not
+sum across DIMMs, fabricate a missing period or clear any counters.
+[GoFish v0.27.0 Memory.Metrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/memory.go#L951-L955)
+
+```sh
+moon test memory_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestMemoryModuleMetricsInventory$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

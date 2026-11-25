@@ -417,6 +417,21 @@ claimed as dedicated typed capabilities in this phase.
 PowerSupplyMetrics、热指标和其他资源族仍可经安全链接及 get() 读取原始资源，
 本阶段不宣称提供这些专门类型化能力。
 
+For each readable memory module, `memory.metrics(client)` reads its advertised
+measurements. `CurrentPeriod` and `LifeTime` counters stay separate; an absent
+period is not a zero. Keep indeterminate errors separate from confirmed module
+ECC errors. Indeterminate observations can appear on multiple modules, so a
+host-level total cannot be calculated by summing these results. The field
+`operating_speed_reported` keeps the number from Redfish `OperatingSpeedMHz`;
+the protocol allows MHz or MT/s depending on the technology. The SDK does not
+guess or convert the unit. It does not clear counts; alarms and CXL details
+remain in the original JSON.
+
+`memory.metrics(client)` 只读单个内存模块已声明的指标。当前周期与全生命周期的计数分开，
+缺失不作零；来源不明的错误可能在多个模块中重复，不能相加推断主机总次数。
+运行速率保留设备上报值，按技术可能表示 MHz 或 MT/s，不自动换算。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#module-memory-counters)
+
 ## Runnable example / 可运行示例
 
 ```sh

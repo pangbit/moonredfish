@@ -137,6 +137,28 @@ async fn main {
       println(
         "  DIMM \{reported(dimm.device_locator)} capacity_MiB=\{reported(dimm.capacity_mib)}",
       )
+      try dimm.metrics(client) catch {
+        error => println("    Memory metrics " + inventory_error(error))
+      } noraise {
+        Value(metrics) => {
+          context.record(metrics.resource.uri, "read")
+          println("    Memory metrics " + metrics.resource.uri)
+          println(
+            "      bandwidth_percent=\{reported(metrics.bandwidth_percent)} operating_speed_reported=\{reported(metrics.operating_speed_reported)}",
+          )
+          if metrics.current_period is Value(current) {
+            println(
+              "      current_period correctable_ECC=\{reported(current.correctable_ecc_error_count)} uncorrectable_ECC=\{reported(current.uncorrectable_ecc_error_count)}",
+            )
+          }
+          if metrics.lifetime is Value(lifetime) {
+            println(
+              "      lifetime correctable_ECC=\{reported(lifetime.correctable_ecc_error_count)} uncorrectable_ECC=\{reported(lifetime.uncorrectable_ecc_error_count)}",
+            )
+          }
+        }
+        Missing | Null => ()
+      }
     }
     for
       card in context.members(system.pcie_devices(client), card => {
