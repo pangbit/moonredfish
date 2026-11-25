@@ -679,6 +679,9 @@ def check_inventory(output):
     cache_line = f"Controller {controller} cache_total_MiB=2048 cache_persistent_MiB=0 cache_health=Warning"
     if output.splitlines().count(cache_line) != 1:
         raise SystemExit("Unexpected storage controller cache observations")
+    rates_line = f"Controller {controller} consistency_check_rate_percent=0 rebuild_rate_percent=35 transformation_rate_percent=null"
+    if output.splitlines().count(rates_line) != 1:
+        raise SystemExit("Unexpected storage controller rate observations")
     controller_metrics = [
         f"Controller metrics {controller} via {controller}/Telemetry/errors",
         "  correctable_ECC=19 uncorrectable_ECC=0",

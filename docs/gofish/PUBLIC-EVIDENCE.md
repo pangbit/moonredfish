@@ -3407,6 +3407,22 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageController(Repo
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported storage controller resource rates
+
+[DMTF StorageController v1.11.0](https://redfish.dmtf.org/schemas/v1/StorageController.v1_11_0.json)
+and the [pinned GoFish rates type](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storage.go#L954-L971)
+describe independent reported resource percentages. The fixture keeps
+zero for consistency checking and 35 for rebuilding. Neither reader
+opens a volume or task to infer a rate, and no scheduling occurs.
+MoonRedfish keeps missing and null separate while GoFish's pointer
+values collapse them; a reported zero is retained in both.
+
+```sh
+moon test storage_controller_rates_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageController(ReportsIndependentResourceRates|DoesNotInferResourceRates)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

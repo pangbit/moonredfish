@@ -504,6 +504,16 @@ caching. Missing, null and reported zero remain separate.
 未报告、null 和零分别保留。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-controller-cache-summary)
 
+`controller.controller_rates()` reports the controller's configured
+resource-share percentages for consistency checks, rebuilds and
+transformations. These values are not operation progress, measured
+bandwidth or proof that work is currently running. The read does
+not change settings or run any of those operations.
+
+控制器报告的一致性检查、重建、转换资源比例分别读取，不当作任务进度、实测吞吐或正在运行的证据；
+不改设置、不触发操作。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-controller-resource-rates)
+
 Use `controller.metrics(client)` on a controller from `volume.controllers(client)`
 to follow that controller's advertised metrics resource. ECC and parity counts
 describe controller memory, not attached drive media. State-change count is

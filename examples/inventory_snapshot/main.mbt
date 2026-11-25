@@ -700,6 +700,22 @@ fn print_capacity_sources(
 }
 
 ///|
+fn print_controller_rates(controller : @moonredfish.StorageController) -> Unit {
+  let label = "Controller " + controller.resource.uri
+  try controller.controller_rates() catch {
+    error => println(label + " reported rates " + inventory_error(error))
+  } noraise {
+    Value(rates) =>
+      println(
+        label +
+        " consistency_check_rate_percent=\{reported(rates.consistency_check_rate_percent)} rebuild_rate_percent=\{reported(rates.rebuild_rate_percent)} transformation_rate_percent=\{reported(rates.transformation_rate_percent)}",
+      )
+    Null => println(label + " controller_rates=null")
+    Missing => ()
+  }
+}
+
+///|
 fn print_controller_cache_summary(
   controller : @moonredfish.StorageController,
 ) -> Unit {
@@ -2333,6 +2349,7 @@ async fn main {
   for controller in controllers {
     print_controller_capabilities(controller)
     print_controller_cache_summary(controller)
+    print_controller_rates(controller)
     let uri = controller.resource.uri
     try controller.metrics(client) catch {
       error => println("Controller metrics \{uri} " + inventory_error(error))
