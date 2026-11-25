@@ -1,9 +1,9 @@
 name: Read-only SDK review
 on:
   push:
-    branches: [release/sdk-review-ci]
+    branches: [release/sdk-review-ci, main]
   pull_request:
-    branches: [release/sdk-review-ci]
+    branches: [release/sdk-review-ci, main]
 
 permissions:
   contents: read
