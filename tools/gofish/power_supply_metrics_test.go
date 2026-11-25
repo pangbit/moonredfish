@@ -1,0 +1,94 @@
+package main
+
+import (
+	"fmt"
+	"net/http"
+	"slices"
+	"testing"
+
+	"github.com/stmcginnis/gofish/schemas"
+)
+
+func TestPowerSupplyMetricsInventory(t *testing.T) {
+	const supply = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/B"
+	const metrics = supply + "/Telemetry/live"
+	const rail = supply + "/Sensors/rail1"
+	payload := fmt.Sprintf(`{
+	  "Id":"live",
+	  "EnergykWh":{"Reading":2.5},
+	  "FanSpeedPercent":{"Reading":39},
+	  "FanSpeedsPercent":[{"Reading":0},{"Reading":44.5}],
+	  "FanSpeedsPercent@odata.count":2,
+	  "FrequencyHz":{"Reading":50},
+	  "InputCurrentAmps":{"Reading":2.75},
+	  "InputPowerWatts":{"Reading":632.5},
+	  "InputVoltage":{"Reading":230},
+	  "OutputPowerWatts":{"Reading":580.25},
+	  "RailCurrentAmps":[{"Reading":40.5},{"Reading":null}],
+	  "RailCurrentAmps@odata.count":2,
+	  "RailPowerWatts":[{"Reading":486,"DataSourceUri":%q},{"Reading":0}],
+	  "RailPowerWatts@odata.count":2,
+	  "RailVoltage":[{"Reading":12},{"Reading":5.1}],
+	  "RailVoltage@odata.count":2,
+	  "PolyPhaseCurrentAmps":{"Line1":{"Reading":2.75}},
+	  "TemperatureCelsius":{"Reading":42.25},
+	  "Status":{"Health":"Warning"}
+	}`, rail)
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+		supply: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{
+		  "Id":"B","PowerCapacityWatts":1600,"Status":{"Health":"OK"},"Metrics":{"@odata.id":%q}
+		}`, metrics)),
+		metrics: driveVolumeReply(http.StatusOK, payload, payload),
+	}}
+	unit, err := schemas.GetPowerSupplyUnit(f, supply)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := unit.Metrics()
+	if err != nil || got == nil {
+		t.Fatalf("expected the advertised metrics: %v", err)
+	}
+	if unit.PowerCapacityWatts == nil || *unit.PowerCapacityWatts != 1600 ||
+		unit.Status.Health != "OK" || got.Status.Health != "Warning" {
+		t.Fatalf("unexpected capacity or health: %+v %+v", unit, got)
+	}
+	if len(got.FanSpeedsPercent) != 2 || got.FanSpeedsPercentCount != 2 ||
+		len(got.RailCurrentAmps) != 2 || got.RailCurrentAmpsCount != 2 ||
+		len(got.RailPowerWatts) != 2 || got.RailPowerWattsCount != 2 ||
+		len(got.RailVoltage) != 2 || got.RailVoltageCount != 2 ||
+		got.RailCurrentAmps[1].Reading != nil || got.RailPowerWatts[0].DataSourceURI != rail {
+		t.Fatalf("unexpected fan or output rails: %+v", got)
+	}
+	for _, tc := range []struct {
+		name string
+		got  *float64
+		want float64
+	}{
+		{"energy", got.EnergykWh.Reading, 2.5},
+		{"single fan", got.FanSpeedPercent.Reading, 39},
+		{"first fan", got.FanSpeedsPercent[0].Reading, 0},
+		{"second fan", got.FanSpeedsPercent[1].Reading, 44.5},
+		{"frequency", got.FrequencyHz.Reading, 50},
+		{"input current", got.InputCurrentAmps.Reading, 2.75},
+		{"input power", got.InputPowerWatts.Reading, 632.5},
+		{"input voltage", got.InputVoltage.Reading, 230},
+		{"output power", got.OutputPowerWatts.Reading, 580.25},
+		{"first rail current", got.RailCurrentAmps[0].Reading, 40.5},
+		{"first rail power", got.RailPowerWatts[0].Reading, 486},
+		{"second rail power", got.RailPowerWatts[1].Reading, 0},
+		{"first rail voltage", got.RailVoltage[0].Reading, 12},
+		{"second rail voltage", got.RailVoltage[1].Reading, 5.1},
+		{"temperature", got.TemperatureCelsius.Reading, 42.25},
+	} {
+		if tc.got == nil || *tc.got != tc.want {
+			t.Errorf("%s: expected reported value %g", tc.name, tc.want)
+		}
+	}
+	direct, err := schemas.GetPowerSupplyMetrics(f, metrics)
+	if err != nil || direct == nil || direct.ID != got.ID || direct.RailVoltageCount != 2 {
+		t.Fatalf("unexpected direct read: %+v %v", direct, err)
+	}
+	if !slices.Equal(f.calls, []string{supply, metrics, metrics}) {
+		t.Fatalf("unexpected GETs: %v", f.calls)
+	}
+}

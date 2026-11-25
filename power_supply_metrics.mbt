@@ -1,0 +1,87 @@
+///|
+/// Reported measurements for one modern power supply, not its nameplate capacity.
+pub struct PowerSupplyMetrics {
+  resource : Resource
+  energy_kwh : Field[SensorReading]
+  fan_speed_percent : Field[SensorReading]
+  fan_speeds_percent : Field[Array[SensorReading]]
+  fan_speeds_count : Field[Int32]
+  frequency_hz : Field[SensorReading]
+  input_current_amps : Field[SensorReading]
+  input_power_watts : Field[SensorReading]
+  input_voltage_volts : Field[SensorReading]
+  output_power_watts : Field[SensorReading]
+  rail_current_amps : Field[Array[SensorReading]]
+  rail_current_count : Field[Int32]
+  rail_power_watts : Field[Array[SensorReading]]
+  rail_power_count : Field[Int32]
+  rail_voltage_volts : Field[Array[SensorReading]]
+  rail_voltage_count : Field[Int32]
+  temperature_celsius : Field[SensorReading]
+  status : Field[Health]
+}
+
+///|
+/// Reads individual supply measurements; polyphase excerpts remain in the resource JSON.
+pub fn Resource::power_supply_metrics(
+  self : Resource,
+) -> PowerSupplyMetrics raise RedfishError {
+  let json = self.json
+  {
+    resource: self,
+    energy_kwh: read_field(json, "EnergykWh", parse_sensorreading),
+    fan_speed_percent: read_field(json, "FanSpeedPercent", parse_sensorreading),
+    fan_speeds_percent: read_array(
+      json, "FanSpeedsPercent", parse_sensorreading,
+    ),
+    fan_speeds_count: read_field(
+      json, "FanSpeedsPercent@odata.count", count_value,
+    ),
+    frequency_hz: read_field(json, "FrequencyHz", parse_sensorreading),
+    input_current_amps: read_field(
+      json, "InputCurrentAmps", parse_sensorreading,
+    ),
+    input_power_watts: read_field(json, "InputPowerWatts", parse_sensorreading),
+    input_voltage_volts: read_field(json, "InputVoltage", parse_sensorreading),
+    output_power_watts: read_field(
+      json, "OutputPowerWatts", parse_sensorreading,
+    ),
+    rail_current_amps: read_array(json, "RailCurrentAmps", parse_sensorreading),
+    rail_current_count: read_field(
+      json, "RailCurrentAmps@odata.count", count_value,
+    ),
+    rail_power_watts: read_array(json, "RailPowerWatts", parse_sensorreading),
+    rail_power_count: read_field(
+      json, "RailPowerWatts@odata.count", count_value,
+    ),
+    rail_voltage_volts: read_array(json, "RailVoltage", parse_sensorreading),
+    rail_voltage_count: read_field(json, "RailVoltage@odata.count", count_value),
+    temperature_celsius: read_field(
+      json, "TemperatureCelsius", parse_sensorreading,
+    ),
+    status: read_field(json, "Status", parse_health),
+  }
+}
+
+///|
+/// Reads a PowerSupplyMetrics resource at its given URI.
+pub async fn Client::get_power_supply_metrics(
+  self : Client,
+  path : String,
+) -> PowerSupplyMetrics {
+  self.get(path).power_supply_metrics()
+}
+
+///|
+/// Reads the modern supply's advertised Metrics resource. Legacy embedded supplies
+/// have no independent resource and yield Missing without a read.
+pub async fn PowerSupply::metrics(
+  self : PowerSupply,
+  client : Client,
+) -> Field[PowerSupplyMetrics] {
+  match self.resource {
+    None => Missing
+    Some(supply) =>
+      client.linked_metric(supply, "Metrics", Resource::power_supply_metrics)
+  }
+}

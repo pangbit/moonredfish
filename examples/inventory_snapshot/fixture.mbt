@@ -38,6 +38,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let functions = device + "/PCIeFunctions"
   let power = rack + "/PowerSubsystem"
   let supplies = power + "/PowerSupplies"
+  let supply_metrics = supplies + "/B/Telemetry/live"
   let thermal = rack + "/ThermalSubsystem"
   let thermal_metrics = thermal + "/Telemetry/summary"
   let fans = thermal + "/Fans"
@@ -219,6 +220,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "B",
         "PowerCapacityWatts": 1600,
+        "Metrics": link(supply_metrics),
         "Status": { "State": "Enabled", "Health": "OK" },
       },
     ),
@@ -227,7 +229,20 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Id": "A",
         "PowerCapacityWatts": 750.5,
+        "Metrics": link(supplies + "/A/Telemetry/unavailable"),
         "Status": { "State": "Enabled", "Health": "Warning" },
+      },
+    ),
+    (
+      supply_metrics,
+      {
+        "Id": "live",
+        "InputPowerWatts": { "Reading": 632.5 },
+        "OutputPowerWatts": { "Reading": 580.25 },
+        "TemperatureCelsius": { "Reading": 42.25 },
+        "RailPowerWatts": [{ "Reading": 486 }, { "Reading": 0 }],
+        "RailPowerWatts@odata.count": 2,
+        "Status": { "Health": "Warning" },
       },
     ),
     (

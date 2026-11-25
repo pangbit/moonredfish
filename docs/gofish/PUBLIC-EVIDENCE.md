@@ -781,6 +781,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestChassisEnvironmentMetr
 python3 tools/test_packaged_inventory.py
 ```
 
+## Power supply measurements
+
+[Redfish PowerSupplyMetrics v1.2.0](https://redfish.dmtf.org/schemas/v1/PowerSupplyMetrics.v1_2_0.json)
+defines per-supply measurements. The shared synthetic checks keep the 1600 W
+nameplate capacity separate from 632.5 W input and 580.25 W output, with output
+rail readings 486 W and 0 W in order. Both readers retain the 42.25 °C temperature,
+reported metrics health and other selected electrical readings. The declared
+source sensor is not fetched. MoonRedfish also tests legacy supplies, absent/null
+links, exact preservation of zero and one-time expanded reads. The packaged
+example reports a separate metrics 404 for another otherwise readable supply.
+Polyphase measurements remain raw; no reset or control is implemented.
+[GoFish v0.27.0 PowerSupplyUnit.Metrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powersupply.go#L300-L303)
+
+```sh
+moon test power_supply_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerSupplyMetricsInventory$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

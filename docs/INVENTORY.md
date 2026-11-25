@@ -269,6 +269,21 @@ are followed by this reader.
 报告的条目数不由数组长度推断。只保留原始功率上限信息，不访问其控制资源。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-environment-metrics)
 
+For measurements of an individual supply from `list_power_supplies`, call
+`supply.metrics(client)`. Legacy embedded supplies and modern supplies without
+a declared metrics link cause no extra request. `client.get_power_supply_metrics(uri)`
+reads a known metrics URI directly. Input and output power (W) remain distinct
+from the supply's rated capacity and the chassis's total power. The metrics
+resource has its own status. Fan and rail arrays retain service order, and each
+reported count is independent of the array length. The single fan reading and
+fan array are not combined. Polyphase fields and other excerpt details are
+available in the original JSON. No sensor excerpt URI is followed.
+
+`supply.metrics(client)` 读取现代电源单元显式声明的指标，传统内嵌电源不会额外发起请求。
+额定功率、实测输入/输出功率、整机功率分别保留，指标的健康状态不覆盖电源本身的健康状态。
+风扇与输出电源轨按响应顺序列出，计数不由数组长度推断。多相读数仍保留于原始 JSON。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#power-supply-measurements)
+
 For physical containment, call `system.chassis_links()` on each system from
 `list_systems(root)`. It reads the declared `Links.Chassis` URIs from that
 system's response. Match those URIs against `chassis.resource.uri` from one

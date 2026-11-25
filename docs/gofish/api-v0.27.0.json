@@ -413,6 +413,11 @@
       "summary": "PUBLIC-EVIDENCE.md#chassis-environment-metrics",
       "review": "../INVENTORY.md",
       "scope": "Chassis EnvironmentMetrics navigation and selected unit-preserving sensor excerpts and counts. Sensors and power-limit controls are not fetched; PowerLimitWatts remains raw metadata. No reset, control or parity claim."
+    },
+    "readonly-79": {
+      "summary": "PUBLIC-EVIDENCE.md#power-supply-measurements",
+      "review": "../INVENTORY.md",
+      "scope": "Read unit-preserving measurements and ordered rail data from modern supplies. Source sensor links remain unfetched, polyphase fields remain raw, and mutations are excluded."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -438,8 +443,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 10415,
-      "P": 1165
+      "U": 10395,
+      "P": 1185
     }
   },
   "files": [
@@ -8749,7 +8754,7 @@
     {"path": "schemas/powersupply.go", "package": "schemas", "sha256": "27522ca980f58e75437c146d106442433cf932b0090fed20aaaab866df22f717", "schema": "http://redfish.dmtf.org/schemas/v1/PowerSupply.v1_6_0.json", "release": "2024.1", "phase": "P2", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*PowerSupplyUnit.Assembly", "signature": "func() (*Assembly, error)", "line": 288, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerSupplyUnit.Certificates", "signature": "func() ([]*Certificate, error)", "line": 293, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*PowerSupplyUnit.Metrics", "signature": "func() (*PowerSupplyMetrics, error)", "line": 301, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*PowerSupplyUnit.Metrics", "signature": "func() (*PowerSupplyMetrics, error)", "line": 301, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "PowerSupply::metrics", "evidence": "readonly-79"},
       {"kind": "method", "name": "*PowerSupplyUnit.Outlet", "signature": "func() (*Outlet, error)", "line": 270, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerSupplyUnit.PowerOutlets", "signature": "func() ([]*Outlet, error)", "line": 278, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerSupplyUnit.PoweringChassis", "signature": "func() ([]*Chassis, error)", "line": 283, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -8808,37 +8813,37 @@
       {"kind": "field", "name": "PowerSupplyUnitInputRange.NominalVoltageType", "signature": "NominalVoltageType", "line": 324, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "PowerSupplyUnitType", "signature": "string", "line": 26, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/powersupplymetrics.go", "package": "schemas", "sha256": "e7ba075a178369ec811f04636a3ad973005d838a8ca551538c9656101e34f60c", "schema": "http://redfish.dmtf.org/schemas/v1/PowerSupplyMetrics.v1_2_0.json", "release": "2025.4", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/powersupplymetrics.go", "package": "schemas", "sha256": "e7ba075a178369ec811f04636a3ad973005d838a8ca551538c9656101e34f60c", "schema": "http://redfish.dmtf.org/schemas/v1/PowerSupplyMetrics.v1_2_0.json", "release": "2025.4", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*PowerSupplyMetrics.ResetMetrics", "signature": "func() (*TaskMonitorInfo, error)", "line": 170, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*PowerSupplyMetrics.UnmarshalJSON", "signature": "func(b []byte) error", "line": 132, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "function", "name": "GetPowerSupplyMetrics", "signature": "func(c Client, uri string) (*PowerSupplyMetrics, error)", "line": 156, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "function", "name": "GetPowerSupplyMetrics", "signature": "func(c Client, uri string) (*PowerSupplyMetrics, error)", "line": 156, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::get_power_supply_metrics", "evidence": "readonly-79"},
       {"kind": "function", "name": "ListReferencedPowerSupplyMetricss", "signature": "func(c Client, link string) ([]*PowerSupplyMetrics, error)", "line": 162, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "type", "name": "PowerSupplyMetrics", "signature": "struct", "line": 16, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerSupplyMetrics.EnergykWh", "signature": "SensorEnergykWhExcerpt", "line": 23, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "PowerSupplyMetrics", "signature": "struct", "line": 16, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics", "evidence": "readonly-79"},
+      {"kind": "field", "name": "PowerSupplyMetrics.EnergykWh", "signature": "SensorEnergykWhExcerpt", "line": 23, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics.energy_kwh (selected excerpt)", "evidence": "readonly-79"},
       {"kind": "embed", "name": "PowerSupplyMetrics.Entity", "signature": "Entity", "line": 17, "state": "U", "acceptance": "A-API,A-EMBED"},
-      {"kind": "field", "name": "PowerSupplyMetrics.FanSpeedPercent", "signature": "SensorFanExcerpt", "line": 32, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerSupplyMetrics.FanSpeedsPercent", "signature": "[]SensorFanArrayExcerpt", "line": 39, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerSupplyMetrics.FanSpeedsPercentCount", "signature": "int `json:\"FanSpeedsPercent@odata.count\"`", "line": 41, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerSupplyMetrics.FrequencyHz", "signature": "SensorExcerpt", "line": 44, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerSupplyMetrics.InputCurrentAmps", "signature": "SensorCurrentExcerpt", "line": 49, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerSupplyMetrics.InputPowerWatts", "signature": "SensorPowerExcerpt", "line": 54, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerSupplyMetrics.InputVoltage", "signature": "SensorVoltageExcerpt", "line": 59, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "PowerSupplyMetrics.FanSpeedPercent", "signature": "SensorFanExcerpt", "line": 32, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics.fan_speed_percent (selected excerpt)", "evidence": "readonly-79"},
+      {"kind": "field", "name": "PowerSupplyMetrics.FanSpeedsPercent", "signature": "[]SensorFanArrayExcerpt", "line": 39, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics.fan_speeds_percent (selected excerpts)", "evidence": "readonly-79"},
+      {"kind": "field", "name": "PowerSupplyMetrics.FanSpeedsPercentCount", "signature": "int `json:\"FanSpeedsPercent@odata.count\"`", "line": 41, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics.fan_speeds_count", "evidence": "readonly-79"},
+      {"kind": "field", "name": "PowerSupplyMetrics.FrequencyHz", "signature": "SensorExcerpt", "line": 44, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics.frequency_hz", "evidence": "readonly-79"},
+      {"kind": "field", "name": "PowerSupplyMetrics.InputCurrentAmps", "signature": "SensorCurrentExcerpt", "line": 49, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics.input_current_amps (selected excerpt)", "evidence": "readonly-79"},
+      {"kind": "field", "name": "PowerSupplyMetrics.InputPowerWatts", "signature": "SensorPowerExcerpt", "line": 54, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics.input_power_watts (selected excerpt)", "evidence": "readonly-79"},
+      {"kind": "field", "name": "PowerSupplyMetrics.InputVoltage", "signature": "SensorVoltageExcerpt", "line": 59, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics.input_voltage_volts (selected excerpt)", "evidence": "readonly-79"},
       {"kind": "field", "name": "PowerSupplyMetrics.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 61, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerSupplyMetrics.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 63, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerSupplyMetrics.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 67, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerSupplyMetrics.OutputPowerWatts", "signature": "SensorPowerExcerpt", "line": 72, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "PowerSupplyMetrics.OutputPowerWatts", "signature": "SensorPowerExcerpt", "line": 72, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics.output_power_watts (selected excerpt)", "evidence": "readonly-79"},
       {"kind": "field", "name": "PowerSupplyMetrics.PolyPhaseCurrentAmps", "signature": "CurrentSensors", "line": 77, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerSupplyMetrics.PolyPhaseEnergykWh", "signature": "EnergySensors", "line": 82, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerSupplyMetrics.PolyPhasePowerWatts", "signature": "PowerSensors", "line": 87, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerSupplyMetrics.PolyPhaseVoltage", "signature": "VoltageSensors", "line": 92, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerSupplyMetrics.RailCurrentAmps", "signature": "[]SensorCurrentExcerpt", "line": 99, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerSupplyMetrics.RailCurrentAmpsCount", "signature": "int `json:\"RailCurrentAmps@odata.count\"`", "line": 101, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerSupplyMetrics.RailPowerWatts", "signature": "[]SensorPowerExcerpt", "line": 108, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerSupplyMetrics.RailPowerWattsCount", "signature": "int `json:\"RailPowerWatts@odata.count\"`", "line": 110, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerSupplyMetrics.RailVoltage", "signature": "[]SensorVoltageExcerpt", "line": 117, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerSupplyMetrics.RailVoltageCount", "signature": "int `json:\"RailVoltage@odata.count\"`", "line": 119, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerSupplyMetrics.Status", "signature": "Status", "line": 121, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerSupplyMetrics.TemperatureCelsius", "signature": "SensorExcerpt", "line": 126, "state": "U", "acceptance": "A-API,A-DATA"}
+      {"kind": "field", "name": "PowerSupplyMetrics.RailCurrentAmps", "signature": "[]SensorCurrentExcerpt", "line": 99, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics.rail_current_amps (selected excerpts)", "evidence": "readonly-79"},
+      {"kind": "field", "name": "PowerSupplyMetrics.RailCurrentAmpsCount", "signature": "int `json:\"RailCurrentAmps@odata.count\"`", "line": 101, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics.rail_current_count", "evidence": "readonly-79"},
+      {"kind": "field", "name": "PowerSupplyMetrics.RailPowerWatts", "signature": "[]SensorPowerExcerpt", "line": 108, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics.rail_power_watts (selected excerpts)", "evidence": "readonly-79"},
+      {"kind": "field", "name": "PowerSupplyMetrics.RailPowerWattsCount", "signature": "int `json:\"RailPowerWatts@odata.count\"`", "line": 110, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics.rail_power_count", "evidence": "readonly-79"},
+      {"kind": "field", "name": "PowerSupplyMetrics.RailVoltage", "signature": "[]SensorVoltageExcerpt", "line": 117, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics.rail_voltage_volts (selected excerpts)", "evidence": "readonly-79"},
+      {"kind": "field", "name": "PowerSupplyMetrics.RailVoltageCount", "signature": "int `json:\"RailVoltage@odata.count\"`", "line": 119, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics.rail_voltage_count", "evidence": "readonly-79"},
+      {"kind": "field", "name": "PowerSupplyMetrics.Status", "signature": "Status", "line": 121, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics.status (selected health fields)", "evidence": "readonly-79"},
+      {"kind": "field", "name": "PowerSupplyMetrics.TemperatureCelsius", "signature": "SensorExcerpt", "line": 126, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics.temperature_celsius", "evidence": "readonly-79"}
     ]},
     {"path": "schemas/privilegeregistry.go", "package": "schemas", "sha256": "5d5566e4bf33436fb4129a6d3dd1776c05b23c0d6d0c9400d564ee4ffad17409", "schema": "http://redfish.dmtf.org/schemas/v1/PrivilegeRegistry.v1_2_0.json", "release": "2025.3", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
       {"kind": "function", "name": "GetPrivilegeRegistry", "signature": "func(c Client, uri string) (*PrivilegeRegistry, error)", "line": 41, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

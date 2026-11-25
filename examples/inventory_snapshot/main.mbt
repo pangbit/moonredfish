@@ -217,7 +217,8 @@ async fn main {
       context.record(power.uri, "read")
       let inventory = client.list_power_supplies(power)
       let health_by_uri : Map[String, String] = Map([])
-      for supply in context.members(inventory, supply => supply.resource) {
+      let supplies = context.members(inventory, supply => supply.resource)
+      for supply in supplies {
         let health = reported_health(supply.status)
         if supply.resource is Some(source) {
           health_by_uri[source.uri] = health
@@ -232,6 +233,27 @@ async fn main {
         health_by_uri,
         inventory.failures,
       )
+      for supply in supplies {
+        let id = reported(supply.id)
+        try supply.metrics(client) catch {
+          error =>
+            println("  Power supply metrics \{id} " + inventory_error(error))
+        } noraise {
+          Value(metrics) => {
+            context.record(metrics.resource.uri, "read")
+            println("  Power supply metrics \{id} " + metrics.resource.uri)
+            println(
+              "    input_W=\{reported_reading(metrics.input_power_watts)} output_W=\{reported_reading(metrics.output_power_watts)} temperature_C=\{reported_reading(metrics.temperature_celsius)} metrics_health=\{reported_health(metrics.status)}",
+            )
+            if metrics.rail_power_watts is Value(rails) {
+              for index, rail in rails {
+                println("    rail[\{index}] output_W=\{reported(rail.reading)}")
+              }
+            }
+          }
+          Missing | Null => ()
+        }
+      }
     }
     if client.thermal_subsystem(chassis.resource) is Value(thermal) {
       context.record(thermal.uri, "read")

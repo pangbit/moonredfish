@@ -143,6 +143,21 @@ def check_inventory(output):
             raise SystemExit(f"Incorrect system associations for {header}")
         if [line for line in sections[header] if line.startswith("  PSU ")] != supplies:
             raise SystemExit(f"Incorrect power supplies for {header}")
+    supply_metrics = [
+        "  Power supply metrics B /redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/B/Telemetry/live",
+        "    input_W=632.5 output_W=580.25 temperature_C=42.25 metrics_health=Warning",
+        "    rail[0] output_W=486",
+        "    rail[1] output_W=0",
+        "  Power supply metrics A HTTP 404",
+    ]
+    if "\n".join(supply_metrics) not in "\n".join(sections[rack]):
+        raise SystemExit("Unexpected input, output, rail order or metrics failure for power supplies")
+    if any(
+        line.startswith("  Power supply metrics ")
+        for header in (bay, shared)
+        for line in sections[header]
+    ):
+        raise SystemExit("Unexpected power supply metrics without a declared metrics link")
     environment_metrics = [
         "  Environment metrics /redfish/v1/Chassis/rack/Telemetry/environment",
         "    ambient_C=19.75 device_C=26 humidity_percent=40",

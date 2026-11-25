@@ -1,0 +1,172 @@
+///|
+async test "power supply metrics keep input, output, rated capacity and ordered rails separate" {
+  let supply = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/B"
+  let metrics = supply + "/Telemetry/live"
+  let rail = supply + "/Sensors/rail1"
+  let snapshot = Client::from_inventory(
+    Map([
+      (
+        supply,
+        {
+          "Id": "B",
+          "PowerCapacityWatts": 1600,
+          "Status": { "Health": "OK" },
+          "Metrics": { "@odata.id": Json::string(metrics) },
+        },
+      ),
+      (
+        metrics,
+        {
+          "Id": "live",
+          "EnergykWh": { "Reading": 2.5 },
+          "FanSpeedPercent": { "Reading": 39 },
+          "FanSpeedsPercent": [{ "Reading": 0 }, { "Reading": 44.5 }],
+          "FanSpeedsPercent@odata.count": 2,
+          "FrequencyHz": { "Reading": 50 },
+          "InputCurrentAmps": { "Reading": 2.75 },
+          "InputPowerWatts": { "Reading": 632.5 },
+          "InputVoltage": { "Reading": 230 },
+          "OutputPowerWatts": { "Reading": 580.25 },
+          "RailCurrentAmps": [{ "Reading": 40.5 }, { "Reading": null }],
+          "RailCurrentAmps@odata.count": 2,
+          "RailPowerWatts": [
+            { "Reading": 486, "DataSourceUri": Json::string(rail) },
+            { "Reading": 0 },
+          ],
+          "RailPowerWatts@odata.count": 2,
+          "RailVoltage": [{ "Reading": 12 }, { "Reading": 5.1 }],
+          "RailVoltage@odata.count": 2,
+          "PolyPhaseCurrentAmps": { "Line1": { "Reading": 2.75 } },
+          "TemperatureCelsius": { "Reading": 42.25 },
+          "Status": { "Health": "Warning" },
+        },
+      ),
+    ]),
+  )
+  let reads : Array[String] = []
+  let client = {
+    ..snapshot,
+    resource_get: (c, uri, headers, budget) => {
+      reads.push(uri)
+      (snapshot.resource_get)(c, uri, headers, budget)
+    },
+  }
+  let psu = client.get(supply).power_supply()
+  guard psu.metrics(client) is Value(result) else {
+    fail("expected linked metrics")
+  }
+  assert_eq(result.resource.uri, metrics)
+  assert_eq(psu.power_capacity_watts.value(), Some(1600.0))
+  guard psu.status is Value(psu_status) &&
+    result.status is Value(metrics_status) else {
+    fail("expected separate health states")
+  }
+  assert_eq(psu_status.health.value(), Some("OK"))
+  assert_eq(metrics_status.health.value(), Some("Warning"))
+  for
+    pair in [
+      (result.energy_kwh, 2.5),
+      (result.fan_speed_percent, 39.0),
+      (result.frequency_hz, 50.0),
+      (result.input_current_amps, 2.75),
+      (result.input_power_watts, 632.5),
+      (result.input_voltage_volts, 230.0),
+      (result.output_power_watts, 580.25),
+      (result.temperature_celsius, 42.25),
+    ] {
+    let (reading, expected) = pair
+    guard reading is Value(excerpt) else {
+      fail("expected a power supply reading")
+    }
+    assert_eq(excerpt.reading.value(), Some(expected))
+  }
+  guard result.fan_speeds_percent is Value([stopped, running]) &&
+    result.rail_current_amps is Value([current, unknown]) &&
+    result.rail_power_watts is Value([rail1, rail2]) &&
+    result.rail_voltage_volts is Value([voltage1, voltage2]) else {
+    fail("expected sensor arrays")
+  }
+  assert_eq(stopped.reading.value(), Some(0.0))
+  assert_eq(running.reading.value(), Some(44.5))
+  assert_eq(current.reading.value(), Some(40.5))
+  assert_true(unknown.reading is Null)
+  assert_eq(rail1.data_source_uri().value(), Some(rail))
+  assert_eq(rail1.reading.value(), Some(486.0))
+  assert_eq(rail2.reading.value(), Some(0.0))
+  assert_eq(voltage1.reading.value(), Some(12.0))
+  assert_eq(voltage2.reading.value(), Some(5.1))
+  for
+    count in [
+      result.fan_speeds_count,
+      result.rail_current_count,
+      result.rail_power_count,
+      result.rail_voltage_count,
+    ] {
+    assert_eq(count.value(), Some(2))
+  }
+  assert_true(
+    result.resource.json is { "PolyPhaseCurrentAmps": { "Line1": _, .. }, .. },
+  )
+  assert_eq(client.get_power_supply_metrics(metrics).resource.uri, metrics)
+  assert_eq(reads, [supply, metrics, metrics])
+}
+
+///|
+async test "power supply metrics distinguish legacy, absent, null and unavailable declarations" {
+  let supply = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/B"
+  let metrics = supply + "/Metrics"
+  let client = Client::from_inventory(Map([]))
+  let old_power = parse_resource("/redfish/v1/Chassis/rack/Power", {
+    "PowerSupplies": [{ "MemberId": "B", "LastPowerOutputWatts": 5 }],
+  }).power()
+  guard old_power.power_supplies is Value([legacy]) else {
+    fail("expected one legacy supply")
+  }
+  assert_true(legacy.metrics(client) is Missing)
+  assert_true(
+    parse_resource(supply, {}).power_supply().metrics(client) is Missing,
+  )
+  let null_metrics = parse_resource(supply, { "Metrics": null }).power_supply()
+  assert_true(null_metrics.metrics(client) is Null)
+  let embedded = parse_resource(supply, {
+    "Metrics": {
+      "@odata.id": Json::string(metrics),
+      "Id": "snapshot",
+      "OutputPowerWatts": { "Reading": 0 },
+      "RailPowerWatts": [],
+    },
+  }).power_supply()
+  guard embedded.metrics(client) is Value(summary) &&
+    summary.output_power_watts is Value(zero) else {
+    fail("expected inline metrics")
+  }
+  assert_eq(zero.reading.value(), Some(0.0))
+  assert_true(
+    summary.rail_power_watts is Value([]) && summary.rail_power_count is Missing,
+  )
+  try embedded.metrics(client) catch {
+    HttpStatus(404) => ()
+    error => raise error
+  } noraise {
+    _ => fail("expected the advertised linked metrics to fail")
+  }
+}
+
+///|
+test "power supply metrics reject invalid counts and selected excerpt types" {
+  let uri = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/B/Metrics"
+  let invalid : Array[Json] = [
+    { "RailPowerWatts": [false] },
+    { "RailCurrentAmps@odata.count": -1 },
+    { "FanSpeedPercent": { "Reading": "5" } },
+    { "Status": [] },
+  ]
+  for json in invalid {
+    try parse_resource(uri, json).power_supply_metrics() catch {
+      InvalidResponse(_) => ()
+      error => raise error
+    } noraise {
+      _ => fail("expected malformed supply readings to fail")
+    }
+  }
+}
