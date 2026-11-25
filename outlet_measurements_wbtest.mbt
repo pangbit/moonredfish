@@ -1,0 +1,83 @@
+///|
+async test "outlet metrics keep reported measurements separate from rating and operating state" {
+  let path = "/redfish/v1/PowerEquipment/site/Rack/B/Receptacles/B"
+  let source = "/redfish/v1/PowerEquipment/Sensors/receptacle-voltage"
+  let snapshot = Client::from_inventory(
+    Map([
+      (
+        path,
+        {
+          "Id": "B",
+          "OutletType": "IEC_60320_C13",
+          "NominalVoltage": "AC230V",
+          "RatedCurrentAmps": 9.5,
+          "Voltage": { "Reading": 227.5, "DataSourceUri": Json::string(source) },
+          "CurrentAmps": { "Reading": 0 },
+          "FrequencyHz": { "Reading": 49.95 },
+          "PowerWatts": { "Reading": 0 },
+          "PowerLoadPercent": { "Reading": null },
+          "EnergykWh": { "Reading": 2.25 },
+          "PowerState": "Off",
+          "Actions": {
+            "#Outlet.ResetMetrics": {
+              "target": "/redfish/v1/PowerEquipment/Actions/ignored",
+            },
+          },
+        },
+      ),
+    ]),
+  )
+  let reads : Array[String] = []
+  let client = {
+    ..snapshot,
+    resource_get: (c, uri, headers, budget) => {
+      reads.push(uri)
+      (snapshot.resource_get)(c, uri, headers, budget)
+    },
+  }
+  let outlet = client.get_outlet(path)
+  let metrics = outlet.measurements()
+  guard metrics.voltage_volts is Value(voltage) &&
+    metrics.current_amps is Value(current) &&
+    metrics.frequency_hz is Value(frequency) &&
+    metrics.power_watts is Value(power) &&
+    metrics.power_load_percent is Value(load) &&
+    metrics.energy_kwh is Value(energy) else {
+    fail("expected the separately supplied outlet readings")
+  }
+  assert_eq(outlet.nominal_voltage.value(), Some("AC230V"))
+  assert_eq(outlet.rated_current_amps.value(), Some(9.5))
+  assert_eq(voltage.reading.value(), Some(227.5))
+  assert_eq(voltage.data_source_uri().value(), Some(source))
+  assert_eq(current.reading.value(), Some(0.0))
+  assert_eq(frequency.reading.value(), Some(49.95))
+  assert_eq(power.reading.value(), Some(0.0))
+  assert_eq(energy.reading.value(), Some(2.25))
+  assert_true(load.reading is Null)
+  assert_eq(reads, [path])
+}
+
+///|
+test "outlet measurements retain absent fields and never reuse ratings or phase readings" {
+  let path = "/redfish/v1/PowerEquipment/site/Rack/B/Receptacles/A"
+  let outlet = parse_resource(path, {
+    "NominalVoltage": "AC230V",
+    "RatedCurrentAmps": 9.5,
+    "Voltage": null,
+    "EnergykWh": {},
+    "PolyPhaseCurrentAmps": { "Line1": { "Reading": 8 } },
+  }).outlet()
+  let metrics = outlet.measurements()
+  assert_true(metrics.voltage_volts is Null && metrics.current_amps is Missing)
+  guard metrics.energy_kwh is Value(energy) else {
+    fail("expected empty energy excerpt")
+  }
+  assert_true(energy.reading is Missing)
+  let wrong = parse_resource(path, { "CurrentAmps": 0 }).outlet()
+  try wrong.measurements() catch {
+    InvalidResponse(_) => ()
+    error => raise error
+  } noraise {
+    _ => fail("expected an invalid non-excerpt field to fail")
+  }
+}

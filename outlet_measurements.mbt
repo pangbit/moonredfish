@@ -1,0 +1,27 @@
+///|
+/// Electrical observations supplied by an outlet, not its rating or power state.
+pub struct OutletMeasurements {
+  voltage_volts : Field[SensorReading]
+  current_amps : Field[SensorReading]
+  frequency_hz : Field[SensorReading]
+  power_watts : Field[SensorReading]
+  power_load_percent : Field[SensorReading]
+  energy_kwh : Field[SensorReading]
+}
+
+///|
+/// Decodes scalar excerpts already in the outlet response.
+/// The reader does not fetch sensor sources, combine phases or infer power state.
+pub fn Outlet::measurements(
+  self : Outlet,
+) -> OutletMeasurements raise RedfishError {
+  let json = self.resource.json
+  {
+    voltage_volts: read_field(json, "Voltage", parse_sensorreading),
+    current_amps: read_field(json, "CurrentAmps", parse_sensorreading),
+    frequency_hz: read_field(json, "FrequencyHz", parse_sensorreading),
+    power_watts: read_field(json, "PowerWatts", parse_sensorreading),
+    power_load_percent: read_field(json, "PowerLoadPercent", parse_sensorreading),
+    energy_kwh: read_field(json, "EnergykWh", parse_sensorreading),
+  }
+}

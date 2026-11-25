@@ -1639,6 +1639,16 @@ pub struct Outlet {
 }
 pub async fn Outlet::branch_circuit(Self, Client) -> Field[Circuit]
 pub fn Outlet::branch_circuit_link(Self) -> Field[String] raise RedfishError
+pub fn Outlet::measurements(Self) -> OutletMeasurements raise RedfishError
+
+pub struct OutletMeasurements {
+  voltage_volts : Field[SensorReading]
+  current_amps : Field[SensorReading]
+  frequency_hz : Field[SensorReading]
+  power_watts : Field[SensorReading]
+  power_load_percent : Field[SensorReading]
+  energy_kwh : Field[SensorReading]
+}
 
 pub struct PCIeDevice {
   resource : Resource

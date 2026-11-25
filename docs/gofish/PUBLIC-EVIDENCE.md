@@ -1690,6 +1690,22 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestExplicitCircuitOutletT
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported outlet measurements
+
+[Redfish Outlet v1.4.4](https://redfish.dmtf.org/schemas/v1/Outlet.v1_4_4.json)
+reports electrical excerpts separately from nominal/rated data. Both readers
+retain 227.5 measured V versus an `AC230V` class, zero measured A versus 9.5 A
+rated, and the supplied frequency, power and energy. MoonRedfish distinguishes
+null and missing from real zero. Neither reader requests a source sensor,
+resets metrics or infers state from the excerpts.
+[GoFish v0.27.0 Outlet](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/outlet.go#L91-L239)
+
+```sh
+moon test outlet_measurements_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedOutletMeasurements$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

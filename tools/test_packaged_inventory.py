@@ -163,6 +163,7 @@ def check_inventory(output):
         "    Outlet /redfish/v1/PowerEquipment/site/Rack/B/Receptacles/B receptacle=IEC_60320_C13 voltage_type=AC health=Warning",
         "      nominal_voltage=AC230V phase_wiring=OnePhase3Wire rated_current_A=9.5",
         "      Declared outlet branch /redfish/v1/PowerEquipment/site/Rack/B/BranchOutputs/B",
+        "      outlet_measured_V=227.5 measured_A=0 measured_Hz=49.95 measured_W=0 load_percent=null energy_kWh=2.25",
         "    Outlet /redfish/v1/PowerEquipment/site/Rack/B/Receptacles/A receptacle=VendorReceptacle voltage_type=not reported health=not reported",
         "      nominal_voltage=not reported phase_wiring=not reported rated_current_A=null",
         "  Power distribution /redfish/v1/PowerEquipment/site/Rack/A collection=RackPDUs type=not reported health=not reported",

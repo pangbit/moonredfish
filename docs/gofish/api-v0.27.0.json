@@ -673,6 +673,11 @@
       "summary": "PUBLIC-EVIDENCE.md#declared-circuit-outlet-topology",
       "review": "../INVENTORY.md",
       "scope": "Independent circuit outlet and outlet branch declarations with local URI access and explicit one-hop read only."
+    },
+    "readonly-131": {
+      "summary": "PUBLIC-EVIDENCE.md#reported-outlet-measurements",
+      "review": "../INVENTORY.md",
+      "scope": "Local outlet voltage, current, frequency, real power, load and energy excerpts independent of ratings, no source, phase aggregation or control."
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -698,8 +703,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9907,
-      "P": 1673
+      "U": 9901,
+      "P": 1679
     }
   },
   "files": [
@@ -7934,12 +7939,12 @@
       {"kind": "const", "name": "OnOutletPowerState", "signature": "OutletPowerState = \"On\"", "line": 18, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "Outlet", "signature": "struct", "line": 91, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet", "evidence": "readonly-129"},
       {"kind": "field", "name": "Outlet.ConfigurationLocked", "signature": "bool", "line": 98, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Outlet.CurrentAmps", "signature": "SensorCurrentExcerpt", "line": 105, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Outlet.CurrentAmps", "signature": "SensorCurrentExcerpt", "line": 105, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet::measurements().current_amps", "evidence": "readonly-131"},
       {"kind": "field", "name": "Outlet.ElectricalConsumerNames", "signature": "[]string", "line": 110, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Outlet.ElectricalContext", "signature": "ElectricalContext", "line": 113, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Outlet.EnergykWh", "signature": "SensorEnergykWhExcerpt", "line": 119, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Outlet.EnergykWh", "signature": "SensorEnergykWhExcerpt", "line": 119, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet::measurements().energy_kwh", "evidence": "readonly-131"},
       {"kind": "embed", "name": "Outlet.Entity", "signature": "Entity", "line": 92, "state": "U", "acceptance": "A-API,A-EMBED"},
-      {"kind": "field", "name": "Outlet.FrequencyHz", "signature": "SensorExcerpt", "line": 124, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Outlet.FrequencyHz", "signature": "SensorExcerpt", "line": 124, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet::measurements().frequency_hz", "evidence": "readonly-131"},
       {"kind": "field", "name": "Outlet.IndicatorLED", "signature": "IndicatorLED", "line": 131, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Outlet.LocationIndicatorActive", "signature": "*bool `json:\",omitempty\"`", "line": 138, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Outlet.NominalVoltage", "signature": "NominalVoltageType", "line": 141, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet.nominal_voltage", "evidence": "readonly-129"},
@@ -7953,19 +7958,19 @@
       {"kind": "field", "name": "Outlet.PowerControlLocked", "signature": "bool", "line": 173, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Outlet.PowerCycleDelaySeconds", "signature": "*float64 `json:\",omitempty\"`", "line": 177, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Outlet.PowerEnabled", "signature": "bool", "line": 181, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Outlet.PowerLoadPercent", "signature": "SensorExcerpt", "line": 189, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Outlet.PowerLoadPercent", "signature": "SensorExcerpt", "line": 189, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet::measurements().power_load_percent", "evidence": "readonly-131"},
       {"kind": "field", "name": "Outlet.PowerOffDelaySeconds", "signature": "*float64 `json:\",omitempty\"`", "line": 193, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Outlet.PowerOnDelaySeconds", "signature": "*float64 `json:\",omitempty\"`", "line": 197, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Outlet.PowerRestoreDelaySeconds", "signature": "*float64 `json:\",omitempty\"`", "line": 200, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Outlet.PowerRestorePolicy", "signature": "PowerRestorePolicyTypes", "line": 204, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Outlet.PowerState", "signature": "OutletPowerState", "line": 206, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Outlet.PowerStateInTransition", "signature": "bool", "line": 214, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Outlet.PowerWatts", "signature": "SensorPowerExcerpt", "line": 220, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Outlet.PowerWatts", "signature": "SensorPowerExcerpt", "line": 220, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet::measurements().power_watts", "evidence": "readonly-131"},
       {"kind": "field", "name": "Outlet.RatedCurrentAmps", "signature": "*float64 `json:\",omitempty\"`", "line": 224, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet.rated_current_amps", "evidence": "readonly-129"},
       {"kind": "field", "name": "Outlet.RawData", "signature": "[]byte", "line": 255, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Outlet.Status", "signature": "Status", "line": 226, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet.status", "evidence": "readonly-129"},
       {"kind": "field", "name": "Outlet.UserLabel", "signature": "string", "line": 232, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Outlet.Voltage", "signature": "SensorVoltageExcerpt", "line": 239, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Outlet.Voltage", "signature": "SensorVoltageExcerpt", "line": 239, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet::measurements().voltage_volts", "evidence": "readonly-131"},
       {"kind": "field", "name": "Outlet.VoltageType", "signature": "VoltageType", "line": 241, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet.voltage_type", "evidence": "readonly-129"},
       {"kind": "type", "name": "OutletPowerState", "signature": "string", "line": 14, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "PowerCycleOutletPowerState", "signature": "OutletPowerState = \"PowerCycle\"", "line": 24, "state": "U", "acceptance": "A-API,A-DATA"},

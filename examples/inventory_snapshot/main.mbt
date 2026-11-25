@@ -469,6 +469,21 @@ fn print_power_outlets(
       Value(uri) => println("      Declared outlet branch " + uri)
       Missing | Null => ()
     }
+    try outlet.measurements() catch {
+      error => println("      Outlet measurements " + inventory_error(error))
+    } noraise {
+      values =>
+        if !(values.voltage_volts is Missing &&
+          values.current_amps is Missing &&
+          values.frequency_hz is Missing &&
+          values.power_watts is Missing &&
+          values.power_load_percent is Missing &&
+          values.energy_kwh is Missing) {
+          println(
+            "      outlet_measured_V=\{reported_reading(values.voltage_volts)} measured_A=\{reported_reading(values.current_amps)} measured_Hz=\{reported_reading(values.frequency_hz)} measured_W=\{reported_reading(values.power_watts)} load_percent=\{reported_reading(values.power_load_percent)} energy_kWh=\{reported_reading(values.energy_kwh)}",
+          )
+        }
+    }
   }
 }
 

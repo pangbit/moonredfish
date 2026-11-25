@@ -713,6 +713,15 @@ list, and its distribution-circuit links are not used as a fallback.
 不以配电线路替代支路或通过本地 ID 猜测关系。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-circuit-outlet-topology)
 
+`outlet.measurements()` decodes the reported outlet's scalar voltage, current,
+frequency, real power, load and energy excerpts without a request. A measured
+value does not establish whether the outlet is energized or safe. Missing
+readings are not replaced by ratings or derived from polyphase excerpts.
+
+`outlet.measurements()` 只解码已有插座摘录。实测值不作为通电或安全判断，不以额定值或其他相
+的读数填补，也不访问传感器或操作插座。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-outlet-measurements)
+
 `client.list_message_registry_files(root)` reads the advertised registry
 locator resources. The registry name and version text, languages and
 colocated, publication and archive locations are shown without selecting a
