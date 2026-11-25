@@ -102,3 +102,27 @@ pub fn FileSystem::case_sensitive(
 ) -> Field[Bool] raise RedfishError {
   read_field(self.resource.json, "CaseSensitive", bool_value)
 }
+
+///|
+fn file_system_nullable_text(value : Json) -> Field[String] raise RedfishError {
+  match value {
+    Null => Null
+    value => Value(string_value(value))
+  }
+}
+
+///|
+/// Returns advertised IO capability names, not permissions on a share or file.
+pub fn FileSystem::access_capabilities(
+  self : FileSystem,
+) -> Field[Array[Field[String]]] raise RedfishError {
+  read_array(self.resource.json, "AccessCapabilities", file_system_nullable_text)
+}
+
+///|
+/// Returns advertised encodings without selecting one or accessing file content.
+pub fn FileSystem::character_code_sets(
+  self : FileSystem,
+) -> Field[Array[Field[String]]] raise RedfishError {
+  read_array(self.resource.json, "CharacterCodeSet", file_system_nullable_text)
+}

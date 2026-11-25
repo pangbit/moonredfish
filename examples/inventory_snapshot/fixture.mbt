@@ -409,6 +409,8 @@ fn inventory_snapshot() -> Map[String, Json] {
         "MaxFileNameLengthBytes": 255,
         "CasePreserved": true,
         "CaseSensitive": false,
+        "AccessCapabilities": ["Read", null, "Append"],
+        "CharacterCodeSet": ["UTF_8", "Unicode", null],
         "Capacity": {
           "Data": {
             "AllocatedBytes": Json::number(9007199254740993L.to_double(), repr="9007199254740993"),

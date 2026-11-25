@@ -1228,6 +1228,12 @@ async fn main {
             error =>
               println("    File system geometry " + inventory_error(error))
           }
+          println(
+            "    access_capabilities=\{reported_nullable_names(fs.access_capabilities())} character_code_sets=\{reported_nullable_names(fs.character_code_sets())}",
+          ) catch {
+            error =>
+              println("    File system capabilities " + inventory_error(error))
+          }
           try fs.data_capacity() catch {
             error =>
               println("    File system capacity " + inventory_error(error))

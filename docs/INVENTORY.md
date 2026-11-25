@@ -1190,6 +1190,15 @@ the filesystem, a share, or any file to measure it.
 区分大小写是两个独立字段；不打开共享或文件来实测。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#file-system-geometry-and-naming-metadata)
 
+File-system `access_capabilities()` and `character_code_sets()` report
+ordered capabilities and character encodings exactly as described by the
+existing metadata, including null entries and unfamiliar names. They do not
+check effective permissions, select an encoding, or access file contents.
+
+文件系统的访问能力和字符编码仅显示资源自报的元数据，保留顺序、空项与未识别名称；
+不判断访问权限、不选定编码、不读取共享或文件内容。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-file-system-access-and-encodings)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These
