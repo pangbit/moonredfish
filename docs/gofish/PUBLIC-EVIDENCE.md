@@ -2483,6 +2483,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerDomain(DeclaredRa
 python3 tools/test_packaged_inventory.py
 ```
 
+## Power domain distribution role declarations
+
+[DMTF PowerDomain v1.2.2](https://redfish.dmtf.org/schemas/v1/PowerDomain.v1_2_2.json)
+and the [pinned GoFish getters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powerdomain.go#L90-L124)
+separate electrical buses, power shelves, switchgear and transfer switches.
+MoonRedfish retains a middle bus's 404 and order of remaining buses,
+observes zero and null capacity separately, and does not infer a missing
+equipment type. Identical short IDs remain scoped by URI. It distinguishes
+missing, null and empty arrays without following any other declared role,
+manager or the device's circuits. The snapshot displays the recorded role
+and address only; no power operation is included.
+
+```sh
+moon test power_domain_distribution_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerDomain(DeclaredDistributionRoles|MissingDistributionRolesDoNotFallback)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

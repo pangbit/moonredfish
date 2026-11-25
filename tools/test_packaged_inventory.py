@@ -83,6 +83,10 @@ def check_inventory(output):
         "  Power domain /redfish/v1/Facilities/catalog/B/Power/Inventory/B health=OK rollup=Warning state=Enabled",
         "    Declared rack PDU /redfish/v1/PowerEquipment/site/Rack/B",
         "    Declared floor PDU /redfish/v1/PowerEquipment/site/Floor/B",
+        "    Declared electrical bus /redfish/v1/PowerEquipment/site/Buses/B",
+        "    Declared power shelf /redfish/v1/PowerEquipment/site/Shelves/B",
+        "    Declared switchgear /redfish/v1/PowerEquipment/site/Switches/B",
+        "    Declared transfer switch /redfish/v1/PowerEquipment/site/Transfer/B",
         "  Power domain /redfish/v1/Facilities/catalog/B/Power/Inventory/A health=null rollup=not reported state=VendorStandby",
         "Facility /redfish/v1/Facilities/catalog/A type=Room health=null rollup=not reported state=not reported",
     ]

@@ -743,6 +743,18 @@ async fn main {
       print_domain_equipment_declarations("floor PDU", () => {
         domain.floor_pdu_uris()
       })
+      print_domain_equipment_declarations("electrical bus", () => {
+        domain.electrical_bus_uris()
+      })
+      print_domain_equipment_declarations("power shelf", () => {
+        domain.power_shelf_uris()
+      })
+      print_domain_equipment_declarations("switchgear", () => {
+        domain.switchgear_uris()
+      })
+      print_domain_equipment_declarations("transfer switch", () => {
+        domain.transfer_switch_uris()
+      })
     }
   }
   for registry in readable(client.list_message_registry_files(root)) {

@@ -881,6 +881,16 @@ metrics, circuits or other equipment. The snapshot shows only the addresses.
 摘要，不根据角色补类型、不按短 ID 合并，也不读取指标或电路。快照只显示地址。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#power-domain-rack-and-floor-pdu-declarations)
 
+The domain also exposes `electrical_bus_uris()`, `power_shelf_uris()`,
+`switchgear_uris()` and `transfer_switch_uris()`, with matching explicit
+summary reads. Each role uses only its own link array. A missing report
+does not borrow another role or a root-level collection. The snapshot
+labels each declared role without visiting a device twice.
+
+电源域还可分别显示电气总线、电源架、开关设备和转换开关的声明，或显式读取对应摘要。
+缺失的角色不使用其他角色或根服务集合补齐；示例不重复读取设备。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#power-domain-distribution-role-declarations)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These
