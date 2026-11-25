@@ -315,6 +315,9 @@ async fn main {
           )
         }
       }
+      print_component_assembly("PCIe assembly", "  ", async fn() {
+        card.assembly(client)
+      })
     }
     for
       storage in context.members(system.storage(client), storage => {
@@ -453,6 +456,14 @@ async fn main {
         print_assembly_catalog("Assembly", "  ", assembly)
       }
       Missing | Null => ()
+    }
+    for
+      adapter in context.members(chassis.network_adapters(client), adapter => {
+        Some(adapter.resource)
+      }) {
+      print_component_assembly("Network adapter assembly", "  ", async fn() {
+        adapter.assembly(client)
+      })
     }
     try client.environment_metrics(chassis.resource) catch {
       error => println("  Environment metrics " + inventory_error(error))

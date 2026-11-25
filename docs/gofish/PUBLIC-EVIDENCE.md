@@ -1030,6 +1030,21 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerCoolingComponentA
 python3 tools/test_packaged_inventory.py
 ```
 
+## Network and PCIe assembly catalogs
+
+The pinned [network adapter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/networkadapter.go#L226-L230)
+and [PCIe device](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/pciedevice.go#L331-L335)
+read their own advertised part catalogs. The synthetic traces stop at each
+advertised catalog and do not follow binary-image URIs. The packaged inventory
+discovers the adapter through the chassis and preserves the PCIe function and
+drive associations alongside the device's separate assembly catalog.
+
+```sh
+moon test network_pcie_assembly_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestNetworkPCIeComponentAssembly$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

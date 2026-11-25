@@ -48,6 +48,10 @@ fn inventory_snapshot() -> Map[String, Json] {
   let bay_entries = bay_history + "/Entries"
   let shared_sensors = shared + "/Sensors"
   let device = rack + "/PCIeDevices/card"
+  let pci_assembly = device + "/Parts/catalog"
+  let adapters = rack + "/NetworkAdapters"
+  let nic = adapters + "/0"
+  let nic_assembly = nic + "/Parts/catalog"
   let functions = device + "/PCIeFunctions"
   let power = rack + "/PowerSubsystem"
   let supplies = power + "/PowerSupplies"
@@ -268,7 +272,46 @@ fn inventory_snapshot() -> Map[String, Json] {
         },
       },
     ),
-    (device, { "Id": "card", "PCIeFunctions": link(functions) }),
+    (
+      device,
+      {
+        "Id": "card",
+        "PCIeFunctions": link(functions),
+        "Assembly": link(pci_assembly),
+      },
+    ),
+    (adapters, collection([nic])),
+    (nic, { "Id": "nic", "Assembly": link(nic_assembly) }),
+    (
+      pci_assembly,
+      {
+        "Id": "catalog",
+        "Assemblies@odata.count": 1,
+        "Assemblies": [
+          {
+            "MemberId": "0",
+            "Model": "Demo PCIe card",
+            "PartNumber": "DEMO-PCIE-FRU",
+            "BinaryDataURI": Json::string(device + "/Parts/image"),
+          },
+        ],
+      },
+    ),
+    (
+      nic_assembly,
+      {
+        "Id": "catalog",
+        "Assemblies@odata.count": 1,
+        "Assemblies": [
+          {
+            "MemberId": "0",
+            "Model": "Demo network adapter",
+            "PartNumber": "DEMO-NIC-FRU",
+            "BinaryDataURI": Json::string(nic + "/Parts/image"),
+          },
+        ],
+      },
+    ),
     (functions, collection([functions + "/0"])),
     (
       functions + "/0",
@@ -432,6 +475,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "PowerSubsystem": link(power),
         "ThermalSubsystem": link(thermal),
         "Assembly": link(rack_assembly),
+        "NetworkAdapters": link(adapters),
         "EnvironmentMetrics": link(chassis_environment),
         "Sensors": link(sensors),
         "LogServices": link(logs),

@@ -176,3 +176,29 @@ pub async fn PowerSupply::assembly(
       )
   }
 }
+
+///|
+/// Reads the assembly catalog explicitly declared by this PCIe device.
+pub async fn PCIeDevice::assembly(
+  self : PCIeDevice,
+  client : Client,
+) -> Field[Assembly] {
+  client.linked_inventory_singleton(
+    self.resource,
+    "Assembly",
+    Resource::assembly,
+  )
+}
+
+///|
+/// Reads the assembly catalog explicitly declared by this physical network adapter.
+pub async fn NetworkAdapter::assembly(
+  self : NetworkAdapter,
+  client : Client,
+) -> Field[Assembly] {
+  client.linked_inventory_singleton(
+    self.resource,
+    "Assembly",
+    Resource::assembly,
+  )
+}

@@ -423,6 +423,15 @@ make a claim about whether it is safe to remove hardware.
 返回 Missing，不推断目录、不访问二进制图片，也不控制定位灯或建议拆卸。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#power-and-cooling-assembly-catalogs)
 
+Physical network adapters and PCIe devices may advertise their own assembly
+catalog. `adapter.assembly(client)` and `device.assembly(client)` follow only
+that explicit link. These part records do not come from the associated
+Ethernet interfaces or PCIe functions.
+
+物理网卡和 PCIe 设备的 `assembly(client)` 按自身声明读取部件清单，不以逻辑接口或
+PCIe Function 的记录替代。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#network-and-pcie-assembly-catalogs)
+
 For physical containment, call `system.chassis_links()` on each system from
 `list_systems(root)`. It reads the declared `Links.Chassis` URIs from that
 system's response. Match those URIs against `chassis.resource.uri` from one

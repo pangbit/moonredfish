@@ -1264,6 +1264,7 @@ pub struct NetworkAdapter {
   part_number : Field[String]
   status : Field[Health]
 }
+pub async fn NetworkAdapter::assembly(Self, Client) -> Field[Assembly]
 pub async fn NetworkAdapter::ports(Self, Client) -> TypedCollection[Port]
 
 pub struct NvmeEnduranceGroupWarnings {
@@ -1338,6 +1339,7 @@ pub struct PCIeDevice {
   pcie_interface : Field[PCIeInterface]
   status : Field[Health]
 }
+pub async fn PCIeDevice::assembly(Self, Client) -> Field[Assembly]
 pub async fn PCIeDevice::pcie_functions(Self, Client) -> TypedCollection[PCIeFunction]
 
 pub struct PCIeFunction {

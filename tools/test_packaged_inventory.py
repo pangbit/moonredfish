@@ -144,6 +144,14 @@ def check_inventory(output):
             raise SystemExit(f"Unexpected component assembly for {head}")
     if "/Parts/image" in output:
         raise SystemExit("Inventory printed a component binary image reference")
+    for label, uri, model, part in [
+        ("PCIe", "/redfish/v1/Chassis/rack/PCIeDevices/card", "Demo PCIe card", "DEMO-PCIE-FRU"),
+        ("Network adapter", "/redfish/v1/Chassis/rack/NetworkAdapters/0", "Demo network adapter", "DEMO-NIC-FRU"),
+    ]:
+        head = f"  {label} assembly {uri}/Parts/catalog reported_count=1"
+        record = f"    Part member=0 model={model} part_number={part} sku=not reported health=not reported"
+        if output.count(head) != 1 or f"{head}\n{record}\n" not in output:
+            raise SystemExit(f"Unexpected PCIe or adapter part catalog for {uri}")
     power_inventory = [
         'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/unavailable","error":"HTTP 404"}]',
         "  PSU B rated_W=1600 health=OK",
