@@ -53,6 +53,14 @@ async fn compare_drives(
   guard drive_observations(after, shelf_uri, archived~) is Some(current) else {
     return ["Later drive membership unavailable for " + shelf_uri]
   }
+  compare_observations(previous, current)
+}
+
+///|
+fn compare_observations(
+  previous : Map[String, String],
+  current : Map[String, String],
+) -> Array[String] {
   let rows = []
   for uri, observation in previous {
     if !current.contains(uri) {
@@ -122,9 +130,14 @@ async fn main {
         ArchiveInputError(message) => fail(message)
         _ => fail("Could not compare the selected archives")
       }
+    [_, "--archives", earlier, later, "--volume", volume] =>
+      compare_archive_files(earlier, later, volume, selected_volume=true) catch {
+        ArchiveInputError(message) => fail(message)
+        _ => fail("Could not compare the selected archives")
+      }
     _ =>
       fail(
-        "usage: drive_snapshot_diff [--archives earlier.json later.json /redfish/v1/.../Storage/...]",
+        "usage: drive_snapshot_diff [--archives earlier.json later.json [--volume] /redfish/v1/...]",
       )
   }
   for row in rows {

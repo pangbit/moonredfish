@@ -2084,6 +2084,24 @@ position does not change the URI match.
 [GoFish v0.27.0 Storage.Drives](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/storage.go#L741-L744) ·
 [GoFish per-URI results](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/entity.go#L573-L612)
 
+To compare the role declarations for one volume, use the same two archives
+and select the already known Volume URI rather than a Storage subsystem:
+
+```sh
+moon run examples/drive_snapshot_diff --frozen --target native -- --archives earlier.json later.json --volume /redfish/v1/Storage/catalog/B/Luns/primary
+```
+
+Only `Volume.Links.Drives` and `Volume.Links.DedicatedSpareDrives` declare
+the two roles here. An explicit array in both captures is needed to show a
+change in that role. A missing, null or unreadable declaration suppresses
+changes for only that role. Neither another role nor `Drive.HotspareType` is a
+fallback. A URI can leave one role and enter the other in the report, but that
+only describes the two saved declarations, not a physical change or its cause.
+The volume and member identities are bounded query-free Redfish paths; names,
+serials and service labels are not printed in this mode. The volume must be
+readable by the typed SDK in both archives.
+[GoFish v0.27.0 volume drive roles](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/volume.go#L1018-L1026)
+
 In the example the old drive remains readable at its URI in the later fixture
 after the shelf drops its link. A different, still-declared URI returns 404.
 A drive on a second chassis has the same name and local Id as the first.

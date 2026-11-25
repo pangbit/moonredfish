@@ -18,27 +18,37 @@ async fn load_drive_archive(
 async fn compare_archive_files(
   earlier_path : String,
   later_path : String,
-  shelf : String,
+  uri : String,
+  selected_volume~ : Bool = false,
 ) -> Array[String] {
-  ignore(@moonredfish.parse_resource(shelf, Json::empty_object())) catch {
-    _ =>
+  let kind = if selected_volume { "Volume" } else { "Storage" }
+  if selected_volume {
+    guard archive_volume_path(uri) else {
       raise ArchiveInputError(
-        "Storage URI must be an origin-relative Redfish path",
+        "Volume URI must be a query-free origin-relative Redfish path",
       )
+    }
+  } else {
+    ignore(@moonredfish.parse_resource(uri, Json::empty_object())) catch {
+      _ =>
+        raise ArchiveInputError(
+          "Storage URI must be an origin-relative Redfish path",
+        )
+    }
   }
   let earlier = load_drive_archive(earlier_path, "Earlier")
   let later = load_drive_archive(later_path, "Later")
   guard earlier.service == later.service else {
     raise ArchiveInputError("Archive service labels differ")
   }
-  guard earlier.resources.contains(shelf) else {
+  guard earlier.resources.contains(uri) else {
     raise ArchiveInputError(
-      "Earlier archive does not contain the selected Storage resource",
+      "Earlier archive does not contain the selected " + kind + " resource",
     )
   }
-  guard later.resources.contains(shelf) else {
+  guard later.resources.contains(uri) else {
     raise ArchiveInputError(
-      "Later archive does not contain the selected Storage resource",
+      "Later archive does not contain the selected " + kind + " resource",
     )
   }
   let before = @moonredfish.Client::from_inventory(earlier.resources) catch {
@@ -49,10 +59,17 @@ async fn compare_archive_files(
     _ =>
       raise ArchiveInputError("Later archive contains an invalid Redfish URI")
   }
-  compare_drives(before, after, shelf, archived=true) catch {
-    _ =>
-      raise ArchiveInputError(
-        "Archives could not supply the selected Storage drive declarations",
-      )
+  if selected_volume {
+    compare_volume_roles(before, after, uri) catch {
+      _ =>
+        raise ArchiveInputError("Archives could not supply the selected Volume")
+    }
+  } else {
+    compare_drives(before, after, uri, archived=true) catch {
+      _ =>
+        raise ArchiveInputError(
+          "Archives could not supply the selected Storage drive declarations",
+        )
+    }
   }
 }

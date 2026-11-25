@@ -186,8 +186,16 @@ archives, pass the files and known storage URI explicitly:
 moon run examples/drive_snapshot_diff --frozen --target native -- --archives earlier.json later.json /redfish/v1/Storage/catalog/B
 ```
 
-The archive mode never contacts a BMC. It says `not captured in this snapshot`
-when a declared drive has no saved response, not HTTP 404.
+For one RAID volume, select its exact URI with `--volume` after the two file
+paths. The report compares member drives and dedicated spares separately;
+an unreported role never counts as a withdrawal.
+
+```sh
+moon run examples/drive_snapshot_diff --frozen --target native -- --archives earlier.json later.json --volume /redfish/v1/Storage/catalog/B/Luns/primary
+```
+
+The archive modes never contact a BMC. A declared drive with no saved response
+is `not captured in this snapshot`, not HTTP 404.
 [Archive format and limits](docs/INVENTORY.md#comparing-drive-snapshots)
 
 Install version 0.1.0 with `moon add pangbit/moonredfish@0.1.0`, then import

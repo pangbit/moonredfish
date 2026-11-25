@@ -1129,9 +1129,10 @@ def check_drive_diff_archives(directory, native_flags, package="."):
     def drive(drive_id):
         return {"Id": drive_id, "Name": "Data disk"}
 
-    def run(before, after):
+    def run(before, after, *, volume_uri=None):
+        selection = [shelf] if volume_uri is None else ["--volume", volume_uri]
         return subprocess.run(
-            ["moon", "run", package, *native_flags, "--", "--archives", str(before), str(after), shelf],
+            ["moon", "run", package, *native_flags, "--", "--archives", str(before), str(after), *selection],
             cwd=directory, capture_output=True, text=True, timeout=60,
         )
 
@@ -1185,7 +1186,54 @@ def check_drive_diff_archives(directory, native_flags, package="."):
                 or synthetic_marker in result.stderr
             ):
                 raise SystemExit("Unexpected archive input failure or raw input disclosure")
-    print("Drive snapshot diff: local archive input and failure boundaries passed")
+        volume = shelf + "/Luns/primary"
+        changed = a + "role-change"
+        retained = a + "steady"
+        uncaptured = a + "missing"
+        old_spare = a + "old-spare"
+        member_links = [link(retained), link(uncaptured)]
+        old_volume = write("earlier-volume.json", archive({
+            volume: {"Links": {
+                "Drives": [link(changed), *member_links],
+                "DedicatedSpareDrives": [link(old_spare)],
+            }},
+            changed: {"Id": synthetic_marker, "Name": synthetic_marker},
+            retained: drive("steady"), uncaptured: drive("missing"), old_spare: drive("old-spare"),
+        }))
+        later_volume = write("later-volume.json", archive({
+            volume: {"Links": {"Drives": member_links, "DedicatedSpareDrives": [link(changed)]}},
+            changed: {"Name": synthetic_marker},
+            retained: drive("steady"),
+        }))
+        result = run(old_volume, later_volume, volume_uri=volume)
+        expected_volume = [
+            f"Volume {volume}",
+            f"Member drive | {uncaptured} | still declared | previously read | now not captured in this snapshot",
+            f"Member drive | {changed} | no longer declared | previously read",
+            f"Member drive | {retained} | still declared | read",
+            f"Dedicated spare | {old_spare} | no longer declared | previously read",
+            f"Dedicated spare | {changed} | newly declared | read",
+        ]
+        if (
+            result.returncode != 0
+            or result.stdout.splitlines() != expected_volume
+            or synthetic_marker in result.stderr
+        ):
+            raise SystemExit("Unexpected file-backed volume member or dedicated spare comparison")
+
+        unreported_spares = write("unknown-volume-spares.json", archive({
+            volume: {
+                "Links": {"Drives": member_links, "DedicatedSpareDrives": None},
+                "DedicatedSpareDrives": [link(changed)],
+            },
+            retained: {"HotspareType": "Dedicated", "Name": synthetic_marker},
+        }))
+        result = run(old_volume, unreported_spares, volume_uri=volume)
+        if result.returncode != 0 or result.stdout.splitlines() != [
+            *expected_volume[:4], "Dedicated spare | Later role not declared in this archive",
+        ]:
+            raise SystemExit("Unknown spare declarations did not preserve the known member comparison")
+    print("Drive snapshot diff: local archive input, volume drive roles and failure boundaries passed")
 
 
 def check_inventory_archive(directory, native_flags, package="."):
@@ -1304,7 +1352,7 @@ def check_inventory_archive(directory, native_flags, package="."):
 def main(drive_diff=False):
     if drive_diff:
         output = run_packaged_example(
-            "drive_snapshot_diff", ("main.mbt", "archive.mbt", "moon.pkg"),
+            "drive_snapshot_diff", ("main.mbt", "archive.mbt", "volume_archive.mbt", "moon.pkg"),
             "membership_wbtest.mbt", archive_check=check_drive_diff_archives,
         )
         print(output, end="")

@@ -15,14 +15,14 @@ macOS arm64. It checks and builds the SDK and runs six in-memory test files:
 the packaged SDK in separate consumer modules for both use cases:
 
 - `python3 tools/test_packaged_inventory.py`: built-in inventory and a synthetic local file through the archive CLI, plus DIMM continuation diagnostics and exact drive and volume capacity tests.
-- `python3 tools/test_packaged_inventory.py --drive-diff`: drive membership regression and actual comparison of two synthetic local archive files, plus failure-boundary checks.
+- `python3 tools/test_packaged_inventory.py --drive-diff`: drive membership regression and file-backed comparisons of subsystem drives and volume member/spare roles, plus failure-boundary checks.
 
 向 `main` 或 `release/sdk-review-ci` 推送，或发起以其中任一分支为目标的拉取请求，均会
 触发上述工作流。工作流在 Linux x86_64 和 macOS arm64 上检查并构建 SDK，运行系统发现、
 清单快照、DIMM 分页、处理器、卷成员与热备盘、机箱传感器六份内存测试，再在独立的调用方
 模块中验证本地打包的 SDK：
 默认命令验证内置清单、命令行读取合成本地归档、DIMM 续页诊断和磁盘、逻辑卷容量精确读取。`--drive-diff` 同时验证磁盘成员比对回归、
-两个合成本地归档的实际输入及错误边界。
+读取两个合成本地归档比对存储子系统磁盘和卷成员/专用热备角色，并验证错误边界。
 
 For the node's paged CPU and DIMM collections, the packaged snapshot
 asserts the full `Processors/cpu-unavailable` and `Memory/dimm-unavailable`
