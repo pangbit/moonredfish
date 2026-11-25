@@ -1275,6 +1275,19 @@ async fn main {
             println(
               "    rx_bytes=\{reported(metrics.rx_bytes)} tx_bytes=\{reported(metrics.tx_bytes)} rx_errors=\{reported(metrics.rx_errors)} tx_errors=\{reported(metrics.tx_errors)}",
             )
+            try metrics.networking() catch {
+              error => println("    Port networking " + inventory_error(error))
+            } noraise {
+              Value(stats) => {
+                println(
+                  "    rx_frames=\{reported(stats.rx_frames)} tx_frames=\{reported(stats.tx_frames)} rx_discards=\{reported(stats.rx_discards)} tx_discards=\{reported(stats.tx_discards)} rx_fcs_errors=\{reported(stats.rx_fcs_errors)}",
+                )
+                println(
+                  "    rx_unicast_frames=\{reported(stats.rx_unicast_frames)} tx_unicast_frames=\{reported(stats.tx_unicast_frames)} rx_multicast_frames=\{reported(stats.rx_multicast_frames)} tx_multicast_frames=\{reported(stats.tx_multicast_frames)} rx_broadcast_frames=\{reported(stats.rx_broadcast_frames)} tx_broadcast_frames=\{reported(stats.tx_broadcast_frames)}",
+                )
+              }
+              Missing | Null => ()
+            }
           }
           Missing | Null => ()
         }

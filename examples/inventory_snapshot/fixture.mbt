@@ -968,7 +968,17 @@ fn inventory_snapshot() -> Map[String, Json] {
     ),
     (nic_ports, collection([nic_port])),
     (nic_port, {"Id":"0","LinkStatus":"LinkUp","CurrentSpeedGbps":25,"Metrics":link(port_metrics)}),
-    (port_metrics, {"RXBytes":262144,"TXBytes":131072,"RXErrors":0,"TXErrors":null}),
+    (
+      port_metrics,
+      {
+        "RXBytes":262144,"TXBytes":131072,"RXErrors":0,"TXErrors":null,
+        "Networking":{
+          "RXFrames":42,"TXFrames":31,"RXBroadcastFrames":4,"TXBroadcastFrames":1,
+          "RXUnicastFrames":30,"TXUnicastFrames":20,"RXMulticastFrames":4,"TXMulticastFrames":5,
+          "RXDiscards":2,"TXDiscards":null,"RXFCSErrors":0,
+        },
+      },
+    ),
     (
       nic_functions,
       {

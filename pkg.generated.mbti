@@ -1791,6 +1791,21 @@ pub struct PortMetrics {
   rx_errors : Field[Int64]
   tx_errors : Field[Int64]
 }
+pub fn PortMetrics::networking(Self) -> Field[PortNetworkingMetrics] raise RedfishError
+
+pub struct PortNetworkingMetrics {
+  rx_frames : Field[Int64]
+  tx_frames : Field[Int64]
+  rx_broadcast_frames : Field[Int64]
+  tx_broadcast_frames : Field[Int64]
+  rx_unicast_frames : Field[Int64]
+  tx_unicast_frames : Field[Int64]
+  rx_multicast_frames : Field[Int64]
+  tx_multicast_frames : Field[Int64]
+  rx_discards : Field[Int64]
+  tx_discards : Field[Int64]
+  rx_fcs_errors : Field[Int64]
+}
 
 pub struct Power {
   resource : Resource

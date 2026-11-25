@@ -1496,6 +1496,17 @@ reset the counters.
 不按链路速率推算流量，不访问接口或协议资源，不执行重置。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#physical-port-reported-metrics)
 
+The same reading's `metrics.networking()` accessor decodes optional frame,
+discard and receive frame-check-sequence (FCS) totals. Multicast, unicast and
+broadcast counts are distinct, not summed or substituted for the total.
+The accessor performs no request and validates these fields separately from
+the port's byte and error totals. RDMA and protocol-specific data remain raw.
+
+同一读数可用 `metrics.networking()` 单独解码可选帧、丢弃及接收帧校验错误计数。
+组播、单播、广播分别保留，不合计或替代总量。子项解析失败不影响字节数与总错误数，
+也不附加请求；RDMA 和协议专有字段仍保留原始数据。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#physical-port-networking-counters)
+
 | Client method / 方法 | Explicit owner link / 显式来源链接 |
 | --- | --- |
 | `storage(system)` | ComputerSystem.Storage collection |

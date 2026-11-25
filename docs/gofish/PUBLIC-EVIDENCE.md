@@ -2020,6 +2020,25 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^(TestDeclaredPhysicalPortM
 python3 tools/test_packaged_inventory.py
 ```
 
+## Physical port networking counters
+
+[DMTF PortMetrics v1.8.1 Networking](https://redfish.dmtf.org/schemas/v1/PortMetrics.v1_8_1.json)
+defines independent nullable frame, discard and receive FCS error counts.
+MoonRedfish and [GoFish v0.27.0 Networking](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/portmetrics.go#L313-L424)
+retain `9007199254740993` receive frames and `9007199254740992` transmit
+frames in the pinned 64-bit comparison. Both preserve the separately
+reported total errors and FCS/discard readings. MoonRedfish distinguishes
+absent, null and empty nested Networking values; malformed nested
+observations don't invalidate the base counters. The accessor performs
+no additional request, no inference or reset. Other nested counters,
+including RDMA, remain raw in this batch.
+
+```sh
+moon test port_networking_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedPortNetworkingCounters$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

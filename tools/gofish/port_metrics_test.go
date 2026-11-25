@@ -76,3 +76,48 @@ func TestPhysicalPortInlineMetrics(t *testing.T) {
 		t.Fatalf("unexpected linked port reading: %+v %v %v", next, err, f.calls)
 	}
 }
+
+func TestReportedPortNetworkingCounters(t *testing.T) {
+	const port = "/redfish/v1/Chassis/rack/NetworkAdapters/0/Ports/0"
+	const metric = port + "/Telemetry/wire"
+	rx, tx := int64(9007199254740993), int64(9007199254740992)
+	if strconv.IntSize < 64 {
+		rx, tx = 33, 32
+	}
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
+		port: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{
+			"Metrics":{"@odata.id":%q},"Links":{"EthernetInterfaces":[{"@odata.id":"/redfish/v1/Chassis/rack/EthernetInterfaces/0"}]}
+		}`, metric)),
+		metric: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{
+			"RXErrors":13,"TXErrors":4,"Networking":{
+				"RXFrames":%d,"TXFrames":%d,"RXBroadcastFrames":3,"TXBroadcastFrames":4,
+				"RXUnicastFrames":14,"TXUnicastFrames":17,"RXMulticastFrames":2,"TXMulticastFrames":5,
+				"RXDiscards":0,"TXDiscards":null,"RXFCSErrors":1,"RDMARXBytes":32768
+			}
+		}`, rx, tx)),
+	}}
+	owner, err := schemas.GetPort(f, port)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := owner.Metrics()
+	if err != nil || result == nil {
+		t.Fatalf("unexpected declared port metrics: %+v %v", result, err)
+	}
+	net := result.Networking
+	for _, v := range []struct {
+		actual *int
+		want   int64
+	}{
+		{net.RXFrames, rx}, {net.TXFrames, tx}, {net.RXBroadcastFrames, 3}, {net.TXBroadcastFrames, 4},
+		{net.RXUnicastFrames, 14}, {net.TXUnicastFrames, 17}, {net.RXMulticastFrames, 2}, {net.TXMulticastFrames, 5},
+		{net.RXDiscards, 0}, {net.RXFCSErrors, 1}, {result.RXErrors, 13}, {result.TXErrors, 4},
+	} {
+		if v.actual == nil || int64(*v.actual) != v.want {
+			t.Fatalf("unexpected reported networking and base error totals: %+v", result)
+		}
+	}
+	if net.TXDiscards != nil || !slices.Equal(f.calls, []string{port, metric}) {
+		t.Fatalf("unexpected discard presence or extra lookup: %+v %v", net, f.calls)
+	}
+}
