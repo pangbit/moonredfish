@@ -1002,6 +1002,18 @@ storage-server summary.
 宿主角色保留顺序、原值和缺失/空状态，不补 `StorageServer`，也不访问该系统的下级存储。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-storage-system-catalog-and-roles)
 
+`drive.containing_chassis_uri()` and `drive.storage_subsystem_uri()`
+read the drive's explicitly declared physical and storage relationships.
+The corresponding client reads visit only that enclosing chassis or
+storage summary. Missing or null declarations are not guessed from
+the drive path, a volume, or a chassis index. A directly declared
+but unavailable target keeps its HTTP failure. The snapshot prints the
+two declarations without rereading the target resources.
+
+磁盘各自明示的所在机箱与所属存储子系统是不同关系；只读相应摘要，不从路径、卷或机箱
+索引推断。声明目标不可读时保留 HTTP 失败；快照分别显示声明，不重复读资源。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#drive-enclosure-and-storage-declarations)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

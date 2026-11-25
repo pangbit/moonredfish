@@ -468,6 +468,15 @@ def check_inventory(output):
     if "\n".join(storage_inventory) + "\n" not in output:
         raise SystemExit("Unexpected storage order, failure URI or disk and RAID associations")
     drives = "/redfish/v1/Chassis/rack/Drives"
+    placement = [
+        line for line in output.splitlines()
+        if line.startswith("Drive ") and (" declared chassis " in line or " declared storage subsystem " in line)
+    ]
+    if placement != [
+        f"Drive {drives}/disk0 declared chassis /redfish/v1/Chassis/rack",
+        f"Drive {drives}/disk0 declared storage subsystem {systems_storage}/array",
+    ]:
+        raise SystemExit("Unexpected drive enclosure or storage-subsystem declaration")
     drive_metrics = [
         f"Drive metrics {drives}/disk0 via {drives}/disk0/Telemetry/counters",
         f"Drive metrics {drives}/bay1 HTTP 404",

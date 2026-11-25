@@ -1530,6 +1530,20 @@ async fn main {
   }
   for drive in drives {
     let uri = drive.resource.uri
+    try drive.containing_chassis_uri() catch {
+      error =>
+        println("Drive \{uri} chassis declaration " + inventory_error(error))
+    } noraise {
+      Value(path) => println("Drive \{uri} declared chassis \{path}")
+      Missing | Null => ()
+    }
+    try drive.storage_subsystem_uri() catch {
+      error =>
+        println("Drive \{uri} storage declaration " + inventory_error(error))
+    } noraise {
+      Value(path) => println("Drive \{uri} declared storage subsystem \{path}")
+      Missing | Null => ()
+    }
     try drive.metrics(client) catch {
       error => println("Drive metrics \{uri} " + inventory_error(error))
     } noraise {

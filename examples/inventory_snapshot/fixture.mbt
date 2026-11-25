@@ -1278,6 +1278,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       disk + "0",
       {
         "Id": "disk0",
+        "Links": { "Chassis": link(rack), "Storage": link(array) },
         "Metrics": link(drive_metrics),
         "EnvironmentMetrics": link(drive_environment),
         "Assembly": link(drive_assembly),

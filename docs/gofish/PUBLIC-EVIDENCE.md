@@ -2682,6 +2682,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^Test(DeclaredStorageSystem
 python3 tools/test_packaged_inventory.py
 ```
 
+## Drive enclosure and storage declarations
+
+[DMTF Drive v1.22.0](https://redfish.dmtf.org/schemas/v1/Drive.v1_22_0.json)
+defines separate chassis and storage links. MoonRedfish and the pinned
+[GoFish chassis](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/drive.go#L730-L737)
+and [storage getters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/drive.go#L758-L765)
+read only the target of the selected declaration. The fixture verifies
+that a different drive URI prefix and same-ID chassis and subsystem
+do not affect placement. An explicit 404 is not treated as absence.
+The readers do not follow volumes, drive lists or reverse declarations;
+the example displays the two observed URIs without extra requests.
+
+```sh
+moon test drive_placement_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestDrive(DeclaredEnclosureAndStorageSubsystem|PlacementDoesNotInferAndKeepsDeclaredFailure)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
