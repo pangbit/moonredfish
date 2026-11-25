@@ -1322,7 +1322,11 @@ async fn main {
       print_saved_archive(path)
       return
     }
-    _ => fail("usage: inventory_snapshot [--archive snapshot.json]")
+    [_, "--archive", path, "--json"] => {
+      print_saved_archive(path, json=true)
+      return
+    }
+    _ => fail("usage: inventory_snapshot [--archive snapshot.json [--json]]")
   }
   let client = @moonredfish.Client::from_inventory(inventory_snapshot())
   let root = client.service_root()

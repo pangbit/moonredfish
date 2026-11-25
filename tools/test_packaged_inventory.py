@@ -1298,9 +1298,10 @@ def check_inventory_archive(directory, native_flags, package="."):
         sensors + "/null": {"ReadingType": "Temperature", "ReadingUnits": "Cel", "Reading": None},
     }
 
-    def run(path):
+    def run(path, *, as_json=False):
+        flags = ["--json"] if as_json else []
         return subprocess.run(
-            ["moon", "run", package, *native_flags, "--", "--archive", str(path)],
+            ["moon", "run", package, *native_flags, "--", "--archive", str(path), *flags],
             cwd=directory, capture_output=True, text=True, timeout=60,
         )
 
@@ -1337,8 +1338,54 @@ def check_inventory_archive(directory, native_flags, package="."):
         ):
             raise SystemExit("Unexpected selected inventory from a local archive")
 
+        result = run(path, as_json=True)
+        if (
+            result.returncode != 0 or len(result.stdout.splitlines()) != 1
+            or private in result.stdout or private in result.stderr
+        ):
+            raise SystemExit("Unexpected output or private data in the JSON archive report")
+        report = json.loads(result.stdout)
+        rows = report.pop("records")
+        if report != {
+            "schema_version": 1, "scope": "declared_archived_inventory",
+            "incomplete": True, "truncated": False,
+        } or [row["record"] for row in rows] != [
+            "diagnostic", "cpu", "diagnostic", "dimm", "storage", "diagnostic",
+            "storage", "volume", "diagnostic", "volume_drive", "volume_drive",
+            "chassis", "temperature", "temperature", "temperature", "temperature",
+        ]:
+            raise SystemExit("Unexpected JSON archive report metadata or record order")
+
+        def value(x):
+            return {"state": "value", "value": x}
+
+        if (
+            rows[0] != {
+                "record": "diagnostic", "scope": "cpu", "owner_uri": system,
+                "location": "member", "reason": "not_captured", "uri": cpus + "/1",
+            }
+            or rows[1]["uri"] != cpus + "/0" or rows[1]["cores"] != value(16)
+            or rows[2] != {
+                "record": "diagnostic", "scope": "dimm", "owner_uri": system,
+                "location": "page", "reason": "not_captured", "uri": next_memory_page,
+                "page_number": 2,
+            }
+            or rows[3]["capacity_mib"] != value(32768)
+            or rows[5]["reason"] != "not_declared"
+            or rows[7]["raid"] != value("RAID5")
+            or rows[9]["role"] != "member" or rows[9]["block_bytes"] != value("512")
+            or rows[10]["role"] != "dedicated_spare"
+            or rows[10]["capacity_bytes"] != value("2147483648")
+            or rows[11]["rollup"] != value("Warning")
+            or [row["reading"] for row in rows[12:]] != [
+                value(23.5), value(0), {"state": "missing"}, {"state": "null"},
+            ]
+            or any(row["units"] != value("Cel") for row in rows[12:])
+        ):
+            raise SystemExit("Unexpected measurements or diagnostics in JSON archive output")
+
         path.write_text(json.dumps({"service": private, "resources": {}}), encoding="utf-8")
-        result = run(path)
+        result = run(path, as_json=True)
         if (
             result.returncode == 0
             or result.stdout.strip()
@@ -1346,7 +1393,7 @@ def check_inventory_archive(directory, native_flags, package="."):
             or private in result.stderr
         ):
             raise SystemExit("Missing archive root was not reported safely")
-    print("Inventory snapshot: local archive sections and incomplete capture boundaries passed")
+    print("Inventory snapshot: local archive text, JSON report and incomplete capture boundaries passed")
 
 
 def main(drive_diff=False):
@@ -1358,7 +1405,7 @@ def main(drive_diff=False):
         print(output, end="")
         check_drive_diff(output)
     else:
-        sources = ("fixture.mbt", "log_origins.mbt", "archive_inventory.mbt", "main.mbt", "moon.pkg")
+        sources = ("fixture.mbt", "log_origins.mbt", "archive_inventory.mbt", "archive_report.mbt", "main.mbt", "moon.pkg")
         output = run_packaged_example(
             "inventory_snapshot",
             sources,

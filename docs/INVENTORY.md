@@ -2034,6 +2034,25 @@ from empty collections. No rows for a group does not
 establish that the hardware has none. Running without arguments
 still shows the full built-in synthetic example.
 
+For automation, append `--json` after the archive path. Stdout is one JSON
+object with `schema_version: 1`, `scope: "declared_archived_inventory"`,
+`incomplete`, `truncated` and ordered `records`. The text and JSON modes
+use the same traversal and report fields. A reported value has
+`{"state":"value","value":...}`; missing and explicitly null fields have
+`{"state":"missing"}` and `{"state":"null"}`. Unrecognized enums and
+unreadable fields have their own states. Byte counts are decimal strings to
+preserve integer precision. Member and dedicated spare records carry distinct
+`role` values. Diagnostics distinguish `location: "page"` with a one-based
+`page_number` from `location: "member"`; URLs are not returned with queries.
+
+`incomplete` indicates failed reads, unreadable reported fields, or output
+truncation among the declared paths this mode inspects. It does not certify
+the rest of the service or treat undeclared links as an empty inventory.
+At most 10,000 records are emitted. If the limit is exceeded,
+`truncated` and `incomplete` are both true. A successfully inspected partial
+archive still exits successfully, as in text mode; an invalid input does not
+produce a report.
+
 ## Comparing drive snapshots
 
 Run `python3 tools/test_packaged_inventory.py --drive-diff` to execute the
