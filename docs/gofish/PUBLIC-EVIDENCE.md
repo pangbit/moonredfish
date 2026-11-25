@@ -2841,6 +2841,23 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestManager(SeparateManage
 python3 tools/test_packaged_inventory.py
 ```
 
+## Declared typed manager catalog
+
+[DMTF ServiceRoot v1.19.0](https://redfish.dmtf.org/schemas/v1/ServiceRoot.v1_19_0.json)
+defines a Managers catalog independent of the providing manager link.
+The [pinned GoFish getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/serviceroot.go#L460-L467)
+and MoonRedfish's additive typed entry point retain readable order
+across continuation and a 404 by full URI. A vendor manager type is
+reported unchanged; MoonRedfish distinguishes null firmware and absent
+status. The snapshot exercises the typed entry point directly. The
+collection read does not fetch a provider, diagnostics or manager peers.
+
+```sh
+moon test manager_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(DeclaredManagerCatalogWithPartialMembers|ManagerCatalogDoesNotUseProvidingManager)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

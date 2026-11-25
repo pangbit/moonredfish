@@ -682,125 +682,120 @@ async fn main {
     Value(path) => println("Service-providing manager " + path)
     Missing | Null => ()
   }
-  if root.link("Managers") is Some(managers) {
-    for
-      manager in readable(
-        client.get_collection_objects(managers, resource => {
-          resource.manager_info()
-        }),
-      ) {
-      try manager.managed_system_uris() catch {
-        error => println("Manager managed systems " + inventory_error(error))
-      } noraise {
-        Value(paths) =>
-          for path in paths {
-            println("Manager \{manager.resource.uri} manages system \{path}")
-          }
-        Missing | Null => ()
-      }
-      try manager.managed_chassis_uris() catch {
-        error => println("Manager managed chassis " + inventory_error(error))
-      } noraise {
-        Value(paths) =>
-          for path in paths {
-            println("Manager \{manager.resource.uri} manages chassis \{path}")
-          }
-        Missing | Null => ()
-      }
-      try manager.containing_chassis_uri() catch {
-        error => println("Manager physical chassis " + inventory_error(error))
-      } noraise {
-        Value(path) =>
-          println("Manager \{manager.resource.uri} located in chassis \{path}")
-        Missing | Null => ()
-      }
-      print_declared_role_uris(
-        "",
-        "manager \{manager.resource.uri} managed peer",
-        () => manager.managed_manager_uris(),
-      )
-      print_declared_role_uris(
-        "",
-        "manager \{manager.resource.uri} managing peer",
-        () => manager.managing_manager_uris(),
-      )
-      try manager.active_software_image(client) catch {
-        error =>
-          println(
-            "Manager \{manager.resource.uri} active firmware " +
-            inventory_error(error),
-          )
-      } noraise {
-        Value(image) =>
-          println(
-            "Manager \{manager.resource.uri} active firmware \{image.resource.uri} version=\{reported(image.version)} reported_manager_version=\{reported(manager.firmware_version)}",
-          )
-        Missing | Null => ()
-      }
-      print_declared_role_uris(
-        "",
-        "manager \{manager.resource.uri} applicable firmware",
-        () => manager.software_image_uris(),
-      )
-      try manager.diagnostic_data(client) catch {
-        error => println("Manager diagnostics " + inventory_error(error))
-      } noraise {
-        Value(data) => {
-          println("Manager diagnostics " + data.resource.uri)
-          println(
-            "  service_root_uptime_s=\{reported(data.service_root_uptime_seconds)} free_storage_KiB=\{reported(data.free_storage_space_kib)}",
-          )
-          try data.boot_time_statistics() catch {
-            error => println("  Manager boot times " + inventory_error(error))
-          } noraise {
-            Value(boot) =>
-              println(
-                "  boot_firmware_s=\{reported(boot.firmware_time_seconds)} boot_loader_s=\{reported(boot.loader_time_seconds)} boot_kernel_s=\{reported(boot.kernel_time_seconds)} boot_initrd_s=\{reported(boot.initrd_time_seconds)} boot_user_space_s=\{reported(boot.user_space_time_seconds)}",
-              )
-            Missing | Null => ()
-          }
-          try data.memory_statistics() catch {
-            error => println("  Manager memory " + inventory_error(error))
-          } noraise {
-            Value(memory) =>
-              println(
-                "  manager_memory_total_bytes=\{reported(memory.total_bytes)} available_bytes=\{reported(memory.available_bytes)} free_bytes=\{reported(memory.free_bytes)} used_bytes=\{reported(memory.used_bytes)} buffers_cache_bytes=\{reported(memory.buffers_and_cache_bytes)} shared_bytes=\{reported(memory.shared_bytes)}",
-              )
-            Missing | Null => ()
-          }
-          try data.memory_ecc_statistics() catch {
-            error => println("  Manager memory ECC " + inventory_error(error))
-          } noraise {
-            Value(ecc) =>
-              println(
-                "  manager_memory_correctable_ECC=\{reported(ecc.correctable_ecc_error_count)} uncorrectable_ECC=\{reported(ecc.uncorrectable_ecc_error_count)}",
-              )
-            Missing | Null => ()
-          }
-          try data.processor_statistics() catch {
-            error => println("  Manager processor " + inventory_error(error))
-          } noraise {
-            Value(cpu) =>
-              println(
-                "  manager_cpu_kernel_percent=\{reported(cpu.kernel_percent)} user_percent=\{reported(cpu.user_percent)}",
-              )
-            Missing | Null => ()
-          }
-          try data.i2c_buses() catch {
-            error =>
-              println("  Manager bus statistics " + inventory_error(error))
-          } noraise {
-            Value(buses) =>
-              for index, bus in buses {
-                println(
-                  "  manager_i2c_entry=\{index} name=\{reported(bus.name)} transactions=\{reported(bus.total_transaction_count)} bus_errors=\{reported(bus.bus_error_count)} nacks=\{reported(bus.nack_count)}",
-                )
-              }
-            Missing | Null => ()
-          }
+  for manager in readable(client.list_managers(root)) {
+    println(
+      "Manager \{manager.resource.uri} type=\{reported(manager.manager_type)} health=\{reported_health(manager.status)}",
+    )
+    try manager.managed_system_uris() catch {
+      error => println("Manager managed systems " + inventory_error(error))
+    } noraise {
+      Value(paths) =>
+        for path in paths {
+          println("Manager \{manager.resource.uri} manages system \{path}")
         }
-        Missing | Null => ()
+      Missing | Null => ()
+    }
+    try manager.managed_chassis_uris() catch {
+      error => println("Manager managed chassis " + inventory_error(error))
+    } noraise {
+      Value(paths) =>
+        for path in paths {
+          println("Manager \{manager.resource.uri} manages chassis \{path}")
+        }
+      Missing | Null => ()
+    }
+    try manager.containing_chassis_uri() catch {
+      error => println("Manager physical chassis " + inventory_error(error))
+    } noraise {
+      Value(path) =>
+        println("Manager \{manager.resource.uri} located in chassis \{path}")
+      Missing | Null => ()
+    }
+    print_declared_role_uris(
+      "",
+      "manager \{manager.resource.uri} managed peer",
+      () => manager.managed_manager_uris(),
+    )
+    print_declared_role_uris(
+      "",
+      "manager \{manager.resource.uri} managing peer",
+      () => manager.managing_manager_uris(),
+    )
+    try manager.active_software_image(client) catch {
+      error =>
+        println(
+          "Manager \{manager.resource.uri} active firmware " +
+          inventory_error(error),
+        )
+    } noraise {
+      Value(image) =>
+        println(
+          "Manager \{manager.resource.uri} active firmware \{image.resource.uri} version=\{reported(image.version)} reported_manager_version=\{reported(manager.firmware_version)}",
+        )
+      Missing | Null => ()
+    }
+    print_declared_role_uris(
+      "",
+      "manager \{manager.resource.uri} applicable firmware",
+      () => manager.software_image_uris(),
+    )
+    try manager.diagnostic_data(client) catch {
+      error => println("Manager diagnostics " + inventory_error(error))
+    } noraise {
+      Value(data) => {
+        println("Manager diagnostics " + data.resource.uri)
+        println(
+          "  service_root_uptime_s=\{reported(data.service_root_uptime_seconds)} free_storage_KiB=\{reported(data.free_storage_space_kib)}",
+        )
+        try data.boot_time_statistics() catch {
+          error => println("  Manager boot times " + inventory_error(error))
+        } noraise {
+          Value(boot) =>
+            println(
+              "  boot_firmware_s=\{reported(boot.firmware_time_seconds)} boot_loader_s=\{reported(boot.loader_time_seconds)} boot_kernel_s=\{reported(boot.kernel_time_seconds)} boot_initrd_s=\{reported(boot.initrd_time_seconds)} boot_user_space_s=\{reported(boot.user_space_time_seconds)}",
+            )
+          Missing | Null => ()
+        }
+        try data.memory_statistics() catch {
+          error => println("  Manager memory " + inventory_error(error))
+        } noraise {
+          Value(memory) =>
+            println(
+              "  manager_memory_total_bytes=\{reported(memory.total_bytes)} available_bytes=\{reported(memory.available_bytes)} free_bytes=\{reported(memory.free_bytes)} used_bytes=\{reported(memory.used_bytes)} buffers_cache_bytes=\{reported(memory.buffers_and_cache_bytes)} shared_bytes=\{reported(memory.shared_bytes)}",
+            )
+          Missing | Null => ()
+        }
+        try data.memory_ecc_statistics() catch {
+          error => println("  Manager memory ECC " + inventory_error(error))
+        } noraise {
+          Value(ecc) =>
+            println(
+              "  manager_memory_correctable_ECC=\{reported(ecc.correctable_ecc_error_count)} uncorrectable_ECC=\{reported(ecc.uncorrectable_ecc_error_count)}",
+            )
+          Missing | Null => ()
+        }
+        try data.processor_statistics() catch {
+          error => println("  Manager processor " + inventory_error(error))
+        } noraise {
+          Value(cpu) =>
+            println(
+              "  manager_cpu_kernel_percent=\{reported(cpu.kernel_percent)} user_percent=\{reported(cpu.user_percent)}",
+            )
+          Missing | Null => ()
+        }
+        try data.i2c_buses() catch {
+          error => println("  Manager bus statistics " + inventory_error(error))
+        } noraise {
+          Value(buses) =>
+            for index, bus in buses {
+              println(
+                "  manager_i2c_entry=\{index} name=\{reported(bus.name)} transactions=\{reported(bus.total_transaction_count)} bus_errors=\{reported(bus.bus_error_count)} nacks=\{reported(bus.nack_count)}",
+              )
+            }
+          Missing | Null => ()
+        }
       }
+      Missing | Null => ()
     }
   }
   for facility in readable(client.list_facilities(root)) {

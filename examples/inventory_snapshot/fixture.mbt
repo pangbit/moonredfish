@@ -16,6 +16,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let outdoor_reading = facilities + "/B/Telemetry/outdoors"
   let facility_domains = facilities + "/B/Power/Inventory"
   let managers = "/redfish/v1/Managers"
+  let manager_page = managers + "?cursor=peers"
   let manager = managers + "/demo"
   let managed_peer = managers + "/managed-peer"
   let managing_peer = managers + "/managing-peer"
@@ -312,7 +313,8 @@ fn inventory_snapshot() -> Map[String, Json] {
     (facility_domains + "/B", {"Id":"B","Name":"Demo primary domain","Status":{"Health":"OK","HealthRollup":"Warning","State":"Enabled"},"Links":{"RackPDUs":[link(rack_pdus + "/B")],"FloorPDUs":[link(floor_pdus + "/B")],"ElectricalBuses":[link(power_buses + "/B")],"PowerShelves":[link(power_shelves + "/B")],"Switchgear":[link(power_switchgear + "/B")],"TransferSwitches":[link(power_transfers + "/B")]}}),
     (facility_domains + "/A", {"Id":"A","Name":"Demo secondary domain","Status":{"Health":null,"State":"VendorStandby"},"Links":{"ManagedBy":[link(manager)]}}),
     (facilities + "/A", {"Id":"A","Name":"Demo room","FacilityType":"Room","Status":{"Health":null},"Links":{"ContainedByFacility":link(facilities + "/B")}}),
-    (managers, collection([manager, managed_peer, managing_peer])),
+    (managers, {"Members":[link(manager),link(managers + "/unavailable")],"Members@odata.nextLink":Json::string(manager_page)}),
+    (manager_page, collection([managed_peer, managing_peer])),
     (managed_peer, { "Id": "managed-peer", "ManagerType": "EnclosureManager" }),
     (managing_peer, { "Id": "managing-peer", "ManagerType": "ManagementController" }),
     (
@@ -321,6 +323,7 @@ fn inventory_snapshot() -> Map[String, Json] {
         "Id": "demo",
         "ManagerType": "BMC",
         "FirmwareVersion": "vendor-man-01",
+        "Status": { "Health": "OK" },
         "ManagerDiagnosticData": link(manager_diagnostics),
         "Links": {
           "ManagerForServers": [link(system)],

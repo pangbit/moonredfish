@@ -1103,6 +1103,18 @@ The snapshot shows only declared peer addresses.
 快照仅显示明示的同类资源地址。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#manager-managed-and-managing-peers)
 
+`client.list_managers(root)` uses the already fetched root's
+`Managers` declaration to return typed summaries and per-URI failures
+across bounded continuation. It is additive to the existing raw
+`client.managers()`. A root with no collection does not substitute its
+providing manager; the list does not follow diagnostics or peer
+relationships. The snapshot keeps readable summaries when a member
+is unavailable.
+
+已有服务根的 `Managers` 可按分页读取类型化摘要，部分失败按 URI 保留。
+原始 `managers()` 保持不变；不拿提供方补齐，也不遍历诊断或管理关系。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-typed-manager-catalog)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

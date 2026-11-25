@@ -111,6 +111,16 @@ def check_inventory(output):
     providers = [line for line in output.splitlines() if line.startswith("Service-providing manager ")]
     if providers != ["Service-providing manager /redfish/v1/Managers/demo"]:
         raise SystemExit("Unexpected declared service-providing manager")
+    manager_catalog = [
+        line for line in output.splitlines()
+        if line.startswith("Manager /redfish/v1/Managers/") and " type=" in line
+    ]
+    if manager_catalog != [
+        "Manager /redfish/v1/Managers/demo type=BMC health=OK",
+        "Manager /redfish/v1/Managers/managed-peer type=EnclosureManager health=not reported",
+        "Manager /redfish/v1/Managers/managing-peer type=ManagementController health=not reported",
+    ] or 'failed to retrieve some items: [{"link":"/redfish/v1/Managers/unavailable","error":"HTTP 404"}]' not in output:
+        raise SystemExit("Unexpected typed manager catalog, continuation or per-URI failure")
     manager_inventory = [
         "Manager /redfish/v1/Managers/demo manages system /redfish/v1/Systems/node",
         "Manager /redfish/v1/Managers/demo manages chassis /redfish/v1/Chassis/rack",
@@ -828,7 +838,7 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 36:
+    if missing or output.count("failed to retrieve some items:") != 37:
         raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
     traces = {}
     current = None
