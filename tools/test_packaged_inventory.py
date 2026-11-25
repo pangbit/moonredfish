@@ -74,6 +74,13 @@ def check_inventory(output):
         'failed to retrieve some items: [{"link":"/redfish/v1/Systems/unavailable","error":"HTTP 404"}]',
         'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/unavailable","error":"HTTP 404"}]',
     ]
+    manager_diagnostics = [
+        "Manager diagnostics /redfish/v1/Managers/demo/Telemetry/diagnostics",
+        "  service_root_uptime_s=3600.25 free_storage_KiB=524288",
+        "  boot_firmware_s=2.25 boot_loader_s=1.5 boot_kernel_s=0 boot_initrd_s=null boot_user_space_s=not reported",
+    ]
+    if "\n".join(manager_diagnostics) + "\n" not in output or "synthetic-private-process-details" in output:
+        raise SystemExit("Unexpected manager diagnostic summary or process output")
     adapter_metrics = [
         "  Network adapter metrics /redfish/v1/Chassis/rack/NetworkAdapters/0/Telemetry/counters",
         "    cpu_percent=23.5 bus_rx_percent=0 bus_tx_percent=null",

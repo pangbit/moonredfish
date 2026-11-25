@@ -574,6 +574,35 @@ fn print_pool_capacity_bucket(
 async fn main {
   let client = @moonredfish.Client::from_inventory(inventory_snapshot())
   let root = client.service_root()
+  if root.link("Managers") is Some(managers) {
+    for
+      manager in readable(
+        client.get_collection_objects(managers, resource => {
+          resource.manager_info()
+        }),
+      ) {
+      try manager.diagnostic_data(client) catch {
+        error => println("Manager diagnostics " + inventory_error(error))
+      } noraise {
+        Value(data) => {
+          println("Manager diagnostics " + data.resource.uri)
+          println(
+            "  service_root_uptime_s=\{reported(data.service_root_uptime_seconds)} free_storage_KiB=\{reported(data.free_storage_space_kib)}",
+          )
+          try data.boot_time_statistics() catch {
+            error => println("  Manager boot times " + inventory_error(error))
+          } noraise {
+            Value(boot) =>
+              println(
+                "  boot_firmware_s=\{reported(boot.firmware_time_seconds)} boot_loader_s=\{reported(boot.loader_time_seconds)} boot_kernel_s=\{reported(boot.kernel_time_seconds)} boot_initrd_s=\{reported(boot.initrd_time_seconds)} boot_user_space_s=\{reported(boot.user_space_time_seconds)}",
+              )
+            Missing | Null => ()
+          }
+        }
+        Missing | Null => ()
+      }
+    }
+  }
   for registry in readable(client.list_message_registry_files(root)) {
     let languages = match registry.languages {
       Value(names) =>

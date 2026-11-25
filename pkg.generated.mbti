@@ -764,6 +764,7 @@ pub async fn Client::get_key_service(Self, String) -> KeyService
 pub async fn Client::get_leak_detection(Self, String) -> LeakDetection
 pub async fn Client::get_leak_detector(Self, String) -> LeakDetector
 pub async fn Client::get_manager_account(Self, String) -> ManagerAccount
+pub async fn Client::get_manager_diagnostic_data(Self, String) -> ManagerDiagnosticData
 pub async fn Client::get_memory_metrics(Self, String) -> MemoryMetrics
 pub async fn Client::get_message_registry_file(Self, String) -> MessageRegistryFile
 pub async fn Client::get_metric_definition(Self, String) -> MetricDefinition
@@ -1420,6 +1421,21 @@ pub struct ManagerAccount {
   snmp : SNMPUserInfo
 }
 
+pub struct ManagerBootTimeStatistics {
+  firmware_time_seconds : Field[Double]
+  initrd_time_seconds : Field[Double]
+  kernel_time_seconds : Field[Double]
+  loader_time_seconds : Field[Double]
+  user_space_time_seconds : Field[Double]
+}
+
+pub struct ManagerDiagnosticData {
+  resource : Resource
+  service_root_uptime_seconds : Field[Double]
+  free_storage_space_kib : Field[Int64]
+}
+pub fn ManagerDiagnosticData::boot_time_statistics(Self) -> Field[ManagerBootTimeStatistics] raise RedfishError
+
 pub struct ManagerInfo {
   resource : Resource
   manufacturer : Field[String]
@@ -1431,6 +1447,7 @@ pub struct ManagerInfo {
   power_state : Field[String]
   status : Field[Health]
 }
+pub async fn ManagerInfo::diagnostic_data(Self, Client) -> Field[ManagerDiagnosticData]
 
 pub struct Memory {
   resource : Resource
@@ -2154,6 +2171,7 @@ pub fn Resource::link(Self, String) -> String? raise RedfishError
 pub fn Resource::log_entry(Self) -> LogEntry raise RedfishError
 pub fn Resource::log_service(Self) -> LogService raise RedfishError
 pub fn Resource::manager_account(Self) -> ManagerAccount raise RedfishError
+pub fn Resource::manager_diagnostic_data(Self) -> ManagerDiagnosticData raise RedfishError
 pub fn Resource::manager_info(Self) -> ManagerInfo raise RedfishError
 pub fn Resource::memory(Self) -> Memory raise RedfishError
 pub fn Resource::memory_metrics(Self) -> MemoryMetrics raise RedfishError

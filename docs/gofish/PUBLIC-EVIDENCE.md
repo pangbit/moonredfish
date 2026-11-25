@@ -2241,6 +2241,24 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedPortPCIeReliab
 python3 tools/test_packaged_inventory.py
 ```
 
+## Manager reported diagnostic summary
+
+[DMTF ManagerDiagnosticData v1.2.3](https://redfish.dmtf.org/schemas/v1/ManagerDiagnosticData.v1_2_3.json)
+describes manager-reported observations, not inputs to alert or action
+decisions. MoonRedfish and [GoFish v0.27.0 ManagerDiagnosticData](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/manager.go#L872-L875)
+read the manager's declared resource, using an expanded observation once
+when supplied. The paired 64-bit fixture keeps fractional seconds and
+`9007199254740993` KiB distinct. MoonRedfish preserves null, missing
+and zero boot stages without computing a total. The example checks that
+a synthetic command-line marker is not printed. No log, process targets,
+alerts or reset operations are included.
+
+```sh
+moon test manager_diagnostic_data_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestManager(ReportedDiagnosticSummary|InlineDiagnosticSummary)$' .
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

@@ -741,6 +741,18 @@ verify failover or available capacity.
 不推断故障切换能力或可用容量。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-power-distribution-redundancy)
 
+`manager.diagnostic_data(client)` reads the selected manager's advertised
+diagnostic resource. It reports the service root's uptime in seconds,
+free storage in KiB and optional boot-stage durations as separate
+observations. Uptime is not host or process uptime. The inventory example
+does not display process command lines, and these readings are not
+a basis for alerts or actions. The read does not reset data.
+
+`manager.diagnostic_data(client)` 只读该管理器明示的诊断资源，分别保留服务根运行秒数、
+空闲 KiB 和各阶段启动时长。不是操作系统或进程运行时间，不展示进程命令，不据此自动告警、
+操作或重置。
+[离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#manager-reported-diagnostic-summary)
+
 `client.list_storage_services(root)` lists advertised Swordfish storage
 service summaries. Service health and its drive, pool and volume collection
 declarations are separate from root or system `Storage` inventory. These

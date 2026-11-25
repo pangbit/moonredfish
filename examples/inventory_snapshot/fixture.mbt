@@ -10,6 +10,9 @@ fn collection(uris : Array[String]) -> Json {
 
 ///|
 fn inventory_snapshot() -> Map[String, Json] {
+  let managers = "/redfish/v1/Managers"
+  let manager = managers + "/demo"
+  let manager_diagnostics = manager + "/Telemetry/diagnostics"
   let storage_services = "/redfish/v1/StorageServices/catalog"
   let service_metrics = storage_services + "/B/Telemetry/current"
   let service_media = storage_services + "/B/Media"
@@ -273,6 +276,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       {
         "Systems": link(systems),
         "Chassis": link(chassis),
+        "Managers": link(managers),
         "ThermalEquipment": link(equipment),
         "PowerEquipment": link(power_equipment),
         "JobService": link(job_service),
@@ -280,6 +284,16 @@ fn inventory_snapshot() -> Map[String, Json] {
         "TelemetryService": link(telemetry),
         "Registries": link(registries),
         "StorageServices": link(storage_services),
+      },
+    ),
+    (managers, collection([manager])),
+    (manager, {"Id":"demo","ManagerType":"BMC","ManagerDiagnosticData":link(manager_diagnostics)}),
+    (
+      manager_diagnostics,
+      {
+        "ServiceRootUptimeSeconds":3600.25,"FreeStorageSpaceKiB":524288,
+        "BootTimeStatistics":{"FirmwareTimeSeconds":2.25,"InitrdTimeSeconds":null,"KernelTimeSeconds":0,"LoaderTimeSeconds":1.5},
+        "TopProcesses":[{"CommandLine":"synthetic-private-process-details"}],
       },
     ),
     (
