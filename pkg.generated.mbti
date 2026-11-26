@@ -1197,7 +1197,13 @@ pub struct Endpoint {
   status : Field[Health]
   // private fields
 }
+pub fn Endpoint::connected_entities(Self) -> Field[Array[Field[EndpointConnectedEntity]]] raise RedfishError
 pub fn Endpoint::identifiers(Self) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError
+
+pub struct EndpointConnectedEntity {
+  entity_role : Field[String]
+  identifiers : Field[Array[Field[VolumeIdentifier]]]
+}
 
 pub struct EndpointGroup {
   resource : Resource

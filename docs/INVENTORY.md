@@ -1475,6 +1475,12 @@ The endpoint URI identifies the record even when peers report the same value.
 Identifiers on connected entities belong to those entities.
 [端点标识与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-endpoint-identifiers)
 
+Use `endpoint.connected_entities()` for the saved `ConnectedEntities` array.
+Each row exposes its reported `entity_role` and its own ordered `identifiers`.
+The same name can occur on multiple rows. A missing role remains missing even
+when the entity type is present. The accessor reads inline data only.
+[关联实体角色、标识和复现命令](gofish/PUBLIC-EVIDENCE.md#reported-endpoint-connected-entities)
+
 Use `group.endpoint_uris()` to inspect the group's declared `Links.Endpoints`
 in order, including URIs absent from a saved inventory. With a replay client,
 `group.endpoints(client)` reads those member records in one hop. Each readable

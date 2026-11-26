@@ -31,6 +31,30 @@ pub fn Endpoint::identifiers(
 }
 
 ///|
+/// A connected entity's role and the identifiers reported in that same record.
+pub struct EndpointConnectedEntity {
+  entity_role : Field[String]
+  identifiers : Field[Array[Field[VolumeIdentifier]]]
+}
+
+///|
+/// Decodes the saved ConnectedEntities rows without resolving EntityLink.
+pub fn Endpoint::connected_entities(
+  self : Endpoint,
+) -> Field[Array[Field[EndpointConnectedEntity]]] raise RedfishError {
+  read_array(self.json, "ConnectedEntities", row => {
+    match row {
+      Null => Null
+      _ =>
+        Value({
+          entity_role: read_field(row, "EntityRole", string_value),
+          identifiers: storage_identifiers(row),
+        })
+    }
+  })
+}
+
+///|
 /// Returns member URIs from Links.Endpoints in the order declared by the group.
 pub fn EndpointGroup::endpoint_uris(
   self : EndpointGroup,

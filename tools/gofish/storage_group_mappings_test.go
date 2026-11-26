@@ -277,6 +277,34 @@ func TestStorageServiceHostingSystem(t *testing.T) {
 	}
 }
 
+func TestEndpointConnectedEntities(t *testing.T) {
+	saved := readStorageGroupArchive(t)
+	const base = "/redfish/v1/StorageServices/site/Endpoints/"
+	var owner, other schemas.Endpoint
+	if err := json.Unmarshal(saved[base+"E9"], &owner); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(saved[base+"E3"], &other); err != nil {
+		t.Fatal(err)
+	}
+	shared := schemas.Identifier{DurableName: "0088", DurableNameFormat: schemas.NSIDDurableNameFormat}
+	label := schemas.Identifier{DurableName: " Row 09 ", DurableNameFormat: "VendorLabel"}
+	rows := owner.ConnectedEntities
+	if len(rows) != 2 || rows[0].EntityRole != schemas.TargetEntityRole || rows[1].EntityRole != schemas.InitiatorEntityRole {
+		t.Fatal("expected the target before the initiator")
+	}
+	if !slices.Equal(rows[0].Identifiers, []schemas.Identifier{shared, label, shared}) || !slices.Equal(rows[1].Identifiers, []schemas.Identifier{shared}) {
+		t.Fatal("expected identifiers on each entity in declaration order")
+	}
+	if len(owner.Identifiers) != 3 || owner.Identifiers[0].DurableNameFormat != schemas.UUIDDurableNameFormat || other.Identifiers != nil {
+		t.Fatal("unexpected top-level endpoint identifiers")
+	}
+	rows = other.ConnectedEntities
+	if len(rows) != 1 || rows[0].EntityRole != "" || !slices.Equal(rows[0].Identifiers, []schemas.Identifier{shared}) {
+		t.Fatal("expected the reported identifier and an unreported role on E3's entity")
+	}
+}
+
 func TestStorageServiceEndpoints(t *testing.T) {
 	const owner = "/redfish/v1/StorageServices/site"
 	const catalog = owner + "/ManagedPorts"

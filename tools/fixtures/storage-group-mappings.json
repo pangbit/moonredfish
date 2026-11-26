@@ -153,6 +153,18 @@
     "/redfish/v1/StorageServices/site/Endpoints/E9": {
       "Id": "E9",
       "Name": "Fabric port nine",
+      "ConnectedEntities": [
+        {
+          "EntityRole": "Target",
+          "EntityLink": { "@odata.id": "/redfish/v1/Drives/uncollected" },
+          "Identifiers": [
+            { "DurableName": "0088", "DurableNameFormat": "NSID" },
+            { "DurableName": " Row 09 ", "DurableNameFormat": "VendorLabel" },
+            { "DurableName": "0088", "DurableNameFormat": "NSID" }
+          ]
+        },
+        { "EntityRole": "Initiator", "Identifiers": [{ "DurableName": "0088", "DurableNameFormat": "NSID" }] }
+      ],
       "EndpointProtocol": "SAS",
       "Identifiers": [
         { "DurableName": "00000000-0000-4000-8000-00000000aB09", "DurableNameFormat": "UUID" },

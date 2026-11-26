@@ -3788,6 +3788,22 @@ moon test endpoint_group_members_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestEndpointGroupDeclaredMembers$' .
 ```
 
+## Reported endpoint connected entities
+
+In the [saved service](../../tools/fixtures/storage-group-mappings.json), E9
+reports a target followed by an initiator. The target lists NSID `0088`, a
+vendor label with surrounding spaces, and NSID `0088` again. The initiator
+lists that same NSID once. The endpoint's own UUID remains on its separate
+identifier list. E3's entity reports the NSID and a drive type but omits its
+role. GoFish v0.27.0 decodes that role as an empty string; MoonRedfish returns
+`Missing`. Both comparisons read saved records. E9's target link has no
+captured resource.
+
+```sh
+moon test endpoint_connected_entities_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestEndpointConnectedEntities$' .
+```
+
 ## Reported endpoint identifiers
 
 In the [saved service](../../tools/fixtures/storage-group-mappings.json), E9
