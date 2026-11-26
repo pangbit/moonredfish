@@ -2201,6 +2201,11 @@ sensor or reset endpoints.
 
 Circuit v1.9.0 and PowerSupplyMetrics v1.2.0 both use four named current excerpts (`Line1`, `Line2`, `Line3`, `Neutral`) and six named voltage excerpts (three line-to-line and three line-to-neutral). The Circuit schema specifies how a three-wire service reports a duplicate of an available scalar sensor. The SDK reads each saved key independently. The synthetic Circuit reports 0 A on Neutral, 397.25 V for Line1–Line2 and 229.5 V for Line1–Neutral. The Circuit also declares 81.25 W and 92.5 VA on Line1–Line2. Its period energy on that pair is 0 kWh while the sensor lifetime is 640.75 kWh. The group uses `SensorPowerExcerpt` and `SensorEnergykWhExcerpt`, the same excerpt definitions as PSU input. The same Circuit reports 475 W, 510 VA, 121.75 period kWh and 3850 lifetime kWh in its scalar excerpts. These totals are independent of phase and PSU readings in the archive. The GoFish test reads that Circuit once. Its value structs yield a nil `Reading` across unavailable states. MoonRedfish preserves absent, null and present excerpts and their reading states.
 
+The saved circuit reports 0% current imbalance and 1.625% voltage imbalance from distinct
+sensor URIs. Both readers preserve the two values and source strings. The GoFish trace contains
+only the selected circuit URI. A second circuit with line-to-neutral voltage readings but no
+imbalance excerpts leaves both percentages unavailable.
+
 ```sh
 moon test circuit_measurements_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^(TestReportedCircuitMeasurements|TestCircuitPhaseReadings)$' .

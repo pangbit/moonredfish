@@ -61,6 +61,8 @@
       "@odata.type": "#Circuit.v1_9_0.Circuit",
       "@odata.id": "/redfish/v1/PowerEquipment/RackPDUs/R1/Mains/A",
       "Id": "A", "CircuitType": "Mains", "PhaseWiringType": "ThreePhase5Wire",
+      "UnbalancedCurrentPercent": { "Reading": 0, "DataSourceUri": "/redfish/v1/Chassis/rack/Sensors/circuit-a-current-imbalance" },
+      "UnbalancedVoltagePercent": { "Reading": 1.625, "DataSourceUri": "/redfish/v1/Chassis/rack/Sensors/circuit-a-voltage-imbalance" },
       "PowerWatts": { "Reading": 475, "ApparentVA": 510 },
       "EnergykWh": { "Reading": 121.75, "LifetimeReading": 3850 },
       "PolyPhasePowerWatts": {

@@ -723,6 +723,8 @@ pub fn Circuit::polyphase_power_watts(Self) -> Field[PolyphaseExcerpts[SensorPow
 pub fn Circuit::polyphase_voltage_volts(Self) -> Field[PolyphaseVoltageReadings] raise RedfishError
 pub fn Circuit::total_energy_excerpt(Self) -> Field[SensorEnergykWhExcerpt] raise RedfishError
 pub fn Circuit::total_power_excerpt(Self) -> Field[SensorPowerExcerpt] raise RedfishError
+pub fn Circuit::unbalanced_current_percent(Self) -> Field[SensorReading] raise RedfishError
+pub fn Circuit::unbalanced_voltage_percent(Self) -> Field[SensorReading] raise RedfishError
 
 pub struct CircuitMeasurements {
   voltage_volts : Field[SensorReading]

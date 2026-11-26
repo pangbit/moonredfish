@@ -43,6 +43,22 @@ pub fn Circuit::total_energy_excerpt(
 }
 
 ///|
+/// The circuit's reported current imbalance between phases, in percent.
+pub fn Circuit::unbalanced_current_percent(
+  self : Circuit,
+) -> Field[SensorReading] raise RedfishError {
+  read_field(self.resource.json, "UnbalancedCurrentPercent", parse_sensorreading)
+}
+
+///|
+/// The circuit's reported voltage imbalance between phases, in percent.
+pub fn Circuit::unbalanced_voltage_percent(
+  self : Circuit,
+) -> Field[SensorReading] raise RedfishError {
+  read_field(self.resource.json, "UnbalancedVoltagePercent", parse_sensorreading)
+}
+
+///|
 /// Current by conductor reported by this circuit.
 pub fn Circuit::polyphase_current_amps(
   self : Circuit,

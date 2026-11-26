@@ -958,12 +958,17 @@ Missing, null and zero remain distinct; source URIs are metadata only.
 
 `circuit.polyphase_current_amps()` reads current by conductor and `circuit.polyphase_voltage_volts()` reads voltage by conductor pair. The same six pairs are available through `circuit.polyphase_power_watts()` and `circuit.polyphase_energy_kwh()`. Each power excerpt exposes `sensor.reading` in W and independently reported `apparent_va` in VA. Each energy excerpt exposes `sensor.reading` for the current accumulation period and `lifetime_kwh` for the sensor lifetime. `circuit.total_power_excerpt()` and `circuit.total_energy_excerpt()` read the same details from the separately reported circuit totals. `circuit.measurements()` still exposes the six scalar readings. The example reads only the selected Circuit and displays its saved sensor URIs.
 
+The circuit's `unbalanced_current_percent()` and `unbalanced_voltage_percent()` each read a saved
+sensor excerpt. Read `reading` for the reported percentage and `data_source_uri()` for its recorded
+source. Omitting either excerpt leaves that measurement missing even when phase readings are present.
+
 ```sh
 moon run examples/hardware --frozen --target native -- --circuit-phases-archive \
   tools/fixtures/power-cooling-locations.json /redfish/v1/PowerEquipment/RackPDUs/R1/Mains/A
 ```
 
 电路多相电流按导体读取；电压、功率及能耗按已声明的导体对读取。每对的有功功率（W）、视在功率（VA）、本周期和生命周期能耗（kWh）分别保留。示例在各导体对之后单列该电路报告的总量和摘录来源。
+电流和电压不平衡百分比分别读取电路自报的摘录。来源 URI 仅供显示。
 
 `circuit.measurements()` 在本地读取电路响应已自带的电压、电流、频率、功率、负载及电能摘录。
 不请求传感器、不以额定值补实测值、不合并各相读数；零、空值和未上报分别保留。

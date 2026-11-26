@@ -24,6 +24,8 @@ func TestCircuitPhaseReadings(t *testing.T) {
 	}{
 		{"Line2", amps.Line2.Reading, 7.25},
 		{"Neutral", amps.Neutral.Reading, 0},
+		{"current imbalance (%)", c.UnbalancedCurrentPercent.Reading, 0},
+		{"voltage imbalance (%)", c.UnbalancedVoltagePercent.Reading, 1.625},
 		{"Line1ToLine2", volts.Line1ToLine2.Reading, 397.25},
 		{"Line1ToNeutral", volts.Line1ToNeutral.Reading, 229.5},
 		{"Line2ToLine3", volts.Line2ToLine3.Reading, 398.5},
@@ -62,6 +64,10 @@ func TestCircuitPhaseReadings(t *testing.T) {
 		energy.Line1ToLine2.DataSourceURI != "/redfish/v1/Chassis/rack/Sensors/circuit-a-kwh12" {
 		t.Error("unexpected power or energy sensor source")
 	}
+	if c.UnbalancedCurrentPercent.DataSourceURI != "/redfish/v1/Chassis/rack/Sensors/circuit-a-current-imbalance" ||
+		c.UnbalancedVoltagePercent.DataSourceURI != "/redfish/v1/Chassis/rack/Sensors/circuit-a-voltage-imbalance" {
+		t.Error("unexpected source on the saved imbalance readings")
+	}
 	if amps.Line2.DataSourceURI != "/redfish/v1/Chassis/rack/Sensors/circuit-a-line2" ||
 		volts.Line1ToLine2.DataSourceURI != "/redfish/v1/Chassis/rack/Sensors/circuit-a-v12" ||
 		!slices.Equal(f.calls, []string{uri}) {
@@ -87,6 +93,7 @@ func TestReportedCircuitMeasurements(t *testing.T) {
 		circuit.NominalFrequencyHz == nil || *circuit.NominalFrequencyHz != 50 ||
 		circuit.RatedCurrentAmps == nil || *circuit.RatedCurrentAmps != 16.25 ||
 		circuit.Voltage.DataSourceURI != source || circuit.PowerLoadPercent.Reading != nil ||
+		circuit.UnbalancedCurrentPercent.Reading != nil || circuit.UnbalancedVoltagePercent.Reading != nil ||
 		!slices.Equal(f.calls, []string{path}) {
 		t.Fatalf("unexpected circuit ratings, read trace or local telemetry: %+v %v %v", circuit, err, f.calls)
 	}

@@ -662,7 +662,7 @@
     "readonly-128": {
       "summary": "PUBLIC-EVIDENCE.md#reported-circuit-measurements",
       "review": "../INVENTORY.md",
-      "scope": "Reported scalar circuit measurements, current by conductor, and voltage, power and energy by conductor pair from the saved circuit."
+      "scope": "Reported scalar circuit measurements, current and voltage imbalance percentages, current by conductor, and voltage, power and energy by conductor pair from the saved circuit."
     },
     "readonly-129": {
       "summary": "PUBLIC-EVIDENCE.md#power-distribution-outlet-inventory",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9189,
-      "P": 2391
+      "U": 9187,
+      "P": 2393
     }
   },
   "files": [
@@ -3822,8 +3822,8 @@
       {"kind": "field", "name": "Circuit.RatedCurrentAmps", "signature": "*float64 `json:\",omitempty\"`", "line": 441, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit.rated_current_amps", "evidence": "readonly-126"},
       {"kind": "field", "name": "Circuit.RawData", "signature": "[]byte", "line": 490, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Circuit.Status", "signature": "Status", "line": 443, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit.status", "evidence": "readonly-126"},
-      {"kind": "field", "name": "Circuit.UnbalancedCurrentPercent", "signature": "SensorExcerpt", "line": 450, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Circuit.UnbalancedVoltagePercent", "signature": "SensorExcerpt", "line": 457, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Circuit.UnbalancedCurrentPercent", "signature": "SensorExcerpt", "line": 450, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit::unbalanced_current_percent", "evidence": "readonly-128"},
+      {"kind": "field", "name": "Circuit.UnbalancedVoltagePercent", "signature": "SensorExcerpt", "line": 457, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit::unbalanced_voltage_percent", "evidence": "readonly-128"},
       {"kind": "field", "name": "Circuit.UserLabel", "signature": "string", "line": 463, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Circuit.Voltage", "signature": "SensorVoltageExcerpt", "line": 470, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit::measurements().voltage_volts", "evidence": "readonly-128"},
       {"kind": "field", "name": "Circuit.VoltageType", "signature": "VoltageType", "line": 472, "state": "U", "acceptance": "A-API,A-DATA"},

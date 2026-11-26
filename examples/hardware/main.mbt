@@ -205,6 +205,11 @@ fn print_input_phase(
 }
 
 ///|
+fn percent_excerpt_text(e : @moonredfish.SensorReading) -> String raise @moonredfish.RedfishError {
+  "Reading (%)=\{field_text(e.reading)} | DataSourceUri=\{quoted_field_text(e.data_source_uri())}"
+}
+
+///|
 fn power_excerpt_text(e : @moonredfish.SensorPowerExcerpt) -> String raise @moonredfish.RedfishError {
   "Reading (W)=\{field_text(e.sensor.reading)} | ApparentVA (VA)=\{field_text(e.apparent_va)} | DataSourceUri=\{quoted_field_text(e.sensor.data_source_uri())}"
 }
@@ -311,6 +316,8 @@ async fn offline_circuit_phases(path : String, uri : String) -> Unit {
   print_phase_pairs("PolyPhasePowerWatts", circuit.polyphase_power_watts(), power_excerpt_text)
   print_phase_pairs("PolyPhaseEnergykWh", circuit.polyphase_energy_kwh(), energy_excerpt_text)
   print_electrical_totals(circuit.total_power_excerpt(), circuit.total_energy_excerpt())
+  print_electrical_excerpt("UnbalancedCurrentPercent", circuit.unbalanced_current_percent(), percent_excerpt_text)
+  print_electrical_excerpt("UnbalancedVoltagePercent", circuit.unbalanced_voltage_percent(), percent_excerpt_text)
 }
 
 ///|

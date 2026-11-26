@@ -63,7 +63,32 @@ async test "circuit measurements are local and remain distinct from nominal or r
     pairs.line2_to_neutral is Value(l2) else { fail("expected both saved line-to-neutral readings") }
   assert_true(l1.reading is Value(209.5) && l2.reading is Value(210.0))
   assert_true(pairs.line1_to_line2 is Missing && circuit.polyphase_current_amps() is Missing)
+  assert_true(circuit.unbalanced_current_percent() is Missing && circuit.unbalanced_voltage_percent() is Missing)
   assert_eq(reads, [path])
+}
+
+///|
+test "circuit imbalance percentages retain excerpt and reading availability" {
+  let path = "/redfish/v1/PowerEquipment/RackPDUs/R1/Mains/A"
+  let saved = parse_resource(path, {
+    "UnbalancedCurrentPercent": { "Reading": 0 },
+    "UnbalancedVoltagePercent": { "Reading": 1.625 },
+  }).circuit()
+  guard saved.unbalanced_current_percent() is Value(current) &&
+    saved.unbalanced_voltage_percent() is Value(voltage) else {
+    fail("expected two reported imbalance excerpts")
+  }
+  assert_true(current.reading is Value(0.0) && voltage.reading is Value(1.625))
+  let sparse = parse_resource(path, {
+    "UnbalancedCurrentPercent": {}, "UnbalancedVoltagePercent": { "Reading": null },
+  }).circuit()
+  guard sparse.unbalanced_current_percent() is Value(empty) &&
+    sparse.unbalanced_voltage_percent() is Value(unavailable) else {
+    fail("expected both saved excerpts")
+  }
+  assert_true(empty.reading is Missing && unavailable.reading is Null)
+  let partial = parse_resource(path, { "UnbalancedCurrentPercent": null }).circuit()
+  assert_true(partial.unbalanced_current_percent() is Null && partial.unbalanced_voltage_percent() is Missing)
 }
 
 ///|
