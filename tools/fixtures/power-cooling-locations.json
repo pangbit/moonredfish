@@ -17,8 +17,52 @@
           { "@odata.id": "/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/2" }
         ]
       },
+      "LogServices": { "@odata.id": "/redfish/v1/Chassis/rack/LogServices" },
       "Power": { "@odata.id": "/redfish/v1/Chassis/rack/Power" },
       "Thermal": { "@odata.id": "/redfish/v1/Chassis/rack/Thermal" }
+    },
+    "/redfish/v1/Chassis/rack/LogServices": {
+      "Members": [{ "@odata.id": "/redfish/v1/Chassis/rack/LogServices/SEL" }]
+    },
+    "/redfish/v1/Chassis/rack/LogServices/SEL": {
+      "Id": "SEL",
+      "Entries": { "@odata.id": "/redfish/v1/Chassis/rack/LogServices/SEL/Entries" }
+    },
+    "/redfish/v1/Chassis/rack/LogServices/SEL/Entries": {
+      "Members": [
+        { "@odata.id": "/redfish/v1/Chassis/rack/LogServices/SEL/Entries/17" },
+        { "@odata.id": "/redfish/v1/Chassis/rack/LogServices/SEL/Entries/3" },
+        { "@odata.id": "/redfish/v1/Chassis/rack/LogServices/SEL/Entries/8" }
+      ]
+    },
+    "/redfish/v1/Chassis/rack/LogServices/SEL/Entries/17": {
+      "Id": "17",
+      "EntryType": "SEL",
+      "Created": "2026-01-06T09:00:00Z",
+      "EventTimestamp": "2026-01-06T09:57:12.345+01:00",
+      "GeneratorId": "0X002a",
+      "SensorNumber": 0,
+      "Links": {
+        "OriginOfCondition": { "@odata.id": "/redfish/v1/Chassis/rack/Sensors/outlet" }
+      }
+    },
+    "/redfish/v1/Chassis/rack/LogServices/SEL/Entries/3": {
+      "Id": "3",
+      "EntryType": "SEL",
+      "Created": "2026-01-06T09:05:00Z",
+      "EventTimestamp": "2026-01-06T09:04:18Z",
+      "GeneratorId": "0x00B4",
+      "SensorNumber": 0,
+      "Links": {
+        "OriginOfCondition": { "@odata.id": "/redfish/v1/Chassis/rack/Sensors/inlet" }
+      }
+    },
+    "/redfish/v1/Chassis/rack/LogServices/SEL/Entries/8": {
+      "Id": "8",
+      "EntryType": "SEL",
+      "Created": "2026-01-06T09:08:00Z",
+      "GeneratorId": "0X002a",
+      "SensorNumber": null
     },
     "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/1": {
       "Id": "1",

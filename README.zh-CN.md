@@ -96,6 +96,14 @@ BIOS 写入、日志清除或网络控制。运行 `moon run examples/extended -
 moon run examples/version_inventory --frozen --target native -- --archive tools/fixtures/firmware-related-items.json
 ```
 
+以下离线示例逐条读取合成日志，分别显示事件发生时间、记录创建时间、生成器、传感器编号和条目声明的来源 URI。
+
+```sh
+moon run examples/log_metadata --frozen --target native -- \
+  tools/fixtures/power-cooling-locations.json \
+  /redfish/v1/Chassis/rack/LogServices/SEL
+```
+
 ## 安装与示例
 
 需要 native MoonBit 工具链与 `moonbitlang/async` 0.22.1。已验证编译器为

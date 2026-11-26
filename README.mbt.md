@@ -114,6 +114,14 @@ To see which components each firmware image declares and whether it reports `Act
 moon run examples/version_inventory --frozen --target native -- --archive tools/fixtures/firmware-related-items.json
 ```
 
+Read saved log records to compare each event time with its record creation time and inspect its reported generator, sensor number and source URI.
+
+```sh
+moon run examples/log_metadata --frozen --target native -- \
+  tools/fixtures/power-cooling-locations.json \
+  /redfish/v1/Chassis/rack/LogServices/SEL
+```
+
 ## Install and examples
 
 Requires native MoonBit and `moonbitlang/async` 0.22.1. The verified compiler is

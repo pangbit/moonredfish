@@ -2313,6 +2313,23 @@ moon test --frozen --target native --deny-warn chassis_environment_example_wbtes
 
 ### Environmental event history / 环境事件日志
 
+Run the [offline SDK example](../examples/log_metadata/main.mbt) on the
+[synthetic chassis archive](../tools/fixtures/power-cooling-locations.json) with this command.
+
+```sh
+moon run examples/log_metadata --frozen --target native -- \
+  tools/fixtures/power-cooling-locations.json \
+  /redfish/v1/Chassis/rack/LogServices/SEL
+```
+
+The example follows the selected log service’s `Entries` link inside the archive.
+Each row keeps its own URI and displays both the record creation time and the
+reported event time. Entries 17 and 3 each report sensor number 0. Entry 17
+declares the outlet URI with generator `0X002a`. Entry 3 declares the inlet URI
+with generator `0x00B4`. Entry 8 repeats the first generator, reports a null
+sensor number and omits the event time and source link. Source URIs are displayed
+as declarations and require no target reads.
+
 From a discovered system or chassis, call `client.list_log_services(owner)`,
 then `service.entries(client)` for each readable service. Both results expose
 `items` in collection order and `failures` keyed by URI. A failed service
