@@ -2826,6 +2826,7 @@ pub struct StorageService {
 }
 pub async fn StorageService::classes_of_service(Self, Client) -> TypedCollection[ClassOfService]
 pub fn StorageService::classes_of_service_uri(Self) -> Field[String] raise RedfishError
+pub async fn StorageService::consistency_groups(Self, Client) -> TypedCollection[ConsistencyGroup]
 pub async fn StorageService::default_class_of_service(Self, Client) -> Field[ClassOfService]
 pub async fn StorageService::drives(Self, Client) -> TypedCollection[Drive]
 pub async fn StorageService::file_systems(Self, Client) -> TypedCollection[FileSystem]
@@ -2833,6 +2834,7 @@ pub fn StorageService::file_systems_uri(Self) -> Field[String] raise RedfishErro
 pub async fn StorageService::metrics(Self, Client) -> Field[StorageServiceMetrics]
 pub fn StorageService::spare_resource_set_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn StorageService::spare_resource_sets(Self, Client) -> TypedCollection[SpareResourceSet]
+pub async fn StorageService::storage_groups(Self, Client) -> TypedCollection[StorageGroup]
 pub async fn StorageService::storage_pools(Self, Client) -> TypedCollection[StoragePool]
 pub async fn StorageService::volumes(Self, Client) -> TypedCollection[Volume]
 

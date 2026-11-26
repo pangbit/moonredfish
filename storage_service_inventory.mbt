@@ -42,6 +42,40 @@ pub async fn Client::list_storage_services(
 }
 
 ///|
+async fn[T] StorageService::read_group_collection(
+  self : StorageService,
+  client : Client,
+  key : String,
+  decode : (Resource) -> T raise RedfishError,
+) -> TypedCollection[T] {
+  let link = read_field(self.resource.json, key, value => collection_link(value))
+  let navigation = { ..client, default_query_options: [], }
+  navigation.get_collection_objects(link.value().unwrap_or(""), decode)
+}
+
+///|
+/// Reads the consistency groups in the service's declared collection.
+pub async fn StorageService::consistency_groups(
+  self : StorageService,
+  client : Client,
+) -> TypedCollection[ConsistencyGroup] {
+  self.read_group_collection(
+    client,
+    "ConsistencyGroups",
+    Resource::consistency_group,
+  )
+}
+
+///|
+/// Reads the service's legacy StorageGroups collection independently of Connections.
+pub async fn StorageService::storage_groups(
+  self : StorageService,
+  client : Client,
+) -> TypedCollection[StorageGroup] {
+  self.read_group_collection(client, "StorageGroups", Resource::storage_group)
+}
+
+///|
 /// Lists physical drives explicitly advertised by this storage service.
 pub async fn StorageService::drives(
   self : StorageService,

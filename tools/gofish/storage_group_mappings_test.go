@@ -119,6 +119,72 @@ func TestStorageGroupUndeclaredVolumes(t *testing.T) {
 	}
 }
 
+func TestStorageServiceGroupCollections(t *testing.T) {
+	const owner = "/redfish/v1/StorageServices/site"
+	const catalog = owner + "/Checkpoints"
+	const groups = owner + "/ConsistencyGroups/"
+	const sets = "/redfish/v1/Storage/array/AccessSets"
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
+	for uri, body := range readStorageGroupArchive(t) {
+		f.routes[uri] = driveVolumeReply(http.StatusOK, string(body))
+	}
+	for _, missing := range []string{groups + "unavailable", sets + "/unavailable"} {
+		f.routes[missing] = driveVolumeReply(http.StatusNotFound, "{}")
+	}
+	service, err := schemas.GetStorageService(f, owner)
+	if err != nil || !slices.Equal(f.calls, []string{owner}) {
+		t.Fatalf("reading service: GETs %v, error %v", f.calls, err)
+	}
+	check := func(err error, missing string, want []string) {
+		t.Helper()
+		var partial *schemas.CollectionError
+		if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[missing]) != http.StatusNotFound {
+			t.Fatalf("expected one 404 at %s, got %v", missing, err)
+		}
+		slices.Sort(want)
+		slices.Sort(f.calls)
+		if !slices.Equal(f.calls, want) {
+			t.Fatalf("GETs %v, want %v", f.calls, want)
+		}
+	}
+	f.calls = nil
+	consistency, err := service.ConsistencyGroups()
+	check(err, groups+"unavailable", []string{catalog, catalog + "?page=2", groups + "9", groups + "unavailable", groups + "2"})
+	if len(consistency) != 2 || consistency[0].ID != "9" || consistency[1].ID != "2" || consistency[0].ConsistencyType != schemas.ApplicationConsistentConsistencyType {
+		t.Fatal("expected application-consistent group 9, then group 2")
+	}
+	f.calls = nil
+	storage, err := service.StorageGroups()
+	check(err, sets+"/unavailable", []string{sets, sets + "?page=2", sets + "/B", sets + "/unavailable", sets + "/A"})
+	if len(storage) != 2 || storage[0].ID != "B" || storage[1].ID != "A" || len(storage[0].MappedVolumes) != 2 || storage[0].MappedVolumes[0].LogicalUnitNumber != "0007" {
+		t.Fatal("expected storage group B with its LUN mapping, then group A")
+	}
+}
+
+func TestStorageServiceUndeclaredGroups(t *testing.T) {
+	f := &driveVolumeFixture{}
+	for _, body := range []string{
+		`{"Connections":{"@odata.id":"/redfish/v1/StorageServices/site/Connections"}}`,
+		`{"ConsistencyGroups":null,"StorageGroups":{}}`,
+		`{"ConsistencyGroups":{},"StorageGroups":null}`,
+	} {
+		var service schemas.StorageService
+		if err := json.Unmarshal([]byte(body), &service); err != nil {
+			t.Fatal(err)
+		}
+		service.SetClient(f)
+		if groups, err := service.ConsistencyGroups(); groups != nil || err != nil {
+			t.Fatalf("undeclared consistency groups: %v, %v", groups, err)
+		}
+		if groups, err := service.StorageGroups(); groups != nil || err != nil {
+			t.Fatalf("undeclared storage groups: %v, %v", groups, err)
+		}
+	}
+	if len(f.calls) != 0 {
+		t.Fatalf("unexpected GETs %v", f.calls)
+	}
+}
+
 func TestConsistencyGroupVolumes(t *testing.T) {
 	const groups = "/redfish/v1/StorageServices/site/ConsistencyGroups/"
 	const disks = "/redfish/v1/Storage/array/Disks/"

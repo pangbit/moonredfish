@@ -100,7 +100,19 @@
     },
     "/redfish/v1/StorageServices/site": {
       "Id": "site",
+      "ConsistencyGroups": { "@odata.id": "/redfish/v1/StorageServices/site/Checkpoints" },
+      "StorageGroups": { "@odata.id": "/redfish/v1/Storage/array/AccessSets" },
       "DefaultClassOfService": { "@odata.id": "/redfish/v1/StorageServices/site/ClassesOfService/standard" }
+    },
+    "/redfish/v1/StorageServices/site/Checkpoints": {
+      "Members": [
+        { "@odata.id": "/redfish/v1/StorageServices/site/ConsistencyGroups/9" },
+        { "@odata.id": "/redfish/v1/StorageServices/site/ConsistencyGroups/unavailable" }
+      ],
+      "Members@odata.nextLink": "/redfish/v1/StorageServices/site/Checkpoints?page=2"
+    },
+    "/redfish/v1/StorageServices/site/Checkpoints?page=2": {
+      "Members": [{ "@odata.id": "/redfish/v1/StorageServices/site/ConsistencyGroups/2" }]
     },
     "/redfish/v1/StorageServices/site/ClassesOfService/batch": {
       "Id": "batch",

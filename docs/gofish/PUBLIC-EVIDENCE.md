@@ -3722,6 +3722,23 @@ moon test volume_consistency_groups_wbtest.mbt --frozen --target native --deny-w
 go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ConsistencyGroupVolumes|VolumeConsistencyGroups)$' .
 ```
 
+## Storage service group collections
+
+The [synthetic service](../../tools/fixtures/storage-group-mappings.json)
+advertises `Checkpoints` in `ConsistencyGroups` and `AccessSets` in
+`StorageGroups`. Each collection has two pages and one unavailable first-page
+member. GoFish v0.27.0 and MoonRedfish return consistency groups 9 then 2, and
+storage groups B then A. Group 9 reports `ApplicationConsistent` and B retains
+the LUN text `0007`. Each reader reports its own member's 404. The GET trace for
+each call contains exactly two pages and three advertised members. An absent,
+null or empty collection link produces no GETs. GoFish marks `StorageGroups`
+deprecated in StorageService v1.6. Neither reader substitutes `Connections`.
+
+```sh
+moon test storage_service_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageService(GroupCollections|UndeclaredGroups)$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

@@ -1414,6 +1414,16 @@ reads do not visit devices, pools, exports, endpoints or provisioning policy.
 磁盘、存储池、卷地址，不替代根或计算系统的 `Storage`；不访问子项、访问端点或配置策略。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-storage-service-summaries)
 
+Use `service.consistency_groups(client)` for consistency group identities and
+types. Use `service.storage_groups(client)` for legacy storage groups and
+their inline LUN mappings. Each reads its own top-level collection link, follows
+its continuation pages and returns readable groups in declaration order. Check
+`failures` for unreadable member URIs. Reading either list stops at the groups.
+
+存储服务的两个组集合分别按顶层声明读取。某个成员返回 404 时，仍保留后续页上的
+可读组。旧的 `StorageGroups` 未声明时不会改读 `Connections`；读取组摘要也不会
+继续读取组内的卷、父组或子组。[分页与逐项失败对照](gofish/PUBLIC-EVIDENCE.md#storage-service-group-collections)
+
 For a selected Swordfish storage service, `service.metrics(client)`
 reads the service's own declared current savings and optional I/O totals.
 It does not add or substitute subordinate compute storage, pool or volume
