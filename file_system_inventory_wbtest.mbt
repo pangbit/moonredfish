@@ -123,3 +123,39 @@ async test "a filesystem catalog and capacities are not inferred from other fiel
   assert_true(item.data_capacity() is Missing)
   assert_eq(seen, [catalog, uri])
 }
+
+///|
+test "file system retains its own identifier rows and exact recoverable source count" {
+  let wire = @json.parse(
+    (
+      #|{"Identifiers":[{"DurableName":"0007-Ab","DurableNameFormat":"FutureFormat"},null,{"DurableName":"0007-Ab"},{"DurableName":"","DurableNameFormat":null}],
+      #| "RecoverableCapacitySourceCount":9223372036854775807,
+      #| "CapacitySources":[],"CapacitySources@odata.count":2,"Capacity":{"Data":{"AllocatedBytes":512}}}
+    ),
+    preserve_number_repr=true,
+  )
+  let fs = parse_resource("/redfish/v1/StorageServices/demo/FileSystems/A", wire).file_system()
+  guard fs.identifiers() is Value([Value(first), Null, Value(duplicate), Value(partial)]) else {
+    fail("expected the four saved rows in declaration order")
+  }
+  assert_true(first.durable_name is Value("0007-Ab") && first.durable_name_format is Value("FutureFormat"))
+  assert_true(duplicate.durable_name is Value("0007-Ab") && duplicate.durable_name_format is Missing)
+  assert_true(partial.durable_name is Value("") && partial.durable_name_format is Null)
+  assert_eq(fs.recoverable_capacity_source_count().value(), Some(9223372036854775807L))
+  assert_eq(fs.capacity_sources_count().value(), Some(2L))
+}
+
+///|
+test "file system distinguishes empty, zero, null and unreported inventory" {
+  let path = "/redfish/v1/StorageServices/demo/FileSystems/A"
+  let empty = parse_resource(path, { "Identifiers": [], "RecoverableCapacitySourceCount": 0 }).file_system()
+  assert_true(empty.identifiers() is Value([]))
+  assert_true(empty.recoverable_capacity_source_count() is Value(0L))
+  let unset = parse_resource(path, { "Identifiers": null, "RecoverableCapacitySourceCount": null }).file_system()
+  assert_true(unset.identifiers() is Null && unset.recoverable_capacity_source_count() is Null)
+  let other = parse_resource(path, {
+    "Id": "A", "CapacitySources": [{}], "CapacitySources@odata.count": 3,
+    "Capacity": { "Data": { "AllocatedBytes": 512 } },
+  }).file_system()
+  assert_true(other.identifiers() is Missing && other.recoverable_capacity_source_count() is Missing)
+}

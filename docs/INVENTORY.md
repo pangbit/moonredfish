@@ -1736,6 +1736,17 @@ Swordfish 文件系统目录只读取声明的元数据，保留块大小与明�
 不以剩余容量补值或计算。可显式读取已知 URI，不展示或访问共享文件、挂载、读取内容或指标。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-file-system-metadata)
 
+On a saved file system, `identifiers()` reads the root `Identifiers` in order
+and preserves duplicate names, null rows, empty lists and each field's
+presence. `recoverable_capacity_source_count()` reads the reported number of
+capacity sources available if an equivalent source fails. The count is an
+independent `Field[Int64]`. Zero, null and omission remain distinct even when
+the record includes capacity bytes or a capacity-source list.
+
+```sh
+moon run examples/hardware --frozen --target native -- --storage-identifiers-demo
+```
+
 `file_system.metrics(client)` reads only the explicitly advertised
 modern resource. It keeps compression, deduplication and thin provisioning
 savings independent, and decodes I/O counts, KiB and duration text as

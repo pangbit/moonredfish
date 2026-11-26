@@ -887,11 +887,29 @@ fn synthetic_storage_identifiers_demo() -> Unit raise @moonredfish.RedfishError 
       { "DurableNameFormat": "NAA" },
     ],
   }).storage()
-  match storage.identifiers() {
-    Missing => println("Storage.Identifiers=missing")
-    Null => println("Storage.Identifiers=null")
+  print_storage_identifiers("Storage", storage.identifiers())
+  let fs = @moonredfish.parse_resource("/redfish/v1/StorageServices/demo/FileSystems/A", {
+    "@odata.type": "#FileSystem.v1_4_2.FileSystem",
+    "Identifiers": [
+      { "DurableName": "00000000-0000-4000-8000-00000000f501", "DurableNameFormat": "UUID" },
+      { "DurableName": "6000000000000001", "DurableNameFormat": "NAA" },
+    ],
+    "RecoverableCapacitySourceCount": 5,
+  }).file_system()
+  print_storage_identifiers("FileSystem", fs.identifiers())
+  println("FileSystem.RecoverableCapacitySourceCount=\{field_text(fs.recoverable_capacity_source_count())}")
+}
+
+///|
+fn print_storage_identifiers(
+  owner : String,
+  identifiers : @moonredfish.Field[Array[@moonredfish.Field[@moonredfish.VolumeIdentifier]]],
+) -> Unit {
+  match identifiers {
+    Missing => println("\{owner}.Identifiers=missing")
+    Null => println("\{owner}.Identifiers=null")
     Value(rows) => {
-      println("Storage.Identifiers entries=\{rows.length()}")
+      println("\{owner}.Identifiers entries=\{rows.length()}")
       for i, row in rows {
         match row {
           Missing => println("  [\{i}] missing")

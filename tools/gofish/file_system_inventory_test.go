@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -86,5 +87,38 @@ func TestStorageServiceFileSystemsDoNotUseNestedAlias(t *testing.T) {
 	if err != nil || len(direct) != 1 || direct[0].ODataID != uri || direct[0].BlockSizeBytes != nil ||
 		direct[0].Capacity.Data.AllocatedBytes != nil || !slices.Equal(f.calls, []string{service, catalog, uri}) {
 		t.Fatalf("unexpected supplied metadata or inferred capacity: %+v %v %v", direct, err, f.calls)
+	}
+}
+
+func TestSavedFileSystemIdentifiersAndRecoverableSources(t *testing.T) {
+	large := strconv.FormatInt(int64(^uint(0)>>1), 10)
+	for _, tc := range []struct {
+		body string
+		want string
+	}{
+		{`{"Identifiers":[{"DurableName":"0007-Ab","DurableNameFormat":"FutureFormat"},null,{"DurableName":"0007-Ab"}],"RecoverableCapacitySourceCount":` + large + `,"CapacitySources@odata.count":2}`,
+			`[[["0007-Ab","FutureFormat"],["",""],["0007-Ab",""]],` + large + `]`},
+		{`{"Identifiers":[],"RecoverableCapacitySourceCount":0}`, `[[],0]`},
+		{`{"Identifiers":null,"RecoverableCapacitySourceCount":null}`, `[null,null]`},
+		{`{"Id":"A","CapacitySources":[{}],"CapacitySources@odata.count":3}`, `[null,null]`},
+	} {
+		var fs schemas.FileSystem
+		if err := json.Unmarshal([]byte(tc.body), &fs); err != nil {
+			t.Fatal(err)
+		}
+		var ids [][2]string
+		if fs.Identifiers != nil {
+			ids = make([][2]string, len(fs.Identifiers))
+			for i, id := range fs.Identifiers {
+				ids[i] = [2]string{id.DurableName, string(id.DurableNameFormat)}
+			}
+		}
+		got, err := json.Marshal([...]any{ids, fs.RecoverableCapacitySourceCount})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(got) != tc.want {
+			t.Errorf("file system inventory: got %s, want %s", got, tc.want)
+		}
 	}
 }

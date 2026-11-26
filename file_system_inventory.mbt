@@ -15,6 +15,14 @@ pub fn Resource::file_system(self : Resource) -> FileSystem raise RedfishError {
 }
 
 ///|
+/// Reads the durable identifiers declared at the root of this file system.
+pub fn FileSystem::identifiers(
+  self : FileSystem,
+) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError {
+  storage_identifiers(self.resource.json)
+}
+
+///|
 /// Returns the file system's reported Data capacity category without computing a total.
 pub fn FileSystem::data_capacity(
   self : FileSystem,
@@ -143,6 +151,16 @@ pub fn FileSystem::capacity_sources_count(
 ) -> Field[Int64] raise RedfishError {
   read_field(
     self.resource.json, "CapacitySources@odata.count", storage_inventory_count,
+  )
+}
+
+///|
+/// Reads the number of capacity sources reported available if an equivalent source fails.
+pub fn FileSystem::recoverable_capacity_source_count(
+  self : FileSystem,
+) -> Field[Int64] raise RedfishError {
+  read_field(
+    self.resource.json, "RecoverableCapacitySourceCount", exact_storage_inventory_count,
   )
 }
 
