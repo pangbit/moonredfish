@@ -207,6 +207,11 @@
     },
     "/redfish/v1/Storage/array/Disks/73": {
       "Id": "73",
+      "Connections": [
+        { "@odata.id": "/redfish/v1/StorageServices/site/RecordedPaths/C2" },
+        { "@odata.id": "/redfish/v1/StorageServices/site/RecordedPaths/volume-record-missing" },
+        { "@odata.id": "/redfish/v1/StorageServices/site/RecordedPaths/C7" }
+      ],
       "Links": {
         "StorageGroups": [{ "@odata.id": "/redfish/v1/Storage/array/AccessSets/B" }],
         "ConsistencyGroups": [

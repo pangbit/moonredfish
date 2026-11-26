@@ -208,6 +208,50 @@ func TestEndpointGroupDeclaredMembers(t *testing.T) {
 	}
 }
 
+func TestVolumeDeclaredConnections(t *testing.T) {
+	const owner = "/redfish/v1/Storage/array/Disks/73"
+	const records = "/redfish/v1/StorageServices/site/RecordedPaths/"
+	const missing = records + "volume-record-missing"
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
+	for uri, body := range readStorageGroupArchive(t) {
+		f.routes[uri] = driveVolumeReply(http.StatusOK, string(body))
+	}
+	f.routes[missing] = driveVolumeReply(http.StatusNotFound, "{}")
+	volume, err := schemas.GetVolume(f, owner)
+	if err != nil {
+		t.Fatal(err)
+	}
+	connections, err := volume.Connections()
+	var partial *schemas.CollectionError
+	if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[missing]) != http.StatusNotFound {
+		t.Fatalf("expected one 404 at %s, got %v", missing, err)
+	}
+	if len(connections) != 2 || connections[0].ID != "C2" || connections[0].Name != "Archive path" ||
+		connections[1].ID != "C7" || connections[1].ConnectionType != schemas.StorageConnectionType {
+		t.Fatal("expected volume connection records C2 and C7 in declaration order")
+	}
+	want := []string{owner, records + "C2", missing, records + "C7"}
+	slices.Sort(want)
+	slices.Sort(f.calls)
+	if !slices.Equal(f.calls, want) {
+		t.Fatalf("saved record GETs %v, want %v", f.calls, want)
+	}
+	f.calls = nil
+	for _, body := range []string{
+		`{"Connections@odata.count":1,"Links":{"Connections":[{"@odata.id":"/redfish/v1/Connections/C7"}]}}`,
+		`{"Connections":null}`, `{"Connections":[]}`,
+	} {
+		var other schemas.Volume
+		if err := json.Unmarshal([]byte(body), &other); err != nil {
+			t.Fatal(err)
+		}
+		other.SetClient(f)
+		if got, err := other.Connections(); err != nil || got != nil || len(f.calls) != 0 {
+			t.Fatalf("expected no records or GETs, got %v, %v, %v", got, err, f.calls)
+		}
+	}
+}
+
 func TestStorageServiceConnectionRecords(t *testing.T) {
 	const owner = "/redfish/v1/StorageServices/site"
 	const catalog = owner + "/RecordedPaths"

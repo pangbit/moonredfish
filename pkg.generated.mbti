@@ -3057,6 +3057,8 @@ pub fn Volume::capacity_sources(Self) -> Field[Array[StorageCapacitySource]] rai
 pub fn Volume::capacity_sources_count(Self) -> Field[Int64] raise RedfishError
 pub async fn Volume::class_of_service(Self, Client) -> Field[ClassOfService]
 pub fn Volume::class_of_service_uri(Self) -> Field[String] raise RedfishError
+pub fn Volume::connection_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn Volume::connections(Self, Client) -> TypedCollection[Connection]
 pub fn Volume::consistency_group_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Volume::consistency_groups(Self, Client) -> TypedCollection[ConsistencyGroup]
 pub async fn Volume::controllers(Self, Client) -> TypedCollection[StorageController]

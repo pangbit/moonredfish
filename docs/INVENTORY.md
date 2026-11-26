@@ -1633,6 +1633,15 @@ null entries; observing a target never enables replication.
 不合并、推断开关、访问目标或开启复制。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-replica-targets)
 
+Use `volume.connection_uris()` to inspect the volume's top-level `Connections`
+array. With a saved inventory, `volume.connections(client)` reads those
+connection records in declaration order. Check `failures` for listed records
+missing from the archive. Endpoint group URIs on a record remain references.
+
+卷上的 `connection_uris()` 保留缺失、null 和空数组的区别。使用
+`Client::from_inventory` 时，一跳读取只查询保存清单中的连接记录。
+[卷连接记录的合成对照](gofish/PUBLIC-EVIDENCE.md#declared-volume-connection-records)
+
 Use `volume.consistency_groups(client)` to list the consistency groups declared
 in a volume's `Links.ConsistencyGroups`. Each readable group exposes its identity
 and reported `consistency_type`. Check `items` for groups in declaration order

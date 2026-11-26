@@ -3820,6 +3820,22 @@ moon test storage_group_endpoint_groups_wbtest.mbt --frozen --target native --de
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageGroupEndpointGroups$' .
 ```
 
+## Declared volume connection records
+
+Volume 73 in the [saved inventory](../../tools/fixtures/storage-group-mappings.json)
+declares C2, a missing record, and C7 in its top-level `Connections` array.
+GoFish v0.27.0 and MoonRedfish each return C2 followed by C7 and identify
+the middle URI's 404. The service catalog in the same archive lists C7 first.
+The volume trace contains only the volume and its three declared record URIs.
+C7's reported target group remains a reference. Missing, null and empty
+declarations require zero member reads. MoonRedfish's URI accessor distinguishes
+all three states.
+
+```sh
+moon test volume_connections_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolumeDeclaredConnections$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
