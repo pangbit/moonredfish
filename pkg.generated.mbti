@@ -1185,10 +1185,19 @@ pub struct EmbeddedStorageController {
   firmware_version : Field[String]
 }
 
+pub struct Endpoint {
+  uri : String
+  id : String?
+  name : String?
+  endpoint_protocol : Field[String]
+}
+
 pub struct EndpointGroup {
   resource : Resource
   group_type : Field[String]
 }
+pub fn EndpointGroup::endpoint_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn EndpointGroup::endpoints(Self, Client) -> TypedCollection[Endpoint]
 
 pub struct EnrollmentState {
   last_operation : Field[String]
@@ -2396,6 +2405,7 @@ pub fn Resource::disable_etag_match(Self, Bool) -> Unit
 pub fn Resource::drive(Self) -> Drive raise RedfishError
 pub fn Resource::drive_measurements(Self) -> DriveMeasurements
 pub fn Resource::drive_metrics(Self) -> DriveMetrics raise RedfishError
+pub fn Resource::endpoint(Self) -> Endpoint raise RedfishError
 pub fn Resource::endpoint_group(Self) -> EndpointGroup raise RedfishError
 pub fn Resource::environment_metrics(Self) -> EnvironmentMetrics raise RedfishError
 pub fn Resource::ethernet_interface(Self) -> EthernetInterface raise RedfishError

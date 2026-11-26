@@ -3773,6 +3773,21 @@ moon test storage_service_connections_wbtest.mbt --frozen --target native --deny
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageServiceConnectionRecords$' .
 ```
 
+## Declared endpoint group members
+
+In the [saved fixture](../../tools/fixtures/storage-group-mappings.json), G7
+declares E7, an unavailable member and E2 under `Links.Endpoints`. GoFish
+v0.27.0 and MoonRedfish return E7 (FC) and E2 (SAS) in that order and retain
+the middle member's URI with its 404. Both traces contain only the group and
+its three declared member URIs. G7 also has a connection link, and E7 references
+a peer. Neither adds another read. In MoonRedfish the URI accessor preserves
+missing, null and empty declarations. Each produces zero member reads.
+
+```sh
+moon test endpoint_group_members_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestEndpointGroupDeclaredMembers$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

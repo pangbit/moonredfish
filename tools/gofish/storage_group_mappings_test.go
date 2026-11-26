@@ -119,6 +119,50 @@ func TestStorageGroupUndeclaredVolumes(t *testing.T) {
 	}
 }
 
+func TestEndpointGroupDeclaredMembers(t *testing.T) {
+	const owner = "/redfish/v1/StorageServices/site/PortSets/G7"
+	const base = "/redfish/v1/StorageServices/site/Endpoints/"
+	const missing = base + "unavailable"
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
+	for uri, body := range readStorageGroupArchive(t) {
+		f.routes[uri] = driveVolumeReply(http.StatusOK, string(body))
+	}
+	f.routes[missing] = driveVolumeReply(http.StatusNotFound, "{}")
+	group, err := schemas.GetEndpointGroup(f, owner)
+	if err != nil {
+		t.Fatal(err)
+	}
+	members, err := group.Endpoints()
+	var partial *schemas.CollectionError
+	if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[missing]) != http.StatusNotFound {
+		t.Fatalf("expected one 404 at %s, got %v", missing, err)
+	}
+	if len(members) != 2 || members[0].ID != "E7" || members[0].Name != "Fabric port seven" || members[0].EndpointProtocol != schemas.FCProtocol ||
+		members[1].ID != "E2" || members[1].Name != "Fabric port two" || members[1].EndpointProtocol != schemas.SASProtocol {
+		t.Fatal("unexpected member identities, order or protocols")
+	}
+	want := []string{owner, base + "E7", missing, base + "E2"}
+	slices.Sort(want)
+	slices.Sort(f.calls)
+	if !slices.Equal(f.calls, want) {
+		t.Fatalf("one-hop GETs %v, want %v", f.calls, want)
+	}
+	f.calls = nil
+	for _, body := range []string{
+		`{"Endpoints":[{"@odata.id":"/redfish/v1/Fabrics/other/Endpoints/E1"}],"Links":{"Connections":[{"@odata.id":"/redfish/v1/Connections/C7"}]}}`,
+		`{"Links":{"Endpoints":null}}`, `{"Links":{"Endpoints":[]}}`,
+	} {
+		var empty schemas.EndpointGroup
+		if err := json.Unmarshal([]byte(body), &empty); err != nil {
+			t.Fatal(err)
+		}
+		empty.SetClient(f)
+		if endpoints, err := empty.Endpoints(); err != nil || endpoints != nil || len(f.calls) != 0 {
+			t.Fatalf("undeclared members returned %v, %v with GETs %v", endpoints, err, f.calls)
+		}
+	}
+}
+
 func TestStorageServiceConnectionRecords(t *testing.T) {
 	const owner = "/redfish/v1/StorageServices/site"
 	const catalog = owner + "/RecordedPaths"

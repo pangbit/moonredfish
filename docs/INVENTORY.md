@@ -1433,6 +1433,16 @@ failed members by URI. It stops at the group summary.
 `EndpointGroups` 时不会拼接旧的客户端组与服务器组，也不会访问成员端点或连接。
 [角色与分页对照](gofish/PUBLIC-EVIDENCE.md#storage-service-endpoint-groups)
 
+Use `group.endpoint_uris()` to inspect the group's declared `Links.Endpoints`
+in order, including URIs absent from a saved inventory. With a replay client,
+`group.endpoints(client)` reads those member records in one hop. Each readable
+endpoint reports its URI, ID, name and optional `endpoint_protocol`. Look up
+unreadable members by URI in `failures`.
+
+端点组的 `endpoint_uris()` 区分未报告、null 和空数组。用保存清单读取成员时，
+遇到未收录的 URI 会保留其 404 和其余可读成员的顺序。读取止于端点记录。
+[组成员对照](gofish/PUBLIC-EVIDENCE.md#declared-endpoint-group-members)
+
 With a saved inventory, `service.connections(client)` follows the service's
 `Connections` collection and returns each record's `uri`, `id`, `name` and
 `connection_type`. Inspect `initiator_endpoint_group_uris` and

@@ -1263,6 +1263,11 @@
       "summary": "PUBLIC-EVIDENCE.md#saved-storage-service-connections",
       "review": "../INVENTORY.md",
       "scope": "StorageService.Connections inventory, record identity and type, and reported initiator and target group references"
+    },
+    "readonly-249": {
+      "summary": "PUBLIC-EVIDENCE.md#declared-endpoint-group-members",
+      "review": "../INVENTORY.md",
+      "scope": "EndpointGroup.Links.Endpoints membership, member identity and reported EndpointProtocol"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1288,8 +1293,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9436,
-      "P": 2144
+      "U": 9433,
+      "P": 2147
     }
   },
   "files": [
@@ -5056,7 +5061,7 @@
       {"kind": "function", "name": "GetDriveMetrics", "signature": "func(c Client, uri string) (*DriveMetrics, error)", "line": 74, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::get_drive_metrics", "evidence": "readonly-82"},
       {"kind": "function", "name": "ListReferencedDriveMetricss", "signature": "func(c Client, link string) ([]*DriveMetrics, error)", "line": 80, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"}
     ]},
-    {"path": "schemas/endpoint.go", "package": "schemas", "sha256": "5f01920c045264e169818b69cbe74bb69b8fb2ba9e5a004d9b5f519a1a097d8f", "schema": "http://redfish.dmtf.org/schemas/v1/Endpoint.v1_8_2.json", "release": "2022.3", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/endpoint.go", "package": "schemas", "sha256": "5f01920c045264e169818b69cbe74bb69b8fb2ba9e5a004d9b5f519a1a097d8f", "schema": "http://redfish.dmtf.org/schemas/v1/Endpoint.v1_8_2.json", "release": "2022.3", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*ConnectedEntity.EntityLink", "signature": "func(client Client) (*Resource, error)", "line": 318, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*ConnectedEntity.UnmarshalJSON", "signature": "func(b []byte) error", "line": 297, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Endpoint.AddressPools", "signature": "func() ([]*AddressPool, error)", "line": 212, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -5085,9 +5090,9 @@
       {"kind": "field", "name": "ConnectedEntity.PciFunctionNumber", "signature": "*int `json:\",omitempty\"`", "line": 293, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "DisplayControllerEntityType", "signature": "EntityType = \"DisplayController\"", "line": 55, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "DriveEntityType", "signature": "EntityType = \"Drive\"", "line": 48, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "Endpoint", "signature": "struct", "line": 105, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "Endpoint", "signature": "struct", "line": 105, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Endpoint (selected inventory fields)", "evidence": "readonly-249"},
       {"kind": "field", "name": "Endpoint.ConnectedEntities", "signature": "[]ConnectedEntity", "line": 109, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Endpoint.EndpointProtocol", "signature": "Protocol", "line": 112, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Endpoint.EndpointProtocol", "signature": "Protocol", "line": 112, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Endpoint.endpoint_protocol", "evidence": "readonly-249"},
       {"kind": "embed", "name": "Endpoint.Entity", "signature": "Entity", "line": 106, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "Endpoint.HostReservationMemoryBytes", "signature": "*int `json:\",omitempty\"`", "line": 115, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Endpoint.IPTransportDetails", "signature": "[]IPTransportDetails", "line": 120, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -5139,7 +5144,7 @@
     ]},
     {"path": "schemas/endpointgroup.go", "package": "schemas", "sha256": "be5f39b965b4eb3b25d25c734699edf9d37f6fdc530653040a9d80d6336d6692", "schema": "http://redfish.dmtf.org/schemas/v1/EndpointGroup.v1_3_4.json", "release": "2020.3", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*EndpointGroup.Connections", "signature": "func() ([]*Connection, error)", "line": 141, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*EndpointGroup.Endpoints", "signature": "func() ([]*Endpoint, error)", "line": 146, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*EndpointGroup.Endpoints", "signature": "func() ([]*Endpoint, error)", "line": 146, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "EndpointGroup::endpoints", "evidence": "readonly-249"},
       {"kind": "method", "name": "*EndpointGroup.UnmarshalJSON", "signature": "func(b []byte) error", "line": 88, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*EndpointGroup.Update", "signature": "func() error", "line": 117, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "const", "name": "ClientGroupType", "signature": "GroupType = \"Client\"", "line": 21, "state": "U", "acceptance": "A-API,A-DATA"},

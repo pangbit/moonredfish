@@ -143,10 +143,21 @@
       "Name": "Set seven",
       "GroupType": "Target",
       "Links": {
-        "Endpoints": [{ "@odata.id": "/redfish/v1/StorageServices/site/Endpoints/E7" }],
+        "Endpoints": [
+          { "@odata.id": "/redfish/v1/StorageServices/site/Endpoints/E7" },
+          { "@odata.id": "/redfish/v1/StorageServices/site/Endpoints/unavailable" },
+          { "@odata.id": "/redfish/v1/StorageServices/site/Endpoints/E2" }
+        ],
         "Connections": [{ "@odata.id": "/redfish/v1/StorageServices/site/Connections/C7" }]
       }
     },
+    "/redfish/v1/StorageServices/site/Endpoints/E7": {
+      "Id": "E7",
+      "Name": "Fabric port seven",
+      "EndpointProtocol": "FC",
+      "Links": { "MutuallyExclusiveEndpoints": [{ "@odata.id": "/redfish/v1/StorageServices/site/Endpoints/peer" }] }
+    },
+    "/redfish/v1/StorageServices/site/Endpoints/E2": { "Id": "E2", "Name": "Fabric port two", "EndpointProtocol": "SAS" },
     "/redfish/v1/StorageServices/site/PortSets/G1": { "Id": "G1", "Name": "Set one", "GroupType": "Initiator" },
     "/redfish/v1/StorageServices/site/Checkpoints": {
       "Members": [
