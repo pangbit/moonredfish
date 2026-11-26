@@ -24,6 +24,24 @@ pub fn Resource::circuit(self : Resource) -> Circuit raise RedfishError {
 }
 
 ///|
+/// Reported phase and conductor configuration.
+pub fn Circuit::phase_wiring_type(self : Circuit) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "PhaseWiringType", string_value)
+}
+
+///|
+/// Reported voltage type, such as AC or DC.
+pub fn Circuit::voltage_type(self : Circuit) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "VoltageType", string_value)
+}
+
+///|
+/// Physical plug designation reported by this circuit.
+pub fn Circuit::plug_type(self : Circuit) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "PlugType", string_value)
+}
+
+///|
 /// The conductor combination reported by this circuit.
 pub fn Circuit::electrical_context(self : Circuit) -> Field[String] raise RedfishError {
   read_field(self.resource.json, "ElectricalContext", string_value)

@@ -50,6 +50,9 @@ async test "circuit measurements are local and remain distinct from nominal or r
     fail("expected the independently supplied measured excerpts")
   }
   assert_eq(circuit.nominal_voltage.value(), Some("AC200To240V"))
+  assert_true(circuit.phase_wiring_type() is Missing)
+  assert_true(circuit.voltage_type() is Missing)
+  assert_true(circuit.plug_type() is Missing)
   assert_eq(circuit.nominal_frequency_hz.value(), Some(50.0))
   assert_eq(circuit.rated_current_amps.value(), Some(16.25))
   assert_eq(v.reading.value(), Some(209.5))
@@ -92,6 +95,26 @@ test "circuit and outlet retain the availability and order of electrical consume
       }
     }
   }
+}
+
+///|
+test "circuit physical specifications preserve unknown and unavailable values" {
+  let path = "/redfish/v1/PowerEquipment/RackPDUs/R1/Mains/A"
+  let future = parse_resource(path, {
+    "PhaseWiringType": "FutureWiring", "VoltageType": "FutureVoltage", "PlugType": "FuturePlug",
+  }).circuit()
+  assert_true(future.phase_wiring_type() is Value("FutureWiring"))
+  assert_true(future.voltage_type() is Value("FutureVoltage"))
+  assert_true(future.plug_type() is Value("FuturePlug"))
+  assert_true(future.nominal_voltage is Missing && future.measurements().voltage_volts is Missing)
+  let partial = parse_resource(path, {
+    "PhaseWiringType": null, "PlugType": "IEC_60309_516P6", "NominalVoltage": "AC400V",
+  }).circuit()
+  assert_true(partial.phase_wiring_type() is Null && partial.voltage_type() is Missing)
+  assert_true(partial.plug_type() is Value("IEC_60309_516P6"))
+  let unavailable = parse_resource(path, { "VoltageType": null, "PlugType": null }).circuit()
+  assert_true(unavailable.phase_wiring_type() is Missing)
+  assert_true(unavailable.voltage_type() is Null && unavailable.plug_type() is Null)
 }
 
 ///|

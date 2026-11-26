@@ -64,6 +64,7 @@
       "@odata.type": "#Circuit.v1_9_0.Circuit",
       "@odata.id": "/redfish/v1/PowerEquipment/RackPDUs/R1/Mains/A",
       "Id": "A", "CircuitType": "Mains", "PhaseWiringType": "ThreePhase5Wire",
+      "VoltageType": "AC", "PlugType": "IEC_60309_516P6", "NominalVoltage": "AC400V",
       "ElectricalContext": "Total",
       "ElectricalConsumerNames": ["Demo rack Z", null, "Demo rack A", "Demo rack Z"],
       "UnbalancedCurrentPercent": { "Reading": 0, "DataSourceUri": "/redfish/v1/Chassis/rack/Sensors/circuit-a-current-imbalance" },

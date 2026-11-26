@@ -5,13 +5,13 @@
 
 The [comparison summary](gofish/PUBLIC-EVIDENCE.md) records the measured read-only
 subset and its synthetic harnesses. The [item matrix](gofish/api-v0.27.0.json) lists
-2397 candidate mappings, 9,183 unmapped items and zero verified parity items.
+2400 candidate mappings, 9,180 unmapped items and zero verified parity items.
 The [alignment decisions](gofish/DECISIONS.md) track the remaining decoder, collection,
 path and error contracts. The [DMTF exception register](gofish/EXCEPTIONS.md) records
 zero verified exceptions.
 
 [公开验证记录](gofish/PUBLIC-EVIDENCE.md)列出只读对照及合成脚本。[逐项矩阵](gofish/api-v0.27.0.json)
-包含 2397 个候选映射、9,183 个未映射条目和零个完整验证项。剩余的解码、集合、路径及错误契约
+包含 2400 个候选映射、9,180 个未映射条目和零个完整验证项。剩余的解码、集合、路径及错误契约
 见[对齐取舍](gofish/DECISIONS.md)。[DMTF 例外登记](gofish/EXCEPTIONS.md)中已核实例外为零。
 
 The target is every public capability of the fixed GoFish version, including Redfish,
@@ -98,7 +98,7 @@ or mapping candidate; `V` = verified under an approved contract. Initial invento
 234 `P` and 11,346 `U` rows, including embeds, and **zero `V`**. A `P` field may have a
 selected-value test, but is not equivalent across null/default/error/serialization cases.
 Initial statuses refer to the subject baseline; later candidate mappings are versioned
-by the evidence batches. Current totals are 2397 P / 9,183 U / 0 V.
+by the evidence batches. Current totals are 2400 P / 9,180 U / 0 V.
 They are not a claim about untested behavior or future work.
 
 `U` 是未映射差距/未验证，`P` 是已有子集或映射候选，`V` 才表示按已批准契约验证。

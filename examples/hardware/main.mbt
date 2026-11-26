@@ -334,6 +334,10 @@ async fn offline_circuit_phases(path : String, uri : String) -> Unit {
   print_electrical_excerpt("UnbalancedCurrentPercent", circuit.unbalanced_current_percent(), percent_excerpt_text)
   print_electrical_excerpt("UnbalancedVoltagePercent", circuit.unbalanced_voltage_percent(), percent_excerpt_text)
   print_electrical_consumers(circuit.electrical_context(), circuit.electrical_consumer_names())
+  println("phase wiring type=\{quoted_field_text(circuit.phase_wiring_type())}")
+  println("voltage type=\{quoted_field_text(circuit.voltage_type())}")
+  println("plug type=\{quoted_field_text(circuit.plug_type())}")
+  println("nominal voltage=\{quoted_field_text(circuit.nominal_voltage)}")
 }
 
 ///|

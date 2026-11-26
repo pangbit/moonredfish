@@ -15,6 +15,10 @@ func TestCircuitPhaseReadings(t *testing.T) {
 	if err != nil || c == nil {
 		t.Fatalf("saved circuit: %v", err)
 	}
+	if c.PhaseWiringType != schemas.ThreePhase5WirePhaseWiringType || c.VoltageType != schemas.ACVoltageType ||
+		c.PlugType != schemas.IEC60309516P6PlugType || c.NominalVoltage != schemas.AC400VNominalVoltageType {
+		t.Fatal("unexpected circuit wiring, voltage type, plug or nominal voltage")
+	}
 	if c.ElectricalContext != schemas.TotalElectricalContext ||
 		!slices.Equal(c.ElectricalConsumerNames, []string{"Demo rack Z", "", "Demo rack A", "Demo rack Z"}) {
 		t.Fatal("unexpected circuit conductor combination or consumer names")
@@ -97,6 +101,7 @@ func TestReportedCircuitMeasurements(t *testing.T) {
 		circuit.NominalFrequencyHz == nil || *circuit.NominalFrequencyHz != 50 ||
 		circuit.RatedCurrentAmps == nil || *circuit.RatedCurrentAmps != 16.25 ||
 		circuit.Voltage.DataSourceURI != source || circuit.PowerLoadPercent.Reading != nil ||
+		circuit.PhaseWiringType != "" || circuit.VoltageType != "" || circuit.PlugType != "" ||
 		circuit.ElectricalContext != "" || circuit.ElectricalConsumerNames != nil ||
 		circuit.UnbalancedCurrentPercent.Reading != nil || circuit.UnbalancedVoltagePercent.Reading != nil ||
 		!slices.Equal(f.calls, []string{path}) {
