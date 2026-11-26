@@ -3567,6 +3567,7 @@ pub struct Volume {
   raid_type : Field[String]
   status : Field[Health]
 }
+pub fn Volume::access_capabilities(Self) -> Field[Array[Field[String]]] raise RedfishError
 pub async fn Volume::allocated_pools(Self, Client) -> TypedCollection[StoragePool]
 pub fn Volume::ana_group_id(Self) -> Field[Double] raise RedfishError
 pub fn Volume::block_size_bytes(Self) -> Field[Int64] raise RedfishError
@@ -3595,6 +3596,7 @@ pub async fn Volume::drives(Self, Client) -> TypedCollection[Drive]
 pub fn Volume::encrypted(Self) -> Field[Bool] raise RedfishError
 pub fn Volume::encryption_types(Self) -> Field[Array[String]] raise RedfishError
 pub fn Volume::identifiers(Self) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError
+pub fn Volume::io_perf_mode_enabled(Self) -> Field[Bool] raise RedfishError
 pub fn Volume::is_boot_capable(Self) -> Field[Bool] raise RedfishError
 pub fn Volume::logical_unit_number(Self) -> Field[Int64] raise RedfishError
 pub fn Volume::low_space_warning_threshold_percents(Self) -> Field[Array[Field[Int64]]] raise RedfishError

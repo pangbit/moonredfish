@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -218,6 +219,29 @@ func TestSavedVolumeIdentityStrings(t *testing.T) {
 		}
 		if got := [4]string{volume.Name, volume.DisplayName, volume.Manufacturer, volume.Model}; got != tc.want {
 			t.Errorf("saved volume identity: got %q, want %q", got, tc.want)
+		}
+	}
+}
+
+func TestSavedVolumeAccessCapabilities(t *testing.T) {
+	for _, tc := range []struct {
+		body string
+		caps []schemas.StorageAccessCapability
+		mode bool
+	}{
+		{`{"AccessCapabilities":["Read",null,"","FutureCapability","Read"],"IOPerfModeEnabled":false}`,
+			[]schemas.StorageAccessCapability{"Read", "", "", "FutureCapability", "Read"}, false},
+		{`{"AccessCapabilities":[],"IOPerfModeEnabled":true}`, []schemas.StorageAccessCapability{}, true},
+		{`{"AccessCapabilities":["Streaming"]}`, []schemas.StorageAccessCapability{schemas.StreamingStorageAccessCapability}, false},
+		{`{"AccessCapabilities":null,"IOPerfModeEnabled":null}`, nil, false},
+		{`{"VolumeUsage":"Data"}`, nil, false},
+	} {
+		var volume schemas.Volume
+		if err := json.Unmarshal([]byte(tc.body), &volume); err != nil {
+			t.Fatal(err)
+		}
+		if (volume.AccessCapabilities == nil) != (tc.caps == nil) || !slices.Equal(volume.AccessCapabilities, tc.caps) || volume.IOPerfModeEnabled != tc.mode {
+			t.Errorf("got capabilities %#v and I/O performance mode %t for %s", volume.AccessCapabilities, volume.IOPerfModeEnabled, tc.body)
 		}
 	}
 }

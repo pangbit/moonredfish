@@ -803,6 +803,12 @@ These accessors preserve the reported text, including whitespace and leading
 zeros, and distinguish empty strings, explicit null, and omitted fields.
 The resource name remains available through `volume.resource.name`.
 
+`access_capabilities()` reads the volume's advertised storage access capabilities
+in order, preserving duplicates, unfamiliar names and null entries. A declared
+empty list, explicit null and omission stay distinct. Caller authorization is
+a separate service decision. `io_perf_mode_enabled()` reads the volume's own
+I/O performance mode flag and distinguishes explicit false, null and omission.
+
 Run the built-in synthetic volume example with:
 
 ```sh

@@ -287,6 +287,20 @@ pub fn Volume::model(self : Volume) -> Field[String] raise RedfishError {
 }
 
 ///|
+/// Storage access capabilities advertised by this volume, in declaration order.
+pub fn Volume::access_capabilities(
+  self : Volume,
+) -> Field[Array[Field[String]]] raise RedfishError {
+  read_array(self.resource.json, "AccessCapabilities", nullable_string_value)
+}
+
+///|
+/// Whether the volume reports I/O performance mode enabled.
+pub fn Volume::io_perf_mode_enabled(self : Volume) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "IOPerfModeEnabled", bool_value)
+}
+
+///|
 /// Usage type reported by this volume.
 pub fn Volume::volume_usage(self : Volume) -> Field[String] raise RedfishError {
   read_field(self.resource.json, "VolumeUsage", string_value)

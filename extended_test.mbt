@@ -149,6 +149,29 @@ test "saved volume identity strings keep their own values and presence" {
 }
 
 ///|
+test "saved volume access capabilities and I/O performance mode retain independent presence" {
+  let path = "/redfish/v1/Storage/demo/Volumes/A"
+  let volume = @moonredfish.parse_resource(path, {
+    "AccessCapabilities": ["Read", null, "", "FutureCapability", "Read"],
+    "IOPerfModeEnabled": false,
+  }).volume()
+  assert_true(
+    volume.access_capabilities() is Value([Value("Read"), Null, Value(""), Value("FutureCapability"), Value("Read")]),
+  )
+  assert_true(volume.io_perf_mode_enabled() is Value(false))
+  let empty = @moonredfish.parse_resource(path, { "AccessCapabilities": [], "IOPerfModeEnabled": true }).volume()
+  assert_true(empty.access_capabilities() is Value([]) && empty.io_perf_mode_enabled() is Value(true))
+  let caps_only = @moonredfish.parse_resource(path, { "AccessCapabilities": ["Streaming"] }).volume()
+  assert_true(caps_only.io_perf_mode_enabled() is Missing)
+  let mode_only = @moonredfish.parse_resource(path, { "IOPerfModeEnabled": false }).volume()
+  assert_true(mode_only.access_capabilities() is Missing)
+  let unset = @moonredfish.parse_resource(path, { "AccessCapabilities": null, "IOPerfModeEnabled": null }).volume()
+  assert_true(unset.access_capabilities() is Null && unset.io_perf_mode_enabled() is Null)
+  let absent = @moonredfish.parse_resource(path, { "VolumeUsage": "Data", "CapacityBytes": 0 }).volume()
+  assert_true(absent.access_capabilities() is Missing && absent.io_perf_mode_enabled() is Missing)
+}
+
+///|
 test "network views distinguish false null missing and unknown link state" {
   let raw : Json = {
     "MACAddress": "02:00:00:00:00:01",

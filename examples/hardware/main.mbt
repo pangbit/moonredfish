@@ -786,6 +786,8 @@ fn synthetic_volume_usage_demo() -> Unit raise @moonredfish.RedfishError {
     "DisplayName": "  Synthetic archive  ",
     "Manufacturer": "Demo Volume Works",
     "Model": "0007-VOL",
+    "AccessCapabilities": ["Read", "Streaming", "FutureCapability", "Read"],
+    "IOPerfModeEnabled": false,
     "VolumeUsage": "SystemData",
     "IsBootCapable": false,
     "LogicalUnitNumber": 0,
@@ -812,6 +814,8 @@ fn synthetic_volume_usage_demo() -> Unit raise @moonredfish.RedfishError {
   println("DisplayName=\{quoted_field_text(volume.display_name())}")
   println("Manufacturer=\{quoted_field_text(volume.manufacturer())}")
   println("Model=\{quoted_field_text(volume.model())}")
+  println("Reported storage access capabilities=\{name_list_text(volume.access_capabilities())}")
+  println("I/O performance mode enabled=\{field_text(volume.io_perf_mode_enabled())}")
 }
 
 ///|
