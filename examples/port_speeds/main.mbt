@@ -128,15 +128,21 @@ fn print_function_limits(device : @moonredfish.NetworkDeviceFunction) -> Unit ra
 async fn main {
   let args = @env.args()
   let mode = args.get(1).unwrap_or("")
-  if mode == "--port-flow-control" {
+  if mode == "--port-flow-control" || mode == "--port-ethernet-settings" {
     guard args is [_, _, path, owner] else {
-      fail("usage: port_speeds --port-flow-control ARCHIVE PORT_URI")
+      fail("usage: port_speeds \{mode} ARCHIVE PORT_URI")
     }
-    let archive = @snapshot_archive.load(path, "port flow control")
+    let label = if mode == "--port-flow-control" { "port flow control" } else { "port Ethernet settings" }
+    let archive = @snapshot_archive.load(path, label)
     guard archive.resources.get(owner) is Some(body) else { fail("port missing from archive") }
     let port = @moonredfish.parse_resource(owner, body).port()
-    println("Ethernet.FlowControlConfiguration (local)=\{reported_string(port.flow_control_configuration())}")
-    println("Ethernet.FlowControlStatus (negotiated)=\{reported_string(port.flow_control_status())}")
+    if mode == "--port-ethernet-settings" {
+      println("Ethernet.EEEEnabled (Energy-Efficient Ethernet)=\{text(port.eee_enabled())}")
+      println("Ethernet.LLDPEnabled (port setting)=\{text(port.lldp_enabled())}")
+    } else {
+      println("Ethernet.FlowControlConfiguration (local)=\{reported_string(port.flow_control_configuration())}")
+      println("Ethernet.FlowControlStatus (negotiated)=\{reported_string(port.flow_control_status())}")
+    }
     return
   }
   let function_report = match mode {

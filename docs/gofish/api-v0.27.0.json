@@ -1623,8 +1623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 8905,
-      "P": 2675
+      "U": 8903,
+      "P": 2677
     }
   },
   "files": [
@@ -9315,10 +9315,10 @@
       {"kind": "const", "name": "EthernetLinkNetworkTechnology", "signature": "LinkNetworkTechnology = \"Ethernet\"", "line": 179, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "EthernetProperties", "signature": "struct", "line": 850, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "EthernetProperties.AssociatedMACAddresses", "signature": "[]string", "line": 855, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "EthernetProperties.EEEEnabled", "signature": "bool", "line": 860, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "EthernetProperties.EEEEnabled", "signature": "bool", "line": 860, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Port.eee_enabled", "evidence": "saved-port-ethernet-settings"},
       {"kind": "field", "name": "EthernetProperties.FlowControlConfiguration", "signature": "FlowControl", "line": 865, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Port.flow_control_configuration", "evidence": "saved-modern-port-flow-control"},
       {"kind": "field", "name": "EthernetProperties.FlowControlStatus", "signature": "FlowControl", "line": 870, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Port.flow_control_status", "evidence": "saved-modern-port-flow-control"},
-      {"kind": "field", "name": "EthernetProperties.LLDPEnabled", "signature": "bool", "line": 876, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "EthernetProperties.LLDPEnabled", "signature": "bool", "line": 876, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Port.lldp_enabled", "evidence": "saved-port-ethernet-settings"},
       {"kind": "field", "name": "EthernetProperties.LLDPReceive", "signature": "LLDPReceive", "line": 880, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "EthernetProperties.LLDPTransmit", "signature": "LLDPTransmit", "line": 884, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "EthernetProperties.SupportedEthernetCapabilities", "signature": "[]SupportedEthernetCapabilities", "line": 893, "state": "U", "acceptance": "A-API,A-DATA"},

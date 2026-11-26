@@ -2423,6 +2423,7 @@ pub struct Port {
   link_status : Field[String]
   current_speed_gbps : Field[Double]
 }
+pub fn Port::eee_enabled(Self) -> Field[Bool] raise RedfishError
 pub async fn Port::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub fn Port::ethernet_interface_links(Self) -> Field[Array[String]] raise RedfishError
 pub fn Port::flow_control_configuration(Self) -> Field[String] raise RedfishError
@@ -2430,6 +2431,7 @@ pub fn Port::flow_control_status(Self) -> Field[String] raise RedfishError
 pub fn Port::link_configuration(Self) -> Field[Array[Field[PortLinkConfiguration]]] raise RedfishError
 pub fn Port::link_network_technology(Self) -> Field[String] raise RedfishError
 pub fn Port::link_state(Self) -> Field[String] raise RedfishError
+pub fn Port::lldp_enabled(Self) -> Field[Bool] raise RedfishError
 pub fn Port::max_frame_size_bytes(Self) -> Field[Int64] raise RedfishError
 pub fn Port::max_speed_gbps(Self) -> Field[Double] raise RedfishError
 pub async fn Port::metrics(Self, Client) -> Field[PortMetrics]

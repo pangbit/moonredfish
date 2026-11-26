@@ -179,7 +179,8 @@ func TestPortEthernetLinksPartialResult(t *testing.T) {
 	}
 }
 
-func TestSavedModernPortFlowControl(t *testing.T) {
+func savedPortCapabilityResources(t *testing.T) map[string]json.RawMessage {
+	t.Helper()
 	data, err := os.ReadFile("../fixtures/adapter-port-capabilities.json")
 	if err != nil {
 		t.Fatal(err)
@@ -190,12 +191,17 @@ func TestSavedModernPortFlowControl(t *testing.T) {
 	if err := json.Unmarshal(data, &archive); err != nil {
 		t.Fatal(err)
 	}
+	return archive.Resources
+}
+
+func TestSavedModernPortFlowControl(t *testing.T) {
+	resources := savedPortCapabilityResources(t)
 	const base = "/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/"
 	for _, tc := range []struct{ id, local, negotiated, topLocal, topStatus string }{
 		{"1", "TX_RX", "RX", "None", "TX"},
 		{"2", "", "", "", "RX"},
 	} {
-		body := archive.Resources[base+tc.id]
+		body := resources[base+tc.id]
 		var modern schemas.Port
 		var legacy schemas.NetworkPort
 		if err := json.Unmarshal(body, &modern); err != nil {
@@ -209,6 +215,30 @@ func TestSavedModernPortFlowControl(t *testing.T) {
 		}
 		if string(legacy.FlowControlConfiguration) != tc.topLocal || string(legacy.FlowControlStatus) != tc.topStatus {
 			t.Errorf("port %s: top-level flow control = %q, %q", tc.id, legacy.FlowControlConfiguration, legacy.FlowControlStatus)
+		}
+	}
+}
+
+func TestSavedPortEthernetSettings(t *testing.T) {
+	resources := savedPortCapabilityResources(t)
+	const owner = "/redfish/v1/Chassis/demo/NetworkAdapters/A"
+	var adapter schemas.NetworkAdapter
+	if err := json.Unmarshal(resources[owner], &adapter); err != nil {
+		t.Fatal(err)
+	}
+	if adapter.LLDPEnabled {
+		t.Fatal("expected the saved adapter to report LLDP disabled")
+	}
+	for _, tc := range []struct {
+		id        string
+		eee, lldp bool
+	}{{"1", false, true}, {"2", false, false}} {
+		var port schemas.Port
+		if err := json.Unmarshal(resources[owner+"/Ports/"+tc.id], &port); err != nil {
+			t.Fatal(err)
+		}
+		if port.Ethernet.EEEEnabled != tc.eee || port.Ethernet.LLDPEnabled != tc.lldp {
+			t.Errorf("port %s: EEE %t, LLDP %t", tc.id, port.Ethernet.EEEEnabled, port.Ethernet.LLDPEnabled)
 		}
 	}
 }

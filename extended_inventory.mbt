@@ -522,6 +522,18 @@ pub fn Port::link_network_technology(
 }
 
 ///|
+/// Reads the saved port's IEEE 802.3az Energy-Efficient Ethernet enable flag.
+pub fn Port::eee_enabled(self : Port) -> Field[Bool] raise RedfishError {
+  nested_field(self.resource.json, "Ethernet", "EEEEnabled", bool_value)
+}
+
+///|
+/// Reads the port's LLDP setting. An adapter-level disable takes precedence.
+pub fn Port::lldp_enabled(self : Port) -> Field[Bool] raise RedfishError {
+  nested_field(self.resource.json, "Ethernet", "LLDPEnabled", bool_value)
+}
+
+///|
 /// Reads this port's locally configured IEEE 802.3x flow control setting.
 pub fn Port::flow_control_configuration(self : Port) -> Field[String] raise RedfishError {
   nested_field(self.resource.json, "Ethernet", "FlowControlConfiguration", string_value)

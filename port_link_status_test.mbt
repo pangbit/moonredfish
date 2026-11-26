@@ -389,3 +389,32 @@ test "saved modern port flow control preserves independent field states" {
   let configured = read({ "Ethernet": { "FlowControlConfiguration": "", "FlowControlStatus": null } })
   assert_true(configured.flow_control_configuration() is Value("") && configured.flow_control_status() is Null)
 }
+
+///|
+test "saved port Ethernet settings read the two nested flags independently" {
+  let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1"
+  let port = @moonredfish.parse_resource(uri, {
+    "EEEEnabled": true, "LLDPEnabled": false,
+    "Ethernet": { "EEEEnabled": false, "LLDPEnabled": true },
+  }).port()
+  assert_true(port.eee_enabled() is Value(false))
+  assert_true(port.lldp_enabled() is Value(true))
+  let other = @moonredfish.parse_resource(uri, {
+    "Ethernet": { "EEEEnabled": true, "LLDPEnabled": false },
+  }).port()
+  assert_true(other.eee_enabled() is Value(true) && other.lldp_enabled() is Value(false))
+}
+
+///|
+test "saved port Ethernet settings retain null and missing flags" {
+  let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/2"
+  let read = fn(body : Json) raise { @moonredfish.parse_resource(uri, body).port() }
+  let absent = read({ "LLDPEnabled": true, "EEEEnabled": true })
+  assert_true(absent.eee_enabled() is Missing && absent.lldp_enabled() is Missing)
+  let cleared = read({ "Ethernet": null })
+  assert_true(cleared.eee_enabled() is Null && cleared.lldp_enabled() is Null)
+  let partial = read({ "Ethernet": { "EEEEnabled": null } })
+  assert_true(partial.eee_enabled() is Null && partial.lldp_enabled() is Missing)
+  let reverse = read({ "Ethernet": { "LLDPEnabled": null } })
+  assert_true(reverse.eee_enabled() is Missing && reverse.lldp_enabled() is Null)
+}

@@ -3710,6 +3710,18 @@ moon run examples/port_speeds --frozen --target native -- --port-flow-control \
   tools/fixtures/adapter-port-capabilities.json /redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1
 ```
 
+On a saved modern `Port`, `eee_enabled()` reads the reported IEEE 802.3az
+Energy-Efficient Ethernet flag and `lldp_enabled()` reads the port's LLDP
+enable setting. Port 1 in this archive reports EEE disabled and LLDP enabled.
+Its adapter independently reports LLDP disabled, in which case Redfish
+specifies that the port's LLDP setting is ignored. The example displays the
+saved port setting. [DMTF Port v1.15.0](https://redfish.dmtf.org/schemas/v1/Port.v1_15_0.json)
+
+```sh
+moon run examples/port_speeds --frozen --target native -- --port-ethernet-settings \
+  tools/fixtures/adapter-port-capabilities.json /redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1
+```
+
 `NetworkPort::port_maximum_mtu_bytes()` gives the largest MTU configurable on the legacy port. The archive's P9 reports 9000 bytes for this limit and 9216 bytes for its frame limit. On modern P1, `Port::max_speed_gbps()` gives the reported unidirectional maximum of 12.5 Gbit/s, alongside a current speed of 2.5 Gbit/s and a capability row listing 1, 2.5 and 10 Gbit/s. [Reported port limits](gofish/PUBLIC-EVIDENCE.md#reported-port-mtu-and-speed-limits)
 
 For a saved NetworkAdapter, `port_aggregation()` reads its reported enable flag,
