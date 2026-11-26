@@ -185,6 +185,8 @@ async fn offline_sensor_reading(path : String, uri : String) -> Unit {
     println("apparent energy (kVAh)=\{field_text(sensor.apparent_kvah())}")
     println("reactive energy (kVARh)=\{field_text(sensor.reactive_kvarh())}")
   }
+  println("sensor conductor combination=\{quoted_field_text(sensor.electrical_context())}")
+  println("monitored input voltage type=\{quoted_field_text(sensor.voltage_type())}")
 }
 
 ///|

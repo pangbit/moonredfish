@@ -129,6 +129,8 @@ func TestSavedSensorCurrentWaveform(t *testing.T) {
 		t.Fatal(err)
 	}
 	if sensor.ReadingType != schemas.CurrentReadingType || sensor.ReadingUnits != "A" ||
+		sensor.ElectricalContext != schemas.Line2ToNeutralElectricalContext ||
+		sensor.VoltageType != schemas.ACSensorVoltageType ||
 		sensor.Reading == nil || *sensor.Reading != 4.25 ||
 		sensor.THDPercent == nil || *sensor.THDPercent != 3.75 ||
 		sensor.CrestFactor == nil || *sensor.CrestFactor != 1.65 {

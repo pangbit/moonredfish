@@ -464,7 +464,9 @@ same saved resource. Omission of the factor leaves it missing even when
 both real and apparent power are present.
 The same power sensor reports a phase angle of −36.875 degrees. A separate
 `input-current` record reports 4.25 A, 3.75% total harmonic distortion and
-a crest factor of 1.65. Each GoFish comparison reads only its selected record.
+a crest factor of 1.65. It reports `Line2ToNeutral` for the conductors and `AC`
+for the monitored input voltage type. Each GoFish comparison reads only its
+selected record.
 
 ```sh
 moon test --frozen --target native --deny-warn chassis_sensors_wbtest.mbt chassis_environment_example_wbtest.mbt

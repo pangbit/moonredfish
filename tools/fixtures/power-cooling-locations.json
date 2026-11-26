@@ -182,6 +182,7 @@
     "/redfish/v1/Chassis/rack/Sensors/input-current": {
       "@odata.type": "#Sensor.v1_12_0.Sensor",
       "Id": "input-current", "ReadingType": "Current", "ReadingUnits": "A",
+      "ElectricalContext": "Line2ToNeutral", "VoltageType": "AC",
       "Reading": 4.25, "THDPercent": 3.75, "CrestFactor": 1.65
     },
     "/redfish/v1/Chassis/rack/Sensors/input-power": {

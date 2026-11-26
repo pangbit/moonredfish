@@ -662,3 +662,15 @@ pub fn Sensor::crest_factor(self : Sensor) -> Field[Double] raise RedfishError {
 pub fn Sensor::phase_angle_degrees(self : Sensor) -> Field[Double] raise RedfishError {
   read_field(self.resource.json, "PhaseAngleDegrees", number_value)
 }
+
+///|
+/// Combination of current-carrying conductors reported by this sensor.
+pub fn Sensor::electrical_context(self : Sensor) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "ElectricalContext", string_value)
+}
+
+///|
+/// Type of input voltage this sensor monitors, as reported.
+pub fn Sensor::voltage_type(self : Sensor) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "VoltageType", string_value)
+}

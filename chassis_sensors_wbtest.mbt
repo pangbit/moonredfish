@@ -418,6 +418,28 @@ test "sensor waveform fields preserve the reported scale, angle and availability
 }
 
 ///|
+test "sensor conductor combination and monitored voltage type are independent" {
+  let uri = "/redfish/v1/Chassis/rack/Sensors/input-current"
+  let future = parse_resource(uri, {
+    "ElectricalContext": "FutureConductorGroup", "VoltageType": "FutureVoltageKind",
+  }).sensor()
+  assert_true(future.electrical_context() is Value("FutureConductorGroup"))
+  assert_true(future.voltage_type() is Value("FutureVoltageKind"))
+
+  let context_only = parse_resource(uri, { "ElectricalContext": "Neutral" }).sensor()
+  assert_true(context_only.electrical_context() is Value("Neutral"))
+  assert_true(context_only.voltage_type() is Missing)
+  let voltage_only = parse_resource(uri, { "VoltageType": "DC" }).sensor()
+  assert_true(voltage_only.electrical_context() is Missing)
+  assert_true(voltage_only.voltage_type() is Value("DC"))
+
+  let empty = parse_resource(uri, {
+    "ElectricalContext": null, "VoltageType": null, "ReadingType": "Voltage",
+  }).sensor()
+  assert_true(empty.electrical_context() is Null && empty.voltage_type() is Null)
+}
+
+///|
 async test "absent and empty chassis sensor collections leave legacy links alone" {
   let owner = "/redfish/v1/Chassis/rack-4"
   let page = owner + "/Sensors"

@@ -2605,6 +2605,9 @@ moon run examples/hardware --frozen --target native -- --sensor-reading-archive 
 For a saved current or voltage sensor, the example displays `thd_percent()`
 as total harmonic distortion in percent and `crest_factor()` as the reported
 peak-to-RMS ratio. The synthetic current sensor reports 3.75% and 1.65.
+Its `electrical_context()` identifies the conductors (`Line2ToNeutral`), and
+`voltage_type()` identifies the monitored input (`AC`). Both read the selected
+sensor's own fields and preserve unknown text, explicit null and omission.
 
 ```sh
 moon run examples/hardware --frozen --target native -- --sensor-reading-archive \

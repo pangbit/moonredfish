@@ -327,7 +327,7 @@
     "readonly-61": {
       "summary": "PUBLIC-EVIDENCE.md#offline-chassis-environmental-sensors",
       "review": "../INVENTORY.md",
-      "scope": "Service-root chassis discovery and the advertised Sensors collection preserve environmental readings, units and health. A selected saved sensor reports its own acquisition time, range, accuracy in reading units, significant digits, reading basis, average reading, averaging interval and whether that interval was achieved. The sensor reports interval extrema, historical extrema, observation times and its last metrics reset time independently. A saved energy sensor reports active, apparent and reactive energy, plus its lifetime accumulation and start time. A power sensor reports apparent power, reactive power, power factor and phase angle. A current sensor reports harmonic distortion and crest factor. Missing and null readings, a stopped fan, a member 404, and empty or absent collections are checked in memory."
+      "scope": "Service-root chassis discovery and the advertised Sensors collection preserve environmental readings, units and health. A selected saved sensor reports its own acquisition time, range, accuracy in reading units, significant digits, reading basis, average reading, averaging interval and whether that interval was achieved. The sensor reports interval extrema, historical extrema, observation times and its last metrics reset time independently. A saved energy sensor reports active, apparent and reactive energy, plus its lifetime accumulation and start time. A power sensor reports apparent power, reactive power, power factor and phase angle. A current sensor reports harmonic distortion, crest factor, the conductor combination and the monitored input voltage type. Missing and null readings, a stopped fan, a member 404, and empty or absent collections are checked in memory."
     },
     "readonly-62": {
       "summary": "PUBLIC-EVIDENCE.md#offline-service-root-system-discovery",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9139,
-      "P": 2441
+      "U": 9137,
+      "P": 2443
     }
   },
   "files": [
@@ -11069,7 +11069,7 @@
       {"kind": "field", "name": "Sensor.Calibration", "signature": "*float64 `json:\",omitempty\"`", "line": 353, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.CalibrationTime", "signature": "string", "line": 359, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.CrestFactor", "signature": "*float64 `json:\",omitempty\"`", "line": 365, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::crest_factor", "evidence": "readonly-61"},
-      {"kind": "field", "name": "Sensor.ElectricalContext", "signature": "ElectricalContext", "line": 368, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Sensor.ElectricalContext", "signature": "ElectricalContext", "line": 368, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::electrical_context", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.Enabled", "signature": "bool", "line": 377, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "embed", "name": "Sensor.Entity", "signature": "Entity", "line": 294, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "Sensor.Implementation", "signature": "ImplementationType", "line": 381, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -11120,7 +11120,7 @@
       {"kind": "field", "name": "Sensor.THDPercent", "signature": "*float64 `json:\",omitempty\"`", "line": 607, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::thd_percent", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.Thresholds", "signature": "Thresholds", "line": 610, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.UserLabel", "signature": "string", "line": 619, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Sensor.VoltageType", "signature": "SensorVoltageType", "line": 621, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Sensor.VoltageType", "signature": "SensorVoltageType", "line": 621, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::voltage_type", "evidence": "readonly-61"},
       {"kind": "type", "name": "SensorArrayExcerpt", "signature": "struct", "line": 731, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "SensorArrayExcerpt.DataSourceURI", "signature": "string `json:\"DataSourceUri\"`", "line": 734, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "SensorArrayExcerpt.DeviceName", "signature": "string", "line": 740, "state": "U", "acceptance": "A-API,A-DATA"},
