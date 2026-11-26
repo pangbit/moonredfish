@@ -1368,6 +1368,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-power-supply-and-fan-locations",
       "review": "../INVENTORY.md",
       "scope": "Service label and part location context on standalone and embedded power supplies and fans"
+    },
+    "readonly-270": {
+      "summary": "PUBLIC-EVIDENCE.md#reported-dimm-and-processor-locations",
+      "review": "../INVENTORY.md",
+      "scope": "Memory and Processor service label and part location context, independently of DIMM topology and processor socket"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1393,8 +1398,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9393,
-      "P": 2187
+      "U": 9391,
+      "P": 2189
     }
   },
   "files": [
@@ -7526,7 +7531,7 @@
       {"kind": "field", "name": "Memory.HealthData", "signature": "MemoryHealthData", "line": 321, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Memory.IsRankSpareEnabled", "signature": "bool", "line": 324, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Memory.IsSpareDeviceEnabled", "signature": "bool", "line": 326, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Memory.Location", "signature": "Location", "line": 331, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Memory.Location", "signature": "Location", "line": 331, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Memory::location (service label and part context)", "evidence": "readonly-270"},
       {"kind": "field", "name": "Memory.LocationIndicatorActive", "signature": "bool", "line": 338, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Memory.LogicalSizeMiB", "signature": "*int `json:\",omitempty\"`", "line": 347, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Memory.Manufacturer", "signature": "string", "line": 349, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Memory.manufacturer"},
@@ -9962,7 +9967,7 @@
       {"kind": "field", "name": "Processor.FirmwareVersion", "signature": "string", "line": 314, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Processor.HighSpeedCoreIDs", "signature": "[]*int", "line": 320, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Processor.InstructionSet", "signature": "InstructionSet", "line": 323, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Processor.instruction_set"},
-      {"kind": "field", "name": "Processor.Location", "signature": "Location", "line": 327, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Processor.Location", "signature": "Location", "line": 327, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Processor::location (service label and part context)", "evidence": "readonly-270"},
       {"kind": "field", "name": "Processor.LocationIndicatorActive", "signature": "bool", "line": 334, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Processor.Manufacturer", "signature": "string", "line": 337, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Processor.manufacturer"},
       {"kind": "field", "name": "Processor.MaxSpeedMHz", "signature": "*int `json:\",omitempty\"`", "line": 340, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Processor.max_speed_mhz"},

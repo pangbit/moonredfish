@@ -573,6 +573,25 @@ moon test power_supply_inventory_wbtest.mbt --frozen --target native --deny-warn
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported DIMM and processor locations
+
+The [system inventory fixture](../../system_processors_wbtest.mbt) walks one tagged
+system's CPU and DIMM collections. CPU 7 has socket `Socket 7` and a space-padded
+service label on the rear board. DIMM B reports locator `DIMM B1`, topology slot 3,
+and service label `B blue` on the front riser. CPU 5 and DIMM A have socket or slot
+information and omit `Location`. Reading any of the four typed locations performs
+no further requests.
+
+The [GoFish v0.27.0 comparison](../../tools/gofish/system_processors_test.go) decodes
+the same records via `ComputerSystem.Processors()` and `ComputerSystem.Memory()`.
+Its location strings default to empty for omitted fields. MoonRedfish retains
+`Missing`, explicit `Null`, an empty object and reported empty strings.
+
+```sh
+moon test system_processors_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off go test -run '^TestSystemCPUAndDIMMInventory$' -count=1 .)
+```
+
 ## Reported power supply and fan locations
 
 The [saved inventory](../../tools/fixtures/power-cooling-locations.json) has a labelled chassis, two standalone supplies, two standalone fans and their legacy counterparts. The first supply reports an empty bay (`State: Absent`) with a space-padded label and a rear cage context. The first fan reports a front tray. The legacy members declare their own locations. Missing component data stays missing even on a labelled chassis.

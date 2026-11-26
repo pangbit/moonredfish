@@ -25,15 +25,19 @@ func TestSystemCPUAndDIMMInventory(t *testing.T) {
 	bodies := map[string]resource{
 		schemas.DefaultServiceRoot: {"Systems": link(systems)},
 		systems:                    {"Members": []resource{link(node)}},
-		node:                       {"Id": "node-4", "Processors": link(p), "Memory": link(memory)},
+		node:                       {"Id": "node-4", "AssetTag": "NODE-4", "Processors": link(p), "Memory": link(memory)},
 		p:                          {"Members": []resource{link(p + "/7"), link(p + "/5")}, "Members@odata.nextLink": next},
 		next:                       {"Members": []resource{link(p + "/2"), link(p + "/gpu")}},
 		p + "/7":                   cpu("7", "Demo 24", 24), p + "/5": cpu("5", "Demo 16", 16), p + "/2": cpu("2", "Demo 8", 8),
-		p + "/gpu":    {"Id": "gpu", "ProcessorType": "GPU", "Model": "Demo Graphics", "TotalCores": 32},
-		memory:        {"Members": []resource{link(memory + "/B"), link(memory + "/A")}},
-		memory + "/B": {"Id": "B", "DeviceLocator": "DIMM B1", "CapacityMiB": 32768},
-		memory + "/A": {"Id": "A", "DeviceLocator": "DIMM A1", "CapacityMiB": 16384},
+		p + "/gpu": {"Id": "gpu", "ProcessorType": "GPU", "Model": "Demo Graphics", "TotalCores": 32},
+		memory:     {"Members": []resource{link(memory + "/B"), link(memory + "/A")}},
+		memory + "/B": {"Id": "B", "DeviceLocator": "DIMM B1", "CapacityMiB": 32768, "MemoryLocation": resource{"Slot": 3},
+			"Location": resource{"PartLocation": resource{"ServiceLabel": "B blue"}, "PartLocationContext": "Front riser"}},
+		memory + "/A": {"Id": "A", "DeviceLocator": "DIMM A1", "CapacityMiB": 16384, "MemoryLocation": resource{"Slot": 1}},
 	}
+	bodies[p+"/7"]["Location"] = resource{"PartLocation": resource{"ServiceLabel": " CPU bay 7 "}, "PartLocationContext": "Rear board"}
+	bodies[p+"/7"]["Socket"] = "Socket 7"
+	bodies[p+"/5"]["Socket"] = "Socket 5"
 	for _, tc := range []struct{ name, processor404, memory404 string }{
 		{"success", "", ""}, {"cpu_404", p + "/5", ""}, {"dimm_404", "", memory + "/B"},
 	} {
@@ -111,6 +115,18 @@ func TestSystemCPUAndDIMMInventory(t *testing.T) {
 			}
 			if !slices.Equal(dimms, wantDIMMs) {
 				t.Fatalf("unexpected DIMMs %v", dimms)
+			}
+			if tc.name == "success" {
+				first, other := processors[0], processors[1]
+				if first.Socket != "Socket 7" || first.Location.PartLocation.ServiceLabel != " CPU bay 7 " || first.Location.PartLocationContext != "Rear board" ||
+					other.Socket != "Socket 5" || other.Location.PartLocation.ServiceLabel != "" || other.Location.PartLocationContext != "" {
+					t.Fatal("processor service labels or contexts differ from the saved records")
+				}
+				b, a := modules[0], modules[1]
+				if b.MemoryLocation.Slot == nil || *b.MemoryLocation.Slot != 3 || b.Location.PartLocation.ServiceLabel != "B blue" || b.Location.PartLocationContext != "Front riser" ||
+					a.MemoryLocation.Slot == nil || *a.MemoryLocation.Slot != 1 || a.Location.PartLocation.ServiceLabel != "" || a.Location.PartLocationContext != "" {
+					t.Fatal("DIMM service labels or contexts differ from the saved records")
+				}
 			}
 			var wantGETs []string
 			for uri := range bodies {

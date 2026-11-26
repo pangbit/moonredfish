@@ -385,6 +385,16 @@ not aggregated into a chassis reading.
 不回退到专用指标、机箱或传感器；已展开的环境与专用指标各自只使用一次。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#per-component-environment-metrics)
 
+Use `dimm.location()` or `processor.location()` to read the component's reported
+`Location.PartLocation.ServiceLabel` and `Location.PartLocationContext`. Read
+`dimm.device_locator` or `processor.socket` separately when you need the
+locator or socket designation. A DIMM can report a topology slot under
+`MemoryLocation` and still omit its service location.
+
+`dimm.location()` 和 `processor.location()` 读取部件自己声明的维修标签与位置上下文。
+即使有内存条定位器、拓扑槽号或处理器插座，维修位置仍可能缺失。
+[合成清单与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-dimm-and-processor-locations)
+
 Use `supply.location()` or `fan.location()` to read a service label
 (`Location.PartLocation.ServiceLabel`) and its `PartLocationContext` from the
 component itself. This works for standalone resources and legacy members of

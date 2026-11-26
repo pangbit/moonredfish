@@ -14,7 +14,12 @@ fn system_compute_fixture(
     (systems, { "Members": [link(node)] }),
     (
       node,
-      { "Id": "node-4", "Processors": link(processors), "Memory": link(memory) },
+      {
+        "Id": "node-4",
+        "AssetTag": "NODE-4",
+        "Processors": link(processors),
+        "Memory": link(memory),
+      },
     ),
     (
       processors,
@@ -30,6 +35,11 @@ fn system_compute_fixture(
         "Id": "7",
         "ProcessorType": "CPU",
         "Model": "Demo 24",
+        "Socket": "Socket 7",
+        "Location": {
+          "PartLocation": { "ServiceLabel": " CPU bay 7 " },
+          "PartLocationContext": "Rear board",
+        },
         "TotalCores": 24,
       },
     ),
@@ -39,6 +49,7 @@ fn system_compute_fixture(
         "Id": "5",
         "ProcessorType": "CPU",
         "Model": "Demo 16",
+        "Socket": "Socket 5",
         "TotalCores": 16,
       },
     ),
@@ -58,11 +69,25 @@ fn system_compute_fixture(
     (memory, { "Members": [link(memory + "/B"), link(memory + "/A")] }),
     (
       memory + "/B",
-      { "Id": "B", "DeviceLocator": "DIMM B1", "CapacityMiB": 32768 },
+      {
+        "Id": "B",
+        "DeviceLocator": "DIMM B1",
+        "MemoryLocation": { "Slot": 3 },
+        "Location": {
+          "PartLocation": { "ServiceLabel": "B blue" },
+          "PartLocationContext": "Front riser",
+        },
+        "CapacityMiB": 32768,
+      },
     ),
     (
       memory + "/A",
-      { "Id": "A", "DeviceLocator": "DIMM A1", "CapacityMiB": 16384 },
+      {
+        "Id": "A",
+        "DeviceLocator": "DIMM A1",
+        "MemoryLocation": { "Slot": 1 },
+        "CapacityMiB": 16384,
+      },
     ),
   ])
   let replies = Map([])
@@ -202,4 +227,70 @@ async test "absent processor link and empty processor collection fetch only decl
   assert_true(empty.items is Null)
   assert_true(empty.failures.is_empty())
   assert_eq(requests, [page])
+}
+
+///|
+async test "compute service locations stay independent of socket and DIMM topology" {
+  let requests = []
+  let client = system_compute_fixture(requests)
+  guard client.systems() is [resource] else { fail("expected the system") }
+  let system = resource.system_info()
+  let processors = system.processors(client)
+  let memory = system.memory(client)
+  guard processors.items is Value([cpu, missing_cpu, _, _]) &&
+    memory.items is Value([dimm, missing_dimm]) else {
+    fail("expected saved compute inventory")
+  }
+  requests.clear()
+  guard cpu.location() is Value(p) && dimm.location() is Value(m) else {
+    fail("expected each component's own location")
+  }
+  assert_true(
+    cpu.socket is Value("Socket 7") &&
+    p.service_label is Value(" CPU bay 7 ") &&
+    p.part_location_context is Value("Rear board"),
+  )
+  assert_true(
+    dimm.device_locator is Value("DIMM B1") &&
+    m.service_label is Value("B blue") &&
+    m.part_location_context is Value("Front riser"),
+  )
+  assert_true(
+    missing_cpu.socket is Value("Socket 5") && missing_cpu.location() is Missing,
+  )
+  assert_true(
+    missing_dimm.device_locator is Value("DIMM A1") &&
+    missing_dimm.location() is Missing,
+  )
+  assert_true(requests.is_empty())
+}
+
+///|
+test "compute location preserves null objects and reported empty fields" {
+  let path = "/redfish/v1/Systems/node-4"
+  let unset = parse_resource(path, { "Location": null })
+  assert_true(
+    unset.memory().location() is Null && unset.processor().location() is Null,
+  )
+  let empty = parse_resource(path, { "Location": {} })
+  for value in [empty.memory().location(), empty.processor().location()] {
+    guard value is Value(location) else { fail("expected a declared location") }
+    assert_true(
+      location.service_label is Missing &&
+      location.part_location_context is Missing,
+    )
+  }
+  let partial = parse_resource(path, {
+    "Location": {
+      "PartLocation": { "ServiceLabel": "" },
+      "PartLocationContext": null,
+    },
+  })
+  for value in [partial.memory().location(), partial.processor().location()] {
+    guard value is Value(location) else { fail("expected a partial location") }
+    assert_true(
+      location.service_label is Value("") &&
+      location.part_location_context is Null,
+    )
+  }
 }

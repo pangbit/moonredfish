@@ -1720,6 +1720,7 @@ pub struct Memory {
 }
 pub async fn Memory::assembly(Self, Client) -> Field[Assembly]
 pub async fn Memory::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
+pub fn Memory::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub async fn Memory::metrics(Self, Client) -> Field[MemoryMetrics]
 
 pub struct MemoryMetrics {
@@ -2312,6 +2313,7 @@ pub struct Processor {
 }
 pub async fn Processor::assembly(Self, Client) -> Field[Assembly]
 pub async fn Processor::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
+pub fn Processor::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub async fn Processor::metrics(Self, Client) -> Field[ProcessorMetrics]
 
 pub struct ProcessorMetrics {

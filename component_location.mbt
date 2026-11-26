@@ -30,3 +30,19 @@ pub fn PowerSupply::location(
 pub fn Fan::location(self : Fan) -> Field[ComponentLocation] raise RedfishError {
   read_field(self.json, "Location", parse_component_location)
 }
+
+///|
+/// Reads the DIMM's own service location.
+pub fn Memory::location(
+  self : Memory,
+) -> Field[ComponentLocation] raise RedfishError {
+  read_field(self.resource.json, "Location", parse_component_location)
+}
+
+///|
+/// Reads the processor's own service location.
+pub fn Processor::location(
+  self : Processor,
+) -> Field[ComponentLocation] raise RedfishError {
+  read_field(self.resource.json, "Location", parse_component_location)
+}
