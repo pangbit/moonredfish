@@ -23,6 +23,15 @@ fn storage_inventory_count(value : Json) -> Int64 raise RedfishError {
 }
 
 ///|
+/// An inventory count above the safe Double range requires the saved integer token.
+fn exact_storage_inventory_count(value : Json) -> Int64 raise RedfishError {
+  if value is Number(_, repr=None) {
+    return safe_integer_value(value).to_int64()
+  }
+  storage_inventory_count(value)
+}
+
+///|
 /// Returns the capacity-source rows supplied on this volume, without reading providers.
 pub fn Volume::capacity_sources(
   self : Volume,

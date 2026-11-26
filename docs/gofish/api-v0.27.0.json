@@ -1199,6 +1199,11 @@
       "review": "../INVENTORY.md",
       "scope": "Storage.Controllers discovery on a shelf without volumes, with ordered readable controllers and a member-level 404"
     },
+    "storage-array-counts": {
+      "summary": "PUBLIC-EVIDENCE.md#reported-storage-array-counts",
+      "review": "../INVENTORY.md",
+      "scope": "Saved Drives, Redundancy and legacy StorageControllers count annotations on Storage"
+    },
     "readonly-236": {
       "summary": "PUBLIC-EVIDENCE.md#embedded-storage-controller-inventory",
       "review": "../INVENTORY.md",
@@ -1613,8 +1618,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9011,
-      "P": 2569
+      "U": 9008,
+      "P": 2572
     }
   },
   "files": [
@@ -11921,7 +11926,7 @@
       {"kind": "field", "name": "Storage.AutoVolumeCreate", "signature": "AutoVolumeCreate", "line": 173, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Storage.BlockSecurityIDPolicy", "signature": "bool", "line": 181, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Storage.ConfigurationLock", "signature": "ConfigurationLock", "line": 189, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Storage.DrivesCount", "signature": "int `json:\"Drives@odata.count\"`", "line": 213, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Storage.DrivesCount", "signature": "int `json:\"Drives@odata.count\"`", "line": 213, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Storage::drives_count", "evidence": "storage-array-counts"},
       {"kind": "field", "name": "Storage.EncryptionMode", "signature": "EncryptionMode", "line": 217, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "embed", "name": "Storage.Entity", "signature": "Entity", "line": 168, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "Storage.HotspareActivationPolicy", "signature": "HotspareActivationPolicy", "line": 234, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -11933,10 +11938,10 @@
       {"kind": "field", "name": "Storage.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 268, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Storage.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 272, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Storage.RawData", "signature": "[]byte", "line": 352, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Storage.RedundancyCount", "signature": "int `json:\"Redundancy@odata.count\"`", "line": 277, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Storage.RedundancyCount", "signature": "int `json:\"Redundancy@odata.count\"`", "line": 277, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Storage::redundancy_count", "evidence": "storage-array-counts"},
       {"kind": "field", "name": "Storage.Status", "signature": "Status", "line": 279, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Storage.status"},
       {"kind": "field", "name": "Storage.StorageControllers", "signature": "[]StorageController", "line": 286, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Storage::embedded_controllers", "evidence": "readonly-236"},
-      {"kind": "field", "name": "Storage.StorageControllersCount", "signature": "int `json:\"StorageControllers@odata.count\"`", "line": 288, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Storage.StorageControllersCount", "signature": "int `json:\"StorageControllers@odata.count\"`", "line": 288, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Storage::embedded_controllers_count", "evidence": "storage-array-counts"},
       {"kind": "field", "name": "Storage.TargetConfigurationLockLevel", "signature": "TargetConfigurationLockLevel", "line": 311, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "StorageResetToDefaultsType", "signature": "string", "line": 130, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "StorageStorageController", "signature": "struct", "line": 975, "state": "U", "acceptance": "A-API,A-DATA"},

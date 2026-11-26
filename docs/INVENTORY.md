@@ -863,6 +863,16 @@ slots and the distinction between a missing, null or empty array. It performs no
 可读控制器按声明顺序保留，单项错误按 URI 返回。
 旧数组用 `storage.embedded_controllers()` 就地读取，保留行顺序、局部 `MemberId`、型号和固件原文。
 
+On a saved Storage resource, `drives_count()`, `redundancy_count()`, and
+`embedded_controllers_count()` read the top-level `Drives@odata.count`,
+`Redundancy@odata.count`, and legacy `StorageControllers@odata.count`
+annotations. Each returns `Field[Int64]`. An explicit zero, null and omission
+stay distinct. Only the selected Storage record is needed.
+
+```sh
+moon run examples/hardware --frozen --target native -- --storage-counts-demo
+```
+
 On an individual controller, `controller.identifiers()` returns its ordered
 durable names and formats. `controller.location()` reads two fields from its
 own `Location`: `PartLocation.ServiceLabel` and `PartLocationContext`.

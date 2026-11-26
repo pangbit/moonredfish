@@ -4393,6 +4393,22 @@ moon test storage_embedded_controllers_wbtest.mbt --frozen --target native --den
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestEmbeddedStorageControllers$' .
 ```
 
+## Reported Storage array counts
+
+The [synthetic Storage record](../../tools/fixtures/controller-inventory.json)
+reports seven drives, zero redundancy entries and five embedded controllers.
+Its saved arrays contain one drive link and one embedded controller. A separate
+modern controller collection contains two members. The demo reads only the
+owner record. The tests cover exact signed 64-bit integer tokens above 2^53,
+independent annotations and absent values. GoFish v0.27.0 uses Go integers and
+decodes missing or null counts to zero. MoonRedfish preserves their presence.
+[DMTF Storage v1.21.0](https://redfish.dmtf.org/schemas/v1/Storage.v1_21_0.json)
+
+```sh
+moon test storage_embedded_controllers_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestSavedStorageArrayCounts$' .
+```
+
 ## Chassis drive discovery
 
 The saved [chassis-only archive](../../tools/fixtures/chassis-drives.json) declares

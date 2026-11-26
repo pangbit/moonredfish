@@ -11,6 +11,24 @@ pub fn Resource::storage(self : Resource) -> Storage raise RedfishError {
 }
 
 ///|
+/// Reads the Drives@odata.count annotation on this saved Storage resource.
+pub fn Storage::drives_count(self : Storage) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "Drives@odata.count", exact_storage_inventory_count)
+}
+
+///|
+/// Reads the Redundancy@odata.count annotation on this saved Storage resource.
+pub fn Storage::redundancy_count(self : Storage) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "Redundancy@odata.count", exact_storage_inventory_count)
+}
+
+///|
+/// Reads the StorageControllers@odata.count annotation on this saved Storage resource.
+pub fn Storage::embedded_controllers_count(self : Storage) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "StorageControllers@odata.count", exact_storage_inventory_count)
+}
+
+///|
 /// One controller entry embedded in a Storage resource. MemberId is local to that array.
 pub struct EmbeddedStorageController {
   member_id : Field[String]

@@ -78,3 +78,31 @@ async test "embedded and linked controller declarations can coexist" {
   assert_eq(unit.resource.uri, linked_uri)
   assert_eq(requests, [modules, linked_uri])
 }
+
+///|
+test "saved Storage annotations retain exact counts independently of inventory" {
+  let uri = "/redfish/v1/Storage/shelf"
+  let counts = parse_resource(uri, @json.parse(
+    (
+      #|{"Drives":[],"Drives@odata.count":9007199254740993,"Redundancy@odata.count":0,
+      #| "StorageControllers":[{"MemberId":"one"}],"StorageControllers@odata.count":9223372036854775807,
+      #| "Controllers":{"@odata.id":"/redfish/v1/Storage/shelf/Controllers"},"Status":{"Health":"Warning"}}
+    ),
+    preserve_number_repr=true,
+  )).storage()
+  assert_true(counts.drives_count() is Value(9007199254740993L))
+  assert_true(counts.redundancy_count() is Value(0L))
+  assert_true(counts.embedded_controllers_count() is Value(9223372036854775807L))
+  let other = parse_resource(uri, {
+    "Drives": [], "Redundancy": [], "StorageControllers": [{ "MemberId": "one" }],
+    "Links": { "Drives@odata.count": 2 }, "Controllers@odata.count": 3,
+    "Controllers": { "@odata.id": "/redfish/v1/Storage/shelf/Controllers" }, "Status": { "Health": "OK" },
+  }).storage()
+  assert_true(other.drives_count() is Missing && other.redundancy_count() is Missing)
+  assert_true(other.embedded_controllers_count() is Missing)
+  let unset = parse_resource(uri, {
+    "Drives@odata.count": null, "Redundancy@odata.count": null, "StorageControllers@odata.count": null,
+  }).storage()
+  assert_true(unset.drives_count() is Null && unset.redundancy_count() is Null)
+  assert_true(unset.embedded_controllers_count() is Null)
+}

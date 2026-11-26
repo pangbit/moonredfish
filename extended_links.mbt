@@ -26,12 +26,7 @@ pub async fn SystemInfo::storage(
 pub fn ChassisInfo::linked_drives_count(
   self : ChassisInfo,
 ) -> Field[Int64] raise RedfishError {
-  nested_field(self.resource.json, "Links", "Drives@odata.count", value => {
-    if value is Number(_, repr=None) {
-      return safe_integer_value(value).to_int64()
-    }
-    storage_inventory_count(value)
-  })
+  nested_field(self.resource.json, "Links", "Drives@odata.count", exact_storage_inventory_count)
 }
 
 ///|

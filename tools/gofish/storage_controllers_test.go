@@ -12,10 +12,8 @@ import (
 	"github.com/stmcginnis/gofish/schemas"
 )
 
-func TestReportedControllerInventory(t *testing.T) {
-	const array = "/redfish/v1/Storage/array"
-	const volumeURI = array + "/Volumes/V1"
-	const controls = array + "/Controllers/"
+func savedControllerInventory(t *testing.T) map[string]json.RawMessage {
+	t.Helper()
 	data, err := os.ReadFile("../fixtures/controller-inventory.json")
 	if err != nil {
 		t.Fatal(err)
@@ -24,8 +22,15 @@ func TestReportedControllerInventory(t *testing.T) {
 	if err := json.Unmarshal(data, &saved); err != nil {
 		t.Fatal(err)
 	}
+	return saved.Resources
+}
+
+func TestReportedControllerInventory(t *testing.T) {
+	const array = "/redfish/v1/Storage/array"
+	const volumeURI = array + "/Volumes/V1"
+	const controls = array + "/Controllers/"
 	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
-	for uri, body := range saved.Resources {
+	for uri, body := range savedControllerInventory(t) {
 		f.routes[uri] = driveVolumeReply(200, string(body))
 	}
 	volume, err := schemas.GetVolume(f, volumeURI)
@@ -118,5 +123,26 @@ func TestEmbeddedStorageControllers(t *testing.T) {
 	linked, err := s.Controllers()
 	if err != nil || linked != nil || !slices.Equal(f.calls, []string{shelf}) {
 		t.Fatalf("unexpected linked controllers or requests: %v, %v, %v", linked, err, f.calls)
+	}
+}
+
+func TestSavedStorageArrayCounts(t *testing.T) {
+	saved := savedControllerInventory(t)
+	for _, tc := range []struct {
+		body json.RawMessage
+		want [3]int
+	}{
+		{saved["/redfish/v1/Storage/count-demo"], [3]int{7, 0, 5}},
+		{json.RawMessage(`{"Drives":[],"Drives@odata.count":9007199254740993,"Redundancy@odata.count":0,"StorageControllers@odata.count":9223372036854775807}`), [3]int{9007199254740993, 0, 9223372036854775807}},
+		{json.RawMessage(`{"Drives@odata.count":0,"Redundancy@odata.count":9007199254740993,"StorageControllers@odata.count":null}`), [3]int{0, 9007199254740993, 0}},
+		{json.RawMessage(`{"Drives@odata.count":null,"Status":{"Health":"OK"},"StorageControllers":[{"MemberId":"one"}],"Controllers@odata.count":3}`), [3]int{}},
+	} {
+		var s schemas.Storage
+		if err := json.Unmarshal(tc.body, &s); err != nil {
+			t.Fatal(err)
+		}
+		if got := [3]int{s.DrivesCount, s.RedundancyCount, s.StorageControllersCount}; got != tc.want {
+			t.Errorf("reported Storage counts: got %v, want %v", got, tc.want)
+		}
 	}
 }

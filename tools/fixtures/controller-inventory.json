@@ -5,6 +5,17 @@
       "Id": "shelf",
       "Location": { "PartLocationContext": "Room 4", "PartLocation": { "ServiceLabel": "RACK-4" } }
     },
+    "/redfish/v1/Storage/count-demo": {
+      "@odata.type": "#Storage.v1_21_0.Storage",
+      "Id": "count-demo",
+      "Drives": [{ "@odata.id": "/redfish/v1/Drives/not-captured" }],
+      "Drives@odata.count": 7,
+      "Redundancy@odata.count": 0,
+      "StorageControllers": [{ "MemberId": "01" }],
+      "StorageControllers@odata.count": 5,
+      "Controllers": { "@odata.id": "/redfish/v1/Storage/array/Controllers" },
+      "Status": { "Health": "Warning" }
+    },
     "/redfish/v1/Storage/array": {
       "Id": "array",
       "Controllers": { "@odata.id": "/redfish/v1/Storage/array/Controllers" },
