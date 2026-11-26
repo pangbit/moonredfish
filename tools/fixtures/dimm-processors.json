@@ -1,6 +1,22 @@
 {
   "service": "synthetic-dimm-processors",
   "resources": {
+    "/redfish/v1/Chassis/enclosure/NetworkAdapters/io": {
+      "Id": "io", "Controllers": [{ "FirmwarePackageVersion": "demo" }],
+      "Processors": { "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/io/Offload" }
+    },
+    "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic": {
+      "Id": "basic", "Controllers": [{ "FirmwarePackageVersion": "demo" }]
+    },
+    "/redfish/v1/Chassis/enclosure/NetworkAdapters/io/Offload": {
+      "Members": [{ "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/io/Offload/Z" }, { "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/io/Offload/M" }],
+      "Members@odata.nextLink": "/redfish/v1/Chassis/enclosure/NetworkAdapters/io/Offload?$skip=2"
+    },
+    "/redfish/v1/Chassis/enclosure/NetworkAdapters/io/Offload?$skip=2": {
+      "Members": [{ "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/io/Offload/A" }]
+    },
+    "/redfish/v1/Chassis/enclosure/NetworkAdapters/io/Offload/Z": { "Id": "Z", "Model": "Packet engine" },
+    "/redfish/v1/Chassis/enclosure/NetworkAdapters/io/Offload/A": { "Id": "A", "Model": "Flow engine" },
     "/redfish/v1/Systems/node-4": {
       "Id": "node-4", "Memory": { "@odata.id": "/redfish/v1/Systems/node-4/Memory" },
       "Processors": { "@odata.id": "/redfish/v1/Systems/node-4/Processors" }

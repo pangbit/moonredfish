@@ -719,6 +719,21 @@ moon test system_processors_wbtest.mbt --frozen --target native --deny-warn
 (cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestDIMMProcessors$' .)
 ```
 
+## Offload processors declared by a network adapter
+
+GoFish v0.27.0 reads the adapter's top-level `Processors` collection. In the
+[shared DIMM and adapter inventory](../../tools/fixtures/dimm-processors.json),
+the adapter advertises `Offload`. Page one declares Z and M, and page two
+declares A. Both SDKs retain Z and A in order and record a 404 for M. A second
+adapter reports the same controller firmware but omits the collection and
+issues no processor reads. The system and DIMM have separate CPU declarations.
+[GoFish NetworkAdapter.Processors](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/networkadapter.go#L273-L278)
+
+```sh
+moon test system_processors_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^Test(DIMM|NetworkAdapter)Processors$' .)
+```
+
 ## Reported DIMM and processor locations
 
 The [system inventory fixture](../../system_processors_wbtest.mbt) walks one tagged

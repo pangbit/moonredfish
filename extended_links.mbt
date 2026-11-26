@@ -235,6 +235,16 @@ pub async fn NetworkAdapter::ports(
 }
 
 ///|
+/// Reads the offload processors in this adapter's declared Processors collection.
+pub async fn NetworkAdapter::processors(
+  self : NetworkAdapter,
+  client : Client,
+) -> TypedCollection[Processor] {
+  let path = self.resource.link("Processors").unwrap_or("")
+  client.get_collection_objects(path, Resource::processor)
+}
+
+///|
 /// Follows ComputerSystem, Chassis or Manager.LogServices within one bounded collection operation.
 pub async fn Client::log_services(
   self : Client,

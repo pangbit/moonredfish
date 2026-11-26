@@ -1879,6 +1879,7 @@ pub fn NetworkAdapter::location(Self) -> Field[ComponentLocation] raise RedfishE
 pub async fn NetworkAdapter::metrics(Self, Client) -> Field[NetworkAdapterMetrics]
 pub async fn NetworkAdapter::network_device_functions(Self, Client) -> TypedCollection[NetworkDeviceFunction]
 pub async fn NetworkAdapter::ports(Self, Client) -> TypedCollection[Port]
+pub async fn NetworkAdapter::processors(Self, Client) -> TypedCollection[Processor]
 
 pub struct NetworkAdapterMetrics {
   resource : Resource

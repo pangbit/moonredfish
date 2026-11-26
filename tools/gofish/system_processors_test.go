@@ -142,9 +142,8 @@ func TestSystemCPUAndDIMMInventory(t *testing.T) {
 	}
 }
 
-func TestDIMMProcessors(t *testing.T) {
-	const node = "/redfish/v1/Systems/node-4"
-	const cpu = node + "/Processors/"
+func savedProcessorFixture(t *testing.T) *driveVolumeFixture {
+	t.Helper()
 	data, err := os.ReadFile("../fixtures/dimm-processors.json")
 	if err != nil {
 		t.Fatal(err)
@@ -157,6 +156,13 @@ func TestDIMMProcessors(t *testing.T) {
 	for uri, body := range saved.Resources {
 		f.routes[uri] = driveVolumeReply(200, string(body))
 	}
+	return f
+}
+
+func TestDIMMProcessors(t *testing.T) {
+	const node = "/redfish/v1/Systems/node-4"
+	const cpu = node + "/Processors/"
+	f := savedProcessorFixture(t)
 	f.routes[cpu+"5"] = driveVolumeReply(404, "{}")
 	b, err := schemas.GetMemory(f, node+"/Memory/B")
 	if err != nil {
@@ -178,6 +184,38 @@ func TestDIMMProcessors(t *testing.T) {
 		t.Fatalf("DIMM without links returned %v, %v", extra, err)
 	}
 	want := []string{node + "/Memory/A", node + "/Memory/B", cpu + "2", cpu + "5", cpu + "7"}
+	slices.Sort(f.calls)
+	if !slices.Equal(f.calls, want) {
+		t.Fatalf("requests = %v, want %v", f.calls, want)
+	}
+}
+
+func TestNetworkAdapterProcessors(t *testing.T) {
+	const adapters = "/redfish/v1/Chassis/enclosure/NetworkAdapters"
+	const page = adapters + "/io/Offload"
+	f := savedProcessorFixture(t)
+	f.routes[page+"/M"] = driveVolumeReply(404, "{}")
+	adapter, err := schemas.GetNetworkAdapter(f, adapters+"/io")
+	if err != nil {
+		t.Fatal(err)
+	}
+	items, err := adapter.Processors()
+	var partial *schemas.CollectionError
+	if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[page+"/M"]) != http.StatusNotFound {
+		t.Fatalf("expected one 404 for engine M, got %v", err)
+	}
+	if len(items) != 2 || items[0].ID != "Z" || items[0].Model != "Packet engine" || items[1].ID != "A" || items[1].Model != "Flow engine" {
+		t.Fatalf("unexpected readable engines: %v", items)
+	}
+	basic, err := schemas.GetNetworkAdapter(f, adapters+"/basic")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if extra, err := basic.Processors(); extra != nil || err != nil {
+		t.Fatalf("adapter without a declaration returned %v, %v", extra, err)
+	}
+	want := []string{adapters + "/io", page, page + "?$skip=2", page + "/Z", page + "/M", page + "/A", adapters + "/basic"}
+	slices.Sort(want)
 	slices.Sort(f.calls)
 	if !slices.Equal(f.calls, want) {
 		t.Fatalf("requests = %v, want %v", f.calls, want)

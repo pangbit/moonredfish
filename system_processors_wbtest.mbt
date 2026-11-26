@@ -154,6 +154,54 @@ async test "null and empty DIMM processor declarations make no requests" {
 }
 
 ///|
+async test "adapter processor inventory follows only its declared collection" {
+  let adapter = "/redfish/v1/Chassis/enclosure/NetworkAdapters/io"
+  let page = adapter + "/Offload"
+  let next = page + "?$skip=2"
+  let link = (uri : String) => ({ "@odata.id": @json.to_json(uri) } : Json)
+  let first : Json = {
+    "Members": [link(page + "/Z"), link(page + "/M")],
+    "Members@odata.nextLink": @json.to_json(next),
+  }
+  let second : Json = { "Members": [link(page + "/A")] }
+  let calls = []
+  let client = drive_volume_fixture(
+    Map([
+      (page, (200, first.stringify())),
+      (next, (200, second.stringify())),
+      (page + "/Z", (200, "{\"Id\":\"Z\"}")),
+      (page + "/M", (404, "{}")),
+      (page + "/A", (200, "{\"Id\":\"A\"}")),
+    ]),
+    calls,
+  )
+  let controllers : Json = [{ "FirmwarePackageVersion": "demo" }]
+  let undeclared : Array[Json] = [
+    { "Controllers": controllers },
+    { "Processors": null, "Controllers": controllers },
+  ]
+  for body in undeclared {
+    let result = parse_resource(adapter, body)
+      .network_adapter()
+      .processors(client)
+    assert_true(result.items is Null && result.failures.is_empty())
+  }
+  assert_true(calls.is_empty())
+  let nic = parse_resource(adapter, {
+    "Processors": link(page),
+    "Controllers": controllers,
+  }).network_adapter()
+  let result = nic.processors(client)
+  guard result.items is Value([z, a]) else { fail("expected two processors") }
+  assert_eq([z.resource.uri, a.resource.uri], [page + "/Z", page + "/A"])
+  assert_true(
+    result.failures.length() == 1 &&
+    result.failures.get(page + "/M") is Some(HttpStatus(404)),
+  )
+  assert_eq(calls, [page, next, page + "/Z", page + "/M", page + "/A"])
+}
+
+///|
 async test "strict processor navigation stops at the unreadable advertised CPU" {
   let node = "/redfish/v1/Systems/node-4"
   let page = node + "/Processors"

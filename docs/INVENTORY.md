@@ -2277,6 +2277,13 @@ readable processors and `failures` for individual URIs. A DIMM with no declared
 targets produces no processor requests, even when its socket and the system's
 processor collection are known. [DIMM relationship comparison](gofish/PUBLIC-EVIDENCE.md#processors-declared-by-a-dimm)
 
+For a network adapter, call `adapter.processors(client)` to inventory the
+offload processors in its top-level `Processors` collection. Readable members
+keep collection order across pages. Check `failures` for any missing members.
+An adapter that omits the link issues no processor requests, even when the
+system lists CPUs or the adapter reports controllers.
+[Adapter relationship comparison](gofish/PUBLIC-EVIDENCE.md#offload-processors-declared-by-a-network-adapter)
+
 The [runnable example](../system_compute_example_wbtest.mbt) prints the model
 and total cores of processors reporting `ProcessorType` as `CPU`, followed
 by each DIMM's location and capacity in MiB. The processor collection also
