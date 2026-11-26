@@ -165,6 +165,22 @@ pub struct PowerSupply {
 }
 
 ///|
+/// Reported condition of the standalone supply's input line.
+pub fn PowerSupply::line_input_status(self : PowerSupply) -> Field[String] raise RedfishError {
+  guard self.resource is Some(supply) else { return Missing }
+  read_field(supply.json, "LineInputStatus", string_value)
+}
+
+///|
+/// Reported nominal output category for a single-line infrastructure supply.
+pub fn PowerSupply::output_nominal_voltage_type(
+  self : PowerSupply,
+) -> Field[String] raise RedfishError {
+  guard self.resource is Some(supply) else { return Missing }
+  read_field(supply.json, "OutputNominalVoltageType", string_value)
+}
+
+///|
 fn PowerSupply::embedded_measurement(
   self : PowerSupply,
   key : String,

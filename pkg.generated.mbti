@@ -2403,9 +2403,11 @@ pub async fn PowerSupply::assembly(Self, Client) -> Field[Assembly]
 pub fn PowerSupply::efficiency_percent(Self) -> Field[Double] raise RedfishError
 pub fn PowerSupply::efficiency_ratings(Self) -> Field[Array[Field[PowerSupplyEfficiencyRating]]] raise RedfishError
 pub fn PowerSupply::legacy_input_ranges(Self) -> Field[Array[Field[LegacyPowerInputRange]]] raise RedfishError
+pub fn PowerSupply::line_input_status(Self) -> Field[String] raise RedfishError
 pub fn PowerSupply::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub async fn PowerSupply::metrics(Self, Client) -> Field[PowerSupplyMetrics]
 pub fn PowerSupply::modern_input_ranges(Self) -> Field[Array[Field[ModernPowerInputRange]]] raise RedfishError
+pub fn PowerSupply::output_nominal_voltage_type(Self) -> Field[String] raise RedfishError
 pub fn PowerSupply::output_rails(Self) -> Field[Array[Field[PowerSupplyOutputRail]]] raise RedfishError
 pub fn PowerSupply::power_input_watts(Self) -> Field[Double] raise RedfishError
 pub fn PowerSupply::power_output_watts(Self) -> Field[Double] raise RedfishError

@@ -122,6 +122,11 @@
         { "NominalVoltageType": "AC100To127V", "CapacityWatts": 700 }
       ]
     },
+    "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/rectifier": {
+      "Id": "rectifier", "Name": "Synthetic modular rectifier", "PowerSupplyType": "AC",
+      "LineInputStatus": "Normal", "InputNominalVoltageType": "AC200To240V",
+      "OutputNominalVoltageType": "DC48V"
+    },
     "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2/Telemetry/sample": {
       "Id": "sample",
       "OutputPowerWatts": { "Reading": 62.75 },

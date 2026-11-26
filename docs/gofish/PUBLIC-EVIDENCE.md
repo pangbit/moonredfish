@@ -659,6 +659,15 @@ moon test power_supply_inventory_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestReported(PowerSupplyInput(s|Ranges)|LegacyPowerMeasurements)$' .
 ```
 
+## Standalone power supply line properties
+
+`LineInputStatus` (v1.3+) reports the condition of the incoming line. `OutputNominalVoltageType` (v1.5+) describes the single output of a power supply intended to feed other power infrastructure. A modular rectifier is one example. Both fields are nullable. The [saved rectifier](../../tools/fixtures/power-cooling-locations.json) reports Normal, a detected AC200To240V input and a DC48V output. Supply 2 declares three output rails and omits both line properties. Fixed GoFish uses string-backed enum types, which preserve future spellings and return empty strings for omitted fields. MoonRedfish preserves missing and null independently. [DMTF PowerSupply v1.6.0](https://redfish.dmtf.org/schemas/v1/PowerSupply.v1_6_0.json) · [GoFish v0.27.0](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powersupply.go#L80-L132)
+
+```sh
+moon test power_supply_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStandaloneSupplyLineProperties$' .
+```
+
 ## Power supply output rail indices
 
 A standalone supply declares each output rail's nominal voltage and physical context. Producers order the rails by ascending nominal voltage. The associated current, power and voltage excerpts use those same array positions. The reader preserves the order in the archive, including unavailable slots and unmatched tails. [PowerSupply v1.6.0](https://redfish.dmtf.org/schemas/v1/PowerSupply.v1_6_0.json) · [PowerSupplyMetrics v1.1.2](https://redfish.dmtf.org/schemas/v1/PowerSupplyMetrics.v1_1_2.json)

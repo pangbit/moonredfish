@@ -156,6 +156,36 @@ func TestDeclaredSupplyEfficiencyRatings(t *testing.T) {
 	}
 }
 
+func TestStandaloneSupplyLineProperties(t *testing.T) {
+	const base = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	rectifier, err := schemas.GetPowerSupplyUnit(f, base+"rectifier")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rectifier.LineInputStatus != schemas.NormalLineStatus || rectifier.InputNominalVoltageType != "AC200To240V" ||
+		rectifier.OutputNominalVoltageType != "DC48V" || len(rectifier.OutputRails) != 0 {
+		t.Fatal("unexpected rectifier input condition or nominal category")
+	}
+	rails, err := schemas.GetPowerSupplyUnit(f, base+"2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rails.LineInputStatus != "" || rails.OutputNominalVoltageType != "" || len(rails.OutputRails) != 3 {
+		t.Fatal("unexpected line properties on the multi-rail supply")
+	}
+	var future schemas.PowerSupplyUnit
+	if err := json.Unmarshal([]byte(`{"LineInputStatus":"FutureCondition","OutputNominalVoltageType":"FutureOutput"}`), &future); err != nil {
+		t.Fatal(err)
+	}
+	if future.LineInputStatus != "FutureCondition" || future.OutputNominalVoltageType != "FutureOutput" {
+		t.Fatal("unknown line property text changed")
+	}
+	if !slices.Equal(f.calls, []string{base + "rectifier", base + "2"}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestChassisPowerSupplyInventory(t *testing.T) {
 	const chassis = "/redfish/v1/Chassis/rack"
 	const subsystem = chassis + "/PowerSubsystem"

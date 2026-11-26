@@ -221,6 +221,9 @@ async fn offline_power_input(path : String, form : String, uri : String) -> Unit
       println(
         "modern supply=\{quoted_field_text(supply.id)} | supply type=\{quoted_field_text(supply.power_supply_type)} | detected nominal input category=\{quoted_field_text(supply.input_nominal_voltage_type)}",
       )
+      println(
+        "    line input status=\{quoted_field_text(supply.line_input_status())} | single-line nominal output category=\{quoted_field_text(supply.output_nominal_voltage_type())} | declared output rail entries=\{count(supply.output_rails())}",
+      )
       print_supply_service_info(supply)
       print_supply_rows("input range", supply.modern_input_ranges(), row =>
         "nominal voltage category=\{quoted_field_text(row.nominal_voltage_type)} | rated capacity (W)=\{field_text(row.capacity_watts)}",

@@ -250,6 +250,35 @@ test "standalone supply efficiency ratings preserve declared pairs and availabil
 }
 
 ///|
+test "standalone supply describes its input condition and single output independently" {
+  let uri = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/rectifier"
+  let saved = parse_resource(uri, {
+    "LineInputStatus": "Normal",
+    "InputNominalVoltageType": "AC200To240V",
+    "OutputNominalVoltageType": "DC48V",
+  }).power_supply()
+  assert_true(saved.line_input_status() is Value("Normal"))
+  assert_true(saved.input_nominal_voltage_type is Value("AC200To240V"))
+  assert_true(saved.output_nominal_voltage_type() is Value("DC48V"))
+  assert_true(saved.output_rails() is Missing)
+
+  let future = parse_resource(uri, {
+    "LineInputStatus": "FutureCondition", "OutputNominalVoltageType": "FutureOutput",
+  }).power_supply()
+  assert_true(future.line_input_status() is Value("FutureCondition"))
+  assert_true(future.output_nominal_voltage_type() is Value("FutureOutput"))
+  let rails = parse_resource(uri, {
+    "LineInputStatus": null, "InputNominalVoltageType": "AC200To240V",
+    "OutputRails": [{ "NominalVoltage": 48 }],
+  }).power_supply()
+  assert_true(rails.line_input_status() is Null && rails.output_nominal_voltage_type() is Missing)
+  let sparse = parse_resource(uri, { "OutputNominalVoltageType": null }).power_supply()
+  assert_true(sparse.line_input_status() is Missing && sparse.output_nominal_voltage_type() is Null)
+  let legacy = parse_powersupply(saved.json, None)
+  assert_true(legacy.line_input_status() is Missing && legacy.output_nominal_voltage_type() is Missing)
+}
+
+///|
 test "embedded and standalone input ranges keep their wire shape and declaration order" {
   let power = parse_resource("/redfish/v1/Chassis/rack/Power", {
     "PowerSupplies": [{
