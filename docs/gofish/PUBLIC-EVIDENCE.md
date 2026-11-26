@@ -737,6 +737,22 @@ moon test memory_domain_wbtest.mbt --frozen --target native --deny-warn
 (cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^Test(SystemMemoryDomains|DomainMemoryChunks)$' .)
 ```
 
+## Saved memory chunk interleave entries
+
+The [saved chunk](../../tools/fixtures/system-memory-domains.json) declares DIMM 2
+with a 2048 MiB region, then DIMM 1 with a 1024 MiB region. The public SDK
+returns both declarations in order, including DIMM 2 whose resource body is
+absent from the archive. The chunk's own size remains unreported. The
+[GoFish comparison](../../tools/gofish/system_memory_domains_test.go) reads
+the typed `InterleaveSets[].SizeMiB` and applies GoFish's `Link` decoder to the
+`Memory` declarations in the saved payload. Its sole request reads the chunk.
+[GoFish interleave decoding and navigation](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/memorychunks.go#L178-L220)
+
+```sh
+moon test memory_domain_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestChunkInterleaveSets$' .)
+```
+
 ## Processors declared by a DIMM
 
 GoFish v0.27.0 decodes `Memory.Links.Processors` and reads each declared URI as

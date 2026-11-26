@@ -2281,6 +2281,12 @@ To inspect one domain's chunks, call `domain.memory_chunks(client)`. Read
 `result.failures` for member errors. A domain total or an interleave set size
 cannot supply a missing chunk size. [Chunk comparison](gofish/PUBLIC-EVIDENCE.md#memory-chunks-declared-by-a-domain)
 
+Use `chunk.interleave_sets()` to inspect the saved entries in declaration order.
+Each entry exposes `memory_uri` from `Memory.@odata.id` and `size_mib` from
+that region's `SizeMiB`. Reading the entries requires no client and performs
+no DIMM requests. The chunk's own `size_mib` remains independently available.
+[Interleave entry comparison](gofish/PUBLIC-EVIDENCE.md#saved-memory-chunk-interleave-entries)
+
 For an individual DIMM, `dimm.processor_uris()` returns its declared
 `Links.Processors` in order and distinguishes omission, null and an empty array.
 `dimm.processors(client)` reads those processors one hop. Inspect `items` for

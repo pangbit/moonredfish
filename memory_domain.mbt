@@ -44,6 +44,30 @@ pub fn Resource::memory_chunk(
 }
 
 ///|
+/// An interleave entry's declared DIMM URI and its reported region size in MiB.
+pub struct MemoryInterleaveSet {
+  memory_uri : Field[String]
+  size_mib : Field[Int64]
+}
+
+///|
+/// Reads InterleaveSets in declaration order from this saved chunk.
+pub fn MemoryChunk::interleave_sets(
+  self : MemoryChunk,
+) -> Field[Array[Field[MemoryInterleaveSet]]] raise RedfishError {
+  read_array(self.resource.json, "InterleaveSets", item => {
+    match item {
+      Null => Null
+      row =>
+        Value({
+          memory_uri: read_field(row, "Memory", link_uri),
+          size_mib: read_field(row, "SizeMiB", model_integer),
+        })
+    }
+  })
+}
+
+///|
 /// Reads this domain's declared MemoryChunks collection, retaining per-URI failures.
 pub async fn MemoryDomain::memory_chunks(
   self : MemoryDomain,

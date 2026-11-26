@@ -41,6 +41,7 @@ async test "domain and chunk inventory each follow one declared collection and r
         {
           "Id": "low",
           "InterleaveSets": [
+            { "Memory": link(system + "/Memory/2"), "SizeMiB": 2048 },
             { "Memory": link(system + "/Memory/1"), "SizeMiB": 1024 },
           ],
         },
@@ -86,6 +87,16 @@ async test "domain and chunk inventory each follow one declared collection and r
   )
   assert_eq(seen, [chunks, chunk_page, high, offline, low])
   seen.clear()
+  guard l.interleave_sets() is Value([Value(first_set), Value(second_set)]) else {
+    fail("expected two reported interleave entries")
+  }
+  assert_eq(first_set.memory_uri.value(), Some(system + "/Memory/2"))
+  assert_eq(second_set.memory_uri.value(), Some(system + "/Memory/1"))
+  assert_true(
+    first_set.size_mib is Value(2048L) && second_set.size_mib is Value(1024L),
+  )
+  assert_true(l.size_mib is Missing && h.interleave_sets() is Missing)
+  assert_true(seen.is_empty())
   let none = a.memory_chunks(client)
   assert_true(none.items is Null && none.failures.is_empty())
   assert_true(seen.is_empty())
@@ -120,4 +131,31 @@ test "memory chunk capacity preserves explicit zero and null" {
   let zero = parse_resource(path, { "MemoryChunkSizeMiB": 0 }).memory_chunk()
   let null_size = parse_resource(path, { "MemoryChunkSizeMiB": null }).memory_chunk()
   assert_true(zero.size_mib is Value(0L) && null_size.size_mib is Null)
+}
+
+///|
+test "interleave entries distinguish missing, null, empty and zero declarations" {
+  let uri = "/redfish/v1/Systems/host/Domains/B/Chunks/low"
+  fn parse(
+    body : Json,
+  ) -> Field[Array[Field[MemoryInterleaveSet]]] raise RedfishError {
+    parse_resource(uri, body).memory_chunk().interleave_sets()
+  }
+  assert_true(parse({}) is Missing)
+  assert_true(parse({ "InterleaveSets": null }) is Null)
+  assert_true(parse({ "InterleaveSets": [] }) is Value([]))
+  guard parse({
+      "InterleaveSets": [
+        null,
+        {},
+        { "Memory": null, "SizeMiB": 0 },
+        { "SizeMiB": null },
+      ],
+    })
+    is Value([Null, Value(empty), Value(zero), Value(unreported)]) else {
+    fail("expected four entries in order")
+  }
+  assert_true(empty.memory_uri is Missing && empty.size_mib is Missing)
+  assert_true(zero.memory_uri is Null && zero.size_mib is Value(0L))
+  assert_true(unreported.memory_uri is Missing && unreported.size_mib is Null)
 }

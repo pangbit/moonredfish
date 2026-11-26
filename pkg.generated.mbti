@@ -1740,12 +1740,18 @@ pub struct MemoryChunk {
   resource : Resource
   size_mib : Field[Int64]
 }
+pub fn MemoryChunk::interleave_sets(Self) -> Field[Array[Field[MemoryInterleaveSet]]] raise RedfishError
 
 pub struct MemoryDomain {
   resource : Resource
   memory_size_mib : Field[Int64]
 }
 pub async fn MemoryDomain::memory_chunks(Self, Client) -> TypedCollection[MemoryChunk]
+
+pub struct MemoryInterleaveSet {
+  memory_uri : Field[String]
+  size_mib : Field[Int64]
+}
 
 pub struct MemoryMetrics {
   resource : Resource

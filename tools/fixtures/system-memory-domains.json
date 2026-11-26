@@ -50,10 +50,10 @@
     },
     "/redfish/v1/Systems/host/Domains/B/Chunks/low": {
       "Id": "low",
-      "InterleaveSets": [{
-        "Memory": {"@odata.id": "/redfish/v1/Systems/host/Memory/1"},
-        "SizeMiB": 1024
-      }]
+      "InterleaveSets": [
+        {"Memory": {"@odata.id": "/redfish/v1/Systems/host/Memory/2"}, "SizeMiB": 2048},
+        {"Memory": {"@odata.id": "/redfish/v1/Systems/host/Memory/1"}, "SizeMiB": 1024}
+      ]
     },
     "/redfish/v1/Systems/host/Domains/A": {
       "Id": "A",

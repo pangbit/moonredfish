@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 	"slices"
@@ -44,6 +45,41 @@ func TestSystemMemoryDomains(t *testing.T) {
 	slices.Sort(f.calls)
 	if !slices.Equal(f.calls, want) {
 		t.Fatalf("requests = %v, want %v", f.calls, want)
+	}
+}
+
+func TestChunkInterleaveSets(t *testing.T) {
+	const chunkPath = "/redfish/v1/Systems/host/Domains/B/Chunks/low"
+	f := savedComputeFixture(t, "system-memory-domains")
+	chunk, err := schemas.GetMemoryChunks(f, chunkPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The public Memory method fetches a DIMM. Decode the saved link with
+	// the same GoFish Link decoder to compare declarations without that GET.
+	var saved struct {
+		InterleaveSets []struct{ Memory schemas.Link }
+	}
+	if err := json.Unmarshal(chunk.RawData, &saved); err != nil {
+		t.Fatal(err)
+	}
+	want := []struct {
+		uri string
+		mib int
+	}{
+		{"/redfish/v1/Systems/host/Memory/2", 2048},
+		{"/redfish/v1/Systems/host/Memory/1", 1024},
+	}
+	if len(chunk.InterleaveSets) != len(want) || len(saved.InterleaveSets) != len(want) {
+		t.Fatal("expected two interleave entries")
+	}
+	for i, entry := range chunk.InterleaveSets {
+		if saved.InterleaveSets[i].Memory.String() != want[i].uri || entry.SizeMiB == nil || *entry.SizeMiB != want[i].mib {
+			t.Fatalf("unexpected DIMM declaration or region size at entry %d", i)
+		}
+	}
+	if chunk.MemoryChunkSizeMiB != nil || !slices.Equal(f.calls, []string{chunkPath}) {
+		t.Fatalf("expected an unreported chunk size and only the chunk request, got %v", f.calls)
 	}
 }
 
