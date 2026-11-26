@@ -557,6 +557,38 @@ test "sensor conductor combination and monitored voltage type are independent" {
 }
 
 ///|
+test "sensor retains reported power load, legacy percent error and related item count" {
+  let uri = "/redfish/v1/Chassis/rack/Sensors/input-power"
+  let power = parse_resource(uri, {
+    "ReadingType": "Power", "ReadingUnits": "W", "Reading": 80.4,
+    "LoadPercent": 32.5, "Accuracy": 1.75, "ReadingAccuracy": 0.4,
+    "RelatedItem@odata.count": 3, "RelatedItem": [{ "@odata.id": "/redfish/v1/Chassis/rack" }],
+  }).sensor()
+  assert_true(power.load_percent() is Value(32.5) && power.reading is Value(80.4))
+  assert_true(power.legacy_accuracy_percent() is Value(1.75) && power.reading_accuracy() is Value(0.4))
+  assert_true(power.related_item_count() is Value(3L))
+
+  let zero = parse_resource(uri, {
+    "ReadingType": "Power", "LoadPercent": 0, "Accuracy": 0, "RelatedItem@odata.count": 0,
+  }).sensor()
+  assert_true(zero.load_percent() is Value(0.0) && zero.reading is Missing)
+  assert_true(zero.legacy_accuracy_percent() is Value(0.0) && zero.reading_accuracy() is Missing)
+  assert_true(zero.related_item_count() is Value(0L))
+
+  let missing = parse_resource(uri, {
+    "ReadingType": "Percent", "Reading": 60, "ReadingAccuracy": 0.25, "RelatedItem": [],
+  }).sensor()
+  assert_true(missing.load_percent() is Missing && missing.legacy_accuracy_percent() is Missing)
+  assert_true(missing.related_item_count() is Missing)
+  let unknown = parse_resource(uri, {
+    "ReadingType": "Power", "LoadPercent": null, "Accuracy": null,
+    "RelatedItem@odata.count": null, "RelatedItem": [],
+  }).sensor()
+  assert_true(unknown.load_percent() is Null && unknown.legacy_accuracy_percent() is Null)
+  assert_true(unknown.related_item_count() is Null)
+}
+
+///|
 test "sensor group, enablement and RPM retain their reported fields" {
   let uri = "/redfish/v1/Chassis/rack/Sensors/fan-bank"
   let declared = parse_resource(uri, {

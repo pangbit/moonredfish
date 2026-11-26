@@ -224,6 +224,9 @@
     "/redfish/v1/Chassis/rack/Sensors/input-power": {
       "@odata.type": "#Sensor.v1_12_0.Sensor",
       "Id": "input-power", "ReadingType": "Power", "ReadingUnits": "W",
+      "LoadPercent": 32.5, "Accuracy": 1.75, "ReadingAccuracy": 0.4,
+      "RelatedItem@odata.count": 3,
+      "RelatedItem": [{ "@odata.id": "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/saved-feed" }],
       "Reading": 80.4, "ApparentVA": 100.5, "ReactiveVAR": 60.3, "PowerFactor": 0.8,
       "PhaseAngleDegrees": -36.875
     },

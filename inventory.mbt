@@ -579,6 +579,24 @@ pub fn Sensor::adjusted_max_allowable_operating_value(self : Sensor) -> Field[Do
 }
 
 ///|
+/// Estimated +/- percent error reported as Accuracy (deprecated in Sensor v1.8).
+pub fn Sensor::legacy_accuracy_percent(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "Accuracy", number_value)
+}
+
+///|
+/// Power sensor utilization reported as LoadPercent (deprecated in Sensor v1.1).
+pub fn Sensor::load_percent(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "LoadPercent", number_value)
+}
+
+///|
+/// The service's RelatedItem count annotation, read independently of its links.
+pub fn Sensor::related_item_count(self : Sensor) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "RelatedItem@odata.count", model_integer)
+}
+
+///|
 /// Reported maximum absolute deviation, expressed in ReadingUnits.
 pub fn Sensor::reading_accuracy(self : Sensor) -> Field[Double] raise RedfishError {
   read_field(self.resource.json, "ReadingAccuracy", number_value)

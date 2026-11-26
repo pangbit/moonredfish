@@ -2645,6 +2645,14 @@ For a sensor with `ReadingType: Power`, the example shows the original
 reported signed angle between current and voltage. Each field preserves
 zero, explicit null and omission independently.
 
+The same 80.4 W sensor reports 32.5% power utilization through
+`load_percent()` (deprecated in Sensor v1.1). Its `legacy_accuracy_percent()`
+reads the estimated ± percent error from `Accuracy` (1.75%, deprecated in
+v1.8). Its modern `reading_accuracy()` reports maximum absolute deviation in
+reading units (0.4 W). The saved `RelatedItem` array contains one link while
+`related_item_count()` returns the service's integer annotation of 3. Reading
+the annotation leaves the linked resource untouched.
+
 ```sh
 moon run examples/hardware --frozen --target native -- --sensor-reading-archive \
   tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/rack/Sensors/input-power

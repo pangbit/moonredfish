@@ -210,6 +210,12 @@ func TestSavedSensorACPower(t *testing.T) {
 		sensor.PhaseAngleDegrees == nil || *sensor.PhaseAngleDegrees != -36.875 {
 		t.Fatal("power readings differ from the saved sensor")
 	}
+	if sensor.LoadPercent == nil || *sensor.LoadPercent != 32.5 ||
+		sensor.Accuracy == nil || *sensor.Accuracy != 1.75 ||
+		sensor.ReadingAccuracy == nil || *sensor.ReadingAccuracy != 0.4 ||
+		sensor.RelatedItemCount != 3 {
+		t.Fatal("power utilization, accuracy or reported related item count differs from the archive")
+	}
 	if !slices.Equal(f.calls, []string{uri}) {
 		t.Fatalf("unexpected reads: %v", f.calls)
 	}

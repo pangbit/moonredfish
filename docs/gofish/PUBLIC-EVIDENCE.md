@@ -479,7 +479,12 @@ of reactive energy directly from this `EnergykWh` sensor.
 
 The `input-power` sensor reports 80.4 W, 100.5 VA, 60.3 VAR and a power
 factor of 0.8. MoonRedfish and GoFish read all four values directly from the
-same saved resource. Omission of the factor leaves it missing even when
+same saved resource. Both read the power sensor's legacy load of 32.5%,
+estimated percent error of 1.75% and modern reading accuracy of 0.4 W.
+The reported related-item count is 3 with one saved link. The GoFish
+fixture records only the sensor read. MoonRedfish also preserves an omitted
+or null annotation, while GoFish's plain integer defaults to zero.
+Omission of the factor leaves it missing even when
 both real and apparent power are present.
 The same power sensor reports a phase angle of −36.875 degrees. A separate
 `input-current` record reports 4.25 A, 3.75% total harmonic distortion and

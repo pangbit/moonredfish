@@ -233,6 +233,8 @@ async fn offline_sensor_reading(path : String, uri : String) -> Unit {
   println("adjusted allowable minimum=\{field_text(sensor.adjusted_min_allowable_operating_value())}")
   println("adjusted allowable maximum=\{field_text(sensor.adjusted_max_allowable_operating_value())}")
   print_sensor_thresholds(sensor.thresholds())
+  println("legacy accuracy (estimated error, +/- %)=\{field_text(sensor.legacy_accuracy_percent())}")
+  println("reported related item count=\{field_text(sensor.related_item_count())}")
   println("reading accuracy (reading units)=\{field_text(sensor.reading_accuracy())}")
   println("precision (significant digits)=\{field_text(sensor.precision())}")
   println("reading basis=\{quoted_field_text(sensor.reading_basis())}")
@@ -253,6 +255,7 @@ async fn offline_sensor_reading(path : String, uri : String) -> Unit {
     println("crest factor (unitless)=\{field_text(sensor.crest_factor())}")
   }
   if sensor.reading_type is Value("Power") {
+    println("legacy power load (%)=\{field_text(sensor.load_percent())}")
     println("apparent power (VA)=\{field_text(sensor.apparent_va())}")
     println("reactive power (VAR)=\{field_text(sensor.reactive_var())}")
     println("power factor (unitless)=\{field_text(sensor.power_factor())}")

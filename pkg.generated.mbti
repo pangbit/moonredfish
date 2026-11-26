@@ -2860,8 +2860,10 @@ pub fn Sensor::crest_factor(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::electrical_context(Self) -> Field[String] raise RedfishError
 pub fn Sensor::enabled(Self) -> Field[Bool] raise RedfishError
 pub fn Sensor::implementation(Self) -> Field[String] raise RedfishError
+pub fn Sensor::legacy_accuracy_percent(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::lifetime_reading(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::lifetime_start_datetime(Self) -> Field[String] raise RedfishError
+pub fn Sensor::load_percent(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub fn Sensor::lowest_interval_reading(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::lowest_reading(Self) -> Field[Double] raise RedfishError
@@ -2886,6 +2888,7 @@ pub fn Sensor::reading_basis(Self) -> Field[String] raise RedfishError
 pub fn Sensor::reading_range_max(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::reading_range_min(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::reading_time(Self) -> Field[String] raise RedfishError
+pub fn Sensor::related_item_count(Self) -> Field[Int64] raise RedfishError
 pub fn Sensor::sensing_frequency(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::sensing_interval(Self) -> Field[String] raise RedfishError
 pub fn Sensor::sensor_group(Self) -> Field[RedundantGroup] raise RedfishError
