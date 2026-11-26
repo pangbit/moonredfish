@@ -116,6 +116,26 @@ test "circuit power and energy excerpts stay at their reported conductor pairs" 
 }
 
 ///|
+test "scalar circuit details remain independent of the conductor pairs" {
+  let path = "/redfish/v1/PowerEquipment/RackPDUs/R1/Mains/A"
+  let circuit = parse_resource(path, {
+    "PowerWatts": { "Reading": 12, "ApparentVA": null },
+    "EnergykWh": { "LifetimeReading": 0 },
+    "PolyPhasePowerWatts": { "Line1ToNeutral": { "Reading": 8, "ApparentVA": 10 } },
+    "PolyPhaseEnergykWh": { "Line1ToNeutral": { "Reading": 4, "LifetimeReading": 7 } },
+  }).circuit()
+  guard circuit.total_power_excerpt() is Value(power) && circuit.total_energy_excerpt() is Value(energy) else {
+    fail("expected scalar excerpts")
+  }
+  assert_true(power.sensor.reading is Value(12.0) && power.apparent_va is Null)
+  assert_true(energy.sensor.reading is Missing && energy.lifetime_kwh is Value(0.0))
+  let partial = parse_resource(path, {
+    "PolyPhasePowerWatts": { "Line1ToNeutral": { "Reading": 8 } }, "EnergykWh": null,
+  }).circuit()
+  assert_true(partial.total_power_excerpt() is Missing && partial.total_energy_excerpt() is Null)
+}
+
+///|
 test "a circuit may report one sensor in its scalar and line-to-neutral power excerpts" {
   let source = "/redfish/v1/PowerEquipment/RackPDUs/1/Sensors/PowerA1"
   let reported : Json = { "Reading": 937.4, "DataSourceUri": Json::string(source) }

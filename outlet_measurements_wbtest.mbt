@@ -79,6 +79,24 @@ test "outlet conductor groups keep missing, null, empty and zero distinct" {
 }
 
 ///|
+test "outlet scalar excerpts retain independent values and availability" {
+  let path = "/redfish/v1/PowerEquipment/RackPDUs/R1/Outlets/7"
+  let outlet = parse_resource(path, {
+    "PowerWatts": { "Reading": null, "ApparentVA": 0 },
+    "EnergykWh": { "Reading": 0, "LifetimeReading": 2.75 },
+  }).outlet()
+  guard outlet.total_power_excerpt() is Value(power) && outlet.total_energy_excerpt() is Value(energy) else {
+    fail("expected both outlet totals")
+  }
+  assert_true(power.sensor.reading is Null && power.apparent_va is Value(0.0))
+  assert_true(energy.sensor.reading is Value(0.0) && energy.lifetime_kwh is Value(2.75))
+  let missing = parse_resource(path, { "PowerWatts": {}, "EnergykWh": null }).outlet()
+  guard missing.total_power_excerpt() is Value(empty) else { fail("expected a present power excerpt") }
+  assert_true(empty.sensor.reading is Missing && empty.apparent_va is Missing && missing.total_energy_excerpt() is Null)
+  assert_true(parse_resource(path, {}).outlet().total_power_excerpt() is Missing)
+}
+
+///|
 test "outlet measurements retain absent fields and never reuse ratings or phase readings" {
   let path = "/redfish/v1/PowerEquipment/site/Rack/B/Receptacles/A"
   let outlet = parse_resource(path, {

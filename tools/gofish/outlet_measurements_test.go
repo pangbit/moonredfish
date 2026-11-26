@@ -26,6 +26,10 @@ func TestReportedOutletPhases(t *testing.T) {
 		{"Line1ToLine2", volts.Line1ToLine2.Reading, 403.5},
 		{"Line1ToNeutral", volts.Line1ToNeutral.Reading, 230.25},
 		{"Line3ToLine1", volts.Line3ToLine1.Reading, 395.125},
+		{"PowerWatts", outlet.PowerWatts.Reading, 38.5},
+		{"ApparentVA", outlet.PowerWatts.ApparentVA, 44.25},
+		{"EnergykWh", outlet.EnergykWh.Reading, 0},
+		{"LifetimeReading", outlet.EnergykWh.LifetimeReading, 93.75},
 	} {
 		if tc.got == nil || *tc.got != tc.want {
 			t.Errorf("%s: expected %g", tc.key, tc.want)
@@ -38,6 +42,8 @@ func TestReportedOutletPhases(t *testing.T) {
 	}
 	if amps.Line1.DataSourceURI != "/redfish/v1/PowerEquipment/RackPDUs/R1/Sensors/outlet7-a1" ||
 		volts.Line1ToLine2.DataSourceURI != "/redfish/v1/PowerEquipment/RackPDUs/R1/Sensors/outlet7-v12" ||
+		outlet.PowerWatts.DataSourceURI != "/redfish/v1/PowerEquipment/RackPDUs/R1/Sensors/outlet7-power" ||
+		outlet.EnergykWh.DataSourceURI != "/redfish/v1/PowerEquipment/RackPDUs/R1/Sensors/outlet7-energy" ||
 		!slices.Equal(f.calls, []string{uri}) {
 		t.Fatal("unexpected sensor source or additional read")
 	}

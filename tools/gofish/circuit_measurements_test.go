@@ -41,6 +41,8 @@ func TestCircuitPhaseReadings(t *testing.T) {
 		{"Line3ToNeutral lifetime kWh", energy.Line3ToNeutral.LifetimeReading, 0},
 		{"PowerWatts", c.PowerWatts.Reading, 475},
 		{"EnergykWh", c.EnergykWh.Reading, 121.75},
+		{"scalar ApparentVA", c.PowerWatts.ApparentVA, 510},
+		{"scalar LifetimeReading", c.EnergykWh.LifetimeReading, 3850},
 	} {
 		if tc.got == nil || *tc.got != tc.want {
 			t.Errorf("%s: expected %g", tc.key, tc.want)

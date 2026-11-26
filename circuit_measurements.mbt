@@ -27,6 +27,22 @@ pub fn Circuit::measurements(
 }
 
 ///|
+/// Real power in watts and apparent power in VA reported for this circuit.
+pub fn Circuit::total_power_excerpt(
+  self : Circuit,
+) -> Field[SensorPowerExcerpt] raise RedfishError {
+  read_field(self.resource.json, "PowerWatts", parse_power_sensor_excerpt)
+}
+
+///|
+/// Current-period and lifetime energy in kWh reported for this circuit.
+pub fn Circuit::total_energy_excerpt(
+  self : Circuit,
+) -> Field[SensorEnergykWhExcerpt] raise RedfishError {
+  read_field(self.resource.json, "EnergykWh", parse_energy_sensor_excerpt)
+}
+
+///|
 /// Current by conductor reported by this circuit.
 pub fn Circuit::polyphase_current_amps(
   self : Circuit,

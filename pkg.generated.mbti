@@ -721,6 +721,8 @@ pub fn Circuit::polyphase_current_amps(Self) -> Field[PolyphaseCurrentReadings] 
 pub fn Circuit::polyphase_energy_kwh(Self) -> Field[PolyphaseExcerpts[SensorEnergykWhExcerpt]] raise RedfishError
 pub fn Circuit::polyphase_power_watts(Self) -> Field[PolyphaseExcerpts[SensorPowerExcerpt]] raise RedfishError
 pub fn Circuit::polyphase_voltage_volts(Self) -> Field[PolyphaseVoltageReadings] raise RedfishError
+pub fn Circuit::total_energy_excerpt(Self) -> Field[SensorEnergykWhExcerpt] raise RedfishError
+pub fn Circuit::total_power_excerpt(Self) -> Field[SensorPowerExcerpt] raise RedfishError
 
 pub struct CircuitMeasurements {
   voltage_volts : Field[SensorReading]
@@ -2103,6 +2105,8 @@ pub fn Outlet::branch_circuit_link(Self) -> Field[String] raise RedfishError
 pub fn Outlet::measurements(Self) -> OutletMeasurements raise RedfishError
 pub fn Outlet::polyphase_current_amps(Self) -> Field[PolyphaseCurrentReadings] raise RedfishError
 pub fn Outlet::polyphase_voltage_volts(Self) -> Field[PolyphaseVoltageReadings] raise RedfishError
+pub fn Outlet::total_energy_excerpt(Self) -> Field[SensorEnergykWhExcerpt] raise RedfishError
+pub fn Outlet::total_power_excerpt(Self) -> Field[SensorPowerExcerpt] raise RedfishError
 
 pub struct OutletGroup {
   resource : Resource

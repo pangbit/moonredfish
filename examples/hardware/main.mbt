@@ -280,12 +280,22 @@ fn print_phase_current_and_voltage(
 }
 
 ///|
+fn print_electrical_totals(
+  power : @moonredfish.Field[@moonredfish.SensorPowerExcerpt],
+  energy : @moonredfish.Field[@moonredfish.SensorEnergykWhExcerpt],
+) -> Unit raise @moonredfish.RedfishError {
+  print_electrical_excerpt("PowerWatts", power, power_excerpt_text)
+  print_electrical_excerpt("EnergykWh", energy, energy_excerpt_text)
+}
+
+///|
 async fn offline_outlet_phases(path : String, uri : String) -> Unit {
   let archive = @snapshot_archive.load(path, "outlet phases")
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())
   let outlet = client.get_outlet(uri)
   println("Outlet=\{outlet.resource.uri}")
   print_phase_current_and_voltage(outlet.polyphase_current_amps(), outlet.polyphase_voltage_volts())
+  print_electrical_totals(outlet.total_power_excerpt(), outlet.total_energy_excerpt())
 }
 
 ///|
@@ -297,6 +307,7 @@ async fn offline_circuit_phases(path : String, uri : String) -> Unit {
   print_phase_current_and_voltage(circuit.polyphase_current_amps(), circuit.polyphase_voltage_volts())
   print_phase_pairs("PolyPhasePowerWatts", circuit.polyphase_power_watts(), power_excerpt_text)
   print_phase_pairs("PolyPhaseEnergykWh", circuit.polyphase_energy_kwh(), energy_excerpt_text)
+  print_electrical_totals(circuit.total_power_excerpt(), circuit.total_energy_excerpt())
 }
 
 ///|

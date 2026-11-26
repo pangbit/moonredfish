@@ -27,6 +27,22 @@ pub fn Outlet::measurements(
 }
 
 ///|
+/// Real power in watts and apparent power in VA reported for this outlet.
+pub fn Outlet::total_power_excerpt(
+  self : Outlet,
+) -> Field[SensorPowerExcerpt] raise RedfishError {
+  read_field(self.resource.json, "PowerWatts", parse_power_sensor_excerpt)
+}
+
+///|
+/// Current-period and lifetime energy in kWh reported for this outlet.
+pub fn Outlet::total_energy_excerpt(
+  self : Outlet,
+) -> Field[SensorEnergykWhExcerpt] raise RedfishError {
+  read_field(self.resource.json, "EnergykWh", parse_energy_sensor_excerpt)
+}
+
+///|
 /// Reported current in amperes for each named outlet conductor.
 pub fn Outlet::polyphase_current_amps(
   self : Outlet,
