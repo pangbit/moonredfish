@@ -201,3 +201,26 @@ func TestSavedModernControllerInterface(t *testing.T) {
 		}
 	}
 }
+
+func TestSavedStorageIdentifiers(t *testing.T) {
+	const uuid = "00000000-0000-4000-8000-00000000aB01"
+	first := schemas.Identifier{DurableName: uuid, DurableNameFormat: schemas.UUIDDurableNameFormat}
+	for _, tc := range []struct {
+		body string
+		want []schemas.Identifier
+	}{
+		{`{"Identifiers":[{"DurableName":"00000000-0000-4000-8000-00000000aB01","DurableNameFormat":"UUID"},null,{"DurableNameFormat":"FutureFormat"},{"DurableName":"00000000-0000-4000-8000-00000000aB01","DurableNameFormat":"UUID"}]}`,
+			[]schemas.Identifier{first, {}, {DurableNameFormat: "FutureFormat"}, first}},
+		{`{"Id":"only-record-id","StorageControllers":[{"MemberId":"one","Identifiers":[{"DurableName":"embedded-only"}]}]}`, nil},
+		{`{"Identifiers":null}`, nil},
+		{`{"Identifiers":[]}`, []schemas.Identifier{}},
+	} {
+		var subsystem schemas.Storage
+		if err := json.Unmarshal([]byte(tc.body), &subsystem); err != nil {
+			t.Fatal(err)
+		}
+		if (subsystem.Identifiers == nil) != (tc.want == nil) || !slices.Equal(subsystem.Identifiers, tc.want) {
+			t.Errorf("storage identifiers: got %#v, want %#v", subsystem.Identifiers, tc.want)
+		}
+	}
+}

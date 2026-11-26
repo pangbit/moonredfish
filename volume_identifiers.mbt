@@ -6,6 +6,14 @@ pub struct VolumeIdentifier {
 }
 
 ///|
+/// Reads the durable names declared on this storage subsystem, in order.
+pub fn Storage::identifiers(
+  self : Storage,
+) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError {
+  storage_identifiers(self.resource.json)
+}
+
+///|
 /// Decodes the inline Identifiers array in order, preserving duplicate and null rows.
 pub fn Volume::identifiers(
   self : Volume,

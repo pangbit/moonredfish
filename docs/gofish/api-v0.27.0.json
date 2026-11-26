@@ -1623,8 +1623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9000,
-      "P": 2580
+      "U": 8999,
+      "P": 2581
     }
   },
   "files": [
@@ -11935,7 +11935,7 @@
       {"kind": "field", "name": "Storage.EncryptionMode", "signature": "EncryptionMode", "line": 217, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "embed", "name": "Storage.Entity", "signature": "Entity", "line": 168, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "Storage.HotspareActivationPolicy", "signature": "HotspareActivationPolicy", "line": 234, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Storage.Identifiers", "signature": "[]Identifier", "line": 239, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Storage.Identifiers", "signature": "[]Identifier", "line": 239, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Storage::identifiers", "evidence": "storage-identifiers"},
       {"kind": "field", "name": "Storage.LocalEncryptionKeyIdentifier", "signature": "string", "line": 245, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Storage.MPF", "signature": "MPF", "line": 252, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Storage.NVMeSubsystemProperties", "signature": "NVMeSubsystemProperties", "line": 264, "state": "U", "acceptance": "A-API,A-DATA"},

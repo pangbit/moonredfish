@@ -3177,6 +3177,7 @@ pub fn Storage::enclosure_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Storage::enclosures(Self, Client) -> TypedCollection[ChassisInfo]
 pub fn Storage::hosting_storage_system_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Storage::hosting_storage_systems(Self, Client) -> TypedCollection[SystemInfo]
+pub fn Storage::identifiers(Self) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError
 pub async fn Storage::metrics(Self, Client) -> Field[StorageMetrics]
 pub fn Storage::redundancy_count(Self) -> Field[Int64] raise RedfishError
 pub async fn Storage::storage_groups(Self, Client) -> TypedCollection[StorageGroup]

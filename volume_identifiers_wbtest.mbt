@@ -75,3 +75,37 @@ test "identifier declarations, null rows and the two string fields retain their 
   assert_true(a.durable_name is Null && a.durable_name_format is Value(""))
   assert_true(b.durable_name is Value("") && b.durable_name_format is Null)
 }
+
+///|
+test "storage identifiers belong to the subsystem and retain ordered nullable rows" {
+  let path = "/redfish/v1/Storage/demo"
+  let id : Json = {
+    "DurableName": "00000000-0000-4000-8000-00000000aB01",
+    "DurableNameFormat": "UUID",
+  }
+  let subsystem = parse_resource(path, {
+    "Identifiers": [
+      id, null, { "DurableNameFormat": "FutureFormat" }, id,
+      { "DurableName": "", "DurableNameFormat": null },
+      { "DurableName": null },
+    ],
+  }).storage()
+  guard subsystem.identifiers()
+    is Value([Value(first), Null, Value(format_only), Value(repeat), Value(blank), Value(unset)]) else {
+    fail("expected the six declared identifier rows in order")
+  }
+  for row in [first, repeat] {
+    assert_true(row.durable_name is Value("00000000-0000-4000-8000-00000000aB01"))
+    assert_true(row.durable_name_format is Value("UUID"))
+  }
+  assert_true(format_only.durable_name is Missing && format_only.durable_name_format is Value("FutureFormat"))
+  assert_true(blank.durable_name is Value("") && blank.durable_name_format is Null)
+  assert_true(unset.durable_name is Null && unset.durable_name_format is Missing)
+  let other = parse_resource(path, {
+    "Id": "subsystem-record",
+    "StorageControllers": [{ "MemberId": "one", "Identifiers": [id] }],
+  }).storage()
+  assert_true(other.identifiers() is Missing)
+  assert_true(parse_resource(path, { "Identifiers": null }).storage().identifiers() is Null)
+  assert_true(parse_resource(path, { "Identifiers": [] }).storage().identifiers() is Value([]))
+}

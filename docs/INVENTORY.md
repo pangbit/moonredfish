@@ -863,6 +863,18 @@ slots and the distinction between a missing, null or empty array. It performs no
 可读控制器按声明顺序保留，单项错误按 URI 返回。
 旧数组用 `storage.embedded_controllers()` 就地读取，保留行顺序、局部 `MemberId`、型号和固件原文。
 
+A saved storage subsystem exposes its top-level `Identifiers` through
+`storage.identifiers()`. It uses the existing `VolumeIdentifier` view of the
+standard `Resource.Identifier` row. Each row contains only `DurableName` and
+`DurableNameFormat`. The array retains order, duplicates and null rows. The
+list and its fields distinguish omission and explicit null, and a reported
+empty list stays empty. Configuration and encryption identifiers are outside
+this view. Run the built-in synthetic example with:
+
+```sh
+moon run examples/hardware --frozen --target native -- --storage-identifiers-demo
+```
+
 On a saved Storage resource, `drives_count()`, `redundancy_count()`, and
 `embedded_controllers_count()` read the top-level `Drives@odata.count`,
 `Redundancy@odata.count`, and legacy `StorageControllers@odata.count`
