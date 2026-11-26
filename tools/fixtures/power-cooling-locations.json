@@ -172,6 +172,8 @@
       "@odata.id": "/redfish/v1/Chassis/rack/LeakDetectors/LD1",
       "@odata.type": "#LeakDetector.v1_6_0.LeakDetector",
       "Id": "LD1", "Name": "Synthetic leak detector", "UserLabel": "Drip tray A",
+      "DetectorState": "OK", "WarningReactionType": "None",
+      "CriticalReactionType": "GracefulShutdown", "ReactionDelaySeconds": 0,
       "Location": {
         "PartLocation": { "ServiceLabel": "LD-00", "LocationType": "Slot", "LocationOrdinalValue": 0 },
         "PartLocationContext": "Detector rail",

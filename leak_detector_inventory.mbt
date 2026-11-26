@@ -1,5 +1,5 @@
 ///|
-/// Observations from an individual leak detector, not its configured reactions.
+/// Observations and reported configuration from an individual leak detector.
 pub struct LeakDetector {
   resource : Resource
   detector_state : Field[String]
@@ -58,6 +58,30 @@ pub fn LeakDetector::location(
   self : LeakDetector,
 ) -> Field[EquipmentLocation] raise RedfishError {
   read_field(self.resource.json, "Location", parse_equipment_location)
+}
+
+///|
+/// Reaction configured for a warning-level leak, as named in this report.
+pub fn LeakDetector::warning_reaction_type(
+  self : LeakDetector,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "WarningReactionType", string_value)
+}
+
+///|
+/// Reaction configured for a critical-level leak, as named in this report.
+pub fn LeakDetector::critical_reaction_type(
+  self : LeakDetector,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "CriticalReactionType", string_value)
+}
+
+///|
+/// Configured delay in seconds reported by this detector.
+pub fn LeakDetector::reaction_delay_seconds(
+  self : LeakDetector,
+) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "ReactionDelaySeconds", model_integer)
 }
 
 ///|

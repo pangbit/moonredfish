@@ -198,3 +198,38 @@ test "saved leak detector preserves its own label and zero placement" {
   assert_true(loc.component.service_label is Null && loc.location_ordinal_value is Null)
   assert_true(loc.component.part_location_context is Value(""))
 }
+
+///|
+test "saved leak reaction settings preserve text, seconds and field presence" {
+  let uri = "/redfish/v1/Chassis/rack/LeakDetectors/LD1"
+  let saved = parse_resource(uri, {
+    "DetectorState": "OK",
+    "WarningReactionType": "None",
+    "CriticalReactionType": "GracefulShutdown",
+    "ReactionDelaySeconds": 0,
+  }).leak_detector()
+  assert_true(saved.detector_state is Value("OK"))
+  assert_true(saved.warning_reaction_type() is Value("None"))
+  assert_true(saved.critical_reaction_type() is Value("GracefulShutdown"))
+  assert_true(saved.reaction_delay_seconds() is Value(0L))
+
+  let partial = parse_resource(uri, {
+    "WarningReactionType": "FutureReaction",
+    "CriticalReactionType": null,
+    "ReactionDelaySeconds": 17,
+  }).leak_detector()
+  assert_true(partial.detector_state is Missing)
+  assert_true(partial.warning_reaction_type() is Value("FutureReaction"))
+  assert_true(partial.critical_reaction_type() is Null)
+  assert_true(partial.reaction_delay_seconds() is Value(17L))
+
+  let absent = parse_resource(uri, { "DetectorState": "Warning" }).leak_detector()
+  assert_true(absent.warning_reaction_type() is Missing)
+  assert_true(absent.critical_reaction_type() is Missing)
+  assert_true(absent.reaction_delay_seconds() is Missing)
+  let nulls = parse_resource(uri, {
+    "WarningReactionType": null, "ReactionDelaySeconds": null,
+  }).leak_detector()
+  assert_true(nulls.warning_reaction_type() is Null)
+  assert_true(nulls.reaction_delay_seconds() is Null)
+}

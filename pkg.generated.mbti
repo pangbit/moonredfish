@@ -1620,8 +1620,11 @@ pub struct LeakDetector {
   sensing_interval_reported : Field[Double]
   status : Field[Health]
 }
+pub fn LeakDetector::critical_reaction_type(Self) -> Field[String] raise RedfishError
 pub fn LeakDetector::location(Self) -> Field[EquipmentLocation] raise RedfishError
+pub fn LeakDetector::reaction_delay_seconds(Self) -> Field[Int64] raise RedfishError
 pub fn LeakDetector::user_label(Self) -> Field[String] raise RedfishError
+pub fn LeakDetector::warning_reaction_type(Self) -> Field[String] raise RedfishError
 
 pub struct LeakDetectorGroup {
   group_name : Field[String]

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -82,6 +83,28 @@ func TestSavedLeakDetectorLocation(t *testing.T) {
 		part.LocationOrdinalValue == nil || *part.LocationOrdinalValue != 0 ||
 		placement.RackOffset == nil || *placement.RackOffset != 0 || placement.RackOffsetUnits != "EIA_310" {
 		t.Fatal("label or location differs from the selected leak detector")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
+func TestSavedLeakDetectorReactionSettings(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/LeakDetectors/LD1"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	detector, err := schemas.GetLeakDetector(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if detector.DetectorState != schemas.OKDetectorState ||
+		detector.WarningReactionType != schemas.NoneReactionType ||
+		detector.CriticalReactionType != schemas.GracefulShutdownReactionType ||
+		detector.ReactionDelaySeconds != 0 {
+		t.Fatal("state or configured reaction differs from the saved detector")
+	}
+	var saved struct{ ReactionDelaySeconds *int }
+	if err := json.Unmarshal(detector.RawData, &saved); err != nil || saved.ReactionDelaySeconds == nil || *saved.ReactionDelaySeconds != 0 {
+		t.Fatal("fixture must explicitly report a zero-second delay")
 	}
 	if !slices.Equal(f.calls, []string{uri}) {
 		t.Fatalf("unexpected reads: %v", f.calls)

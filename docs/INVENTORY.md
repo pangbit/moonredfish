@@ -386,6 +386,10 @@ moon run examples/hardware --frozen --target native -- --leak-detector-asset-dem
 The selected detector reports `Drip tray A` through `user_label()`. Its own
 `location()` reports service label `LD-00`, context `Detector rail`, part
 ordinal 0 and rack offset 0 in `EIA_310` units.
+The example also prints `warning_reaction_type()`, `critical_reaction_type()`
+and `reaction_delay_seconds()` as stored settings. In this archive the
+detector reports `OK` and separately names `None` for warning,
+`GracefulShutdown` for critical, and a delay of zero seconds.
 
 Use `client.list_coolant_connectors(subsystem)` to list declared connectors
 and their failures. Flow (L/min), temperature difference (°C), pressure

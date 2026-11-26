@@ -1774,11 +1774,15 @@ both readers return the selected detector's user label `Drip tray A`, service
 label `LD-00`, position context, part ordinal 0 and rack offset 0. The GoFish
 test records one read. MoonRedfish also distinguishes omitted fields, explicit
 nulls, an empty label and an empty location object.
+Both readers also read the saved warning and critical reaction names and the
+delay in seconds. GoFish uses a plain integer for the delay, so the test
+checks its original JSON for an explicit zero. The MoonRedfish test preserves
+an unknown reaction name, null and omitted fields independently of detector state.
 [GoFish v0.27.0 Chassis.LeakDetectors](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/chassis.go#L978-L985)
 
 ```sh
 moon test leak_detector_inventory_wbtest.mbt --frozen --target native --deny-warn
-go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisLeakDetectorInventory|SavedLeakDetectorLocation)$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisLeakDetectorInventory|SavedLeakDetectorLocation|SavedLeakDetectorReactionSettings)$' .
 python3 tools/test_packaged_inventory.py
 ```
 

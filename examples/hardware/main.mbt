@@ -633,6 +633,9 @@ async fn offline_leak_detector_asset_demo() -> Unit {
   let detector = client.get_leak_detector("/redfish/v1/Chassis/rack/LeakDetectors/LD1")
   println("user label=\{quoted_field_text(detector.user_label())}")
   print_equipment_location(detector.location())
+  println("configured warning reaction=\{quoted_field_text(detector.warning_reaction_type())}")
+  println("configured critical reaction=\{quoted_field_text(detector.critical_reaction_type())}")
+  println("configured reaction delay (s)=\{field_text(detector.reaction_delay_seconds())}")
 }
 
 ///|
