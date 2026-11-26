@@ -2270,6 +2270,12 @@ Inspect the `items` and `failures` from each call separately. A missing processo
 DIMM leaves the other inventory available. `client.processors(resource)` and
 `client.memory(resource)` provide strict traversal and stop on a failed member.
 
+Call `system.memory_domains(client)` to read the system's declared
+`MemoryDomains` collection. Each readable domain provides its resource identity
+and its own `memory_size_mib`. The method preserves page and member order and
+returns failures by URI. System DIMMs and child memory chunks are outside this
+read. [Memory domain comparison](gofish/PUBLIC-EVIDENCE.md#system-memory-domains)
+
 For an individual DIMM, `dimm.processor_uris()` returns its declared
 `Links.Processors` in order and distinguishes omission, null and an empty array.
 `dimm.processors(client)` reads those processors one hop. Inspect `items` for

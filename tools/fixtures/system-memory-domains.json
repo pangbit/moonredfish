@@ -1,0 +1,46 @@
+{
+  "service": "synthetic-memory-domains",
+  "resources": {
+    "/redfish/v1/Systems/host": {
+      "Id": "host",
+      "Memory": {"@odata.id": "/redfish/v1/Systems/host/Memory"},
+      "MemoryDomains": {"@odata.id": "/redfish/v1/Systems/host/Domains"}
+    },
+    "/redfish/v1/Systems/host/Memory": {
+      "Members": [{"@odata.id": "/redfish/v1/Systems/host/Memory/1"}]
+    },
+    "/redfish/v1/Systems/host/Memory/1": {
+      "Id": "1",
+      "CapacityMiB": 16384
+    },
+    "/redfish/v1/Systems/dimm-only": {
+      "Id": "dimm-only",
+      "Memory": {"@odata.id": "/redfish/v1/Systems/dimm-only/Memory"}
+    },
+    "/redfish/v1/Systems/dimm-only/Memory": {
+      "Members": [{"@odata.id": "/redfish/v1/Systems/dimm-only/Memory/1"}]
+    },
+    "/redfish/v1/Systems/dimm-only/Memory/1": {
+      "Id": "1",
+      "CapacityMiB": 16384
+    },
+    "/redfish/v1/Systems/host/Domains": {
+      "Members": [{"@odata.id": "/redfish/v1/Systems/host/Domains/B"}, {"@odata.id": "/redfish/v1/Systems/host/Domains/unavailable"}],
+      "Members@odata.nextLink": "/redfish/v1/Systems/host/Domains?cursor=next"
+    },
+    "/redfish/v1/Systems/host/Domains?cursor=next": {
+      "Members": [{"@odata.id": "/redfish/v1/Systems/host/Domains/A"}]
+    },
+    "/redfish/v1/Systems/host/Domains/B": {
+      "Id": "B",
+      "Name": "Bulk memory",
+      "MemorySizeMiB": 65536,
+      "MemoryChunks": {"@odata.id": "/redfish/v1/Systems/host/Domains/B/Chunks"}
+    },
+    "/redfish/v1/Systems/host/Domains/A": {
+      "Id": "A",
+      "Name": "Spare memory",
+      "MemorySizeMiB": 0
+    }
+  }
+}

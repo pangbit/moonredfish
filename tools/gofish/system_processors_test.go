@@ -142,9 +142,9 @@ func TestSystemCPUAndDIMMInventory(t *testing.T) {
 	}
 }
 
-func savedProcessorFixture(t *testing.T) *driveVolumeFixture {
+func savedComputeFixture(t *testing.T, name string) *driveVolumeFixture {
 	t.Helper()
-	data, err := os.ReadFile("../fixtures/dimm-processors.json")
+	data, err := os.ReadFile("../fixtures/" + name + ".json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -162,7 +162,7 @@ func savedProcessorFixture(t *testing.T) *driveVolumeFixture {
 func TestDIMMProcessors(t *testing.T) {
 	const node = "/redfish/v1/Systems/node-4"
 	const cpu = node + "/Processors/"
-	f := savedProcessorFixture(t)
+	f := savedComputeFixture(t, "dimm-processors")
 	f.routes[cpu+"5"] = driveVolumeReply(404, "{}")
 	b, err := schemas.GetMemory(f, node+"/Memory/B")
 	if err != nil {
@@ -193,7 +193,7 @@ func TestDIMMProcessors(t *testing.T) {
 func TestNetworkAdapterProcessors(t *testing.T) {
 	const adapters = "/redfish/v1/Chassis/enclosure/NetworkAdapters"
 	const page = adapters + "/io/Offload"
-	f := savedProcessorFixture(t)
+	f := savedComputeFixture(t, "dimm-processors")
 	f.routes[page+"/M"] = driveVolumeReply(404, "{}")
 	adapter, err := schemas.GetNetworkAdapter(f, adapters+"/io")
 	if err != nil {

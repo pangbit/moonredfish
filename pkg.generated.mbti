@@ -1736,6 +1736,11 @@ pub async fn Memory::metrics(Self, Client) -> Field[MemoryMetrics]
 pub fn Memory::processor_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Memory::processors(Self, Client) -> TypedCollection[Processor]
 
+pub struct MemoryDomain {
+  resource : Resource
+  memory_size_mib : Field[Int64]
+}
+
 pub struct MemoryMetrics {
   resource : Resource
   bandwidth_percent : Field[Double]
@@ -2478,6 +2483,7 @@ pub fn Resource::manager_diagnostic_data(Self) -> ManagerDiagnosticData raise Re
 pub fn Resource::manager_info(Self) -> ManagerInfo raise RedfishError
 pub fn Resource::manager_providing_service_uri(Self) -> Field[String] raise RedfishError
 pub fn Resource::memory(Self) -> Memory raise RedfishError
+pub fn Resource::memory_domain(Self) -> MemoryDomain raise RedfishError
 pub fn Resource::memory_metrics(Self) -> MemoryMetrics raise RedfishError
 pub fn Resource::message_registry_file(Self) -> MessageRegistryFile raise RedfishError
 pub fn Resource::metric_definition(Self) -> MetricDefinition raise RedfishError
@@ -2966,6 +2972,7 @@ pub fn SystemInfo::hosting_roles(Self) -> Field[Array[String]] raise RedfishErro
 pub fn SystemInfo::managing_manager_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn SystemInfo::managing_managers(Self, Client) -> TypedCollection[ManagerInfo]
 pub async fn SystemInfo::memory(Self, Client) -> TypedCollection[Memory]
+pub async fn SystemInfo::memory_domains(Self, Client) -> TypedCollection[MemoryDomain]
 pub async fn SystemInfo::memory_with_page_diagnostic(Self, Client) -> (TypedCollection[Memory], CollectionPageDiagnostic?)
 pub async fn SystemInfo::pcie_devices(Self, Client) -> TypedCollection[PCIeDevice]
 pub async fn SystemInfo::pcie_functions(Self, Client) -> TypedCollection[PCIeFunction]

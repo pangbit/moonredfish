@@ -1443,6 +1443,11 @@
       "summary": "PUBLIC-EVIDENCE.md#offload-processors-declared-by-a-network-adapter",
       "review": "../INVENTORY.md",
       "scope": "Offload processors in the collection declared by a network adapter"
+    },
+    "readonly-285": {
+      "summary": "PUBLIC-EVIDENCE.md#system-memory-domains",
+      "review": "../INVENTORY.md",
+      "scope": "ComputerSystem.MemoryDomains collection and reported per-domain capacity"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1468,8 +1473,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9358,
-      "P": 2222
+      "U": 9355,
+      "P": 2225
     }
   },
   "files": [
@@ -4048,7 +4053,7 @@
       {"kind": "method", "name": "*ComputerSystem.LogServices", "signature": "func() ([]*LogService, error)", "line": 1476, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::log_services, Client::list_log_services", "evidence": "readonly-64"},
       {"kind": "method", "name": "*ComputerSystem.ManagedBy", "signature": "func() ([]*Manager, error)", "line": 1397, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "SystemInfo.managing_managers and SystemInfo.managing_manager_uris", "evidence": "readonly-166"},
       {"kind": "method", "name": "*ComputerSystem.Memory", "signature": "func() ([]*Memory, error)", "line": 1484, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::memory, SystemInfo::memory", "evidence": "readonly-59"},
-      {"kind": "method", "name": "*ComputerSystem.MemoryDomains", "signature": "func() ([]*MemoryDomain, error)", "line": 1492, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*ComputerSystem.MemoryDomains", "signature": "func() ([]*MemoryDomain, error)", "line": 1492, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "SystemInfo::memory_domains", "evidence": "readonly-285"},
       {"kind": "method", "name": "*ComputerSystem.NetworkInterfaces", "signature": "func() ([]*NetworkInterface, error)", "line": 1500, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*ComputerSystem.OffloadedNetworkDeviceFunctions", "signature": "func() ([]*NetworkDeviceFunction, error)", "line": 1402, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*ComputerSystem.OperatingSystem", "signature": "func() (*OperatingSystem, error)", "line": 1508, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -7761,7 +7766,7 @@
       {"kind": "const", "name": "RemoteMediaLocation", "signature": "MediaLocation = \"Remote\"", "line": 32, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "VolatileAddressRangeType", "signature": "AddressRangeType = \"Volatile\"", "line": 18, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/memorydomain.go", "package": "schemas", "sha256": "6cd720a1020ea8f8be72689a82f741c50f8cba7bb0c99c68715a408481ce1d15", "schema": "http://redfish.dmtf.org/schemas/v1/MemoryDomain.v1_5_1.json", "release": "2022.3", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/memorydomain.go", "package": "schemas", "sha256": "6cd720a1020ea8f8be72689a82f741c50f8cba7bb0c99c68715a408481ce1d15", "schema": "http://redfish.dmtf.org/schemas/v1/MemoryDomain.v1_5_1.json", "release": "2022.3", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*MemoryDomain.CXLLogicalDevices", "signature": "func() ([]*CXLLogicalDevice, error)", "line": 121, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*MemoryDomain.FabricAdapters", "signature": "func() ([]*FabricAdapter, error)", "line": 126, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*MemoryDomain.MediaControllers", "signature": "func() ([]*MediaController, error)", "line": 131, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -7772,7 +7777,7 @@
       {"kind": "method", "name": "*MemorySet.UnmarshalJSON", "signature": "func(b []byte) error", "line": 157, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "function", "name": "GetMemoryDomain", "signature": "func(c Client, uri string) (*MemoryDomain, error)", "line": 110, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "function", "name": "ListReferencedMemoryDomains", "signature": "func(c Client, link string) ([]*MemoryDomain, error)", "line": 116, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "type", "name": "MemoryDomain", "signature": "struct", "line": 15, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "MemoryDomain", "signature": "struct", "line": 15, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MemoryDomain (identity and reported size)", "evidence": "readonly-285"},
       {"kind": "field", "name": "MemoryDomain.AllowsBlockProvisioning", "signature": "bool", "line": 19, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MemoryDomain.AllowsMemoryChunkCreation", "signature": "bool", "line": 22, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MemoryDomain.AllowsMirroring", "signature": "bool", "line": 27, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -7780,7 +7785,7 @@
       {"kind": "embed", "name": "MemoryDomain.Entity", "signature": "Entity", "line": 16, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "MemoryDomain.InterleavableMemorySets", "signature": "[]MemorySet", "line": 35, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MemoryDomain.MemoryChunkIncrementMiB", "signature": "*int `json:\",omitempty\"`", "line": 41, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MemoryDomain.MemorySizeMiB", "signature": "*int `json:\",omitempty\"`", "line": 49, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "MemoryDomain.MemorySizeMiB", "signature": "*int `json:\",omitempty\"`", "line": 49, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MemoryDomain.memory_size_mib", "evidence": "readonly-285"},
       {"kind": "field", "name": "MemoryDomain.MinMemoryChunkSizeMiB", "signature": "*int `json:\",omitempty\"`", "line": 54, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MemoryDomain.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 56, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MemoryDomain.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 58, "state": "U", "acceptance": "A-API,A-DATA"},

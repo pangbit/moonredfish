@@ -704,6 +704,23 @@ moon test chassis_adapter_locations_test.mbt --frozen --target native --deny-war
 (cd tools/gofish && GOPROXY=off go test -run '^TestReportedChassisAndAdapterLocations$' -count=1 .)
 ```
 
+## System memory domains
+
+GoFish v0.27.0 reads the top-level `ComputerSystem.MemoryDomains` collection
+and exposes a domain's reported size as an optional integer in MiB. In the
+[saved inventory](../../tools/fixtures/system-memory-domains.json), the system
+declares two pages. A missing member between domains B and A yields a 404 under
+that URI. Both SDKs retain B (65536 MiB) and A (0 MiB) in order. The request
+trace covers the declared pages and members only. A second system advertises
+DIMMs and omits `MemoryDomains`; asking for its domains issues no target reads.
+[GoFish ComputerSystem](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/computersystem.go#L1491-L1497)
+· [GoFish MemoryDomain](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/memorydomain.go#L44-L49)
+
+```sh
+moon test memory_domain_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestSystemMemoryDomains$' .)
+```
+
 ## Processors declared by a DIMM
 
 GoFish v0.27.0 decodes `Memory.Links.Processors` and reads each declared URI as
