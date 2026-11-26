@@ -3355,6 +3355,7 @@ pub fn StoragePool::deduplicated(Self) -> Field[Bool] raise RedfishError
 pub fn StoragePool::deduplication_enabled(Self) -> Field[Bool] raise RedfishError
 pub fn StoragePool::default_compression_behavior(Self) -> Field[Bool] raise RedfishError
 pub fn StoragePool::default_deduplication_behavior(Self) -> Field[Bool] raise RedfishError
+pub fn StoragePool::embedded_io_statistics(Self) -> Field[StorageIOStatistics] raise RedfishError
 pub fn StoragePool::identifier(Self) -> Field[VolumeIdentifier] raise RedfishError
 pub fn StoragePool::low_space_warning_threshold_percents(Self) -> Field[Array[Field[Int64]]] raise RedfishError
 pub fn StoragePool::max_block_size_bytes(Self) -> Field[UInt64] raise RedfishError
@@ -3406,6 +3407,7 @@ pub async fn StorageService::connections(Self, Client) -> TypedCollection[Connec
 pub async fn StorageService::consistency_groups(Self, Client) -> TypedCollection[ConsistencyGroup]
 pub async fn StorageService::default_class_of_service(Self, Client) -> Field[ClassOfService]
 pub async fn StorageService::drives(Self, Client) -> TypedCollection[Drive]
+pub fn StorageService::embedded_io_statistics(Self) -> Field[StorageIOStatistics] raise RedfishError
 pub async fn StorageService::endpoint_groups(Self, Client) -> TypedCollection[EndpointGroup]
 pub async fn StorageService::endpoints(Self, Client) -> TypedCollection[Endpoint]
 pub async fn StorageService::file_systems(Self, Client) -> TypedCollection[FileSystem]

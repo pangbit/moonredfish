@@ -809,18 +809,34 @@ fn synthetic_storage_pool_types_demo() -> Unit raise @moonredfish.RedfishError {
 
 ///|
 fn synthetic_storage_metrics_demo() -> Unit raise @moonredfish.RedfishError {
-  let pool = @moonredfish.parse_resource("/redfish/v1/Storage/demo/StoragePools/A/Metrics", {
+  let pool_uri = "/redfish/v1/Storage/demo/StoragePools/A"
+  let pool_metrics = @moonredfish.parse_resource(pool_uri + "/Metrics", {
     "@odata.type": "#StoragePoolMetrics.v1_1_0.StoragePoolMetrics",
+    "IOStatistics": { "ReadIORequests": 0 },
     "ConsistencyCheckErrorCount": 0, "RebuildErrorCount": 3, "StateChangeCount": 4,
   }).storage_pool_metrics()
   let storage = @moonredfish.parse_resource("/redfish/v1/Storage/demo/Metrics", {
     "@odata.type": "#StorageMetrics.v1_0_0.StorageMetrics",
     "StateChangeCount": 9,
   }).storage_metrics()
-  println("Pool consistency check errors=\{field_text(pool.consistency_check_error_count())}")
-  println("Pool rebuild errors=\{field_text(pool.rebuild_error_count())}")
-  println("Pool Status.State changes=\{field_text(pool.state_change_count())}")
+  println("Pool consistency check errors=\{field_text(pool_metrics.consistency_check_error_count())}")
+  println("Pool rebuild errors=\{field_text(pool_metrics.rebuild_error_count())}")
+  println("Pool Status.State changes=\{field_text(pool_metrics.state_change_count())}")
   println("Storage subsystem Status.State changes=\{field_text(storage.state_change_count())}")
+  let pool = @moonredfish.parse_resource(pool_uri, {
+    "IOStatistics": { "ReadIORequests": 7 },
+  }).storage_pool()
+  let service_uri = "/redfish/v1/StorageServices/demo"
+  let service = @moonredfish.parse_resource(service_uri, {
+    "IOStatistics": { "ReadIORequests": 45 },
+  }).storage_service()
+  let service_metrics = @moonredfish.parse_resource(service_uri + "/Metrics", {
+    "IOStatistics": { "ReadIORequests": 18 },
+  }).storage_service_metrics()
+  println("StoragePool embedded ReadIORequests=\{saved_read_requests_text(pool.embedded_io_statistics())}")
+  println("StoragePoolMetrics ReadIORequests=\{saved_read_requests_text(pool_metrics.io_statistics())}")
+  println("StorageService embedded ReadIORequests=\{saved_read_requests_text(service.embedded_io_statistics())}")
+  println("StorageServiceMetrics ReadIORequests=\{saved_read_requests_text(service_metrics.io_statistics())}")
 }
 
 ///|

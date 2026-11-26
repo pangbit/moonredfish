@@ -44,3 +44,19 @@ pub fn Volume::embedded_io_statistics(
 ) -> Field[StorageIOStatistics] raise RedfishError {
   read_field(self.resource.json, "IOStatistics", parse_storage_io_statistics)
 }
+
+///|
+/// Reads this saved StoragePool's root IOStatistics, deprecated in v1.9.0.
+pub fn StoragePool::embedded_io_statistics(
+  self : StoragePool,
+) -> Field[StorageIOStatistics] raise RedfishError {
+  read_field(self.resource.json, "IOStatistics", parse_storage_io_statistics)
+}
+
+///|
+/// Reads this saved StorageService's root IOStatistics, deprecated in v1.7.0.
+pub fn StorageService::embedded_io_statistics(
+  self : StorageService,
+) -> Field[StorageIOStatistics] raise RedfishError {
+  read_field(self.resource.json, "IOStatistics", parse_storage_io_statistics)
+}

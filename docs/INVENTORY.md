@@ -2111,6 +2111,14 @@ pool's `Status.State`. The storage subsystem's `StorageMetrics::state_change_cou
 reads the subsystem's own state changes. These accessors preserve zero, explicit
 null and omission. Preserve the original JSON integer tokens for large counts.
 
+Use `pool.embedded_io_statistics()` or `service.embedded_io_statistics()` to
+read the older `IOStatistics` object on the selected record. StoragePool
+deprecated this property in v1.9.0 and StorageService in v1.7.0. For a
+separately saved StoragePoolMetrics or StorageServiceMetrics record, call
+its `io_statistics()` accessor. The example prints each source's reported
+read request count. The SDK also preserves reported KiB totals and duration
+strings, including fractional seconds.
+
 ```sh
 moon run examples/hardware --frozen --target native -- --storage-metrics-demo
 ```

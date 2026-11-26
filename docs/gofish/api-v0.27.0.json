@@ -1623,8 +1623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 8943,
-      "P": 2637
+      "U": 8941,
+      "P": 2639
     }
   },
   "files": [
@@ -12274,7 +12274,7 @@
       {"kind": "field", "name": "StoragePool.Encrypted", "signature": "bool", "line": 137, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StoragePool.EncryptionEnabled", "signature": "bool", "line": 142, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "embed", "name": "StoragePool.Entity", "signature": "Entity", "line": 45, "state": "U", "acceptance": "A-API,A-EMBED"},
-      {"kind": "field", "name": "StoragePool.IOStatistics", "signature": "IOStatistics", "line": 150, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "StoragePool.IOStatistics", "signature": "IOStatistics", "line": 150, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool.embedded_io_statistics", "evidence": "saved-embedded-io-statistics"},
       {"kind": "field", "name": "StoragePool.Identifier", "signature": "Identifier", "line": 152, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool::identifier", "evidence": "saved-storage-pool-block-sizes"},
       {"kind": "field", "name": "StoragePool.LowSpaceWarningThresholdPercents", "signature": "[]*int", "line": 156, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool::low_space_warning_threshold_percents", "evidence": "readonly-220"},
       {"kind": "field", "name": "StoragePool.MaxBlockSizeBytes", "signature": "*uint `json:\",omitempty\"`", "line": 160, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool::max_block_size_bytes", "evidence": "saved-storage-pool-block-sizes"},
@@ -12468,7 +12468,7 @@
       {"kind": "function", "name": "ListReferencedStorageServices", "signature": "func(c Client, link string) ([]*StorageService, error)", "line": 278, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "type", "name": "StorageService", "signature": "struct", "line": 19, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageService", "evidence": "readonly-134"},
       {"kind": "embed", "name": "StorageService.Entity", "signature": "Entity", "line": 20, "state": "U", "acceptance": "A-API,A-EMBED"},
-      {"kind": "field", "name": "StorageService.IOStatistics", "signature": "IOStatistics", "line": 92, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "StorageService.IOStatistics", "signature": "IOStatistics", "line": 92, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageService.embedded_io_statistics", "evidence": "saved-embedded-io-statistics"},
       {"kind": "field", "name": "StorageService.Identifier", "signature": "Identifier", "line": 94, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageService::identifier", "evidence": "saved-storage-service-identity-and-lines"},
       {"kind": "field", "name": "StorageService.LinesOfService", "signature": "[]LineOfService", "line": 99, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageService::line_of_service_collection_uris", "evidence": "saved-storage-service-identity-and-lines"},
       {"kind": "field", "name": "StorageService.LinesOfServiceCount", "signature": "int `json:\"LinesOfService@odata.count\"`", "line": 101, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageService::lines_of_service_count", "evidence": "saved-storage-service-counts"},
