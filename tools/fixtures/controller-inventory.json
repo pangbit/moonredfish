@@ -16,6 +16,16 @@
       "Controllers": { "@odata.id": "/redfish/v1/Storage/array/Controllers" },
       "Status": { "Health": "Warning" }
     },
+    "/redfish/v1/StorageServices/count-demo": {
+      "@odata.type": "#StorageService.v1_7_0.StorageService",
+      "Id": "count-demo",
+      "LinesOfService": [],
+      "LinesOfService@odata.count": 9007199254740993,
+      "StorageSubsystems": [{ "@odata.id": "/redfish/v1/Storage/array" }],
+      "SpareResourceSets": [],
+      "SpareResourceSets@odata.count": 0,
+      "Redundancy@odata.count": null
+    },
     "/redfish/v1/Storage/array": {
       "Id": "array",
       "Controllers": { "@odata.id": "/redfish/v1/Storage/array/Controllers" },

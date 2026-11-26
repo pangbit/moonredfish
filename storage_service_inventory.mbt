@@ -22,6 +22,38 @@ pub fn Resource::storage_service(self : Resource) -> StorageService raise Redfis
 }
 
 ///|
+/// Reads this service's reported LinesOfService@odata.count.
+pub fn StorageService::lines_of_service_count(
+  self : StorageService,
+) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "LinesOfService@odata.count", exact_storage_inventory_count)
+}
+
+///|
+/// Reads this service's reported StorageSubsystems@odata.count.
+pub fn StorageService::storage_subsystems_count(
+  self : StorageService,
+) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "StorageSubsystems@odata.count", exact_storage_inventory_count)
+}
+
+///|
+/// Reads this service's reported SpareResourceSets@odata.count.
+pub fn StorageService::spare_resource_sets_count(
+  self : StorageService,
+) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "SpareResourceSets@odata.count", exact_storage_inventory_count)
+}
+
+///|
+/// Reads this service's reported Redundancy@odata.count.
+pub fn StorageService::redundancy_count(
+  self : StorageService,
+) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "Redundancy@odata.count", exact_storage_inventory_count)
+}
+
+///|
 /// Reads the storage service summary at an already-known URI.
 pub async fn Client::get_storage_service(
   self : Client,

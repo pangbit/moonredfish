@@ -918,6 +918,15 @@ On a saved Storage resource, `drives_count()`, `redundancy_count()`, and
 annotations. Each returns `Field[Int64]`. An explicit zero, null and omission
 stay distinct. Only the selected Storage record is needed.
 
+The same saved-archive example reads four separate annotations on a
+`StorageService`: `LinesOfService@odata.count`, `StorageSubsystems@odata.count`,
+`SpareResourceSets@odata.count`, and `Redundancy@odata.count`. Use
+`lines_of_service_count()`, `storage_subsystems_count()`,
+`spare_resource_sets_count()`, and `redundancy_count()` on the selected service.
+Each reads an exact integer from the root of that record. A service can
+list members and omit the corresponding count, and a reported redundancy
+count gives no assessment of their health.
+
 ```sh
 moon run examples/hardware --frozen --target native -- --storage-counts-demo
 ```

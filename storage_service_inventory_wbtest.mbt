@@ -387,3 +387,44 @@ test "storage service metadata does not invent malformed collection links" {
     _ => fail("expected a collection link object")
   }
 }
+
+///|
+test "saved service counts read four independent root annotations" {
+  let wire = @json.parse(
+    (
+      #|{"LinesOfService":[],"LinesOfService@odata.count":9223372036854775807,
+      #| "StorageSubsystems":[{"@odata.id":"/redfish/v1/Storage/A"}],"StorageSubsystems@odata.count":9007199254740993,
+      #| "SpareResourceSets":[],"SpareResourceSets@odata.count":7,"Redundancy@odata.count":2}
+    ),
+    preserve_number_repr=true,
+  )
+  let service = parse_resource("/redfish/v1/StorageServices/demo", wire).storage_service()
+  assert_eq(service.lines_of_service_count().value(), Some(9223372036854775807L))
+  assert_eq(service.storage_subsystems_count().value(), Some(9007199254740993L))
+  assert_eq(service.spare_resource_sets_count().value(), Some(7L))
+  assert_eq(service.redundancy_count().value(), Some(2L))
+}
+
+///|
+test "service counts preserve absence, null and zero independently of members or health" {
+  let counts = fn(record : Json) -> Array[Field[Int64]] raise RedfishError {
+    let s = parse_resource("/redfish/v1/StorageServices/demo", record).storage_service()
+    [s.lines_of_service_count(), s.storage_subsystems_count(), s.spare_resource_sets_count(), s.redundancy_count()]
+  }
+  assert_true(counts({
+    "LinesOfService": [], "StorageSubsystems": [{ "@odata.id": "/redfish/v1/Storage/A" }],
+    "SpareResourceSets": [], "Status": { "Health": "Warning" },
+    "Links": {
+      "LinesOfService@odata.count": 1, "StorageSubsystems@odata.count": 2,
+      "SpareResourceSets@odata.count": 3, "Redundancy@odata.count": 4,
+    },
+  }) is [Missing, Missing, Missing, Missing])
+  assert_true(counts({
+    "LinesOfService@odata.count": 0, "StorageSubsystems@odata.count": null,
+    "SpareResourceSets@odata.count": null, "Redundancy@odata.count": 0,
+  }) is [Value(0L), Null, Null, Value(0L)])
+  assert_true(counts({
+    "LinesOfService@odata.count": null, "StorageSubsystems@odata.count": 0,
+    "SpareResourceSets@odata.count": 0, "Redundancy@odata.count": null,
+  }) is [Null, Value(0L), Value(0L), Null])
+}

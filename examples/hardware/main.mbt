@@ -931,6 +931,15 @@ async fn offline_storage_counts_demo() -> Unit {
   println("Drives@odata.count=\{field_text(storage.drives_count())}")
   println("Redundancy@odata.count=\{field_text(storage.redundancy_count())}")
   println("StorageControllers@odata.count=\{field_text(storage.embedded_controllers_count())}")
+  let service_uri = "/redfish/v1/StorageServices/count-demo"
+  guard archive.resources.get(service_uri) is Some(record) else {
+    fail("missing synthetic StorageService record")
+  }
+  let service = @moonredfish.parse_resource(service_uri, record).storage_service()
+  println("StorageService.LinesOfService@odata.count=\{field_text(service.lines_of_service_count())}")
+  println("StorageService.StorageSubsystems@odata.count=\{field_text(service.storage_subsystems_count())}")
+  println("StorageService.SpareResourceSets@odata.count=\{field_text(service.spare_resource_sets_count())}")
+  println("StorageService.Redundancy@odata.count=\{field_text(service.redundancy_count())}")
 }
 
 ///|

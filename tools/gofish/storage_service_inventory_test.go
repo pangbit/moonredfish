@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -49,5 +50,26 @@ func TestServiceRootSwordfishStorageMetadata(t *testing.T) {
 	slices.Sort(expected)
 	if !slices.Equal(actual, expected) {
 		t.Fatalf("unexpected storage device, pool, volume or provisioning request: %v", f.calls)
+	}
+}
+
+func TestSavedStorageServiceReportedCounts(t *testing.T) {
+	maxInt := int(^uint(0) >> 1)
+	for _, tc := range []struct {
+		body string
+		want [4]int
+	}{
+		{fmt.Sprintf(`{"LinesOfService":[],"LinesOfService@odata.count":%d,"StorageSubsystems":[{"@odata.id":"/redfish/v1/Storage/A"}],"StorageSubsystems@odata.count":8,"SpareResourceSets":[],"SpareResourceSets@odata.count":7,"Redundancy@odata.count":2}`, maxInt), [4]int{maxInt, 8, 7, 2}},
+		{`{"LinesOfService@odata.count":0,"StorageSubsystems@odata.count":null,"SpareResourceSets@odata.count":null,"Redundancy@odata.count":0}`, [4]int{}},
+		{`{"StorageSubsystems":[{"@odata.id":"/redfish/v1/Storage/A"}],"SpareResourceSets":[],"Links":{"LinesOfService@odata.count":1,"StorageSubsystems@odata.count":2,"SpareResourceSets@odata.count":3,"Redundancy@odata.count":4},"Status":{"Health":"Warning"}}`, [4]int{}},
+	} {
+		var service schemas.StorageService
+		if err := json.Unmarshal([]byte(tc.body), &service); err != nil {
+			t.Fatal(err)
+		}
+		got := [4]int{service.LinesOfServiceCount, service.StorageSubsystemsCount, service.SpareResourceSetsCount, service.RedundancyCount}
+		if got != tc.want {
+			t.Errorf("reported service counts: got %v, want %v", got, tc.want)
+		}
 	}
 }

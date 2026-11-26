@@ -3389,11 +3389,15 @@ pub async fn StorageService::file_systems(Self, Client) -> TypedCollection[FileS
 pub fn StorageService::file_systems_uri(Self) -> Field[String] raise RedfishError
 pub async fn StorageService::hosting_system(Self, Client) -> Field[Resource]
 pub fn StorageService::hosting_system_uri(Self) -> Field[String] raise RedfishError
+pub fn StorageService::lines_of_service_count(Self) -> Field[Int64] raise RedfishError
 pub async fn StorageService::metrics(Self, Client) -> Field[StorageServiceMetrics]
+pub fn StorageService::redundancy_count(Self) -> Field[Int64] raise RedfishError
 pub fn StorageService::spare_resource_set_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn StorageService::spare_resource_sets(Self, Client) -> TypedCollection[SpareResourceSet]
+pub fn StorageService::spare_resource_sets_count(Self) -> Field[Int64] raise RedfishError
 pub async fn StorageService::storage_groups(Self, Client) -> TypedCollection[StorageGroup]
 pub async fn StorageService::storage_pools(Self, Client) -> TypedCollection[StoragePool]
+pub fn StorageService::storage_subsystems_count(Self) -> Field[Int64] raise RedfishError
 pub async fn StorageService::volumes(Self, Client) -> TypedCollection[Volume]
 
 pub struct StorageServiceMetrics {
