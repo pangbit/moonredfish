@@ -3322,8 +3322,12 @@ pub fn StoragePool::capacity_sources(Self) -> Field[Array[StorageCapacitySource]
 pub fn StoragePool::capacity_sources_count(Self) -> Field[Int64] raise RedfishError
 pub async fn StoragePool::classes_of_service(Self, Client) -> TypedCollection[ClassOfService]
 pub fn StoragePool::classes_of_service_uri(Self) -> Field[String] raise RedfishError
+pub fn StoragePool::compressed(Self) -> Field[Bool] raise RedfishError
+pub fn StoragePool::compression_enabled(Self) -> Field[Bool] raise RedfishError
 pub fn StoragePool::dedicated_spare_drive_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn StoragePool::dedicated_spare_drives(Self, Client) -> TypedCollection[Drive]
+pub fn StoragePool::deduplicated(Self) -> Field[Bool] raise RedfishError
+pub fn StoragePool::deduplication_enabled(Self) -> Field[Bool] raise RedfishError
 pub fn StoragePool::identifier(Self) -> Field[VolumeIdentifier] raise RedfishError
 pub fn StoragePool::low_space_warning_threshold_percents(Self) -> Field[Array[Field[Int64]]] raise RedfishError
 pub fn StoragePool::max_block_size_bytes(Self) -> Field[UInt64] raise RedfishError

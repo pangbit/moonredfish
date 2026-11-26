@@ -261,3 +261,25 @@ func TestSavedStoragePoolBlockSizesAndIdentifier(t *testing.T) {
 		}
 	}
 }
+
+func TestSavedStoragePoolReductionFlags(t *testing.T) {
+	for _, tc := range []struct {
+		body string
+		want [4]bool
+	}{
+		{`{"Compressed":false,"CompressionEnabled":true,"Deduplicated":true,"DeduplicationEnabled":false}`, [4]bool{false, true, true, false}},
+		{`{"Compressed":true,"CompressionEnabled":false,"Deduplicated":false,"DeduplicationEnabled":true}`, [4]bool{true, false, false, true}},
+		{`{"Compressed":null,"DeduplicationEnabled":null}`, [4]bool{}},
+		{`{"CompressionEnabled":null,"Deduplicated":null}`, [4]bool{}},
+		{`{}`, [4]bool{}},
+	} {
+		var pool schemas.StoragePool
+		if err := json.Unmarshal([]byte(tc.body), &pool); err != nil {
+			t.Fatal(err)
+		}
+		got := [4]bool{pool.Compressed, pool.CompressionEnabled, pool.Deduplicated, pool.DeduplicationEnabled}
+		if got != tc.want {
+			t.Errorf("saved pool flags from %s: got %v, want %v", tc.body, got, tc.want)
+		}
+	}
+}

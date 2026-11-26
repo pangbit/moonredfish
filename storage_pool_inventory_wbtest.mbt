@@ -202,3 +202,34 @@ test "a pool reads its singular durable identifier and each field's presence" {
   }
   assert_true(id.durable_name is Value("0007-Ab") && id.durable_name_format is Value("FutureFormat"))
 }
+
+///|
+test "saved pool compression and deduplication use and enablement stay independent" {
+  let path = "/redfish/v1/StorageServices/demo/StoragePools/A"
+  let flags = fn(body : Json) -> Array[Field[Bool]] raise RedfishError {
+    let pool = parse_resource(path, body).storage_pool()
+    [pool.compressed(), pool.compression_enabled(), pool.deduplicated(), pool.deduplication_enabled()]
+  }
+  assert_true(flags({
+    "Compressed": false,
+    "CompressionEnabled": true,
+    "Deduplicated": true,
+    "DeduplicationEnabled": false,
+  }) is [Value(false), Value(true), Value(true), Value(false)])
+  assert_true(flags({
+    "Compressed": true,
+    "CompressionEnabled": false,
+    "Deduplicated": false,
+    "DeduplicationEnabled": true,
+  }) is [Value(true), Value(false), Value(false), Value(true)])
+  assert_true(flags({
+    "Compressed": null, "DeduplicationEnabled": null,
+  }) is [Null, Missing, Missing, Null])
+  assert_true(flags({
+    "CompressionEnabled": null, "Deduplicated": null,
+  }) is [Missing, Null, Null, Missing])
+  assert_true(flags({
+    "DefaultCompressionBehavior": true,
+    "DefaultDeduplicationBehavior": false,
+  }) is [Missing, Missing, Missing, Missing])
+}

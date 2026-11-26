@@ -1958,6 +1958,12 @@ read either unsigned byte count independently. Both preserve zero, null and
 missing. The single inline `identifier()` exposes `DurableName` and
 `DurableNameFormat`, each with its own presence and original text.
 
+The pool's `compressed()` and `deduplicated()` read the reported use of each
+feature from the legacy properties deprecated in v1.6.0. The separate
+`compression_enabled()` and `deduplication_enabled()` read the pool's enable
+flags. Each accessor distinguishes true, false, null and an absent property.
+The demo shows different values for use and enablement on the same pool.
+
 ```sh
 moon run examples/hardware --frozen --target native -- --storage-pool-types-demo
 ```

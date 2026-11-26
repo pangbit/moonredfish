@@ -55,6 +55,38 @@ pub fn Resource::storage_pool(self : Resource) -> StoragePool raise RedfishError
 }
 
 ///|
+/// Reads the legacy report of compression in use, deprecated in v1.6.0.
+pub fn StoragePool::compressed(
+  self : StoragePool,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "Compressed", bool_value)
+}
+
+///|
+/// Reads whether compression is enabled on this pool.
+pub fn StoragePool::compression_enabled(
+  self : StoragePool,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "CompressionEnabled", bool_value)
+}
+
+///|
+/// Reads the legacy report of deduplication in use, deprecated in v1.6.0.
+pub fn StoragePool::deduplicated(
+  self : StoragePool,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "Deduplicated", bool_value)
+}
+
+///|
+/// Reads whether deduplication is enabled on this pool.
+pub fn StoragePool::deduplication_enabled(
+  self : StoragePool,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "DeduplicationEnabled", bool_value)
+}
+
+///|
 /// Reads the maximum block size in bytes reported by this pool.
 pub fn StoragePool::max_block_size_bytes(
   self : StoragePool,

@@ -773,6 +773,10 @@ fn synthetic_storage_pool_types_demo() -> Unit raise @moonredfish.RedfishError {
     "SupportedProvisioningPolicies": ["Thin", "Fixed"],
     "SupportedRAIDTypes": ["RAID6", "RAID1", "FutureRAID"],
     "MaxBlockSizeBytes": 4096,
+    "Compressed": false,
+    "CompressionEnabled": true,
+    "Deduplicated": true,
+    "DeduplicationEnabled": false,
     "BlockSizeBytes": 512,
     "Identifier": {
       "DurableName": "00000000-0000-4000-8000-00000000aB17",
@@ -793,6 +797,10 @@ fn synthetic_storage_pool_types_demo() -> Unit raise @moonredfish.RedfishError {
       println("Identifier.DurableNameFormat=\{quoted_field_text(id.durable_name_format)}")
     }
   }
+  println("Compressed (legacy use)=\{field_text(pool.compressed())}")
+  println("CompressionEnabled=\{field_text(pool.compression_enabled())}")
+  println("Deduplicated (legacy use)=\{field_text(pool.deduplicated())}")
+  println("DeduplicationEnabled=\{field_text(pool.deduplication_enabled())}")
 }
 
 ///|
