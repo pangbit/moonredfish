@@ -249,6 +249,46 @@ fn[T] print_input_pairs(
 }
 
 ///|
+fn print_phase_current_and_voltage(
+  current : @moonredfish.Field[@moonredfish.PolyphaseCurrentReadings],
+  voltage : @moonredfish.Field[@moonredfish.PolyphaseVoltageReadings],
+) -> Unit raise @moonredfish.RedfishError {
+  match current {
+    Missing => println("PolyPhaseCurrentAmps=missing")
+    Null => println("PolyPhaseCurrentAmps=null")
+    Value(phases) => {
+      println("PolyPhaseCurrentAmps")
+      print_input_phase("Line1", "A", phases.line1)
+      print_input_phase("Line2", "A", phases.line2)
+      print_input_phase("Line3", "A", phases.line3)
+      print_input_phase("Neutral", "A", phases.neutral)
+    }
+  }
+  match voltage {
+    Missing => println("PolyPhaseVoltage=missing")
+    Null => println("PolyPhaseVoltage=null")
+    Value(phases) => {
+      println("PolyPhaseVoltage")
+      print_input_phase("Line1ToLine2", "V", phases.line1_to_line2)
+      print_input_phase("Line1ToNeutral", "V", phases.line1_to_neutral)
+      print_input_phase("Line2ToLine3", "V", phases.line2_to_line3)
+      print_input_phase("Line2ToNeutral", "V", phases.line2_to_neutral)
+      print_input_phase("Line3ToLine1", "V", phases.line3_to_line1)
+      print_input_phase("Line3ToNeutral", "V", phases.line3_to_neutral)
+    }
+  }
+}
+
+///|
+async fn offline_circuit_phases(path : String, uri : String) -> Unit {
+  let archive = @snapshot_archive.load(path, "circuit phases")
+  let client = @moonredfish.Client::from_inventory(archive.replay_resources())
+  let circuit = client.get_circuit(uri)
+  println("Circuit=\{circuit.resource.uri}")
+  print_phase_current_and_voltage(circuit.polyphase_current_amps(), circuit.polyphase_voltage_volts())
+}
+
+///|
 async fn print_supply_input_phases(
   supply : @moonredfish.PowerSupply,
   client : @moonredfish.Client,
@@ -262,30 +302,7 @@ async fn print_supply_input_phases(
     Value(report) => report
   }
   println("Metrics=\{metrics.resource.uri}")
-  match metrics.polyphase_current_amps() {
-    Missing => println("PolyPhaseCurrentAmps=missing")
-    Null => println("PolyPhaseCurrentAmps=null")
-    Value(phases) => {
-      println("PolyPhaseCurrentAmps")
-      print_input_phase("Line1", "A", phases.line1)
-      print_input_phase("Line2", "A", phases.line2)
-      print_input_phase("Line3", "A", phases.line3)
-      print_input_phase("Neutral", "A", phases.neutral)
-    }
-  }
-  match metrics.polyphase_voltage_volts() {
-    Missing => println("PolyPhaseVoltage=missing")
-    Null => println("PolyPhaseVoltage=null")
-    Value(phases) => {
-      println("PolyPhaseVoltage")
-      print_input_phase("Line1ToLine2", "V", phases.line1_to_line2)
-      print_input_phase("Line1ToNeutral", "V", phases.line1_to_neutral)
-      print_input_phase("Line2ToLine3", "V", phases.line2_to_line3)
-      print_input_phase("Line2ToNeutral", "V", phases.line2_to_neutral)
-      print_input_phase("Line3ToLine1", "V", phases.line3_to_line1)
-      print_input_phase("Line3ToNeutral", "V", phases.line3_to_neutral)
-    }
-  }
+  print_phase_current_and_voltage(metrics.polyphase_current_amps(), metrics.polyphase_voltage_volts())
   print_input_pairs("PolyPhasePowerWatts", metrics.input_phase_power_excerpts(), power_excerpt_text)
   print_input_pairs("PolyPhaseEnergykWh", metrics.input_phase_energy_excerpts(), energy_excerpt_text)
   print_electrical_excerpt("InputPowerWatts", metrics.input_power_excerpt(), power_excerpt_text)
@@ -643,6 +660,13 @@ async fn inventory(client : @moonredfish.Client) -> Unit {
 ///|
 async fn main {
   let args = @env.args()
+  if args.length() >= 2 && args[1] == "--circuit-phases-archive" {
+    guard args is [_, _, path, uri] else {
+      fail("usage: hardware --circuit-phases-archive ARCHIVE CIRCUIT_URI")
+    }
+    offline_circuit_phases(path, uri)
+    return
+  }
   if args.length() >= 2 && args[1] == "--power-rails-archive" {
     guard args is [_, _, path, uri] else {
       fail("usage: hardware --power-rails-archive ARCHIVE SUPPLY_URI")
@@ -711,7 +735,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--circuit-phases-archive ARCHIVE CIRCUIT_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")

@@ -11,7 +11,7 @@ pub struct CircuitMeasurements {
 
 ///|
 /// Reads only the measurements already present in the circuit response.
-/// Polyphase readings remain raw; this reader does not add phases or fetch sources.
+/// The scalar excerpts are independent of the named conductor readings.
 pub fn Circuit::measurements(
   self : Circuit,
 ) -> CircuitMeasurements raise RedfishError {
@@ -24,4 +24,20 @@ pub fn Circuit::measurements(
     power_load_percent: read_field(json, "PowerLoadPercent", parse_sensorreading),
     energy_kwh: read_field(json, "EnergykWh", parse_sensorreading),
   }
+}
+
+///|
+/// Current by conductor reported by this circuit.
+pub fn Circuit::polyphase_current_amps(
+  self : Circuit,
+) -> Field[PolyphaseCurrentReadings] raise RedfishError {
+  read_polyphase_current_amps(self.resource.json)
+}
+
+///|
+/// Voltage by conductor pair reported by this circuit.
+pub fn Circuit::polyphase_voltage_volts(
+  self : Circuit,
+) -> Field[PolyphaseVoltageReadings] raise RedfishError {
+  read_polyphase_voltage_volts(self.resource.json)
 }

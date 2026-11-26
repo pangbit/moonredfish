@@ -59,7 +59,30 @@ async test "circuit measurements are local and remain distinct from nominal or r
   assert_eq(w.reading.value(), Some(12.3))
   assert_eq(energy.reading.value(), Some(1.25))
   assert_true(load.reading is Null)
+  guard circuit.polyphase_voltage_volts() is Value(pairs) && pairs.line1_to_neutral is Value(l1) &&
+    pairs.line2_to_neutral is Value(l2) else { fail("expected both saved line-to-neutral readings") }
+  assert_true(l1.reading is Value(209.5) && l2.reading is Value(210.0))
+  assert_true(pairs.line1_to_line2 is Missing && circuit.polyphase_current_amps() is Missing)
   assert_eq(reads, [path])
+}
+
+///|
+test "circuit phase groups preserve missing, null and empty excerpts independently" {
+  let uri = "/redfish/v1/PowerEquipment/RackPDUs/R1/Mains/A"
+  let c = parse_resource(uri, {
+    "PolyPhaseCurrentAmps": { "Line1": null, "Neutral": { "Reading": 0 } },
+    "PolyPhaseVoltage": { "Line1ToLine2": {}, "Line1ToNeutral": { "Reading": null } },
+  }).circuit()
+  guard c.polyphase_current_amps() is Value(amps) && amps.neutral is Value(neutral) &&
+    c.polyphase_voltage_volts() is Value(volts) && volts.line1_to_line2 is Value(line_pair) &&
+    volts.line1_to_neutral is Value(to_neutral) else { fail("expected named excerpts") }
+  assert_true(amps.line1 is Null && amps.line3 is Missing && neutral.reading is Value(0.0))
+  assert_true(line_pair.reading is Missing && to_neutral.reading is Null)
+  let absent = parse_resource(uri, { "Voltage": { "Reading": 225 }, "PolyPhaseCurrentAmps": null }).circuit()
+  assert_true(absent.polyphase_voltage_volts() is Missing && absent.polyphase_current_amps() is Null)
+  let empty = parse_resource(uri, { "PolyPhaseVoltage": {}, "CurrentAmps": { "Reading": 3 } }).circuit()
+  guard empty.polyphase_voltage_volts() is Value(group) else { fail("expected an empty voltage group") }
+  assert_true(group.line3_to_neutral is Missing && empty.polyphase_current_amps() is Missing)
 }
 
 ///|

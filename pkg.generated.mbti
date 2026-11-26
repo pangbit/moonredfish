@@ -717,6 +717,8 @@ pub struct Circuit {
 pub fn Circuit::measurements(Self) -> CircuitMeasurements raise RedfishError
 pub fn Circuit::outlet_links(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Circuit::outlets(Self, Client) -> TypedCollection[Outlet]
+pub fn Circuit::polyphase_current_amps(Self) -> Field[PolyphaseCurrentReadings] raise RedfishError
+pub fn Circuit::polyphase_voltage_volts(Self) -> Field[PolyphaseVoltageReadings] raise RedfishError
 
 pub struct CircuitMeasurements {
   voltage_volts : Field[SensorReading]

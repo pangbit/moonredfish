@@ -2186,9 +2186,11 @@ and missing readings, does not infer totals from phase data and does not fetch
 sensor or reset endpoints.
 [GoFish v0.27.0 Circuit](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/circuit.go#L271-L481)
 
+Circuit v1.9.0 and PowerSupplyMetrics v1.2.0 both use four named current excerpts (`Line1`, `Line2`, `Line3`, `Neutral`) and six named voltage excerpts (three line-to-line and three line-to-neutral). The Circuit schema specifies how a three-wire service reports a duplicate of an available scalar sensor. The SDK reads each saved key independently. The synthetic Circuit reports 0 A on Neutral, 397.25 V for Line1–Line2 and 229.5 V for Line1–Neutral. The GoFish test reads that Circuit once. Its value structs yield a nil `Reading` across unavailable states. MoonRedfish preserves absent, null and present excerpts and their reading states.
+
 ```sh
 moon test circuit_measurements_wbtest.mbt --frozen --target native --deny-warn
-go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedCircuitMeasurements$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^(TestReportedCircuitMeasurements|TestCircuitPhaseReadings)$' .
 python3 tools/test_packaged_inventory.py
 ```
 

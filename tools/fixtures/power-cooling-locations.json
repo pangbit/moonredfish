@@ -1,6 +1,24 @@
 {
   "service": "synthetic-power-and-cooling",
   "resources": {
+    "/redfish/v1/PowerEquipment/RackPDUs/R1/Mains/A": {
+      "@odata.type": "#Circuit.v1_9_0.Circuit",
+      "@odata.id": "/redfish/v1/PowerEquipment/RackPDUs/R1/Mains/A",
+      "Id": "A", "CircuitType": "Mains", "PhaseWiringType": "ThreePhase5Wire",
+      "PolyPhaseCurrentAmps": {
+        "Neutral": { "Reading": 0 },
+        "Line2": { "Reading": 7.25, "DataSourceUri": "/redfish/v1/Chassis/rack/Sensors/circuit-a-line2" },
+        "Line1": null
+      },
+      "PolyPhaseVoltage": {
+        "Line3ToNeutral": { "Reading": null },
+        "Line3ToLine1": { "Reading": 399.75 },
+        "Line2ToNeutral": {},
+        "Line1ToNeutral": { "Reading": 229.5 },
+        "Line1ToLine2": { "Reading": 397.25, "DataSourceUri": "/redfish/v1/Chassis/rack/Sensors/circuit-a-v12" },
+        "Line2ToLine3": { "Reading": 398.5 }
+      }
+    },
     "/redfish/v1/ThermalEquipment/CoolingLoops/L1": {
       "Id": "L1",
       "Coolant": {

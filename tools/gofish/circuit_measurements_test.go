@@ -8,6 +8,41 @@ import (
 	"github.com/stmcginnis/gofish/schemas"
 )
 
+func TestCircuitPhaseReadings(t *testing.T) {
+	const uri = "/redfish/v1/PowerEquipment/RackPDUs/R1/Mains/A"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	c, err := schemas.GetCircuit(f, uri)
+	if err != nil || c == nil {
+		t.Fatalf("saved circuit: %v", err)
+	}
+	amps, volts := c.PolyPhaseCurrentAmps, c.PolyPhaseVoltage
+	for _, tc := range []struct {
+		key  string
+		got  *float64
+		want float64
+	}{
+		{"Line2", amps.Line2.Reading, 7.25},
+		{"Neutral", amps.Neutral.Reading, 0},
+		{"Line1ToLine2", volts.Line1ToLine2.Reading, 397.25},
+		{"Line1ToNeutral", volts.Line1ToNeutral.Reading, 229.5},
+		{"Line2ToLine3", volts.Line2ToLine3.Reading, 398.5},
+		{"Line3ToLine1", volts.Line3ToLine1.Reading, 399.75},
+	} {
+		if tc.got == nil || *tc.got != tc.want {
+			t.Errorf("%s: expected %g", tc.key, tc.want)
+		}
+	}
+	if amps.Line1.Reading != nil || amps.Line3.Reading != nil || volts.Line2ToNeutral.Reading != nil ||
+		volts.Line3ToNeutral.Reading != nil || c.CurrentAmps.Reading != nil || c.Voltage.Reading != nil {
+		t.Error("unexpected reading for an unavailable measurement")
+	}
+	if amps.Line2.DataSourceURI != "/redfish/v1/Chassis/rack/Sensors/circuit-a-line2" ||
+		volts.Line1ToLine2.DataSourceURI != "/redfish/v1/Chassis/rack/Sensors/circuit-a-v12" ||
+		!slices.Equal(f.calls, []string{uri}) {
+		t.Fatal("unexpected sensor source or additional read")
+	}
+}
+
 func TestReportedCircuitMeasurements(t *testing.T) {
 	const path = "/redfish/v1/PowerEquipment/site/Rack/B/Inputs/B"
 	const source = "/redfish/v1/PowerEquipment/Sensors/voltage"
