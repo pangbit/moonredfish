@@ -327,7 +327,7 @@
     "readonly-61": {
       "summary": "PUBLIC-EVIDENCE.md#offline-chassis-environmental-sensors",
       "review": "../INVENTORY.md",
-      "scope": "Service-root chassis discovery and the advertised Sensors collection preserve environmental readings, units and health. Missing and null readings, a stopped fan, a member 404, and empty or absent collections are checked in memory."
+      "scope": "Service-root chassis discovery and the advertised Sensors collection preserve environmental readings, units and health. A selected saved sensor reports its own acquisition time and reading range. Missing and null readings, a stopped fan, a member 404, and empty or absent collections are checked in memory."
     },
     "readonly-62": {
       "summary": "PUBLIC-EVIDENCE.md#offline-service-root-system-discovery",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9165,
-      "P": 2415
+      "U": 9162,
+      "P": 2418
     }
   },
   "files": [
@@ -11102,9 +11102,9 @@
       {"kind": "field", "name": "Sensor.Reading", "signature": "*float64 `json:\",omitempty\"`", "line": 510, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor.reading"},
       {"kind": "field", "name": "Sensor.ReadingAccuracy", "signature": "*float64 `json:\",omitempty\"`", "line": 517, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.ReadingBasis", "signature": "ReadingBasisType", "line": 523, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Sensor.ReadingRangeMax", "signature": "*float64 `json:\",omitempty\"`", "line": 527, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Sensor.ReadingRangeMin", "signature": "*float64 `json:\",omitempty\"`", "line": 531, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Sensor.ReadingTime", "signature": "string", "line": 538, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Sensor.ReadingRangeMax", "signature": "*float64 `json:\",omitempty\"`", "line": 527, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::reading_range_max", "evidence": "readonly-61"},
+      {"kind": "field", "name": "Sensor.ReadingRangeMin", "signature": "*float64 `json:\",omitempty\"`", "line": 531, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::reading_range_min", "evidence": "readonly-61"},
+      {"kind": "field", "name": "Sensor.ReadingTime", "signature": "string", "line": 538, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::reading_time", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.ReadingType", "signature": "ReadingType", "line": 540, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor.reading_type"},
       {"kind": "field", "name": "Sensor.ReadingUnits", "signature": "string", "line": 546, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor.reading_units"},
       {"kind": "field", "name": "Sensor.RelatedItemCount", "signature": "int `json:\"RelatedItem@odata.count\"`", "line": 553, "state": "U", "acceptance": "A-API,A-DATA"},

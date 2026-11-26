@@ -181,6 +181,35 @@ async test "chassis environment preserves units, sensor health, and missing read
 }
 
 ///|
+test "sensor acquisition time and range use only their reported properties" {
+  let uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
+  let historical = parse_resource(uri, {
+    "Reading": 23.5,
+    "LowestReading": 12,
+    "PeakReading": 35,
+    "PeakReadingTime": "2024-06-03T12:00:00Z",
+    "Thresholds": { "UpperCritical": { "Reading": 70 } },
+  }).sensor()
+  assert_true(historical.reading_time() is Missing)
+  assert_true(historical.reading_range_min() is Missing)
+  assert_true(historical.reading_range_max() is Missing)
+  let partial = parse_resource(uri, {
+    "ReadingRangeMax": null,
+    "ReadingRangeMin": 0,
+    "ReadingTime": "2024-06-03T18:01:02.1200+05:45",
+  }).sensor()
+  assert_true(partial.reading_time() is Value("2024-06-03T18:01:02.1200+05:45"))
+  assert_true(partial.reading_range_min() is Value(0.0))
+  assert_true(partial.reading_range_max() is Null)
+  let upper = parse_resource(uri, {
+    "ReadingRangeMin": null, "ReadingRangeMax": 85.75, "ReadingTime": null,
+  }).sensor()
+  assert_true(upper.reading_time() is Null)
+  assert_true(upper.reading_range_min() is Null)
+  assert_true(upper.reading_range_max() is Value(85.75))
+}
+
+///|
 async test "absent and empty chassis sensor collections leave legacy links alone" {
   let owner = "/redfish/v1/Chassis/rack-4"
   let page = owner + "/Sensors"

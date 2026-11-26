@@ -2546,6 +2546,16 @@ unreadable members keyed by URI. For a strict result, `client.sensors(resource)`
 stops at the first failed member. Legacy `Thermal` and `Power` have separate
 explicit readers. [DMTF Chassis v1.28.0](https://redfish.dmtf.org/schemas/v1/Chassis.v1_28_0.json)
 
+For a single saved sensor, `reading_time()` returns the acquisition timestamp
+with its original offset and fractional seconds. `reading_range_min()` and
+`reading_range_max()` return the declared endpoints in the sensor's reading
+units. Each field preserves omission and explicit null independently.
+
+```sh
+moon run examples/hardware --frozen --target native -- --sensor-reading-archive \
+  tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/rack/Sensors/ambient-sample
+```
+
 The [runnable example](../chassis_environment_example_wbtest.mbt) displays
 inlet temperature in `Cel`, fan rotational frequency in `{rev}/min`, and
 input power in `W`. It retains a reported zero, distinguishes omitted and

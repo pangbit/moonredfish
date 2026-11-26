@@ -157,6 +157,14 @@
         "ServiceHours": 10.75, "SpecificHeatkJoulesPerKgK": null, "ServicedDate": null
       }
     },
+    "/redfish/v1/Chassis/rack/Sensors/ambient-sample": {
+      "@odata.type": "#Sensor.v1_12_0.Sensor",
+      "Id": "ambient-sample", "ReadingType": "Temperature", "ReadingUnits": "Cel",
+      "Reading": 23.5, "ReadingTime": "2024-06-03T18:01:02.1200+05:45",
+      "ReadingRangeMin": -40.5, "ReadingRangeMax": 85.75,
+      "LowestReading": 12, "PeakReading": 35, "PeakReadingTime": "2024-06-03T12:00:00Z",
+      "Thresholds": { "LowerCritical": { "Reading": 5 }, "UpperCritical": { "Reading": 70 } }
+    },
     "/redfish/v1/Chassis/rack/Telemetry/environment": {
       "@odata.type": "#EnvironmentMetrics.v1_5_0.EnvironmentMetrics",
       "Id": "environment",

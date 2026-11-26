@@ -12,6 +12,24 @@ import (
 	"github.com/stmcginnis/gofish/schemas"
 )
 
+func TestSavedSensorReadingTimeAndRange(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	sensor, err := schemas.GetSensor(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sensor.ReadingTime != "2024-06-03T18:01:02.1200+05:45" ||
+		sensor.ReadingRangeMin == nil || *sensor.ReadingRangeMin != -40.5 ||
+		sensor.ReadingRangeMax == nil || *sensor.ReadingRangeMax != 85.75 ||
+		sensor.Reading == nil || *sensor.Reading != 23.5 || sensor.ReadingUnits != "Cel" {
+		t.Fatal("sensor time, reading or range differs from the saved fixture")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestChassisEnvironmentSensors(t *testing.T) {
 	const owners = "/redfish/v1/Chassis"
 	const chassis = owners + "/rack-4"

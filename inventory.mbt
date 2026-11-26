@@ -506,3 +506,21 @@ pub fn Resource::sensor(self : Resource) -> Sensor raise RedfishError {
     status: read_field(value, "Status", parse_health),
   }
 }
+
+///|
+/// Acquisition timestamp in the sensor's original text and time zone.
+pub fn Sensor::reading_time(self : Sensor) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "ReadingTime", string_value)
+}
+
+///|
+/// Reported lower endpoint of the sensor's reading range, in ReadingUnits.
+pub fn Sensor::reading_range_min(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "ReadingRangeMin", number_value)
+}
+
+///|
+/// Reported upper endpoint of the sensor's reading range, in ReadingUnits.
+pub fn Sensor::reading_range_max(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "ReadingRangeMax", number_value)
+}

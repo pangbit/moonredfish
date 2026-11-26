@@ -430,9 +430,15 @@ reader stops at the exhaust sensor. With only the legacy Thermal link,
 sensor navigation issues zero GETs. An advertised empty collection needs
 one page GET. No fixture opens a listener. [GoFish Chassis.Sensors](https://github.com/stmcginnis/gofish/blob/v0.27.0/schemas/chassis.go#L1054-L1060)
 
+The [saved ambient sensor](../../tools/fixtures/power-cooling-locations.json)
+reports 23.5 Cel at `2024-06-03T18:01:02.1200+05:45` with a reading range
+of −40.5 to 85.75 Cel. Its recorded low and peak are 12 and 35 Cel, and its
+lower and upper critical thresholds are 5 and 70 Cel. MoonRedfish and fixed
+GoFish read the time and both range endpoints from the selected record.
+
 ```sh
 moon test --frozen --target native --deny-warn chassis_sensors_wbtest.mbt chassis_environment_example_wbtest.mbt
-go -C tools/gofish test -mod=readonly -count=1 -run '^TestChassis(EnvironmentSensors|SensorsEmptyOrUnadvertised)$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisEnvironmentSensors|ChassisSensorsEmptyOrUnadvertised|SavedSensorReadingTimeAndRange)$' .
 ```
 
 ## Offline service root system discovery
