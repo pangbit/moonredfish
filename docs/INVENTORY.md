@@ -197,6 +197,20 @@ The secondary excerpt reports 25.3125% in `sensor.reading` and 1012.5 RPM in
 whole fan. Each measurement preserves its own missing, null or zero value.
 [DMTF Fan v1.6.0](https://redfish.dmtf.org/schemas/v1/Fan.v1_6_0.json)
 
+To display the bundled synthetic fan's asset identifiers, run from the
+repository root or the root of the unpacked package:
+
+```sh
+moon run examples/hardware --frozen --target native -- --fan-identity-demo
+```
+
+The five standalone Fan accessors are `manufacturer()`, `model()`,
+`part_number()`, `spare_part_number()` and `serial_number()`. Each preserves
+the exact string, including leading zeros, and distinguishes an empty
+string, explicit null and omission. The demo selects one fixture record and
+takes no archive or URI arguments. The ordinary fan archive view continues
+to display speed and power.
+
 ## Follow advertised links / 跟随显式链接
 
 | Client method / 方法 | Owner / 来源 | Result inside `Field` / 三态内结果 |

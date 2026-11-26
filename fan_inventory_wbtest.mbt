@@ -311,3 +311,29 @@ test "standalone fan retains rotor ratings, secondary observations and power" {
   assert_true(legacy.rated_speed_rpm() is Missing && legacy.rated_secondary_speed_rpm() is Missing)
   assert_true(legacy.secondary_speed_percent() is Missing && legacy.power_watts() is Missing)
 }
+
+///|
+test "standalone fan asset strings preserve their own values and presence" {
+  let uri = "/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/1"
+  let fan = parse_resource(uri, {
+    "Id": "1", "Name": "Fan module", "Manufacturer": "", "Model": null,
+    "PartNumber": "00061-P", "SerialNumber": "000019-FAN-DEMO",
+  }).fan()
+  assert_true(fan.manufacturer() is Value("") && fan.model() is Null)
+  assert_true(fan.part_number() is Value("00061-P") && fan.spare_part_number() is Missing)
+  assert_true(fan.serial_number() is Value("000019-FAN-DEMO"))
+  let alternate = parse_resource(uri, { "SparePartNumber": "00061-S", "SerialNumber": null }).fan()
+  assert_true(alternate.part_number() is Missing && alternate.spare_part_number() is Value("00061-S"))
+  assert_true(alternate.serial_number() is Null)
+
+  let thermal = parse_resource("/redfish/v1/Chassis/rack/Thermal", {
+    "Fans": [{
+      "MemberId": "1", "Manufacturer": "Legacy supplier", "Model": "Legacy fan",
+      "PartNumber": "legacy-part", "SparePartNumber": "legacy-spare", "SerialNumber": "legacy-demo",
+    }],
+  }).thermal()
+  guard thermal.fans is Value([legacy]) else { fail("missing legacy fan") }
+  assert_true(legacy.manufacturer() is Missing && legacy.model() is Missing)
+  assert_true(legacy.part_number() is Missing && legacy.spare_part_number() is Missing)
+  assert_true(legacy.serial_number() is Missing)
+}

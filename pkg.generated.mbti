@@ -1401,10 +1401,15 @@ pub struct Fan {
 }
 pub async fn Fan::assembly(Self, Client) -> Field[Assembly]
 pub fn Fan::location(Self) -> Field[ComponentLocation] raise RedfishError
+pub fn Fan::manufacturer(Self) -> Field[String] raise RedfishError
+pub fn Fan::model(Self) -> Field[String] raise RedfishError
+pub fn Fan::part_number(Self) -> Field[String] raise RedfishError
 pub fn Fan::power_watts(Self) -> Field[SensorPowerExcerpt] raise RedfishError
 pub fn Fan::rated_secondary_speed_rpm(Self) -> Field[Int64] raise RedfishError
 pub fn Fan::rated_speed_rpm(Self) -> Field[Int64] raise RedfishError
 pub fn Fan::secondary_speed_percent(Self) -> Field[SensorFanExcerpt] raise RedfishError
+pub fn Fan::serial_number(Self) -> Field[String] raise RedfishError
+pub fn Fan::spare_part_number(Self) -> Field[String] raise RedfishError
 
 pub enum Field[T] {
   Missing

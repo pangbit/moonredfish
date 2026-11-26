@@ -74,6 +74,22 @@ func TestThermalSubsystemFanOverridePresence(t *testing.T) {
 	}
 }
 
+func TestSavedFanAssetIdentifiers(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/1"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	fan, err := schemas.GetFan(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fan.Manufacturer != "Example Air Systems" || fan.Model != "Demo Twin Rotor" ||
+		fan.PartNumber != "00061-P" || fan.SparePartNumber != "00061-S" || fan.SerialNumber != "000019-FAN-DEMO" {
+		t.Fatal("asset identifiers differ from the selected synthetic fan")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestSavedFanRotorAndPower(t *testing.T) {
 	const uri = "/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/1"
 	f := savedComputeFixture(t, "power-cooling-locations")

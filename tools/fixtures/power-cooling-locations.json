@@ -421,6 +421,8 @@
     "/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/1": {
       "Id": "1",
       "@odata.type": "#Fan.v1_6_0.Fan", "RatedSpeedRPM": 6000, "RatedSecondarySpeedRPM": 4000,
+      "Manufacturer": "Example Air Systems", "Model": "Demo Twin Rotor",
+      "PartNumber": "00061-P", "SparePartNumber": "00061-S", "SerialNumber": "000019-FAN-DEMO",
       "SpeedPercent": { "Reading": 50 },
       "SecondarySpeedPercent": {
         "Reading": 25.3125, "SpeedRPM": 1012.5,

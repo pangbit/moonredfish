@@ -148,6 +148,38 @@ pub struct SensorFanExcerpt {
 }
 
 ///|
+/// Asset strings belong to the standalone Fan resource that supplied them.
+fn Fan::asset_string(self : Fan, key : String) -> Field[String] raise RedfishError {
+  guard self.resource is Some(fan) else { return Missing }
+  read_field(fan.json, key, string_value)
+}
+
+///|
+pub fn Fan::manufacturer(self : Fan) -> Field[String] raise RedfishError {
+  self.asset_string("Manufacturer")
+}
+
+///|
+pub fn Fan::model(self : Fan) -> Field[String] raise RedfishError {
+  self.asset_string("Model")
+}
+
+///|
+pub fn Fan::part_number(self : Fan) -> Field[String] raise RedfishError {
+  self.asset_string("PartNumber")
+}
+
+///|
+pub fn Fan::spare_part_number(self : Fan) -> Field[String] raise RedfishError {
+  self.asset_string("SparePartNumber")
+}
+
+///|
+pub fn Fan::serial_number(self : Fan) -> Field[String] raise RedfishError {
+  self.asset_string("SerialNumber")
+}
+
+///|
 pub fn Fan::rated_speed_rpm(self : Fan) -> Field[Int64] raise RedfishError {
   guard self.resource is Some(fan) else { return Missing }
   read_field(fan.json, "RatedSpeedRPM", model_integer)
