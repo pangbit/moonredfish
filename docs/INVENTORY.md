@@ -1516,6 +1516,16 @@ a missing target reports its 404 rather than selecting a substitute.
 快照只显示地址；显式读取才访问这个池，目标 404 不替换。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#volume-declared-providing-storage-pool)
 
+Call `volume.allocated_pools(client)` to list the pools allocated **from**
+this volume. It follows the volume's top-level `AllocatedPools` collection.
+The returned `TypedCollection[StoragePool]` keeps readable pool summaries
+in declaration order and identifies failed pages or members by URI. Reading
+each pool's own allocations requires a separate call.
+
+用 `volume.allocated_pools(client)` 可列出**从该卷分配出去的池**。
+要查为该卷提供容量的池，请使用前述 `volume.providing_storage_pool(client)`。
+[合成归档与固定版本对照](gofish/PUBLIC-EVIDENCE.md#pools-allocated-from-a-volume)
+
 `volume.capacity_sources()` reports the selected volume's supplied
 capacity-source rows and exact bytes. `capacity_sources_count()` reads its
 separately reported total. The example preserves both service and

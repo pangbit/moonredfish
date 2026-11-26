@@ -3605,6 +3605,25 @@ moon test storage_group_inventory_wbtest.mbt --frozen --target native --deny-war
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorage(GroupVolumeMappings|WithoutGroupDeclaration)$' .
 ```
 
+## Pools allocated from a volume
+
+In the [saved volume archive](../../tools/fixtures/volume-allocated-pools.json),
+the volume declares an allocation collection, a providing pool and a separate
+capacity-source link. GoFish v0.27.0 and MoonRedfish read the allocation
+collection's two pages, retain pools B and A in order, and record one 404 at
+the missing pool URI. B reports 9007199254740993 allocated bytes and A reports
+Warning health. The request checks cover the volume, its two collection pages
+and three pool members. Provider and nested allocation links receive no GETs.
+
+A nonempty `@odata.id` takes precedence over `href`. A link with only `href`
+can declare an empty collection. When there is no allocation URI, both readers
+return nil items (`Null` in MoonRedfish) without reading another relationship.
+
+```sh
+moon test volume_allocated_pools_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolumeAllocatedPools' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

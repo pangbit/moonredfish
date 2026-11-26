@@ -1213,6 +1213,11 @@
       "summary": "PUBLIC-EVIDENCE.md#storage-group-volume-mappings",
       "review": "../INVENTORY.md",
       "scope": "Storage group discovery and group-scoped LUN-to-volume mappings with partial member failures"
+    },
+    "readonly-239": {
+      "summary": "PUBLIC-EVIDENCE.md#pools-allocated-from-a-volume",
+      "review": "../INVENTORY.md",
+      "scope": "Direct volume-to-allocated-pool collection with ordered pool summaries and per-URI failures"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1238,8 +1243,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9455,
-      "P": 2125
+      "U": 9454,
+      "P": 2126
     }
   },
   "files": [
@@ -12970,7 +12975,7 @@
     {"path": "schemas/volume.go", "package": "schemas", "sha256": "f56454b90a06545c9b5690190743c1efc189fd971ce55e2c356e8b875bc3a921", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/Volume.v1_10_2.json", "phase": "P2", "track": "Swordfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*Operation.AssociatedFeaturesRegistry", "signature": "func(client Client) (*FeaturesRegistry, error)", "line": 1282, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Operation.UnmarshalJSON", "signature": "func(b []byte) error", "line": 1261, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Volume.AllocatedPools", "signature": "func() ([]*StoragePool, error)", "line": 1076, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Volume.AllocatedPools", "signature": "func() ([]*StoragePool, error)", "line": 1076, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Volume::allocated_pools", "evidence": "readonly-239"},
       {"kind": "method", "name": "*Volume.AssignReplicaTarget", "signature": "func(replicaType ReplicaType, replicaUpdateMode ReplicaUpdateMode, targetVolume string) (*TaskMonitorInfo, error)", "line": 793, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Volume.CacheDataVolumes", "signature": "func() ([]*Volume, error)", "line": 983, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Volume.CacheVolumeSource", "signature": "func() (*Volume, error)", "line": 988, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

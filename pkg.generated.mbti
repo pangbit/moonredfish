@@ -2998,6 +2998,7 @@ pub struct Volume {
   raid_type : Field[String]
   status : Field[Health]
 }
+pub async fn Volume::allocated_pools(Self, Client) -> TypedCollection[StoragePool]
 pub fn Volume::ana_group_id(Self) -> Field[Double] raise RedfishError
 pub fn Volume::block_size_bytes(Self) -> Field[Int64] raise RedfishError
 pub fn Volume::capacity_breakdown(Self) -> Field[StoragePoolCapacity] raise RedfishError

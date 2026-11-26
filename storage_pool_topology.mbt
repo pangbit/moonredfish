@@ -39,6 +39,20 @@ pub async fn StoragePool::allocated_pools(
 }
 
 ///|
+/// Lists the pools explicitly allocated from this volume, retaining successful
+/// members in order and failures by URI. Does not traverse the returned pools.
+pub async fn Volume::allocated_pools(
+  self : Volume,
+  client : Client,
+) -> TypedCollection[StoragePool] {
+  let path = match self.resource.json {
+    { "AllocatedPools": value, .. } => collection_link(value)
+    _ => ""
+  }
+  client.get_collection_objects(path, Resource::storage_pool)
+}
+
+///|
 /// Returns the providing pool declared by this volume, without inferring allocation.
 pub fn Volume::providing_storage_pool_uri(
   self : Volume,

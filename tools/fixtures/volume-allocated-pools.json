@@ -1,0 +1,29 @@
+{
+  "service": "synthetic-volume-allocations",
+  "resources": {
+    "/redfish/v1/Storage/array/Volumes/V": {
+      "Id": "V",
+      "AllocatedPools": { "@odata.id": "/redfish/v1/Storage/array/Allocations/V", "href": "/redfish/v1/Storage/array/Pools/alternate" },
+      "Links": {
+        "ProvidingStoragePool": { "@odata.id": "/redfish/v1/Storage/array/Pools/provider" },
+        "StorageGroups": [{ "@odata.id": "/redfish/v1/Storage/array/Groups/G" }]
+      },
+      "CapacitySources": [{ "ProvidingPools": { "@odata.id": "/redfish/v1/Storage/array/Capacity/Providers" } }]
+    },
+    "/redfish/v1/Storage/array/Allocations/V": {
+      "Members": [{ "@odata.id": "/redfish/v1/Storage/array/Pools/B" }, { "@odata.id": "/redfish/v1/Storage/array/Pools/unavailable" }],
+      "Members@odata.nextLink": "/redfish/v1/Storage/array/Allocations/V?page=2"
+    },
+    "/redfish/v1/Storage/array/Allocations/V?page=2": { "Members": [{ "@odata.id": "/redfish/v1/Storage/array/Pools/A" }] },
+    "/redfish/v1/Storage/array/Pools/B": {
+      "Id": "B",
+      "Capacity": { "Data": { "AllocatedBytes": 9007199254740993 } },
+      "AllocatedPools": { "@odata.id": "/redfish/v1/Storage/array/Pools/B/Children" }
+    },
+    "/redfish/v1/Storage/array/Pools/A": {
+      "Id": "A",
+      "Status": { "Health": "Warning" },
+      "AllocatedVolumes": { "@odata.id": "/redfish/v1/Storage/array/Pools/A/Volumes" }
+    }
+  }
+}
