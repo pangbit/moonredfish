@@ -1073,6 +1073,11 @@ pub struct ComponentLocation {
   part_location_context : Field[String]
 }
 
+pub struct ConfiguredNetworkLink {
+  speed_gbps_per_lane : Field[Double]
+  configured_width : Field[Int64]
+}
+
 pub struct Connection {
   uri : String
   id : String?
@@ -2424,6 +2429,7 @@ pub struct Port {
   current_speed_gbps : Field[Double]
 }
 pub fn Port::auto_speed_negotiation(Self) -> Field[Array[Field[PortAutoSpeedNegotiation]]] raise RedfishError
+pub fn Port::configured_network_links(Self) -> Field[Array[Field[PortLinkRestrictions]]] raise RedfishError
 pub fn Port::eee_enabled(Self) -> Field[Bool] raise RedfishError
 pub async fn Port::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub fn Port::ethernet_interface_links(Self) -> Field[Array[String]] raise RedfishError
@@ -2458,6 +2464,11 @@ pub struct PortAutoSpeedNegotiation {
 pub struct PortLinkConfiguration {
   link_network_technology : Field[String]
   capable_link_speed_gbps : Field[Array[Field[Double]]]
+}
+
+pub struct PortLinkRestrictions {
+  link_network_technology : Field[String]
+  configured_network_links : Field[Array[Field[ConfiguredNetworkLink]]]
 }
 
 pub struct PortMetrics {

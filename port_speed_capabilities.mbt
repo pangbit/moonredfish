@@ -75,3 +75,31 @@ pub fn Port::auto_speed_negotiation(
     auto_speed_negotiation_enabled: read_field(row, "AutoSpeedNegotiationEnabled", bool_value),
   })
 }
+
+///|
+/// A reported autonegotiation pair. The per-lane speed includes protocol overhead.
+pub struct ConfiguredNetworkLink {
+  speed_gbps_per_lane : Field[Double]
+  configured_width : Field[Int64]
+}
+
+///|
+/// The configured pairs belonging to one saved LinkConfiguration row.
+pub struct PortLinkRestrictions {
+  link_network_technology : Field[String]
+  configured_network_links : Field[Array[Field[ConfiguredNetworkLink]]]
+}
+
+///|
+/// Reads each row's configured pairs in archive order.
+pub fn Port::configured_network_links(
+  self : Port,
+) -> Field[Array[Field[PortLinkRestrictions]]] raise RedfishError {
+  read_nullable_items(self.resource.json, "LinkConfiguration", row => {
+    link_network_technology: read_field(row, "LinkNetworkTechnology", string_value),
+    configured_network_links: read_nullable_items(row, "ConfiguredNetworkLinks", pair => {
+      speed_gbps_per_lane: read_field(pair, "ConfiguredLinkSpeedGbps", number_value),
+      configured_width: read_field(pair, "ConfiguredWidth", model_integer),
+    }),
+  })
+}

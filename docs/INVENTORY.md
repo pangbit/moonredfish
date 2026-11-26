@@ -3701,6 +3701,19 @@ moon run examples/port_speeds --frozen --target native -- --port-auto-speed-nego
   tools/fixtures/adapter-port-capabilities.json /redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1
 ```
 
+For the speed and width pairs allowed for autonegotiation, read
+`Port::configured_network_links()`. The outer index matches
+`link_configuration()` and `auto_speed_negotiation()`; each inner index
+identifies one pair in that row. Speed is Gbit/s **per lane**, including
+protocol overhead. The width is reported separately. An explicitly empty
+pair list allows any otherwise available pair for that row. An omitted
+list leaves the restrictions unreported. [DMTF Port v1.15.0](https://redfish.dmtf.org/schemas/v1/Port.v1_15_0.json)
+
+```sh
+moon run examples/port_speeds --frozen --target native -- --port-configured-links \
+  tools/fixtures/adapter-port-capabilities.json /redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1
+```
+
 On a modern port, `link_state()` gives the desired administrative link state, `link_status` gives the observed link report and `link_network_technology()` reads the current technology from that port. `status()` reads its own `State`, `Health` and `HealthRollup`. An omitted field appears as `not reported`, explicit null as `null`, and reported strings are quoted in the operational output. The `peer` adapter in the same archive demonstrates an unrecognized link report and an omitted current technology.
 [Saved state comparison](gofish/PUBLIC-EVIDENCE.md#modern-port-operational-state)
 

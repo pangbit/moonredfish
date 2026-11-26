@@ -34,9 +34,20 @@
       "@odata.type": "#Port.v1_15_0.Port",
       "Id": "1",
       "LinkConfiguration": [
-        { "LinkNetworkTechnology": "Ethernet", "CapableLinkSpeedGbps": [2.5, 10], "AutoSpeedNegotiationCapable": true, "AutoSpeedNegotiationEnabled": false },
+        {
+          "LinkNetworkTechnology": "Ethernet",
+          "CapableLinkSpeedGbps": [2.5, 10],
+          "AutoSpeedNegotiationCapable": true,
+          "AutoSpeedNegotiationEnabled": false,
+          "ConfiguredNetworkLinks": [
+            { "ConfiguredLinkSpeedGbps": 2.5, "ConfiguredWidth": 4 },
+            null,
+            { "ConfiguredWidth": 1 },
+            { "ConfiguredLinkSpeedGbps": 10, "ConfiguredWidth": 2 }
+          ]
+        },
         null,
-        { "LinkNetworkTechnology": "Ethernet", "CapableLinkSpeedGbps": [1], "AutoSpeedNegotiationCapable": null, "AutoSpeedNegotiationEnabled": true },
+        { "LinkNetworkTechnology": "Ethernet", "CapableLinkSpeedGbps": [1], "AutoSpeedNegotiationCapable": null, "AutoSpeedNegotiationEnabled": true, "ConfiguredNetworkLinks": [] },
         { "LinkNetworkTechnology": "FibreChannel", "AutoSpeedNegotiationCapable": false }
       ],
       "Ethernet": {

@@ -130,3 +130,47 @@ test "saved port auto speed negotiation requires a report on that row" {
   }) is Value([Value(row)]) else { fail("expected the saved speed row") }
   assert_true(row.auto_speed_negotiation_capable is Missing && row.auto_speed_negotiation_enabled is Missing)
 }
+
+///|
+test "configured network links preserve both array positions and paired values" {
+  let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1"
+  let port = @moonredfish.parse_resource(uri, {
+    "LinkConfiguration": [
+      { "LinkNetworkTechnology": "Ethernet", "ConfiguredNetworkLinks": [
+          { "ConfiguredLinkSpeedGbps": 2.5, "ConfiguredWidth": 4 },
+          null, { "ConfiguredLinkSpeedGbps": null, "ConfiguredWidth": 0 },
+          { "ConfiguredLinkSpeedGbps": 0 },
+      ] },
+      null, { "LinkNetworkTechnology": "Ethernet", "ConfiguredNetworkLinks": [] },
+      { "ConfiguredNetworkLinks": null }, {},
+    ],
+  }).port()
+  guard port.configured_network_links() is Value([Value(a), Null, Value(b), Value(c), Value(d)]) else {
+    fail("expected five configuration rows")
+  }
+  assert_true(a.link_network_technology is Value("Ethernet") && b.link_network_technology is Value("Ethernet"))
+  guard a.configured_network_links is Value([Value(x), Null, Value(y), Value(z)]) else {
+    fail("expected four configured pairs")
+  }
+  assert_true(x.speed_gbps_per_lane is Value(2.5) && x.configured_width is Value(4L))
+  assert_true(y.speed_gbps_per_lane is Null && y.configured_width is Value(0L))
+  assert_true(z.speed_gbps_per_lane is Value(0.0) && z.configured_width is Missing)
+  assert_true(b.configured_network_links is Value([]) && c.configured_network_links is Null)
+  assert_true(d.configured_network_links is Missing)
+}
+
+///|
+test "configured network links require a declaration on the selected row" {
+  let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/2"
+  let read = fn(body : Json) raise { @moonredfish.parse_resource(uri, body).port().configured_network_links() }
+  assert_true(read({ "ConfiguredNetworkLinks": [], "CurrentSpeedGbps": 10 }) is Missing)
+  assert_true(read({ "LinkConfiguration": null }) is Null)
+  assert_true(read({ "LinkConfiguration": [] }) is Value([]))
+  guard read({ "ConfiguredWidth": 8, "CurrentSpeedGbps": 40, "LinkConfiguration": [
+    { "CapableLinkSpeedGbps": [10], "AutoSpeedNegotiationEnabled": true },
+    { "ConfiguredNetworkLinks": [{ "ConfiguredWidth": null }] },
+  ] }) is Value([Value(first), Value(second)]) else { fail("expected two rows") }
+  assert_true(first.configured_network_links is Missing)
+  guard second.configured_network_links is Value([Value(pair)]) else { fail("expected saved pair") }
+  assert_true(pair.speed_gbps_per_lane is Missing && pair.configured_width is Null)
+}

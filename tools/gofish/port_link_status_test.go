@@ -271,3 +271,29 @@ func TestSavedPortAutoSpeedNegotiation(t *testing.T) {
 		t.Fatal("expected a reported empty list")
 	}
 }
+
+func TestSavedPortConfiguredNetworkLinks(t *testing.T) {
+	resources := savedPortCapabilityResources(t)
+	var port schemas.Port
+	if err := json.Unmarshal(resources["/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1"], &port); err != nil {
+		t.Fatal(err)
+	}
+	rows := port.LinkConfiguration
+	if len(rows) != 4 || rows[0].LinkNetworkTechnology != "Ethernet" || rows[2].LinkNetworkTechnology != "Ethernet" {
+		t.Fatal("expected four rows with repeated Ethernet technology")
+	}
+	if rows[1].ConfiguredNetworkLinks != nil || rows[2].ConfiguredNetworkLinks == nil || len(rows[2].ConfiguredNetworkLinks) != 0 || rows[3].ConfiguredNetworkLinks != nil {
+		t.Fatal("expected nil, empty and nil configured link slices")
+	}
+	pairs := rows[0].ConfiguredNetworkLinks
+	want := []string{`[2.5,4]`, `[null,null]`, `[null,1]`, `[10,2]`}
+	if len(pairs) != len(want) {
+		t.Fatalf("got %d pairs, want %d", len(pairs), len(want))
+	}
+	for i, pair := range pairs {
+		got, err := json.Marshal([]any{pair.ConfiguredLinkSpeedGbps, pair.ConfiguredWidth})
+		if err != nil || string(got) != want[i] {
+			t.Errorf("pair %d: got %s (%v), want %s", i, got, err, want[i])
+		}
+	}
+}
