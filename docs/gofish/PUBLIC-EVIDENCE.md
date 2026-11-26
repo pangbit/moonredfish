@@ -870,6 +870,20 @@ moon test chassis_adapter_locations_test.mbt --frozen --target native --deny-war
 (cd tools/gofish && GOPROXY=off go test -run '^Test(ReportedChassisAndAdapterLocations|SavedChassisDimensions|SavedRackMountSpace|SavedChassisPartIdentifiers|SavedChassisReplacementFlags)$' -count=1 .)
 ```
 
+## Supermicro chassis identifiers
+
+GoFish v0.27.0 `oem/smc.FromChassis` reads `BoardID`, `BoardSerialNumber` and
+`GUID` from the saved `Oem.Supermicro` object. DMTF Chassis v1.28.0 supplies the
+OEM extension point. The synthetic comparison exercises distinct standard and OEM
+identifiers, a different OEM object, and a partially populated extension.
+MoonRedfish preserves empty strings, explicit nulls and omissions. GoFish decodes
+all three as the empty Go string.
+
+```sh
+moon test chassis_adapter_locations_test.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off go test -run '^TestSavedSupermicroChassisIdentifiers$' -count=1 .)
+```
+
 ## System memory domains
 
 GoFish v0.27.0 reads the top-level `ComputerSystem.MemoryDomains` collection

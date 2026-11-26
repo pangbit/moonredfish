@@ -1569,6 +1569,11 @@
       "review": "../INVENTORY.md",
       "scope": "Standalone supply line input status and nominal single-line output category"
     },
+    "smc-chassis-identifiers": {
+      "summary": "PUBLIC-EVIDENCE.md#supermicro-chassis-identifiers",
+      "review": "../INVENTORY.md",
+      "scope": "Three saved Oem.Supermicro chassis identifier strings"
+    },
     "readonly-310": {
       "summary": "PUBLIC-EVIDENCE.md#power-supply-input-phase-readings",
       "review": "../INVENTORY.md",
@@ -1598,8 +1603,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9050,
-      "P": 2530
+      "U": 9047,
+      "P": 2533
     }
   },
   "files": [
@@ -2025,11 +2030,11 @@
       {"kind": "embed", "name": "AccountService.schemas.AccountService", "signature": "schemas.AccountService", "line": 15, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "function", "name": "FromAccountService", "signature": "func(accountService *schemas.AccountService) (*AccountService, error)", "line": 29, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"}
     ]},
-    {"path": "oem/smc/chassis.go", "package": "oem/smc", "sha256": "da45eb28d4c50756ea89fa1e7e1193a8043c288151d0ecbdb142eaa0178cf0c4", "phase": "P6", "track": "OEM", "state": "U", "symbols": [
+    {"path": "oem/smc/chassis.go", "package": "oem/smc", "sha256": "da45eb28d4c50756ea89fa1e7e1193a8043c288151d0ecbdb142eaa0178cf0c4", "phase": "P6", "track": "OEM", "state": "P", "symbols": [
       {"kind": "type", "name": "Chassis", "signature": "struct", "line": 14, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Chassis.BoardID", "signature": "string", "line": 18, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Chassis.BoardSerialNumber", "signature": "string", "line": 16, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Chassis.GUID", "signature": "string", "line": 17, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Chassis.BoardID", "signature": "string", "line": 18, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SupermicroChassisIdentifiers.board_id", "evidence": "smc-chassis-identifiers"},
+      {"kind": "field", "name": "Chassis.BoardSerialNumber", "signature": "string", "line": 16, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SupermicroChassisIdentifiers.board_serial_number", "evidence": "smc-chassis-identifiers"},
+      {"kind": "field", "name": "Chassis.GUID", "signature": "string", "line": 17, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SupermicroChassisIdentifiers.guid", "evidence": "smc-chassis-identifiers"},
       {"kind": "embed", "name": "Chassis.schemas.Chassis", "signature": "schemas.Chassis", "line": 15, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "function", "name": "FromChassis", "signature": "func(chassis *schemas.Chassis) (*Chassis, error)", "line": 22, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"}
     ]},

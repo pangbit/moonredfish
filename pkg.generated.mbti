@@ -722,6 +722,7 @@ pub fn ChassisInfo::replaceable(Self) -> Field[Bool] raise RedfishError
 pub async fn ChassisInfo::sensors(Self, Client) -> TypedCollection[Sensor]
 pub fn ChassisInfo::sku(Self) -> Field[String] raise RedfishError
 pub fn ChassisInfo::spare_part_number(Self) -> Field[String] raise RedfishError
+pub fn ChassisInfo::supermicro_identifiers(Self) -> Field[SupermicroChassisIdentifiers] raise RedfishError
 pub fn ChassisInfo::thermal_profile(Self) -> ChassisThermalProfile raise RedfishError
 
 pub struct ChassisPowerProfile {
@@ -3335,6 +3336,12 @@ pub struct StorageServiceMetrics {
   thin_provisioning_savings_bytes : Field[Int64]
 }
 pub fn StorageServiceMetrics::io_statistics(Self) -> Field[StorageIOStatistics] raise RedfishError
+
+pub struct SupermicroChassisIdentifiers {
+  board_id : Field[String]
+  board_serial_number : Field[String]
+  guid : Field[String]
+}
 
 pub struct SystemInfo {
   resource : Resource

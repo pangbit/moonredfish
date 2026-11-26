@@ -497,6 +497,16 @@ the hot-plug capability (`hot_pluggable()`), and readiness at capture time
 (`ready_to_remove()`). The sled explicitly reports `true`, `true` and `false`,
 respectively. Each flag comes directly from the selected chassis record.
 
+For a saved Supermicro chassis, `supermicro_identifiers()` reads `BoardID`,
+`BoardSerialNumber` and `GUID` from `Oem.Supermicro`. It preserves the spelling
+of each string, including leading zeros and GUID letter case. The standard
+chassis serial number and UUID remain available separately. This demo uses a
+built-in synthetic record and takes no archive argument:
+
+```sh
+moon run examples/hardware --frozen --target native -- --supermicro-chassis-demo
+```
+
 `ChassisInfo::power_profile()` reads the reported lower and upper bounds on total
 chassis power consumption in watts. `powered_by_parent` records whether the
 containing chassis supplies power. A reported `false` leaves the individual

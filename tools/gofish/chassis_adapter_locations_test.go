@@ -5,6 +5,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/stmcginnis/gofish/oem/smc"
 	"github.com/stmcginnis/gofish/schemas"
 )
 
@@ -112,5 +113,29 @@ func TestSavedChassisReplacementFlags(t *testing.T) {
 	}
 	if !slices.Equal(f.calls, []string{uri}) {
 		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
+func TestSavedSupermicroChassisIdentifiers(t *testing.T) {
+	for _, tc := range []struct {
+		name, body, id, serial, guid string
+	}{
+		{"reported", `{"Oem":{"Supermicro":{"BoardID":"0x00bA","BoardSerialNumber":"0007-DEMO","GUID":"00000000-0000-4000-8000-00000000aBcD"}}}`, "0x00bA", "0007-DEMO", "00000000-0000-4000-8000-00000000aBcD"},
+		{"wrong owner", `{"SerialNumber":"DEMO-enclosure","UUID":"standard-uuid","BoardID":"top-level","Oem":{"Other":{"GUID":"other","BoardSerialNumber":"other-serial"}}}`, "", "", ""},
+		{"partial", `{"SerialNumber":"DEMO-enclosure","Oem":{"Supermicro":{"BoardID":"","GUID":null}}}`, "", "", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var chassis schemas.Chassis
+			if err := json.Unmarshal([]byte(tc.body), &chassis); err != nil {
+				t.Fatal(err)
+			}
+			result, err := smc.FromChassis(&chassis)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if result.BoardID != tc.id || result.BoardSerialNumber != tc.serial || result.GUID != tc.guid {
+				t.Fatal("Supermicro identifiers differ from the saved record")
+			}
+		})
 	}
 }

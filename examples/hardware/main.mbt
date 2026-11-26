@@ -649,6 +649,27 @@ fn print_equipment_location(report : @moonredfish.Field[@moonredfish.EquipmentLo
 }
 
 ///|
+fn synthetic_supermicro_chassis_demo() -> Unit raise @moonredfish.RedfishError {
+  let chassis = @moonredfish.parse_resource("/redfish/v1/Chassis/demo", {
+    "@odata.type": "#Chassis.v1_28_0.Chassis",
+    "SerialNumber": "DEMO-enclosure",
+    "UUID": "00000000-0000-4000-8000-000000000001",
+    "Oem": {
+      "Supermicro": {
+        "BoardID": "0x00bA",
+        "BoardSerialNumber": "0007-DEMO",
+        "GUID": "00000000-0000-4000-8000-00000000aBcD",
+      },
+    },
+  }).chassis_info()
+  if chassis.supermicro_identifiers() is Value(ids) {
+    println("Supermicro BoardID=\{quoted_field_text(ids.board_id)}")
+    println("Supermicro BoardSerialNumber=\{quoted_field_text(ids.board_serial_number)}")
+    println("Supermicro GUID=\{quoted_field_text(ids.guid)}")
+  }
+}
+
+///|
 async fn offline_chassis_parts_demo() -> Unit {
   let archive = @snapshot_archive.load("tools/fixtures/power-cooling-locations.json", "synthetic chassis")
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())
@@ -1147,6 +1168,10 @@ async fn main {
     }
     return
   }
+  if args is [_, "--supermicro-chassis-demo"] {
+    synthetic_supermicro_chassis_demo()
+    return
+  }
   if args is [_, "--chassis-parts-demo"] {
     offline_chassis_parts_demo()
     return
@@ -1212,7 +1237,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-identity-demo | --sensor-reading-archive ARCHIVE SENSOR_URI | --chassis-power-archive ARCHIVE CHASSIS_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --fan-identity-demo | --fan-properties-demo | --pump-asset-demo | --leak-detector-asset-demo | --chassis-parts-demo | --chassis-dimensions-archive ARCHIVE CHASSIS_URI | --fan-archive ARCHIVE FAN_URI | --thermal-archive ARCHIVE CHASSIS_URI [--chassis-only] | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-identity-demo | --sensor-reading-archive ARCHIVE SENSOR_URI | --chassis-power-archive ARCHIVE CHASSIS_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --fan-identity-demo | --fan-properties-demo | --pump-asset-demo | --leak-detector-asset-demo | --chassis-parts-demo | --supermicro-chassis-demo | --chassis-dimensions-archive ARCHIVE CHASSIS_URI | --fan-archive ARCHIVE FAN_URI | --thermal-archive ARCHIVE CHASSIS_URI [--chassis-only] | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")

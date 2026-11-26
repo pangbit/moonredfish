@@ -5,13 +5,13 @@
 
 The [comparison summary](gofish/PUBLIC-EVIDENCE.md) records the measured read-only
 subset and its synthetic harnesses. The [item matrix](gofish/api-v0.27.0.json) lists
-2530 candidate mappings, 9,050 unmapped items and zero verified parity items.
+2533 candidate mappings, 9,047 unmapped items and zero verified parity items.
 The [alignment decisions](gofish/DECISIONS.md) track the remaining decoder, collection,
 path and error contracts. The [DMTF exception register](gofish/EXCEPTIONS.md) records
 zero verified exceptions.
 
 [公开验证记录](gofish/PUBLIC-EVIDENCE.md)列出只读对照及合成脚本。[逐项矩阵](gofish/api-v0.27.0.json)
-包含 2530 个候选映射、9,050 个未映射条目和零个完整验证项。剩余的解码、集合、路径及错误契约
+包含 2533 个候选映射、9,047 个未映射条目和零个完整验证项。剩余的解码、集合、路径及错误契约
 见[对齐取舍](gofish/DECISIONS.md)。[DMTF 例外登记](gofish/EXCEPTIONS.md)中已核实例外为零。
 
 The target is every public capability of the fixed GoFish version, including Redfish,
@@ -98,7 +98,7 @@ or mapping candidate; `V` = verified under an approved contract. Initial invento
 234 `P` and 11,346 `U` rows, including embeds, and **zero `V`**. A `P` field may have a
 selected-value test, but is not equivalent across null/default/error/serialization cases.
 Initial statuses refer to the subject baseline; later candidate mappings are versioned
-by the evidence batches. Current totals are 2530 P / 9,050 U / 0 V.
+by the evidence batches. Current totals are 2533 P / 9,047 U / 0 V.
 They are not a claim about untested behavior or future work.
 
 `U` 是未映射差距/未验证，`P` 是已有子集或映射候选，`V` 才表示按已批准契约验证。
@@ -118,7 +118,7 @@ They are not a claim about untested behavior or future work.
 | BIOS/boot/media / BIOS、启动、介质 | Settings/apply times, password/reset operations, boot updates, virtual-media insert/eject | Current BIOS attributes, selected Boot/BootOption and VirtualMedia reads; settings/control remain gaps | P3 reads; P4/P5 mutations |
 | Firmware and diagnostics / 固件与诊断 | SimpleUpdate/start/activate, uploads/multipart, image stores, raw log download, diagnostic actions, clear log | Firmware metadata and log entries only | P3 downloads; P5 mutations |
 | Swordfish / 存储管理 | Storage services/pools/groups, replicas/consistency, file systems/shares, class/lines of service, capacity/endpoints, SF companion models and actions | A small Volume projection does not implement Swordfish | P3, P5 |
-| OEM / 厂商扩展 | AMI account/event/update; Dell configuration/repository install/jobs/iDRAC monitor/reset; HPE thermal; Supermicro settings/dumps/licenses/uploads; ZT subscriptions/events | No OEM package API | P6 |
+| OEM / 厂商扩展 | AMI account/event/update; Dell configuration/repository install/jobs/iDRAC monitor/reset; HPE thermal; Supermicro settings/dumps/licenses/uploads; ZT subscriptions/events | Saved Supermicro chassis identifier fields | P6 |
 | Support API / 辅助 API | Deref/ToRef, link/error/helpers, test client/assertions, deprecated names and exposed interfaces | Different MoonBit helpers; no complete mapping | P1 |
 
 The item index, not this summary table, defines scope. Every file and exported item must

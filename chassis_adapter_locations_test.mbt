@@ -221,3 +221,39 @@ test "chassis replacement flags and captured readiness are independent" {
   assert_true(missing.hot_pluggable() is Missing)
   assert_true(missing.ready_to_remove() is Missing)
 }
+
+///|
+test "saved Supermicro chassis identifiers keep their namespace and wire text" {
+  let uri = "/redfish/v1/Chassis/demo"
+  let chassis = @moonredfish.parse_resource(uri, {
+    "SerialNumber": "DEMO-enclosure", "UUID": "standard-uuid",
+    "BoardID": "top-level", "GUID": "top-level-guid",
+    "Oem": {
+      "Other": { "BoardSerialNumber": "other-serial" },
+      "Supermicro": {
+        "BoardID": "0x00bA", "BoardSerialNumber": "0007-DEMO",
+        "GUID": "00000000-0000-4000-8000-00000000aBcD",
+      },
+    },
+  }).chassis_info()
+  guard chassis.supermicro_identifiers() is Value(ids) else { fail("expected Supermicro") }
+  assert_true(ids.board_id is Value("0x00bA"))
+  assert_true(ids.board_serial_number is Value("0007-DEMO"))
+  assert_true(ids.guid is Value("00000000-0000-4000-8000-00000000aBcD"))
+  assert_true(chassis.serial_number is Value("DEMO-enclosure") && chassis.uuid is Value("standard-uuid"))
+
+  let partial = @moonredfish.parse_resource(uri, {
+    "SerialNumber": "DEMO-enclosure", "UUID": "standard-uuid",
+    "Oem": { "Supermicro": { "BoardID": "", "GUID": null } },
+  }).chassis_info().supermicro_identifiers()
+  guard partial is Value(p) else { fail("expected a partial report") }
+  assert_true(p.board_id is Value("") && p.board_serial_number is Missing && p.guid is Null)
+  let unrelated = @moonredfish.parse_resource(uri, {
+    "BoardID": "unqualified", "Manufacturer": "Supermicro",
+    "Oem": { "Other": { "GUID": "other", "BoardSerialNumber": "other-serial" } },
+  }).chassis_info()
+  assert_true(unrelated.supermicro_identifiers() is Missing)
+  assert_true(@moonredfish.parse_resource(uri, {
+    "Oem": { "Supermicro": null },
+  }).chassis_info().supermicro_identifiers() is Null)
+}

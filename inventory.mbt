@@ -61,6 +61,28 @@ pub struct ChassisInfo {
 }
 
 ///|
+/// Identifiers in the selected chassis's Oem.Supermicro object.
+pub struct SupermicroChassisIdentifiers {
+  board_id : Field[String]
+  board_serial_number : Field[String]
+  guid : Field[String]
+}
+
+///|
+/// Read the Supermicro extension from the saved chassis JSON.
+pub fn ChassisInfo::supermicro_identifiers(
+  self : ChassisInfo,
+) -> Field[SupermicroChassisIdentifiers] raise RedfishError {
+  nested_field(self.resource.json, "Oem", "Supermicro", object => {
+    {
+      board_id: read_field(object, "BoardID", string_value),
+      board_serial_number: read_field(object, "BoardSerialNumber", string_value),
+      guid: read_field(object, "GUID", string_value),
+    }
+  })
+}
+
+///|
 /// Physical specifications reported by a chassis. HeightRackUnits uses the chassis's RackUnits convention.
 pub struct ChassisDimensions {
   height_mm : Field[Double]
