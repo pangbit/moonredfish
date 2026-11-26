@@ -1542,7 +1542,7 @@
     "readonly-304": {
       "summary": "PUBLIC-EVIDENCE.md#reported-loop-and-unit-coolant",
       "review": "../INVENTORY.md",
-      "scope": "Loop and unit coolant type, additive name and volume percent, used and rated service hours, density, specific heat capacity and serviced date"
+      "scope": "Loop, unit and connector coolant type, additive name and volume percent, used and rated service hours, density, specific heat capacity and serviced date"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1568,8 +1568,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9287,
-      "P": 2293
+      "U": 9286,
+      "P": 2294
     }
   },
   "files": [
@@ -4807,7 +4807,7 @@
       {"kind": "const", "name": "ClosedCoolantConnectorType", "signature": "CoolantConnectorType = \"Closed\"", "line": 26, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "ClosedValveState", "signature": "ValveState = \"Closed\"", "line": 36, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "CoolantConnector", "signature": "struct", "line": 62, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolantConnector", "evidence": "readonly-101"},
-      {"kind": "field", "name": "CoolantConnector.Coolant", "signature": "Coolant", "line": 66, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "CoolantConnector.Coolant", "signature": "Coolant", "line": 66, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolantConnector::coolant", "evidence": "readonly-304"},
       {"kind": "field", "name": "CoolantConnector.CoolantConnectorType", "signature": "CoolantConnectorType", "line": 68, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolantConnector.connector_type", "evidence": "readonly-101"},
       {"kind": "field", "name": "CoolantConnector.CoolingLoopName", "signature": "string", "line": 73, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolantConnector.cooling_loop_name", "evidence": "readonly-101"},
       {"kind": "field", "name": "CoolantConnector.CoolingManagerURI", "signature": "string", "line": 77, "state": "U", "acceptance": "A-API,A-DATA"},

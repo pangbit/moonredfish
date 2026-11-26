@@ -95,11 +95,15 @@ async fn offline_coolant(
   path : String,
   loop_uri : String,
   unit_uri : String,
+  connector_uri : String?,
 ) -> Unit {
   let archive = @snapshot_archive.load(path, "coolant inventory")
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())
   print_coolant("loop", client.get_cooling_loop(loop_uri).coolant())
   print_coolant("unit", client.get_cooling_unit(unit_uri).coolant())
+  if connector_uri is Some(uri) {
+    print_coolant("connector", client.get_coolant_connector(uri).coolant())
+  }
 }
 
 ///|
@@ -335,10 +339,14 @@ async fn inventory(client : @moonredfish.Client) -> Unit {
 async fn main {
   let args = @env.args()
   if args.length() >= 2 && args[1] == "--coolant-archive" {
-    guard args is [_, _, path, loop_uri, unit_uri] else {
-      fail("usage: hardware --coolant-archive ARCHIVE LOOP_URI UNIT_URI")
+    match args {
+      [_, _, path, loop_uri, unit_uri] =>
+        offline_coolant(path, loop_uri, unit_uri, None)
+      [_, _, path, loop_uri, unit_uri, connector_uri] =>
+        offline_coolant(path, loop_uri, unit_uri, Some(connector_uri))
+      _ =>
+        fail("usage: hardware --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI]")
     }
-    offline_coolant(path, loop_uri, unit_uri)
     return
   }
   if args.length() >= 2 && args[1] == "--thermal-archive" {
@@ -370,7 +378,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")

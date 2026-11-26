@@ -30,6 +30,14 @@ fn parse_coolant(body : Json) -> Coolant raise RedfishError {
 }
 
 ///|
+/// Reads the coolant object embedded in this connector.
+pub fn CoolantConnector::coolant(
+  self : CoolantConnector,
+) -> Field[Coolant] raise RedfishError {
+  read_field(self.resource.json, "Coolant", parse_coolant)
+}
+
+///|
 /// Reads the coolant object embedded in this loop.
 pub fn CoolingLoop::coolant(
   self : CoolingLoop,

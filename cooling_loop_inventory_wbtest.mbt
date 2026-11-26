@@ -1,9 +1,15 @@
 ///|
-test "coolant retains missing, null and empty objects on both owners" {
+test "coolant retains missing, null and local reports on all three owners" {
   let bodies : Array[Json] = [
-    { "CoolantQuality": "Warning" },
+    {
+      "Links": {
+        "ConnectedCoolingLoop": { "@odata.id": "/redfish/v1/ThermalEquipment/CoolingLoops/L1" },
+        "ConnectedCoolingUnit": { "@odata.id": "/redfish/v1/ThermalEquipment/CDUs/U1" },
+      },
+    },
     { "Coolant": null },
     { "Coolant": {} },
+    { "Coolant": { "CoolantType": "Dielectric", "ServiceHours": 2.5 } },
   ]
   let loops = bodies.map(body => {
     parse_resource("/redfish/v1/ThermalEquipment/CoolingLoops/L1", body)
@@ -15,10 +21,20 @@ test "coolant retains missing, null and empty objects on both owners" {
     .cooling_unit()
     .coolant()
   })
-  for reports in [loops, units] {
-    guard reports is [Missing, Null, Value(c)] else {
-      fail("expected missing, null and empty coolant")
+  let connectors = bodies.map(body => {
+    parse_resource("/redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/B", body)
+    .coolant_connector()
+    .coolant()
+  })
+  for reports in [loops, units, connectors] {
+    guard reports is [Missing, Null, Value(c), Value(reported)] else {
+      fail("expected missing, null, empty and populated coolant reports")
     }
+    assert_true(
+      reported.coolant_type is Value("Dielectric") &&
+      reported.service_hours is Value(2.5) &&
+      reported.density_kg_per_cubic_meter is Missing,
+    )
     assert_true(
       c.coolant_type is Missing &&
       c.additive_name is Missing &&

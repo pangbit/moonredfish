@@ -10,6 +10,23 @@ import (
 	"github.com/stmcginnis/gofish/schemas"
 )
 
+func TestReportedConnectorCoolant(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/B"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	connector, err := schemas.GetCoolantConnector(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := connector.Coolant
+	if c.CoolantType != schemas.DielectricCoolantType || c.ServiceHours == nil || *c.ServiceHours != 2.5 ||
+		c.AdditivePercent != nil || c.DensityKgPerCubicMeter != nil || c.ServicedDate != "" {
+		t.Fatalf("unexpected connector coolant: %+v", c)
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestThermalSubsystemCoolantConnectorInventory(t *testing.T) {
 	const rack = "/redfish/v1/Chassis/rack"
 	const thermal = rack + "/ThermalSubsystem"

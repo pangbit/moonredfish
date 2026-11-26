@@ -1671,9 +1671,11 @@ In the [synthetic archive](../../tools/fixtures/power-cooling-locations.json), t
 
 The same loop reports density of 997.25 kg/m³ and specific heat capacity of 4.1875 kJ/(kg·K). The schema defines both at room temperature and atmospheric pressure. Its `ServicedDate` is `2025-06-18T09:15:30.250+05:30`, the reported time of last service or quality testing. The SDK preserves that string. The unit omits density and explicitly reports null for both specific heat and date. GoFish gives nil for both numeric fields and an empty date string on the unit.
 
+[CoolantConnector v1.3.0](https://redfish.dmtf.org/schemas/v1/CoolantConnector.v1_3_0.json) references the same `Coolant` definition. Connector B in the same archive declares links to the loop and unit, and reports its own `Dielectric` type, 2.5 service hours and explicit null density. Its additive and serviced date are omitted. The fixed GoFish connector test records a single read of B.
+
 ```sh
 moon test cooling_loop_inventory_wbtest.mbt --frozen --target native --deny-warn
-go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedLoopAndUnitCoolant$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestReported(LoopAndUnit|Connector)Coolant$' .
 ```
 
 ## Cooling loop connector sides
