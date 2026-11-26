@@ -11,6 +11,33 @@ import (
 	"github.com/stmcginnis/gofish/schemas"
 )
 
+func TestReportedLoopAndUnitCoolant(t *testing.T) {
+	const loopURI = "/redfish/v1/ThermalEquipment/CoolingLoops/L1"
+	const unitURI = "/redfish/v1/ThermalEquipment/CDUs/U1"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	loop, err := schemas.GetCoolingLoop(f, loopURI)
+	if err != nil {
+		t.Fatal(err)
+	}
+	unit, err := schemas.GetCoolingUnit(f, unitURI)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, b := loop.Coolant, unit.Coolant
+	if a.CoolantType != schemas.WaterCoolantType || a.AdditiveName != "Sample A" ||
+		a.AdditivePercent == nil || *a.AdditivePercent != 1.25 || a.ServiceHours == nil || *a.ServiceHours != 0 ||
+		a.RatedServiceHours == nil || *a.RatedServiceHours != 1200.5 {
+		t.Fatalf("unexpected saved loop coolant: %+v", a)
+	}
+	if b.CoolantType != "FutureFluid" || b.AdditiveName != "" || b.AdditivePercent == nil || *b.AdditivePercent != 0 ||
+		b.ServiceHours == nil || *b.ServiceHours != 10.75 || b.RatedServiceHours != nil {
+		t.Fatalf("unexpected saved unit coolant: %+v", b)
+	}
+	if !slices.Equal(f.calls, []string{loopURI, unitURI}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestThermalEquipmentCoolingLoopInventory(t *testing.T) {
 	const equipment = "/redfish/v1/ThermalEquipment/plant"
 	const loops = equipment + "/CoolingLoops/current"

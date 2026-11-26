@@ -1017,6 +1017,14 @@ pub fn ConsistencyGroup::replica_info(Self) -> Field[VolumeReplicaInfo] raise Re
 pub fn ConsistencyGroup::volume_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn ConsistencyGroup::volumes(Self, Client) -> TypedCollection[Volume]
 
+pub struct Coolant {
+  coolant_type : Field[String]
+  additive_name : Field[String]
+  additive_percent : Field[Double]
+  service_hours : Field[Double]
+  rated_service_hours : Field[Double]
+}
+
 pub struct CoolantConnector {
   resource : Resource
   connector_type : Field[String]
@@ -1052,6 +1060,7 @@ pub async fn CoolingLoop::containing_chassis(Self, Client) -> Field[ChassisInfo]
 pub fn CoolingLoop::containing_chassis_uri(Self) -> Field[String] raise RedfishError
 pub async fn CoolingLoop::containing_facility(Self, Client) -> Field[Facility]
 pub fn CoolingLoop::containing_facility_uri(Self) -> Field[String] raise RedfishError
+pub fn CoolingLoop::coolant(Self) -> Field[Coolant] raise RedfishError
 pub fn CoolingLoop::managing_manager_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn CoolingLoop::managing_managers(Self, Client) -> TypedCollection[ManagerInfo]
 pub async fn CoolingLoop::primary_coolant_connectors(Self, Client) -> TypedCollection[CoolantConnector]
@@ -1075,6 +1084,7 @@ pub async fn CoolingUnit::chassis(Self, Client) -> TypedCollection[ChassisInfo]
 pub fn CoolingUnit::chassis_links(Self) -> Field[Array[String]] raise RedfishError
 pub async fn CoolingUnit::containing_facility(Self, Client) -> Field[Facility]
 pub fn CoolingUnit::containing_facility_uri(Self) -> Field[String] raise RedfishError
+pub fn CoolingUnit::coolant(Self) -> Field[Coolant] raise RedfishError
 pub fn CoolingUnit::coolant_connector_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
 pub fn CoolingUnit::cooling_unit_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
 pub async fn CoolingUnit::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]

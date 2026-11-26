@@ -2234,6 +2234,11 @@ moon run examples/hardware --target native
 moon run examples/hardware --frozen --target native -- --thermal-archive \
   tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/rack
 
+# Read the two specified records from one saved archive
+moon run examples/hardware --frozen --target native -- --coolant-archive \
+  tools/fixtures/power-cooling-locations.json \
+  /redfish/v1/ThermalEquipment/CoolingLoops/L1 /redfish/v1/ThermalEquipment/CDUs/U1
+
 # Only for an authorized target / 仅限已授权目标
 moon run examples/hardware --target native -- https://authorized-bmc.example.invalid
 ```
@@ -2241,6 +2246,8 @@ moon run examples/hardware --target native -- https://authorized-bmc.example.inv
 After `client.thermal_subsystem(chassis)` returns a resource, call `resource.thermal_subsystem()` on its saved body. The view exposes `status` and ordered `coolant_connector_redundancy` groups. Each group has its own status and declared member URIs. The archive example reports the number of declared members even when their bodies were never captured. [Fixed reference and fixture](gofish/PUBLIC-EVIDENCE.md#thermal-subsystem-health-and-coolant-connector-groups)
 
 The archive example also prints `fans_full_speed_override_enable()` as the subsystem's reported configuration. The labels `true` and `false` mean the saved override was enabled and disabled, respectively. Omitted and explicit null values keep their own labels. Actual speed and health have separate readings. [Override comparison](gofish/PUBLIC-EVIDENCE.md#reported-fan-full-speed-override)
+
+Both `CoolingLoop::coolant()` and `CoolingUnit::coolant()` return `Field[Coolant]` from the selected record. The archive example prints the reported fluid type, additive name and percentage by volume, and separate used and rated service hours for each owner. [Reported coolant comparison](gofish/PUBLIC-EVIDENCE.md#reported-loop-and-unit-coolant)
 
 The offline default displays the synthetic thermal reading and two systems. It shows
 physical and logical processor counts, total and enabled cores per processor, and

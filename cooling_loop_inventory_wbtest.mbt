@@ -1,4 +1,63 @@
 ///|
+test "coolant retains missing, null and empty objects on both owners" {
+  let bodies : Array[Json] = [
+    { "CoolantQuality": "Warning" },
+    { "Coolant": null },
+    { "Coolant": {} },
+  ]
+  let loops = bodies.map(body => {
+    parse_resource("/redfish/v1/ThermalEquipment/CoolingLoops/L1", body)
+    .cooling_loop()
+    .coolant()
+  })
+  let units = bodies.map(body => {
+    parse_resource("/redfish/v1/ThermalEquipment/CDUs/U1", body)
+    .cooling_unit()
+    .coolant()
+  })
+  for reports in [loops, units] {
+    guard reports is [Missing, Null, Value(c)] else {
+      fail("expected missing, null and empty coolant")
+    }
+    assert_true(
+      c.coolant_type is Missing &&
+      c.additive_name is Missing &&
+      c.additive_percent is Missing &&
+      c.service_hours is Missing &&
+      c.rated_service_hours is Missing,
+    )
+  }
+}
+
+///|
+test "coolant reads each nested report independently" {
+  let body : Json = {
+    "Coolant": {
+      "CoolantType": "FutureFluid",
+      "AdditiveName": "",
+      "AdditivePercent": null,
+      "ServiceHours": 0,
+      "RatedServiceHours": 12.5,
+    },
+  }
+  guard parse_resource("/redfish/v1/ThermalEquipment/CoolingLoops/L1", body)
+    .cooling_loop()
+    .coolant()
+    is Value(report) else {
+    fail("expected the loop coolant")
+  }
+  assert_true(
+    report.coolant_type is Value("FutureFluid") &&
+    report.additive_name is Value(""),
+  )
+  assert_true(
+    report.additive_percent is Null &&
+    report.service_hours is Value(0.0) &&
+    report.rated_service_hours is Value(12.5),
+  )
+}
+
+///|
 async test "thermal equipment cooling loops retain reported capacity and condition across pages" {
   let root = "/redfish/v1/"
   let equipment = root + "ThermalEquipment/plant"

@@ -58,6 +58,47 @@ async fn offline_thermal_subsystem(path : String, chassis_uri : String) -> Unit 
 }
 
 ///|
+fn coolant_string(field : @moonredfish.Field[String]) -> String {
+  match field {
+    Missing => "missing"
+    Null => "null"
+    Value(s) => Json::string(s).stringify()
+  }
+}
+
+///|
+fn print_coolant(
+  owner : String,
+  report : @moonredfish.Field[@moonredfish.Coolant],
+) -> Unit {
+  match report {
+    Missing => println("\{owner} coolant: missing")
+    Null => println("\{owner} coolant: null")
+    Value(c) => {
+      println("\{owner} coolant: type=\{coolant_string(c.coolant_type)}")
+      println(
+        "  additive name=\{coolant_string(c.additive_name)} | additive percent by volume=\{field_text(c.additive_percent)}",
+      )
+      println(
+        "  service hours=\{field_text(c.service_hours)} | rated service hours=\{field_text(c.rated_service_hours)}",
+      )
+    }
+  }
+}
+
+///|
+async fn offline_coolant(
+  path : String,
+  loop_uri : String,
+  unit_uri : String,
+) -> Unit {
+  let archive = @snapshot_archive.load(path, "coolant inventory")
+  let client = @moonredfish.Client::from_inventory(archive.replay_resources())
+  print_coolant("loop", client.get_cooling_loop(loop_uri).coolant())
+  print_coolant("unit", client.get_cooling_unit(unit_uri).coolant())
+}
+
+///|
 fn offline_compute_inventory() -> Unit raise @moonredfish.RedfishError {
   let fixtures : Array[(Json, Array[Json])] = [
     (
@@ -289,6 +330,13 @@ async fn inventory(client : @moonredfish.Client) -> Unit {
 ///|
 async fn main {
   let args = @env.args()
+  if args.length() >= 2 && args[1] == "--coolant-archive" {
+    guard args is [_, _, path, loop_uri, unit_uri] else {
+      fail("usage: hardware --coolant-archive ARCHIVE LOOP_URI UNIT_URI")
+    }
+    offline_coolant(path, loop_uri, unit_uri)
+    return
+  }
   if args.length() >= 2 && args[1] == "--thermal-archive" {
     guard args is [_, _, path, chassis_uri] else {
       fail("usage: hardware --thermal-archive ARCHIVE CHASSIS_URI")
@@ -318,7 +366,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--thermal-archive ARCHIVE CHASSIS_URI | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")
