@@ -391,6 +391,33 @@ test "energy sensor preserves separate active, apparent and reactive energy" {
 }
 
 ///|
+test "sensor waveform fields preserve the reported scale, angle and availability" {
+  let current = "/redfish/v1/Chassis/rack/Sensors/input-current"
+  let sparse = parse_resource(current, {
+    "ReadingType": "Current", "Reading": 4, "PeakReading": 6,
+  }).sensor()
+  assert_true(sparse.thd_percent() is Missing && sparse.crest_factor() is Missing)
+  let reported = parse_resource(current, {
+    "ReadingType": "Current", "THDPercent": 0, "CrestFactor": null,
+  }).sensor()
+  assert_true(reported.thd_percent() is Value(0.0) && reported.crest_factor() is Null)
+  let voltage = parse_resource("/redfish/v1/Chassis/rack/Sensors/input-voltage", {
+    "ReadingType": "Voltage", "THDPercent": null, "CrestFactor": 1.65,
+  }).sensor()
+  assert_true(voltage.thd_percent() is Null && voltage.crest_factor() is Value(1.65))
+
+  let uri = "/redfish/v1/Chassis/rack/Sensors/input-power"
+  let power = parse_resource(uri, { "ReadingType": "Power", "PowerFactor": 0.8 }).sensor()
+  assert_true(power.phase_angle_degrees() is Missing)
+  let lag = parse_resource(uri, { "ReadingType": "Power", "PhaseAngleDegrees": -36.875 }).sensor()
+  assert_true(lag.phase_angle_degrees() is Value(-36.875))
+  let zero = parse_resource(uri, { "ReadingType": "Power", "PhaseAngleDegrees": 0 }).sensor()
+  assert_true(zero.phase_angle_degrees() is Value(0.0))
+  let unknown = parse_resource(uri, { "ReadingType": "Power", "PhaseAngleDegrees": null }).sensor()
+  assert_true(unknown.phase_angle_degrees() is Null)
+}
+
+///|
 async test "absent and empty chassis sensor collections leave legacy links alone" {
   let owner = "/redfish/v1/Chassis/rack-4"
   let page = owner + "/Sensors"

@@ -2593,12 +2593,22 @@ moon run examples/hardware --frozen --target native -- --sensor-reading-archive 
 
 For a sensor with `ReadingType: Power`, the example shows the original
 `Reading` in watts, `apparent_va()` in VA, `reactive_var()` in VAR and
-`power_factor()` as a unitless fraction. Each field preserves zero, explicit
-null and omission independently.
+`power_factor()` as a unitless fraction, and `phase_angle_degrees()` as the
+reported signed angle between current and voltage. Each field preserves
+zero, explicit null and omission independently.
 
 ```sh
 moon run examples/hardware --frozen --target native -- --sensor-reading-archive \
   tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/rack/Sensors/input-power
+```
+
+For a saved current or voltage sensor, the example displays `thd_percent()`
+as total harmonic distortion in percent and `crest_factor()` as the reported
+peak-to-RMS ratio. The synthetic current sensor reports 3.75% and 1.65.
+
+```sh
+moon run examples/hardware --frozen --target native -- --sensor-reading-archive \
+  tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/rack/Sensors/input-current
 ```
 
 The [runnable example](../chassis_environment_example_wbtest.mbt) displays

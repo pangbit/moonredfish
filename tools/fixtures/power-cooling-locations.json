@@ -179,10 +179,16 @@
       "SensorResetTime": "2024-06-01T08:30:00Z",
       "LifetimeReading": 4832.75, "LifetimeStartDateTime": "2023-01-17T06:07:08.0120-03:30"
     },
+    "/redfish/v1/Chassis/rack/Sensors/input-current": {
+      "@odata.type": "#Sensor.v1_12_0.Sensor",
+      "Id": "input-current", "ReadingType": "Current", "ReadingUnits": "A",
+      "Reading": 4.25, "THDPercent": 3.75, "CrestFactor": 1.65
+    },
     "/redfish/v1/Chassis/rack/Sensors/input-power": {
       "@odata.type": "#Sensor.v1_12_0.Sensor",
       "Id": "input-power", "ReadingType": "Power", "ReadingUnits": "W",
-      "Reading": 80.4, "ApparentVA": 100.5, "ReactiveVAR": 60.3, "PowerFactor": 0.8
+      "Reading": 80.4, "ApparentVA": 100.5, "ReactiveVAR": 60.3, "PowerFactor": 0.8,
+      "PhaseAngleDegrees": -36.875
     },
     "/redfish/v1/Chassis/rack/Telemetry/environment": {
       "@odata.type": "#EnvironmentMetrics.v1_5_0.EnvironmentMetrics",

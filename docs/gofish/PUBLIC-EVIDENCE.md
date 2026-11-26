@@ -462,10 +462,13 @@ The `input-power` sensor reports 80.4 W, 100.5 VA, 60.3 VAR and a power
 factor of 0.8. MoonRedfish and GoFish read all four values directly from the
 same saved resource. Omission of the factor leaves it missing even when
 both real and apparent power are present.
+The same power sensor reports a phase angle of −36.875 degrees. A separate
+`input-current` record reports 4.25 A, 3.75% total harmonic distortion and
+a crest factor of 1.65. Each GoFish comparison reads only its selected record.
 
 ```sh
 moon test --frozen --target native --deny-warn chassis_sensors_wbtest.mbt chassis_environment_example_wbtest.mbt
-go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisEnvironmentSensors|ChassisSensorsEmptyOrUnadvertised|SavedSensorReadingTimeAndRange|SavedSensorAveraging|SavedSensorHistoricalExtrema|SavedSensorLifetime|SavedSensorACPower)$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisEnvironmentSensors|ChassisSensorsEmptyOrUnadvertised|SavedSensorReadingTimeAndRange|SavedSensorAveraging|SavedSensorHistoricalExtrema|SavedSensorLifetime|SavedSensorACPower|SavedSensorCurrentWaveform)$' .
 ```
 
 ## Offline service root system discovery

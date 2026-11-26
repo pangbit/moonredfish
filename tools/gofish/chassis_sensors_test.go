@@ -112,8 +112,27 @@ func TestSavedSensorACPower(t *testing.T) {
 		sensor.Reading == nil || *sensor.Reading != 80.4 ||
 		sensor.ApparentVA == nil || *sensor.ApparentVA != 100.5 ||
 		sensor.ReactiveVAR == nil || *sensor.ReactiveVAR != 60.3 ||
-		sensor.PowerFactor == nil || *sensor.PowerFactor != 0.8 {
+		sensor.PowerFactor == nil || *sensor.PowerFactor != 0.8 ||
+		sensor.PhaseAngleDegrees == nil || *sensor.PhaseAngleDegrees != -36.875 {
 		t.Fatal("power readings differ from the saved sensor")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
+func TestSavedSensorCurrentWaveform(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/Sensors/input-current"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	sensor, err := schemas.GetSensor(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sensor.ReadingType != schemas.CurrentReadingType || sensor.ReadingUnits != "A" ||
+		sensor.Reading == nil || *sensor.Reading != 4.25 ||
+		sensor.THDPercent == nil || *sensor.THDPercent != 3.75 ||
+		sensor.CrestFactor == nil || *sensor.CrestFactor != 1.65 {
+		t.Fatal("current waveform readings differ from the saved sensor")
 	}
 	if !slices.Equal(f.calls, []string{uri}) {
 		t.Fatalf("unexpected reads: %v", f.calls)

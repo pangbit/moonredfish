@@ -171,10 +171,15 @@ async fn offline_sensor_reading(path : String, uri : String) -> Unit {
   println("sensor reset time=\{quoted_field_text(sensor.sensor_reset_time())}")
   println("lifetime reading (reading units)=\{field_text(sensor.lifetime_reading())}")
   println("lifetime start time=\{quoted_field_text(sensor.lifetime_start_datetime())}")
+  if sensor.reading_type is Value("Current") || sensor.reading_type is Value("Voltage") {
+    println("total harmonic distortion (%)=\{field_text(sensor.thd_percent())}")
+    println("crest factor (unitless)=\{field_text(sensor.crest_factor())}")
+  }
   if sensor.reading_type is Value("Power") {
     println("apparent power (VA)=\{field_text(sensor.apparent_va())}")
     println("reactive power (VAR)=\{field_text(sensor.reactive_var())}")
     println("power factor (unitless)=\{field_text(sensor.power_factor())}")
+    println("phase angle (degrees)=\{field_text(sensor.phase_angle_degrees())}")
   }
   if sensor.reading_type is Value("EnergykWh") {
     println("apparent energy (kVAh)=\{field_text(sensor.apparent_kvah())}")

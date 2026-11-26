@@ -644,3 +644,21 @@ pub fn Sensor::apparent_kvah(self : Sensor) -> Field[Double] raise RedfishError 
 pub fn Sensor::reactive_kvarh(self : Sensor) -> Field[Double] raise RedfishError {
   read_field(self.resource.json, "ReactivekVARh", number_value)
 }
+
+///|
+/// Total harmonic distortion reported as a percentage of the sensor reading.
+pub fn Sensor::thd_percent(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "THDPercent", number_value)
+}
+
+///|
+/// Reported dimensionless ratio of peak to RMS for the same line cycles.
+pub fn Sensor::crest_factor(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "CrestFactor", number_value)
+}
+
+///|
+/// Reported angle between current and voltage waveforms on a power sensor, in degrees.
+pub fn Sensor::phase_angle_degrees(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "PhaseAngleDegrees", number_value)
+}
