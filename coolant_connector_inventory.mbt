@@ -1,10 +1,13 @@
 ///|
-/// Reported measurements for a coolant connector, not control setpoints.
+/// Ratings and measured sensor excerpts reported by this connector.
 pub struct CoolantConnector {
   resource : Resource
   connector_type : Field[String]
   cooling_loop_name : Field[String]
   flow_liters_per_minute : Field[SensorReading]
+  rated_flow_liters_per_minute : Field[Double]
+  rated_flow_pressure_kpa : Field[Double]
+  rated_pressure_kpa : Field[Double]
   supply_pressure_kpa : Field[SensorReading]
   return_pressure_kpa : Field[SensorReading]
   supply_temperature_celsius : Field[SensorReading]
@@ -29,6 +32,11 @@ pub fn Resource::coolant_connector(
     flow_liters_per_minute: read_field(
       json, "FlowLitersPerMinute", parse_sensorreading,
     ),
+    rated_flow_liters_per_minute: read_field(
+      json, "RatedFlowLitersPerMinute", number_value,
+    ),
+    rated_flow_pressure_kpa: read_field(json, "RatedFlowPressurekPa", number_value),
+    rated_pressure_kpa: read_field(json, "RatedPressurekPa", number_value),
     supply_pressure_kpa: read_field(
       json, "SupplyPressurekPa", parse_sensorreading,
     ),

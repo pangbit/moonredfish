@@ -121,6 +121,12 @@ async fn offline_coolant(
     let connector = client.get_coolant_connector(uri)
     print_coolant("connector", connector.coolant())
     println(
+      "  connector flow (L/min): measured=\{connector_reading_text(connector.flow_liters_per_minute)} | rated=\{field_text(connector.rated_flow_liters_per_minute)}",
+    )
+    println(
+      "  connector pressure ratings (kPa): at rated flow=\{field_text(connector.rated_flow_pressure_kpa)} | rated maximum=\{field_text(connector.rated_pressure_kpa)}",
+    )
+    println(
       "  connector pressure (kPa): supply=\{connector_reading_text(connector.supply_pressure_kpa)} | return=\{connector_reading_text(connector.return_pressure_kpa)} | reported delta=\{connector_reading_text(connector.delta_pressure_kpa)}",
     )
     println(

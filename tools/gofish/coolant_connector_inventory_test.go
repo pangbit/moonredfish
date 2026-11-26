@@ -27,7 +27,7 @@ func TestReportedConnectorCoolant(t *testing.T) {
 	}
 }
 
-func TestReportedConnectorSideReadings(t *testing.T) {
+func TestReportedConnectorReadingsAndRatings(t *testing.T) {
 	const uri = "/redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/B"
 	f := savedComputeFixture(t, "power-cooling-locations")
 	b, err := schemas.GetCoolantConnector(f, uri)
@@ -39,6 +39,10 @@ func TestReportedConnectorSideReadings(t *testing.T) {
 		got  *float64
 		want float64
 	}{
+		{"measured flow (L/min)", b.FlowLitersPerMinute.Reading, 8.25},
+		{"rated flow (L/min)", b.RatedFlowLitersPerMinute, 16.5},
+		{"pressure at rated flow (kPa)", b.RatedFlowPressurekPa, 135.75},
+		{"rated maximum pressure (kPa)", b.RatedPressurekPa, 225.5},
 		{"supply pressure (kPa)", b.SupplyPressurekPa.Reading, 121.5},
 		{"return pressure (kPa)", b.ReturnPressurekPa.Reading, 100.25},
 		{"supply temperature (C)", b.SupplyTemperatureCelsius.Reading, 0},

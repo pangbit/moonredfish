@@ -145,6 +145,30 @@ async test "connector discovery retains absent, null and advertised empty collec
 }
 
 ///|
+test "connector ratings stay independent of measured flow and pressure" {
+  let uri = "/redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/B"
+  let measured = parse_resource(uri, {
+    "FlowLitersPerMinute": { "Reading": 8.25 },
+    "SupplyPressurekPa": { "Reading": 121.5 },
+    "RatedFlowPressurekPa": null,
+    "RatedPressurekPa": 0,
+  }).coolant_connector()
+  assert_true(measured.rated_flow_liters_per_minute is Missing)
+  assert_true(measured.rated_flow_pressure_kpa is Null)
+  assert_true(measured.rated_pressure_kpa is Value(0.0))
+
+  let rated = parse_resource(uri, {
+    "RatedFlowLitersPerMinute": 0,
+    "RatedFlowPressurekPa": 135.75,
+  }).coolant_connector()
+  assert_true(rated.rated_flow_liters_per_minute is Value(0.0))
+  assert_true(rated.rated_flow_pressure_kpa is Value(135.75))
+  assert_true(rated.rated_pressure_kpa is Missing)
+  assert_true(rated.flow_liters_per_minute is Missing)
+  assert_true(rated.supply_pressure_kpa is Missing && rated.return_pressure_kpa is Missing)
+}
+
+///|
 test "connector supply and return excerpts retain their own reading states" {
   let path = "/redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/B"
   let connector = parse_resource(path, {
