@@ -659,6 +659,17 @@ moon test power_supply_inventory_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestReported(PowerSupplyInput(s|Ranges)|LegacyPowerMeasurements)$' .
 ```
 
+## Declared power supply efficiency ratings
+
+The standalone supply's `EfficiencyRatings` array pairs `LoadPercent` with the rated `EfficiencyPercent` at that load. Both values are percentages and either property can be null. A null row keeps its position. The SDK presents the points in declaration order. The embedded supply's measured `EfficiencyPercent` has a separate accessor. [DMTF PowerSupply v1.6.0](https://redfish.dmtf.org/schemas/v1/PowerSupply.v1_6_0.json) · [GoFish v0.27.0](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powersupply.go#L305-L313)
+
+The [saved fixture](../../tools/fixtures/power-cooling-locations.json) places the 75.5% load point (93.25% rated efficiency) before a null row and the 25% load point (88.75%). Separate sparse rows exercise zero load, null efficiency and omitted load. GoFish decodes a null row into a value struct with two nil pointers. MoonRedfish exposes the null row directly.
+
+```sh
+moon test power_supply_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestDeclaredSupplyEfficiencyRatings$' .
+```
+
 ## Power supply firmware and hot-plug capability
 
 Both [Power v1.7.3](https://redfish.dmtf.org/schemas/v1/Power.v1_7_3.json) and [PowerSupply v1.6.0](https://redfish.dmtf.org/schemas/v1/PowerSupply.v1_6_0.json) define `FirmwareVersion` as manufacturer-provided text and `HotPluggable` as a reported capability. The standalone supply's `Version` describes the hardware. The archive example reads the two service fields directly from each selected record.

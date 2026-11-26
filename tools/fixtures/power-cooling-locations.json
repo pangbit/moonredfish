@@ -102,6 +102,13 @@
       }
     },
     "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2": {
+      "EfficiencyRatings": [
+        { "LoadPercent": 75.5, "EfficiencyPercent": 93.25 },
+        null,
+        { "LoadPercent": 25, "EfficiencyPercent": 88.75 },
+        { "LoadPercent": 0, "EfficiencyPercent": null },
+        { "EfficiencyPercent": 90.5 }
+      ],
       "FirmwareVersion": "002.00+R3", "HotPluggable": true, "Version": "HW-03",
       "Id": "2", "PowerSupplyType": "ACorDC", "InputNominalVoltageType": "AC200To240V",
       "InputRanges": [

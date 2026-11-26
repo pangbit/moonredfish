@@ -1553,6 +1553,11 @@
       "summary": "PUBLIC-EVIDENCE.md#power-supply-firmware-and-hot-plug-capability",
       "review": "../INVENTORY.md",
       "scope": "Embedded and standalone supply firmware versions and hot-plug capabilities"
+    },
+    "readonly-307": {
+      "summary": "PUBLIC-EVIDENCE.md#declared-power-supply-efficiency-ratings",
+      "review": "../INVENTORY.md",
+      "scope": "Ordered standalone power supply rating points with paired load and efficiency percentages"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1578,8 +1583,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9249,
-      "P": 2331
+      "U": 9245,
+      "P": 2335
     }
   },
   "files": [
@@ -9900,9 +9905,9 @@
       {"kind": "const", "name": "ACorDCPowerSupplyUnitType", "signature": "PowerSupplyUnitType = \"ACorDC\"", "line": 34, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "DCPowerSupplyUnitType", "signature": "PowerSupplyUnitType = \"DC\"", "line": 32, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "DCRegulatorPowerSupplyUnitType", "signature": "PowerSupplyUnitType = \"DCRegulator\"", "line": 36, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "EfficiencyRating", "signature": "struct", "line": 306, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "EfficiencyRating.EfficiencyPercent", "signature": "*float64 `json:\",omitempty\"`", "line": 309, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "EfficiencyRating.LoadPercent", "signature": "*float64 `json:\",omitempty\"`", "line": 312, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "EfficiencyRating", "signature": "struct", "line": 306, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyEfficiencyRating", "evidence": "readonly-307"},
+      {"kind": "field", "name": "EfficiencyRating.EfficiencyPercent", "signature": "*float64 `json:\",omitempty\"`", "line": 309, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyEfficiencyRating.efficiency_percent", "evidence": "readonly-307"},
+      {"kind": "field", "name": "EfficiencyRating.LoadPercent", "signature": "*float64 `json:\",omitempty\"`", "line": 312, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyEfficiencyRating.load_percent", "evidence": "readonly-307"},
       {"kind": "function", "name": "GetPowerSupplyUnit", "signature": "func(c Client, uri string) (*PowerSupplyUnit, error)", "line": 242, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "type", "name": "LineStatus", "signature": "string", "line": 14, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "function", "name": "ListReferencedPowerSupplyUnits", "signature": "func(c Client, link string) ([]*PowerSupplyUnit, error)", "line": 248, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -9913,7 +9918,7 @@
       {"kind": "field", "name": "OutputRail.NominalVoltage", "signature": "*float64 `json:\",omitempty\"`", "line": 331, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "OutputRail.PhysicalContext", "signature": "PhysicalContext", "line": 334, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "PowerSupplyUnit", "signature": "struct", "line": 43, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupply"},
-      {"kind": "field", "name": "PowerSupplyUnit.EfficiencyRatings", "signature": "[]EfficiencyRating", "line": 56, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "PowerSupplyUnit.EfficiencyRatings", "signature": "[]EfficiencyRating", "line": 56, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupply::efficiency_ratings", "evidence": "readonly-307"},
       {"kind": "field", "name": "PowerSupplyUnit.ElectricalSourceManagerURIs", "signature": "[]string", "line": 62, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerSupplyUnit.ElectricalSourceNames", "signature": "[]string", "line": 68, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "embed", "name": "PowerSupplyUnit.Entity", "signature": "Entity", "line": 44, "state": "U", "acceptance": "A-API,A-EMBED"},

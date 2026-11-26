@@ -132,6 +132,30 @@ func TestReportedSupplyServiceFields(t *testing.T) {
 	}
 }
 
+func TestDeclaredSupplyEfficiencyRatings(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	supply, err := schemas.GetPowerSupplyUnit(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ratings := supply.EfficiencyRatings
+	if len(ratings) != 5 {
+		t.Fatalf("expected five declared positions, got %d", len(ratings))
+	}
+	equal := func(p *float64, want float64) bool { return p != nil && *p == want }
+	if !equal(ratings[0].LoadPercent, 75.5) || !equal(ratings[0].EfficiencyPercent, 93.25) ||
+		ratings[1].LoadPercent != nil || ratings[1].EfficiencyPercent != nil ||
+		!equal(ratings[2].LoadPercent, 25) || !equal(ratings[2].EfficiencyPercent, 88.75) ||
+		!equal(ratings[3].LoadPercent, 0) || ratings[3].EfficiencyPercent != nil ||
+		ratings[4].LoadPercent != nil || !equal(ratings[4].EfficiencyPercent, 90.5) {
+		t.Fatal("unexpected load and efficiency pairs in the declared ratings")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestChassisPowerSupplyInventory(t *testing.T) {
 	const chassis = "/redfish/v1/Chassis/rack"
 	const subsystem = chassis + "/PowerSubsystem"

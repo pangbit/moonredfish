@@ -213,6 +213,43 @@ test "standalone supply never supplies a legacy measurement" {
 }
 
 ///|
+test "standalone supply efficiency ratings preserve declared pairs and availability" {
+  let uri = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2"
+  let supply = parse_resource(uri, {
+    "EfficiencyRatings": [
+      { "LoadPercent": 75.5, "EfficiencyPercent": 93.25 },
+      null,
+      { "LoadPercent": 25, "EfficiencyPercent": 88.75 },
+      { "LoadPercent": 0, "EfficiencyPercent": null },
+      { "LoadPercent": null },
+      { "EfficiencyPercent": 0 },
+    ],
+  }).power_supply()
+  guard supply.efficiency_ratings() is Value([Value(a), Null, Value(b), Value(c), Value(d), Value(e)]) else {
+    fail("expected six rating positions in declaration order")
+  }
+  assert_true(a.load_percent is Value(75.5) && a.efficiency_percent is Value(93.25))
+  assert_true(b.load_percent is Value(25.0) && b.efficiency_percent is Value(88.75))
+  assert_true(c.load_percent is Value(0.0) && c.efficiency_percent is Null)
+  assert_true(d.load_percent is Null && d.efficiency_percent is Missing)
+  assert_true(e.load_percent is Missing && e.efficiency_percent is Value(0.0))
+  assert_true(supply.efficiency_percent() is Missing)
+
+  let missing = parse_resource(uri, { "EfficiencyPercent": 92.5 }).power_supply()
+  assert_true(missing.efficiency_ratings() is Missing)
+  assert_true(parse_resource(uri, { "EfficiencyRatings": null }).power_supply().efficiency_ratings() is Null)
+  assert_true(parse_resource(uri, { "EfficiencyRatings": [] }).power_supply().efficiency_ratings() is Value([]))
+  let legacy = parse_resource("/redfish/v1/Chassis/rack/Power", {
+    "PowerSupplies": [{ "EfficiencyPercent": 92.5, "EfficiencyRatings": [] }],
+  }).power()
+  guard legacy.power_supplies is Value([embedded]) else {
+    fail("expected one embedded supply")
+  }
+  assert_true(embedded.efficiency_percent() is Value(92.5))
+  assert_true(embedded.efficiency_ratings() is Missing)
+}
+
+///|
 test "embedded and standalone input ranges keep their wire shape and declaration order" {
   let power = parse_resource("/redfish/v1/Chassis/rack/Power", {
     "PowerSupplies": [{

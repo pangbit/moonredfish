@@ -2401,12 +2401,18 @@ pub struct PowerSupply {
 }
 pub async fn PowerSupply::assembly(Self, Client) -> Field[Assembly]
 pub fn PowerSupply::efficiency_percent(Self) -> Field[Double] raise RedfishError
+pub fn PowerSupply::efficiency_ratings(Self) -> Field[Array[Field[PowerSupplyEfficiencyRating]]] raise RedfishError
 pub fn PowerSupply::legacy_input_ranges(Self) -> Field[Array[Field[LegacyPowerInputRange]]] raise RedfishError
 pub fn PowerSupply::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub async fn PowerSupply::metrics(Self, Client) -> Field[PowerSupplyMetrics]
 pub fn PowerSupply::modern_input_ranges(Self) -> Field[Array[Field[ModernPowerInputRange]]] raise RedfishError
 pub fn PowerSupply::power_input_watts(Self) -> Field[Double] raise RedfishError
 pub fn PowerSupply::power_output_watts(Self) -> Field[Double] raise RedfishError
+
+pub struct PowerSupplyEfficiencyRating {
+  load_percent : Field[Double]
+  efficiency_percent : Field[Double]
+}
 
 pub struct PowerSupplyMetrics {
   resource : Resource

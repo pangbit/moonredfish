@@ -198,6 +198,25 @@ pub fn PowerSupply::efficiency_percent(
 }
 
 ///|
+/// Reported load and rated efficiency percentages at one standalone supply rating point.
+pub struct PowerSupplyEfficiencyRating {
+  load_percent : Field[Double]
+  efficiency_percent : Field[Double]
+}
+
+///|
+/// Reads the standalone supply's declared rating points in their original order.
+pub fn PowerSupply::efficiency_ratings(
+  self : PowerSupply,
+) -> Field[Array[Field[PowerSupplyEfficiencyRating]]] raise RedfishError {
+  guard self.resource is Some(_) else { return Missing }
+  read_nullable_items(self.json, "EfficiencyRatings", row => {
+    load_percent: read_field(row, "LoadPercent", number_value),
+    efficiency_percent: read_field(row, "EfficiencyPercent", number_value),
+  })
+}
+
+///|
 /// One legacy PowerControl entry. Values are reported watts, not derived.
 pub struct PowerControl {
   json : Json
