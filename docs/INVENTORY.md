@@ -2668,6 +2668,19 @@ moon run examples/hardware --frozen --target native -- --sensor-reading-archive 
   tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/rack/Sensors/input-current
 ```
 
+For the synthetic fan bank, the selected sensor reports an enabled reading of
+37.5% and a separate speed of 1425.5 RPM. Its own health is OK. The
+`sensor_group()` accessor returns a single `RedundantGroup` containing the
+reported name, member links in archive order, and group status. The example
+shows the number of declared inputs and their group's reported Warning health.
+It reads only the fan bank record. `enabled()` and `speed_rpm()` preserve
+reported false and zero, explicit null, and omission.
+
+```sh
+moon run examples/hardware --frozen --target native -- --sensor-reading-archive \
+  tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/rack/Sensors/fan-bank
+```
+
 To view the synthetic current probe's asset identifiers, run the explicit demo
 from the repository root or the root of the unpacked package:
 

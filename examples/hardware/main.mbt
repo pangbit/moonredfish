@@ -209,6 +209,17 @@ async fn offline_sensor_reading(path : String, uri : String) -> Unit {
   let sensor = client.get(uri).sensor()
   println("reading=\{field_text(sensor.reading)}")
   println("units=\{quoted_field_text(sensor.reading_units)}")
+  println("sensor enabled=\{field_text(sensor.enabled())}")
+  println("reported speed (RPM)=\{field_text(sensor.speed_rpm())}")
+  println("sensor status: \{thermal_status_text(sensor.status)}")
+  match sensor.sensor_group() {
+    Missing => println("sensor group: missing")
+    Null => println("sensor group: null")
+    Value(group) => {
+      println("sensor group: name=\{quoted_field_text(group.group_name)} | declared members=\{count(group.member_links)}")
+      println("group status: \{thermal_status_text(group.status)}")
+    }
+  }
   println("reading time=\{quoted_field_text(sensor.reading_time())}")
   println("calibration offset (reading units)=\{field_text(sensor.calibration_offset())}")
   println("last calibration time=\{quoted_field_text(sensor.calibration_time())}")

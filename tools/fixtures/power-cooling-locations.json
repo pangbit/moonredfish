@@ -197,6 +197,20 @@
       "SensorResetTime": "2024-06-01T08:30:00Z",
       "LifetimeReading": 4832.75, "LifetimeStartDateTime": "2023-01-17T06:07:08.0120-03:30"
     },
+    "/redfish/v1/Chassis/rack/Sensors/fan-bank": {
+      "@odata.type": "#Sensor.v1_12_0.Sensor",
+      "Id": "fan-bank", "Name": "Synthetic fan bank sensor",
+      "ReadingType": "Percent", "ReadingUnits": "%", "Reading": 37.5,
+      "Implementation": "Synthesized", "Enabled": true, "SpeedRPM": 1425.5,
+      "Status": { "Health": "OK" },
+      "SensorGroup": {
+        "GroupName": "Fan inputs", "RedundancyGroup": [
+          { "@odata.id": "/redfish/v1/Chassis/rack/Sensors/fan-b" },
+          { "@odata.id": "/redfish/v1/Chassis/rack/Sensors/fan-a" }
+        ],
+        "Status": { "Health": "Warning" }
+      }
+    },
     "/redfish/v1/Chassis/rack/Sensors/input-current": {
       "@odata.type": "#Sensor.v1_12_0.Sensor",
       "Id": "input-current", "Name": "Assignable current probe",

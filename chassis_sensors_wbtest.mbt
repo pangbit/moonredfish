@@ -557,6 +557,38 @@ test "sensor conductor combination and monitored voltage type are independent" {
 }
 
 ///|
+test "sensor group, enablement and RPM retain their reported fields" {
+  let uri = "/redfish/v1/Chassis/rack/Sensors/fan-bank"
+  let declared = parse_resource(uri, {
+    "Implementation": "Synthesized", "Reading": 37.5, "ReadingUnits": "%",
+    "Enabled": true, "SpeedRPM": 1425.5, "Status": { "Health": "OK" },
+    "SensorGroup": {
+      "GroupName": "Fan inputs", "Status": { "Health": "Warning" },
+      "RedundancyGroup": [{ "@odata.id": "/redfish/v1/Sensors/b" }, { "@odata.id": "/redfish/v1/Sensors/a" }],
+    },
+  }).sensor()
+  guard declared.sensor_group() is Value(group) else { fail("missing group") }
+  assert_true(group.group_name is Value("Fan inputs"))
+  assert_true(group.member_links is Value(["/redfish/v1/Sensors/b", "/redfish/v1/Sensors/a"]))
+  assert_true(group.status is Value({ health: Value("Warning"), .. }))
+  assert_true(declared.status is Value({ health: Value("OK"), .. }))
+  assert_true(declared.enabled() is Value(true) && declared.speed_rpm() is Value(1425.5))
+  assert_true(declared.reading is Value(37.5))
+
+  let stopped = parse_resource(uri, { "Enabled": false, "SpeedRPM": 0 }).sensor()
+  assert_true(stopped.enabled() is Value(false) && stopped.speed_rpm() is Value(0.0))
+  assert_true(stopped.reading is Missing && stopped.sensor_group() is Missing)
+  let sparse = parse_resource(uri, { "Reading": 0, "Status": { "Health": "OK" } }).sensor()
+  assert_true(sparse.enabled() is Missing && sparse.speed_rpm() is Missing)
+  let unknown = parse_resource(uri, { "Enabled": null, "SpeedRPM": null, "SensorGroup": null }).sensor()
+  assert_true(unknown.enabled() is Null && unknown.speed_rpm() is Null && unknown.sensor_group() is Null)
+  let empty = parse_resource(uri, { "Implementation": "Synthesized", "SensorGroup": {} }).sensor()
+  assert_true(empty.sensor_group() is Value({ member_links: Missing, group_name: Missing, status: Missing }))
+  let no_members = parse_resource(uri, { "Implementation": "Synthesized", "SensorGroup": { "RedundancyGroup": [] } }).sensor()
+  assert_true(no_members.sensor_group() is Value({ member_links: Value([]), .. }))
+}
+
+///|
 test "sensor identifiers retain their own text and availability" {
   let uri = "/redfish/v1/Chassis/rack/Sensors/input-current"
   let sparse = parse_resource(uri, {

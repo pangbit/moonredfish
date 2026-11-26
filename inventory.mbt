@@ -508,6 +508,23 @@ pub fn Resource::sensor(self : Resource) -> Sensor raise RedfishError {
 }
 
 ///|
+/// Input group declared by this sensor. Member links remain unresolved.
+pub fn Sensor::sensor_group(self : Sensor) -> Field[RedundantGroup] raise RedfishError {
+  read_field(self.resource.json, "SensorGroup", parse_redundant_group)
+}
+
+///|
+pub fn Sensor::enabled(self : Sensor) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "Enabled", bool_value)
+}
+
+///|
+/// Rotational speed reported separately from Reading, in revolutions per minute.
+pub fn Sensor::speed_rpm(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "SpeedRPM", number_value)
+}
+
+///|
 /// Acquisition timestamp in the sensor's original text and time zone.
 pub fn Sensor::reading_time(self : Sensor) -> Field[String] raise RedfishError {
   read_field(self.resource.json, "ReadingTime", string_value)

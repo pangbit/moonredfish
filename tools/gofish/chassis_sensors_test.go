@@ -235,6 +235,25 @@ func TestSavedSensorCurrentWaveform(t *testing.T) {
 	}
 }
 
+func TestSavedSensorGroupAndSpeed(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/Sensors/fan-bank"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	sensor, err := schemas.GetSensor(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !sensor.Enabled || sensor.Implementation != schemas.SynthesizedImplementationType ||
+		sensor.Reading == nil || *sensor.Reading != 37.5 || sensor.ReadingUnits != "%" ||
+		sensor.SpeedRPM == nil || *sensor.SpeedRPM != 1425.5 ||
+		sensor.SensorGroup.GroupName != "Fan inputs" || sensor.SensorGroup.Status.Health != schemas.WarningHealth ||
+		sensor.Status.Health != schemas.OKHealth {
+		t.Fatal("sensor group, speed or status differs from the saved fan bank")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestSavedSensorAssetIdentifiers(t *testing.T) {
 	const uri = "/redfish/v1/Chassis/rack/Sensors/input-current"
 	f := savedComputeFixture(t, "power-cooling-locations")

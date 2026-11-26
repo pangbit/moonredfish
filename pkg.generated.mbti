@@ -2858,6 +2858,7 @@ pub fn Sensor::calibration_offset(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::calibration_time(Self) -> Field[String] raise RedfishError
 pub fn Sensor::crest_factor(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::electrical_context(Self) -> Field[String] raise RedfishError
+pub fn Sensor::enabled(Self) -> Field[Bool] raise RedfishError
 pub fn Sensor::implementation(Self) -> Field[String] raise RedfishError
 pub fn Sensor::lifetime_reading(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::lifetime_start_datetime(Self) -> Field[String] raise RedfishError
@@ -2887,10 +2888,12 @@ pub fn Sensor::reading_range_min(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::reading_time(Self) -> Field[String] raise RedfishError
 pub fn Sensor::sensing_frequency(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::sensing_interval(Self) -> Field[String] raise RedfishError
+pub fn Sensor::sensor_group(Self) -> Field[RedundantGroup] raise RedfishError
 pub fn Sensor::sensor_reset_time(Self) -> Field[String] raise RedfishError
 pub fn Sensor::serial_number(Self) -> Field[String] raise RedfishError
 pub fn Sensor::sku(Self) -> Field[String] raise RedfishError
 pub fn Sensor::spare_part_number(Self) -> Field[String] raise RedfishError
+pub fn Sensor::speed_rpm(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::thd_percent(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::thresholds(Self) -> Field[SensorThresholds] raise RedfishError
 pub fn Sensor::user_label(Self) -> Field[String] raise RedfishError

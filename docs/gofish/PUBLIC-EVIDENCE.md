@@ -489,9 +489,16 @@ spare part values are `00042-P` and `00042-S`, and its SKU is `0004207`.
 Its user label is `Feed B`, and its physical context and sub-context are
 `PowerSupply` and `Input`. Each GoFish comparison reads only its selected record.
 
+The synthesized fan bank reports 37.5%, 1425.5 RPM and enabled true.
+Both readers return the group's name and Warning health independently of
+the sensor's OK health. The GoFish fixture records one read for the selected
+sensor. MoonRedfish retains the declared member order without fetching
+members and distinguishes explicit false, zero, null and omission. GoFish's
+plain bool and embedded group cannot preserve every JSON presence state.
+
 ```sh
 moon test --frozen --target native --deny-warn chassis_sensors_wbtest.mbt chassis_environment_example_wbtest.mbt
-go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisEnvironmentSensors|ChassisSensorsEmptyOrUnadvertised|SavedSensorReadingTimeAndRange|SavedSensorCalibration|SavedSensorOperatingLimits|SavedSensorThresholds|SavedSensorSampling|SavedSensorAveraging|SavedSensorHistoricalExtrema|SavedSensorLifetime|SavedSensorACPower|SavedSensorCurrentWaveform|SavedSensorPhysicalContext|SavedSensorAssetIdentifiers)$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisEnvironmentSensors|ChassisSensorsEmptyOrUnadvertised|SavedSensorReadingTimeAndRange|SavedSensorCalibration|SavedSensorOperatingLimits|SavedSensorThresholds|SavedSensorSampling|SavedSensorAveraging|SavedSensorHistoricalExtrema|SavedSensorLifetime|SavedSensorACPower|SavedSensorCurrentWaveform|SavedSensorPhysicalContext|SavedSensorAssetIdentifiers|SavedSensorGroupAndSpeed)$' .
 ```
 
 ## Offline service root system discovery
