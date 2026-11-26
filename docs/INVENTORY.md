@@ -2331,6 +2331,12 @@ including whitespace. Both accessors distinguish a missing field, JSON null and
 an empty string. The existing `entry.resolved()` reads the separate boolean flag.
 [Log entry comparison](gofish/PUBLIC-EVIDENCE.md#log-entry-event-time-and-resolution-text)
 
+Read `entry.entry_code()` for the reported SEL code and `entry.event_type()`
+for the legacy event classification. LogEntry v1.4.0 deprecated `EventType`;
+older records can still report it. Both accessors return the original strings
+and preserve missing and null independently of the record's `EntryType`.
+[Log entry code and type comparison](gofish/PUBLIC-EVIDENCE.md#log-entry-code-and-event-type)
+
 Use `entry.event_id()` for the service's event identifier and
 `entry.event_group_id()` for its reported integer group, including zero.
 Each returns a `Field` that preserves omission and JSON null. Retain the log

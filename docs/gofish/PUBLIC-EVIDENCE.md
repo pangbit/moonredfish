@@ -926,6 +926,21 @@ moon test log_entry_identifiers_test.mbt --frozen --target native --deny-warn
 (cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^(TestLogEntryEventIDPresence|TestEventLogInventory)$' .)
 ```
 
+## Log entry code and event type
+
+GoFish v0.27.0 decodes `EntryCode` and `EventType` as separate string-backed
+enums. The synthetic SEL record reports `Upper Critical - going high`; the
+legacy event record reports `StatusChange`. Both decoders preserve unlisted
+strings and leave absent properties unpopulated when given only the category,
+severity and message ID. GoFish yields the empty string for omission or null.
+MoonRedfish distinguishes those cases from a reported empty string.
+[GoFish LogEntry](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/logentry.go#L402-L437)
+
+```sh
+moon test extended_test.mbt --filter 'log entry code and event type*' --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestLogEntryReportedCodeAndType$' .)
+```
+
 ## System storage inventory
 
 `ComputerSystem.Storage` declares one collection link. The collection advertises

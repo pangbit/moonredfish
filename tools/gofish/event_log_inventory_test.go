@@ -155,6 +155,32 @@ func TestLogEntryEventIDPresence(t *testing.T) {
 	}
 }
 
+func TestLogEntryReportedCodeAndType(t *testing.T) {
+	for _, tc := range []struct {
+		name, body string
+		code       schemas.LogEntryCode
+		eventType  schemas.EventType
+	}{
+		{"SEL code", `{"EntryType":"SEL","EntryCode":"Upper Critical - going high"}`, schemas.UpperCriticalgoinghighLogEntryCode, ""},
+		{"legacy event type", `{"EntryType":"Event","EventType":"StatusChange"}`, "", schemas.StatusChangeEventType},
+		{"SEL category only", `{"EntryType":"SEL","Severity":"Warning","MessageId":"Example.1.0.ThresholdCrossed"}`, "", ""},
+		{"event category only", `{"EntryType":"Event","Severity":"Warning","MessageId":"Example.1.0.ThresholdCrossed"}`, "", ""},
+		{"empty code", `{"EntryCode":"","EventType":null}`, "", ""},
+		{"empty type", `{"EntryCode":null,"EventType":""}`, "", ""},
+		{"unlisted strings", `{"EntryType":"SEL","EntryCode":"Example Code","EventType":"ExampleEvent"}`, "Example Code", "ExampleEvent"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var entry schemas.LogEntry
+			if err := json.Unmarshal([]byte(tc.body), &entry); err != nil {
+				t.Fatal(err)
+			}
+			if entry.EntryCode != tc.code || entry.EventType != tc.eventType {
+				t.Fatalf("entry code=%q event type=%q", entry.EntryCode, entry.EventType)
+			}
+		})
+	}
+}
+
 func TestEventLogInventory(t *testing.T) {
 	for _, tc := range []struct{ kind, id string }{{"Chassis", "rack"}, {"Systems", "node"}} {
 		t.Run(tc.kind, func(t *testing.T) { checkEventLogInventory(t, tc.kind, tc.id) })

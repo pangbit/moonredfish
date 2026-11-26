@@ -1423,6 +1423,11 @@
       "summary": "PUBLIC-EVIDENCE.md#log-entry-event-identifiers",
       "review": "../INVENTORY.md",
       "scope": "Reported event identifiers and event group numbers on individual log resources"
+    },
+    "readonly-281": {
+      "summary": "PUBLIC-EVIDENCE.md#log-entry-code-and-event-type",
+      "review": "../INVENTORY.md",
+      "scope": "Reported LogEntry entry codes and legacy event classifications"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1448,8 +1453,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9363,
-      "P": 2217
+      "U": 9361,
+      "P": 2219
     }
   },
   "files": [
@@ -6832,12 +6837,12 @@
       {"kind": "field", "name": "LogEntry.DiagnosticData", "signature": "string", "line": 393, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "LogEntry.DiagnosticDataType", "signature": "LogDiagnosticDataTypes", "line": 401, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "embed", "name": "LogEntry.Entity", "signature": "Entity", "line": 355, "state": "U", "acceptance": "A-API,A-EMBED"},
-      {"kind": "field", "name": "LogEntry.EntryCode", "signature": "LogEntryCode", "line": 405, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "LogEntry.EntryCode", "signature": "LogEntryCode", "line": 405, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LogEntry::entry_code", "evidence": "readonly-281"},
       {"kind": "field", "name": "LogEntry.EntryType", "signature": "LogEntryType", "line": 411, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LogEntry.entry_type"},
       {"kind": "field", "name": "LogEntry.EventGroupID", "signature": "*int `json:\"EventGroupId,omitempty\"`", "line": 419, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LogEntry::event_group_id", "evidence": "readonly-280"},
       {"kind": "field", "name": "LogEntry.EventID", "signature": "string `json:\"EventId\"`", "line": 424, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LogEntry::event_id", "evidence": "readonly-280"},
       {"kind": "field", "name": "LogEntry.EventTimestamp", "signature": "string", "line": 428, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LogEntry::event_timestamp", "evidence": "readonly-278"},
-      {"kind": "field", "name": "LogEntry.EventType", "signature": "EventType", "line": 437, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "LogEntry.EventType", "signature": "EventType", "line": 437, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LogEntry::event_type", "evidence": "readonly-281"},
       {"kind": "field", "name": "LogEntry.FirstOverflowTimestamp", "signature": "string", "line": 447, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "LogEntry.GeneratorID", "signature": "string `json:\"GeneratorId\"`", "line": 452, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "LogEntry.LastOverflowTimestamp", "signature": "string", "line": 462, "state": "U", "acceptance": "A-API,A-DATA"},

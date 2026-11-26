@@ -77,6 +77,60 @@ test "logs firmware and BIOS retain structured values without interpreting permi
 }
 
 ///|
+test "log entry code and event type come from their own reported properties" {
+  let path = "/redfish/v1/Chassis/rack/LogServices/events/Entries/1"
+  let sel = @moonredfish.parse_resource(path, {
+    "EntryType": "SEL",
+    "EntryCode": "Upper Critical - going high",
+  }).log_entry()
+  assert_true(sel.entry_code() is Value("Upper Critical - going high"))
+  assert_true(sel.event_type() is Missing)
+  let event = @moonredfish.parse_resource(path, {
+    "EntryType": "Event",
+    "EventType": "StatusChange",
+  }).log_entry()
+  assert_true(event.entry_code() is Missing)
+  assert_true(event.event_type() is Value("StatusChange"))
+  for category in ["SEL", "Event"] {
+    let entry = @moonredfish.parse_resource(path, {
+      "EntryType": Json::string(category),
+      "Severity": "Warning",
+      "MessageId": "Example.1.0.ThresholdCrossed",
+    }).log_entry()
+    assert_eq(entry.entry_type.value(), Some(category))
+    assert_true(entry.entry_code() is Missing && entry.event_type() is Missing)
+  }
+}
+
+///|
+test "log entry code and event type preserve null, empty and unlisted strings" {
+  let path = "/redfish/v1/Chassis/rack/LogServices/events/Entries/2"
+  let blank_code = @moonredfish.parse_resource(path, {
+    "EntryCode": "",
+    "EventType": null,
+  }).log_entry()
+  assert_true(
+    blank_code.entry_code() is Value("") && blank_code.event_type() is Null,
+  )
+  let blank_type = @moonredfish.parse_resource(path, {
+    "EntryCode": null,
+    "EventType": "",
+  }).log_entry()
+  assert_true(
+    blank_type.entry_code() is Null && blank_type.event_type() is Value(""),
+  )
+  let unlisted = @moonredfish.parse_resource(path, {
+    "EntryType": "SEL",
+    "EntryCode": "Example Code",
+    "EventType": "ExampleEvent",
+  }).log_entry()
+  assert_true(
+    unlisted.entry_code() is Value("Example Code") &&
+    unlisted.event_type() is Value("ExampleEvent"),
+  )
+}
+
+///|
 test "extended views reject malformed fields and out of range integer numbers" {
   for
     raw in (

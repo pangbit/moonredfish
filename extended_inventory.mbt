@@ -338,6 +338,18 @@ pub fn LogEntry::related_log_entry_links(
 }
 
 ///|
+/// Reads the entry code reported by a System Event Log record.
+pub fn LogEntry::entry_code(self : LogEntry) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "EntryCode", string_value)
+}
+
+///|
+/// Reads the legacy EventType property from the saved log entry.
+pub fn LogEntry::event_type(self : LogEntry) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "EventType", string_value)
+}
+
+///|
 /// Reads the event identifier exactly as reported by the log entry.
 pub fn LogEntry::event_id(self : LogEntry) -> Field[String] raise RedfishError {
   read_field(self.resource.json, "EventId", string_value)
