@@ -36,6 +36,7 @@
       "Id": "B",
       "Name": "Batch clients",
       "Links": {
+        "ClassOfService": { "@odata.id": "/redfish/v1/StorageServices/site/ClassesOfService/batch" },
         "ChildStorageGroups": [
           { "@odata.id": "/redfish/v1/Storage/array/AccessSets/9" },
           { "@odata.id": "/redfish/v1/Storage/array/AccessSets/child-unavailable" },
@@ -72,12 +73,18 @@
       "Id": "9",
       "Links": { "ParentStorageGroups": [{ "@odata.id": "/redfish/v1/Storage/array/AccessSets/B" }] }
     },
-    "/redfish/v1/Storage/array/AccessSets/2": { "Id": "2" },
+    "/redfish/v1/Storage/array/AccessSets/2": {
+      "Id": "2",
+      "Links": { "ClassOfService": { "@odata.id": "/redfish/v1/StorageServices/site/ClassesOfService/unavailable" } }
+    },
     "/redfish/v1/Storage/array/AccessSets/7": {
       "Id": "7",
       "Links": { "ChildStorageGroups": [{ "@odata.id": "/redfish/v1/Storage/array/AccessSets/B" }] }
     },
-    "/redfish/v1/Storage/array/AccessSets/1": { "Id": "1" },
+    "/redfish/v1/Storage/array/AccessSets/1": {
+      "Id": "1",
+      "Links": { "ClassOfService": null }
+    },
     "/redfish/v1/Storage/array/AccessSets/A": {
       "Id": "A",
       "Name": "Archive clients",
@@ -91,8 +98,21 @@
         }
       ]
     },
+    "/redfish/v1/StorageServices/site": {
+      "Id": "site",
+      "DefaultClassOfService": { "@odata.id": "/redfish/v1/StorageServices/site/ClassesOfService/standard" }
+    },
+    "/redfish/v1/StorageServices/site/ClassesOfService/batch": {
+      "Id": "batch",
+      "Name": "Batch storage",
+      "ClassOfServiceVersion": "01.04.002",
+      "DataProtectionLinesOfService": [{ "@odata.id": "/redfish/v1/StorageServices/site/Protection/local" }]
+    },
+    "/redfish/v1/StorageServices/site/ClassesOfService/standard": { "Id": "standard" },
+    "/redfish/v1/StorageServices/site/ClassesOfService/archive": { "Id": "archive" },
     "/redfish/v1/Storage/array/Disks/41": {
-      "Id": "41"
+      "Id": "41",
+      "Links": { "ClassOfService": { "@odata.id": "/redfish/v1/StorageServices/site/ClassesOfService/archive" } }
     },
     "/redfish/v1/Storage/array/Disks/73": {
       "Id": "73",

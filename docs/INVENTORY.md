@@ -571,6 +571,15 @@ declared order and `failures` for individual URIs that could not be read.
 返回可读组，并单列失败 URI。成员未声明反向关系时，SDK 不会从另一组推断。
 [存储组层级对照](gofish/PUBLIC-EVIDENCE.md#declared-storage-group-hierarchy)
 
+Inspect `group.class_of_service_uri()` for the group's own `Links.ClassOfService`
+declaration. `group.class_of_service(client)` reads that class's identity and
+version in one hop. Missing and null declarations remain distinct. A failed
+read of a declared URI returns its error.
+
+存储组可通过 `class_of_service(client)` 读取自己声明的服务级别。
+未声明或显式为 null 时不会发起读取，也不会用成员卷的级别或存储服务的默认级别填充。
+[合成归档与复现命令](gofish/PUBLIC-EVIDENCE.md#declared-storage-group-class-of-service)
+
 The pool inventory describes capacity and allocations. The subsystem volume
 collection lists volumes. The storage group supplies the LUN mapping in its own
 scope. GoFish v0.27.0 records `Storage.StorageGroups` as introduced in Storage

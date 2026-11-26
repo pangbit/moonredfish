@@ -119,6 +119,48 @@ func TestStorageGroupUndeclaredVolumes(t *testing.T) {
 	}
 }
 
+func TestStorageGroupClassOfService(t *testing.T) {
+	const groups = "/redfish/v1/Storage/array/AccessSets/"
+	const classes = "/redfish/v1/StorageServices/site/ClassesOfService/"
+	for _, tc := range []struct{ group, target string }{
+		{"B", "batch"}, {"A", ""}, {"1", ""}, {"2", "unavailable"},
+	} {
+		t.Run(tc.group, func(t *testing.T) {
+			f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
+			for uri, body := range readStorageGroupArchive(t) {
+				f.routes[uri] = driveVolumeReply(http.StatusOK, string(body))
+			}
+			f.routes[classes+"unavailable"] = driveVolumeReply(http.StatusNotFound, "{}")
+			group, err := schemas.GetStorageGroup(f, groups+tc.group)
+			if err != nil {
+				t.Fatal(err)
+			}
+			class, err := group.ClassOfService()
+			want := []string{groups + tc.group}
+			if tc.target != "" {
+				want = append(want, classes+tc.target)
+			}
+			if !slices.Equal(f.calls, want) {
+				t.Fatalf("GETs %v, want %v", f.calls, want)
+			}
+			switch tc.target {
+			case "":
+				if class != nil || err != nil {
+					t.Fatalf("undeclared class: %v, %v", class, err)
+				}
+			case "unavailable":
+				if class != nil || status(err) != http.StatusNotFound {
+					t.Fatalf("expected the declared class's 404, got %v, %v", class, err)
+				}
+			default:
+				if err != nil || class == nil || class.ID != "batch" || class.Name != "Batch storage" || class.ClassOfServiceVersion != "01.04.002" {
+					t.Fatalf("unexpected declared class: %v, %v", class, err)
+				}
+			}
+		})
+	}
+}
+
 func TestStorageGroupHierarchy(t *testing.T) {
 	const base = "/redfish/v1/Storage/array/AccessSets/"
 	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}

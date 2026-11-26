@@ -76,6 +76,27 @@ pub async fn FileSystem::class_of_service(
 }
 
 ///|
+/// Returns the class link declared by this storage group.
+pub fn StorageGroup::class_of_service_uri(
+  self : StorageGroup,
+) -> Field[String] raise RedfishError {
+  nested_field(self.resource.json, "Links", "ClassOfService", link_uri)
+}
+
+///|
+/// Reads the group's assigned class summary in one hop.
+pub async fn StorageGroup::class_of_service(
+  self : StorageGroup,
+  client : Client,
+) -> Field[ClassOfService] {
+  match self.class_of_service_uri() {
+    Missing => Missing
+    Null => Null
+    Value(uri) => Value(client.get_class_of_service(uri))
+  }
+}
+
+///|
 /// Returns this volume's own class declaration, not a pool or service default.
 pub fn Volume::class_of_service_uri(
   self : Volume,

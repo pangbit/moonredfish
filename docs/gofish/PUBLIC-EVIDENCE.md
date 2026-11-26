@@ -3676,6 +3676,22 @@ moon test storage_group_hierarchy_wbtest.mbt --frozen --target native --deny-war
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageGroupHierarchy$' .
 ```
 
+## Declared storage group class of service
+
+In the [shared fixture](../../tools/fixtures/storage-group-mappings.json), group B
+declares `Links.ClassOfService` pointing to `batch`. GoFish v0.27.0 and
+MoonRedfish read that URI once and preserve the version text `01.04.002`.
+Neither follows the class's lines of service. Group A has a mapped volume with
+its own class and the storage service advertises a default. Reading A's class
+makes no further request. MoonRedfish reports `Missing` for A and `Null` for
+group 1's explicit null. GoFish returns nil for both. Group 2 declares an
+unavailable class and both clients return the target's HTTP 404.
+
+```sh
+moon test storage_group_class_of_service_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageGroupClassOfService$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

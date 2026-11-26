@@ -2733,6 +2733,8 @@ pub struct StorageGroup {
   mapped_volumes : Field[Array[Field[StorageGroupVolumeMapping]]]
 }
 pub async fn StorageGroup::child_storage_groups(Self, Client) -> TypedCollection[Self]
+pub async fn StorageGroup::class_of_service(Self, Client) -> Field[ClassOfService]
+pub fn StorageGroup::class_of_service_uri(Self) -> Field[String] raise RedfishError
 pub async fn StorageGroup::parent_storage_groups(Self, Client) -> TypedCollection[Self]
 pub fn StorageGroup::volume_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn StorageGroup::volumes(Self, Client) -> TypedCollection[Volume]
