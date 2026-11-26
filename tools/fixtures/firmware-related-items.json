@@ -17,6 +17,9 @@
       "Id": "A",
       "Name": "Platform firmware",
       "Version": "2.8",
+      "Active": true,
+      "Staged": false,
+      "VersionScheme": "DotIntegerNotation",
       "RelatedItem": [
         { "@odata.id": "/redfish/v1/Chassis/rack/NetworkAdapters/B" },
         { "@odata.id": "/redfish/v1/Chassis/rack/NetworkAdapters/unreported" },
@@ -26,7 +29,10 @@
     "/redfish/v1/UpdateService/FirmwareInventory/B": {
       "Id": "B",
       "Name": "Platform firmware",
-      "Version": "2.8"
+      "Version": "2.8",
+      "Active": false,
+      "Staged": true,
+      "VersionScheme": "OEM"
     },
     "/redfish/v1/Chassis/rack/NetworkAdapters/B": {
       "@odata.id": "/redfish/v1/Chassis/rack/NetworkAdapters/B",

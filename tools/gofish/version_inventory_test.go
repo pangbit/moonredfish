@@ -42,6 +42,10 @@ func TestFirmwareRelatedItems(t *testing.T) {
 	if a.Name != "Platform firmware" || a.Version != "2.8" || b.Name != a.Name || b.Version != a.Version {
 		t.Fatal("expected identical firmware names and versions")
 	}
+	if !a.Active || a.Staged || a.VersionScheme != schemas.DotIntegerNotationVersionScheme ||
+		b.Active || !b.Staged || b.VersionScheme != schemas.OEMVersionScheme {
+		t.Fatal("expected independent flags and version schemes on same-version firmware entries")
+	}
 	targets, err := a.RelatedItem()
 	var partial *schemas.CollectionError
 	if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[missing]) != http.StatusNotFound {
@@ -59,6 +63,25 @@ func TestFirmwareRelatedItems(t *testing.T) {
 	slices.Sort(f.calls)
 	if !slices.Equal(f.calls, want) {
 		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
+func TestReportedFirmwareState(t *testing.T) {
+	var both schemas.SoftwareInventory
+	if err := json.Unmarshal([]byte(`{"Version":"1.2.3","Active":true,"Staged":true,"VersionScheme":"VendorFormat"}`), &both); err != nil {
+		t.Fatal(err)
+	}
+	if !both.Active || !both.Staged || both.VersionScheme != "VendorFormat" {
+		t.Fatal("unexpected independent flags or scheme")
+	}
+	for _, body := range []string{`{"Version":"1.2.3","Status":{"State":"Enabled"},"Links":{"ActiveTargets":[{"@odata.id":"/redfish/v1/Managers/bmc"}]}}`, `{"Active":null,"Staged":null,"VersionScheme":null}`} {
+		var item schemas.SoftwareInventory
+		if err := json.Unmarshal([]byte(body), &item); err != nil {
+			t.Fatal(err)
+		}
+		if item.Active || item.Staged || item.VersionScheme != "" {
+			t.Fatal("unexpected state or scheme for an unreported value")
+		}
 	}
 }
 

@@ -3203,6 +3203,16 @@ Both follow the selected collection's pages and return readable items in service
 Inspect `failures` for a failed member URI or the initial collection URI for a page error.
 The existing `client.firmware_inventory(update)` raises the first member error.
 
+For a saved firmware or software entry, `item.active()` is the reported in-use
+flag and `item.staged()` is the reported readiness for activation. Each can be
+true, false, null or omitted independently. These are image-level observations.
+`item.version_scheme()` returns the scheme as reported, including unfamiliar
+strings. Reading it leaves `version` untouched.
+
+`active()` 表示服务报告正在使用该镜像，`staged()` 表示已准备激活。两者可同时为真；
+各条目独立保留显式假值、空值和缺失。`version_scheme()` 原样返回声明的版本格式。
+[同名同版本条目的合成对照](gofish/PUBLIC-EVIDENCE.md#reported-firmware-state-and-version-scheme)
+
 Each item exposes `version` and `status`. Its `related_item_links()` returns the declared
 resource paths in order without fetching them. It preserves missing, null and empty
 lists and uses the SDK's origin-relative URI rules, which exclude fragments.

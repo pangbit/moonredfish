@@ -369,6 +369,30 @@ pub struct SoftwareInventory {
 }
 
 ///|
+/// Whether the service reports this image in use on one or more devices.
+pub fn SoftwareInventory::active(
+  self : SoftwareInventory,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "Active", bool_value)
+}
+
+///|
+/// Whether the service reports this image ready for activation.
+pub fn SoftwareInventory::staged(
+  self : SoftwareInventory,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "Staged", bool_value)
+}
+
+///|
+/// The reported format of Version, preserving the scheme string verbatim.
+pub fn SoftwareInventory::version_scheme(
+  self : SoftwareInventory,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "VersionScheme", string_value)
+}
+
+///|
 /// Returns the origin-relative resource URIs declared in RelatedItem, without fetching them.
 pub fn SoftwareInventory::related_item_links(
   self : SoftwareInventory,

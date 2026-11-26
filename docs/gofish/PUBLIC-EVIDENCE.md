@@ -550,6 +550,24 @@ moon run examples/version_inventory --frozen --target native
 (cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestUpdateServiceVersionInventory$' .)
 ```
 
+## Reported firmware state and version scheme
+
+The [saved inventory](../../tools/fixtures/firmware-related-items.json) has two entries
+named `Platform firmware`, both at version `2.8`. Entry A reports active, unstaged
+and `DotIntegerNotation`; entry B reports inactive, staged and `OEM`. The SDK
+reads these declarations without contacting a target or parsing the version text.
+
+[GoFish v0.27.0](../../tools/gofish/version_inventory_test.go) also accepts two true
+flags together and retains an unfamiliar scheme string. Its scalar values default
+to false or empty for absent and null input. The [MoonBit tests](../../version_inventory_wbtest.mbt)
+distinguish both input states from reported false or an empty string. Target links,
+an enabled status and version text alone leave these fields missing.
+
+```sh
+moon test version_inventory_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^(TestFirmwareRelatedItems|TestReportedFirmwareState)$' .)
+```
+
 ## Firmware RelatedItem targets
 
 In the [synthetic archive](../../tools/fixtures/firmware-related-items.json),

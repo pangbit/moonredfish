@@ -137,6 +137,80 @@ async test "unreported inventory links make no requests and an advertised empty 
 }
 
 ///|
+test "firmware state and scheme preserve the service declarations" {
+  let path = "/redfish/v1/UpdateService/FirmwareInventory/"
+  let a = parse_resource(path + "A", {
+    "Name": "Platform firmware",
+    "Version": "2.8",
+    "Active": true,
+    "Staged": false,
+    "VersionScheme": "DotIntegerNotation",
+  }).software_inventory()
+  let b = parse_resource(path + "B", {
+    "Name": "Platform firmware",
+    "Version": "2.8",
+    "Active": false,
+    "Staged": true,
+    "VersionScheme": "OEM",
+  }).software_inventory()
+  assert_true(
+    a.active() is Value(true) &&
+    a.staged() is Value(false) &&
+    a.version_scheme() is Value("DotIntegerNotation"),
+  )
+  assert_true(
+    b.active() is Value(false) &&
+    b.staged() is Value(true) &&
+    b.version_scheme() is Value("OEM"),
+  )
+  let both = parse_resource(path + "C", {
+    "Active": true,
+    "Staged": true,
+    "VersionScheme": "VendorFormat",
+  }).software_inventory()
+  assert_true(
+    both.active() is Value(true) &&
+    both.staged() is Value(true) &&
+    both.version_scheme() is Value("VendorFormat"),
+  )
+}
+
+///|
+test "version text, enabled status and target links do not establish firmware state" {
+  let path = "/redfish/v1/UpdateService/FirmwareInventory/A"
+  let missing = parse_resource(path, {
+    "Version": "1.2.3",
+    "Status": { "State": "Enabled" },
+    "Updateable": true,
+    "Links": {
+      "ActiveTargets": [{ "@odata.id": "/redfish/v1/Managers/bmc" }],
+      "StagedTargets": [{ "@odata.id": "/redfish/v1/Managers/standby" }],
+    },
+  }).software_inventory()
+  assert_true(
+    missing.active() is Missing &&
+    missing.staged() is Missing &&
+    missing.version_scheme() is Missing,
+  )
+  let partial = parse_resource(path, {
+    "Active": false,
+    "Staged": null,
+    "VersionScheme": "",
+  }).software_inventory()
+  assert_true(
+    partial.active() is Value(false) &&
+    partial.staged() is Null &&
+    partial.version_scheme() is Value(""),
+  )
+  let unset = parse_resource(path, { "Active": null, "VersionScheme": null }).software_inventory()
+  assert_true(
+    unset.active() is Null &&
+    unset.staged() is Missing &&
+    unset.version_scheme() is Null,
+  )
+}
+
+///|
 async test "reading version associations preserves duplicate links and makes no implicit reads" {
   let item = "/redfish/v1/UpdateService/FirmwareInventory/A"
   let drive = "/redfish/v1/Drives/B"
