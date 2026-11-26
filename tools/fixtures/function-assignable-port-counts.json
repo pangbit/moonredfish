@@ -4,6 +4,7 @@
     "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1": {
       "@odata.type": "#NetworkDeviceFunction.v1_11_1.NetworkDeviceFunction",
       "Id": "1",
+      "Ethernet": { "MTUSize": 1500, "MTUSizeMaximum": 9000 },
       "InfiniBand": { "MTUSize": 2048, "SupportedMTUSizes": [4096, null, 1024, 4096] },
       "VirtualFunctionAllocation": 6,
       "MaxVirtualFunctions": 32,
@@ -21,6 +22,7 @@
     "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/2": {
       "@odata.type": "#NetworkDeviceFunction.v1_11_1.NetworkDeviceFunction",
       "Id": "2",
+      "Ethernet": { "MTUSize": 0, "MTUSizeMaximum": null },
       "InfiniBand": { "MTUSize": null, "SupportedMTUSizes": [] },
       "VirtualFunctionAllocation": 0,
       "MaxVirtualFunctions": 8,

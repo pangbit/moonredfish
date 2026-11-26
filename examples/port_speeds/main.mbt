@@ -131,6 +131,7 @@ async fn main {
   let function_report = match mode {
     "--assignable-port-counts" => Some("assignable port counts")
     "--function-limits" => Some("function limits")
+    "--ethernet-mtu" => Some("Ethernet MTU")
     "--infiniband-mtu" => Some("InfiniBand MTU")
     "--virtual-functions" => Some("virtual functions")
     _ => None
@@ -143,6 +144,15 @@ async fn main {
     guard archive.resources.get(owner) is Some(body) else { fail("network function missing from archive") }
     let device = @moonredfish.parse_resource(owner, body).network_device_function()
     match mode {
+      "--ethernet-mtu" =>
+        match device.ethernet_mtu() {
+          Missing => println("Ethernet: not reported")
+          Null => println("Ethernet: null")
+          Value(ethernet) => {
+            println("Ethernet.MTUSize (hardware boot default, bytes)=\{text(ethernet.mtu_size_bytes)}")
+            println("Ethernet.MTUSizeMaximum (supported maximum, bytes)=\{text(ethernet.mtu_size_maximum_bytes)}")
+          }
+        }
       "--infiniband-mtu" =>
         match device.infiniband_mtu() {
           Missing => println("InfiniBand: not reported")

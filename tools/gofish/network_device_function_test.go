@@ -342,3 +342,19 @@ func TestSavedInfiniBandMTU(t *testing.T) {
 		}
 	}
 }
+
+func TestSavedEthernetFunctionMTU(t *testing.T) {
+	functions := savedFunctionReports(t)
+	for _, tc := range []struct{ id, want string }{
+		{"1", `[1500,9000]`},
+		{"2", `[0,null]`},
+		{"3", `[null,null]`},
+	} {
+		device, ok := functions[savedFunctionBase+tc.id]
+		ethernet := device.Ethernet
+		got, err := json.Marshal([]any{ethernet.MTUSize, ethernet.MTUSizeMaximum})
+		if !ok || err != nil || string(got) != tc.want {
+			t.Errorf("function %s: got %s (%v), want %s", tc.id, got, err, tc.want)
+		}
+	}
+}

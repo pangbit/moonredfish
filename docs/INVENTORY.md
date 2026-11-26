@@ -3817,6 +3817,18 @@ moon run examples/port_speeds --frozen --target native -- --virtual-functions \
   tools/fixtures/function-assignable-port-counts.json /redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1
 ```
 
+For Ethernet, `ethernet_mtu()` reads two byte sizes from the selected
+network device function. `MTUSize` is its hardware configuration at capture
+time and serves as the driver's boot default. The operating system can
+override it. `MTUSizeMaximum` is the maximum that the function reports
+supporting. The sample below reports 1500 and 9000 bytes, respectively.
+[DMTF NetworkDeviceFunction v1.11.1](https://redfish.dmtf.org/schemas/v1/NetworkDeviceFunction.v1_11_1.json)
+
+```sh
+moon run examples/port_speeds --frozen --target native -- --ethernet-mtu \
+  tools/fixtures/function-assignable-port-counts.json /redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1
+```
+
 For InfiniBand, `infiniband_mtu()` reads the configured `MTUSize` and
 the reported `SupportedMTUSizes` list in bytes. The first synthetic
 function reports 2048 configured and `[4096, null, 1024, 4096]` supported.

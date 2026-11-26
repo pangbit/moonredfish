@@ -250,3 +250,41 @@ test "saved InfiniBand MTU distinguishes omitted, null and empty reports" {
   }
   assert_true(zero.mtu_size_bytes is Value(0L) && zero.supported_mtu_sizes_bytes is Null)
 }
+
+///|
+test "saved Ethernet function MTU preserves both exact integer reports" {
+  let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1"
+  let body = @json.parse(
+    (
+      #|{"Ethernet":{"MTUSize":9007199254740995,"MTUSizeMaximum":9007199254740993},
+      #| "InfiniBand":{"MTUSize":2048,"SupportedMTUSizes":[4096]},"MaxFrameSize":9216}
+    ),
+    preserve_number_repr=true,
+  )
+  let device = parse_resource(uri, body).network_device_function()
+  guard device.ethernet_mtu() is Value(ethernet) else { fail("expected saved Ethernet MTU") }
+  assert_true(ethernet.mtu_size_bytes is Value(9007199254740995L))
+  assert_true(ethernet.mtu_size_maximum_bytes is Value(9007199254740993L))
+}
+
+///|
+test "saved Ethernet function MTU distinguishes zero, missing and null" {
+  let read = fn(body : Json) raise {
+    let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/2"
+    parse_resource(uri, body).network_device_function().ethernet_mtu()
+  }
+  assert_true(read({ "InfiniBand": { "MTUSize": 2048 } }) is Missing)
+  assert_true(read({ "Ethernet": null }) is Null)
+  guard read({ "Ethernet": {}, "MTUSize": 1500, "MTUSizeMaximum": 9000 }) is Value(empty) else {
+    fail("expected empty Ethernet object")
+  }
+  assert_true(empty.mtu_size_bytes is Missing && empty.mtu_size_maximum_bytes is Missing)
+  guard read({ "Ethernet": { "MTUSize": 0, "MTUSizeMaximum": null } }) is Value(a) else {
+    fail("expected a configured zero")
+  }
+  assert_true(a.mtu_size_bytes is Value(0L) && a.mtu_size_maximum_bytes is Null)
+  guard read({ "Ethernet": { "MTUSize": null, "MTUSizeMaximum": 0 } }) is Value(b) else {
+    fail("expected a maximum of zero")
+  }
+  assert_true(b.mtu_size_bytes is Null && b.mtu_size_maximum_bytes is Value(0L))
+}

@@ -35,6 +35,26 @@ pub fn Resource::network_device_function(
 }
 
 ///|
+/// Ethernet hardware MTU used as a driver boot default and the function's supported maximum.
+pub struct EthernetFunctionMTU {
+  mtu_size_bytes : Field[Int64]
+  mtu_size_maximum_bytes : Field[Int64]
+}
+
+///|
+/// Reads the two MTU sizes in the saved network device function's Ethernet object.
+pub fn NetworkDeviceFunction::ethernet_mtu(
+  self : NetworkDeviceFunction,
+) -> Field[EthernetFunctionMTU] raise RedfishError {
+  read_field(self.resource.json, "Ethernet", ethernet => {
+    {
+      mtu_size_bytes: read_field(ethernet, "MTUSize", model_integer),
+      mtu_size_maximum_bytes: read_field(ethernet, "MTUSizeMaximum", model_integer),
+    }
+  })
+}
+
+///|
 /// Configured and supported MTU sizes reported by the saved InfiniBand function.
 pub struct InfiniBandMTU {
   mtu_size_bytes : Field[Int64]

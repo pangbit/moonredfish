@@ -1379,6 +1379,11 @@ pub struct EquipmentLocation {
   rack_offset_units : Field[String]
 }
 
+pub struct EthernetFunctionMTU {
+  mtu_size_bytes : Field[Int64]
+  mtu_size_maximum_bytes : Field[Int64]
+}
+
 pub struct EthernetInterface {
   resource : Resource
   auto_neg : Field[Bool]
@@ -2158,6 +2163,7 @@ pub fn NetworkDeviceFunction::assignable_physical_network_ports_count(Self) -> F
 pub fn NetworkDeviceFunction::assignable_physical_ports_count(Self) -> Field[Int64] raise RedfishError
 pub async fn NetworkDeviceFunction::assigned_port(Self, Client) -> Field[Port]
 pub fn NetworkDeviceFunction::assigned_port_uri(Self) -> Field[String] raise RedfishError
+pub fn NetworkDeviceFunction::ethernet_mtu(Self) -> Field[EthernetFunctionMTU] raise RedfishError
 pub fn NetworkDeviceFunction::infiniband_mtu(Self) -> Field[InfiniBandMTU] raise RedfishError
 pub fn NetworkDeviceFunction::limits(Self) -> Field[Array[Field[NetworkDeviceFunctionLimit]]] raise RedfishError
 pub async fn NetworkDeviceFunction::metrics(Self, Client) -> Field[NetworkDeviceFunctionMetrics]
