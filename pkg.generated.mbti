@@ -691,6 +691,7 @@ pub fn ChassisInfo::facility_uri(Self) -> Field[String] raise RedfishError
 pub fn ChassisInfo::fan_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn ChassisInfo::fans(Self, Client) -> TypedCollection[Fan]
 pub async fn ChassisInfo::leak_detectors(Self, Client) -> TypedCollection[LeakDetector]
+pub fn ChassisInfo::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub fn ChassisInfo::managing_manager_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn ChassisInfo::managing_managers(Self, Client) -> TypedCollection[ManagerInfo]
 pub async fn ChassisInfo::network_adapters(Self, Client) -> TypedCollection[NetworkAdapter]
@@ -1862,6 +1863,7 @@ pub struct NetworkAdapter {
 }
 pub async fn NetworkAdapter::assembly(Self, Client) -> Field[Assembly]
 pub async fn NetworkAdapter::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
+pub fn NetworkAdapter::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub async fn NetworkAdapter::metrics(Self, Client) -> Field[NetworkAdapterMetrics]
 pub async fn NetworkAdapter::network_device_functions(Self, Client) -> TypedCollection[NetworkDeviceFunction]
 pub async fn NetworkAdapter::ports(Self, Client) -> TypedCollection[Port]

@@ -46,3 +46,19 @@ pub fn Processor::location(
 ) -> Field[ComponentLocation] raise RedfishError {
   read_field(self.resource.json, "Location", parse_component_location)
 }
+
+///|
+/// Reads the service location reported by this chassis.
+pub fn ChassisInfo::location(
+  self : ChassisInfo,
+) -> Field[ComponentLocation] raise RedfishError {
+  read_field(self.resource.json, "Location", parse_component_location)
+}
+
+///|
+/// Reads the adapter's own service location.
+pub fn NetworkAdapter::location(
+  self : NetworkAdapter,
+) -> Field[ComponentLocation] raise RedfishError {
+  read_field(self.resource.json, "Location", parse_component_location)
+}

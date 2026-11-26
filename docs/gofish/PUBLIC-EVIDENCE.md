@@ -573,6 +573,24 @@ moon test power_supply_inventory_wbtest.mbt --frozen --target native --deny-warn
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported chassis and network adapter locations
+
+The [public SDK test](../../chassis_adapter_locations_test.mbt) lists two adapters
+from a saved chassis. The enclosure reports `RACK-4` in `Room 4`. Adapter A
+reports the space-padded label ` NIC A ` on the rear riser. Adapter B reports a
+controller location but omits its own. Replaying the chassis without its location
+leaves A's result intact. Both accessors preserve null, a declared empty object,
+and an explicitly empty service label.
+
+The [GoFish v0.27.0 test](../../tools/gofish/chassis_adapter_locations_test.go)
+decodes the chassis, adapter and embedded controller separately. Its location
+strings default to empty when the field is absent. MoonRedfish retains `Missing`.
+
+```sh
+moon test chassis_adapter_locations_test.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off go test -run '^TestReportedChassisAndAdapterLocations$' -count=1 .)
+```
+
 ## Reported DIMM and processor locations
 
 The [system inventory fixture](../../system_processors_wbtest.mbt) walks one tagged

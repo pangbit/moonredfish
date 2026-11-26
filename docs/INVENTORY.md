@@ -385,6 +385,16 @@ not aggregated into a chassis reading.
 不回退到专用指标、机箱或传感器；已展开的环境与专用指标各自只使用一次。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#per-component-environment-metrics)
 
+Use `chassis.location()` and `adapter.location()` for the service labels and
+part location contexts reported on each resource. After listing adapters with
+`chassis.network_adapters(client)`, the two location accessors read the saved
+records directly. A labelled chassis or a `Controllers[].Location` entry in the adapter's JSON
+leaves a missing adapter location unchanged.
+
+`chassis.location()` 与 `adapter.location()` 分别读取机箱和网卡自身声明的维修位置。
+网卡缺失位置时，即使机箱或网卡内嵌控制器有标签，结果也保留为缺失。
+[合成用例与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-chassis-and-network-adapter-locations)
+
 Use `dimm.location()` or `processor.location()` to read the component's reported
 `Location.PartLocation.ServiceLabel` and `Location.PartLocationContext`. Read
 `dimm.device_locator` or `processor.socket` separately when you need the
