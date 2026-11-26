@@ -1769,11 +1769,16 @@ reports `Unavailable`, disabled, with null voltage. MoonRedfish does not
 synthesize state or follow sensor sources. The packaged fixture shows the
 return detector's separate reported `Warning` alongside an embedded group
 observation of `Critical`, without merging them.
+In the [saved asset fixture](../../tools/fixtures/power-cooling-locations.json),
+both readers return the selected detector's user label `Drip tray A`, service
+label `LD-00`, position context, part ordinal 0 and rack offset 0. The GoFish
+test records one read. MoonRedfish also distinguishes omitted fields, explicit
+nulls, an empty label and an empty location object.
 [GoFish v0.27.0 Chassis.LeakDetectors](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/chassis.go#L978-L985)
 
 ```sh
 moon test leak_detector_inventory_wbtest.mbt --frozen --target native --deny-warn
-go -C tools/gofish test -mod=readonly -count=1 -run '^TestChassisLeakDetectorInventory$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisLeakDetectorInventory|SavedLeakDetectorLocation)$' .
 python3 tools/test_packaged_inventory.py
 ```
 

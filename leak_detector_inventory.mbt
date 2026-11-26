@@ -48,6 +48,19 @@ pub fn Resource::leak_detector(
 }
 
 ///|
+pub fn LeakDetector::user_label(self : LeakDetector) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "UserLabel", string_value)
+}
+
+///|
+/// Service location and placement reported on this detector.
+pub fn LeakDetector::location(
+  self : LeakDetector,
+) -> Field[EquipmentLocation] raise RedfishError {
+  read_field(self.resource.json, "Location", parse_equipment_location)
+}
+
+///|
 /// Reads a leak detector resource at its known URI.
 pub async fn Client::get_leak_detector(
   self : Client,

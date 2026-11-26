@@ -68,3 +68,22 @@ func TestChassisLeakDetectorInventory(t *testing.T) {
 		t.Fatalf("unexpected GETs: %v", f.calls)
 	}
 }
+
+func TestSavedLeakDetectorLocation(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/LeakDetectors/LD1"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	detector, err := schemas.GetLeakDetector(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	part, placement := detector.Location.PartLocation, detector.Location.Placement
+	if detector.UserLabel != "Drip tray A" || part.ServiceLabel != "LD-00" ||
+		detector.Location.PartLocationContext != "Detector rail" ||
+		part.LocationOrdinalValue == nil || *part.LocationOrdinalValue != 0 ||
+		placement.RackOffset == nil || *placement.RackOffset != 0 || placement.RackOffsetUnits != "EIA_310" {
+		t.Fatal("label or location differs from the selected leak detector")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}

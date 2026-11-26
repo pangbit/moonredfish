@@ -164,3 +164,37 @@ test "detector state is never synthesized from enabled, unavailable or malformed
     _ => fail("expected malformed enabled flag to fail")
   }
 }
+
+///|
+test "saved leak detector preserves its own label and zero placement" {
+  let uri = "/redfish/v1/Chassis/rack/LeakDetectors/LD1"
+  let detector = parse_resource(uri, {
+    "Name": "Leak detector 1",
+    "UserLabel": "",
+    "Location": {
+      "PartLocation": { "ServiceLabel": "LD-00", "LocationOrdinalValue": 0 },
+      "Placement": { "RackOffset": 0, "RackOffsetUnits": "EIA_310" },
+    },
+  }).leak_detector()
+  assert_true(detector.user_label() is Value(""))
+  guard detector.location() is Value(loc) else { fail("expected detector location") }
+  assert_true(loc.component.service_label is Value("LD-00"))
+  assert_true(loc.component.part_location_context is Missing)
+  assert_true(loc.location_ordinal_value is Value(0L))
+  assert_true(loc.rack_offset is Value(0L) && loc.rack_offset_units is Value("EIA_310"))
+
+  let absent = parse_resource(uri, { "Name": "Leak detector 1" }).leak_detector()
+  assert_true(absent.user_label() is Missing && absent.location() is Missing)
+  let nulls = parse_resource(uri, { "UserLabel": null, "Location": null }).leak_detector()
+  assert_true(nulls.user_label() is Null && nulls.location() is Null)
+  let empty = parse_resource(uri, { "Location": {} }).leak_detector()
+  guard empty.location() is Value(loc) else { fail("expected an empty location object") }
+  assert_true(loc.component.service_label is Missing && loc.rack_offset is Missing)
+  let partial = parse_resource(uri, {
+    "UserLabel": " LD-01 ", "Location": { "PartLocation": null, "PartLocationContext": "" },
+  }).leak_detector()
+  assert_true(partial.user_label() is Value(" LD-01 "))
+  guard partial.location() is Value(loc) else { fail("expected partial location") }
+  assert_true(loc.component.service_label is Null && loc.location_ordinal_value is Null)
+  assert_true(loc.component.part_location_context is Value(""))
+}

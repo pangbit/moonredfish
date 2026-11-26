@@ -522,7 +522,7 @@
     "readonly-100": {
       "summary": "PUBLIC-EVIDENCE.md#chassis-leak-detector-inventory",
       "review": "../INVENTORY.md",
-      "scope": "Modern Chassis.LeakDetectors paginated read and independently reported detector state, enablement, electrical observations and identity. No deprecated fallback, source requests, reaction configuration or implicit alerts."
+      "scope": "Modern Chassis.LeakDetectors paginated read and independently reported detector state, enablement, electrical observations and identity, including the saved detector's own user label and service location. No deprecated fallback, source requests, reaction configuration or implicit alerts."
     },
     "readonly-101": {
       "summary": "PUBLIC-EVIDENCE.md#thermal-coolant-connectors",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9076,
-      "P": 2504
+      "U": 9074,
+      "P": 2506
     }
   },
   "files": [
@@ -6806,7 +6806,7 @@
       {"kind": "field", "name": "LeakDetector.Enabled", "signature": "bool", "line": 87, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetector.enabled (read only)", "evidence": "readonly-100"},
       {"kind": "embed", "name": "LeakDetector.Entity", "signature": "Entity", "line": 60, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "LeakDetector.LeakDetectorType", "signature": "LeakDetectorType", "line": 90, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetector.detector_type", "evidence": "readonly-100"},
-      {"kind": "field", "name": "LeakDetector.Location", "signature": "Location", "line": 92, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "LeakDetector.Location", "signature": "Location", "line": 92, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetector::location (service label, context, ordinal and rack offset/units)", "evidence": "readonly-100"},
       {"kind": "field", "name": "LeakDetector.Manufacturer", "signature": "string", "line": 96, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetector.manufacturer", "evidence": "readonly-100"},
       {"kind": "field", "name": "LeakDetector.Model", "signature": "string", "line": 99, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetector.model", "evidence": "readonly-100"},
       {"kind": "field", "name": "LeakDetector.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 101, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -6822,7 +6822,7 @@
       {"kind": "field", "name": "LeakDetector.SerialNumber", "signature": "string", "line": 133, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetector.serial_number", "evidence": "readonly-100"},
       {"kind": "field", "name": "LeakDetector.SparePartNumber", "signature": "string", "line": 135, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetector.spare_part_number", "evidence": "readonly-100"},
       {"kind": "field", "name": "LeakDetector.Status", "signature": "Status", "line": 137, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetector.status (selected health fields)", "evidence": "readonly-100"},
-      {"kind": "field", "name": "LeakDetector.UserLabel", "signature": "string", "line": 143, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "LeakDetector.UserLabel", "signature": "string", "line": 143, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetector::user_label", "evidence": "readonly-100"},
       {"kind": "field", "name": "LeakDetector.Voltage", "signature": "SensorVoltageExcerpt", "line": 150, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetector.voltage_volts (selected excerpt)", "evidence": "readonly-100"},
       {"kind": "field", "name": "LeakDetector.WarningReactionType", "signature": "ReactionType", "line": 155, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "LeakDetectorArrayExcerpt", "signature": "struct", "line": 208, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "LeakDetectorObservation", "evidence": "readonly-99"},

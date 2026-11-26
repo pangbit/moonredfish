@@ -377,6 +377,16 @@ The read does not follow sensor sources or change reactions or enabled state.
 不访问传感器来源、不改设置、不发送告警。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-leak-detector-inventory)
 
+From the repository or unpacked package root, run the saved detector example:
+
+```sh
+moon run examples/hardware --frozen --target native -- --leak-detector-asset-demo
+```
+
+The selected detector reports `Drip tray A` through `user_label()`. Its own
+`location()` reports service label `LD-00`, context `Detector rail`, part
+ordinal 0 and rack offset 0 in `EIA_310` units.
+
 Use `client.list_coolant_connectors(subsystem)` to list declared connectors
 and their failures. Flow (L/min), temperature difference (°C), pressure
 difference (kPa), heat removed (kW) and measured valve position (%) are
