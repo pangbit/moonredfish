@@ -53,6 +53,28 @@ func TestSavedSensorAveraging(t *testing.T) {
 	}
 }
 
+func TestSavedSensorHistoricalExtrema(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	sensor, err := schemas.GetSensor(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sensor.PeakReading == nil || *sensor.PeakReading != 35 ||
+		sensor.PeakReadingTime != "2024-06-03T12:00:00Z" ||
+		sensor.LowestReading == nil || *sensor.LowestReading != 12 ||
+		sensor.LowestReadingTime != "2024-06-03T06:01:02.0500-03:30" {
+		t.Fatal("historical sensor extrema or timestamps differ from the saved fixture")
+	}
+	if sensor.PeakIntervalReading == nil || *sensor.PeakIntervalReading != 25.75 ||
+		sensor.LowestIntervalReading == nil || *sensor.LowestIntervalReading != 19.25 {
+		t.Fatal("averaging interval extrema differ from the saved fixture")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestChassisEnvironmentSensors(t *testing.T) {
 	const owners = "/redfish/v1/Chassis"
 	const chassis = owners + "/rack-4"

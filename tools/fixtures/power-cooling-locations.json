@@ -164,7 +164,9 @@
       "ReadingRangeMin": -40.5, "ReadingRangeMax": 85.75,
       "Accuracy": 4.5, "ReadingAccuracy": 0.25, "Precision": 3, "ReadingBasis": "Delta",
       "AverageReading": 21.75, "AveragingInterval": "PT1M30.500S", "AveragingIntervalAchieved": true,
-      "LowestReading": 12, "PeakReading": 35, "PeakReadingTime": "2024-06-03T12:00:00Z",
+      "LowestIntervalReading": 19.25, "PeakIntervalReading": 25.75,
+      "LowestReading": 12, "LowestReadingTime": "2024-06-03T06:01:02.0500-03:30",
+      "PeakReading": 35, "PeakReadingTime": "2024-06-03T12:00:00Z",
       "Thresholds": { "LowerCritical": { "Reading": 5 }, "UpperCritical": { "Reading": 70 } }
     },
     "/redfish/v1/Chassis/rack/Telemetry/environment": {

@@ -442,10 +442,14 @@ The same record reports a current reading of 23.5 Cel and an average of
 21.75 Cel over `PT1M30.500S`, with the interval marked achieved. The GoFish
 comparison reads only the selected sensor. MoonRedfish distinguishes an
 explicitly incomplete interval from an omitted or null flag.
+The sensor reports a historical peak of 35 Cel at `2024-06-03T12:00:00Z`
+and a low of 12 Cel at `2024-06-03T06:01:02.0500-03:30`. Its averaging
+interval has a narrower 19.25–25.75 Cel range. The SDK and GoFish preserve
+the historical observation times as supplied in the archive.
 
 ```sh
 moon test --frozen --target native --deny-warn chassis_sensors_wbtest.mbt chassis_environment_example_wbtest.mbt
-go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisEnvironmentSensors|ChassisSensorsEmptyOrUnadvertised|SavedSensorReadingTimeAndRange|SavedSensorAveraging)$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisEnvironmentSensors|ChassisSensorsEmptyOrUnadvertised|SavedSensorReadingTimeAndRange|SavedSensorAveraging|SavedSensorHistoricalExtrema)$' .
 ```
 
 ## Offline service root system discovery

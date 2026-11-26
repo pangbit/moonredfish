@@ -2561,6 +2561,12 @@ accessor preserves omission and explicit null. The schema gives omitted
 samples for that interval. A reported average can coexist with a `false` or
 omitted completion flag.
 
+`peak_reading()` and `lowest_reading()` give the extrema reported since the
+last metrics reset, in the sensor's reading units. Their observation times
+come from `peak_reading_time()` and `lowest_reading_time()`. Each accessor
+preserves its own missing or null state, so a value without a timestamp
+can still appear in the archive output.
+
 ```sh
 moon run examples/hardware --frozen --target native -- --sensor-reading-archive \
   tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/rack/Sensors/ambient-sample

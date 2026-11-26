@@ -264,6 +264,34 @@ test "sensor averaging keeps the reported value, duration and completion indepen
 }
 
 ///|
+test "sensor historical extrema and their timestamps are independently reported" {
+  let uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
+  let other = parse_resource(uri, {
+    "Reading": 23.5, "ReadingTime": "2024-06-03T18:01:02.1200+05:45",
+    "ReadingRangeMin": -40.5, "ReadingRangeMax": 85.75,
+    "LowestIntervalReading": 19.25, "PeakIntervalReading": 25.75,
+  }).sensor()
+  assert_true(other.peak_reading() is Missing && other.lowest_reading() is Missing)
+  assert_true(other.peak_reading_time() is Missing && other.lowest_reading_time() is Missing)
+
+  let partial = parse_resource(uri, {
+    "PeakReading": null, "PeakReadingTime": "2024-06-03T12:00:00.0100Z",
+    "LowestReading": 0, "LowestReadingTime": null,
+  }).sensor()
+  assert_true(partial.peak_reading() is Null)
+  assert_true(partial.peak_reading_time() is Value("2024-06-03T12:00:00.0100Z"))
+  assert_true(partial.lowest_reading() is Value(0.0))
+  assert_true(partial.lowest_reading_time() is Null)
+
+  let sparse = parse_resource(uri, {
+    "PeakReading": 32.75, "LowestReadingTime": "2024-06-03T06:01:02.0500-03:30",
+  }).sensor()
+  assert_true(sparse.peak_reading() is Value(32.75) && sparse.peak_reading_time() is Missing)
+  assert_true(sparse.lowest_reading() is Missing)
+  assert_true(sparse.lowest_reading_time() is Value("2024-06-03T06:01:02.0500-03:30"))
+}
+
+///|
 async test "absent and empty chassis sensor collections leave legacy links alone" {
   let owner = "/redfish/v1/Chassis/rack-4"
   let page = owner + "/Sensors"

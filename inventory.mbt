@@ -560,3 +560,27 @@ pub fn Sensor::averaging_interval(self : Sensor) -> Field[String] raise RedfishE
 pub fn Sensor::averaging_interval_achieved(self : Sensor) -> Field[Bool] raise RedfishError {
   read_field(self.resource.json, "AveragingIntervalAchieved", bool_value)
 }
+
+///|
+/// Peak value reported since the last metrics reset, in ReadingUnits.
+pub fn Sensor::peak_reading(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "PeakReading", number_value)
+}
+
+///|
+/// Timestamp text reported for the peak reading.
+pub fn Sensor::peak_reading_time(self : Sensor) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "PeakReadingTime", string_value)
+}
+
+///|
+/// Lowest value reported since the last metrics reset, in ReadingUnits.
+pub fn Sensor::lowest_reading(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "LowestReading", number_value)
+}
+
+///|
+/// Timestamp text reported for the lowest reading.
+pub fn Sensor::lowest_reading_time(self : Sensor) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "LowestReadingTime", string_value)
+}
