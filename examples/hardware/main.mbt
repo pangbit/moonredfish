@@ -205,22 +205,45 @@ fn print_input_phase(
 }
 
 ///|
-fn print_input_pairs(
+fn power_excerpt_text(e : @moonredfish.PowerSupplyPowerExcerpt) -> String raise @moonredfish.RedfishError {
+  "Reading (W)=\{field_text(e.sensor.reading)} | ApparentVA (VA)=\{field_text(e.apparent_va)} | DataSourceUri=\{quoted_field_text(e.sensor.data_source_uri())}"
+}
+
+///|
+fn energy_excerpt_text(e : @moonredfish.PowerSupplyEnergyExcerpt) -> String raise @moonredfish.RedfishError {
+  "Reading (kWh)=\{field_text(e.sensor.reading)} | LifetimeReading (kWh)=\{field_text(e.lifetime_kwh)} | DataSourceUri=\{quoted_field_text(e.sensor.data_source_uri())}"
+}
+
+///|
+fn[T] print_electrical_excerpt(
   key : String,
-  unit : String,
-  group : @moonredfish.Field[@moonredfish.PolyphasePairReadings],
+  report : @moonredfish.Field[T],
+  describe : (T) -> String raise @moonredfish.RedfishError,
+) -> Unit raise @moonredfish.RedfishError {
+  match report {
+    Missing => println("\{key}=missing")
+    Null => println("\{key}=null")
+    Value(excerpt) => println("\{key}: \{describe(excerpt)}")
+  }
+}
+
+///|
+fn[T] print_input_pairs(
+  key : String,
+  group : @moonredfish.Field[@moonredfish.PolyphaseExcerpts[T]],
+  describe : (T) -> String raise @moonredfish.RedfishError,
 ) -> Unit raise @moonredfish.RedfishError {
   match group {
     Missing => println("\{key}=missing")
     Null => println("\{key}=null")
     Value(pairs) => {
       println(key)
-      print_input_phase("Line1ToLine2", unit, pairs.line1_to_line2)
-      print_input_phase("Line1ToNeutral", unit, pairs.line1_to_neutral)
-      print_input_phase("Line2ToLine3", unit, pairs.line2_to_line3)
-      print_input_phase("Line2ToNeutral", unit, pairs.line2_to_neutral)
-      print_input_phase("Line3ToLine1", unit, pairs.line3_to_line1)
-      print_input_phase("Line3ToNeutral", unit, pairs.line3_to_neutral)
+      print_electrical_excerpt("  Line1ToLine2", pairs.line1_to_line2, describe)
+      print_electrical_excerpt("  Line1ToNeutral", pairs.line1_to_neutral, describe)
+      print_electrical_excerpt("  Line2ToLine3", pairs.line2_to_line3, describe)
+      print_electrical_excerpt("  Line2ToNeutral", pairs.line2_to_neutral, describe)
+      print_electrical_excerpt("  Line3ToLine1", pairs.line3_to_line1, describe)
+      print_electrical_excerpt("  Line3ToNeutral", pairs.line3_to_neutral, describe)
     }
   }
 }
@@ -263,8 +286,21 @@ async fn print_supply_input_phases(
       print_input_phase("Line3ToNeutral", "V", phases.line3_to_neutral)
     }
   }
-  print_input_pairs("PolyPhasePowerWatts", "W", metrics.polyphase_power_watts())
-  print_input_pairs("PolyPhaseEnergykWh", "kWh", metrics.polyphase_energy_kwh())
+  print_input_pairs("PolyPhasePowerWatts", metrics.input_phase_power_excerpts(), power_excerpt_text)
+  print_input_pairs("PolyPhaseEnergykWh", metrics.input_phase_energy_excerpts(), energy_excerpt_text)
+  print_electrical_excerpt("InputPowerWatts", metrics.input_power_excerpt(), power_excerpt_text)
+  print_electrical_excerpt("OutputPowerWatts", metrics.output_power_excerpt(), power_excerpt_text)
+  print_electrical_excerpt("EnergykWh", metrics.total_energy_excerpt(), energy_excerpt_text)
+  match metrics.output_rail_power_excerpts() {
+    Missing => println("RailPowerWatts=missing")
+    Null => println("RailPowerWatts=null")
+    Value(rails) => {
+      println("RailPowerWatts entries=\{rails.length()}")
+      for index, rail in rails {
+        print_electrical_excerpt("  RailPowerWatts[\{index}]", rail, power_excerpt_text)
+      }
+    }
+  }
 }
 
 ///|

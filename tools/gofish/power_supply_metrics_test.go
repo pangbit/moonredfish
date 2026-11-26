@@ -76,10 +76,21 @@ func TestPowerSupplyInputPhases(t *testing.T) {
 		{"energy Line3ToNeutral", energy.Line3ToNeutral.Reading, 6.25},
 		{"InputPowerWatts", m.InputPowerWatts.Reading, 880},
 		{"EnergykWh", m.EnergykWh.Reading, 1500.25},
+		{"supply input VA", m.InputPowerWatts.ApparentVA, 931.5},
+		{"supply output VA", m.OutputPowerWatts.ApparentVA, 70.25},
+		{"supply lifetime kWh", m.EnergykWh.LifetimeReading, 4123.5},
+		{"phase Line1ToNeutral VA", power.Line1ToNeutral.ApparentVA, 0},
+		{"phase Line3ToNeutral VA", power.Line3ToNeutral.ApparentVA, 24},
+		{"phase Line1ToLine2 lifetime kWh", energy.Line1ToLine2.LifetimeReading, 704.5},
 	} {
 		if tc.got == nil || *tc.got != tc.want {
 			t.Errorf("%s: expected %g", tc.key, tc.want)
 		}
+	}
+	if len(m.RailPowerWatts) != 4 || m.RailPowerWatts[0].ApparentVA == nil || *m.RailPowerWatts[0].ApparentVA != 4.5 ||
+		m.RailPowerWatts[1].ApparentVA != nil || m.RailPowerWatts[2].ApparentVA == nil || *m.RailPowerWatts[2].ApparentVA != 21 ||
+		m.RailPowerWatts[3].ApparentVA != nil || energy.Line3ToLine1.LifetimeReading != nil {
+		t.Error("unexpected rail apparent power or phase lifetime energy")
 	}
 	if power.Line1ToNeutral.DataSourceURI != "/redfish/v1/Chassis/rack/Sensors/input-power-l1n" ||
 		energy.Line1ToNeutral.DataSourceURI != "/redfish/v1/Chassis/rack/Sensors/input-energy-l1n" ||

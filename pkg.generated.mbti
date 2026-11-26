@@ -2194,6 +2194,15 @@ pub struct PolyphaseCurrentReadings {
   neutral : Field[SensorReading]
 }
 
+pub struct PolyphaseExcerpts[T] {
+  line1_to_line2 : Field[T]
+  line1_to_neutral : Field[T]
+  line2_to_line3 : Field[T]
+  line2_to_neutral : Field[T]
+  line3_to_line1 : Field[T]
+  line3_to_neutral : Field[T]
+}
+
 pub struct PolyphasePairReadings {
   line1_to_line2 : Field[SensorReading]
   line1_to_neutral : Field[SensorReading]
@@ -2444,6 +2453,11 @@ pub struct PowerSupplyEfficiencyRating {
   efficiency_percent : Field[Double]
 }
 
+pub struct PowerSupplyEnergyExcerpt {
+  sensor : SensorReading
+  lifetime_kwh : Field[Double]
+}
+
 pub struct PowerSupplyMetrics {
   resource : Resource
   energy_kwh : Field[SensorReading]
@@ -2464,14 +2478,25 @@ pub struct PowerSupplyMetrics {
   temperature_celsius : Field[SensorReading]
   status : Field[Health]
 }
+pub fn PowerSupplyMetrics::input_phase_energy_excerpts(Self) -> Field[PolyphaseExcerpts[PowerSupplyEnergyExcerpt]] raise RedfishError
+pub fn PowerSupplyMetrics::input_phase_power_excerpts(Self) -> Field[PolyphaseExcerpts[PowerSupplyPowerExcerpt]] raise RedfishError
+pub fn PowerSupplyMetrics::input_power_excerpt(Self) -> Field[PowerSupplyPowerExcerpt] raise RedfishError
+pub fn PowerSupplyMetrics::output_power_excerpt(Self) -> Field[PowerSupplyPowerExcerpt] raise RedfishError
+pub fn PowerSupplyMetrics::output_rail_power_excerpts(Self) -> Field[Array[Field[PowerSupplyPowerExcerpt]]] raise RedfishError
 pub fn PowerSupplyMetrics::polyphase_current_amps(Self) -> Field[PolyphaseCurrentReadings] raise RedfishError
 pub fn PowerSupplyMetrics::polyphase_energy_kwh(Self) -> Field[PolyphasePairReadings] raise RedfishError
 pub fn PowerSupplyMetrics::polyphase_power_watts(Self) -> Field[PolyphasePairReadings] raise RedfishError
 pub fn PowerSupplyMetrics::polyphase_voltage_volts(Self) -> Field[PolyphaseVoltageReadings] raise RedfishError
+pub fn PowerSupplyMetrics::total_energy_excerpt(Self) -> Field[PowerSupplyEnergyExcerpt] raise RedfishError
 
 pub struct PowerSupplyOutputRail {
   nominal_voltage : Field[Double]
   physical_context : Field[String]
+}
+
+pub struct PowerSupplyPowerExcerpt {
+  sensor : SensorReading
+  apparent_va : Field[Double]
 }
 
 pub struct PreferredApplyTime {

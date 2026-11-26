@@ -449,9 +449,20 @@ and `metrics.polyphase_energy_kwh()` return the named conductor pairs for volts,
 watts and consumed kilowatt-hours respectively. Each excerpt retains its reading
 and its declared sensor URI. The archive reader displays the URI without fetching it.
 
+The same `phases` example shows two optional details on their declared excerpts:
+
+| Saved source | SDK on `PowerSupplyMetrics` | Reported detail |
+| --- | --- | --- |
+| `InputPowerWatts`, `OutputPowerWatts` | `input_power_excerpt()`, `output_power_excerpt()` | `apparent_va` in VA |
+| `RailPowerWatts` | `output_rail_power_excerpts()` | `apparent_va` at each original rail index |
+| `PolyPhasePowerWatts` | `input_phase_power_excerpts()` | `apparent_va` for the named input pair |
+| `EnergykWh`, `PolyPhaseEnergykWh` | `total_energy_excerpt()`, `input_phase_energy_excerpts()` | `lifetime_kwh` for the supply or named input pair |
+
+Each typed excerpt also exposes `sensor.reading` and `sensor.data_source_uri()`. For energy, `Reading` reports the current accumulation period and `LifetimeReading` reports the sensor lifetime. The example reads both from the saved record.
+
 `supply.metrics(client)` 读取现代电源单元显式声明的指标，传统内嵌电源不会额外发起请求。
 额定功率、实测输入/输出功率、整机功率分别保留，指标的健康状态不覆盖电源本身的健康状态。
-风扇与输出电源轨按响应顺序列出，计数不由数组长度推断。输入多相电流按导体、电压、功率和累计能耗按导体对分别读取，保留各自的单位、零值、显式 null 和未报告状态。
+风扇与输出电源轨按响应顺序列出，计数不由数组长度推断。输入多相电流按导体、电压、功率和累计能耗按导体对分别读取，保留各自的单位、零值、显式 null 和未报告状态。功率摘录分列实功率（W）与视在功率（VA），能耗摘录分列本周期与传感器生命周期累计值（kWh）。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#power-supply-measurements)
 
 Follow the power subsystem's advertised `Batteries` collection with

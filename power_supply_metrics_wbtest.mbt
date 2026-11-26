@@ -259,6 +259,37 @@ test "input phase power and energy preserve the reported pairs and excerpt state
 }
 
 ///|
+test "typed PSU excerpts preserve optional details at their declared measurement positions" {
+  let uri = "/redfish/v1/Chassis/demo/PowerSubsystem/PowerSupplies/A/Metrics"
+  let m = parse_resource(uri, {
+    "InputPowerWatts": { "Reading": 80, "ApparentVA": 95.5 },
+    "OutputPowerWatts": { "Reading": 70 },
+    "EnergykWh": { "Reading": 0, "LifetimeReading": 29.25 },
+    "RailPowerWatts": [null, {}, { "Reading": null, "ApparentVA": 0 }],
+    "PolyPhasePowerWatts": { "Line1ToNeutral": { "ApparentVA": null }, "Line2ToLine3": null },
+    "PolyPhaseEnergykWh": { "Line1ToNeutral": { "LifetimeReading": 0 }, "Line2ToLine3": {} },
+  }).power_supply_metrics()
+  guard m.input_power_excerpt() is Value(input) && m.output_power_excerpt() is Value(output) &&
+    m.total_energy_excerpt() is Value(total) else { fail("expected supply excerpts") }
+  assert_true(input.sensor.reading is Value(80.0) && input.apparent_va is Value(95.5))
+  assert_true(output.sensor.reading is Value(70.0) && output.apparent_va is Missing)
+  assert_true(total.sensor.reading is Value(0.0) && total.lifetime_kwh is Value(29.25))
+  guard m.output_rail_power_excerpts() is Value([Null, Value(empty), Value(rail)]) else {
+    fail("expected all three rail positions")
+  }
+  assert_true(empty.apparent_va is Missing && rail.sensor.reading is Null && rail.apparent_va is Value(0.0))
+  guard m.input_phase_power_excerpts() is Value(p) && m.input_phase_energy_excerpts() is Value(e) &&
+    p.line1_to_neutral is Value(w) && e.line1_to_neutral is Value(k) &&
+    e.line2_to_line3 is Value(unreported) else { fail("expected the named input pairs") }
+  assert_true(w.apparent_va is Null && k.sensor.reading is Missing && k.lifetime_kwh is Value(0.0))
+  assert_true(p.line2_to_line3 is Null && unreported.lifetime_kwh is Missing && e.line3_to_line1 is Missing)
+  let partial = parse_resource(uri, { "OutputPowerWatts": null, "PolyPhaseEnergykWh": null }).power_supply_metrics()
+  assert_true(partial.input_power_excerpt() is Missing && partial.output_power_excerpt() is Null)
+  assert_true(partial.output_rail_power_excerpts() is Missing && partial.total_energy_excerpt() is Missing)
+  assert_true(partial.input_phase_power_excerpts() is Missing && partial.input_phase_energy_excerpts() is Null)
+}
+
+///|
 test "power supply metrics reject invalid counts and selected excerpt types" {
   let uri = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/B/Metrics"
   let invalid : Array[Json] = [

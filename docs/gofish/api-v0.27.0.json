@@ -1572,7 +1572,7 @@
     "readonly-310": {
       "summary": "PUBLIC-EVIDENCE.md#power-supply-input-phase-readings",
       "review": "../INVENTORY.md",
-      "scope": "Saved PSU input current by conductor and voltage, power and energy by conductor pair"
+      "scope": "Saved PSU input phase measurements, apparent power for declared power excerpts, and lifetime energy for declared energy excerpts"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9206,
-      "P": 2374
+      "U": 9204,
+      "P": 2376
     }
   },
   "files": [
@@ -11135,7 +11135,7 @@
       {"kind": "type", "name": "SensorEnergykWhExcerpt", "signature": "struct", "line": 805, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "SensorEnergykWhExcerpt.ApparentkVAh", "signature": "*float64 `json:\",omitempty\"`", "line": 812, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "SensorEnergykWhExcerpt.DataSourceURI", "signature": "string `json:\"DataSourceUri\"`", "line": 815, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "SensorEnergykWhExcerpt.LifetimeReading", "signature": "*float64 `json:\",omitempty\"`", "line": 821, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "SensorEnergykWhExcerpt.LifetimeReading", "signature": "*float64 `json:\",omitempty\"`", "line": 821, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyEnergyExcerpt.lifetime_kwh", "evidence": "readonly-310"},
       {"kind": "field", "name": "SensorEnergykWhExcerpt.ReactivekVARh", "signature": "*float64 `json:\",omitempty\"`", "line": 828, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "SensorEnergykWhExcerpt.Reading", "signature": "*float64 `json:\",omitempty\"`", "line": 831, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "SensorEnergykWhExcerpt.SensorResetTime", "signature": "string", "line": 835, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -11163,7 +11163,7 @@
       {"kind": "field", "name": "SensorPowerArrayExcerpt.ReactiveVAR", "signature": "*float64 `json:\",omitempty\"`", "line": 928, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "SensorPowerArrayExcerpt.Reading", "signature": "*float64 `json:\",omitempty\"`", "line": 931, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "SensorPowerExcerpt", "signature": "struct", "line": 935, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "SensorPowerExcerpt.ApparentVA", "signature": "*float64 `json:\",omitempty\"`", "line": 940, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "SensorPowerExcerpt.ApparentVA", "signature": "*float64 `json:\",omitempty\"`", "line": 940, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyPowerExcerpt.apparent_va", "evidence": "readonly-310"},
       {"kind": "field", "name": "SensorPowerExcerpt.DataSourceURI", "signature": "string `json:\"DataSourceUri\"`", "line": 943, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "SensorPowerExcerpt.PhaseAngleDegrees", "signature": "*float64 `json:\",omitempty\"`", "line": 950, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "SensorPowerExcerpt.PowerFactor", "signature": "*float64 `json:\",omitempty\"`", "line": 955, "state": "U", "acceptance": "A-API,A-DATA"},

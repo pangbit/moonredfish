@@ -674,6 +674,8 @@ PowerSupplyMetrics v1.2.0 introduces four input current excerpts in amperes and 
 
 The same schema defines `PolyPhasePowerWatts` and `PolyPhaseEnergykWh` as six named pairs each. Their `Reading` values carry watts and kilowatt-hours respectively. In the saved sample, Line1–Neutral reports 0 W and 14.5 kWh from separate sensors. Line1–Line2 reports 247.5 W and 0 kWh. Its energy excerpt also contains a distinct lifetime value. The reader uses each pair's own `Reading` independently of lifetime, supply-wide and output rail measurements.
 
+In the same archive the input and output report 931.5 VA and 70.25 VA respectively. Output rail index 0 reports 4.5 VA alongside a null watt reading. The Line3–Neutral input pair reports 24 VA with null watts. For the Line1–Line2 pair, period energy is 0 kWh and sensor lifetime energy is 704.5 kWh. The supply-wide energy excerpt separately reports 1500.25 and 4123.5 kWh. GoFish exposes `SensorPowerExcerpt.ApparentVA` and `SensorEnergykWhExcerpt.LifetimeReading` as `*float64`. MoonRedfish retains missing, explicit null and numeric zero for these properties. [DMTF Sensor v1.12.0](https://redfish.dmtf.org/schemas/v1/Sensor.v1_12_0.json) · [GoFish v0.27.0 excerpt types](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/sensor.go#L805-L835)
+
 The saved PSU reports 0 A on Line1, 400.25 V between Line1 and Line2, and 231.5 V between Line1 and Neutral. The fixture puts the keys in a different order from the display. GoFish reads only the selected supply and its declared metrics record.
 
 ```sh
