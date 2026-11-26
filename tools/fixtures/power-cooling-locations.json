@@ -160,6 +160,8 @@
     "/redfish/v1/ThermalEquipment/CDUs/U1/Pumps/P1": {
       "@odata.type": "#Pump.v1_2_0.Pump", "Id": "P1", "Name": "Synthetic circulation pump",
       "AssetTag": "00073", "UserLabel": "Pump A",
+      "ProductionDate": "2024-02-29T06:07:08.1200-03:30",
+      "Version": "0003-Rev.C", "FirmwareVersion": "FW-7.2", "LocationIndicatorActive": false,
       "Location": {
         "PartLocation": { "ServiceLabel": "P-00", "LocationType": "Slot", "LocationOrdinalValue": 0 },
         "PartLocationContext": "Pump drawer",

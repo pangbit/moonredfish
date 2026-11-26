@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -23,6 +24,26 @@ func TestSavedPumpAssetLocation(t *testing.T) {
 		part.LocationOrdinalValue == nil || *part.LocationOrdinalValue != 0 ||
 		placement.RackOffset == nil || *placement.RackOffset != 0 || placement.RackOffsetUnits != "EIA_310" {
 		t.Fatal("asset labels or location differ from the saved pump")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
+func TestSavedPumpProductionAndIndicator(t *testing.T) {
+	const uri = "/redfish/v1/ThermalEquipment/CDUs/U1/Pumps/P1"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	pump, err := schemas.GetPump(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pump.ProductionDate != "2024-02-29T06:07:08.1200-03:30" ||
+		pump.Version != "0003-Rev.C" || pump.FirmwareVersion != "FW-7.2" || pump.LocationIndicatorActive {
+		t.Fatal("saved pump production date, versions or indicator differ")
+	}
+	var presence struct{ LocationIndicatorActive *bool }
+	if err := json.Unmarshal(pump.RawData, &presence); err != nil || presence.LocationIndicatorActive == nil || *presence.LocationIndicatorActive {
+		t.Fatal("fixture must explicitly report an inactive indicator")
 	}
 	if !slices.Equal(f.calls, []string{uri}) {
 		t.Fatalf("unexpected reads: %v", f.calls)

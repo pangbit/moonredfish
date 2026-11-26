@@ -323,7 +323,9 @@ The pump reports `00073` through `asset_tag()` and `Pump A` through
 `user_label()`. Its own `location()` reports service label `P-00`, part
 ordinal 0, and rack offset 0 in `EIA_310` units. The cooling unit has its
 own tag and location. The demo reads only the selected pump. Empty strings,
-explicit nulls and omitted fields remain distinguishable.
+explicit nulls and omitted fields remain distinguishable. The demo also shows the original
+`production_date()` timestamp, the `hardware_version()` and `firmware_version`
+independently, and the reported `location_indicator_active()` flag.
 [DMTF Pump v1.2.0](https://redfish.dmtf.org/schemas/v1/Pump.v1_2_0.json)
 
 Use `client.list_heaters(subsystem)` for the declared heaters. It keeps readable

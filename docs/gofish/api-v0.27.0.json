@@ -502,7 +502,7 @@
     "readonly-96": {
       "summary": "PUBLIC-EVIDENCE.md#thermal-pump-inventory",
       "review": "../INVENTORY.md",
-      "scope": "ThermalSubsystem.Pumps paginated read, pump identity, service and measured percentage/RPM/inlet pressure. A saved pump reports its own asset tag, user label, part location and rack placement. Explicit per-member failures. No source sensor/control requests, speed adjustment or SetMode."
+      "scope": "ThermalSubsystem.Pumps paginated read, pump identity, service and measured percentage/RPM/inlet pressure. A saved pump reports its own asset tag, user label, part location, rack placement, production date, hardware and firmware versions, and indicator state. Explicit per-member failures. No source sensor/control requests, speed adjustment or SetMode."
     },
     "readonly-97": {
       "summary": "PUBLIC-EVIDENCE.md#thermal-heater-inventory",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9079,
-      "P": 2501
+      "U": 9076,
+      "P": 2504
     }
   },
   "files": [
@@ -10385,7 +10385,7 @@
       {"kind": "field", "name": "Pump.FirmwareVersion", "signature": "string", "line": 51, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Pump.firmware_version", "evidence": "readonly-96"},
       {"kind": "field", "name": "Pump.InletPressurekPa", "signature": "SensorExcerpt", "line": 58, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Pump.inlet_pressure_kpa", "evidence": "readonly-96"},
       {"kind": "field", "name": "Pump.Location", "signature": "Location", "line": 60, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Pump::location (service label, context, ordinal and rack offset/units)", "evidence": "readonly-96"},
-      {"kind": "field", "name": "Pump.LocationIndicatorActive", "signature": "bool", "line": 63, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Pump.LocationIndicatorActive", "signature": "bool", "line": 63, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Pump::location_indicator_active", "evidence": "readonly-96"},
       {"kind": "field", "name": "Pump.Manufacturer", "signature": "string", "line": 67, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Pump.manufacturer", "evidence": "readonly-96"},
       {"kind": "field", "name": "Pump.Model", "signature": "string", "line": 70, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Pump.model", "evidence": "readonly-96"},
       {"kind": "field", "name": "Pump.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 72, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -10393,7 +10393,7 @@
       {"kind": "field", "name": "Pump.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 78, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Pump.PartNumber", "signature": "string", "line": 81, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Pump.part_number", "evidence": "readonly-96"},
       {"kind": "field", "name": "Pump.PhysicalContext", "signature": "PhysicalContext", "line": 84, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Pump.physical_context", "evidence": "readonly-96"},
-      {"kind": "field", "name": "Pump.ProductionDate", "signature": "string", "line": 87, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Pump.ProductionDate", "signature": "string", "line": 87, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Pump::production_date", "evidence": "readonly-96"},
       {"kind": "field", "name": "Pump.PumpSpeedPercent", "signature": "SensorPumpExcerpt", "line": 92, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Pump.speed_percent; Pump::speed_rpm", "evidence": "readonly-96"},
       {"kind": "field", "name": "Pump.PumpType", "signature": "PumpType", "line": 94, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Pump.pump_type", "evidence": "readonly-96"},
       {"kind": "field", "name": "Pump.RawData", "signature": "[]byte", "line": 123, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -10403,7 +10403,7 @@
       {"kind": "field", "name": "Pump.SpeedControlPercent", "signature": "ControlSingleLoopExcerpt", "line": 110, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Pump.Status", "signature": "Status", "line": 112, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Pump.status (selected health fields)", "evidence": "readonly-96"},
       {"kind": "field", "name": "Pump.UserLabel", "signature": "string", "line": 116, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Pump::user_label", "evidence": "readonly-96"},
-      {"kind": "field", "name": "Pump.Version", "signature": "string", "line": 119, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Pump.Version", "signature": "string", "line": 119, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Pump::hardware_version", "evidence": "readonly-96"},
       {"kind": "type", "name": "PumpMode", "signature": "string", "line": 14, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "PumpType", "signature": "string", "line": 27, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},

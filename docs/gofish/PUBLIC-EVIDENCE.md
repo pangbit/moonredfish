@@ -1696,13 +1696,15 @@ URIs are not followed and the SDK performs no controls.
 The separate [saved pump](../../tools/fixtures/power-cooling-locations.json)
 has asset tag `00073` and user label `Pump A`. Both readers return its own
 `P-00` service label, `Pump drawer` context, part ordinal 0 and rack offset 0.
-The fixed GoFish fixture records one read of the pump. MoonRedfish also
-distinguishes empty text, null and omitted input.
+Both readers preserve the production timestamp including its fractional seconds and UTC offset,
+the hardware revision `0003-Rev.C`, the firmware version `FW-7.2` and the reported inactive
+indicator. The GoFish test checks the saved JSON for an explicit `false` because its bool
+field also defaults to false when omitted. Each comparison reads only the selected pump.
 [GoFish v0.27.0 ThermalSubsystem.Pumps](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermalsubsystem.go#L177-L183)
 
 ```sh
 moon test pump_inventory_wbtest.mbt --frozen --target native --deny-warn
-go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ThermalSubsystemPumpInventory|SavedPumpAssetLocation)$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ThermalSubsystemPumpInventory|SavedPumpAssetLocation|SavedPumpProductionAndIndicator)$' .
 python3 tools/test_packaged_inventory.py
 ```
 

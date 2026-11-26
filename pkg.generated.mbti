@@ -2619,7 +2619,10 @@ pub struct Pump {
   status : Field[Health]
 }
 pub fn Pump::asset_tag(Self) -> Field[String] raise RedfishError
+pub fn Pump::hardware_version(Self) -> Field[String] raise RedfishError
 pub fn Pump::location(Self) -> Field[EquipmentLocation] raise RedfishError
+pub fn Pump::location_indicator_active(Self) -> Field[Bool] raise RedfishError
+pub fn Pump::production_date(Self) -> Field[String] raise RedfishError
 pub fn Pump::speed_rpm(Self) -> Field[Double] raise RedfishError
 pub fn Pump::user_label(Self) -> Field[String] raise RedfishError
 

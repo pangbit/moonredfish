@@ -50,6 +50,24 @@ pub fn Pump::user_label(self : Pump) -> Field[String] raise RedfishError {
 }
 
 ///|
+/// Production timestamp as reported, including its original offset.
+pub fn Pump::production_date(self : Pump) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "ProductionDate", string_value)
+}
+
+///|
+/// Hardware revision reported in Version.
+pub fn Pump::hardware_version(self : Pump) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "Version", string_value)
+}
+
+///|
+/// State of the location indicator in this pump's saved report.
+pub fn Pump::location_indicator_active(self : Pump) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "LocationIndicatorActive", bool_value)
+}
+
+///|
 /// Service location and placement from this pump's saved resource.
 pub fn Pump::location(self : Pump) -> Field[EquipmentLocation] raise RedfishError {
   read_field(self.resource.json, "Location", parse_equipment_location)

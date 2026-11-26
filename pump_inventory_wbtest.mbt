@@ -184,3 +184,37 @@ test "saved pump keeps its own asset labels and placement" {
   guard partial.location() is Value(loc) else { fail("missing partial pump location") }
   assert_true(loc.location_ordinal_value is Missing && loc.rack_offset is Null)
 }
+
+///|
+test "pump reports production time, hardware revision and indicator state independently" {
+  let uri = "/redfish/v1/ThermalEquipment/CDUs/U1/Pumps/P1"
+  let timestamp = "2024-02-29T06:07:08.1200-03:30"
+  let pump = parse_resource(uri, {
+    "ProductionDate": Json::string(timestamp),
+    "Version": "0003-Rev.C",
+    "FirmwareVersion": "FW-7.2",
+    "LocationIndicatorActive": false,
+  }).pump()
+  assert_eq(pump.production_date().value(), Some(timestamp))
+  assert_eq(pump.hardware_version().value(), Some("0003-Rev.C"))
+  assert_eq(pump.firmware_version.value(), Some("FW-7.2"))
+  assert_true(pump.location_indicator_active() is Value(false))
+
+  let firmware_only = parse_resource(uri, { "FirmwareVersion": "FW-7.2" }).pump()
+  assert_true(firmware_only.hardware_version() is Missing)
+  assert_true(firmware_only.production_date() is Missing)
+  assert_true(firmware_only.location_indicator_active() is Missing)
+  let hardware_only = parse_resource(uri, {
+    "Version": "", "LocationIndicatorActive": true,
+  }).pump()
+  assert_true(hardware_only.hardware_version() is Value(""))
+  assert_true(hardware_only.firmware_version is Missing)
+  assert_true(hardware_only.location_indicator_active() is Value(true))
+
+  let nulls = parse_resource(uri, {
+    "ProductionDate": null, "Version": null, "LocationIndicatorActive": null,
+  }).pump()
+  assert_true(nulls.production_date() is Null)
+  assert_true(nulls.hardware_version() is Null)
+  assert_true(nulls.location_indicator_active() is Null)
+}

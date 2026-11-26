@@ -634,6 +634,10 @@ async fn offline_pump_asset_demo() -> Unit {
   println("asset tag=\{quoted_field_text(pump.asset_tag())}")
   println("user label=\{quoted_field_text(pump.user_label())}")
   print_equipment_location(pump.location())
+  println("production date=\{quoted_field_text(pump.production_date())}")
+  println("hardware version=\{quoted_field_text(pump.hardware_version())}")
+  println("firmware version=\{quoted_field_text(pump.firmware_version)}")
+  println("location indicator active=\{field_text(pump.location_indicator_active())}")
 }
 
 ///|
