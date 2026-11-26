@@ -55,6 +55,30 @@ pub fn Resource::storage_pool(self : Resource) -> StoragePool raise RedfishError
 }
 
 ///|
+/// Reads the maximum block size in bytes reported by this pool.
+pub fn StoragePool::max_block_size_bytes(
+  self : StoragePool,
+) -> Field[UInt64] raise RedfishError {
+  read_field(self.resource.json, "MaxBlockSizeBytes", model_unsigned)
+}
+
+///|
+/// Reads the deprecated BlockSizeBytes property as reported by this pool.
+pub fn StoragePool::block_size_bytes(
+  self : StoragePool,
+) -> Field[UInt64] raise RedfishError {
+  read_field(self.resource.json, "BlockSizeBytes", model_unsigned)
+}
+
+///|
+/// Reads the pool's single inline durable identifier.
+pub fn StoragePool::identifier(
+  self : StoragePool,
+) -> Field[VolumeIdentifier] raise RedfishError {
+  read_field(self.resource.json, "Identifier", decode_durable_identifier)
+}
+
+///|
 /// Reads the legacy PoolType array, deprecated in StoragePool v1.7.0.
 pub fn StoragePool::pool_type(
   self : StoragePool,

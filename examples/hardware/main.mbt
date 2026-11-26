@@ -772,11 +772,27 @@ fn synthetic_storage_pool_types_demo() -> Unit raise @moonredfish.RedfishError {
     "SupportedPoolTypes": ["File", "Block"],
     "SupportedProvisioningPolicies": ["Thin", "Fixed"],
     "SupportedRAIDTypes": ["RAID6", "RAID1", "FutureRAID"],
+    "MaxBlockSizeBytes": 4096,
+    "BlockSizeBytes": 512,
+    "Identifier": {
+      "DurableName": "00000000-0000-4000-8000-00000000aB17",
+      "DurableNameFormat": "UUID",
+    },
   }).storage_pool()
   println("PoolType (legacy)=\{name_list_text(pool.pool_type())}")
   println("SupportedPoolTypes=\{name_list_text(pool.supported_pool_types())}")
   println("SupportedProvisioningPolicies=\{name_list_text(pool.supported_provisioning_policies())}")
   println("SupportedRAIDTypes=\{name_list_text(pool.supported_raid_types())}")
+  println("MaxBlockSizeBytes=\{field_text(pool.max_block_size_bytes())}")
+  println("BlockSizeBytes (legacy)=\{field_text(pool.block_size_bytes())}")
+  match pool.identifier() {
+    Missing => println("Identifier=missing")
+    Null => println("Identifier=null")
+    Value(id) => {
+      println("Identifier.DurableName=\{quoted_field_text(id.durable_name)}")
+      println("Identifier.DurableNameFormat=\{quoted_field_text(id.durable_name_format)}")
+    }
+  }
 }
 
 ///|

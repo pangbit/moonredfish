@@ -1952,6 +1952,12 @@ the same record. All four lists preserve order, duplicates, unknown text and
 null entries. Missing, explicit null and an empty list remain distinct.
 Read actual allocations separately from these reported capabilities.
 
+The same demo shows the pool's reported `MaxBlockSizeBytes` and deprecated
+`BlockSizeBytes`. Call `max_block_size_bytes()` or `block_size_bytes()` to
+read either unsigned byte count independently. Both preserve zero, null and
+missing. The single inline `identifier()` exposes `DurableName` and
+`DurableNameFormat`, each with its own presence and original text.
+
 ```sh
 moon run examples/hardware --frozen --target native -- --storage-pool-types-demo
 ```

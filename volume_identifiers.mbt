@@ -46,19 +46,21 @@ pub fn NetworkAdapter::identifiers(
 }
 
 ///|
+fn decode_durable_identifier(row : Json) -> VolumeIdentifier raise RedfishError {
+  {
+    durable_name: read_field(row, "DurableName", string_value),
+    durable_name_format: read_field(row, "DurableNameFormat", string_value),
+  }
+}
+
+///|
 fn storage_identifiers(
   resource : Json,
 ) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError {
   read_array(resource, "Identifiers", row => {
     match row {
       Null => Null
-      _ =>
-        Value({
-          durable_name: read_field(row, "DurableName", string_value),
-          durable_name_format: read_field(
-            row, "DurableNameFormat", string_value,
-          ),
-        })
+      _ => Value(decode_durable_identifier(row))
     }
   })
 }

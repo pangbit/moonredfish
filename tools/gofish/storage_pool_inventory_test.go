@@ -234,3 +234,30 @@ func TestSavedStoragePoolTypes(t *testing.T) {
 		}
 	}
 }
+
+func TestSavedStoragePoolBlockSizesAndIdentifier(t *testing.T) {
+	maxUint := strconv.FormatUint(uint64(^uint(0)), 10)
+	for _, tc := range []struct {
+		body string
+		want string
+	}{
+		{`{"MaxBlockSizeBytes":` + maxUint + `,"BlockSizeBytes":512,"Identifier":{"DurableName":"0007-Ab","DurableNameFormat":"FutureFormat"}}`,
+			`[` + maxUint + `,512,"0007-Ab","FutureFormat"]`},
+		{`{"BlockSizeBytes":0}`, `[null,0,"",""]`},
+		{`{"MaxBlockSizeBytes":0}`, `[0,null,"",""]`},
+		{`{"MaxBlockSizeBytes":null,"BlockSizeBytes":null,"Identifier":null}`, `[null,null,"",""]`},
+		{`{"Id":"A","Identifiers":[{"DurableName":"other"}]}`, `[null,null,"",""]`},
+	} {
+		var pool schemas.StoragePool
+		if err := json.Unmarshal([]byte(tc.body), &pool); err != nil {
+			t.Fatal(err)
+		}
+		got, err := json.Marshal([...]any{pool.MaxBlockSizeBytes, pool.BlockSizeBytes, pool.Identifier.DurableName, pool.Identifier.DurableNameFormat})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(got) != tc.want {
+			t.Errorf("reported block sizes and identifier: got %s, want %s", got, tc.want)
+		}
+	}
+}

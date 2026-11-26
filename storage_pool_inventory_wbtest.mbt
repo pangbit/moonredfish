@@ -158,3 +158,47 @@ test "saved pool lists distinguish missing, explicit null and empty arrays" {
     assert_true(f is Value([]))
   }
 }
+
+///|
+test "pool block sizes preserve each unsigned declaration independently" {
+  let path = "/redfish/v1/StorageServices/demo/StoragePools/A"
+  let wire = @json.parse(
+    "{\"MaxBlockSizeBytes\":18446744073709551615,\"BlockSizeBytes\":512}",
+    preserve_number_repr=true,
+  )
+  let both = parse_resource(path, wire).storage_pool()
+  assert_eq(both.max_block_size_bytes().value(), Some(18446744073709551615UL))
+  assert_eq(both.block_size_bytes().value(), Some(512UL))
+  assert_true(both.capacity is Missing)
+  let legacy = parse_resource(path, { "BlockSizeBytes": 0 }).storage_pool()
+  assert_true(legacy.max_block_size_bytes() is Missing)
+  assert_eq(legacy.block_size_bytes().value(), Some(0UL))
+  let modern = parse_resource(path, { "MaxBlockSizeBytes": 0 }).storage_pool()
+  assert_eq(modern.max_block_size_bytes().value(), Some(0UL))
+  assert_true(modern.block_size_bytes() is Missing)
+  let unset = parse_resource(path, {
+    "BlockSizeBytes": null, "MaxBlockSizeBytes": null,
+  }).storage_pool()
+  assert_true(unset.block_size_bytes() is Null && unset.max_block_size_bytes() is Null)
+}
+
+///|
+test "a pool reads its singular durable identifier and each field's presence" {
+  let path = "/redfish/v1/StorageServices/demo/StoragePools/A"
+  let pool = fn(body : Json) -> StoragePool raise RedfishError { parse_resource(path, body).storage_pool() }
+  let other = pool({ "Id": "A", "Identifiers": [{ "DurableName": "other" }] })
+  assert_true(other.identifier() is Missing)
+  assert_true(pool({ "Identifier": null }).identifier() is Null)
+  guard pool({ "Identifier": {} }).identifier() is Value(empty) else {
+    fail("expected an empty identifier object")
+  }
+  assert_true(empty.durable_name is Missing && empty.durable_name_format is Missing)
+  guard pool({ "Identifier": { "DurableName": "", "DurableNameFormat": null } }).identifier() is Value(partial) else {
+    fail("expected the reported empty name and null format")
+  }
+  assert_true(partial.durable_name is Value("") && partial.durable_name_format is Null)
+  guard pool({ "Identifier": { "DurableName": "0007-Ab", "DurableNameFormat": "FutureFormat" } }).identifier() is Value(id) else {
+    fail("expected a durable identifier")
+  }
+  assert_true(id.durable_name is Value("0007-Ab") && id.durable_name_format is Value("FutureFormat"))
+}

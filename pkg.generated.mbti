@@ -3317,13 +3317,16 @@ pub async fn StoragePool::allocated_pools(Self, Client) -> TypedCollection[Self]
 pub fn StoragePool::allocated_pools_uri(Self) -> Field[String] raise RedfishError
 pub async fn StoragePool::allocated_volumes(Self, Client) -> TypedCollection[Volume]
 pub fn StoragePool::allocated_volumes_uri(Self) -> Field[String] raise RedfishError
+pub fn StoragePool::block_size_bytes(Self) -> Field[UInt64] raise RedfishError
 pub fn StoragePool::capacity_sources(Self) -> Field[Array[StorageCapacitySource]] raise RedfishError
 pub fn StoragePool::capacity_sources_count(Self) -> Field[Int64] raise RedfishError
 pub async fn StoragePool::classes_of_service(Self, Client) -> TypedCollection[ClassOfService]
 pub fn StoragePool::classes_of_service_uri(Self) -> Field[String] raise RedfishError
 pub fn StoragePool::dedicated_spare_drive_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn StoragePool::dedicated_spare_drives(Self, Client) -> TypedCollection[Drive]
+pub fn StoragePool::identifier(Self) -> Field[VolumeIdentifier] raise RedfishError
 pub fn StoragePool::low_space_warning_threshold_percents(Self) -> Field[Array[Field[Int64]]] raise RedfishError
+pub fn StoragePool::max_block_size_bytes(Self) -> Field[UInt64] raise RedfishError
 pub async fn StoragePool::metrics(Self, Client) -> Field[StoragePoolMetrics]
 pub async fn StoragePool::owning_storage_resource(Self, Client) -> Field[Storage]
 pub fn StoragePool::owning_storage_resource_uri(Self) -> Field[String] raise RedfishError
