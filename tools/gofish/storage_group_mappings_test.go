@@ -569,6 +569,32 @@ func TestStorageServiceUndeclaredGroups(t *testing.T) {
 	}
 }
 
+func TestConsistencyGroupReplicaInfo(t *testing.T) {
+	const groups = "/redfish/v1/StorageServices/site/ConsistencyGroups/"
+	saved := readStorageGroupArchive(t)
+	var group, other schemas.ConsistencyGroup
+	var member schemas.Volume
+	if err := json.Unmarshal(saved[groups+"9"], &group); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(saved[groups+"2"], &other); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(saved["/redfish/v1/Storage/array/Disks/73"], &member); err != nil {
+		t.Fatal(err)
+	}
+	info := group.ReplicaInfo
+	if group.ID != "9" || info.ReplicaRole != schemas.TargetReplicaRole || info.ReplicaState != schemas.SuspendedReplicaState || info.RequestedReplicaState != schemas.SynchronizedReplicaState {
+		t.Fatal("unexpected saved group role, current state or requested state")
+	}
+	if member.ID != "73" || member.ReplicaInfo.ReplicaState != schemas.UnsynchronizedReplicaState {
+		t.Fatal("unexpected member replica state")
+	}
+	if other.ID != "2" || other.ReplicaInfo.ReplicaRole != "" || other.ReplicaInfo.ReplicaState != "" {
+		t.Fatal("unexpected role or state for the group without replica info")
+	}
+}
+
 func TestConsistencyGroupVolumes(t *testing.T) {
 	const groups = "/redfish/v1/StorageServices/site/ConsistencyGroups/"
 	const disks = "/redfish/v1/Storage/array/Disks/"

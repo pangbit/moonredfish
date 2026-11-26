@@ -134,3 +134,48 @@ test "group consistency type preserves missing and null" {
     is Null,
   )
 }
+
+///|
+test "consistency group replica info reads only the group's reported role and current state" {
+  let uri = "/redfish/v1/StorageServices/site/ConsistencyGroups/9"
+  let group = parse_resource(uri, {
+    "ReplicaInfo": {
+      "ReplicaRole": "Target",
+      "ReplicaState": "Suspended",
+      "RequestedReplicaState": "Synchronized",
+      "SourceReplica": {
+        "@odata.id": "/redfish/v1/StorageServices/other/ConsistencyGroups/source",
+      },
+    },
+    "Volumes": [{ "@odata.id": "/redfish/v1/Storage/array/Disks/73" }],
+  }).consistency_group()
+  guard group.replica_info() is Value(info) else {
+    fail("expected saved group replica info")
+  }
+  assert_true(info.role is Value("Target") && info.state is Value("Suspended"))
+}
+
+///|
+test "a consistency group preserves missing replica info and independently reported fields" {
+  let uri = "/redfish/v1/StorageServices/site/ConsistencyGroups/2"
+  assert_true(
+    parse_resource(uri, {}).consistency_group().replica_info() is Missing,
+  )
+  assert_true(
+    parse_resource(uri, { "ReplicaInfo": null })
+    .consistency_group()
+    .replica_info()
+    is Null,
+  )
+  let group = parse_resource(uri, {
+    "ReplicaInfo": {
+      "ReplicaRole": null,
+      "PercentSynced": 100,
+      "RequestedReplicaState": "Synchronized",
+    },
+  }).consistency_group()
+  guard group.replica_info() is Value(info) else {
+    fail("expected a saved ReplicaInfo object")
+  }
+  assert_true(info.role is Null && info.state is Missing)
+}

@@ -265,6 +265,12 @@
     "/redfish/v1/StorageServices/site/ConsistencyGroups/9": {
       "Id": "9",
       "Name": "Ledger checkpoint",
+      "ReplicaInfo": {
+        "ReplicaRole": "Target",
+        "ReplicaState": "Suspended",
+        "RequestedReplicaState": "Synchronized",
+        "SourceReplica": { "@odata.id": "/redfish/v1/StorageServices/other/ConsistencyGroups/source" }
+      },
       "ConsistencyType": "ApplicationConsistent",
       "Volumes": [
         { "@odata.id": "/redfish/v1/Storage/array/Disks/73" },

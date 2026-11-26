@@ -11,10 +11,18 @@ fn read_replica_target_references(
 }
 
 ///|
-/// Reports the role and current state recorded in a volume's inline ReplicaInfo.
+/// The role and current state reported in a volume or consistency group's ReplicaInfo.
 pub struct VolumeReplicaInfo {
   role : Field[String]
   state : Field[String]
+}
+
+///|
+fn read_replica_info(json : Json) -> Field[VolumeReplicaInfo] raise RedfishError {
+  read_field(json, "ReplicaInfo", info => {
+    role: read_field(info, "ReplicaRole", string_value),
+    state: read_field(info, "ReplicaState", string_value),
+  })
 }
 
 ///|
@@ -22,10 +30,15 @@ pub struct VolumeReplicaInfo {
 pub fn Volume::replica_info(
   self : Volume,
 ) -> Field[VolumeReplicaInfo] raise RedfishError {
-  read_field(self.resource.json, "ReplicaInfo", info => {
-    role: read_field(info, "ReplicaRole", string_value),
-    state: read_field(info, "ReplicaState", string_value),
-  })
+  read_replica_info(self.resource.json)
+}
+
+///|
+/// Reads the consistency group's own reported role and current state.
+pub fn ConsistencyGroup::replica_info(
+  self : ConsistencyGroup,
+) -> Field[VolumeReplicaInfo] raise RedfishError {
+  read_replica_info(self.resource.json)
 }
 
 ///|

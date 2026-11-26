@@ -3918,6 +3918,20 @@ moon test volume_replication_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolumeReplicaInfo$' .
 ```
 
+## Reported consistency group replica role and state
+
+In the [saved inventory](../../tools/fixtures/storage-group-mappings.json),
+consistency group 9 reports role `Target` and current state `Suspended`.
+It requests `Synchronized`, and its member volume 73 reports `Unsynchronized`.
+Reading the group's inline fields requires neither the member nor its source
+replica. Group 2 omits `ReplicaInfo`; MoonRedfish returns `Missing` and
+GoFish v0.27.0 decodes the two string fields to their empty defaults.
+
+```sh
+moon test volume_consistency_groups_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestConsistencyGroupReplicaInfo$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

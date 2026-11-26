@@ -1308,6 +1308,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-volume-replica-role-and-state",
       "review": "../INVENTORY.md",
       "scope": "Volume.ReplicaInfo with the declared ReplicaRole and ReplicaState text"
+    },
+    "readonly-258": {
+      "summary": "PUBLIC-EVIDENCE.md#reported-consistency-group-replica-role-and-state",
+      "review": "../INVENTORY.md",
+      "scope": "ConsistencyGroup.ReplicaInfo with the group's declared ReplicaRole and ReplicaState text"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1333,8 +1338,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9418,
-      "P": 2162
+      "U": 9417,
+      "P": 2163
     }
   },
   "files": [
@@ -4379,7 +4384,7 @@
       {"kind": "field", "name": "ConsistencyGroup.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 65, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ConsistencyGroup.RawData", "signature": "[]byte", "line": 101, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ConsistencyGroup.RemoteReplicaTargets", "signature": "[]string", "line": 71, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "ConsistencyGroup.ReplicaInfo", "signature": "ReplicaInfo", "line": 74, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "ConsistencyGroup.ReplicaInfo", "signature": "ReplicaInfo", "line": 74, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ConsistencyGroup::replica_info (shared VolumeReplicaInfo view)", "evidence": "readonly-258"},
       {"kind": "field", "name": "ConsistencyGroup.ReplicaTargets", "signature": "[]Entity", "line": 77, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ConsistencyGroup.ReplicaTargetsCount", "signature": "int `json:\"ReplicaTargets@odata.count\"`", "line": 79, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ConsistencyGroup.Status", "signature": "Status", "line": 81, "state": "U", "acceptance": "A-API,A-DATA"},

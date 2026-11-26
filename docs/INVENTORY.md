@@ -1699,6 +1699,13 @@ and `failures` for unreadable member URIs. The read stops at each group.
 null 和空数组的区别。读取时只访问卷直接列出的一致性组，不从组的卷清单反推归属。
 [合成归档与固定版本对照](gofish/PUBLIC-EVIDENCE.md#volume-consistency-groups)
 
+Use `group.replica_info()` on a saved consistency group to read its own reported
+role and current state. It returns the same `Field[VolumeReplicaInfo]` as a
+volume. Members and replica peers can have different states.
+
+`group.replica_info()` 只读取保存的一致性组自身报告的角色和当前状态，无需访问成员卷或复制对端。
+[合成清单与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-consistency-group-replica-role-and-state)
+
 To list the volumes in a consistency group, call `group.volumes(client)`.
 It reads only the group's top-level `Volumes` array. The result retains readable
 volumes in declaration order and records failures by URI. Use `group.volume_uris()`
