@@ -15,6 +15,9 @@ func TestCircuitPhaseReadings(t *testing.T) {
 	if err != nil || c == nil {
 		t.Fatalf("saved circuit: %v", err)
 	}
+	if c.BreakerState != schemas.NormalBreakerStates || c.PowerState != schemas.OnPowerState || !c.PowerStateInTransition {
+		t.Fatal("unexpected saved breaker state, power state or delayed transition")
+	}
 	if c.UserLabel != "Demo circuit A" || !c.CriticalCircuit || c.ElectricalSourceName != "Demo feed 02" {
 		t.Fatal("unexpected saved circuit label, critical designation or upstream source name")
 	}
@@ -92,6 +95,7 @@ func TestReportedCircuitMeasurements(t *testing.T) {
 	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
 		path: driveVolumeReply(http.StatusOK, `{
 			"Id":"B","CircuitType":"Mains","NominalVoltage":"AC200To240V","NominalFrequencyHz":50,"RatedCurrentAmps":16.25,
+			"BreakerState":"FutureBreaker","PowerState":"FuturePower","PowerStateInTransition":false,
 			"UserLabel":"","CriticalCircuit":false,"ElectricalSourceName":"","ElectricalSourceManagerURI":"urn:example:demo-manager",
 			"Voltage":{"Reading":209.5,"DataSourceUri":"/redfish/v1/PowerEquipment/Sensors/voltage"},
 			"CurrentAmps":{"Reading":0},"FrequencyHz":{"Reading":49.8},"PowerWatts":{"Reading":12.3},
@@ -105,6 +109,7 @@ func TestReportedCircuitMeasurements(t *testing.T) {
 		circuit.NominalFrequencyHz == nil || *circuit.NominalFrequencyHz != 50 ||
 		circuit.RatedCurrentAmps == nil || *circuit.RatedCurrentAmps != 16.25 ||
 		circuit.Voltage.DataSourceURI != source || circuit.PowerLoadPercent.Reading != nil ||
+		circuit.BreakerState != "FutureBreaker" || circuit.PowerState != "FuturePower" || circuit.PowerStateInTransition ||
 		circuit.UserLabel != "" || circuit.CriticalCircuit || circuit.ElectricalSourceName != "" ||
 		circuit.PhaseWiringType != "" || circuit.VoltageType != "" || circuit.PlugType != "" ||
 		circuit.ElectricalContext != "" || circuit.ElectricalConsumerNames != nil ||

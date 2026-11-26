@@ -662,7 +662,7 @@
     "readonly-128": {
       "summary": "PUBLIC-EVIDENCE.md#reported-circuit-measurements",
       "review": "../INVENTORY.md",
-      "scope": "Reported circuit user label, critical designation, upstream source name, wiring, voltage type, plug, electrical context, consumer names, scalar measurements, current and voltage imbalance percentages, current by conductor, and voltage, power and energy by conductor pair from the saved circuit."
+      "scope": "Reported circuit breaker state, power state, delayed transition flag, user label, critical designation, upstream source name, wiring, voltage type, plug, electrical context, consumer names, scalar measurements, current and voltage imbalance percentages, current by conductor, and voltage, power and energy by conductor pair from the saved circuit."
     },
     "readonly-129": {
       "summary": "PUBLIC-EVIDENCE.md#power-distribution-outlet-inventory",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9177,
-      "P": 2403
+      "U": 9174,
+      "P": 2406
     }
   },
   "files": [
@@ -3783,7 +3783,7 @@
       {"kind": "const", "name": "CaliforniaCS8265PlugType", "signature": "PlugType = \"California_CS8265\"", "line": 227, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "CaliforniaCS8365PlugType", "signature": "PlugType = \"California_CS8365\"", "line": 230, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "Circuit", "signature": "struct", "line": 271, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit", "evidence": "readonly-126"},
-      {"kind": "field", "name": "Circuit.BreakerState", "signature": "BreakerStates", "line": 274, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Circuit.BreakerState", "signature": "BreakerStates", "line": 274, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit::breaker_state", "evidence": "readonly-128"},
       {"kind": "field", "name": "Circuit.CircuitType", "signature": "CircuitType", "line": 276, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit.circuit_type", "evidence": "readonly-126"},
       {"kind": "field", "name": "Circuit.ConfigurationLocked", "signature": "bool", "line": 282, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Circuit.CriticalCircuit", "signature": "bool", "line": 287, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit::critical_circuit", "evidence": "readonly-128"},
@@ -3816,8 +3816,8 @@
       {"kind": "field", "name": "Circuit.PowerOnDelaySeconds", "signature": "*float64 `json:\",omitempty\"`", "line": 414, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Circuit.PowerRestoreDelaySeconds", "signature": "*float64 `json:\",omitempty\"`", "line": 417, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Circuit.PowerRestorePolicy", "signature": "PowerRestorePolicyTypes", "line": 421, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Circuit.PowerState", "signature": "PowerState", "line": 423, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Circuit.PowerStateInTransition", "signature": "bool", "line": 431, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Circuit.PowerState", "signature": "PowerState", "line": 423, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit::power_state", "evidence": "readonly-128"},
+      {"kind": "field", "name": "Circuit.PowerStateInTransition", "signature": "bool", "line": 431, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit::power_state_in_transition", "evidence": "readonly-128"},
       {"kind": "field", "name": "Circuit.PowerWatts", "signature": "SensorPowerExcerpt", "line": 437, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit::measurements().power_watts, Circuit::total_power_excerpt", "evidence": "readonly-128"},
       {"kind": "field", "name": "Circuit.RatedCurrentAmps", "signature": "*float64 `json:\",omitempty\"`", "line": 441, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit.rated_current_amps", "evidence": "readonly-126"},
       {"kind": "field", "name": "Circuit.RawData", "signature": "[]byte", "line": 490, "state": "U", "acceptance": "A-API,A-DATA"},

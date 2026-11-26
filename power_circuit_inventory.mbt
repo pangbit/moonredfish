@@ -24,6 +24,24 @@ pub fn Resource::circuit(self : Resource) -> Circuit raise RedfishError {
 }
 
 ///|
+/// Reported condition of the circuit's overcurrent protection device.
+pub fn Circuit::breaker_state(self : Circuit) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "BreakerState", string_value)
+}
+
+///|
+/// Power state reported by this circuit.
+pub fn Circuit::power_state(self : Circuit) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "PowerState", string_value)
+}
+
+///|
+/// Whether the circuit reports a pending delayed change of power state.
+pub fn Circuit::power_state_in_transition(self : Circuit) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "PowerStateInTransition", bool_value)
+}
+
+///|
 /// User-assigned label reported by this circuit.
 pub fn Circuit::user_label(self : Circuit) -> Field[String] raise RedfishError {
   read_field(self.resource.json, "UserLabel", string_value)

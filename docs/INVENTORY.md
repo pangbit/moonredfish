@@ -958,6 +958,13 @@ Missing, null and zero remain distinct; source URIs are metadata only.
 
 `circuit.polyphase_current_amps()` reads current by conductor and `circuit.polyphase_voltage_volts()` reads voltage by conductor pair. The same six pairs are available through `circuit.polyphase_power_watts()` and `circuit.polyphase_energy_kwh()`. Each power excerpt exposes `sensor.reading` in W and independently reported `apparent_va` in VA. Each energy excerpt exposes `sensor.reading` for the current accumulation period and `lifetime_kwh` for the sensor lifetime. `circuit.total_power_excerpt()` and `circuit.total_energy_excerpt()` read the same details from the separately reported circuit totals. `circuit.measurements()` still exposes the six scalar readings. The example reads only the selected Circuit and displays its saved sensor URIs.
 
+Read `circuit.breaker_state()` for the overcurrent protection device, `power_state()` for the
+circuit's reported power state and `power_state_in_transition()` for its delayed transition
+flag. For example, a saved circuit can report `On` while a change is pending. Each field comes
+directly from the selected circuit record, independently of the watt reading.
+
+断路器状态、电路供电状态、延时过渡标志分项显示。归档保留未知状态文字、显式 `false`、字段缺失与 `null`。
+
 The selected circuit's `user_label()` returns its user-assigned label, `critical_circuit()`
 returns its reported critical designation, and `electrical_source_name()` returns the name
 assigned to its upstream supply. The archive example displays the two names as text. An

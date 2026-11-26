@@ -64,6 +64,7 @@
       "@odata.type": "#Circuit.v1_9_0.Circuit",
       "@odata.id": "/redfish/v1/PowerEquipment/RackPDUs/R1/Mains/A",
       "Id": "A", "CircuitType": "Mains", "PhaseWiringType": "ThreePhase5Wire",
+      "BreakerState": "Normal", "PowerState": "On", "PowerStateInTransition": true,
       "UserLabel": "Demo circuit A", "CriticalCircuit": true, "ElectricalSourceName": "Demo feed 02",
       "VoltageType": "AC", "PlugType": "IEC_60309_516P6", "NominalVoltage": "AC400V",
       "ElectricalContext": "Total",

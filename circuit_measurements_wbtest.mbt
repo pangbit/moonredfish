@@ -102,6 +102,33 @@ test "circuit and outlet retain the availability and order of electrical consume
 }
 
 ///|
+test "circuit power and breaker observations retain independent values and availability" {
+  let path = "/redfish/v1/PowerEquipment/RackPDUs/R1/Mains/A"
+  let idle = parse_resource(path, {
+    "BreakerState": "Normal", "PowerState": "On", "PowerStateInTransition": false,
+    "PowerWatts": { "Reading": 0 },
+  }).circuit()
+  assert_true(idle.breaker_state() is Value("Normal") && idle.power_state() is Value("On"))
+  assert_true(idle.power_state_in_transition() is Value(false))
+
+  let partial = parse_resource(path, {
+    "BreakerState": null, "PowerStateInTransition": true, "PowerWatts": { "Reading": 475 },
+  }).circuit()
+  assert_true(partial.breaker_state() is Null && partial.power_state() is Missing)
+  assert_true(partial.power_state_in_transition() is Value(true))
+
+  let future = parse_resource(path, {
+    "BreakerState": "FutureBreaker", "PowerState": "FuturePower",
+  }).circuit()
+  assert_true(future.breaker_state() is Value("FutureBreaker") && future.power_state() is Value("FuturePower"))
+  assert_true(future.power_state_in_transition() is Missing)
+
+  let unavailable = parse_resource(path, { "PowerState": null, "PowerStateInTransition": null }).circuit()
+  assert_true(unavailable.breaker_state() is Missing && unavailable.power_state() is Null)
+  assert_true(unavailable.power_state_in_transition() is Null)
+}
+
+///|
 test "saved circuit labels and critical designation preserve reported and unavailable values" {
   let path = "/redfish/v1/PowerEquipment/RackPDUs/R1/Mains/A"
   let unassigned = parse_resource(path, {

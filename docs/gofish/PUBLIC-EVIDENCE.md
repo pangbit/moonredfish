@@ -2201,6 +2201,11 @@ sensor or reset endpoints.
 
 Circuit v1.9.0 and PowerSupplyMetrics v1.2.0 both use four named current excerpts (`Line1`, `Line2`, `Line3`, `Neutral`) and six named voltage excerpts (three line-to-line and three line-to-neutral). The Circuit schema specifies how a three-wire service reports a duplicate of an available scalar sensor. The SDK reads each saved key independently. The synthetic Circuit reports 0 A on Neutral, 397.25 V for Line1–Line2 and 229.5 V for Line1–Neutral. The Circuit also declares 81.25 W and 92.5 VA on Line1–Line2. Its period energy on that pair is 0 kWh while the sensor lifetime is 640.75 kWh. The group uses `SensorPowerExcerpt` and `SensorEnergykWhExcerpt`, the same excerpt definitions as PSU input. The same Circuit reports 475 W, 510 VA, 121.75 period kWh and 3850 lifetime kWh in its scalar excerpts. These totals are independent of phase and PSU readings in the archive. The GoFish test reads that Circuit once. Its value structs yield a nil `Reading` across unavailable states. MoonRedfish preserves absent, null and present excerpts and their reading states.
 
+The saved circuit reports breaker state `Normal`, power state `On` and a pending delayed
+transition alongside its 475 W reading. A second GoFish fixture preserves unfamiliar state
+strings with an explicit false flag. The MoonRedfish archive view also distinguishes missing
+and null flags and retains a reported `On` at zero watts.
+
 The saved circuit is labeled `Demo circuit A`, is designated critical, and names its upstream
 supply `Demo feed 02`. A second fixture reports two empty strings and a false designation.
 GoFish's value fields also yield these zero values for absent properties. MoonRedfish preserves

@@ -341,6 +341,9 @@ async fn offline_circuit_phases(path : String, uri : String) -> Unit {
   println("user label=\{quoted_field_text(circuit.user_label())}")
   println("critical circuit=\{field_text(circuit.critical_circuit())}")
   println("electrical source name=\{quoted_field_text(circuit.electrical_source_name())}")
+  println("breaker state=\{quoted_field_text(circuit.breaker_state())}")
+  println("power state=\{quoted_field_text(circuit.power_state())}")
+  println("power state in transition=\{field_text(circuit.power_state_in_transition())}")
 }
 
 ///|
