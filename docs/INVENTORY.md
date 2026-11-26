@@ -1574,6 +1574,16 @@ null entries; observing a target never enables replication.
 不合并、推断开关、访问目标或开启复制。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-replica-targets)
 
+Use `volume.consistency_groups(client)` to list the consistency groups declared
+in a volume's `Links.ConsistencyGroups`. Each readable group exposes its identity
+and reported `consistency_type`. Check `items` for groups in declaration order
+and `failures` for unreadable member URIs. The read stops at each group.
+`volume.consistency_group_uris()` inspects the original declaration without a GET.
+
+卷的一致性组与存储访问组是两种独立关系。`consistency_group_uris()` 保留未声明、
+null 和空数组的区别。读取时只访问卷直接列出的一致性组，不从组的卷清单反推归属。
+[合成归档与固定版本对照](gofish/PUBLIC-EVIDENCE.md#volume-consistency-groups)
+
 On an ordinary volume, `volume.cache_volume_source(client)` follows its single
 `Links.CacheVolumeSource` declaration. `volume.cache_data_volumes(client)`
 reads the ordered `Links.CacheDataVolumes` members and reports failed members

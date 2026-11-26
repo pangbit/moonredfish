@@ -990,6 +990,11 @@ pub struct CollectionPageDiagnostic {
 }
 pub fn CollectionPageDiagnostic::to_repr(Self) -> @debug.Repr
 
+pub struct ConsistencyGroup {
+  resource : Resource
+  consistency_type : Field[String]
+}
+
 pub struct CoolantConnector {
   resource : Resource
   connector_type : Field[String]
@@ -2366,6 +2371,7 @@ pub fn Resource::certificate_service(Self) -> CertificateService raise RedfishEr
 pub fn Resource::chassis_info(Self) -> ChassisInfo raise RedfishError
 pub fn Resource::circuit(Self) -> Circuit raise RedfishError
 pub fn Resource::class_of_service(Self) -> ClassOfService raise RedfishError
+pub fn Resource::consistency_group(Self) -> ConsistencyGroup raise RedfishError
 pub fn Resource::coolant_connector(Self) -> CoolantConnector raise RedfishError
 pub fn Resource::cooling_loop(Self) -> CoolingLoop raise RedfishError
 pub fn Resource::cooling_unit(Self) -> CoolingUnit raise RedfishError
@@ -3016,6 +3022,8 @@ pub fn Volume::capacity_sources(Self) -> Field[Array[StorageCapacitySource]] rai
 pub fn Volume::capacity_sources_count(Self) -> Field[Int64] raise RedfishError
 pub async fn Volume::class_of_service(Self, Client) -> Field[ClassOfService]
 pub fn Volume::class_of_service_uri(Self) -> Field[String] raise RedfishError
+pub fn Volume::consistency_group_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn Volume::consistency_groups(Self, Client) -> TypedCollection[ConsistencyGroup]
 pub async fn Volume::controllers(Self, Client) -> TypedCollection[StorageController]
 pub async fn Volume::dedicated_spare_drives(Self, Client) -> TypedCollection[Drive]
 pub async fn Volume::drives(Self, Client) -> TypedCollection[Drive]

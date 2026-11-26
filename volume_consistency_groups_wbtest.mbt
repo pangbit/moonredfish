@@ -1,0 +1,81 @@
+///|
+async test "volume consistency groups keep readable members in order and stop at the groups" {
+  let owner = "/redfish/v1/Storage/array/Disks/73"
+  let base = "/redfish/v1/StorageServices/site/ConsistencyGroups/"
+  let first = base + "9"
+  let missing = base + "unavailable"
+  let last = base + "2"
+  let link = fn(uri : String) -> Json { { "@odata.id": Json::string(uri) } }
+  let volume = parse_resource(owner, {
+    "Links": {
+      "ConsistencyGroups": [link(first), link(missing), link(last)],
+      "StorageGroups": [link("/redfish/v1/Storage/array/AccessSets/B")],
+    },
+  }).volume()
+  let ledger : Json = {
+    "Id": "9",
+    "ConsistencyType": "ApplicationConsistent",
+    "Volumes": [link(owner)],
+  }
+  let archive : Json = { "Id": "2", "ConsistencyType": "CrashConsistent" }
+  let reads = []
+  let client = drive_volume_fixture(
+    Map([
+      (first, (200, ledger.stringify())),
+      (missing, (404, "{}")),
+      (last, (200, archive.stringify())),
+    ]),
+    reads,
+  )
+  assert_eq(
+    volume.consistency_group_uris().value(),
+    Some([first, missing, last]),
+  )
+  assert_true(reads.is_empty())
+  let result = volume.consistency_groups(client)
+  guard result.items is Value([a, b]) else {
+    fail("expected two readable groups")
+  }
+  assert_eq([a.resource.uri, b.resource.uri], [first, last])
+  assert_eq(a.consistency_type.value(), Some("ApplicationConsistent"))
+  assert_eq(b.consistency_type.value(), Some("CrashConsistent"))
+  assert_eq(result.failures.length(), 1)
+  assert_true(result.failures.get(missing) is Some(HttpStatus(404)))
+  assert_eq(reads, [first, missing, last])
+}
+
+///|
+async test "missing, null and empty declarations make no consistency group requests" {
+  let owner = "/redfish/v1/Storage/array/Disks/09"
+  let absent = parse_resource(owner, {
+    "Links": {
+      "StorageGroups": [
+        { "@odata.id": "/redfish/v1/Storage/array/AccessSets/B" },
+      ],
+    },
+  }).volume()
+  let unset = parse_resource(owner, { "Links": { "ConsistencyGroups": null } }).volume()
+  let empty = parse_resource(owner, { "Links": { "ConsistencyGroups": [] } }).volume()
+  assert_true(absent.consistency_group_uris() is Missing)
+  assert_true(unset.consistency_group_uris() is Null)
+  assert_true(empty.consistency_group_uris() is Value([]))
+  let reads = []
+  let client = drive_volume_fixture(Map([]), reads)
+  for volume in [absent, unset, empty] {
+    let groups = volume.consistency_groups(client)
+    assert_true(groups.items is Null && groups.failures.is_empty())
+  }
+  assert_true(reads.is_empty())
+}
+
+///|
+test "group consistency type preserves missing and null" {
+  let uri = "/redfish/v1/StorageServices/site/ConsistencyGroups/9"
+  assert_true(
+    parse_resource(uri, {}).consistency_group().consistency_type is Missing,
+  )
+  assert_true(
+    parse_resource(uri, { "ConsistencyType": null }).consistency_group().consistency_type
+    is Null,
+  )
+}

@@ -3692,6 +3692,22 @@ moon test storage_group_class_of_service_wbtest.mbt --frozen --target native --d
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageGroupClassOfService$' .
 ```
 
+## Volume consistency groups
+
+Volume 73 in the [stored fixture](../../tools/fixtures/storage-group-mappings.json)
+declares both a storage access group and three `Links.ConsistencyGroups` members.
+GoFish v0.27.0 `Volume.ConsistencyGroups()` and MoonRedfish
+`volume.consistency_groups(client)` return group 9 (`ApplicationConsistent`)
+and group 2 (`CrashConsistent`) in order, with one 404 at the middle URI.
+After loading the volume, only the three declared group URIs receive GETs.
+Group 9 lists volume 09, but 09 declares no consistency groups. Reading 09's
+membership fetches no groups.
+
+```sh
+moon test volume_consistency_groups_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolumeConsistencyGroups$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

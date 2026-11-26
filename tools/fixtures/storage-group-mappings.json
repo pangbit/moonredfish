@@ -116,7 +116,28 @@
     },
     "/redfish/v1/Storage/array/Disks/73": {
       "Id": "73",
-      "Links": { "StorageGroups": [{ "@odata.id": "/redfish/v1/Storage/array/AccessSets/B" }] }
+      "Links": {
+        "StorageGroups": [{ "@odata.id": "/redfish/v1/Storage/array/AccessSets/B" }],
+        "ConsistencyGroups": [
+          { "@odata.id": "/redfish/v1/StorageServices/site/ConsistencyGroups/9" },
+          { "@odata.id": "/redfish/v1/StorageServices/site/ConsistencyGroups/unavailable" },
+          { "@odata.id": "/redfish/v1/StorageServices/site/ConsistencyGroups/2" }
+        ]
+      }
+    },
+    "/redfish/v1/StorageServices/site/ConsistencyGroups/9": {
+      "Id": "9",
+      "Name": "Ledger checkpoint",
+      "ConsistencyType": "ApplicationConsistent",
+      "Volumes": [
+        { "@odata.id": "/redfish/v1/Storage/array/Disks/73" },
+        { "@odata.id": "/redfish/v1/Storage/array/Disks/09" }
+      ]
+    },
+    "/redfish/v1/StorageServices/site/ConsistencyGroups/2": {
+      "Id": "2",
+      "Name": "Archive checkpoint",
+      "ConsistencyType": "CrashConsistent"
     },
     "/redfish/v1/Storage/array/Disks/09": {
       "Id": "09"

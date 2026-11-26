@@ -119,6 +119,45 @@ func TestStorageGroupUndeclaredVolumes(t *testing.T) {
 	}
 }
 
+func TestVolumeConsistencyGroups(t *testing.T) {
+	const disks = "/redfish/v1/Storage/array/Disks/"
+	const groups = "/redfish/v1/StorageServices/site/ConsistencyGroups/"
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
+	for uri, body := range readStorageGroupArchive(t) {
+		f.routes[uri] = driveVolumeReply(http.StatusOK, string(body))
+	}
+	const missing = groups + "unavailable"
+	f.routes[missing] = driveVolumeReply(http.StatusNotFound, "{}")
+	volume, err := schemas.GetVolume(f, disks+"73")
+	if err != nil {
+		t.Fatal(err)
+	}
+	found, err := volume.ConsistencyGroups()
+	var partial *schemas.CollectionError
+	if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[missing]) != http.StatusNotFound {
+		t.Fatalf("expected one 404 at %s, got %v", missing, err)
+	}
+	if len(found) != 2 || found[0].ID != "9" || found[1].ID != "2" ||
+		found[0].ConsistencyType != schemas.ApplicationConsistentConsistencyType || found[1].ConsistencyType != schemas.CrashConsistentConsistencyType {
+		t.Fatal("expected readable groups 9 (application) and 2 (crash) in declaration order")
+	}
+	want := []string{disks + "73", groups + "9", missing, groups + "2"}
+	slices.Sort(want)
+	slices.Sort(f.calls)
+	if !slices.Equal(f.calls, want) {
+		t.Fatalf("one-hop GETs %v, want %v", f.calls, want)
+	}
+	// Group 9 lists disk 09. That disk declares no groups of its own.
+	f.calls = nil
+	other, err := schemas.GetVolume(f, disks+"09")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result, err := other.ConsistencyGroups(); err != nil || result != nil || !slices.Equal(f.calls, []string{disks + "09"}) {
+		t.Fatalf("unexpected reverse discovery: %v, %v, GETs %v", result, err, f.calls)
+	}
+}
+
 func TestStorageGroupClassOfService(t *testing.T) {
 	const groups = "/redfish/v1/Storage/array/AccessSets/"
 	const classes = "/redfish/v1/StorageServices/site/ClassesOfService/"
