@@ -497,6 +497,12 @@ the hot-plug capability (`hot_pluggable()`), and readiness at capture time
 (`ready_to_remove()`). The sled explicitly reports `true`, `true` and `false`,
 respectively. Each flag comes directly from the selected chassis record.
 
+The demo also prints `electrical_source_names()` and `heating_cooling_equipment_names()`
+from the same chassis. Each is an ordered list of descriptive labels for external
+equipment. Duplicate labels, surrounding spaces, empty strings and null slots keep
+their positions. The SDK also distinguishes an omitted array, a captured null and
+an empty list. Reading the labels requires only the saved chassis record.
+
 For a saved Supermicro chassis, `supermicro_identifiers()` reads `BoardID`,
 `BoardSerialNumber` and `GUID` from `Oem.Supermicro`. It preserves the spelling
 of each string, including leading zeros and GUID letter case. The standard

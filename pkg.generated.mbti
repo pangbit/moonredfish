@@ -695,11 +695,13 @@ pub fn ChassisInfo::cooling_unit_links(Self) -> Field[Array[String]] raise Redfi
 pub async fn ChassisInfo::cooling_units(Self, Client) -> TypedCollection[CoolingUnit]
 pub fn ChassisInfo::dimensions(Self) -> ChassisDimensions raise RedfishError
 pub async fn ChassisInfo::drives(Self, Client) -> TypedCollection[Drive]
+pub fn ChassisInfo::electrical_source_names(Self) -> Field[Array[Field[String]]] raise RedfishError
 pub async fn ChassisInfo::facility(Self, Client) -> Field[Facility]
 pub fn ChassisInfo::facility_uri(Self) -> Field[String] raise RedfishError
 pub fn ChassisInfo::fan_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn ChassisInfo::fans(Self, Client) -> TypedCollection[Fan]
 pub fn ChassisInfo::hardware_version(Self) -> Field[String] raise RedfishError
+pub fn ChassisInfo::heating_cooling_equipment_names(Self) -> Field[Array[Field[String]]] raise RedfishError
 pub fn ChassisInfo::hot_pluggable(Self) -> Field[Bool] raise RedfishError
 pub async fn ChassisInfo::leak_detectors(Self, Client) -> TypedCollection[LeakDetector]
 pub fn ChassisInfo::location(Self) -> Field[ComponentLocation] raise RedfishError

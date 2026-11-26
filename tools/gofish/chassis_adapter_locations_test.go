@@ -139,3 +139,35 @@ func TestSavedSupermicroChassisIdentifiers(t *testing.T) {
 		})
 	}
 }
+
+func TestSavedChassisEquipmentNames(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/sled-demo"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	c, err := schemas.GetChassis(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(c.ElectricalSourceNames, []string{"Feed B", "", "", "Feed B", "Feed A"}) ||
+		!slices.Equal(c.HeatingCoolingEquipmentNames, []string{"CDU 02", " Room A ", "CDU 02", "", ""}) {
+		t.Fatal("equipment name order or text differs from the saved chassis")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+	for _, tc := range []struct {
+		body                    string
+		powerEmpty, coolerEmpty bool
+	}{
+		{`{}`, false, false},
+		{`{"ElectricalSourceNames":null,"HeatingCoolingEquipmentNames":[]}`, false, true},
+		{`{"ElectricalSourceNames":[],"HeatingCoolingEquipmentNames":null}`, true, false},
+	} {
+		var fresh schemas.Chassis
+		if err := json.Unmarshal([]byte(tc.body), &fresh); err != nil {
+			t.Fatal(err)
+		}
+		if (fresh.ElectricalSourceNames != nil) != tc.powerEmpty || (fresh.HeatingCoolingEquipmentNames != nil) != tc.coolerEmpty {
+			t.Fatal("unexpected nil or empty slice")
+		}
+	}
+}

@@ -514,6 +514,22 @@ pub fn ChassisInfo::ready_to_remove(self : ChassisInfo) -> Field[Bool] raise Red
 }
 
 ///|
+/// Names of external electrical sources reported by this chassis.
+pub fn ChassisInfo::electrical_source_names(
+  self : ChassisInfo,
+) -> Field[Array[Field[String]]] raise RedfishError {
+  read_array(self.resource.json, "ElectricalSourceNames", nullable_string_value)
+}
+
+///|
+/// Names of external heating or cooling equipment reported by this chassis.
+pub fn ChassisInfo::heating_cooling_equipment_names(
+  self : ChassisInfo,
+) -> Field[Array[Field[String]]] raise RedfishError {
+  read_array(self.resource.json, "HeatingCoolingEquipmentNames", nullable_string_value)
+}
+
+///|
 /// Reads the selected chassis's own published dimensions and mass.
 pub fn ChassisInfo::dimensions(self : ChassisInfo) -> ChassisDimensions raise RedfishError {
   let json = self.resource.json

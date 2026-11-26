@@ -500,17 +500,21 @@ fn print_electrical_totals(
 }
 
 ///|
+fn name_list_text(names : @moonredfish.Field[Array[@moonredfish.Field[String]]]) -> String {
+  match names {
+    Missing => "missing"
+    Null => "null"
+    Value(items) => "[" + items.map(quoted_field_text).join(", ") + "]"
+  }
+}
+
+///|
 fn print_electrical_consumers(
   context : @moonredfish.Field[String],
   names : @moonredfish.Field[Array[@moonredfish.Field[String]]],
 ) -> Unit {
   println("electrical context=\{quoted_field_text(context)}")
-  let labels = match names {
-    Missing => "missing"
-    Null => "null"
-    Value(items) => "[" + items.map(quoted_field_text).join(", ") + "]"
-  }
-  println("electrical consumer names=\{labels}")
+  println("electrical consumer names=\{name_list_text(names)}")
 }
 
 ///|
@@ -681,6 +685,8 @@ async fn offline_chassis_parts_demo() -> Unit {
   println("reported replaceable=\{field_text(chassis.replaceable())}")
   println("reported hot-pluggable=\{field_text(chassis.hot_pluggable())}")
   println("reported ready to remove=\{field_text(chassis.ready_to_remove())}")
+  println("electrical source names=\{name_list_text(chassis.electrical_source_names())}")
+  println("heating/cooling equipment names=\{name_list_text(chassis.heating_cooling_equipment_names())}")
 }
 
 ///|

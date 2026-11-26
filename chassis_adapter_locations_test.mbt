@@ -257,3 +257,34 @@ test "saved Supermicro chassis identifiers keep their namespace and wire text" {
     "Oem": { "Supermicro": null },
   }).chassis_info().supermicro_identifiers() is Null)
 }
+
+///|
+test "chassis equipment names retain ordered labels and independent presence" {
+  let uri = "/redfish/v1/Chassis/sled-demo"
+  let saved = @moonredfish.parse_resource(uri, {
+    "ElectricalSourceNames": ["Feed B", null, "", "Feed B", "Feed A"],
+    "HeatingCoolingEquipmentNames": ["CDU 02", " Room A ", "CDU 02", null, ""],
+  }).chassis_info()
+  assert_true(saved.electrical_source_names() is Value([
+    Value("Feed B"), Null, Value(""), Value("Feed B"), Value("Feed A"),
+  ]))
+  assert_true(saved.heating_cooling_equipment_names() is Value([
+    Value("CDU 02"), Value(" Room A "), Value("CDU 02"), Null, Value(""),
+  ]))
+
+  let partial = @moonredfish.parse_resource(uri, {
+    "ElectricalSourceNames": null, "HeatingCoolingEquipmentNames": [],
+  }).chassis_info()
+  assert_true(partial.electrical_source_names() is Null)
+  assert_true(partial.heating_cooling_equipment_names() is Value([]))
+  let reverse = @moonredfish.parse_resource(uri, {
+    "ElectricalSourceNames": [], "HeatingCoolingEquipmentNames": null,
+  }).chassis_info()
+  assert_true(reverse.electrical_source_names() is Value([]))
+  assert_true(reverse.heating_cooling_equipment_names() is Null)
+  let missing = @moonredfish.parse_resource(uri, {
+    "ElectricalSourceManagerURIs": ["/demo/power"], "HeatingCoolingManagerURIs": ["/demo/thermal"],
+  }).chassis_info()
+  assert_true(missing.electrical_source_names() is Missing)
+  assert_true(missing.heating_cooling_equipment_names() is Missing)
+}

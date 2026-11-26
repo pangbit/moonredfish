@@ -867,8 +867,14 @@ independently for all three fields.
 
 ```sh
 moon test chassis_adapter_locations_test.mbt --frozen --target native --deny-warn
-(cd tools/gofish && GOPROXY=off go test -run '^Test(ReportedChassisAndAdapterLocations|SavedChassisDimensions|SavedRackMountSpace|SavedChassisPartIdentifiers|SavedChassisReplacementFlags)$' -count=1 .)
+(cd tools/gofish && GOPROXY=off go test -run '^Test(ReportedChassisAndAdapterLocations|SavedChassisDimensions|SavedRackMountSpace|SavedChassisPartIdentifiers|SavedChassisReplacementFlags|SavedChassisEquipmentNames)$' -count=1 .)
 ```
+
+The same synthetic chassis reports two ordered name lists for its external power
+sources and heating or cooling equipment. `TestSavedChassisEquipmentNames` checks
+them against GoFish v0.27.0 with one saved chassis read. Its Go string slices
+decode a null slot as an empty string and a missing or null array as nil.
+MoonRedfish retains the null slots and distinguishes a missing array from null.
 
 ## Supermicro chassis identifiers
 
