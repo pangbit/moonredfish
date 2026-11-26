@@ -81,3 +81,26 @@ func TestSavedDriveLocatorAndReadiness(t *testing.T) {
 		}
 	}
 }
+
+func TestSavedDriveCacheAndSparePolicy(t *testing.T) {
+	saved := readChassisDriveArchive(t)
+	for _, tc := range []struct {
+		body  json.RawMessage
+		cache bool
+		mode  schemas.HotspareReplacementModeType
+	}{
+		{saved["/redfish/v1/Drives/B"], false, schemas.RevertibleHotspareReplacementModeType},
+		{saved["/redfish/v1/Drives/A"], true, "FuturePolicy"},
+		{saved["/redfish/v1/Drives/L"], false, ""},
+		{json.RawMessage(`{"HotspareReplacementMode":"NonRevertible"}`), false, schemas.NonRevertibleHotspareReplacementModeType},
+		{json.RawMessage(`{"WriteCacheEnabled":null,"HotspareType":"Dedicated"}`), false, ""},
+	} {
+		var d schemas.Drive
+		if err := json.Unmarshal(tc.body, &d); err != nil {
+			t.Fatal(err)
+		}
+		if d.WriteCacheEnabled != tc.cache || d.HotspareReplacementMode != tc.mode {
+			t.Errorf("got write cache %t and replacement mode %q", d.WriteCacheEnabled, d.HotspareReplacementMode)
+		}
+	}
+}

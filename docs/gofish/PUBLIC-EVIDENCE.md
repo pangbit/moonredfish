@@ -293,6 +293,16 @@ moon test drive_spare_observations_wbtest.mbt --frozen --target native --deny-wa
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestSavedDriveLocatorAndReadiness$' .
 ```
 
+Drive B reports a disabled write cache and `Revertible`. Drive A reports an
+enabled cache and the unknown policy `FuturePolicy`. Drive L omits the cache
+flag and reports a null policy. The pure GoFish decoder retains policy text,
+including unknown values. Missing or null fields decode to the Go zero values
+(false and the empty string). MoonRedfish preserves those presence states.
+
+```sh
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestSavedDriveCacheAndSparePolicy$' .
+```
+
 ## Offline drive block size
 
 DMTF defines `BlockSizeBytes` as a read-only, nullable integer measured in bytes.

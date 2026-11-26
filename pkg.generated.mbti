@@ -1257,6 +1257,7 @@ pub fn Drive::encryption_status(Self) -> Field[String] raise RedfishError
 pub async fn Drive::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub fn Drive::firmware_version(Self) -> Field[String] raise RedfishError
 pub fn Drive::hardware_version(Self) -> Field[String] raise RedfishError
+pub fn Drive::hot_spare_replacement_mode(Self) -> Field[String] raise RedfishError
 pub fn Drive::hot_spare_type(Self) -> Field[String] raise RedfishError
 pub fn Drive::identifiers(Self) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError
 pub fn Drive::indicator_led(Self) -> Field[String] raise RedfishError
@@ -1285,6 +1286,7 @@ pub async fn Drive::storage_pools(Self, Client) -> TypedCollection[StoragePool]
 pub async fn Drive::storage_subsystem(Self, Client) -> Field[Storage]
 pub fn Drive::storage_subsystem_uri(Self) -> Field[String] raise RedfishError
 pub async fn Drive::volumes(Self, Client) -> TypedCollection[Volume]
+pub fn Drive::write_cache_enabled(Self) -> Field[Bool] raise RedfishError
 
 pub struct DriveMeasurements {
   // private fields

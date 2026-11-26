@@ -3340,6 +3340,11 @@ record. Readiness describes what the system reported at capture time. Each
 reader preserves its own missing or null value independently of the other two
 and of the separate `StatusIndicator`.
 
+Use `drive.write_cache_enabled()` for the saved cache flag and
+`drive.hot_spare_replacement_mode()` for the replacement policy reported on
+that drive. The demo prints the two values independently. The current spare
+type, when reported, remains available through `drive.hot_spare_type()`.
+
 ```sh
 moon run examples/hardware --frozen --target native -- --drive-physical-demo
 ```

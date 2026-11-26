@@ -76,3 +76,23 @@ test "drive locator reports and captured removal readiness remain independent" {
   assert_true(status.location_indicator_active() is Missing && status.indicator_led() is Missing)
   assert_true(status.status_indicator() is Value("OK") && status.ready_to_remove() is Value(true))
 }
+
+///|
+test "drive write-cache flag and spare replacement policy retain their reported values" {
+  let uri = "/redfish/v1/Drives/demo"
+  let disabled = parse_resource(uri, {
+    "WriteCacheEnabled": false, "HotspareReplacementMode": "Revertible",
+  }).drive()
+  assert_true(disabled.write_cache_enabled() is Value(false))
+  assert_true(disabled.hot_spare_replacement_mode() is Value("Revertible"))
+  assert_true(disabled.hot_spare_type() is Missing)
+  let future = parse_resource(uri, {
+    "WriteCacheEnabled": true, "HotspareReplacementMode": "FuturePolicy",
+  }).drive()
+  assert_true(future.write_cache_enabled() is Value(true))
+  assert_true(future.hot_spare_replacement_mode() is Value("FuturePolicy"))
+  let cache_only = parse_resource(uri, { "WriteCacheEnabled": null, "HotspareType": "Dedicated" }).drive()
+  assert_true(cache_only.write_cache_enabled() is Null && cache_only.hot_spare_replacement_mode() is Missing)
+  let mode_only = parse_resource(uri, { "HotspareReplacementMode": null }).drive()
+  assert_true(mode_only.write_cache_enabled() is Missing && mode_only.hot_spare_replacement_mode() is Null)
+}

@@ -747,6 +747,9 @@ async fn offline_drive_physical_demo() -> Unit {
     println(
       "  LocationIndicatorActive=\{field_text(drive.location_indicator_active())} IndicatorLED (legacy)=\{quoted_field_text(drive.indicator_led())} ReadyToRemove=\{field_text(drive.ready_to_remove())}",
     )
+    println(
+      "  WriteCacheEnabled=\{field_text(drive.write_cache_enabled())} HotspareReplacementMode=\{quoted_field_text(drive.hot_spare_replacement_mode())}",
+    )
   }
 }
 
