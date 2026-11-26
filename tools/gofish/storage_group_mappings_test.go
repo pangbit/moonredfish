@@ -569,6 +569,36 @@ func TestStorageServiceUndeclaredGroups(t *testing.T) {
 	}
 }
 
+func TestReportedReplicaTypeAndRequest(t *testing.T) {
+	saved := readStorageGroupArchive(t)
+	var group schemas.ConsistencyGroup
+	if err := json.Unmarshal(saved["/redfish/v1/StorageServices/site/ConsistencyGroups/9"], &group); err != nil {
+		t.Fatal(err)
+	}
+	g := group.ReplicaInfo
+	if g.ReplicaType != schemas.MirrorReplicaType || g.ReplicaState != schemas.SuspendedReplicaState || g.RequestedReplicaState != schemas.SynchronizedReplicaState {
+		t.Fatal("unexpected group replication type, current state or requested state")
+	}
+	for _, tc := range []struct {
+		id        string
+		kind      schemas.ReplicaType
+		current   schemas.ReplicaState
+		requested schemas.ReplicaState
+	}{
+		{"snapshot", schemas.SnapshotReplicaType, schemas.SynchronizedReplicaState, ""},
+		{"41", "", "", schemas.SynchronizedReplicaState},
+	} {
+		var v schemas.Volume
+		if err := json.Unmarshal(saved["/redfish/v1/Storage/array/Disks/"+tc.id], &v); err != nil {
+			t.Fatal(err)
+		}
+		r := v.ReplicaInfo
+		if v.ID != tc.id || r.ReplicaType != tc.kind || r.ReplicaState != tc.current || r.RequestedReplicaState != tc.requested {
+			t.Fatalf("unexpected replica observations for volume %s", tc.id)
+		}
+	}
+}
+
 func TestReportedReplicaProgress(t *testing.T) {
 	saved := readStorageGroupArchive(t)
 	var group schemas.ConsistencyGroup

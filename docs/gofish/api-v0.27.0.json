@@ -1318,6 +1318,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-replica-progress-and-sync-maintenance",
       "review": "../INVENTORY.md",
       "scope": "Volume and consistency group ReplicaInfo with reported PercentSynced and SyncMaintained"
+    },
+    "readonly-260": {
+      "summary": "PUBLIC-EVIDENCE.md#reported-replica-type-and-requested-state",
+      "review": "../INVENTORY.md",
+      "scope": "Volume and consistency group ReplicaInfo with reported ReplicaType and RequestedReplicaState"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1343,8 +1348,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9415,
-      "P": 2165
+      "U": 9413,
+      "P": 2167
     }
   },
   "files": [
@@ -12102,9 +12107,9 @@
       {"kind": "field", "name": "ReplicaInfo.ReplicaRole", "signature": "ReplicaRole", "line": 405, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "VolumeReplicaInfo.role", "evidence": "readonly-257"},
       {"kind": "field", "name": "ReplicaInfo.ReplicaSkewBytes", "signature": "*int `json:\",omitempty\"`", "line": 407, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ReplicaInfo.ReplicaState", "signature": "ReplicaState", "line": 410, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "VolumeReplicaInfo.state", "evidence": "readonly-257"},
-      {"kind": "field", "name": "ReplicaInfo.ReplicaType", "signature": "ReplicaType", "line": 412, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "ReplicaInfo.ReplicaType", "signature": "ReplicaType", "line": 412, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "VolumeReplicaInfo.replica_type", "evidence": "readonly-260"},
       {"kind": "field", "name": "ReplicaInfo.ReplicaUpdateMode", "signature": "ReplicaUpdateMode", "line": 415, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "ReplicaInfo.RequestedReplicaState", "signature": "ReplicaState", "line": 418, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "ReplicaInfo.RequestedReplicaState", "signature": "ReplicaState", "line": 418, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "VolumeReplicaInfo.requested_state", "evidence": "readonly-260"},
       {"kind": "field", "name": "ReplicaInfo.SyncMaintained", "signature": "bool", "line": 426, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "VolumeReplicaInfo.sync_maintained", "evidence": "readonly-259"},
       {"kind": "field", "name": "ReplicaInfo.UndiscoveredElement", "signature": "UndiscoveredElement", "line": 431, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ReplicaInfo.WhenActivated", "signature": "string", "line": 436, "state": "U", "acceptance": "A-API,A-DATA"},

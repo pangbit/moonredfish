@@ -141,6 +141,7 @@ test "consistency group replica info reads only the group's reported role and cu
   let group = parse_resource(uri, {
     "ReplicaInfo": {
       "ReplicaRole": "Target",
+      "ReplicaType": "Mirror",
       "ReplicaState": "Suspended",
       "RequestedReplicaState": "Synchronized",
       "SourceReplica": {
@@ -153,6 +154,10 @@ test "consistency group replica info reads only the group's reported role and cu
     fail("expected saved group replica info")
   }
   assert_true(info.role is Value("Target") && info.state is Value("Suspended"))
+  assert_true(
+    info.replica_type is Value("Mirror") &&
+    info.requested_state is Value("Synchronized"),
+  )
 }
 
 ///|

@@ -3952,6 +3952,26 @@ moon test volume_replication_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedReplicaProgress$' .
 ```
 
+## Reported replica type and requested state
+
+[StorageReplicaInfo v1.4.0](https://redfish.dmtf.org/schemas/swordfish/v1/StorageReplicaInfo.v1_4_0.json)
+defines separate nullable fields for the replication type and the last desired
+state. The schema calls for a null requested state when the relationship
+reaches its target. The SDK preserves the value present in the capture.
+
+In the [saved inventory](../../tools/fixtures/storage-group-mappings.json),
+group 9 reports `Mirror`, current `Suspended` and requested `Synchronized`.
+The snapshot reports `Snapshot`, current `Synchronized` and an explicit null
+request. Volume 41 requests `Synchronized` while omitting its type and current
+state. GoFish v0.27.0 decodes these strings and maps absent or null values
+to empty strings. MoonRedfish retains the separate field states.
+
+```sh
+moon test volume_replication_wbtest.mbt --frozen --target native --deny-warn
+moon test volume_consistency_groups_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedReplicaTypeAndRequest$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

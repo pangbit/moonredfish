@@ -15,6 +15,8 @@ fn read_replica_target_references(
 pub struct VolumeReplicaInfo {
   role : Field[String]
   state : Field[String]
+  requested_state : Field[String]
+  replica_type : Field[String]
   percent_synced : Field[Int64]
   sync_maintained : Field[Bool]
 }
@@ -24,6 +26,8 @@ fn read_replica_info(json : Json) -> Field[VolumeReplicaInfo] raise RedfishError
   read_field(json, "ReplicaInfo", info => {
     role: read_field(info, "ReplicaRole", string_value),
     state: read_field(info, "ReplicaState", string_value),
+    requested_state: read_field(info, "RequestedReplicaState", string_value),
+    replica_type: read_field(info, "ReplicaType", string_value),
     percent_synced: read_field(info, "PercentSynced", model_integer),
     sync_maintained: read_field(info, "SyncMaintained", bool_value),
   })

@@ -1715,6 +1715,15 @@ state and 50 percent progress describe the group. A snapshot can report
 不会据此给成员赋值，也不会把快照当前已同步解释为持续同步。
 [固定 schema、GoFish 对照与复现命令](gofish/PUBLIC-EVIDENCE.md#reported-replica-progress-and-sync-maintenance)
 
+In the shared replica view, `replica_type` describes the kind of copy,
+`requested_state` records the last requested state, and `state` reports
+the current state. For example, a `Mirror` group can be `Suspended` while
+its requested state is `Synchronized`.
+
+卷和组都从各自的保存清单读取这三个字段。快照可同时报告类型 `Snapshot`、
+当前状态 `Synchronized`、期望状态 null；仅有期望状态时，当前状态仍为缺失。
+[合成清单与固定参考对照](gofish/PUBLIC-EVIDENCE.md#reported-replica-type-and-requested-state)
+
 To list the volumes in a consistency group, call `group.volumes(client)`.
 It reads only the group's top-level `Volumes` array. The result retains readable
 volumes in declaration order and records failures by URI. Use `group.volume_uris()`

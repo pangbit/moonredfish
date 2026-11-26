@@ -275,6 +275,7 @@
       "ReplicaInfo": {
         "ReplicaType": "Snapshot",
         "ReplicaState": "Synchronized",
+        "RequestedReplicaState": null,
         "PercentSynced": 100,
         "SyncMaintained": false
       }
@@ -284,6 +285,7 @@
       "Name": "Ledger checkpoint",
       "ReplicaInfo": {
         "ReplicaRole": "Target",
+        "ReplicaType": "Mirror",
         "ReplicaState": "Suspended",
         "RequestedReplicaState": "Synchronized",
         "SourceReplica": { "@odata.id": "/redfish/v1/StorageServices/other/ConsistencyGroups/source" }

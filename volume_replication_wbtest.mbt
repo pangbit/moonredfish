@@ -166,3 +166,54 @@ test "snapshot state and replica progress never supply a maintenance flag" {
     maintained.sync_maintained is Value(true),
   )
 }
+
+///|
+test "replica type and requested state retain the text and presence of their own fields" {
+  let uri = "/redfish/v1/Storage/array/Disks/copy"
+  let snapshot = parse_resource(uri, {
+    "ReplicaInfo": {
+      "ReplicaType": "Snapshot",
+      "ReplicaState": "Synchronized",
+      "RequestedReplicaState": null,
+    },
+  }).volume()
+  guard snapshot.replica_info() is Value(done) else {
+    fail("expected saved snapshot info")
+  }
+  assert_true(
+    done.replica_type is Value("Snapshot") &&
+    done.state is Value("Synchronized") &&
+    done.requested_state is Null,
+  )
+  let requested = parse_resource(uri, {
+    "ReplicaInfo": { "RequestedReplicaState": "VendorPending" },
+  }).volume()
+  guard requested.replica_info() is Value(pending) else {
+    fail("expected the reported request")
+  }
+  assert_true(
+    pending.requested_state is Value("VendorPending") &&
+    pending.state is Missing &&
+    pending.replica_type is Missing,
+  )
+  let typed = parse_resource(uri, {
+    "ReplicaInfo": { "ReplicaType": "VendorCopy" },
+  }).volume()
+  guard typed.replica_info() is Value(kind) else {
+    fail("expected reported replica type")
+  }
+  assert_true(
+    kind.replica_type is Value("VendorCopy") &&
+    kind.requested_state is Missing &&
+    kind.state is Missing,
+  )
+  let empty = parse_resource(uri, {
+    "ReplicaInfo": { "ReplicaType": null, "RequestedReplicaState": "" },
+  }).volume()
+  guard empty.replica_info() is Value(fields) else {
+    fail("expected explicit null and empty fields")
+  }
+  assert_true(
+    fields.replica_type is Null && fields.requested_state is Value(""),
+  )
+}
