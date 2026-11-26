@@ -360,6 +360,20 @@ pub fn LogEntry::resolved(self : LogEntry) -> Field[Bool] raise RedfishError {
 }
 
 ///|
+/// Reads the sensor number reported by an IPMI System Event Log entry.
+pub fn LogEntry::sensor_number(
+  self : LogEntry,
+) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "SensorNumber", model_integer)
+}
+
+///|
+/// Reads the sensor type as spelled in the entry.
+pub fn LogEntry::sensor_type(self : LogEntry) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "SensorType", string_value)
+}
+
+///|
 pub fn Resource::log_entry(self : Resource) -> LogEntry raise RedfishError {
   {
     resource: self,

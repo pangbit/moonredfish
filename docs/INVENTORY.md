@@ -2331,6 +2331,22 @@ including whitespace. Both accessors distinguish a missing field, JSON null and
 an empty string. The existing `entry.resolved()` reads the separate boolean flag.
 [Log entry comparison](gofish/PUBLIC-EVIDENCE.md#log-entry-event-time-and-resolution-text)
 
+For an IPMI System Event Log (`EntryType: SEL`) record, read the sensor number
+and type directly from the entry. Each accessor preserves omission and JSON null.
+Zero identifies sensor 0. The following snippet displays each field when the
+entry supplies a value.
+
+```moonbit
+if entry.sensor_number() is Value(number) {
+  println("Sensor number: " + number.to_string())
+}
+if entry.sensor_type() is Value(kind) {
+  println("Sensor type: " + kind)
+}
+```
+
+[SEL sensor field comparison](gofish/PUBLIC-EVIDENCE.md#sel-log-entry-sensor-fields)
+
 `entry.origin_of_condition()` reads `Links.OriginOfCondition` and the
 top-level `OriginOfConditionUnavailable` flag from the log entry already in
 memory. Both fields distinguish omission, null and a reported value. The URI

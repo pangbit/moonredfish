@@ -103,6 +103,34 @@ func TestLogEntryEventTimestampAndResolution(t *testing.T) {
 	}
 }
 
+func TestLogEntrySELSensorFields(t *testing.T) {
+	zero, powerSensor := 0, 37
+	for _, tc := range []struct {
+		name, body string
+		number     *int
+		sensorType schemas.SensorType
+	}{
+		{"fan zero", `{"EntryType":"SEL","MessageId":"Example.1.0.SensorObservation","SensorNumber":0,"SensorType":"Fan"}`, &zero, schemas.FanSensorType},
+		{"power supply", `{"EntryType":"SEL","MessageId":"Example.1.0.SensorObservation","SensorNumber":37,"SensorType":"Power Supply / Converter"}`, &powerSensor, schemas.PowerSupplyConverterSensorType},
+		{"omitted", `{"EntryType":"SEL","MessageId":"Example.1.0.FanSpeed"}`, nil, ""},
+		{"null number", `{"EntryType":"SEL","SensorNumber":null,"SensorType":"Temperature"}`, nil, schemas.TemperatureSensorType},
+		{"null type", `{"EntryType":"SEL","SensorNumber":0,"SensorType":null}`, &zero, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var entry schemas.LogEntry
+			if err := json.Unmarshal([]byte(tc.body), &entry); err != nil {
+				t.Fatal(err)
+			}
+			if entry.EntryType != schemas.SELLogEntryType || entry.SensorType != tc.sensorType {
+				t.Fatalf("entry type=%q sensor type=%q", entry.EntryType, entry.SensorType)
+			}
+			if (entry.SensorNumber == nil) != (tc.number == nil) || (tc.number != nil && *entry.SensorNumber != *tc.number) {
+				t.Fatalf("unexpected SensorNumber in %s", tc.body)
+			}
+		})
+	}
+}
+
 func TestEventLogInventory(t *testing.T) {
 	for _, tc := range []struct{ kind, id string }{{"Chassis", "rack"}, {"Systems", "node"}} {
 		t.Run(tc.kind, func(t *testing.T) { checkEventLogInventory(t, tc.kind, tc.id) })

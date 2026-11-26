@@ -894,6 +894,23 @@ moon test event_log_inventory_wbtest.mbt --frozen --target native --deny-warn
 (cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestLogEntryEventTimestampAndResolution$' .)
 ```
 
+## SEL log entry sensor fields
+
+GoFish v0.27.0 decodes `SensorNumber` into `*int` and `SensorType` into a
+string-backed enum. Two synthetic SEL entries share a message ID. One reports
+sensor 0 of type `Fan`, the other sensor 37 of type `Power Supply / Converter`.
+The comparison also covers an entry with only a fan-related message ID and
+two entries that explicitly set one sensor field to null. GoFish returns nil
+for an omitted or null number and the empty string for an omitted or null type.
+MoonRedfish exposes the reported integer as `Int64`, preserves the type text,
+and distinguishes missing and null for both fields.
+[GoFish LogEntry source](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/logentry.go#L592-L599)
+
+```sh
+moon test log_entry_sensor_test.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestLogEntrySELSensorFields$' .)
+```
+
 ## System storage inventory
 
 `ComputerSystem.Storage` declares one collection link. The collection advertises

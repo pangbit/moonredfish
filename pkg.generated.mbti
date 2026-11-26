@@ -1589,6 +1589,8 @@ pub fn LogEntry::origin_of_condition(Self) -> LogEntryOrigin raise RedfishError
 pub fn LogEntry::related_log_entry_links(Self) -> Field[Array[String]] raise RedfishError
 pub fn LogEntry::resolution(Self) -> Field[String] raise RedfishError
 pub fn LogEntry::resolved(Self) -> Field[Bool] raise RedfishError
+pub fn LogEntry::sensor_number(Self) -> Field[Int64] raise RedfishError
+pub fn LogEntry::sensor_type(Self) -> Field[String] raise RedfishError
 
 pub struct LogEntryOrigin {
   uri : Field[String]
