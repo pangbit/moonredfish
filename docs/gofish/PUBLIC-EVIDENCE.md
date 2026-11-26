@@ -435,6 +435,9 @@ reports 23.5 Cel at `2024-06-03T18:01:02.1200+05:45` with a reading range
 of −40.5 to 85.75 Cel. Its recorded low and peak are 12 and 35 Cel, and its
 lower and upper critical thresholds are 5 and 70 Cel. MoonRedfish and fixed
 GoFish read the time and both range endpoints from the selected record.
+They also read an accuracy of 0.25 Cel, a precision of three significant
+digits and a basis of `Delta`. The fixture independently reports 4.5 in
+the deprecated percentage-based `Accuracy` field.
 
 ```sh
 moon test --frozen --target native --deny-warn chassis_sensors_wbtest.mbt chassis_environment_example_wbtest.mbt

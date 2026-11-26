@@ -327,7 +327,7 @@
     "readonly-61": {
       "summary": "PUBLIC-EVIDENCE.md#offline-chassis-environmental-sensors",
       "review": "../INVENTORY.md",
-      "scope": "Service-root chassis discovery and the advertised Sensors collection preserve environmental readings, units and health. A selected saved sensor reports its own acquisition time and reading range. Missing and null readings, a stopped fan, a member 404, and empty or absent collections are checked in memory."
+      "scope": "Service-root chassis discovery and the advertised Sensors collection preserve environmental readings, units and health. A selected saved sensor reports its own acquisition time, range, accuracy in reading units, significant digits and reading basis. Missing and null readings, a stopped fan, a member 404, and empty or absent collections are checked in memory."
     },
     "readonly-62": {
       "summary": "PUBLIC-EVIDENCE.md#offline-service-root-system-discovery",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9162,
-      "P": 2418
+      "U": 9159,
+      "P": 2421
     }
   },
   "files": [
@@ -11095,13 +11095,13 @@
       {"kind": "field", "name": "Sensor.PhysicalContext", "signature": "PhysicalContext", "line": 481, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.PhysicalSubContext", "signature": "PhysicalSubContext", "line": 486, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.PowerFactor", "signature": "*float64 `json:\",omitempty\"`", "line": 491, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Sensor.Precision", "signature": "*float64 `json:\",omitempty\"`", "line": 494, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Sensor.Precision", "signature": "*float64 `json:\",omitempty\"`", "line": 494, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::precision", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.RawData", "signature": "[]byte", "line": 629, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.ReactiveVAR", "signature": "*float64 `json:\",omitempty\"`", "line": 500, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.ReactivekVARh", "signature": "*float64 `json:\",omitempty\"`", "line": 507, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.Reading", "signature": "*float64 `json:\",omitempty\"`", "line": 510, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor.reading"},
-      {"kind": "field", "name": "Sensor.ReadingAccuracy", "signature": "*float64 `json:\",omitempty\"`", "line": 517, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Sensor.ReadingBasis", "signature": "ReadingBasisType", "line": 523, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Sensor.ReadingAccuracy", "signature": "*float64 `json:\",omitempty\"`", "line": 517, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::reading_accuracy", "evidence": "readonly-61"},
+      {"kind": "field", "name": "Sensor.ReadingBasis", "signature": "ReadingBasisType", "line": 523, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::reading_basis", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.ReadingRangeMax", "signature": "*float64 `json:\",omitempty\"`", "line": 527, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::reading_range_max", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.ReadingRangeMin", "signature": "*float64 `json:\",omitempty\"`", "line": 531, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::reading_range_min", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.ReadingTime", "signature": "string", "line": 538, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::reading_time", "evidence": "readonly-61"},

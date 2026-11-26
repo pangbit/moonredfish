@@ -524,3 +524,21 @@ pub fn Sensor::reading_range_min(self : Sensor) -> Field[Double] raise RedfishEr
 pub fn Sensor::reading_range_max(self : Sensor) -> Field[Double] raise RedfishError {
   read_field(self.resource.json, "ReadingRangeMax", number_value)
 }
+
+///|
+/// Reported maximum absolute deviation, expressed in ReadingUnits.
+pub fn Sensor::reading_accuracy(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "ReadingAccuracy", number_value)
+}
+
+///|
+/// Reported number of significant digits in Reading.
+pub fn Sensor::precision(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "Precision", number_value)
+}
+
+///|
+/// Frame of reference explicitly reported for Reading.
+pub fn Sensor::reading_basis(self : Sensor) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "ReadingBasis", string_value)
+}

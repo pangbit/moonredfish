@@ -2549,7 +2549,11 @@ explicit readers. [DMTF Chassis v1.28.0](https://redfish.dmtf.org/schemas/v1/Cha
 For a single saved sensor, `reading_time()` returns the acquisition timestamp
 with its original offset and fractional seconds. `reading_range_min()` and
 `reading_range_max()` return the declared endpoints in the sensor's reading
-units. Each field preserves omission and explicit null independently.
+units. `reading_accuracy()` gives the reported maximum absolute deviation in
+those units. `precision()` gives the reported number of significant digits.
+`reading_basis()` preserves the reported frame of reference as text. Each
+accessor preserves omission and explicit null. The schema gives omitted
+`ReadingBasis` an interpretation of `Zero`, while the archive shows it as `missing`.
 
 ```sh
 moon run examples/hardware --frozen --target native -- --sensor-reading-archive \

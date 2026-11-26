@@ -210,6 +210,33 @@ test "sensor acquisition time and range use only their reported properties" {
 }
 
 ///|
+test "sensor accuracy, significant digits and basis retain their own reported values" {
+  let uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
+  let legacy = parse_resource(uri, {
+    "Accuracy": 4.5, "Reading": 23.5, "Thresholds": { "UpperCritical": { "Reading": 70 } },
+  }).sensor()
+  assert_true(legacy.reading_accuracy() is Missing)
+  assert_true(legacy.precision() is Missing)
+  assert_true(legacy.reading_basis() is Missing)
+
+  let zero = parse_resource(uri, {
+    "ReadingAccuracy": 0, "Precision": null, "ReadingBasis": "Zero",
+  }).sensor()
+  assert_true(zero.reading_accuracy() is Value(0.0))
+  assert_true(zero.precision() is Null)
+  assert_true(zero.reading_basis() is Value("Zero"))
+
+  let partial = parse_resource(uri, {
+    "Accuracy": 4.5, "ReadingAccuracy": null, "Precision": 3, "ReadingBasis": null,
+  }).sensor()
+  assert_true(partial.reading_accuracy() is Null)
+  assert_true(partial.precision() is Value(3.0))
+  assert_true(partial.reading_basis() is Null)
+  let future = parse_resource(uri, { "ReadingBasis": "FutureBasis" }).sensor()
+  assert_true(future.reading_basis() is Value("FutureBasis"))
+}
+
+///|
 async test "absent and empty chassis sensor collections leave legacy links alone" {
   let owner = "/redfish/v1/Chassis/rack-4"
   let page = owner + "/Sensors"

@@ -156,6 +156,9 @@ async fn offline_sensor_reading(path : String, uri : String) -> Unit {
   println("reading time=\{quoted_field_text(sensor.reading_time())}")
   println("reading range minimum=\{field_text(sensor.reading_range_min())}")
   println("reading range maximum=\{field_text(sensor.reading_range_max())}")
+  println("reading accuracy (reading units)=\{field_text(sensor.reading_accuracy())}")
+  println("precision (significant digits)=\{field_text(sensor.precision())}")
+  println("reading basis=\{quoted_field_text(sensor.reading_basis())}")
 }
 
 ///|

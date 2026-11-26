@@ -25,6 +25,12 @@ func TestSavedSensorReadingTimeAndRange(t *testing.T) {
 		sensor.Reading == nil || *sensor.Reading != 23.5 || sensor.ReadingUnits != "Cel" {
 		t.Fatal("sensor time, reading or range differs from the saved fixture")
 	}
+	if sensor.ReadingAccuracy == nil || *sensor.ReadingAccuracy != 0.25 ||
+		sensor.Precision == nil || *sensor.Precision != 3 ||
+		sensor.ReadingBasis != schemas.DeltaReadingBasisType ||
+		sensor.Accuracy == nil || *sensor.Accuracy != 4.5 {
+		t.Fatal("sensor accuracy, precision or basis differs from the saved fixture")
+	}
 	if !slices.Equal(f.calls, []string{uri}) {
 		t.Fatalf("unexpected reads: %v", f.calls)
 	}
