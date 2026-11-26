@@ -24,6 +24,20 @@ pub fn Resource::circuit(self : Resource) -> Circuit raise RedfishError {
 }
 
 ///|
+/// The conductor combination reported by this circuit.
+pub fn Circuit::electrical_context(self : Circuit) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "ElectricalContext", string_value)
+}
+
+///|
+/// User-assigned consumer names in their reported order, including null entries.
+pub fn Circuit::electrical_consumer_names(
+  self : Circuit,
+) -> Field[Array[Field[String]]] raise RedfishError {
+  read_array(self.resource.json, "ElectricalConsumerNames", nullable_string_value)
+}
+
+///|
 /// Reads a circuit at its already-known URI.
 pub async fn Client::get_circuit(self : Client, path : String) -> Circuit {
   self.get(path).circuit()

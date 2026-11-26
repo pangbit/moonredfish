@@ -68,6 +68,33 @@ async test "circuit measurements are local and remain distinct from nominal or r
 }
 
 ///|
+test "circuit and outlet retain the availability and order of electrical consumer labels" {
+  let samples : Array[Json] = [
+    {}, { "ElectricalContext": null, "ElectricalConsumerNames": null },
+    { "ElectricalContext": "FutureConductor", "ElectricalConsumerNames": [] },
+    { "ElectricalConsumerNames": ["Z", null, "", "A", "Z"] },
+  ]
+  for body in samples {
+    let resource = parse_resource("/redfish/v1/PowerEquipment/demo", body)
+    let circuit = resource.circuit()
+    let outlet = resource.outlet()
+    for (context, names) in [
+      (circuit.electrical_context(), circuit.electrical_consumer_names()),
+      (outlet.electrical_context(), outlet.electrical_consumer_names()),
+    ] {
+      match body {
+        { "ElectricalContext": Null, .. } => assert_true(context is Null && names is Null)
+        { "ElectricalContext": String(_), .. } =>
+          assert_true(context is Value("FutureConductor") && names is Value([]))
+        { "ElectricalConsumerNames": _, .. } =>
+          assert_true(context is Missing && names is Value([Value("Z"), Null, Value(""), Value("A"), Value("Z")]))
+        _ => assert_true(context is Missing && names is Missing)
+      }
+    }
+  }
+}
+
+///|
 test "circuit imbalance percentages retain excerpt and reading availability" {
   let path = "/redfish/v1/PowerEquipment/RackPDUs/R1/Mains/A"
   let saved = parse_resource(path, {

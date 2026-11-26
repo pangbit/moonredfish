@@ -26,6 +26,20 @@ pub fn Resource::outlet(self : Resource) -> Outlet raise RedfishError {
 }
 
 ///|
+/// The conductor combination reported by this outlet.
+pub fn Outlet::electrical_context(self : Outlet) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "ElectricalContext", string_value)
+}
+
+///|
+/// User-assigned consumer names in their reported order, including null entries.
+pub fn Outlet::electrical_consumer_names(
+  self : Outlet,
+) -> Field[Array[Field[String]]] raise RedfishError {
+  read_array(self.resource.json, "ElectricalConsumerNames", nullable_string_value)
+}
+
+///|
 /// The user-assigned label from this outlet's saved record.
 pub fn Outlet::user_label(self : Outlet) -> Field[String] raise RedfishError {
   read_field(self.resource.json, "UserLabel", string_value)

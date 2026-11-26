@@ -958,6 +958,13 @@ Missing, null and zero remain distinct; source URIs are metadata only.
 
 `circuit.polyphase_current_amps()` reads current by conductor and `circuit.polyphase_voltage_volts()` reads voltage by conductor pair. The same six pairs are available through `circuit.polyphase_power_watts()` and `circuit.polyphase_energy_kwh()`. Each power excerpt exposes `sensor.reading` in W and independently reported `apparent_va` in VA. Each energy excerpt exposes `sensor.reading` for the current accumulation period and `lifetime_kwh` for the sensor lifetime. `circuit.total_power_excerpt()` and `circuit.total_energy_excerpt()` read the same details from the separately reported circuit totals. `circuit.measurements()` still exposes the six scalar readings. The example reads only the selected Circuit and displays its saved sensor URIs.
 
+Both Circuit and Outlet expose `electrical_context()` for the reported conductor combination and
+`electrical_consumer_names()` for that resource's ordered, user-assigned labels. A present list can
+be empty or contain duplicate labels, empty strings and null slots. Missing properties and explicit
+nulls are distinct. The two archive modes print these fields for the selected record only.
+
+电路和插座分别保留自身报告的导体组合和消费方名称。名称按原顺序显示，形似 URI 的名称也仅作文字。
+
 The circuit's `unbalanced_current_percent()` and `unbalanced_voltage_percent()` each read a saved
 sensor excerpt. Read `reading` for the reported percentage and `data_source_uri()` for its recorded
 source. Omitting either excerpt leaves that measurement missing even when phase readings are present.

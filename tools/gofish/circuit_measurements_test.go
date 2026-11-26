@@ -15,6 +15,10 @@ func TestCircuitPhaseReadings(t *testing.T) {
 	if err != nil || c == nil {
 		t.Fatalf("saved circuit: %v", err)
 	}
+	if c.ElectricalContext != schemas.TotalElectricalContext ||
+		!slices.Equal(c.ElectricalConsumerNames, []string{"Demo rack Z", "", "Demo rack A", "Demo rack Z"}) {
+		t.Fatal("unexpected circuit conductor combination or consumer names")
+	}
 	amps, volts := c.PolyPhaseCurrentAmps, c.PolyPhaseVoltage
 	power, energy := c.PolyPhasePowerWatts, c.PolyPhaseEnergykWh
 	for _, tc := range []struct {
@@ -93,6 +97,7 @@ func TestReportedCircuitMeasurements(t *testing.T) {
 		circuit.NominalFrequencyHz == nil || *circuit.NominalFrequencyHz != 50 ||
 		circuit.RatedCurrentAmps == nil || *circuit.RatedCurrentAmps != 16.25 ||
 		circuit.Voltage.DataSourceURI != source || circuit.PowerLoadPercent.Reading != nil ||
+		circuit.ElectricalContext != "" || circuit.ElectricalConsumerNames != nil ||
 		circuit.UnbalancedCurrentPercent.Reading != nil || circuit.UnbalancedVoltagePercent.Reading != nil ||
 		!slices.Equal(f.calls, []string{path}) {
 		t.Fatalf("unexpected circuit ratings, read trace or local telemetry: %+v %v %v", circuit, err, f.calls)

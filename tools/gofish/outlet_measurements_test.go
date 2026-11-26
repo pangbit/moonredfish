@@ -60,6 +60,11 @@ func TestReportedOutletState(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if changing.ElectricalContext != schemas.Line1ToNeutralElectricalContext ||
+		!slices.Equal(changing.ElectricalConsumerNames, []string{"Demo shelf B", "/redfish/v1/Systems/demo-label-only", "", "Demo shelf B"}) ||
+		idle.ElectricalContext != "" || idle.ElectricalConsumerNames == nil || len(idle.ElectricalConsumerNames) != 0 {
+		t.Fatal("unexpected outlet conductor combination or consumer names")
+	}
 	if changing.UserLabel != "Demo outlet 7" || changing.PowerState != schemas.OnOutletPowerState || !changing.PowerStateInTransition {
 		t.Fatal("unexpected label, power state or transition on outlet 7")
 	}

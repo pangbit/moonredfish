@@ -55,6 +55,11 @@ fn string_value(value : Json) -> String raise RedfishError {
 }
 
 ///|
+fn nullable_string_value(value : Json) -> Field[String] raise RedfishError {
+  if value is Null { Null } else { Value(string_value(value)) }
+}
+
+///|
 fn number_value(value : Json) -> Double raise RedfishError {
   guard value is Number(value, ..) && value.is_finite() else {
     raise InvalidResponse("expected finite inventory number")

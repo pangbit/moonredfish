@@ -14,22 +14,11 @@ pub struct CoolingLoop {
 }
 
 ///|
-fn parse_cooling_equipment_name(
-  value : Json,
-) -> Field[String] raise RedfishError {
-  if value is Null {
-    Null
-  } else {
-    Value(string_value(value))
-  }
-}
-
-///|
 fn parse_cooling_equipment_names(
   json : Json,
   property : String,
 ) -> Field[Array[Field[String]]] raise RedfishError {
-  read_array(json, property, parse_cooling_equipment_name)
+  read_array(json, property, nullable_string_value)
 }
 
 ///|

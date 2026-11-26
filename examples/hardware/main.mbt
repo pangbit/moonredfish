@@ -294,6 +294,20 @@ fn print_electrical_totals(
 }
 
 ///|
+fn print_electrical_consumers(
+  context : @moonredfish.Field[String],
+  names : @moonredfish.Field[Array[@moonredfish.Field[String]]],
+) -> Unit {
+  println("electrical context=\{quoted_field_text(context)}")
+  let labels = match names {
+    Missing => "missing"
+    Null => "null"
+    Value(items) => "[" + items.map(quoted_field_text).join(", ") + "]"
+  }
+  println("electrical consumer names=\{labels}")
+}
+
+///|
 async fn offline_outlet_phases(path : String, uri : String) -> Unit {
   let archive = @snapshot_archive.load(path, "outlet phases")
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())
@@ -304,6 +318,7 @@ async fn offline_outlet_phases(path : String, uri : String) -> Unit {
   println("user label=\{quoted_field_text(outlet.user_label())}")
   println("power state=\{quoted_field_text(outlet.power_state())}")
   println("power state in transition=\{field_text(outlet.power_state_in_transition())}")
+  print_electrical_consumers(outlet.electrical_context(), outlet.electrical_consumer_names())
 }
 
 ///|
@@ -318,6 +333,7 @@ async fn offline_circuit_phases(path : String, uri : String) -> Unit {
   print_electrical_totals(circuit.total_power_excerpt(), circuit.total_energy_excerpt())
   print_electrical_excerpt("UnbalancedCurrentPercent", circuit.unbalanced_current_percent(), percent_excerpt_text)
   print_electrical_excerpt("UnbalancedVoltagePercent", circuit.unbalanced_voltage_percent(), percent_excerpt_text)
+  print_electrical_consumers(circuit.electrical_context(), circuit.electrical_consumer_names())
 }
 
 ///|

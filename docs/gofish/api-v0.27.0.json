@@ -662,7 +662,7 @@
     "readonly-128": {
       "summary": "PUBLIC-EVIDENCE.md#reported-circuit-measurements",
       "review": "../INVENTORY.md",
-      "scope": "Reported scalar circuit measurements, current and voltage imbalance percentages, current by conductor, and voltage, power and energy by conductor pair from the saved circuit."
+      "scope": "Reported circuit electrical context, consumer names, scalar measurements, current and voltage imbalance percentages, current by conductor, and voltage, power and energy by conductor pair from the saved circuit."
     },
     "readonly-129": {
       "summary": "PUBLIC-EVIDENCE.md#power-distribution-outlet-inventory",
@@ -677,7 +677,7 @@
     "readonly-131": {
       "summary": "PUBLIC-EVIDENCE.md#reported-outlet-measurements",
       "review": "../INVENTORY.md",
-      "scope": "Reported outlet user label, power state, delayed transition flag, scalar readings, current by conductor and voltage by conductor pair from the saved outlet."
+      "scope": "Reported outlet electrical context, consumer names, user label, power state, delayed transition flag, scalar readings, current by conductor and voltage by conductor pair from the saved outlet."
     },
     "readonly-132": {
       "summary": "PUBLIC-EVIDENCE.md#declared-outlet-group-inventory",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9187,
-      "P": 2393
+      "U": 9183,
+      "P": 2397
     }
   },
   "files": [
@@ -3788,8 +3788,8 @@
       {"kind": "field", "name": "Circuit.ConfigurationLocked", "signature": "bool", "line": 282, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Circuit.CriticalCircuit", "signature": "bool", "line": 287, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Circuit.CurrentAmps", "signature": "SensorCurrentExcerpt", "line": 294, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit::measurements().current_amps", "evidence": "readonly-128"},
-      {"kind": "field", "name": "Circuit.ElectricalConsumerNames", "signature": "[]string", "line": 299, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Circuit.ElectricalContext", "signature": "ElectricalContext", "line": 302, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Circuit.ElectricalConsumerNames", "signature": "[]string", "line": 299, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit::electrical_consumer_names", "evidence": "readonly-128"},
+      {"kind": "field", "name": "Circuit.ElectricalContext", "signature": "ElectricalContext", "line": 302, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit::electrical_context", "evidence": "readonly-128"},
       {"kind": "field", "name": "Circuit.ElectricalSourceManagerURI", "signature": "string", "line": 309, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Circuit.ElectricalSourceName", "signature": "string", "line": 316, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Circuit.EnergykWh", "signature": "SensorEnergykWhExcerpt", "line": 322, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit::measurements().energy_kwh, Circuit::total_energy_excerpt", "evidence": "readonly-128"},
@@ -8835,8 +8835,8 @@
       {"kind": "type", "name": "Outlet", "signature": "struct", "line": 91, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet", "evidence": "readonly-129"},
       {"kind": "field", "name": "Outlet.ConfigurationLocked", "signature": "bool", "line": 98, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Outlet.CurrentAmps", "signature": "SensorCurrentExcerpt", "line": 105, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet::measurements().current_amps", "evidence": "readonly-131"},
-      {"kind": "field", "name": "Outlet.ElectricalConsumerNames", "signature": "[]string", "line": 110, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Outlet.ElectricalContext", "signature": "ElectricalContext", "line": 113, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Outlet.ElectricalConsumerNames", "signature": "[]string", "line": 110, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet::electrical_consumer_names", "evidence": "readonly-131"},
+      {"kind": "field", "name": "Outlet.ElectricalContext", "signature": "ElectricalContext", "line": 113, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet::electrical_context", "evidence": "readonly-131"},
       {"kind": "field", "name": "Outlet.EnergykWh", "signature": "SensorEnergykWhExcerpt", "line": 119, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet::measurements().energy_kwh, Outlet::total_energy_excerpt", "evidence": "readonly-131"},
       {"kind": "embed", "name": "Outlet.Entity", "signature": "Entity", "line": 92, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "Outlet.FrequencyHz", "signature": "SensorExcerpt", "line": 124, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet::measurements().frequency_hz", "evidence": "readonly-131"},
