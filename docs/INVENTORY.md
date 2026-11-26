@@ -3203,6 +3203,14 @@ Both follow the selected collection's pages and return readable items in service
 Inspect `failures` for a failed member URI or the initial collection URI for a page error.
 The existing `client.firmware_inventory(update)` raises the first member error.
 
+Read `item.additional_versions()` for the reported boot parameters, bootloader,
+factory configuration, kernel, microcode and OS distribution strings. Each field
+has its own presence state. `oem` retains the vendor's JSON value. The image's
+primary `item.version` is read separately.
+
+`additional_versions()` 读取条目声明的附加版本，保留字符串中的空格、前导零和各字段的空值。
+主版本始终来自顶层 `Version`。[合成归档与固定 GoFish 对照](gofish/PUBLIC-EVIDENCE.md#reported-additional-software-versions)
+
 Use `item.release_date()` and `item.release_type()` to read a saved entry's
 release date and classification. The date string retains the reported time,
 fractional seconds and offset. An explicit `Other` classification, an empty

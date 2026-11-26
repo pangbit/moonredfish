@@ -137,6 +137,70 @@ async test "unreported inventory links make no requests and an advertised empty 
 }
 
 ///|
+test "additional versions preserve presence and keep component strings separate from Version" {
+  let path = "/redfish/v1/UpdateService/FirmwareInventory/A"
+  let parse = fn(body : Json) -> SoftwareInventory raise RedfishError {
+    parse_resource(path, body).software_inventory()
+  }
+  let absent = parse({ "Version": "2.8" })
+  assert_true(
+    absent.version is Value("2.8") && absent.additional_versions() is Missing,
+  )
+  assert_true(
+    parse({ "AdditionalVersions": null }).additional_versions() is Null,
+  )
+  guard parse({ "AdditionalVersions": {} }).additional_versions()
+    is Value(empty) else {
+    fail("expected a reported empty object")
+  }
+  assert_true(
+    empty.boot_parameters is Missing &&
+    empty.bootloader is Missing &&
+    empty.factory_configuration is Missing &&
+    empty.kernel is Missing &&
+    empty.microcode is Missing &&
+    empty.os_distribution is Missing &&
+    empty.oem is Missing,
+  )
+  let components = parse({
+    "AdditionalVersions": {
+      "Bootloader": "",
+      "Kernel": null,
+      "Microcode": "0007",
+      "Oem": { "Example": { "Build": 17 } },
+    },
+  })
+  guard components.additional_versions() is Value(parts) else {
+    fail("expected reported component versions")
+  }
+  assert_true(
+    components.version is Missing &&
+    parts.bootloader is Value("") &&
+    parts.kernel is Null &&
+    parts.microcode is Value("0007"),
+  )
+  assert_eq(parts.oem.value(), Some(({ "Example": { "Build": 17 } } : Json)))
+}
+
+///|
+test "reading additional versions enforces the reported field types" {
+  let path = "/redfish/v1/UpdateService/FirmwareInventory/A"
+  for raw in (["2.8", { "Microcode": 7 }] : Array[Json]) {
+    let image = parse_resource(path, {
+      "Version": "2.8",
+      "AdditionalVersions": raw,
+    }).software_inventory()
+    assert_true(image.version is Value("2.8"))
+    try image.additional_versions() catch {
+      InvalidResponse(_) => ()
+      e => raise e
+    } noraise {
+      _ => fail("expected invalid additional version data")
+    }
+  }
+}
+
+///|
 test "firmware release date and type preserve exactly what each entry reported" {
   let path = "/redfish/v1/UpdateService/FirmwareInventory/A"
   let parse = fn(body : Json) -> SoftwareInventory raise RedfishError {

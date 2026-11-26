@@ -2678,6 +2678,16 @@ pub struct SimpleStorage {
 pub async fn SimpleStorage::chassis(Self, Client) -> Field[ChassisInfo]
 pub async fn SimpleStorage::storage(Self, Client) -> Field[Storage]
 
+pub struct SoftwareAdditionalVersions {
+  boot_parameters : Field[String]
+  bootloader : Field[String]
+  factory_configuration : Field[String]
+  kernel : Field[String]
+  microcode : Field[String]
+  os_distribution : Field[String]
+  oem : Field[@json.Json]
+}
+
 pub struct SoftwareInventory {
   resource : Resource
   version : Field[String]
@@ -2688,6 +2698,7 @@ pub struct SoftwareInventory {
   status : Field[Health]
 }
 pub fn SoftwareInventory::active(Self) -> Field[Bool] raise RedfishError
+pub fn SoftwareInventory::additional_versions(Self) -> Field[SoftwareAdditionalVersions] raise RedfishError
 pub async fn SoftwareInventory::related_item(Self, Client) -> TypedCollection[Resource]
 pub fn SoftwareInventory::related_item_links(Self) -> Field[Array[String]] raise RedfishError
 pub fn SoftwareInventory::release_date(Self) -> Field[String] raise RedfishError

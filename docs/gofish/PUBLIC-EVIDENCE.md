@@ -550,6 +550,25 @@ moon run examples/version_inventory --frozen --target native
 (cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestUpdateServiceVersionInventory$' .)
 ```
 
+## Reported additional software versions
+
+Both entries in the [saved inventory](../../tools/fixtures/firmware-related-items.json)
+report primary version `2.8`. Only A declares `AdditionalVersions`. Its six component
+strings include a space-padded bootloader version and microcode `0007`. Its `Oem`
+object contains a numeric build and an ordered array. The SDK exposes that JSON
+without interpreting it as a version or formatting it as text.
+
+The [GoFish v0.27.0 comparison](../../tools/gofish/version_inventory_test.go) reads
+all six strings and the OEM payload. Its value struct defaults the strings to empty
+when the parent is missing, null or empty. The [MoonBit tests](../../version_inventory_wbtest.mbt)
+distinguish all three parent states and retain each nested field's own state.
+Both implementations reject a numeric microcode in place of a string.
+
+```sh
+moon test version_inventory_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestReportedAdditionalVersions$' .)
+```
+
 ## Reported firmware release date and type
 
 In the [saved inventory](../../tools/fixtures/firmware-related-items.json), both entries

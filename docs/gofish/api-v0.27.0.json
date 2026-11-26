@@ -1398,6 +1398,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-firmware-release-date-and-type",
       "review": "../INVENTORY.md",
       "scope": "Verbatim SoftwareInventory ReleaseDate and ReleaseType strings on saved entries"
+    },
+    "readonly-276": {
+      "summary": "PUBLIC-EVIDENCE.md#reported-additional-software-versions",
+      "review": "../INVENTORY.md",
+      "scope": "SoftwareInventory.AdditionalVersions, its six component strings and its opaque OEM JSON value"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1423,8 +1428,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9381,
-      "P": 2199
+      "U": 9372,
+      "P": 2208
     }
   },
   "files": [
@@ -11529,14 +11534,14 @@
       {"kind": "method", "name": "*SoftwareInventory.StagedTargets", "signature": "func() ([]*Entity, error)", "line": 251, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*SoftwareInventory.UnmarshalJSON", "signature": "func(b []byte) error", "line": 175, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "SoftwareInventory selected-field decoding"},
       {"kind": "method", "name": "*SoftwareInventory.Update", "signature": "func() error", "line": 211, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "type", "name": "AdditionalVersions", "signature": "struct", "line": 261, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "AdditionalVersions.BootParameters", "signature": "string", "line": 266, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "AdditionalVersions.Bootloader", "signature": "string", "line": 270, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "AdditionalVersions.FactoryConfiguration", "signature": "string", "line": 276, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "AdditionalVersions.Kernel", "signature": "string", "line": 283, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "AdditionalVersions.Microcode", "signature": "string", "line": 287, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "AdditionalVersions.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 293, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "AdditionalVersions.OSDistribution", "signature": "string", "line": 297, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "AdditionalVersions", "signature": "struct", "line": 261, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareAdditionalVersions", "evidence": "readonly-276"},
+      {"kind": "field", "name": "AdditionalVersions.BootParameters", "signature": "string", "line": 266, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareAdditionalVersions.boot_parameters", "evidence": "readonly-276"},
+      {"kind": "field", "name": "AdditionalVersions.Bootloader", "signature": "string", "line": 270, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareAdditionalVersions.bootloader", "evidence": "readonly-276"},
+      {"kind": "field", "name": "AdditionalVersions.FactoryConfiguration", "signature": "string", "line": 276, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareAdditionalVersions.factory_configuration", "evidence": "readonly-276"},
+      {"kind": "field", "name": "AdditionalVersions.Kernel", "signature": "string", "line": 283, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareAdditionalVersions.kernel", "evidence": "readonly-276"},
+      {"kind": "field", "name": "AdditionalVersions.Microcode", "signature": "string", "line": 287, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareAdditionalVersions.microcode", "evidence": "readonly-276"},
+      {"kind": "field", "name": "AdditionalVersions.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 293, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareAdditionalVersions.oem (JSON value)", "evidence": "readonly-276"},
+      {"kind": "field", "name": "AdditionalVersions.OSDistribution", "signature": "string", "line": 297, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareAdditionalVersions.os_distribution", "evidence": "readonly-276"},
       {"kind": "const", "name": "DotIntegerNotationVersionScheme", "signature": "VersionScheme = \"DotIntegerNotation\"", "line": 39, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "function", "name": "GetSoftwareInventory", "signature": "func(c Client, uri string) (*SoftwareInventory, error)", "line": 220, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "function", "name": "ListReferencedSoftwareInventories", "signature": "func(c Client, link string) ([]*SoftwareInventory, error)", "line": 226, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -11553,7 +11558,7 @@
       {"kind": "const", "name": "SemVerVersionScheme", "signature": "VersionScheme = \"SemVer\"", "line": 34, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "SoftwareInventory", "signature": "struct", "line": 47, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareInventory"},
       {"kind": "field", "name": "SoftwareInventory.Active", "signature": "bool", "line": 53, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareInventory::active", "evidence": "readonly-274"},
-      {"kind": "field", "name": "SoftwareInventory.AdditionalVersions", "signature": "AdditionalVersions", "line": 57, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "SoftwareInventory.AdditionalVersions", "signature": "AdditionalVersions", "line": 57, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareInventory::additional_versions", "evidence": "readonly-276"},
       {"kind": "field", "name": "SoftwareInventory.AssociatedPhysicalContext", "signature": "PhysicalContext", "line": 62, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "embed", "name": "SoftwareInventory.Entity", "signature": "Entity", "line": 48, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "SoftwareInventory.ImageDataURI", "signature": "string", "line": 69, "state": "U", "acceptance": "A-API,A-DATA"},

@@ -13,11 +13,8 @@ import (
 	"github.com/stmcginnis/gofish/schemas"
 )
 
-func TestFirmwareRelatedItems(t *testing.T) {
-	const items = "/redfish/v1/UpdateService/FirmwareInventory/"
-	const nic = "/redfish/v1/Chassis/rack/NetworkAdapters/B"
-	const missing = "/redfish/v1/Chassis/rack/NetworkAdapters/unreported"
-	const manager = "/redfish/v1/Managers/standby"
+func savedFirmwareResources(t *testing.T) map[string]json.RawMessage {
+	t.Helper()
 	data, err := os.ReadFile("../fixtures/firmware-related-items.json")
 	if err != nil {
 		t.Fatal(err)
@@ -26,8 +23,60 @@ func TestFirmwareRelatedItems(t *testing.T) {
 	if err := json.Unmarshal(data, &archive); err != nil {
 		t.Fatal(err)
 	}
+	return archive.Resources
+}
+
+func TestReportedAdditionalVersions(t *testing.T) {
+	const prefix = "/redfish/v1/UpdateService/FirmwareInventory/"
+	saved := savedFirmwareResources(t)
+	var a, b schemas.SoftwareInventory
+	if err := json.Unmarshal(saved[prefix+"A"], &a); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(saved[prefix+"B"], &b); err != nil {
+		t.Fatal(err)
+	}
+	v := a.AdditionalVersions
+	if a.Version != "2.8" || b.Version != a.Version || v.BootParameters != "cfg-002" || v.Bootloader != " loader 01 " || v.FactoryConfiguration != "factory.04" || v.Kernel != "DemoOS 6.1 x86_64" || v.Microcode != "0007" || v.OSDistribution != "Demo Linux" {
+		t.Fatal("unexpected image or component versions")
+	}
+	var vendor struct {
+		Example struct {
+			Build  int
+			Tracks []string
+		}
+	}
+	if err := json.Unmarshal(v.OEM, &vendor); err != nil {
+		t.Fatal(err)
+	}
+	if vendor.Example.Build != 17 || !slices.Equal(vendor.Example.Tracks, []string{"test", "stable"}) {
+		t.Fatal("unexpected OEM extension")
+	}
+	for _, body := range []string{string(saved[prefix+"B"]), `{"AdditionalVersions":null}`, `{"AdditionalVersions":{}}`} {
+		var image schemas.SoftwareInventory
+		if err := json.Unmarshal([]byte(body), &image); err != nil {
+			t.Fatal(err)
+		}
+		v := image.AdditionalVersions
+		if v.BootParameters != "" || v.Bootloader != "" || v.FactoryConfiguration != "" || v.Kernel != "" || v.Microcode != "" || v.OSDistribution != "" || v.OEM != nil {
+			t.Fatal("expected zero values for unreported component data")
+		}
+	}
+	for _, body := range []string{`{"AdditionalVersions":"2.8"}`, `{"AdditionalVersions":{"Microcode":7}}`} {
+		var image schemas.SoftwareInventory
+		if err := json.Unmarshal([]byte(body), &image); err == nil {
+			t.Fatalf("accepted untyped component version: %s", body)
+		}
+	}
+}
+
+func TestFirmwareRelatedItems(t *testing.T) {
+	const items = "/redfish/v1/UpdateService/FirmwareInventory/"
+	const nic = "/redfish/v1/Chassis/rack/NetworkAdapters/B"
+	const missing = "/redfish/v1/Chassis/rack/NetworkAdapters/unreported"
+	const manager = "/redfish/v1/Managers/standby"
 	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
-	for uri, body := range archive.Resources {
+	for uri, body := range savedFirmwareResources(t) {
 		f.routes[uri] = driveVolumeReply(http.StatusOK, string(body))
 	}
 	f.routes[missing] = driveVolumeReply(http.StatusNotFound, `{}`)

@@ -22,6 +22,15 @@
       "VersionScheme": "DotIntegerNotation",
       "ReleaseDate": "2024-03-11T16:20:30.125+05:30",
       "ReleaseType": "Prototype",
+      "AdditionalVersions": {
+        "BootParameters": "cfg-002",
+        "Bootloader": " loader 01 ",
+        "FactoryConfiguration": "factory.04",
+        "Kernel": "DemoOS 6.1 x86_64",
+        "Microcode": "0007",
+        "OSDistribution": "Demo Linux",
+        "Oem": { "Example": { "Build": 17, "Tracks": ["test", "stable"] } }
+      },
       "RelatedItem": [
         { "@odata.id": "/redfish/v1/Chassis/rack/NetworkAdapters/B" },
         { "@odata.id": "/redfish/v1/Chassis/rack/NetworkAdapters/unreported" },
