@@ -205,6 +205,27 @@ fn print_input_phase(
 }
 
 ///|
+fn print_input_pairs(
+  key : String,
+  unit : String,
+  group : @moonredfish.Field[@moonredfish.PolyphasePairReadings],
+) -> Unit raise @moonredfish.RedfishError {
+  match group {
+    Missing => println("\{key}=missing")
+    Null => println("\{key}=null")
+    Value(pairs) => {
+      println(key)
+      print_input_phase("Line1ToLine2", unit, pairs.line1_to_line2)
+      print_input_phase("Line1ToNeutral", unit, pairs.line1_to_neutral)
+      print_input_phase("Line2ToLine3", unit, pairs.line2_to_line3)
+      print_input_phase("Line2ToNeutral", unit, pairs.line2_to_neutral)
+      print_input_phase("Line3ToLine1", unit, pairs.line3_to_line1)
+      print_input_phase("Line3ToNeutral", unit, pairs.line3_to_neutral)
+    }
+  }
+}
+
+///|
 async fn print_supply_input_phases(
   supply : @moonredfish.PowerSupply,
   client : @moonredfish.Client,
@@ -242,6 +263,8 @@ async fn print_supply_input_phases(
       print_input_phase("Line3ToNeutral", "V", phases.line3_to_neutral)
     }
   }
+  print_input_pairs("PolyPhasePowerWatts", "W", metrics.polyphase_power_watts())
+  print_input_pairs("PolyPhaseEnergykWh", "kWh", metrics.polyphase_energy_kwh())
 }
 
 ///|

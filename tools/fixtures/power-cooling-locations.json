@@ -146,6 +146,23 @@
         "Line1ToLine2": { "Reading": 400.25 },
         "Line2ToLine3": { "Reading": 399.5 }
       },
+      "InputPowerWatts": { "Reading": 880 },
+      "EnergykWh": { "Reading": 1500.25 },
+      "PolyPhasePowerWatts": {
+        "Line3ToNeutral": { "Reading": null, "ApparentVA": 24 },
+        "Line1ToNeutral": { "Reading": 0, "DataSourceUri": "/redfish/v1/Chassis/rack/Sensors/input-power-l1n" },
+        "Line3ToLine1": {},
+        "Line2ToNeutral": null,
+        "Line1ToLine2": { "Reading": 247.5 }
+      },
+      "PolyPhaseEnergykWh": {
+        "Line2ToNeutral": { "Reading": 3.125 },
+        "Line3ToLine1": { "Reading": 41.75 },
+        "Line2ToLine3": { "Reading": 62.25 },
+        "Line1ToNeutral": { "Reading": 14.5, "DataSourceUri": "/redfish/v1/Chassis/rack/Sensors/input-energy-l1n" },
+        "Line1ToLine2": { "Reading": 0, "LifetimeReading": 704.5 },
+        "Line3ToNeutral": { "Reading": 6.25 }
+      },
       "OutputPowerWatts": { "Reading": 62.75 },
       "RailCurrentAmps": [null, { "Reading": 0 }],
       "RailPowerWatts": [{ "Reading": null }, { "Reading": 8.5 }, { "Reading": 19.25 }, { "Reading": 1.75 }],

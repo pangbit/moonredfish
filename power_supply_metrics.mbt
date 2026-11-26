@@ -96,6 +96,45 @@ pub fn PowerSupplyMetrics::polyphase_voltage_volts(
 }
 
 ///|
+/// Named conductor pairs in a power supply's input power or energy report.
+pub struct PolyphasePairReadings {
+  line1_to_line2 : Field[SensorReading]
+  line1_to_neutral : Field[SensorReading]
+  line2_to_line3 : Field[SensorReading]
+  line2_to_neutral : Field[SensorReading]
+  line3_to_line1 : Field[SensorReading]
+  line3_to_neutral : Field[SensorReading]
+}
+
+///|
+fn parse_polyphase_pairs(phases : Json) -> PolyphasePairReadings raise RedfishError {
+  {
+    line1_to_line2: read_field(phases, "Line1ToLine2", parse_sensorreading),
+    line1_to_neutral: read_field(phases, "Line1ToNeutral", parse_sensorreading),
+    line2_to_line3: read_field(phases, "Line2ToLine3", parse_sensorreading),
+    line2_to_neutral: read_field(phases, "Line2ToNeutral", parse_sensorreading),
+    line3_to_line1: read_field(phases, "Line3ToLine1", parse_sensorreading),
+    line3_to_neutral: read_field(phases, "Line3ToNeutral", parse_sensorreading),
+  }
+}
+
+///|
+/// Reported input power in watts for each conductor pair.
+pub fn PowerSupplyMetrics::polyphase_power_watts(
+  self : PowerSupplyMetrics,
+) -> Field[PolyphasePairReadings] raise RedfishError {
+  read_field(self.resource.json, "PolyPhasePowerWatts", parse_polyphase_pairs)
+}
+
+///|
+/// Reported input energy consumption in kilowatt-hours for each conductor pair.
+pub fn PowerSupplyMetrics::polyphase_energy_kwh(
+  self : PowerSupplyMetrics,
+) -> Field[PolyphasePairReadings] raise RedfishError {
+  read_field(self.resource.json, "PolyPhaseEnergykWh", parse_polyphase_pairs)
+}
+
+///|
 /// Reads the saved measurements for this supply.
 pub fn Resource::power_supply_metrics(
   self : Resource,

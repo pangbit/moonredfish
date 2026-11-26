@@ -2194,6 +2194,15 @@ pub struct PolyphaseCurrentReadings {
   neutral : Field[SensorReading]
 }
 
+pub struct PolyphasePairReadings {
+  line1_to_line2 : Field[SensorReading]
+  line1_to_neutral : Field[SensorReading]
+  line2_to_line3 : Field[SensorReading]
+  line2_to_neutral : Field[SensorReading]
+  line3_to_line1 : Field[SensorReading]
+  line3_to_neutral : Field[SensorReading]
+}
+
 pub struct PolyphaseVoltageReadings {
   line1_to_line2 : Field[SensorReading]
   line1_to_neutral : Field[SensorReading]
@@ -2456,6 +2465,8 @@ pub struct PowerSupplyMetrics {
   status : Field[Health]
 }
 pub fn PowerSupplyMetrics::polyphase_current_amps(Self) -> Field[PolyphaseCurrentReadings] raise RedfishError
+pub fn PowerSupplyMetrics::polyphase_energy_kwh(Self) -> Field[PolyphasePairReadings] raise RedfishError
+pub fn PowerSupplyMetrics::polyphase_power_watts(Self) -> Field[PolyphasePairReadings] raise RedfishError
 pub fn PowerSupplyMetrics::polyphase_voltage_volts(Self) -> Field[PolyphaseVoltageReadings] raise RedfishError
 
 pub struct PowerSupplyOutputRail {

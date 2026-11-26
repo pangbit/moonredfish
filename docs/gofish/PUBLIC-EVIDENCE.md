@@ -672,6 +672,8 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestStandaloneSupplyLinePr
 
 PowerSupplyMetrics v1.2.0 introduces four input current excerpts in amperes and six input voltage excerpts in volts. The voltage keys identify both conductors. GoFish v0.27.0 uses `CurrentSensors` and `VoltageSensors` for these groups. Its value structs collapse missing and null excerpts. MoonRedfish preserves both states, an excerpt without a reading, a null reading, and a reported zero. A `DataSourceUri` is available as recorded text. [DMTF PowerSupplyMetrics v1.2.0](https://redfish.dmtf.org/schemas/v1/PowerSupplyMetrics.v1_2_0.json)
 
+The same schema defines `PolyPhasePowerWatts` and `PolyPhaseEnergykWh` as six named pairs each. Their `Reading` values carry watts and kilowatt-hours respectively. In the saved sample, Line1–Neutral reports 0 W and 14.5 kWh from separate sensors. Line1–Line2 reports 247.5 W and 0 kWh. Its energy excerpt also contains a distinct lifetime value. The reader uses each pair's own `Reading` independently of lifetime, supply-wide and output rail measurements.
+
 The saved PSU reports 0 A on Line1, 400.25 V between Line1 and Line2, and 231.5 V between Line1 and Neutral. The fixture puts the keys in a different order from the display. GoFish reads only the selected supply and its declared metrics record.
 
 ```sh
@@ -1302,7 +1304,7 @@ reported metrics health and other selected electrical readings. The declared
 source sensor is not fetched. MoonRedfish also tests legacy supplies, absent/null
 links, exact preservation of zero and one-time expanded reads. The packaged
 example reports a separate metrics 404 for another otherwise readable supply.
-Input phase current and voltage now have [named accessors](#power-supply-input-phase-readings). Polyphase power and energy remain available in the raw metrics record.
+Input phase current, voltage, power and energy have [named accessors](#power-supply-input-phase-readings).
 [GoFish v0.27.0 PowerSupplyUnit.Metrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powersupply.go#L300-L303)
 
 ```sh

@@ -52,6 +52,7 @@ func TestPowerSupplyInputPhases(t *testing.T) {
 		t.Fatalf("declared metrics: %v", err)
 	}
 	c, v := m.PolyPhaseCurrentAmps, m.PolyPhaseVoltage
+	power, energy := m.PolyPhasePowerWatts, m.PolyPhaseEnergykWh
 	for _, tc := range []struct {
 		key  string
 		got  *float64
@@ -65,10 +66,26 @@ func TestPowerSupplyInputPhases(t *testing.T) {
 		{"Line3ToNeutral", v.Line3ToNeutral.Reading, 232},
 		{"InputCurrentAmps", m.InputCurrentAmps.Reading, 11.25},
 		{"InputVoltage", m.InputVoltage.Reading, 235},
+		{"power Line1ToLine2", power.Line1ToLine2.Reading, 247.5},
+		{"power Line1ToNeutral", power.Line1ToNeutral.Reading, 0},
+		{"energy Line1ToLine2", energy.Line1ToLine2.Reading, 0},
+		{"energy Line1ToNeutral", energy.Line1ToNeutral.Reading, 14.5},
+		{"energy Line2ToLine3", energy.Line2ToLine3.Reading, 62.25},
+		{"energy Line2ToNeutral", energy.Line2ToNeutral.Reading, 3.125},
+		{"energy Line3ToLine1", energy.Line3ToLine1.Reading, 41.75},
+		{"energy Line3ToNeutral", energy.Line3ToNeutral.Reading, 6.25},
+		{"InputPowerWatts", m.InputPowerWatts.Reading, 880},
+		{"EnergykWh", m.EnergykWh.Reading, 1500.25},
 	} {
 		if tc.got == nil || *tc.got != tc.want {
 			t.Errorf("%s: expected %g", tc.key, tc.want)
 		}
+	}
+	if power.Line1ToNeutral.DataSourceURI != "/redfish/v1/Chassis/rack/Sensors/input-power-l1n" ||
+		energy.Line1ToNeutral.DataSourceURI != "/redfish/v1/Chassis/rack/Sensors/input-energy-l1n" ||
+		power.Line2ToLine3.Reading != nil || power.Line2ToNeutral.Reading != nil ||
+		power.Line3ToLine1.Reading != nil || power.Line3ToNeutral.Reading != nil {
+		t.Error("unexpected phase power or energy excerpt")
 	}
 	if c.Line1.DataSourceURI != "/redfish/v1/Chassis/rack/Sensors/input-l1" ||
 		c.Line2.Reading != nil || c.Line3.Reading != nil || c.Neutral.Reading != nil || v.Line2ToNeutral.Reading != nil {

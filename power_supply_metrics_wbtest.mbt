@@ -221,6 +221,44 @@ test "PSU input phase readings preserve group, conductor and excerpt availabilit
 }
 
 ///|
+test "input phase power and energy preserve the reported pairs and excerpt states" {
+  let uri = "/redfish/v1/Chassis/demo/PowerSubsystem/PowerSupplies/A/Metrics"
+  let metrics = parse_resource(uri, {
+    "InputPowerWatts": { "Reading": 700 },
+    "EnergykWh": { "Reading": 1200 },
+    "RailPowerWatts": [{ "Reading": 31 }],
+    "PolyPhasePowerWatts": {
+      "Line1ToLine2": { "Reading": 0, "DataSourceUri": "/redfish/v1/Chassis/demo/Sensors/W12" },
+      "Line1ToNeutral": null,
+      "Line2ToNeutral": {},
+    },
+    "PolyPhaseEnergykWh": {
+      "Line1ToLine2": { "Reading": 11.25 },
+      "Line1ToNeutral": { "Reading": null, "LifetimeReading": 23 },
+      "Line2ToNeutral": { "Reading": 0 },
+    },
+  }).power_supply_metrics()
+  guard metrics.polyphase_power_watts() is Value(power) &&
+    metrics.polyphase_energy_kwh() is Value(energy) else { fail("expected both saved groups") }
+  guard power.line1_to_line2 is Value(watts) && energy.line1_to_line2 is Value(kwh) &&
+    power.line2_to_neutral is Value(empty) && energy.line1_to_neutral is Value(unread) &&
+    energy.line2_to_neutral is Value(zero) else { fail("expected the named excerpts") }
+  assert_true(watts.reading is Value(0.0) && kwh.reading is Value(11.25))
+  assert_true(watts.data_source_uri() is Value("/redfish/v1/Chassis/demo/Sensors/W12"))
+  assert_true(power.line1_to_neutral is Null && empty.reading is Missing)
+  assert_true(unread.reading is Null && zero.reading is Value(0.0))
+  assert_true(power.line3_to_line1 is Missing && energy.line3_to_line1 is Missing)
+  let totals = parse_resource(uri, {
+    "InputPowerWatts": { "Reading": 700 }, "EnergykWh": { "Reading": 1200 },
+    "RailPowerWatts": [{ "Reading": 31 }],
+  }).power_supply_metrics()
+  assert_true(totals.polyphase_power_watts() is Missing && totals.polyphase_energy_kwh() is Missing)
+  let groups = parse_resource(uri, { "PolyPhasePowerWatts": null, "PolyPhaseEnergykWh": {} }).power_supply_metrics()
+  guard groups.polyphase_energy_kwh() is Value(declared) else { fail("expected an empty group") }
+  assert_true(groups.polyphase_power_watts() is Null && declared.line1_to_line2 is Missing)
+}
+
+///|
 test "power supply metrics reject invalid counts and selected excerpt types" {
   let uri = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/B/Metrics"
   let invalid : Array[Json] = [
