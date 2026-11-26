@@ -95,6 +95,34 @@ pub async fn StorageGroup::parent_storage_groups(
 }
 
 ///|
+async fn StorageGroup::read_endpoint_groups(
+  self : StorageGroup,
+  client : Client,
+  key : String,
+) -> TypedCollection[EndpointGroup] {
+  let paths = read_array(self.resource.json, key, value => collection_link(value))
+  client.get_objects(paths.value().unwrap_or([]), Resource::endpoint_group)
+}
+
+///|
+/// Reads the groups in the storage group's top-level ClientEndpointGroups array.
+pub async fn StorageGroup::client_endpoint_groups(
+  self : StorageGroup,
+  client : Client,
+) -> TypedCollection[EndpointGroup] {
+  self.read_endpoint_groups(client, "ClientEndpointGroups")
+}
+
+///|
+/// Reads the groups in the storage group's top-level ServerEndpointGroups array.
+pub async fn StorageGroup::server_endpoint_groups(
+  self : StorageGroup,
+  client : Client,
+) -> TypedCollection[EndpointGroup] {
+  self.read_endpoint_groups(client, "ServerEndpointGroups")
+}
+
+///|
 /// Reads the storage subsystem's declared StorageGroups collection. Successful
 /// groups retain their order and a failed member is keyed by its URI.
 pub async fn Storage::storage_groups(

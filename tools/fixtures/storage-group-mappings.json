@@ -35,6 +35,16 @@
     "/redfish/v1/Storage/array/AccessSets/B": {
       "Id": "B",
       "Name": "Batch clients",
+      "ClientEndpointGroups": [
+        { "@odata.id": "/redfish/v1/StorageServices/site/PortSets/G5" },
+        { "@odata.id": "/redfish/v1/StorageServices/site/PortSets/client-missing" },
+        { "@odata.id": "/redfish/v1/StorageServices/site/PortSets/G1" }
+      ],
+      "ServerEndpointGroups": [
+        { "@odata.id": "/redfish/v1/StorageServices/site/PortSets/G7" },
+        { "@odata.id": "/redfish/v1/StorageServices/site/PortSets/server-missing" },
+        { "@odata.id": "/redfish/v1/StorageServices/site/PortSets/G4" }
+      ],
       "Links": {
         "ClassOfService": { "@odata.id": "/redfish/v1/StorageServices/site/ClassesOfService/batch" },
         "ChildStorageGroups": [
@@ -170,6 +180,8 @@
       "Links": { "MutuallyExclusiveEndpoints": [{ "@odata.id": "/redfish/v1/StorageServices/site/Endpoints/peer" }] }
     },
     "/redfish/v1/StorageServices/site/Endpoints/E2": { "Id": "E2", "Name": "Fabric port two", "EndpointProtocol": "SAS" },
+    "/redfish/v1/StorageServices/site/PortSets/G5": { "Id": "G5", "Name": "Set five", "GroupType": "Client" },
+    "/redfish/v1/StorageServices/site/PortSets/G4": { "Id": "G4", "Name": "Set four" },
     "/redfish/v1/StorageServices/site/PortSets/G1": { "Id": "G1", "Name": "Set one", "GroupType": "Initiator" },
     "/redfish/v1/StorageServices/site/Checkpoints": {
       "Members": [

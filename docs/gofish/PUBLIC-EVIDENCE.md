@@ -3803,6 +3803,23 @@ moon test storage_service_inventory_wbtest.mbt --frozen --target native --deny-w
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageServiceEndpoints$' .
 ```
 
+## Storage group client and server endpoint groups
+
+Storage group B in the [saved inventory](../../tools/fixtures/storage-group-mappings.json)
+declares G5, a missing client group and G1 in `ClientEndpointGroups`. Its
+`ServerEndpointGroups` array declares G7, a different missing group and G4.
+GoFish v0.27.0 and MoonRedfish return the two readable groups on each side in
+order and one 404 at that side's missing URI. Each call reads only its three
+declared groups. G7 also declares endpoints and a connection. Both remain
+unread. G4 omits `GroupType`. MoonRedfish returns `Missing` and GoFish returns
+its empty-string default. Missing, null and empty declarations make no member
+reads in either client.
+
+```sh
+moon test storage_group_endpoint_groups_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageGroupEndpointGroups$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

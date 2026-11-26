@@ -571,6 +571,16 @@ declared order and `failures` for individual URIs that could not be read.
 返回可读组，并单列失败 URI。成员未声明反向关系时，SDK 不会从另一组推断。
 [存储组层级对照](gofish/PUBLIC-EVIDENCE.md#declared-storage-group-hierarchy)
 
+Use `group.client_endpoint_groups(client)` and `group.server_endpoint_groups(client)`
+to inventory the endpoint groups declared on each side of a storage group. Each call
+reads its own top-level array in order and reports failures by URI. The returned
+`EndpointGroup.group_type` comes from the member record and can be missing on
+either side. Reading the groups stops before their member endpoints.
+
+存储组的客户端和服务端端点组分别按各自的顶层数组读取。可读组和失败 URI 同时返回；
+组自身未报告角色时保留缺失状态。缺失、null 或空数组均不触发成员读取。
+[两侧声明与逐项失败对照](gofish/PUBLIC-EVIDENCE.md#storage-group-client-and-server-endpoint-groups)
+
 Inspect `group.class_of_service_uri()` for the group's own `Links.ClassOfService`
 declaration. `group.class_of_service(client)` reads that class's identity and
 version in one hop. Missing and null declarations remain distinct. A failed

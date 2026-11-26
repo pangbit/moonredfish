@@ -453,6 +453,67 @@ func TestStorageGroupClassOfService(t *testing.T) {
 	}
 }
 
+func TestStorageGroupEndpointGroups(t *testing.T) {
+	const owner = "/redfish/v1/Storage/array/AccessSets/B"
+	const base = "/redfish/v1/StorageServices/site/PortSets/"
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
+	for uri, body := range readStorageGroupArchive(t) {
+		f.routes[uri] = driveVolumeReply(http.StatusOK, string(body))
+	}
+	for _, id := range []string{"client-missing", "server-missing"} {
+		f.routes[base+id] = driveVolumeReply(http.StatusNotFound, "{}")
+	}
+	group, err := schemas.GetStorageGroup(f, owner)
+	if err != nil || !slices.Equal(f.calls, []string{owner}) {
+		t.Fatalf("reading storage group: %v, GETs %v", err, f.calls)
+	}
+	for _, tc := range []struct {
+		side                 string
+		read                 func() ([]*schemas.EndpointGroup, error)
+		first, missing, last string
+		firstType, lastType  schemas.GroupType
+	}{
+		{"client", group.ClientEndpointGroups, "G5", "client-missing", "G1", schemas.ClientGroupType, schemas.InitiatorGroupType},
+		{"server", group.ServerEndpointGroups, "G7", "server-missing", "G4", schemas.TargetGroupType, ""},
+	} {
+		t.Run(tc.side, func(t *testing.T) {
+			f.calls = nil
+			groups, err := tc.read()
+			var partial *schemas.CollectionError
+			if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[base+tc.missing]) != http.StatusNotFound {
+				t.Fatalf("expected one 404 at %s, got %v", tc.missing, err)
+			}
+			if len(groups) != 2 || groups[0].ID != tc.first || groups[0].GroupType != tc.firstType ||
+				groups[1].ID != tc.last || groups[1].GroupType != tc.lastType {
+				t.Fatal("unexpected endpoint group identities, order or reported types")
+			}
+			want := []string{base + tc.first, base + tc.missing, base + tc.last}
+			slices.Sort(want)
+			slices.Sort(f.calls)
+			if !slices.Equal(f.calls, want) {
+				t.Fatalf("GETs %v, want %v", f.calls, want)
+			}
+		})
+	}
+	f.calls = nil
+	for _, body := range []string{
+		`{"Links":{"ClientEndpointGroups":[{"@odata.id":"/redfish/v1/EndpointGroups/G5"}],"ServerEndpointGroups":[{"@odata.id":"/redfish/v1/EndpointGroups/G7"}]}}`,
+		`{"ClientEndpointGroups":null,"ServerEndpointGroups":[]}`,
+		`{"ClientEndpointGroups":[],"ServerEndpointGroups":null}`,
+	} {
+		var other schemas.StorageGroup
+		if err := json.Unmarshal([]byte(body), &other); err != nil {
+			t.Fatal(err)
+		}
+		other.SetClient(f)
+		for _, read := range []func() ([]*schemas.EndpointGroup, error){other.ClientEndpointGroups, other.ServerEndpointGroups} {
+			if groups, err := read(); err != nil || groups != nil || len(f.calls) != 0 {
+				t.Fatalf("undeclared members: %v, %v, GETs %v", groups, err, f.calls)
+			}
+		}
+	}
+}
+
 func TestStorageGroupHierarchy(t *testing.T) {
 	const base = "/redfish/v1/Storage/array/AccessSets/"
 	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
