@@ -146,6 +146,45 @@ async test "an absent network port collection never falls back to the other link
 }
 
 ///|
+test "legacy port keeps configured technology and negotiated flow control independent" {
+  let uri = "/redfish/v1/Chassis/rack/NetworkAdapters/A/NetworkPorts/1"
+  let port = parse_resource(uri, {
+    "ActiveLinkTechnology": "FutureLink",
+    "SupportedLinkCapabilities": [{ "LinkNetworkTechnology": "Ethernet" }],
+    "FlowControlConfiguration": "FutureSetting",
+    "FlowControlStatus": "FutureResult",
+  }).network_port()
+  assert_true(port.active_link_technology() is Value("FutureLink"))
+  assert_true(port.flow_control_configuration() is Value("FutureSetting"))
+  assert_true(port.flow_control_status() is Value("FutureResult"))
+}
+
+///|
+test "legacy port preserves absent, null and explicitly disabled flow reports" {
+  let uri = "/redfish/v1/Chassis/rack/NetworkAdapters/A/NetworkPorts/1"
+  let omitted = parse_resource(uri, {
+    "LinkStatus": "Up",
+    "CurrentLinkSpeedMbps": 1000,
+    "SupportedLinkCapabilities": [{ "LinkNetworkTechnology": "Ethernet" }],
+    "AssociatedNetworkAddresses": ["02:00:00:00:00:01"],
+  }).network_port()
+  assert_true(omitted.active_link_technology() is Missing)
+  assert_true(omitted.flow_control_configuration() is Missing)
+  assert_true(omitted.flow_control_status() is Missing)
+  let cleared = parse_resource(uri, {
+    "ActiveLinkTechnology": null,
+    "FlowControlConfiguration": null,
+    "FlowControlStatus": null,
+  }).network_port()
+  assert_true(cleared.active_link_technology() is Null)
+  assert_true(cleared.flow_control_configuration() is Null)
+  assert_true(cleared.flow_control_status() is Null)
+  let configured = parse_resource(uri, { "FlowControlConfiguration": "None" }).network_port()
+  assert_true(configured.flow_control_configuration() is Value("None"))
+  assert_true(configured.flow_control_status() is Missing)
+}
+
+///|
 test "legacy port status and address lists retain explicit null and empty values" {
   let uri = "/redfish/v1/Chassis/shelf/NetworkAdapters/A/LegacySockets/1"
   let cleared = parse_resource(uri, {

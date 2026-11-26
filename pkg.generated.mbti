@@ -1976,6 +1976,9 @@ pub struct NetworkPort {
   status : Field[Health]
   associated_network_addresses : Field[Array[Field[String]]]
 }
+pub fn NetworkPort::active_link_technology(Self) -> Field[String] raise RedfishError
+pub fn NetworkPort::flow_control_configuration(Self) -> Field[String] raise RedfishError
+pub fn NetworkPort::flow_control_status(Self) -> Field[String] raise RedfishError
 pub fn NetworkPort::max_frame_size_bytes(Self) -> Field[Int64] raise RedfishError
 pub fn NetworkPort::signal_detected(Self) -> Field[Bool] raise RedfishError
 pub fn NetworkPort::supported_link_capabilities(Self) -> Field[Array[Field[NetworkPortLinkCapability]]] raise RedfishError

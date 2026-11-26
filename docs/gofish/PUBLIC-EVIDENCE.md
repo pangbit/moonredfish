@@ -4207,6 +4207,16 @@ moon test endpoint_connected_entities_wbtest.mbt --frozen --target native --deny
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestEndpointConnectedEntities$' .
 ```
 
+## Legacy port link technology and flow control
+
+[DMTF NetworkPort v1.4.3](https://redfish.dmtf.org/schemas/v1/NetworkPort.v1_4_3.json) defines `ActiveLinkTechnology` as the configured technology and distinguishes the local IEEE 802.3x setting from the negotiated Ethernet behavior. The [saved P1](../../tools/fixtures/dimm-processors.json) reports Ethernet, local `TX_RX` and negotiated `RX`. P9 lists Ethernet and Fibre Channel capabilities, omits its configured technology, reports local `FuturePause` and has a null negotiated result. GoFish v0.27.0 preserves the future string and returns an empty string for the omitted and null fields. The [packaged example](../../examples/port_speeds/main.mbt) displays those two cases separately.
+
+```sh
+moon test network_port_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestNetworkAdapterPortCollections$' .
+moon run examples/port_speeds --frozen --target native -- tools/fixtures/dimm-processors.json /redfish/v1/Chassis/enclosure/NetworkAdapters/basic
+```
+
 ## Port frame size and signal detection
 
 GoFish v0.27.0 identifies DMTF [NetworkPort v1.4.3](https://redfish.dmtf.org/schemas/v1/NetworkPort.v1_4_3.json) and [Port v1.18.0](https://redfish.dmtf.org/schemas/v1/Port.v1_18_0.json). Both report the port's supported maximum frame size. On NetworkPort, signal detection concerns enough signal on enough lanes to establish a link. On Port, it concerns a signal appropriate for the link technology.

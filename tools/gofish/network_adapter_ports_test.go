@@ -31,6 +31,13 @@ func TestNetworkAdapterPortCollections(t *testing.T) {
 		rows[1].CurrentLinkSpeedMbps == nil || *rows[1].CurrentLinkSpeedMbps != 1000 {
 		t.Fatalf("unexpected legacy port inventory: %+v", rows)
 	}
+	if rows[0].ActiveLinkTechnology != "" || rows[0].FlowControlConfiguration != "FuturePause" || rows[0].FlowControlStatus != "" {
+		t.Fatal("unexpected technology or flow control defaults on P9")
+	}
+	if rows[1].ActiveLinkTechnology != schemas.EthernetLinkNetworkTechnology ||
+		rows[1].FlowControlConfiguration != schemas.TXRXFlowControl || rows[1].FlowControlStatus != schemas.RXFlowControl {
+		t.Fatal("unexpected configured technology, local setting or negotiated flow control on P1")
+	}
 	if rows[0].MaxFrameSize == nil || *rows[0].MaxFrameSize != 9216 || !rows[0].SignalDetected ||
 		rows[1].MaxFrameSize != nil || rows[1].SignalDetected {
 		t.Fatal("unexpected legacy frame size or signal report")

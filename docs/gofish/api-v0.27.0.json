@@ -1518,6 +1518,11 @@
       "summary": "PUBLIC-EVIDENCE.md#port-frame-size-and-signal-detection",
       "review": "../INVENTORY.md",
       "scope": "Maximum frame size and signal detection on legacy NetworkPort and modern Port records"
+    },
+    "readonly-300": {
+      "summary": "PUBLIC-EVIDENCE.md#legacy-port-link-technology-and-flow-control",
+      "review": "../INVENTORY.md",
+      "scope": "Configured technology, local flow control setting and negotiated flow control on legacy NetworkPort records"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1543,8 +1548,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9306,
-      "P": 2274
+      "U": 9303,
+      "P": 2277
     }
   },
   "files": [
@@ -8512,15 +8517,15 @@
       {"kind": "type", "name": "NetDevFuncMinBWAlloc", "signature": "struct", "line": 247, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetDevFuncMinBWAlloc.MinBWAllocPercent", "signature": "*int `json:\",omitempty\"`", "line": 251, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "NetworkPort", "signature": "struct", "line": 67, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkPort (selected legacy port inventory)", "evidence": "readonly-294"},
-      {"kind": "field", "name": "NetworkPort.ActiveLinkTechnology", "signature": "LinkNetworkTechnology", "line": 71, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NetworkPort.ActiveLinkTechnology", "signature": "LinkNetworkTechnology", "line": 71, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkPort::active_link_technology", "evidence": "readonly-300"},
       {"kind": "field", "name": "NetworkPort.AssociatedNetworkAddresses", "signature": "[]string", "line": 77, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkPort.associated_network_addresses", "evidence": "readonly-295"},
       {"kind": "field", "name": "NetworkPort.CurrentLinkSpeedMbps", "signature": "*int `json:\",omitempty\"`", "line": 82, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkPort.current_link_speed_mbps", "evidence": "readonly-294"},
       {"kind": "field", "name": "NetworkPort.EEEEnabled", "signature": "bool", "line": 85, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "embed", "name": "NetworkPort.Entity", "signature": "Entity", "line": 68, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "NetworkPort.FCFabricName", "signature": "string", "line": 89, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkPort.FCPortConnectionType", "signature": "NetworkPortConnectionType", "line": 93, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkPort.FlowControlConfiguration", "signature": "FlowControl", "line": 96, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkPort.FlowControlStatus", "signature": "FlowControl", "line": 99, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NetworkPort.FlowControlConfiguration", "signature": "FlowControl", "line": 96, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkPort::flow_control_configuration", "evidence": "readonly-300"},
+      {"kind": "field", "name": "NetworkPort.FlowControlStatus", "signature": "FlowControl", "line": 99, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkPort::flow_control_status", "evidence": "readonly-300"},
       {"kind": "field", "name": "NetworkPort.LinkStatus", "signature": "NetworkPortLinkStatus", "line": 102, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkPort.link_status", "evidence": "readonly-294"},
       {"kind": "field", "name": "NetworkPort.MaxFrameSize", "signature": "*int `json:\",omitempty\"`", "line": 106, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkPort::max_frame_size_bytes", "evidence": "readonly-299"},
       {"kind": "field", "name": "NetworkPort.NetDevFuncMaxBWAlloc", "signature": "[]NetDevFuncMaxBWAlloc", "line": 109, "state": "U", "acceptance": "A-API,A-DATA"},

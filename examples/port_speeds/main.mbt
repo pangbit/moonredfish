@@ -73,6 +73,9 @@ async fn main {
     println(
       "  MaxFrameSize (bytes)=\{text(port.max_frame_size_bytes())} | SignalDetected=\{text(port.signal_detected())}",
     )
+    println(
+      "  configured link technology=\{reported_string(port.active_link_technology())} | configured flow control=\{reported_string(port.flow_control_configuration())} | negotiated flow control=\{reported_string(port.flow_control_status())}",
+    )
     print_capabilities(port.supported_link_capabilities(), row => {
       "technology=\{text(row.link_network_technology)} | capable Mbps=\{speeds(row.capable_link_speed_mbps)}"
     })

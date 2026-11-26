@@ -2944,6 +2944,8 @@ The example prints the member URI and resource `Id` alongside the hardware-defin
 
 On both `NetworkPort` and `Port`, `max_frame_size_bytes()` reads the reported frame limit and `signal_detected()` reads the port’s signal report. The saved legacy P9 reports a 9216-byte maximum and a detected signal while its link is down. For the interface MTU, read `EthernetInterface.mtu_size_bytes` on the interface itself. [Frame and signal comparison](gofish/PUBLIC-EVIDENCE.md#port-frame-size-and-signal-detection)
 
+For a legacy `NetworkPort`, `active_link_technology()` reads the configured technology. `flow_control_configuration()` reads the local IEEE 802.3x setting and `flow_control_status()` reads the Ethernet behavior negotiated with the partner. Legacy P1 reports `TX_RX` locally and `RX` as the negotiated result. [Legacy flow control comparison](gofish/PUBLIC-EVIDENCE.md#legacy-port-link-technology-and-flow-control)
+
 Run the [offline port speed example](../examples/port_speeds/main.mbt) with the saved dual-collection adapter.
 
 ```sh

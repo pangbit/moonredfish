@@ -42,6 +42,30 @@ pub fn Resource::network_port(
 }
 
 ///|
+/// Reads the configured link technology reported by this legacy port.
+pub fn NetworkPort::active_link_technology(
+  self : NetworkPort,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "ActiveLinkTechnology", string_value)
+}
+
+///|
+/// Reads this port's local IEEE 802.3x flow control setting.
+pub fn NetworkPort::flow_control_configuration(
+  self : NetworkPort,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "FlowControlConfiguration", string_value)
+}
+
+///|
+/// Reads the Ethernet flow control behavior this port reports negotiating with its partner.
+pub fn NetworkPort::flow_control_status(
+  self : NetworkPort,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "FlowControlStatus", string_value)
+}
+
+///|
 /// Reads this port's reported maximum frame size in bytes.
 pub fn NetworkPort::max_frame_size_bytes(
   self : NetworkPort,
