@@ -78,7 +78,7 @@ pub struct PolyphasePairReadings {
 
 ///|
 fn parse_polyphase_pairs(phases : Json) -> PolyphasePairReadings raise RedfishError {
-  let pairs = parse_supply_phase_excerpts(phases, parse_sensorreading)
+  let pairs = parse_phase_excerpts(phases, parse_sensorreading)
   {
     line1_to_line2: pairs.line1_to_line2,
     line1_to_neutral: pairs.line1_to_neutral,
@@ -106,99 +106,53 @@ pub fn PowerSupplyMetrics::polyphase_energy_kwh(
 }
 
 ///|
-/// A power reading in watts and the separately reported apparent power in VA.
-pub struct PowerSupplyPowerExcerpt {
-  sensor : SensorReading
-  apparent_va : Field[Double]
-}
+/// Power excerpt returned by the power supply metrics API.
+pub type PowerSupplyPowerExcerpt = SensorPowerExcerpt
 
 ///|
-/// An energy reading in kWh and the sensor's lifetime accumulation in kWh.
-pub struct PowerSupplyEnergyExcerpt {
-  sensor : SensorReading
-  lifetime_kwh : Field[Double]
-}
-
-///|
-/// Input measurements keyed by the two conductors named in the metrics record.
-pub struct PolyphaseExcerpts[T] {
-  line1_to_line2 : Field[T]
-  line1_to_neutral : Field[T]
-  line2_to_line3 : Field[T]
-  line2_to_neutral : Field[T]
-  line3_to_line1 : Field[T]
-  line3_to_neutral : Field[T]
-}
-
-///|
-fn parse_supply_power_excerpt(json : Json) -> PowerSupplyPowerExcerpt raise RedfishError {
-  { sensor: parse_sensorreading(json), apparent_va: read_field(json, "ApparentVA", number_value) }
-}
-
-///|
-fn parse_supply_energy_excerpt(json : Json) -> PowerSupplyEnergyExcerpt raise RedfishError {
-  { sensor: parse_sensorreading(json), lifetime_kwh: read_field(json, "LifetimeReading", number_value) }
-}
-
-///|
-fn[T] parse_supply_phase_excerpts(
-  phases : Json,
-  decode : (Json) -> T raise RedfishError,
-) -> PolyphaseExcerpts[T] raise RedfishError {
-  {
-    line1_to_line2: read_field(phases, "Line1ToLine2", decode),
-    line1_to_neutral: read_field(phases, "Line1ToNeutral", decode),
-    line2_to_line3: read_field(phases, "Line2ToLine3", decode),
-    line2_to_neutral: read_field(phases, "Line2ToNeutral", decode),
-    line3_to_line1: read_field(phases, "Line3ToLine1", decode),
-    line3_to_neutral: read_field(phases, "Line3ToNeutral", decode),
-  }
-}
+/// Energy excerpt returned by the power supply metrics API.
+pub type PowerSupplyEnergyExcerpt = SensorEnergykWhExcerpt
 
 ///|
 pub fn PowerSupplyMetrics::input_power_excerpt(
   self : PowerSupplyMetrics,
 ) -> Field[PowerSupplyPowerExcerpt] raise RedfishError {
-  read_field(self.resource.json, "InputPowerWatts", parse_supply_power_excerpt)
+  read_field(self.resource.json, "InputPowerWatts", parse_power_sensor_excerpt)
 }
 
 ///|
 pub fn PowerSupplyMetrics::output_power_excerpt(
   self : PowerSupplyMetrics,
 ) -> Field[PowerSupplyPowerExcerpt] raise RedfishError {
-  read_field(self.resource.json, "OutputPowerWatts", parse_supply_power_excerpt)
+  read_field(self.resource.json, "OutputPowerWatts", parse_power_sensor_excerpt)
 }
 
 ///|
 pub fn PowerSupplyMetrics::output_rail_power_excerpts(
   self : PowerSupplyMetrics,
 ) -> Field[Array[Field[PowerSupplyPowerExcerpt]]] raise RedfishError {
-  read_nullable_items(self.resource.json, "RailPowerWatts", parse_supply_power_excerpt)
+  read_nullable_items(self.resource.json, "RailPowerWatts", parse_power_sensor_excerpt)
 }
 
 ///|
 pub fn PowerSupplyMetrics::total_energy_excerpt(
   self : PowerSupplyMetrics,
 ) -> Field[PowerSupplyEnergyExcerpt] raise RedfishError {
-  read_field(self.resource.json, "EnergykWh", parse_supply_energy_excerpt)
+  read_field(self.resource.json, "EnergykWh", parse_energy_sensor_excerpt)
 }
 
 ///|
 pub fn PowerSupplyMetrics::input_phase_power_excerpts(
   self : PowerSupplyMetrics,
 ) -> Field[PolyphaseExcerpts[PowerSupplyPowerExcerpt]] raise RedfishError {
-  read_field(self.resource.json, "PolyPhasePowerWatts", phases =>
-    parse_supply_phase_excerpts(phases, parse_supply_power_excerpt),
-  )
+  read_phase_power_watts(self.resource.json)
 }
 
 ///|
 pub fn PowerSupplyMetrics::input_phase_energy_excerpts(
   self : PowerSupplyMetrics,
 ) -> Field[PolyphaseExcerpts[PowerSupplyEnergyExcerpt]] raise RedfishError {
-  read_field(self.resource.json, "PolyPhaseEnergykWh", phases =>
-    parse_supply_phase_excerpts(phases, parse_supply_energy_excerpt),
-  )
+  read_phase_energy_kwh(self.resource.json)
 }
 
 ///|

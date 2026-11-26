@@ -43,3 +43,67 @@ fn read_polyphase_voltage_volts(
     line3_to_neutral: read_field(phases, "Line3ToNeutral", parse_sensorreading),
   })
 }
+
+///|
+/// A power reading in watts and the separately reported apparent power in VA.
+pub struct SensorPowerExcerpt {
+  sensor : SensorReading
+  apparent_va : Field[Double]
+}
+
+///|
+/// An energy reading in kWh and the sensor's lifetime accumulation in kWh.
+pub struct SensorEnergykWhExcerpt {
+  sensor : SensorReading
+  lifetime_kwh : Field[Double]
+}
+
+///|
+/// Measurements keyed by the conductor pair declared by the resource.
+pub struct PolyphaseExcerpts[T] {
+  line1_to_line2 : Field[T]
+  line1_to_neutral : Field[T]
+  line2_to_line3 : Field[T]
+  line2_to_neutral : Field[T]
+  line3_to_line1 : Field[T]
+  line3_to_neutral : Field[T]
+}
+
+///|
+fn parse_power_sensor_excerpt(json : Json) -> SensorPowerExcerpt raise RedfishError {
+  { sensor: parse_sensorreading(json), apparent_va: read_field(json, "ApparentVA", number_value) }
+}
+
+///|
+fn parse_energy_sensor_excerpt(json : Json) -> SensorEnergykWhExcerpt raise RedfishError {
+  { sensor: parse_sensorreading(json), lifetime_kwh: read_field(json, "LifetimeReading", number_value) }
+}
+
+///|
+fn[T] parse_phase_excerpts(
+  phases : Json,
+  decode : (Json) -> T raise RedfishError,
+) -> PolyphaseExcerpts[T] raise RedfishError {
+  {
+    line1_to_line2: read_field(phases, "Line1ToLine2", decode),
+    line1_to_neutral: read_field(phases, "Line1ToNeutral", decode),
+    line2_to_line3: read_field(phases, "Line2ToLine3", decode),
+    line2_to_neutral: read_field(phases, "Line2ToNeutral", decode),
+    line3_to_line1: read_field(phases, "Line3ToLine1", decode),
+    line3_to_neutral: read_field(phases, "Line3ToNeutral", decode),
+  }
+}
+
+///|
+fn read_phase_power_watts(
+  json : Json,
+) -> Field[PolyphaseExcerpts[SensorPowerExcerpt]] raise RedfishError {
+  read_field(json, "PolyPhasePowerWatts", phases => parse_phase_excerpts(phases, parse_power_sensor_excerpt))
+}
+
+///|
+fn read_phase_energy_kwh(
+  json : Json,
+) -> Field[PolyphaseExcerpts[SensorEnergykWhExcerpt]] raise RedfishError {
+  read_field(json, "PolyPhaseEnergykWh", phases => parse_phase_excerpts(phases, parse_energy_sensor_excerpt))
+}

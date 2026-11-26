@@ -41,3 +41,19 @@ pub fn Circuit::polyphase_voltage_volts(
 ) -> Field[PolyphaseVoltageReadings] raise RedfishError {
   read_polyphase_voltage_volts(self.resource.json)
 }
+
+///|
+/// Reported watts and optional apparent VA for each circuit conductor pair.
+pub fn Circuit::polyphase_power_watts(
+  self : Circuit,
+) -> Field[PolyphaseExcerpts[SensorPowerExcerpt]] raise RedfishError {
+  read_phase_power_watts(self.resource.json)
+}
+
+///|
+/// Reported period and lifetime energy in kWh for each circuit conductor pair.
+pub fn Circuit::polyphase_energy_kwh(
+  self : Circuit,
+) -> Field[PolyphaseExcerpts[SensorEnergykWhExcerpt]] raise RedfishError {
+  read_phase_energy_kwh(self.resource.json)
+}

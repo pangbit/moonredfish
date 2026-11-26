@@ -86,6 +86,36 @@ test "circuit phase groups preserve missing, null and empty excerpts independent
 }
 
 ///|
+test "circuit power and energy excerpts stay at their reported conductor pairs" {
+  let path = "/redfish/v1/PowerEquipment/RackPDUs/R1/Mains/A"
+  let circuit = parse_resource(path, {
+    "PowerWatts": { "Reading": 475 },
+    "EnergykWh": { "Reading": 121.75 },
+    "PolyPhasePowerWatts": { "Line1ToLine2": { "Reading": 0, "ApparentVA": 1.5 }, "Line1ToNeutral": null },
+    "PolyPhaseEnergykWh": {
+      "Line1ToNeutral": { "Reading": null, "LifetimeReading": 18.75 },
+      "Line1ToLine2": {},
+    },
+  }).circuit()
+  guard circuit.polyphase_power_watts() is Value(p) && circuit.polyphase_energy_kwh() is Value(e) &&
+    p.line1_to_line2 is Value(w) && e.line1_to_line2 is Value(empty) &&
+    e.line1_to_neutral is Value(kwh) else { fail("expected the declared pairs") }
+  assert_true(w.sensor.reading is Value(0.0) && w.apparent_va is Value(1.5))
+  assert_true(p.line1_to_neutral is Null && p.line2_to_line3 is Missing)
+  assert_true(empty.sensor.reading is Missing && empty.lifetime_kwh is Missing)
+  assert_true(kwh.sensor.reading is Null && kwh.lifetime_kwh is Value(18.75))
+  let scalar = circuit.measurements()
+  guard scalar.power_watts is Value(total_w) && scalar.energy_kwh is Value(total_kwh) else {
+    fail("expected the reported circuit totals")
+  }
+  assert_true(total_w.reading is Value(475.0) && total_kwh.reading is Value(121.75))
+  let absent = parse_resource(path, {
+    "PowerWatts": { "Reading": 475 }, "EnergykWh": { "Reading": 121.75 }, "PolyPhasePowerWatts": null,
+  }).circuit()
+  assert_true(absent.polyphase_power_watts() is Null && absent.polyphase_energy_kwh() is Missing)
+}
+
+///|
 test "missing circuit readings are not filled by ratings or polyphase summaries" {
   let path = "/redfish/v1/PowerEquipment/site/Rack/B/Inputs/A"
   let circuit = parse_resource(path, {

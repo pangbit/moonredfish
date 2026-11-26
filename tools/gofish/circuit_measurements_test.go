@@ -16,6 +16,7 @@ func TestCircuitPhaseReadings(t *testing.T) {
 		t.Fatalf("saved circuit: %v", err)
 	}
 	amps, volts := c.PolyPhaseCurrentAmps, c.PolyPhaseVoltage
+	power, energy := c.PolyPhasePowerWatts, c.PolyPhaseEnergykWh
 	for _, tc := range []struct {
 		key  string
 		got  *float64
@@ -27,6 +28,19 @@ func TestCircuitPhaseReadings(t *testing.T) {
 		{"Line1ToNeutral", volts.Line1ToNeutral.Reading, 229.5},
 		{"Line2ToLine3", volts.Line2ToLine3.Reading, 398.5},
 		{"Line3ToLine1", volts.Line3ToLine1.Reading, 399.75},
+		{"Line1ToLine2 W", power.Line1ToLine2.Reading, 81.25},
+		{"Line1ToLine2 VA", power.Line1ToLine2.ApparentVA, 92.5},
+		{"Line1ToNeutral W", power.Line1ToNeutral.Reading, 0},
+		{"Line1ToNeutral VA", power.Line1ToNeutral.ApparentVA, 0.5},
+		{"Line3ToNeutral VA", power.Line3ToNeutral.ApparentVA, 13.5},
+		{"Line1ToLine2 kWh", energy.Line1ToLine2.Reading, 0},
+		{"Line1ToLine2 lifetime kWh", energy.Line1ToLine2.LifetimeReading, 640.75},
+		{"Line1ToNeutral kWh", energy.Line1ToNeutral.Reading, 2.75},
+		{"Line2ToLine3 kWh", energy.Line2ToLine3.Reading, 9.5},
+		{"Line2ToNeutral kWh", energy.Line2ToNeutral.Reading, 1.25},
+		{"Line3ToNeutral lifetime kWh", energy.Line3ToNeutral.LifetimeReading, 0},
+		{"PowerWatts", c.PowerWatts.Reading, 475},
+		{"EnergykWh", c.EnergykWh.Reading, 121.75},
 	} {
 		if tc.got == nil || *tc.got != tc.want {
 			t.Errorf("%s: expected %g", tc.key, tc.want)
@@ -35,6 +49,16 @@ func TestCircuitPhaseReadings(t *testing.T) {
 	if amps.Line1.Reading != nil || amps.Line3.Reading != nil || volts.Line2ToNeutral.Reading != nil ||
 		volts.Line3ToNeutral.Reading != nil || c.CurrentAmps.Reading != nil || c.Voltage.Reading != nil {
 		t.Error("unexpected reading for an unavailable measurement")
+	}
+	if power.Line2ToLine3.Reading != nil || power.Line2ToNeutral.Reading != nil ||
+		power.Line3ToLine1.Reading != nil || power.Line3ToNeutral.Reading != nil ||
+		energy.Line1ToNeutral.LifetimeReading != nil || energy.Line3ToLine1.Reading != nil ||
+		energy.Line3ToNeutral.Reading != nil {
+		t.Error("unexpected value for an unavailable power or energy reading")
+	}
+	if power.Line1ToLine2.DataSourceURI != "/redfish/v1/Chassis/rack/Sensors/circuit-a-w12" ||
+		energy.Line1ToLine2.DataSourceURI != "/redfish/v1/Chassis/rack/Sensors/circuit-a-kwh12" {
+		t.Error("unexpected power or energy sensor source")
 	}
 	if amps.Line2.DataSourceURI != "/redfish/v1/Chassis/rack/Sensors/circuit-a-line2" ||
 		volts.Line1ToLine2.DataSourceURI != "/redfish/v1/Chassis/rack/Sensors/circuit-a-v12" ||

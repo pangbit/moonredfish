@@ -662,7 +662,7 @@
     "readonly-128": {
       "summary": "PUBLIC-EVIDENCE.md#reported-circuit-measurements",
       "review": "../INVENTORY.md",
-      "scope": "Reported scalar circuit measurements, current by conductor and voltage by conductor pair from the saved circuit."
+      "scope": "Reported scalar circuit measurements, current by conductor, and voltage, power and energy by conductor pair from the saved circuit."
     },
     "readonly-129": {
       "summary": "PUBLIC-EVIDENCE.md#power-distribution-outlet-inventory",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9202,
-      "P": 2378
+      "U": 9200,
+      "P": 2380
     }
   },
   "files": [
@@ -3805,8 +3805,8 @@
       {"kind": "field", "name": "Circuit.PhaseWiringType", "signature": "PhaseWiringType", "line": 360, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Circuit.PlugType", "signature": "PlugType", "line": 363, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Circuit.PolyPhaseCurrentAmps", "signature": "CurrentSensors", "line": 369, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit::polyphase_current_amps", "evidence": "readonly-128"},
-      {"kind": "field", "name": "Circuit.PolyPhaseEnergykWh", "signature": "EnergySensors", "line": 375, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Circuit.PolyPhasePowerWatts", "signature": "PowerSensors", "line": 381, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Circuit.PolyPhaseEnergykWh", "signature": "EnergySensors", "line": 375, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit::polyphase_energy_kwh", "evidence": "readonly-128"},
+      {"kind": "field", "name": "Circuit.PolyPhasePowerWatts", "signature": "PowerSensors", "line": 381, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit::polyphase_power_watts", "evidence": "readonly-128"},
       {"kind": "field", "name": "Circuit.PolyPhaseVoltage", "signature": "VoltageSensors", "line": 387, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit::polyphase_voltage_volts", "evidence": "readonly-128"},
       {"kind": "field", "name": "Circuit.PowerControlLocked", "signature": "bool", "line": 393, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Circuit.PowerCycleDelaySeconds", "signature": "*float64 `json:\",omitempty\"`", "line": 397, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -11135,7 +11135,7 @@
       {"kind": "type", "name": "SensorEnergykWhExcerpt", "signature": "struct", "line": 805, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "SensorEnergykWhExcerpt.ApparentkVAh", "signature": "*float64 `json:\",omitempty\"`", "line": 812, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "SensorEnergykWhExcerpt.DataSourceURI", "signature": "string `json:\"DataSourceUri\"`", "line": 815, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "SensorEnergykWhExcerpt.LifetimeReading", "signature": "*float64 `json:\",omitempty\"`", "line": 821, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyEnergyExcerpt.lifetime_kwh", "evidence": "readonly-310"},
+      {"kind": "field", "name": "SensorEnergykWhExcerpt.LifetimeReading", "signature": "*float64 `json:\",omitempty\"`", "line": 821, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SensorEnergykWhExcerpt.lifetime_kwh", "evidence": "readonly-310"},
       {"kind": "field", "name": "SensorEnergykWhExcerpt.ReactivekVARh", "signature": "*float64 `json:\",omitempty\"`", "line": 828, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "SensorEnergykWhExcerpt.Reading", "signature": "*float64 `json:\",omitempty\"`", "line": 831, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "SensorEnergykWhExcerpt.SensorResetTime", "signature": "string", "line": 835, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -11163,7 +11163,7 @@
       {"kind": "field", "name": "SensorPowerArrayExcerpt.ReactiveVAR", "signature": "*float64 `json:\",omitempty\"`", "line": 928, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "SensorPowerArrayExcerpt.Reading", "signature": "*float64 `json:\",omitempty\"`", "line": 931, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "SensorPowerExcerpt", "signature": "struct", "line": 935, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "SensorPowerExcerpt.ApparentVA", "signature": "*float64 `json:\",omitempty\"`", "line": 940, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyPowerExcerpt.apparent_va", "evidence": "readonly-310"},
+      {"kind": "field", "name": "SensorPowerExcerpt.ApparentVA", "signature": "*float64 `json:\",omitempty\"`", "line": 940, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SensorPowerExcerpt.apparent_va", "evidence": "readonly-310"},
       {"kind": "field", "name": "SensorPowerExcerpt.DataSourceURI", "signature": "string `json:\"DataSourceUri\"`", "line": 943, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "SensorPowerExcerpt.PhaseAngleDegrees", "signature": "*float64 `json:\",omitempty\"`", "line": 950, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "SensorPowerExcerpt.PowerFactor", "signature": "*float64 `json:\",omitempty\"`", "line": 955, "state": "U", "acceptance": "A-API,A-DATA"},

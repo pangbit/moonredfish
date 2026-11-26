@@ -205,12 +205,12 @@ fn print_input_phase(
 }
 
 ///|
-fn power_excerpt_text(e : @moonredfish.PowerSupplyPowerExcerpt) -> String raise @moonredfish.RedfishError {
+fn power_excerpt_text(e : @moonredfish.SensorPowerExcerpt) -> String raise @moonredfish.RedfishError {
   "Reading (W)=\{field_text(e.sensor.reading)} | ApparentVA (VA)=\{field_text(e.apparent_va)} | DataSourceUri=\{quoted_field_text(e.sensor.data_source_uri())}"
 }
 
 ///|
-fn energy_excerpt_text(e : @moonredfish.PowerSupplyEnergyExcerpt) -> String raise @moonredfish.RedfishError {
+fn energy_excerpt_text(e : @moonredfish.SensorEnergykWhExcerpt) -> String raise @moonredfish.RedfishError {
   "Reading (kWh)=\{field_text(e.sensor.reading)} | LifetimeReading (kWh)=\{field_text(e.lifetime_kwh)} | DataSourceUri=\{quoted_field_text(e.sensor.data_source_uri())}"
 }
 
@@ -228,7 +228,7 @@ fn[T] print_electrical_excerpt(
 }
 
 ///|
-fn[T] print_input_pairs(
+fn[T] print_phase_pairs(
   key : String,
   group : @moonredfish.Field[@moonredfish.PolyphaseExcerpts[T]],
   describe : (T) -> String raise @moonredfish.RedfishError,
@@ -286,6 +286,8 @@ async fn offline_circuit_phases(path : String, uri : String) -> Unit {
   let circuit = client.get_circuit(uri)
   println("Circuit=\{circuit.resource.uri}")
   print_phase_current_and_voltage(circuit.polyphase_current_amps(), circuit.polyphase_voltage_volts())
+  print_phase_pairs("PolyPhasePowerWatts", circuit.polyphase_power_watts(), power_excerpt_text)
+  print_phase_pairs("PolyPhaseEnergykWh", circuit.polyphase_energy_kwh(), energy_excerpt_text)
 }
 
 ///|
@@ -303,8 +305,8 @@ async fn print_supply_input_phases(
   }
   println("Metrics=\{metrics.resource.uri}")
   print_phase_current_and_voltage(metrics.polyphase_current_amps(), metrics.polyphase_voltage_volts())
-  print_input_pairs("PolyPhasePowerWatts", metrics.input_phase_power_excerpts(), power_excerpt_text)
-  print_input_pairs("PolyPhaseEnergykWh", metrics.input_phase_energy_excerpts(), energy_excerpt_text)
+  print_phase_pairs("PolyPhasePowerWatts", metrics.input_phase_power_excerpts(), power_excerpt_text)
+  print_phase_pairs("PolyPhaseEnergykWh", metrics.input_phase_energy_excerpts(), energy_excerpt_text)
   print_electrical_excerpt("InputPowerWatts", metrics.input_power_excerpt(), power_excerpt_text)
   print_electrical_excerpt("OutputPowerWatts", metrics.output_power_excerpt(), power_excerpt_text)
   print_electrical_excerpt("EnergykWh", metrics.total_energy_excerpt(), energy_excerpt_text)

@@ -938,14 +938,14 @@ load and energy excerpts already present in that circuit. It makes no request,
 does not substitute nominal or rated data, and does not sum phase readings.
 Missing, null and zero remain distinct; source URIs are metadata only.
 
-`circuit.polyphase_current_amps()` reads current by conductor and `circuit.polyphase_voltage_volts()` reads voltage by conductor pair. The saved Circuit is the only resource read by this example. Each excerpt preserves its own `Reading` and `DataSourceUri`.
+`circuit.polyphase_current_amps()` reads current by conductor and `circuit.polyphase_voltage_volts()` reads voltage by conductor pair. The same six pairs are available through `circuit.polyphase_power_watts()` and `circuit.polyphase_energy_kwh()`. Each power excerpt exposes `sensor.reading` in W and independently reported `apparent_va` in VA. Each energy excerpt exposes `sensor.reading` for the current accumulation period and `lifetime_kwh` for the sensor lifetime. `circuit.measurements()` continues to expose the separately reported circuit totals. The example reads only the selected Circuit and displays its saved sensor URIs.
 
 ```sh
 moon run examples/hardware --frozen --target native -- --circuit-phases-archive \
   tools/fixtures/power-cooling-locations.json /redfish/v1/PowerEquipment/RackPDUs/R1/Mains/A
 ```
 
-电路多相电流按导体读取，电压按原导体对读取。示例只展示已保存的读数及其来源 URI。
+电路多相电流按导体读取；电压、功率及能耗按已声明的导体对读取。每对的有功功率（W）、视在功率（VA）、本周期和生命周期能耗（kWh）分别保留。示例只展示已保存的读数及其来源 URI。
 
 `circuit.measurements()` 在本地读取电路响应已自带的电压、电流、频率、功率、负载及电能摘录。
 不请求传感器、不以额定值补实测值、不合并各相读数；零、空值和未上报分别保留。

@@ -5,6 +5,22 @@
       "@odata.type": "#Circuit.v1_9_0.Circuit",
       "@odata.id": "/redfish/v1/PowerEquipment/RackPDUs/R1/Mains/A",
       "Id": "A", "CircuitType": "Mains", "PhaseWiringType": "ThreePhase5Wire",
+      "PowerWatts": { "Reading": 475, "ApparentVA": 510 },
+      "EnergykWh": { "Reading": 121.75, "LifetimeReading": 3850 },
+      "PolyPhasePowerWatts": {
+        "Line3ToNeutral": { "Reading": null, "ApparentVA": 13.5 },
+        "Line1ToNeutral": { "Reading": 0, "ApparentVA": 0.5 },
+        "Line3ToLine1": {},
+        "Line2ToLine3": null,
+        "Line1ToLine2": { "Reading": 81.25, "ApparentVA": 92.5, "DataSourceUri": "/redfish/v1/Chassis/rack/Sensors/circuit-a-w12" }
+      },
+      "PolyPhaseEnergykWh": {
+        "Line2ToNeutral": { "Reading": 1.25 },
+        "Line3ToNeutral": { "LifetimeReading": 0 },
+        "Line2ToLine3": { "Reading": 9.5 },
+        "Line1ToNeutral": { "Reading": 2.75, "LifetimeReading": null },
+        "Line1ToLine2": { "Reading": 0, "LifetimeReading": 640.75, "DataSourceUri": "/redfish/v1/Chassis/rack/Sensors/circuit-a-kwh12" }
+      },
       "PolyPhaseCurrentAmps": {
         "Neutral": { "Reading": 0 },
         "Line2": { "Reading": 7.25, "DataSourceUri": "/redfish/v1/Chassis/rack/Sensors/circuit-a-line2" },

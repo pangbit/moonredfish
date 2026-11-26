@@ -718,6 +718,8 @@ pub fn Circuit::measurements(Self) -> CircuitMeasurements raise RedfishError
 pub fn Circuit::outlet_links(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Circuit::outlets(Self, Client) -> TypedCollection[Outlet]
 pub fn Circuit::polyphase_current_amps(Self) -> Field[PolyphaseCurrentReadings] raise RedfishError
+pub fn Circuit::polyphase_energy_kwh(Self) -> Field[PolyphaseExcerpts[SensorEnergykWhExcerpt]] raise RedfishError
+pub fn Circuit::polyphase_power_watts(Self) -> Field[PolyphaseExcerpts[SensorPowerExcerpt]] raise RedfishError
 pub fn Circuit::polyphase_voltage_volts(Self) -> Field[PolyphaseVoltageReadings] raise RedfishError
 
 pub struct CircuitMeasurements {
@@ -2455,11 +2457,6 @@ pub struct PowerSupplyEfficiencyRating {
   efficiency_percent : Field[Double]
 }
 
-pub struct PowerSupplyEnergyExcerpt {
-  sensor : SensorReading
-  lifetime_kwh : Field[Double]
-}
-
 pub struct PowerSupplyMetrics {
   resource : Resource
   energy_kwh : Field[SensorReading]
@@ -2480,25 +2477,20 @@ pub struct PowerSupplyMetrics {
   temperature_celsius : Field[SensorReading]
   status : Field[Health]
 }
-pub fn PowerSupplyMetrics::input_phase_energy_excerpts(Self) -> Field[PolyphaseExcerpts[PowerSupplyEnergyExcerpt]] raise RedfishError
-pub fn PowerSupplyMetrics::input_phase_power_excerpts(Self) -> Field[PolyphaseExcerpts[PowerSupplyPowerExcerpt]] raise RedfishError
-pub fn PowerSupplyMetrics::input_power_excerpt(Self) -> Field[PowerSupplyPowerExcerpt] raise RedfishError
-pub fn PowerSupplyMetrics::output_power_excerpt(Self) -> Field[PowerSupplyPowerExcerpt] raise RedfishError
-pub fn PowerSupplyMetrics::output_rail_power_excerpts(Self) -> Field[Array[Field[PowerSupplyPowerExcerpt]]] raise RedfishError
+pub fn PowerSupplyMetrics::input_phase_energy_excerpts(Self) -> Field[PolyphaseExcerpts[SensorEnergykWhExcerpt]] raise RedfishError
+pub fn PowerSupplyMetrics::input_phase_power_excerpts(Self) -> Field[PolyphaseExcerpts[SensorPowerExcerpt]] raise RedfishError
+pub fn PowerSupplyMetrics::input_power_excerpt(Self) -> Field[SensorPowerExcerpt] raise RedfishError
+pub fn PowerSupplyMetrics::output_power_excerpt(Self) -> Field[SensorPowerExcerpt] raise RedfishError
+pub fn PowerSupplyMetrics::output_rail_power_excerpts(Self) -> Field[Array[Field[SensorPowerExcerpt]]] raise RedfishError
 pub fn PowerSupplyMetrics::polyphase_current_amps(Self) -> Field[PolyphaseCurrentReadings] raise RedfishError
 pub fn PowerSupplyMetrics::polyphase_energy_kwh(Self) -> Field[PolyphasePairReadings] raise RedfishError
 pub fn PowerSupplyMetrics::polyphase_power_watts(Self) -> Field[PolyphasePairReadings] raise RedfishError
 pub fn PowerSupplyMetrics::polyphase_voltage_volts(Self) -> Field[PolyphaseVoltageReadings] raise RedfishError
-pub fn PowerSupplyMetrics::total_energy_excerpt(Self) -> Field[PowerSupplyEnergyExcerpt] raise RedfishError
+pub fn PowerSupplyMetrics::total_energy_excerpt(Self) -> Field[SensorEnergykWhExcerpt] raise RedfishError
 
 pub struct PowerSupplyOutputRail {
   nominal_voltage : Field[Double]
   physical_context : Field[String]
-}
-
-pub struct PowerSupplyPowerExcerpt {
-  sensor : SensorReading
-  apparent_va : Field[Double]
 }
 
 pub struct PreferredApplyTime {
@@ -2810,6 +2802,18 @@ pub struct Sensor {
   status : Field[Health]
 }
 pub fn Sensor::location(Self) -> Field[ComponentLocation] raise RedfishError
+
+#alias(PowerSupplyEnergyExcerpt)
+pub struct SensorEnergykWhExcerpt {
+  sensor : SensorReading
+  lifetime_kwh : Field[Double]
+}
+
+#alias(PowerSupplyPowerExcerpt)
+pub struct SensorPowerExcerpt {
+  sensor : SensorReading
+  apparent_va : Field[Double]
+}
 
 pub struct SensorReading {
   json : @json.Json
