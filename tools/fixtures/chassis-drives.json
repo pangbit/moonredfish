@@ -1,0 +1,48 @@
+{
+  "service": "synthetic-chassis-drives",
+  "resources": {
+    "/redfish/v1/Chassis/shelf": {
+      "Id": "shelf",
+      "Drives": {
+        "@odata.id": "/redfish/v1/Chassis/shelf/Bays"
+      },
+      "Links": {
+        "Drives": [
+          {
+            "@odata.id": "/redfish/v1/Drives/L"
+          }
+        ]
+      }
+    },
+    "/redfish/v1/Chassis/shelf/Bays": {
+      "Members": [
+        {
+          "@odata.id": "/redfish/v1/Drives/B"
+        },
+        {
+          "@odata.id": "/redfish/v1/Drives/missing"
+        }
+      ],
+      "Members@odata.nextLink": "/redfish/v1/Chassis/shelf/Bays?page=2"
+    },
+    "/redfish/v1/Chassis/shelf/Bays?page=2": {
+      "Members": [
+        {
+          "@odata.id": "/redfish/v1/Drives/A"
+        }
+      ]
+    },
+    "/redfish/v1/Drives/B": {
+      "Id": "B",
+      "CapacityBytes": 8388608
+    },
+    "/redfish/v1/Drives/A": {
+      "Id": "A",
+      "CapacityBytes": 4194304
+    },
+    "/redfish/v1/Drives/L": {
+      "Id": "L",
+      "CapacityBytes": 2097152
+    }
+  }
+}

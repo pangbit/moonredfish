@@ -1203,6 +1203,11 @@
       "summary": "PUBLIC-EVIDENCE.md#embedded-storage-controller-inventory",
       "review": "../INVENTORY.md",
       "scope": "Ordered legacy StorageControllers inline inventory with member IDs, models and firmware versions"
+    },
+    "readonly-237": {
+      "summary": "PUBLIC-EVIDENCE.md#chassis-drive-discovery",
+      "review": "../INVENTORY.md",
+      "scope": "Chassis drive collection precedence and legacy member discovery with ordered partial results"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1228,8 +1233,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9461,
-      "P": 2119
+      "U": 9460,
+      "P": 2120
     }
   },
   "files": [
@@ -3234,7 +3239,7 @@
       {"kind": "method", "name": "*Chassis.Controls", "signature": "func() ([]*Control, error)", "line": 958, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Chassis.CooledBy", "signature": "func() ([]*Entity, error)", "line": 853, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Chassis.CoolingUnits", "signature": "func() ([]*CoolingUnit, error)", "line": 858, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ChassisInfo::cooling_unit_links; ChassisInfo::cooling_units", "evidence": "readonly-109"},
-      {"kind": "method", "name": "*Chassis.Drives", "signature": "func() ([]*Drive, error)", "line": 863, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Chassis.Drives", "signature": "func() ([]*Drive, error)", "line": 863, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ChassisInfo::drives", "evidence": "readonly-237"},
       {"kind": "method", "name": "*Chassis.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 966, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::environment_metrics", "evidence": "readonly-78"},
       {"kind": "method", "name": "*Chassis.FabricAdapters", "signature": "func() ([]*FabricAdapter, error)", "line": 971, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Chassis.Facility", "signature": "func() (*Facility, error)", "line": 879, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "ChassisInfo.facility and ChassisInfo.facility_uri", "evidence": "readonly-170"},

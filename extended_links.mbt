@@ -22,6 +22,26 @@ pub async fn SystemInfo::storage(
 }
 
 ///|
+/// Follows the declared chassis drive collection, or legacy Links.Drives when
+/// the collection URI is empty. Successful drives retain declaration order.
+pub async fn ChassisInfo::drives(
+  self : ChassisInfo,
+  client : Client,
+) -> TypedCollection[Drive] {
+  if self.resource.json is { "Drives": link, .. } {
+    let path = collection_link(link)
+    if path != "" {
+      return client.get_collection_objects(path, Resource::drive)
+    }
+  }
+  match nested_field(self.resource.json, "Links", "Drives", typed_collection_array) {
+    Value(members) if !members.is_empty() =>
+      client.get_objects(members.map(collection_link), Resource::drive)
+    _ => { items: Value([]), failures: Map([]), }
+  }
+}
+
+///|
 /// Follows Storage.Volumes within one bounded collection operation.
 pub async fn Client::volumes(
   self : Client,

@@ -3569,16 +3569,32 @@ moon test storage_embedded_controllers_wbtest.mbt --frozen --target native --den
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestEmbeddedStorageControllers$' .
 ```
 
+## Chassis drive discovery
+
+The saved [chassis-only archive](../../tools/fixtures/chassis-drives.json) declares
+a two-page drive collection and a separate legacy member. GoFish v0.27.0 and
+MoonRedfish retain drives B and A in that order and report one 404 at the missing
+member URI. An empty or unreadable declared collection never triggers a legacy
+read. A missing, null, empty or ID-only modern link allows the legacy member
+list to be read. With neither address source, the result is an explicit empty
+list and there are no member GETs. An advertised empty collection instead
+returns nil items (`Null` in MoonRedfish).
+
+```sh
+moon test chassis_drives_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestChassisDriveDiscovery$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
 toolchain and pinned Go dependencies described in [CONTRIBUTING](../../CONTRIBUTING.md).
 The current harnesses may cover more cases than the historical result for a batch.
-The three replay inputs under [tools/fixtures](../../tools/fixtures) contain the
+The historical replay inputs under [tools/fixtures](../../tools/fixtures) contain the
 synthetic cases, wire responses and expected observations the harnesses read.
 
 在检出根目录运行表中脚本。工具链与固定 Go 依赖见[贡献指南](../../CONTRIBUTING.md)。
-现行脚本可能包含比历史批次更多的用例。三个重放输入仅包含脚本使用的合成用例、响应与预期观测。
+现行脚本可能包含比历史批次更多的用例。历史重放输入仅包含脚本使用的合成用例、响应与预期观测。
 
 ```sh
 python3 tools/test_account.py

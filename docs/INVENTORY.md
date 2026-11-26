@@ -545,6 +545,16 @@ or resolved into an effective availability decision.
 不合并或推断实际可用性。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-controller-nvme-ana-observations)
 
+To list the drives of a chassis without a system or storage subsystem, call
+`chassis.drives(client)` on its `ChassisInfo`. It reads the declared `Drives`
+collection across pages and uses legacy `Links.Drives` only when the collection
+has no URI. Check both `items` and `failures` to keep readable drives in
+declaration order and identify unavailable members by URI.
+
+仅有机箱资源时，可调用 `chassis.drives(client)` 读取磁盘。现代集合已声明 URI 时，
+即使集合为空或读取失败也不会再读旧列表。两种声明都没有提供地址时，返回空数组。
+[合成夹具与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-drive-discovery)
+
 Call `storage.controllers(client)` to list the modern controller collection declared
 by a storage subsystem. This works on shelves without volumes. Readable controllers
 retain their advertised order, and each failed member has its own URI in `failures`.
