@@ -1298,6 +1298,11 @@
       "summary": "PUBLIC-EVIDENCE.md#declared-volume-storage-groups",
       "review": "../INVENTORY.md",
       "scope": "Volume.Links.StorageGroups declaration and one-hop storage group inventory"
+    },
+    "readonly-256": {
+      "summary": "PUBLIC-EVIDENCE.md#reported-volume-identifiers",
+      "review": "../INVENTORY.md",
+      "scope": "Volume.Identifiers rows with reported DurableName and DurableNameFormat text"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1323,8 +1328,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9426,
-      "P": 2154
+      "U": 9422,
+      "P": 2158
     }
   },
   "files": [
@@ -10317,9 +10322,9 @@
       {"kind": "const", "name": "GracefulShutdownResetType", "signature": "ResetType = \"GracefulShutdown\"", "line": 243, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "Health", "signature": "string", "line": 91, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "IQNDurableNameFormat", "signature": "DurableNameFormat = \"iQN\"", "line": 42, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "Identifier", "signature": "struct", "line": 477, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Identifier.DurableName", "signature": "string", "line": 483, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Identifier.DurableNameFormat", "signature": "DurableNameFormat", "line": 487, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "Identifier", "signature": "struct", "line": 477, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "VolumeIdentifier (volume inventory)", "evidence": "readonly-256"},
+      {"kind": "field", "name": "Identifier.DurableName", "signature": "string", "line": 483, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "VolumeIdentifier.durable_name", "evidence": "readonly-256"},
+      {"kind": "field", "name": "Identifier.DurableNameFormat", "signature": "DurableNameFormat", "line": 487, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "VolumeIdentifier.durable_name_format (reported text)", "evidence": "readonly-256"},
       {"kind": "type", "name": "ImportParameters", "signature": "struct", "line": 493, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ImportParameters.EncryptionPassphrase", "signature": "string", "line": 499, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "InTestState", "signature": "State = \"InTest\"", "line": 328, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -13232,7 +13237,7 @@
       {"kind": "embed", "name": "Volume.Entity", "signature": "Entity", "line": 377, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "Volume.IOPerfModeEnabled", "signature": "bool", "line": 439, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Volume.IOStatistics", "signature": "IOStatistics", "line": 447, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Volume.Identifiers", "signature": "[]Identifier", "line": 450, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Volume.Identifiers", "signature": "[]Identifier", "line": 450, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::identifiers", "evidence": "readonly-256"},
       {"kind": "field", "name": "Volume.InitializeMethod", "signature": "InitializeMethod", "line": 457, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Volume.IsBootCapable", "signature": "bool", "line": 465, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Volume.LogicalUnitNumber", "signature": "*int `json:\",omitempty\"`", "line": 471, "state": "U", "acceptance": "A-API,A-DATA"},

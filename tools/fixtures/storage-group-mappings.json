@@ -221,10 +221,17 @@
     "/redfish/v1/StorageServices/site/ClassesOfService/archive": { "Id": "archive" },
     "/redfish/v1/Storage/array/Disks/41": {
       "Id": "41",
+      "Identifiers": [{ "DurableName": "0007", "DurableNameFormat": "NSID" }],
       "Links": { "ClassOfService": { "@odata.id": "/redfish/v1/StorageServices/site/ClassesOfService/archive" } }
     },
     "/redfish/v1/Storage/array/Disks/73": {
       "Id": "73",
+      "Identifiers": [
+        { "DurableName": "00000000-0000-4000-8000-00000000aBcD", "DurableNameFormat": "UUID" },
+        { "DurableName": "0007", "DurableNameFormat": "NSID" },
+        { "DurableName": "00000000-0000-4000-8000-00000000aBcD", "DurableNameFormat": "UUID" },
+        { "DurableName": " Demo/Slot-A ", "DurableNameFormat": "VendorLabel" }
+      ],
       "Connections": [
         { "@odata.id": "/redfish/v1/StorageServices/site/RecordedPaths/C2" },
         { "@odata.id": "/redfish/v1/StorageServices/site/RecordedPaths/volume-record-missing" },

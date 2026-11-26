@@ -3885,6 +3885,24 @@ moon test storage_group_volumes_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^Test(VolumeDeclaredStorageGroups|StorageGroupDeclaredVolumes|StorageGroupVolumeMappings)$' .
 ```
 
+## Reported volume identifiers
+
+Volume 73 in the [synthetic inventory](../../tools/fixtures/storage-group-mappings.json)
+reports four ordered name/format pairs. The mixed-case UUID appears twice,
+the NSID keeps its leading zeros, and a vendor-defined format accompanies a
+name with surrounding spaces. GoFish v0.27.0 and MoonRedfish preserve all four
+pairs. Volume 41 reports the same NSID and remains a separate volume.
+
+MoonRedfish distinguishes a missing array, null and an empty list. It keeps null
+rows and the separate presence of each string. GoFish decodes a missing or null
+array as a nil slice, an empty array as a non-nil empty slice, and null rows or
+omitted/null strings into their Go zero values.
+
+```sh
+moon test volume_identifiers_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolumeIdentifiers$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

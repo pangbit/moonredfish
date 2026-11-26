@@ -1623,6 +1623,16 @@ each pool's own allocations requires a separate call.
 要查为该卷提供容量的池，请使用前述 `volume.providing_storage_pool(client)`。
 [合成归档与固定版本对照](gofish/PUBLIC-EVIDENCE.md#pools-allocated-from-a-volume)
 
+Call `volume.identifiers()` on an already parsed volume to read its inline
+`Identifiers`. Each populated row pairs `durable_name` with its reported
+`durable_name_format`. Both retain the original text, including case, leading
+zeros and unknown formats. Rows remain in order, including duplicates and null
+entries. Each volume retains its own URI even when identifiers match.
+
+卷标识可离线读取。标识值和格式分别保留缺失、null 和空字符串；数组也区分未声明、
+null 和空列表。相同标识可出现在不同卷上，读取器不会据此合并资产。
+[合成数据与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-identifiers)
+
 `volume.capacity_sources()` reports the selected volume's supplied
 capacity-source rows and exact bytes. `capacity_sources_count()` reads its
 separately reported total. The example preserves both service and

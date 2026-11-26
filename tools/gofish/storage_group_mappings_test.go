@@ -75,6 +75,45 @@ func TestStorageGroupVolumeMappings(t *testing.T) {
 	}
 }
 
+func TestVolumeIdentifiers(t *testing.T) {
+	const disks = "/redfish/v1/Storage/array/Disks/"
+	uuid := schemas.Identifier{DurableName: "00000000-0000-4000-8000-00000000aBcD", DurableNameFormat: schemas.UUIDDurableNameFormat}
+	nsid := schemas.Identifier{DurableName: "0007", DurableNameFormat: schemas.NSIDDurableNameFormat}
+	vendor := schemas.Identifier{DurableName: " Demo/Slot-A ", DurableNameFormat: "VendorLabel"}
+	saved := readStorageGroupArchive(t)
+	for _, tc := range []struct {
+		id   string
+		want []schemas.Identifier
+	}{
+		{"73", []schemas.Identifier{uuid, nsid, uuid, vendor}},
+		{"41", []schemas.Identifier{nsid}},
+	} {
+		var volume schemas.Volume
+		if err := json.Unmarshal(saved[disks+tc.id], &volume); err != nil {
+			t.Fatal(err)
+		}
+		if volume.ID != tc.id || !slices.Equal(volume.Identifiers, tc.want) {
+			t.Fatalf("volume %s: identity, identifier order or values differed", tc.id)
+		}
+	}
+	for _, tc := range []struct {
+		body string
+		want []schemas.Identifier
+	}{
+		{`{}`, nil}, {`{"Identifiers":null}`, nil}, {`{"Identifiers":[]}`, []schemas.Identifier{}},
+		{`{"Identifiers":[null,{},{"DurableName":null,"DurableNameFormat":""},{"DurableName":"","DurableNameFormat":null}]}`,
+			[]schemas.Identifier{{}, {}, {}, {}}},
+	} {
+		var volume schemas.Volume
+		if err := json.Unmarshal([]byte(tc.body), &volume); err != nil {
+			t.Fatal(err)
+		}
+		if (volume.Identifiers == nil) != (tc.want == nil) || !slices.Equal(volume.Identifiers, tc.want) {
+			t.Fatalf("unexpected identifier defaults for %s", tc.body)
+		}
+	}
+}
+
 func TestVolumeDeclaredStorageGroups(t *testing.T) {
 	const disks = "/redfish/v1/Storage/array/Disks/"
 	const sets = "/redfish/v1/Storage/array/AccessSets/"
