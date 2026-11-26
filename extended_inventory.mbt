@@ -94,6 +94,36 @@ pub fn Resource::drive(self : Resource) -> Drive raise RedfishError {
 }
 
 ///|
+/// Asset tag reported for inventory tracking.
+pub fn Drive::asset_tag(self : Drive) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "AssetTag", string_value)
+}
+
+///|
+/// Stock-keeping unit reported for this drive.
+pub fn Drive::sku(self : Drive) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "SKU", string_value)
+}
+
+///|
+/// Spare part number reported for this drive.
+pub fn Drive::spare_part_number(self : Drive) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "SparePartNumber", string_value)
+}
+
+///|
+/// Manufacturer-reported firmware version.
+pub fn Drive::firmware_version(self : Drive) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "FirmwareVersion", string_value)
+}
+
+///|
+/// Vendor-reported hardware version.
+pub fn Drive::hardware_version(self : Drive) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "HardwareVersion", string_value)
+}
+
+///|
 /// Form factor of the drive installed in the slot, as reported on this drive.
 pub fn Drive::drive_form_factor(self : Drive) -> Field[String] raise RedfishError {
   read_field(self.resource.json, "DriveFormFactor", string_value)

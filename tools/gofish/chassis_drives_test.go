@@ -163,3 +163,28 @@ func TestSavedChassisDriveCount(t *testing.T) {
 		}
 	}
 }
+
+func TestSavedDriveAssetVersions(t *testing.T) {
+	for _, tc := range []struct {
+		body string
+		want [8]string
+	}{
+		{
+			`{"AssetTag":" 0007-DEMO ","SKU":"0003-SKU","PartNumber":"0004-PN","SparePartNumber":"0005-SP","SerialNumber":"0006-SYN","Revision":"REV-01","FirmwareVersion":"0008-FW.a","HardwareVersion":"0009-HW.C"}`,
+			[8]string{" 0007-DEMO ", "0003-SKU", "0004-PN", "0005-SP", "0006-SYN", "REV-01", "0008-FW.a", "0009-HW.C"},
+		},
+		{
+			`{"AssetTag":"","SKU":null,"SparePartNumber":"","FirmwareVersion":null,"PartNumber":"0004-PN","Revision":"REV-01"}`,
+			[8]string{"", "", "0004-PN", "", "", "REV-01", "", ""},
+		},
+	} {
+		var d schemas.Drive
+		if err := json.Unmarshal([]byte(tc.body), &d); err != nil {
+			t.Fatal(err)
+		}
+		got := [8]string{d.AssetTag, d.SKU, d.PartNumber, d.SparePartNumber, d.SerialNumber, d.Revision, d.FirmwareVersion, d.HardwareVersion}
+		if got != tc.want {
+			t.Errorf("saved drive identity: got %q, want %q", got, tc.want)
+		}
+	}
+}

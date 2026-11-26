@@ -1246,6 +1246,7 @@ pub struct Drive {
 pub async fn Drive::active_software_image(Self, Client) -> Field[SoftwareInventory]
 pub fn Drive::active_software_image_uri(Self) -> Field[String] raise RedfishError
 pub async fn Drive::assembly(Self, Client) -> Field[Assembly]
+pub fn Drive::asset_tag(Self) -> Field[String] raise RedfishError
 pub fn Drive::block_size_bytes(Self) -> Field[Int64] raise RedfishError
 pub fn Drive::capable_speed_gbps(Self) -> Field[Double] raise RedfishError
 pub async fn Drive::containing_chassis(Self, Client) -> Field[ChassisInfo]
@@ -1254,6 +1255,8 @@ pub fn Drive::drive_form_factor(Self) -> Field[String] raise RedfishError
 pub fn Drive::encryption_ability(Self) -> Field[String] raise RedfishError
 pub fn Drive::encryption_status(Self) -> Field[String] raise RedfishError
 pub async fn Drive::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
+pub fn Drive::firmware_version(Self) -> Field[String] raise RedfishError
+pub fn Drive::hardware_version(Self) -> Field[String] raise RedfishError
 pub fn Drive::hot_spare_type(Self) -> Field[String] raise RedfishError
 pub fn Drive::identifiers(Self) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError
 pub fn Drive::locations(Self) -> Field[Array[Field[ComponentLocation]]] raise RedfishError
@@ -1266,9 +1269,11 @@ pub fn Drive::pcie_function_uris(Self) -> Field[Array[String]] raise RedfishErro
 pub async fn Drive::pcie_functions(Self, Client) -> TypedCollection[PCIeFunction]
 pub fn Drive::physical_location(Self) -> Field[ComponentLocation] raise RedfishError
 pub fn Drive::rotation_speed_rpm(Self) -> Field[Double] raise RedfishError
+pub fn Drive::sku(Self) -> Field[String] raise RedfishError
 pub fn Drive::slot_form_factor(Self) -> Field[String] raise RedfishError
 pub fn Drive::software_image_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Drive::software_images(Self, Client) -> TypedCollection[SoftwareInventory]
+pub fn Drive::spare_part_number(Self) -> Field[String] raise RedfishError
 pub fn Drive::status_indicator(Self) -> Field[String] raise RedfishError
 pub fn Drive::storage_pool_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Drive::storage_pools(Self, Client) -> TypedCollection[StoragePool]

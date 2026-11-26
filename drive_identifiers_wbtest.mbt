@@ -47,3 +47,40 @@ test "drive identifiers preserve the presence of the array, rows and reported st
     format.durable_name is Missing && format.durable_name_format is Value(""),
   )
 }
+
+///|
+test "drive asset and version strings preserve independent reported values" {
+  let uri = "/redfish/v1/Drives/demo"
+  let d = parse_resource(uri, {
+    "AssetTag": " 0007-DEMO ", "SKU": "0003-SKU",
+    "PartNumber": "0004-PN", "SparePartNumber": "0005-SP", "SerialNumber": "0006-SYN",
+    "Revision": "REV-01", "FirmwareVersion": "0008-FW.a", "HardwareVersion": "0009-HW.C",
+  }).drive()
+  assert_true(d.asset_tag() is Value(" 0007-DEMO "))
+  assert_true(d.sku() is Value("0003-SKU"))
+  assert_true(d.part_number is Value("0004-PN"))
+  assert_true(d.spare_part_number() is Value("0005-SP"))
+  assert_true(d.serial_number is Value("0006-SYN"))
+  assert_true(d.revision is Value("REV-01"))
+  assert_true(d.firmware_version() is Value("0008-FW.a"))
+  assert_true(d.hardware_version() is Value("0009-HW.C"))
+}
+
+///|
+test "drive descriptions retain empty null and missing without copying adjacent fields" {
+  let uri = "/redfish/v1/Drives/demo"
+  let fallback = parse_resource(uri, {
+    "PartNumber": "0004-PN", "SerialNumber": "0006-SYN", "Revision": "REV-01",
+  }).drive()
+  for field in [fallback.asset_tag(), fallback.sku(), fallback.spare_part_number(),
+                fallback.firmware_version(), fallback.hardware_version()] {
+    assert_true(field is Missing)
+  }
+  let partial = parse_resource(uri, {
+    "AssetTag": "", "SKU": null, "SparePartNumber": "", "FirmwareVersion": null,
+    "PartNumber": "0004-PN", "Revision": "REV-01",
+  }).drive()
+  assert_true(partial.asset_tag() is Value("") && partial.sku() is Null)
+  assert_true(partial.spare_part_number() is Value("") && partial.firmware_version() is Null)
+  assert_true(partial.hardware_version() is Missing)
+}

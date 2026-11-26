@@ -242,6 +242,22 @@ moon test --frozen --target native --deny-warn drive_speeds_test.mbt
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestDriveBusSpeeds$' .
 ```
 
+## Saved drive asset and version strings
+
+The built-in demo gives a single synthetic drive distinct asset, stock, installed
+part, spare part, serial, revision, firmware and hardware strings. The fixed
+GoFish Drive model uses independent Go strings for all eight. Its decoder returns
+the empty string for both omitted and null properties. MoonRedfish preserves
+the saved property's presence as well as its text. The sparse case retains an
+installed part and revision alongside unreported identifiers and versions.
+[DMTF Drive v1.22.0](https://redfish.dmtf.org/schemas/v1/Drive.v1_22_0.json)
+
+```sh
+moon test drive_identifiers_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestSavedDriveAssetVersions$' .
+moon run examples/hardware --frozen --target native -- --drive-identity-demo
+```
+
 ## Saved drive physical inventory
 
 The [saved drives](../../tools/fixtures/chassis-drives.json) include a

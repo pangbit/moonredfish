@@ -3308,6 +3308,19 @@ Capacity is reported in bytes and Ethernet interface speed in Mbps.
 调用者的 Json 若已丢失原文则无法恢复精度；自行解析外部 JSON 时应启用
 `preserve_number_repr=true`。raw JSON 再序列化保留数字拼写。容量单位为字节，以太网接口速率单位为 Mbps。
 
+On a saved drive, `asset_tag()`, `sku()`, and `spare_part_number()` read the
+three reported inventory strings. The installed part and serial numbers remain
+available in `part_number` and `serial_number`. Use `firmware_version()` and
+`hardware_version()` for the explicit version strings. The separate `revision`
+field retains the manufacturer's revision. Each accessor preserves whitespace,
+leading zeros, an empty string, a JSON null, and omission.
+
+The following example prints identifiers from a built-in synthetic drive:
+
+```sh
+moon run examples/hardware --frozen --target native -- --drive-identity-demo
+```
+
 Use `drive.drive_form_factor()` for the installed drive, `drive.slot_form_factor()`
 for its slot, and `drive.rotation_speed_rpm()` for the reported revolutions per
 minute. Each accessor reads only its own saved property. The two form factors
