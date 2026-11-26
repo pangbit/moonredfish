@@ -2940,6 +2940,8 @@ Use `NetworkPort::supported_link_capabilities()` for each legacy port's technolo
 On a modern port, `link_state()` gives the desired administrative link state, `link_status` gives the observed link report and `link_network_technology()` reads the current technology from that port. `status()` reads its own `State`, `Health` and `HealthRollup`. An omitted field appears as `not reported`, explicit null as `null`, and reported strings are quoted in the operational output. The `peer` adapter in the same archive demonstrates an unrecognized link report and an omitted current technology.
 [Saved state comparison](gofish/PUBLIC-EVIDENCE.md#modern-port-operational-state)
 
+The example prints the member URI and resource `Id` alongside the hardware-defined `port_id()`. `port_medium()` reads the physical medium and `port_protocol()` the reported wire protocol. The `peer` member has resource `Id` `P2`, physical `PortId` `0007`, a null medium and protocol `FutureFabric`. [Port identity comparison](gofish/PUBLIC-EVIDENCE.md#modern-port-identity-medium-and-protocol)
+
 Run the [offline port speed example](../examples/port_speeds/main.mbt) with the saved dual-collection adapter.
 
 ```sh

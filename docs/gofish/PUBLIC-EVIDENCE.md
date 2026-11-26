@@ -4207,6 +4207,16 @@ moon test endpoint_connected_entities_wbtest.mbt --frozen --target native --deny
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestEndpointConnectedEntities$' .
 ```
 
+## Modern port identity, medium and protocol
+
+The [pinned GoFish v0.27.0 Port definition](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/port.go#L543-L552) identifies DMTF Port v1.18.0 and dates `PortMedium` to v1.2.0. The [saved inventory](../../tools/fixtures/dimm-processors.json) reports `port-only-07`, `Optical` and `NVMeOverFabrics` on resource `P1`, whose current link technology is `InfiniBand`. On `P2`, both readers preserve hardware ID `0007` and protocol `FutureFabric`. GoFish decodes its null medium as an empty string. MoonRedfish retains explicit null, omission and reported empty strings separately.
+
+```sh
+moon test port_link_status_test.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestModernPortReportedState$' .
+moon run examples/port_speeds --frozen --target native -- tools/fixtures/dimm-processors.json /redfish/v1/Chassis/enclosure/NetworkAdapters/peer
+```
+
 ## Modern port operational state
 
 GoFish v0.27.0's [pinned Port definition](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/port.go#L483-L502) identifies [DMTF Port v1.18.0](https://redfish.dmtf.org/schemas/v1/Port.v1_18_0.json). `LinkState` records the desired state, `LinkStatus` the link report, and top-level `LinkNetworkTechnology` the current technology. `Status` belongs to the port resource.

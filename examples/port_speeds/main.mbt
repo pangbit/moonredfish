@@ -82,6 +82,13 @@ async fn main {
     println(
       "Port \{port.resource.uri} | current Gbps=\{text(port.current_speed_gbps)}",
     )
+    let id = match port.resource.id {
+      Some(s) => Json::string(s).stringify()
+      None => "not reported"
+    }
+    println(
+      "  resource Id=\{id} | physical PortId=\{reported_string(port.port_id())} | PortMedium=\{reported_string(port.port_medium())} | PortProtocol=\{reported_string(port.port_protocol())}",
+    )
     println(
       "  desired LinkState=\{reported_string(port.link_state())} | reported LinkStatus=\{reported_string(port.link_status)}",
     )

@@ -262,6 +262,24 @@ pub fn Resource::port(self : Resource) -> Port raise RedfishError {
 }
 
 ///|
+/// Reads the hardware-defined identifier reported by this port.
+pub fn Port::port_id(self : Port) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "PortId", string_value)
+}
+
+///|
+/// Reads the physical connection medium reported by this port.
+pub fn Port::port_medium(self : Port) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "PortMedium", string_value)
+}
+
+///|
+/// Reads the protocol reported by this port.
+pub fn Port::port_protocol(self : Port) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "PortProtocol", string_value)
+}
+
+///|
 /// Reads the desired administrative state declared by this port.
 pub fn Port::link_state(self : Port) -> Field[String] raise RedfishError {
   read_field(self.resource.json, "LinkState", string_value)

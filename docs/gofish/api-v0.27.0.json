@@ -1508,6 +1508,11 @@
       "summary": "PUBLIC-EVIDENCE.md#modern-port-operational-state",
       "review": "../INVENTORY.md",
       "scope": "Modern port desired link state, current network technology and resource status"
+    },
+    "readonly-298": {
+      "summary": "PUBLIC-EVIDENCE.md#modern-port-identity-medium-and-protocol",
+      "review": "../INVENTORY.md",
+      "scope": "Hardware-defined port identifier, physical medium and wire protocol on modern Port records"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1533,8 +1538,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9313,
-      "P": 2267
+      "U": 9310,
+      "P": 2270
     }
   },
   "files": [
@@ -9362,9 +9367,9 @@
       {"kind": "field", "name": "Port.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 536, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Port.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 538, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Port.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 542, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Port.PortID", "signature": "string `json:\"PortId\"`", "line": 546, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Port.PortMedium", "signature": "PortMedium", "line": 550, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Port.PortProtocol", "signature": "Protocol", "line": 552, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Port.PortID", "signature": "string `json:\"PortId\"`", "line": 546, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Port::port_id", "evidence": "readonly-298"},
+      {"kind": "field", "name": "Port.PortMedium", "signature": "PortMedium", "line": 550, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Port::port_medium", "evidence": "readonly-298"},
+      {"kind": "field", "name": "Port.PortProtocol", "signature": "Protocol", "line": 552, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Port::port_protocol", "evidence": "readonly-298"},
       {"kind": "field", "name": "Port.PortType", "signature": "PortType", "line": 554, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Port.RawData", "signature": "[]byte", "line": 598, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Port.RemotePortID", "signature": "string `json:\"RemotePortId\"`", "line": 559, "state": "U", "acceptance": "A-API,A-DATA"},

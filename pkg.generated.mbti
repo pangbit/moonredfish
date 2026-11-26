@@ -2150,6 +2150,9 @@ pub fn Port::link_configuration(Self) -> Field[Array[Field[PortLinkConfiguration
 pub fn Port::link_network_technology(Self) -> Field[String] raise RedfishError
 pub fn Port::link_state(Self) -> Field[String] raise RedfishError
 pub async fn Port::metrics(Self, Client) -> Field[PortMetrics]
+pub fn Port::port_id(Self) -> Field[String] raise RedfishError
+pub fn Port::port_medium(Self) -> Field[String] raise RedfishError
+pub fn Port::port_protocol(Self) -> Field[String] raise RedfishError
 pub fn Port::status(Self) -> Field[Health] raise RedfishError
 
 pub struct PortLinkConfiguration {

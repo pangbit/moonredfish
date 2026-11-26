@@ -154,6 +154,54 @@ test "port EthernetInterface links retain presence and validate each link" {
 }
 
 ///|
+test "modern port physical identity, medium and protocol are independent strings" {
+  let uri = "/redfish/v1/Chassis/rack/NetworkAdapters/A/Ports/member-A"
+  let port = @moonredfish.parse_resource(uri, {
+    "Id": "record-B",
+    "PortId": "0007",
+    "PortMedium": "FutureMedium",
+    "PortProtocol": "FutureProtocol",
+    "LinkNetworkTechnology": "InfiniBand",
+  }).port()
+  assert_eq(port.resource.uri, uri)
+  assert_eq(port.resource.id, Some("record-B"))
+  assert_true(port.port_id() is Value("0007"))
+  assert_true(port.port_medium() is Value("FutureMedium"))
+  assert_true(port.port_protocol() is Value("FutureProtocol"))
+  assert_true(port.link_network_technology() is Value("InfiniBand"))
+}
+
+///|
+test "modern port physical properties retain presence without fallback" {
+  let uri = "/redfish/v1/Chassis/rack/NetworkAdapters/A/Ports/member-A"
+  let omitted = @moonredfish.parse_resource(uri, {
+    "Id": "record-B",
+    "RemotePortId": "remote-id",
+    "Location": { "PartLocation": { "ServiceLabel": "label" } },
+    "LinkNetworkTechnology": "Ethernet",
+  }).port()
+  assert_true(omitted.port_id() is Missing)
+  assert_true(omitted.port_medium() is Missing)
+  assert_true(omitted.port_protocol() is Missing)
+  let explicit = @moonredfish.parse_resource(uri, {
+    "PortId": null,
+    "PortMedium": null,
+    "PortProtocol": null,
+  }).port()
+  assert_true(explicit.port_id() is Null)
+  assert_true(explicit.port_medium() is Null)
+  assert_true(explicit.port_protocol() is Null)
+  let literal = @moonredfish.parse_resource(uri, {
+    "PortId": " 00:B-07 ",
+    "PortMedium": "",
+    "PortProtocol": "",
+  }).port()
+  assert_true(literal.port_id() is Value(" 00:B-07 "))
+  assert_true(literal.port_medium() is Value(""))
+  assert_true(literal.port_protocol() is Value(""))
+}
+
+///|
 test "a modern port keeps desired, observed, current technology and own status separate" {
   let uri = "/redfish/v1/Chassis/rack/NetworkAdapters/A/Ports/P1"
   let port = @moonredfish.parse_resource(uri, {

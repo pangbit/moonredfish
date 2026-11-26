@@ -88,6 +88,9 @@ func TestModernPortReportedState(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if a.ID != "P1" || a.PortID != "port-only-07" || a.PortMedium != schemas.OpticalPortMedium || a.PortProtocol != schemas.NVMeOverFabricsProtocol {
+		t.Fatal("unexpected physical port identifier, medium or protocol on P1")
+	}
 	if a.LinkState != schemas.EnabledLinkState || a.LinkStatus != schemas.LinkUpPortLinkStatus ||
 		a.LinkNetworkTechnology != schemas.InfiniBandLinkNetworkTechnology || a.Status.State != schemas.UpdatingState ||
 		a.Status.Health != schemas.WarningHealth || a.Status.HealthRollup != schemas.CriticalHealth {
@@ -96,6 +99,9 @@ func TestModernPortReportedState(t *testing.T) {
 	b, err := schemas.GetPort(f, p2)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if b.ID != "P2" || b.PortID != "0007" || b.PortMedium != "" || b.PortProtocol != "FutureFabric" {
+		t.Fatal("unexpected physical port identifier, medium or protocol on P2")
 	}
 	if b.LinkState != "" || b.LinkStatus != "FutureLinkReport" || b.LinkNetworkTechnology != "" ||
 		b.Status.State != "" || b.Status.Health != "FutureHealth" || b.Status.HealthRollup != "" ||
