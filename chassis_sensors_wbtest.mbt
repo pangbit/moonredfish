@@ -440,6 +440,30 @@ test "sensor conductor combination and monitored voltage type are independent" {
 }
 
 ///|
+test "sensor physical context and user label retain each saved field" {
+  let uri = "/redfish/v1/Chassis/rack/Sensors/input-current"
+  let reported = parse_resource(uri, {
+    "Name": "Assignable current probe", "ElectricalContext": "Line2ToNeutral",
+    "PhysicalContext": "FutureRegion", "PhysicalSubContext": "FutureUsage", "UserLabel": "",
+  }).sensor()
+  assert_true(reported.physical_context() is Value("FutureRegion"))
+  assert_true(reported.physical_sub_context() is Value("FutureUsage"))
+  assert_true(reported.user_label() is Value(""))
+
+  let sparse = parse_resource(uri, {
+    "Name": "Assignable current probe", "ElectricalContext": "Line2ToNeutral",
+    "PhysicalSubContext": null,
+  }).sensor()
+  assert_true(sparse.physical_context() is Missing)
+  assert_true(sparse.physical_sub_context() is Null)
+  assert_true(sparse.user_label() is Missing)
+  let other = parse_resource(uri, { "PhysicalContext": null, "UserLabel": null }).sensor()
+  assert_true(other.physical_context() is Null)
+  assert_true(other.physical_sub_context() is Missing)
+  assert_true(other.user_label() is Null)
+}
+
+///|
 async test "absent and empty chassis sensor collections leave legacy links alone" {
   let owner = "/redfish/v1/Chassis/rack-4"
   let page = owner + "/Sensors"

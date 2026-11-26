@@ -674,3 +674,21 @@ pub fn Sensor::electrical_context(self : Sensor) -> Field[String] raise RedfishE
 pub fn Sensor::voltage_type(self : Sensor) -> Field[String] raise RedfishError {
   read_field(self.resource.json, "VoltageType", string_value)
 }
+
+///|
+/// Component or region to which this sensor's measurement applies.
+pub fn Sensor::physical_context(self : Sensor) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "PhysicalContext", string_value)
+}
+
+///|
+/// Usage or sub-region reported for this sensor's measurement.
+pub fn Sensor::physical_sub_context(self : Sensor) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "PhysicalSubContext", string_value)
+}
+
+///|
+/// User-assigned sensor label, including a reported empty string.
+pub fn Sensor::user_label(self : Sensor) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "UserLabel", string_value)
+}

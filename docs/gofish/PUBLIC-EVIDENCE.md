@@ -465,12 +465,13 @@ both real and apparent power are present.
 The same power sensor reports a phase angle of −36.875 degrees. A separate
 `input-current` record reports 4.25 A, 3.75% total harmonic distortion and
 a crest factor of 1.65. It reports `Line2ToNeutral` for the conductors and `AC`
-for the monitored input voltage type. Each GoFish comparison reads only its
-selected record.
+for the monitored input voltage type. Its name is `Assignable current probe`,
+its user label is `Feed B`, and its physical context and sub-context are
+`PowerSupply` and `Input`. Each GoFish comparison reads only its selected record.
 
 ```sh
 moon test --frozen --target native --deny-warn chassis_sensors_wbtest.mbt chassis_environment_example_wbtest.mbt
-go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisEnvironmentSensors|ChassisSensorsEmptyOrUnadvertised|SavedSensorReadingTimeAndRange|SavedSensorAveraging|SavedSensorHistoricalExtrema|SavedSensorLifetime|SavedSensorACPower|SavedSensorCurrentWaveform)$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisEnvironmentSensors|ChassisSensorsEmptyOrUnadvertised|SavedSensorReadingTimeAndRange|SavedSensorAveraging|SavedSensorHistoricalExtrema|SavedSensorLifetime|SavedSensorACPower|SavedSensorCurrentWaveform|SavedSensorPhysicalContext)$' .
 ```
 
 ## Offline service root system discovery

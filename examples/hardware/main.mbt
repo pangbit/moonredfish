@@ -187,6 +187,12 @@ async fn offline_sensor_reading(path : String, uri : String) -> Unit {
   }
   println("sensor conductor combination=\{quoted_field_text(sensor.electrical_context())}")
   println("monitored input voltage type=\{quoted_field_text(sensor.voltage_type())}")
+  if sensor.resource.name is Some(name) {
+    println("resource name=\{Json::string(name).stringify()}")
+  }
+  println("measurement physical context=\{quoted_field_text(sensor.physical_context())}")
+  println("measurement physical sub-context=\{quoted_field_text(sensor.physical_sub_context())}")
+  println("user label=\{quoted_field_text(sensor.user_label())}")
 }
 
 ///|

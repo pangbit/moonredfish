@@ -2864,6 +2864,8 @@ pub fn Sensor::peak_interval_reading(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::peak_reading(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::peak_reading_time(Self) -> Field[String] raise RedfishError
 pub fn Sensor::phase_angle_degrees(Self) -> Field[Double] raise RedfishError
+pub fn Sensor::physical_context(Self) -> Field[String] raise RedfishError
+pub fn Sensor::physical_sub_context(Self) -> Field[String] raise RedfishError
 pub fn Sensor::power_factor(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::precision(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::reactive_kvarh(Self) -> Field[Double] raise RedfishError
@@ -2875,6 +2877,7 @@ pub fn Sensor::reading_range_min(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::reading_time(Self) -> Field[String] raise RedfishError
 pub fn Sensor::sensor_reset_time(Self) -> Field[String] raise RedfishError
 pub fn Sensor::thd_percent(Self) -> Field[Double] raise RedfishError
+pub fn Sensor::user_label(Self) -> Field[String] raise RedfishError
 pub fn Sensor::voltage_type(Self) -> Field[String] raise RedfishError
 
 #alias(PowerSupplyEnergyExcerpt)

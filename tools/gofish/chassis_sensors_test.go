@@ -141,6 +141,24 @@ func TestSavedSensorCurrentWaveform(t *testing.T) {
 	}
 }
 
+func TestSavedSensorPhysicalContext(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/Sensors/input-current"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	sensor, err := schemas.GetSensor(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sensor.PhysicalContext != schemas.PowerSupplyPhysicalContext ||
+		sensor.PhysicalSubContext != schemas.InputPhysicalSubContext ||
+		sensor.Name != "Assignable current probe" || sensor.UserLabel != "Feed B" ||
+		sensor.ElectricalContext != schemas.Line2ToNeutralElectricalContext {
+		t.Fatal("sensor measurement context, label or identity differs from the saved record")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestChassisEnvironmentSensors(t *testing.T) {
 	const owners = "/redfish/v1/Chassis"
 	const chassis = owners + "/rack-4"

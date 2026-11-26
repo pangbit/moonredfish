@@ -181,7 +181,9 @@
     },
     "/redfish/v1/Chassis/rack/Sensors/input-current": {
       "@odata.type": "#Sensor.v1_12_0.Sensor",
-      "Id": "input-current", "ReadingType": "Current", "ReadingUnits": "A",
+      "Id": "input-current", "Name": "Assignable current probe",
+      "ReadingType": "Current", "ReadingUnits": "A", "UserLabel": "Feed B",
+      "PhysicalContext": "PowerSupply", "PhysicalSubContext": "Input",
       "ElectricalContext": "Line2ToNeutral", "VoltageType": "AC",
       "Reading": 4.25, "THDPercent": 3.75, "CrestFactor": 1.65
     },

@@ -2608,6 +2608,12 @@ peak-to-RMS ratio. The synthetic current sensor reports 3.75% and 1.65.
 Its `electrical_context()` identifies the conductors (`Line2ToNeutral`), and
 `voltage_type()` identifies the monitored input (`AC`). Both read the selected
 sensor's own fields and preserve unknown text, explicit null and omission.
+The selected `Assignable current probe` reports `PowerSupply` in `physical_context()`
+for the component being measured and `Input` in `physical_sub_context()` for its
+use within that component. The caller reads its separately assigned `Feed B`
+label with `user_label()`. Sensor v1.12.0 defines an empty string for an
+unassigned label on a configurable sensor. The SDK also preserves omission
+and explicit null when reading a saved record.
 
 ```sh
 moon run examples/hardware --frozen --target native -- --sensor-reading-archive \
