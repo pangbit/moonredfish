@@ -29,7 +29,12 @@
     "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic/Ports": {
       "Members": [{ "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic/Ports/P1" }]
     },
-    "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic/Ports/P1": { "Id": "P1", "PortId": "port-only-07", "LinkStatus": "LinkUp", "CurrentSpeedGbps": 2.5 },
+    "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic/Ports/P1": { "Id": "P1", "PortId": "port-only-07", "LinkStatus": "LinkUp", "CurrentSpeedGbps": 2.5,
+      "LinkConfiguration": [
+        { "LinkNetworkTechnology": "Ethernet", "CapableLinkSpeedGbps": [1, 2.5, 10] },
+        { "LinkNetworkTechnology": "InfiniBand", "CapableLinkSpeedGbps": [] }
+      ]
+    },
     "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic/LegacySockets": {
       "Members": [{ "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic/LegacySockets/P9" }, { "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic/LegacySockets/unavailable" }],
       "Members@odata.nextLink": "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic/LegacySockets?cursor=next"
@@ -39,6 +44,10 @@
     },
     "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic/LegacySockets/P9": {
       "Id": "P9", "PhysicalPortNumber": "09", "LinkStatus": "Down", "CurrentLinkSpeedMbps": 0,
+      "SupportedLinkCapabilities": [
+        { "LinkNetworkTechnology": "Ethernet", "CapableLinkSpeedMbps": [1000, 10000] },
+        { "LinkNetworkTechnology": "FibreChannel" }
+      ],
       "Status": { "State": "Enabled", "Health": "OK", "HealthRollup": "Warning" },
       "AssociatedNetworkAddresses": ["02:00:00:00:aB:09", "02:00:00:00:0c:01", "02:00:00:00:aB:09"]
     },

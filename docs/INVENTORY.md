@@ -2935,6 +2935,17 @@ directly and fetches linked members. Successful ports stay in service order.
 Inspect `failures` for member URIs or, if a page failed, the initial collection
 URI. For older inventories, call `adapter.network_ports(client)` to read the separate `NetworkPorts` collection. Its `NetworkPort` records expose `PhysicalPortNumber` as text, `LinkStatus`, and `CurrentLinkSpeedMbps` as an integer. Call either reader explicitly. Each keeps readable members in order and identifies individual failed URIs.
 
+Use `NetworkPort::supported_link_capabilities()` for each legacy port's technology and integer `CapableLinkSpeedMbps` list. On a modern port, `Port::link_configuration()` exposes each row's technology and fractional `CapableLinkSpeedGbps` list. These saved lists retain row order, units, empty arrays and missing fields. Read `current_link_speed_mbps` or `current_speed_gbps` on the same member for the reported current value.
+
+Run the [offline port speed example](../examples/port_speeds/main.mbt) with the saved dual-collection adapter.
+
+```sh
+moon run examples/port_speeds --frozen --target native -- \
+  tools/fixtures/dimm-processors.json /redfish/v1/Chassis/enclosure/NetworkAdapters/basic
+```
+
+旧端口按技术条目列出整数 Mbps，现代端口按配置条目列出可含小数的 Gbps。示例分别显示每个端口报告的当前速率、能力清单和未采集成员。
+
 On each legacy port, `status` exposes the reported `State`, `Health` and `HealthRollup`. `associated_network_addresses` contains the saved address strings in order, including duplicates. An omitted property returns `Missing` even when `LinkStatus` is present.
 [Reported legacy port status and addresses](gofish/PUBLIC-EVIDENCE.md#reported-legacy-port-status-and-addresses)
 [DMTF NetworkAdapter v1.14.0](https://redfish.dmtf.org/schemas/v1/NetworkAdapter.v1_14_0.json)

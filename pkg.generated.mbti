@@ -1976,6 +1976,12 @@ pub struct NetworkPort {
   status : Field[Health]
   associated_network_addresses : Field[Array[Field[String]]]
 }
+pub fn NetworkPort::supported_link_capabilities(Self) -> Field[Array[Field[NetworkPortLinkCapability]]] raise RedfishError
+
+pub struct NetworkPortLinkCapability {
+  link_network_technology : Field[String]
+  capable_link_speed_mbps : Field[Array[Field[Int64]]]
+}
 
 pub struct NvmeEnduranceGroupWarnings {
   namespaces_read_only : Field[Bool]
@@ -2140,7 +2146,13 @@ pub struct Port {
 }
 pub async fn Port::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub fn Port::ethernet_interface_links(Self) -> Field[Array[String]] raise RedfishError
+pub fn Port::link_configuration(Self) -> Field[Array[Field[PortLinkConfiguration]]] raise RedfishError
 pub async fn Port::metrics(Self, Client) -> Field[PortMetrics]
+
+pub struct PortLinkConfiguration {
+  link_network_technology : Field[String]
+  capable_link_speed_gbps : Field[Array[Field[Double]]]
+}
 
 pub struct PortMetrics {
   resource : Resource

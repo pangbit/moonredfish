@@ -1498,6 +1498,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-legacy-port-status-and-addresses",
       "review": "../INVENTORY.md",
       "scope": "Health, operating state and ordered address text reported by each legacy network port"
+    },
+    "readonly-296": {
+      "summary": "PUBLIC-EVIDENCE.md#reported-port-speed-capabilities",
+      "review": "../INVENTORY.md",
+      "scope": "Reported technologies and ordered capable speeds on legacy NetworkPort and modern Port records"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1523,8 +1528,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9324,
-      "P": 2256
+      "U": 9316,
+      "P": 2264
     }
   },
   "files": [
@@ -8515,7 +8520,7 @@
       {"kind": "field", "name": "NetworkPort.SignalDetected", "signature": "bool", "line": 136, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkPort.Status", "signature": "Status", "line": 138, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkPort.status", "evidence": "readonly-295"},
       {"kind": "field", "name": "NetworkPort.SupportedEthernetCapabilities", "signature": "[]SupportedEthernetCapabilities", "line": 141, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkPort.SupportedLinkCapabilities", "signature": "[]SupportedLinkCapabilities", "line": 145, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NetworkPort.SupportedLinkCapabilities", "signature": "[]SupportedLinkCapabilities", "line": 145, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkPort::supported_link_capabilities", "evidence": "readonly-296"},
       {"kind": "field", "name": "NetworkPort.VendorID", "signature": "string `json:\"VendorId\"`", "line": 150, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkPort.WakeOnLANEnabled", "signature": "bool", "line": 153, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "NetworkPortConnectionType", "signature": "string", "line": 42, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -8527,10 +8532,10 @@
       {"kind": "const", "name": "PublicLoopNetworkPortConnectionType", "signature": "NetworkPortConnectionType = \"PublicLoop\"", "line": 56, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "RXFlowControl", "signature": "FlowControl = \"RX\"", "line": 22, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "StartingNetworkPortLinkStatus", "signature": "NetworkPortLinkStatus = \"Starting\"", "line": 37, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "SupportedLinkCapabilities", "signature": "struct", "line": 290, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "SupportedLinkCapabilities", "signature": "struct", "line": 290, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkPortLinkCapability (reported technology and speed list)", "evidence": "readonly-296"},
       {"kind": "field", "name": "SupportedLinkCapabilities.AutoSpeedNegotiation", "signature": "bool", "line": 295, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "SupportedLinkCapabilities.CapableLinkSpeedMbps", "signature": "[]*int", "line": 300, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "SupportedLinkCapabilities.LinkNetworkTechnology", "signature": "LinkNetworkTechnology", "line": 303, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "SupportedLinkCapabilities.CapableLinkSpeedMbps", "signature": "[]*int", "line": 300, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkPortLinkCapability.capable_link_speed_mbps", "evidence": "readonly-296"},
+      {"kind": "field", "name": "SupportedLinkCapabilities.LinkNetworkTechnology", "signature": "LinkNetworkTechnology", "line": 303, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkPortLinkCapability.link_network_technology", "evidence": "readonly-296"},
       {"kind": "field", "name": "SupportedLinkCapabilities.LinkSpeedMbps", "signature": "*int `json:\",omitempty\"`", "line": 310, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "TXFlowControl", "signature": "FlowControl = \"TX\"", "line": 20, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "TXRXFlowControl", "signature": "FlowControl = \"TX_RX\"", "line": 25, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -9282,12 +9287,12 @@
       {"kind": "field", "name": "LLDPTransmit.SystemCapabilities", "signature": "[]LLDPSystemCapabilities", "line": 1277, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "LLDPTransmit.SystemDescription", "signature": "string", "line": 1283, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "LLDPTransmit.SystemName", "signature": "string", "line": 1289, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "LinkConfiguration", "signature": "struct", "line": 1294, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "LinkConfiguration", "signature": "struct", "line": 1294, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortLinkConfiguration (reported technology and speed list)", "evidence": "readonly-296"},
       {"kind": "field", "name": "LinkConfiguration.AutoSpeedNegotiationCapable", "signature": "bool", "line": 1299, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "LinkConfiguration.AutoSpeedNegotiationEnabled", "signature": "bool", "line": 1304, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "LinkConfiguration.CapableLinkSpeedGbps", "signature": "[]*float64", "line": 1310, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "LinkConfiguration.CapableLinkSpeedGbps", "signature": "[]*float64", "line": 1310, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortLinkConfiguration.capable_link_speed_gbps", "evidence": "readonly-296"},
       {"kind": "field", "name": "LinkConfiguration.ConfiguredNetworkLinks", "signature": "[]ConfiguredNetworkLink", "line": 1317, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "LinkConfiguration.LinkNetworkTechnology", "signature": "LinkNetworkTechnology", "line": 1322, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "LinkConfiguration.LinkNetworkTechnology", "signature": "LinkNetworkTechnology", "line": 1322, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortLinkConfiguration.link_network_technology", "evidence": "readonly-296"},
       {"kind": "const", "name": "LinkDownPortLinkStatus", "signature": "PortLinkStatus = \"LinkDown\"", "line": 218, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "LinkNetworkTechnology", "signature": "string", "line": 174, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "LinkState", "signature": "string", "line": 194, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -9340,7 +9345,7 @@
       {"kind": "field", "name": "Port.InterfaceEnabled", "signature": "bool", "line": 476, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Port.IsAggregation", "signature": "bool", "line": 480, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Port.IsSplit", "signature": "bool", "line": 484, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Port.LinkConfiguration", "signature": "[]LinkConfiguration", "line": 489, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Port.LinkConfiguration", "signature": "[]LinkConfiguration", "line": 489, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Port::link_configuration", "evidence": "readonly-296"},
       {"kind": "field", "name": "Port.LinkNetworkTechnology", "signature": "LinkNetworkTechnology", "line": 494, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Port.LinkState", "signature": "LinkState", "line": 498, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Port.LinkStatus", "signature": "PortLinkStatus", "line": 502, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Port.link_status", "evidence": "readonly-51"},

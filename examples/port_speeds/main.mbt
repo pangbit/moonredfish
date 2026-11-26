@@ -1,0 +1,73 @@
+///|
+fn[T : Show] text(field : @moonredfish.Field[T]) -> String {
+  match field {
+    Missing => "not reported"
+    Null => "null"
+    Value(v) => v.to_string()
+  }
+}
+
+///|
+fn[T : Show] speeds(
+  field : @moonredfish.Field[Array[@moonredfish.Field[T]]],
+) -> String {
+  match field {
+    Missing => "not reported"
+    Null => "null"
+    Value(values) => "[" + values.map(text).join(", ") + "]"
+  }
+}
+
+///|
+fn[T] print_capabilities(
+  rows : @moonredfish.Field[Array[@moonredfish.Field[T]]],
+  render : (T) -> String,
+) -> Unit {
+  match rows {
+    Missing => println("  capabilities: not reported")
+    Null => println("  capabilities: null")
+    Value([]) => println("  capabilities: []")
+    Value(entries) =>
+      for entry in entries {
+        match entry {
+          Value(row) => println("  " + render(row))
+          Null => println("  capability: null")
+          Missing => println("  capability: not reported")
+        }
+      }
+  }
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, path, owner] else {
+    fail("usage: port_speeds ARCHIVE ADAPTER_URI")
+  }
+  let archive = @snapshot_archive.load(path, "port speeds")
+  let client = @moonredfish.Client::from_inventory(archive.replay_resources())
+  let adapter = client.get(owner).network_adapter()
+  let legacy = adapter.network_ports(client)
+  for port in legacy.items.value().unwrap_or([]) {
+    println(
+      "NetworkPort \{port.resource.uri} | current Mbps=\{text(port.current_link_speed_mbps)}",
+    )
+    print_capabilities(port.supported_link_capabilities(), row => {
+      "technology=\{text(row.link_network_technology)} | capable Mbps=\{speeds(row.capable_link_speed_mbps)}"
+    })
+  }
+  if legacy.collection_error() is Some(err) {
+    println(err.to_string())
+  }
+  let modern = adapter.ports(client)
+  for port in modern.items.value().unwrap_or([]) {
+    println(
+      "Port \{port.resource.uri} | current Gbps=\{text(port.current_speed_gbps)}",
+    )
+    print_capabilities(port.link_configuration(), row => {
+      "technology=\{text(row.link_network_technology)} | capable Gbps=\{speeds(row.capable_link_speed_gbps)}"
+    })
+  }
+  if modern.collection_error() is Some(err) {
+    println(err.to_string())
+  }
+}

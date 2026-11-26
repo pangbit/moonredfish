@@ -4207,6 +4207,17 @@ moon test endpoint_connected_entities_wbtest.mbt --frozen --target native --deny
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestEndpointConnectedEntities$' .
 ```
 
+## Reported port speed capabilities
+
+The [saved adapter](../../tools/fixtures/dimm-processors.json) declares two separate collections. Its legacy P9 reports current speed 0 Mbps and Ethernet capabilities of 1000 and 10000 Mbps. The Fibre Channel row omits its speed list. Legacy P1 reports 1000 Mbps and omits its capabilities. Modern P1 reports current speed 2.5 Gbps, an Ethernet list of 1, 2.5 and 10 Gbps, and an empty InfiniBand list. Both GoFish v0.27.0 and MoonRedfish keep the reported rows in order. The packaged [SDK example](../../examples/port_speeds/main.mbt) reads this archive offline and reports the missing legacy member alongside readable ones.
+
+The pinned sources identify DMTF NetworkPort v1.4.3 and Port v1.18.0. This comparison covers `SupportedLinkCapabilities[].CapableLinkSpeedMbps` and `LinkConfiguration[].CapableLinkSpeedGbps` with the technology on each row. Negotiation flags, configured restrictions and the standalone maximum speed are outside this mapping.
+
+```sh
+moon test port_speed_capabilities_test.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestNetworkAdapterPortCollections$' .
+```
+
 ## Reported legacy port status and addresses
 
 In the [saved legacy port collection](../../tools/fixtures/dimm-processors.json), P9 reports link `Down`, state `Enabled`, health `OK` and rollup `Warning`. Its three address entries retain their mixed case, order and duplicate. P1 reports link `Up` and omits both properties. MoonRedfish returns `Missing` for both on P1. GoFish v0.27.0 decodes empty status strings and a nil address slice. The collection request traces contain only the advertised pages and members. The MoonRedfish fixture checks explicit nulls and empty lists separately.

@@ -31,6 +31,16 @@ func TestNetworkAdapterPortCollections(t *testing.T) {
 		rows[1].CurrentLinkSpeedMbps == nil || *rows[1].CurrentLinkSpeedMbps != 1000 {
 		t.Fatalf("unexpected legacy port inventory: %+v", rows)
 	}
+	capabilities := rows[0].SupportedLinkCapabilities
+	if len(capabilities) != 2 || capabilities[0].LinkNetworkTechnology != "Ethernet" ||
+		capabilities[1].LinkNetworkTechnology != "FibreChannel" || capabilities[1].CapableLinkSpeedMbps != nil ||
+		rows[1].SupportedLinkCapabilities != nil {
+		t.Fatal("unexpected legacy speed capability rows")
+	}
+	oldSpeeds := capabilities[0].CapableLinkSpeedMbps
+	if len(oldSpeeds) != 2 || oldSpeeds[0] == nil || *oldSpeeds[0] != 1000 || oldSpeeds[1] == nil || *oldSpeeds[1] != 10000 {
+		t.Fatal("unexpected advertised Mbps on the down legacy port")
+	}
 	reported := rows[0].Status
 	if reported.State != schemas.EnabledState || reported.Health != schemas.OKHealth || reported.HealthRollup != schemas.WarningHealth {
 		t.Fatal("expected the reported status on the down port")
@@ -53,6 +63,20 @@ func TestNetworkAdapterPortCollections(t *testing.T) {
 	if err != nil || len(ports) != 1 || ports[0].ID != "P1" || ports[0].CurrentSpeedGbps == nil || *ports[0].CurrentSpeedGbps != 2.5 ||
 		!slices.Equal(f.calls, []string{modern, modern + "/P1"}) {
 		t.Fatalf("unexpected modern inventory: %v, %v, reads %v", ports, err, f.calls)
+	}
+	configs := ports[0].LinkConfiguration
+	if len(configs) != 2 || configs[0].LinkNetworkTechnology != "Ethernet" || configs[1].LinkNetworkTechnology != "InfiniBand" ||
+		configs[1].CapableLinkSpeedGbps == nil || len(configs[1].CapableLinkSpeedGbps) != 0 {
+		t.Fatal("unexpected modern speed capability rows")
+	}
+	speeds := configs[0].CapableLinkSpeedGbps
+	if len(speeds) != 3 {
+		t.Fatalf("expected three modern speeds, got %d", len(speeds))
+	}
+	for i, want := range []float64{1, 2.5, 10} {
+		if speeds[i] == nil || *speeds[i] != want {
+			t.Fatalf("unexpected capable Gbps at %d", i)
+		}
 	}
 }
 
