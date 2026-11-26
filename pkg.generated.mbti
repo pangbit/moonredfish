@@ -2847,6 +2847,9 @@ pub struct Sensor {
   reading_type : Field[String]
   status : Field[Health]
 }
+pub fn Sensor::average_reading(Self) -> Field[Double] raise RedfishError
+pub fn Sensor::averaging_interval(Self) -> Field[String] raise RedfishError
+pub fn Sensor::averaging_interval_achieved(Self) -> Field[Bool] raise RedfishError
 pub fn Sensor::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub fn Sensor::precision(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::reading_accuracy(Self) -> Field[Double] raise RedfishError

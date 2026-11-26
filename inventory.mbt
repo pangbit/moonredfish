@@ -542,3 +542,21 @@ pub fn Sensor::precision(self : Sensor) -> Field[Double] raise RedfishError {
 pub fn Sensor::reading_basis(self : Sensor) -> Field[String] raise RedfishError {
   read_field(self.resource.json, "ReadingBasis", string_value)
 }
+
+///|
+/// Average reported by the sensor, expressed in ReadingUnits.
+pub fn Sensor::average_reading(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "AverageReading", number_value)
+}
+
+///|
+/// Averaging duration as reported in the saved sensor record.
+pub fn Sensor::averaging_interval(self : Sensor) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "AveragingInterval", string_value)
+}
+
+///|
+/// Whether the sensor reports enough samples for the averaging interval.
+pub fn Sensor::averaging_interval_achieved(self : Sensor) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "AveragingIntervalAchieved", bool_value)
+}

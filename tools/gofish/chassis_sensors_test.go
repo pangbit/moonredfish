@@ -36,6 +36,23 @@ func TestSavedSensorReadingTimeAndRange(t *testing.T) {
 	}
 }
 
+func TestSavedSensorAveraging(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	sensor, err := schemas.GetSensor(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sensor.Reading == nil || *sensor.Reading != 23.5 || sensor.ReadingUnits != "Cel" ||
+		sensor.AverageReading == nil || *sensor.AverageReading != 21.75 ||
+		sensor.AveragingInterval != "PT1M30.500S" || !sensor.AveragingIntervalAchieved {
+		t.Fatal("sensor readings or averaging interval differ from the saved fixture")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestChassisEnvironmentSensors(t *testing.T) {
 	const owners = "/redfish/v1/Chassis"
 	const chassis = owners + "/rack-4"

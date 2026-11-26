@@ -237,6 +237,33 @@ test "sensor accuracy, significant digits and basis retain their own reported va
 }
 
 ///|
+test "sensor averaging keeps the reported value, duration and completion independent" {
+  let uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
+  let absent = parse_resource(uri, {
+    "Reading": 23.5, "LowestReading": 12, "PeakReading": 35,
+  }).sensor()
+  assert_true(absent.average_reading() is Missing)
+  assert_true(absent.averaging_interval() is Missing)
+  assert_true(absent.averaging_interval_achieved() is Missing)
+
+  let incomplete = parse_resource(uri, {
+    "Reading": 23.5, "AverageReading": 0,
+    "AveragingInterval": "PT1M30.500S", "AveragingIntervalAchieved": false,
+  }).sensor()
+  assert_true(incomplete.reading is Value(23.5))
+  assert_true(incomplete.average_reading() is Value(0.0))
+  assert_true(incomplete.averaging_interval() is Value("PT1M30.500S"))
+  assert_true(incomplete.averaging_interval_achieved() is Value(false))
+
+  let unknown = parse_resource(uri, {
+    "AverageReading": null, "AveragingInterval": null, "AveragingIntervalAchieved": null,
+  }).sensor()
+  assert_true(unknown.average_reading() is Null)
+  assert_true(unknown.averaging_interval() is Null)
+  assert_true(unknown.averaging_interval_achieved() is Null)
+}
+
+///|
 async test "absent and empty chassis sensor collections leave legacy links alone" {
   let owner = "/redfish/v1/Chassis/rack-4"
   let page = owner + "/Sensors"

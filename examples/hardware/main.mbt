@@ -159,6 +159,9 @@ async fn offline_sensor_reading(path : String, uri : String) -> Unit {
   println("reading accuracy (reading units)=\{field_text(sensor.reading_accuracy())}")
   println("precision (significant digits)=\{field_text(sensor.precision())}")
   println("reading basis=\{quoted_field_text(sensor.reading_basis())}")
+  println("reported average (reading units)=\{field_text(sensor.average_reading())}")
+  println("averaging interval=\{quoted_field_text(sensor.averaging_interval())}")
+  println("averaging interval achieved=\{field_text(sensor.averaging_interval_achieved())}")
 }
 
 ///|

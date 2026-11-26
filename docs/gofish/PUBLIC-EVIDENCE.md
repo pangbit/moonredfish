@@ -438,10 +438,14 @@ GoFish read the time and both range endpoints from the selected record.
 They also read an accuracy of 0.25 Cel, a precision of three significant
 digits and a basis of `Delta`. The fixture independently reports 4.5 in
 the deprecated percentage-based `Accuracy` field.
+The same record reports a current reading of 23.5 Cel and an average of
+21.75 Cel over `PT1M30.500S`, with the interval marked achieved. The GoFish
+comparison reads only the selected sensor. MoonRedfish distinguishes an
+explicitly incomplete interval from an omitted or null flag.
 
 ```sh
 moon test --frozen --target native --deny-warn chassis_sensors_wbtest.mbt chassis_environment_example_wbtest.mbt
-go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisEnvironmentSensors|ChassisSensorsEmptyOrUnadvertised|SavedSensorReadingTimeAndRange)$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisEnvironmentSensors|ChassisSensorsEmptyOrUnadvertised|SavedSensorReadingTimeAndRange|SavedSensorAveraging)$' .
 ```
 
 ## Offline service root system discovery

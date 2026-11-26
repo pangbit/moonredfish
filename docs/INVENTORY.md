@@ -2555,6 +2555,12 @@ those units. `precision()` gives the reported number of significant digits.
 accessor preserves omission and explicit null. The schema gives omitted
 `ReadingBasis` an interpretation of `Zero`, while the archive shows it as `missing`.
 
+`average_reading()` returns the device-reported average in the same units as
+`Reading`. `averaging_interval()` preserves the duration text, and
+`averaging_interval_achieved()` reports whether the sensor collected enough
+samples for that interval. A reported average can coexist with a `false` or
+omitted completion flag.
+
 ```sh
 moon run examples/hardware --frozen --target native -- --sensor-reading-archive \
   tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/rack/Sensors/ambient-sample

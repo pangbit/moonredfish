@@ -327,7 +327,7 @@
     "readonly-61": {
       "summary": "PUBLIC-EVIDENCE.md#offline-chassis-environmental-sensors",
       "review": "../INVENTORY.md",
-      "scope": "Service-root chassis discovery and the advertised Sensors collection preserve environmental readings, units and health. A selected saved sensor reports its own acquisition time, range, accuracy in reading units, significant digits and reading basis. Missing and null readings, a stopped fan, a member 404, and empty or absent collections are checked in memory."
+      "scope": "Service-root chassis discovery and the advertised Sensors collection preserve environmental readings, units and health. A selected saved sensor reports its own acquisition time, range, accuracy in reading units, significant digits, reading basis, average reading, averaging interval and whether that interval was achieved. Missing and null readings, a stopped fan, a member 404, and empty or absent collections are checked in memory."
     },
     "readonly-62": {
       "summary": "PUBLIC-EVIDENCE.md#offline-service-root-system-discovery",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9159,
-      "P": 2421
+      "U": 9156,
+      "P": 2424
     }
   },
   "files": [
@@ -11063,9 +11063,9 @@
       {"kind": "field", "name": "Sensor.AdjustedMinAllowableOperatingValue", "signature": "*float64 `json:\",omitempty\"`", "line": 312, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.ApparentVA", "signature": "*float64 `json:\",omitempty\"`", "line": 317, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.ApparentkVAh", "signature": "*float64 `json:\",omitempty\"`", "line": 324, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Sensor.AverageReading", "signature": "*float64 `json:\",omitempty\"`", "line": 331, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Sensor.AveragingInterval", "signature": "string", "line": 337, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Sensor.AveragingIntervalAchieved", "signature": "bool", "line": 345, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Sensor.AverageReading", "signature": "*float64 `json:\",omitempty\"`", "line": 331, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::average_reading", "evidence": "readonly-61"},
+      {"kind": "field", "name": "Sensor.AveragingInterval", "signature": "string", "line": 337, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::averaging_interval", "evidence": "readonly-61"},
+      {"kind": "field", "name": "Sensor.AveragingIntervalAchieved", "signature": "bool", "line": 345, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::averaging_interval_achieved", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.Calibration", "signature": "*float64 `json:\",omitempty\"`", "line": 353, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.CalibrationTime", "signature": "string", "line": 359, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.CrestFactor", "signature": "*float64 `json:\",omitempty\"`", "line": 365, "state": "U", "acceptance": "A-API,A-DATA"},
