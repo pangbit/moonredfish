@@ -1976,6 +1976,8 @@ pub struct NetworkPort {
   status : Field[Health]
   associated_network_addresses : Field[Array[Field[String]]]
 }
+pub fn NetworkPort::max_frame_size_bytes(Self) -> Field[Int64] raise RedfishError
+pub fn NetworkPort::signal_detected(Self) -> Field[Bool] raise RedfishError
 pub fn NetworkPort::supported_link_capabilities(Self) -> Field[Array[Field[NetworkPortLinkCapability]]] raise RedfishError
 
 pub struct NetworkPortLinkCapability {
@@ -2149,10 +2151,12 @@ pub fn Port::ethernet_interface_links(Self) -> Field[Array[String]] raise Redfis
 pub fn Port::link_configuration(Self) -> Field[Array[Field[PortLinkConfiguration]]] raise RedfishError
 pub fn Port::link_network_technology(Self) -> Field[String] raise RedfishError
 pub fn Port::link_state(Self) -> Field[String] raise RedfishError
+pub fn Port::max_frame_size_bytes(Self) -> Field[Int64] raise RedfishError
 pub async fn Port::metrics(Self, Client) -> Field[PortMetrics]
 pub fn Port::port_id(Self) -> Field[String] raise RedfishError
 pub fn Port::port_medium(Self) -> Field[String] raise RedfishError
 pub fn Port::port_protocol(Self) -> Field[String] raise RedfishError
+pub fn Port::signal_detected(Self) -> Field[Bool] raise RedfishError
 pub fn Port::status(Self) -> Field[Health] raise RedfishError
 
 pub struct PortLinkConfiguration {

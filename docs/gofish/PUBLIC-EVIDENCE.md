@@ -4207,6 +4207,17 @@ moon test endpoint_connected_entities_wbtest.mbt --frozen --target native --deny
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestEndpointConnectedEntities$' .
 ```
 
+## Port frame size and signal detection
+
+GoFish v0.27.0 identifies DMTF [NetworkPort v1.4.3](https://redfish.dmtf.org/schemas/v1/NetworkPort.v1_4_3.json) and [Port v1.18.0](https://redfish.dmtf.org/schemas/v1/Port.v1_18_0.json). Both report the port's supported maximum frame size. On NetworkPort, signal detection concerns enough signal on enough lanes to establish a link. On Port, it concerns a signal appropriate for the link technology.
+
+In the [saved inventory](../../tools/fixtures/dimm-processors.json), legacy P9 reports 9216 bytes and a detected signal while down. Legacy P1 omits both properties while up. Modern P1 reports 4096 bytes and a null signal, and modern P2 reports a null frame size and an explicit false signal. GoFish yields nil for missing or null frame sizes and false for missing or null booleans. The [offline example](../../examples/port_speeds/main.mbt) distinguishes these reports.
+
+```sh
+moon test port_link_status_test.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(NetworkAdapterPortCollections|ModernPortReportedState)$' .
+```
+
 ## Modern port identity, medium and protocol
 
 The [pinned GoFish v0.27.0 Port definition](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/port.go#L543-L552) identifies DMTF Port v1.18.0 and dates `PortMedium` to v1.2.0. The [saved inventory](../../tools/fixtures/dimm-processors.json) reports `port-only-07`, `Optical` and `NVMeOverFabrics` on resource `P1`, whose current link technology is `InfiniBand`. On `P2`, both readers preserve hardware ID `0007` and protocol `FutureFabric`. GoFish decodes its null medium as an empty string. MoonRedfish retains explicit null, omission and reported empty strings separately.

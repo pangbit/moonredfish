@@ -154,6 +154,63 @@ test "port EthernetInterface links retain presence and validate each link" {
 }
 
 ///|
+test "each port reads its own frame size and signal report" {
+  let base = "/redfish/v1/Chassis/rack/NetworkAdapters/A"
+  let legacy = @moonredfish.parse_resource(base + "/NetworkPorts/1", {
+    "MaxFrameSize": 9216,
+    "PortMaximumMTU": 9000,
+    "LinkStatus": "Down",
+    "SignalDetected": true,
+  }).network_port()
+  let modern = @moonredfish.parse_resource(base + "/Ports/1", {
+    "MaxFrameSize": 1518,
+    "LinkStatus": "NoLink",
+    "SignalDetected": false,
+  }).port()
+  let interface_ = @moonredfish.parse_resource(
+    "/redfish/v1/Systems/demo/EthernetInterfaces/1",
+    { "MTUSize": 1500 },
+  ).ethernet_interface()
+  assert_true(legacy.max_frame_size_bytes() is Value(9216L))
+  assert_true(legacy.signal_detected() is Value(true))
+  assert_true(modern.max_frame_size_bytes() is Value(1518L))
+  assert_true(modern.signal_detected() is Value(false))
+  assert_true(interface_.mtu_size_bytes is Value(1500L))
+}
+
+///|
+test "absent or null port reports stay unknown even with link or MTU data" {
+  let base = "/redfish/v1/Chassis/rack/NetworkAdapters/A"
+  let missing : Json = { "PortMaximumMTU": 9000, "LinkStatus": "Up" }
+  let legacy = @moonredfish.parse_resource(base + "/NetworkPorts/1", missing).network_port()
+  let modern = @moonredfish.parse_resource(base + "/Ports/1", {
+    "LinkStatus": "LinkUp",
+  }).port()
+  assert_true(
+    legacy.max_frame_size_bytes() is Missing &&
+    legacy.signal_detected() is Missing,
+  )
+  assert_true(
+    modern.max_frame_size_bytes() is Missing &&
+    modern.signal_detected() is Missing,
+  )
+  let cleared : Json = { "MaxFrameSize": null, "SignalDetected": null }
+  let legacy_null = @moonredfish.parse_resource(
+    base + "/NetworkPorts/1",
+    cleared,
+  ).network_port()
+  let modern_null = @moonredfish.parse_resource(base + "/Ports/1", cleared).port()
+  assert_true(
+    legacy_null.max_frame_size_bytes() is Null &&
+    legacy_null.signal_detected() is Null,
+  )
+  assert_true(
+    modern_null.max_frame_size_bytes() is Null &&
+    modern_null.signal_detected() is Null,
+  )
+}
+
+///|
 test "modern port physical identity, medium and protocol are independent strings" {
   let uri = "/redfish/v1/Chassis/rack/NetworkAdapters/A/Ports/member-A"
   let port = @moonredfish.parse_resource(uri, {

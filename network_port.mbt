@@ -42,6 +42,22 @@ pub fn Resource::network_port(
 }
 
 ///|
+/// Reads this port's reported maximum frame size in bytes.
+pub fn NetworkPort::max_frame_size_bytes(
+  self : NetworkPort,
+) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "MaxFrameSize", model_integer)
+}
+
+///|
+/// Reads whether this port reports enough signal on enough lanes to establish a link.
+pub fn NetworkPort::signal_detected(
+  self : NetworkPort,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "SignalDetected", bool_value)
+}
+
+///|
 /// Lists only the NetworkPorts collection declared by this adapter.
 pub async fn NetworkAdapter::network_ports(
   self : NetworkAdapter,

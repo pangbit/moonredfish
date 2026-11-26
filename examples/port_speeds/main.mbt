@@ -70,6 +70,9 @@ async fn main {
     println(
       "NetworkPort \{port.resource.uri} | current Mbps=\{text(port.current_link_speed_mbps)}",
     )
+    println(
+      "  MaxFrameSize (bytes)=\{text(port.max_frame_size_bytes())} | SignalDetected=\{text(port.signal_detected())}",
+    )
     print_capabilities(port.supported_link_capabilities(), row => {
       "technology=\{text(row.link_network_technology)} | capable Mbps=\{speeds(row.capable_link_speed_mbps)}"
     })
@@ -81,6 +84,9 @@ async fn main {
   for port in modern.items.value().unwrap_or([]) {
     println(
       "Port \{port.resource.uri} | current Gbps=\{text(port.current_speed_gbps)}",
+    )
+    println(
+      "  MaxFrameSize (bytes)=\{text(port.max_frame_size_bytes())} | SignalDetected=\{text(port.signal_detected())}",
     )
     let id = match port.resource.id {
       Some(s) => Json::string(s).stringify()

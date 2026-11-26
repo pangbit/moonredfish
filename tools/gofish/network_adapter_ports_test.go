@@ -31,6 +31,10 @@ func TestNetworkAdapterPortCollections(t *testing.T) {
 		rows[1].CurrentLinkSpeedMbps == nil || *rows[1].CurrentLinkSpeedMbps != 1000 {
 		t.Fatalf("unexpected legacy port inventory: %+v", rows)
 	}
+	if rows[0].MaxFrameSize == nil || *rows[0].MaxFrameSize != 9216 || !rows[0].SignalDetected ||
+		rows[1].MaxFrameSize != nil || rows[1].SignalDetected {
+		t.Fatal("unexpected legacy frame size or signal report")
+	}
 	capabilities := rows[0].SupportedLinkCapabilities
 	if len(capabilities) != 2 || capabilities[0].LinkNetworkTechnology != "Ethernet" ||
 		capabilities[1].LinkNetworkTechnology != "FibreChannel" || capabilities[1].CapableLinkSpeedMbps != nil ||
@@ -88,6 +92,9 @@ func TestModernPortReportedState(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if a.MaxFrameSize == nil || *a.MaxFrameSize != 4096 || a.SignalDetected {
+		t.Fatal("unexpected frame size or Go default for a null signal report on P1")
+	}
 	if a.ID != "P1" || a.PortID != "port-only-07" || a.PortMedium != schemas.OpticalPortMedium || a.PortProtocol != schemas.NVMeOverFabricsProtocol {
 		t.Fatal("unexpected physical port identifier, medium or protocol on P1")
 	}
@@ -99,6 +106,9 @@ func TestModernPortReportedState(t *testing.T) {
 	b, err := schemas.GetPort(f, p2)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if b.MaxFrameSize != nil || b.SignalDetected {
+		t.Fatal("unexpected frame size or explicit signal report on P2")
 	}
 	if b.ID != "P2" || b.PortID != "0007" || b.PortMedium != "" || b.PortProtocol != "FutureFabric" {
 		t.Fatal("unexpected physical port identifier, medium or protocol on P2")
