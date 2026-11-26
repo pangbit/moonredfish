@@ -104,7 +104,7 @@ moon run examples/log_metadata --frozen --target native -- \
   /redfish/v1/Chassis/rack/LogServices/SEL
 ```
 
-从同一份合成归档读取系统的内存域、内存块和交错条目声明的 DIMM 引用。示例以 MiB 显示各自报告的容量，并标明缺失值。
+从合成归档读取系统的内存域、内存块和交错条目声明的 DIMM 引用。示例以 MiB 显示容量，分别列出域支持的镜像和备用能力，以及每个块自身报告的保护标志和介质位置。域和块各有一行运行与健康状态。省略的字段显示为 `not reported`，显式空值显示为 `null`。
 
 ```sh
 moon run examples/memory_domains --frozen --target native -- \

@@ -2322,6 +2322,8 @@ moon run examples/memory_domains --frozen --target native -- \
 
 The [saved system](../tools/fixtures/system-memory-domains.json) declares domains B (65536 MiB) and A (0 MiB). B's `low` chunk shows `size=not reported`. Its two interleave entries report region sizes of 2048 and 1024 MiB. The example prints their DIMM URIs in order and marks the first as `not captured` using the archive index. It reads neither DIMM. Missing domain and chunk records appear alongside readable siblings.
 
+Domain B reports `AllowsMirroring=true` and `AllowsSparing=true`. Its `high` chunk reports `IsMirrorEnabled=false`, omits `IsSpare`, and declares `MediaLocation="Remote"`. The `low` chunk reports `IsSpare=false`. Its media location stays `not reported` even though it lists DIMM references. The status lines also belong to individual resources. Domain B reports `Enabled` and `OK` with a `Warning` rollup, while `high` reports `Disabled` and `Critical`. Domain A explicitly reports `Status=null`, and `low` omits `Status`.
+
 For an individual DIMM, `dimm.processor_uris()` returns its declared
 `Links.Processors` in order and distinguishes omission, null and an empty array.
 `dimm.processors(client)` reads those processors one hop. Inspect `items` for

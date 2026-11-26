@@ -1,4 +1,36 @@
 ///|
+fn[T] reported(
+  read : () -> @moonredfish.Field[T] raise @moonredfish.RedfishError,
+  render : (T) -> String,
+) -> String {
+  let field = read() catch { _ => return "unreadable" }
+  match field {
+    Missing => "not reported"
+    Null => "null"
+    Value(value) => render(value)
+  }
+}
+
+///|
+fn quoted(value : String) -> String {
+  Json::string(value).stringify()
+}
+
+///|
+fn status_text(status : @moonredfish.Field[@moonredfish.Health]) -> String {
+  match status {
+    Missing => "not reported"
+    Null => "null"
+    Value(s) => {
+      let state = reported(() => s.state, quoted)
+      let health = reported(() => s.health, quoted)
+      let rollup = reported(() => s.health_rollup, quoted)
+      "State=\{state} | Health=\{health} | HealthRollup=\{rollup}"
+    }
+  }
+}
+
+///|
 fn capacity(value : @moonredfish.Field[Int64]) -> String {
   match value {
     Missing => "not reported"
@@ -80,6 +112,12 @@ async fn print_domain(
   println(
     "  Domain \{domain.resource.uri} | size=\{capacity(domain.memory_size_mib)}",
   )
+  let mirroring = reported(() => domain.allows_mirroring(), b => b.to_string())
+  let sparing = reported(() => domain.allows_sparing(), b => b.to_string())
+  println(
+    "    Domain capabilities | AllowsMirroring=\{mirroring} | AllowsSparing=\{sparing}",
+  )
+  println("    Domain status | \{status_text(domain.status)}")
   if domain.resource.link("MemoryChunks") is None {
     println("    MemoryChunks | no collection declared")
     return
@@ -89,6 +127,16 @@ async fn print_domain(
     println(
       "    Chunk \{chunk.resource.uri} | size=\{capacity(chunk.size_mib)}",
     )
+    let mirror_enabled = reported(() => chunk.is_mirror_enabled(), b => {
+      b.to_string()
+    })
+    let spare = reported(() => chunk.is_spare(), b => b.to_string())
+    let location = reported(() => chunk.media_location(), quoted)
+    println(
+      "      Chunk protection | IsMirrorEnabled=\{mirror_enabled} | IsSpare=\{spare}",
+    )
+    println("      MediaLocation=\{location}")
+    println("      Chunk status | \{status_text(chunk.status)}")
     print_interleave(chunk, archive)
   }
   print_collection_status("    Chunk", chunks, archive)

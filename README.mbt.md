@@ -122,7 +122,7 @@ moon run examples/log_metadata --frozen --target native -- \
   /redfish/v1/Chassis/rack/LogServices/SEL
 ```
 
-Read a saved system's memory domains, chunks and declared DIMM references. The output shows each reported size in MiB and marks missing capacities.
+Read a saved system's memory domains, chunks and declared DIMM references. The example shows sizes in MiB, domain mirroring and sparing capabilities, and each chunk's own protection flags and media location. Each domain and chunk has a separate status line. Omitted fields appear as `not reported` and explicit nulls as `null`.
 
 ```sh
 moon run examples/memory_domains --frozen --target native -- \
