@@ -42,3 +42,9 @@ pub fn Volume::remaining_capacity_percent(
 ) -> Field[Int64] raise RedfishError {
   read_field(self.resource.json, "RemainingCapacityPercent", model_integer)
 }
+
+///|
+/// Number of media elements per span in the secondary RAID, as reported on this volume.
+pub fn Volume::media_span_count(self : Volume) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "MediaSpanCount", exact_storage_inventory_count)
+}

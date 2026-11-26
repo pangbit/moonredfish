@@ -82,6 +82,41 @@ test "saved volume compression, deduplication and allocation policy are independ
 }
 
 ///|
+test "saved volume span, connection and recoverable source counts retain the exact top-level declarations" {
+  let path = "/redfish/v1/Storage/demo/Volumes/A"
+  let wire = (
+    #|{"MediaSpanCount":9007199254740993,"Connections@odata.count":9007199254740995,
+    #| "RecoverableCapacitySourceCount":9223372036854775807,
+    #| "Connections":[],"RecoverableCapacitySource@odata.count":2,"CapacitySources@odata.count":4}
+  )
+  let large = @moonredfish.parse_resource(path, @json.parse(wire, preserve_number_repr=true)).volume()
+  assert_true(large.media_span_count() is Value(9007199254740993L))
+  assert_true(large.connections_count() is Value(9007199254740995L))
+  assert_true(large.recoverable_capacity_source_count() is Value(9223372036854775807L))
+  assert_true(large.connection_uris() is Value([]))
+  let other = @moonredfish.parse_resource(path, {
+    "Connections": [{ "@odata.id": "/redfish/v1/StorageServices/demo/Connections/C1" }],
+    "Links": { "Connections@odata.count": 8, "Drives": [] },
+    "CapacitySources": [{}], "CapacitySources@odata.count": 11,
+    "RecoverableCapacitySource@odata.count": 3, "RAIDType": "RAID10",
+  }).volume()
+  assert_true(other.connections_count() is Missing && other.media_span_count() is Missing)
+  assert_true(other.recoverable_capacity_source_count() is Missing)
+  let zeros = @moonredfish.parse_resource(path, {
+    "MediaSpanCount": 0, "Connections@odata.count": 0, "RecoverableCapacitySourceCount": 0,
+  }).volume()
+  for field in [zeros.media_span_count(), zeros.connections_count(), zeros.recoverable_capacity_source_count()] {
+    assert_true(field is Value(0L))
+  }
+  let unset = @moonredfish.parse_resource(path, {
+    "MediaSpanCount": null, "Connections@odata.count": null, "RecoverableCapacitySourceCount": null,
+  }).volume()
+  for field in [unset.media_span_count(), unset.connections_count(), unset.recoverable_capacity_source_count()] {
+    assert_true(field is Null)
+  }
+}
+
+///|
 test "network views distinguish false null missing and unknown link state" {
   let raw : Json = {
     "MACAddress": "02:00:00:00:00:01",

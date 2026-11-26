@@ -788,6 +788,15 @@ The same saved volume exposes its reported use of compression through
 `compressed()` and deduplication through `deduplicated()`. Each flag retains
 explicit false, null, and omission. `provisioning_policy()` preserves the
 reported allocation policy text, including unfamiliar values.
+For hierarchical RAID, `media_span_count()` reports media elements per span
+of the secondary RAID. `connections_count()` reads the top-level
+`Connections@odata.count` annotation even when the saved `Connections`
+array is incomplete. `recoverable_capacity_source_count()` reads the
+top-level integer property `RecoverableCapacitySourceCount`, the reported
+number of sources available to replace a failed equivalent source. These
+three reads preserve zero, null and omission. Read the original JSON integer
+tokens with `preserve_number_repr=true` for counts above the safe Double range.
+
 Run the built-in synthetic volume example with:
 
 ```sh

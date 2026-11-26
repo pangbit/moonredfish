@@ -17,3 +17,9 @@ pub async fn Volume::connections(
     Resource::connection,
   )
 }
+
+///|
+/// Reads the volume's top-level count of connections independently of the saved links.
+pub fn Volume::connections_count(self : Volume) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "Connections@odata.count", exact_storage_inventory_count)
+}

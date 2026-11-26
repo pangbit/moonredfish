@@ -788,6 +788,10 @@ fn synthetic_volume_usage_demo() -> Unit raise @moonredfish.RedfishError {
     "Compressed": false,
     "Deduplicated": true,
     "ProvisioningPolicy": "Thin",
+    "MediaSpanCount": 4,
+    "Connections": [{ "@odata.id": "/redfish/v1/StorageServices/demo/Connections/C1" }],
+    "Connections@odata.count": 7,
+    "RecoverableCapacitySourceCount": 0,
   }).volume()
   println("VolumeUsage=\{quoted_field_text(volume.volume_usage())}")
   println("IsBootCapable=\{field_text(volume.is_boot_capable())}")
@@ -795,6 +799,9 @@ fn synthetic_volume_usage_demo() -> Unit raise @moonredfish.RedfishError {
   println("Compressed=\{field_text(volume.compressed())}")
   println("Deduplicated=\{field_text(volume.deduplicated())}")
   println("ProvisioningPolicy=\{quoted_field_text(volume.provisioning_policy())}")
+  println("Media per secondary RAID span=\{field_text(volume.media_span_count())}")
+  println("Connections@odata.count=\{field_text(volume.connections_count())}")
+  println("RecoverableCapacitySourceCount=\{field_text(volume.recoverable_capacity_source_count())}")
 }
 
 ///|

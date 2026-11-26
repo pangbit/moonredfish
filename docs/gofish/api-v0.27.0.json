@@ -1623,8 +1623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 8989,
-      "P": 2591
+      "U": 8986,
+      "P": 2594
     }
   },
   "files": [
@@ -13524,7 +13524,7 @@
       {"kind": "field", "name": "Volume.CapacitySources", "signature": "[]CapacitySource", "line": 406, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::capacity_sources", "evidence": "readonly-206"},
       {"kind": "field", "name": "Volume.CapacitySourcesCount", "signature": "int `json:\"CapacitySources@odata.count\"`", "line": 408, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::capacity_sources_count", "evidence": "readonly-206"},
       {"kind": "field", "name": "Volume.Compressed", "signature": "bool", "line": 413, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::compressed", "evidence": "saved-volume-provisioning"},
-      {"kind": "field", "name": "Volume.ConnectionsCount", "signature": "int `json:\"Connections@odata.count\"`", "line": 420, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Volume.ConnectionsCount", "signature": "int `json:\"Connections@odata.count\"`", "line": 420, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::connections_count", "evidence": "saved-volume-declared-counts"},
       {"kind": "field", "name": "Volume.Deduplicated", "signature": "bool", "line": 425, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::deduplicated", "evidence": "saved-volume-provisioning"},
       {"kind": "field", "name": "Volume.DisplayName", "signature": "string", "line": 429, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Volume.Encrypted", "signature": "bool", "line": 432, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::encrypted", "evidence": "readonly-221"},
@@ -13539,7 +13539,7 @@
       {"kind": "field", "name": "Volume.LowSpaceWarningThresholdPercents", "signature": "[]*int", "line": 477, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::low_space_warning_threshold_percents", "evidence": "readonly-220"},
       {"kind": "field", "name": "Volume.Manufacturer", "signature": "string", "line": 482, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Volume.MaxBlockSizeBytes", "signature": "*int `json:\",omitempty\"`", "line": 487, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::max_block_size_bytes", "evidence": "readonly-215"},
-      {"kind": "field", "name": "Volume.MediaSpanCount", "signature": "*int `json:\",omitempty\"`", "line": 492, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Volume.MediaSpanCount", "signature": "*int `json:\",omitempty\"`", "line": 492, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::media_span_count", "evidence": "saved-volume-declared-counts"},
       {"kind": "field", "name": "Volume.Model", "signature": "string", "line": 503, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Volume.NVMeNamespaceProperties", "signature": "NVMeNamespaceProperties", "line": 508, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::nvme_namespace_info", "evidence": "readonly-217"},
       {"kind": "field", "name": "Volume.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 510, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -13551,7 +13551,7 @@
       {"kind": "field", "name": "Volume.RAIDType", "signature": "RAIDType", "line": 531, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume.raid_type"},
       {"kind": "field", "name": "Volume.RawData", "signature": "[]byte", "line": 657, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Volume.ReadCachePolicy", "signature": "ReadCachePolicyType", "line": 536, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::read_cache_policy", "evidence": "readonly-213"},
-      {"kind": "field", "name": "Volume.RecoverableCapacitySourceCount", "signature": "*int `json:\",omitempty\"`", "line": 542, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Volume.RecoverableCapacitySourceCount", "signature": "*int `json:\",omitempty\"`", "line": 542, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::recoverable_capacity_source_count", "evidence": "saved-volume-declared-counts"},
       {"kind": "field", "name": "Volume.RemainingCapacityPercent", "signature": "*int `json:\",omitempty\"`", "line": 548, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::remaining_capacity_percent", "evidence": "readonly-219"},
       {"kind": "field", "name": "Volume.RemoteReplicaTargets", "signature": "[]string", "line": 554, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::remote_replica_target_uris", "evidence": "readonly-209"},
       {"kind": "field", "name": "Volume.ReplicaInfo", "signature": "ReplicaInfo", "line": 559, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::replica_info (reported role and state)", "evidence": "readonly-257"},

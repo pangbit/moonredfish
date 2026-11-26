@@ -48,3 +48,9 @@ pub fn Volume::capacity_sources_count(
     self.resource.json, "CapacitySources@odata.count", storage_inventory_count,
   )
 }
+
+///|
+/// Reads the reported number of available sources that can replace a failed equivalent source.
+pub fn Volume::recoverable_capacity_source_count(self : Volume) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "RecoverableCapacitySourceCount", exact_storage_inventory_count)
+}

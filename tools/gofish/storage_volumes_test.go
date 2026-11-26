@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"strconv"
@@ -164,6 +165,39 @@ func TestSavedVolumeProvisioning(t *testing.T) {
 		}
 		if volume.Compressed != tc.compressed || volume.Deduplicated != tc.deduplicated || volume.ProvisioningPolicy != tc.policy {
 			t.Errorf("got compressed %v, deduplicated %v, policy %q for %s", volume.Compressed, volume.Deduplicated, volume.ProvisioningPolicy, tc.body)
+		}
+	}
+}
+
+func TestSavedVolumeDeclaredCounts(t *testing.T) {
+	large := "12345"
+	if strconv.IntSize == 64 {
+		large = "9007199254740993"
+	}
+	for _, tc := range []struct {
+		body        string
+		span        string
+		connections string
+		recoverable string
+	}{
+		{fmt.Sprintf(`{"MediaSpanCount":4,"Connections":[{"@odata.id":"/redfish/v1/StorageServices/demo/Connections/C1"}],"Connections@odata.count":%s,"RecoverableCapacitySourceCount":0,"RecoverableCapacitySource@odata.count":11}`, large), "4", large, "0"},
+		{fmt.Sprintf(`{"MediaSpanCount":%s,"Connections@odata.count":0,"RecoverableCapacitySourceCount":%s}`, large, large), large, "0", large},
+		{`{"MediaSpanCount":0,"Connections@odata.count":null,"RecoverableCapacitySourceCount":null}`, "0", "0", ""},
+		{`{"MediaSpanCount":null,"Connections":[],"Links":{"Connections@odata.count":4},"RecoverableCapacitySource@odata.count":7,"CapacitySources@odata.count":9}`, "", "0", ""},
+	} {
+		var volume schemas.Volume
+		if err := json.Unmarshal([]byte(tc.body), &volume); err != nil {
+			t.Fatal(err)
+		}
+		var span, recoverable string
+		if volume.MediaSpanCount != nil {
+			span = strconv.Itoa(*volume.MediaSpanCount)
+		}
+		if volume.RecoverableCapacitySourceCount != nil {
+			recoverable = strconv.Itoa(*volume.RecoverableCapacitySourceCount)
+		}
+		if span != tc.span || strconv.Itoa(volume.ConnectionsCount) != tc.connections || recoverable != tc.recoverable {
+			t.Errorf("got span %q, connections %d, recoverable sources %q for %s", span, volume.ConnectionsCount, recoverable, tc.body)
 		}
 	}
 }

@@ -3584,6 +3584,7 @@ pub async fn Volume::client_endpoints(Self, Client) -> TypedCollection[Endpoint]
 pub fn Volume::compressed(Self) -> Field[Bool] raise RedfishError
 pub fn Volume::connection_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Volume::connections(Self, Client) -> TypedCollection[Connection]
+pub fn Volume::connections_count(Self) -> Field[Int64] raise RedfishError
 pub fn Volume::consistency_group_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Volume::consistency_groups(Self, Client) -> TypedCollection[ConsistencyGroup]
 pub async fn Volume::controllers(Self, Client) -> TypedCollection[StorageController]
@@ -3597,6 +3598,7 @@ pub fn Volume::is_boot_capable(Self) -> Field[Bool] raise RedfishError
 pub fn Volume::logical_unit_number(Self) -> Field[Int64] raise RedfishError
 pub fn Volume::low_space_warning_threshold_percents(Self) -> Field[Array[Field[Int64]]] raise RedfishError
 pub fn Volume::max_block_size_bytes(Self) -> Field[Int64] raise RedfishError
+pub fn Volume::media_span_count(Self) -> Field[Int64] raise RedfishError
 pub async fn Volume::metrics(Self, Client) -> Field[VolumeMetrics]
 pub fn Volume::nvme_active_lba_format(Self) -> Field[VolumeNvmeLbaFormat] raise RedfishError
 pub fn Volume::nvme_lba_format_report(Self) -> Field[VolumeNvmeLbaFormatReport] raise RedfishError
@@ -3607,6 +3609,7 @@ pub async fn Volume::providing_storage_pool(Self, Client) -> Field[StoragePool]
 pub fn Volume::providing_storage_pool_uri(Self) -> Field[String] raise RedfishError
 pub fn Volume::provisioning_policy(Self) -> Field[String] raise RedfishError
 pub fn Volume::read_cache_policy(Self) -> Field[String] raise RedfishError
+pub fn Volume::recoverable_capacity_source_count(Self) -> Field[Int64] raise RedfishError
 pub fn Volume::remaining_capacity_percent(Self) -> Field[Int64] raise RedfishError
 pub fn Volume::remote_replica_target_uris(Self) -> Field[Array[Field[String]]] raise RedfishError
 pub fn Volume::replica_info(Self) -> Field[VolumeReplicaInfo] raise RedfishError
