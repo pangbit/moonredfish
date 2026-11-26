@@ -127,6 +127,12 @@
     "/redfish/v1/StorageServices/site/ManagedPorts?page=2": {
       "Members": [{ "@odata.id": "/redfish/v1/StorageServices/site/Endpoints/E7" }]
     },
+    "/redfish/v1/StorageServices/site/Endpoints/E3": {
+      "Id": "E3",
+      "Name": "Fabric port three",
+      "EndpointProtocol": "FC",
+      "Links": { "MutuallyExclusiveEndpoints": [{ "@odata.id": "/redfish/v1/StorageServices/site/Endpoints/E2" }] }
+    },
     "/redfish/v1/StorageServices/site/Endpoints/E9": { "Id": "E9", "Name": "Fabric port nine", "EndpointProtocol": "SAS" },
     "/redfish/v1/StorageServices/site/RecordedPaths": {
       "Members": [{ "@odata.id": "/redfish/v1/StorageServices/site/RecordedPaths/C7" }, { "@odata.id": "/redfish/v1/StorageServices/site/RecordedPaths/unavailable" }],
@@ -213,6 +219,11 @@
         { "@odata.id": "/redfish/v1/StorageServices/site/RecordedPaths/C7" }
       ],
       "Links": {
+        "ClientEndpoints": [
+          { "@odata.id": "/redfish/v1/StorageServices/site/Endpoints/E9" },
+          { "@odata.id": "/redfish/v1/StorageServices/site/Endpoints/client-not-captured" },
+          { "@odata.id": "/redfish/v1/StorageServices/site/Endpoints/E3" }
+        ],
         "StorageGroups": [{ "@odata.id": "/redfish/v1/Storage/array/AccessSets/B" }],
         "ConsistencyGroups": [
           { "@odata.id": "/redfish/v1/StorageServices/site/ConsistencyGroups/9" },

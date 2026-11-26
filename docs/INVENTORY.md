@@ -1633,6 +1633,15 @@ null entries; observing a target never enables replication.
 不合并、推断开关、访问目标或开启复制。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-replica-targets)
 
+Call `volume.client_endpoint_uris()` to inspect the ordered URIs in
+`Links.ClientEndpoints`. With a saved inventory, `volume.client_endpoints(client)`
+returns the captured `Endpoint` records, including their identity and reported
+protocol. Check `failures` alongside `items` for URIs missing from the archive.
+
+卷的客户端端点取自 `Links.ClientEndpoints`。声明缺失、null 和空数组可以分别查看；
+读取只到端点记录为止，不访问端点的对端，也不从卷连接记录反推成员。
+[保存清单与固定 GoFish 对照](gofish/PUBLIC-EVIDENCE.md#declared-volume-client-endpoints)
+
 Use `volume.connection_uris()` to inspect the volume's top-level `Connections`
 array. With a saved inventory, `volume.connections(client)` reads those
 connection records in declaration order. Check `failures` for listed records

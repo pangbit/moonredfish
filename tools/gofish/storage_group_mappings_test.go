@@ -208,6 +208,50 @@ func TestEndpointGroupDeclaredMembers(t *testing.T) {
 	}
 }
 
+func TestVolumeDeclaredClientEndpoints(t *testing.T) {
+	const volumeURI = "/redfish/v1/Storage/array/Disks/73"
+	const base = "/redfish/v1/StorageServices/site/Endpoints/"
+	const missing = base + "client-not-captured"
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
+	for uri, body := range readStorageGroupArchive(t) {
+		f.routes[uri] = driveVolumeReply(http.StatusOK, string(body))
+	}
+	f.routes[missing] = driveVolumeReply(http.StatusNotFound, "{}")
+	volume, err := schemas.GetVolume(f, volumeURI)
+	if err != nil {
+		t.Fatal(err)
+	}
+	endpoints, err := volume.ClientEndpoints()
+	var partial *schemas.CollectionError
+	if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[missing]) != http.StatusNotFound {
+		t.Fatalf("expected one 404 at %s, got %v", missing, err)
+	}
+	if len(endpoints) != 2 || endpoints[0].ID != "E9" || endpoints[0].EndpointProtocol != schemas.SASProtocol ||
+		endpoints[1].ID != "E3" || endpoints[1].Name != "Fabric port three" || endpoints[1].EndpointProtocol != schemas.FCProtocol {
+		t.Fatal("expected volume client endpoints E9 (SAS), then E3 (FC)")
+	}
+	want := []string{volumeURI, base + "E9", missing, base + "E3"}
+	slices.Sort(want)
+	slices.Sort(f.calls)
+	if !slices.Equal(f.calls, want) {
+		t.Fatalf("saved inventory GETs %v, want %v", f.calls, want)
+	}
+	f.calls = nil
+	for _, body := range []string{
+		`{"ClientEndpoints":[{"@odata.id":"/redfish/v1/Endpoints/E7"}],"Connections":[{"@odata.id":"/redfish/v1/Connections/C7"}]}`,
+		`{"Links":{"ClientEndpoints":null}}`, `{"Links":{"ClientEndpoints":[]}}`,
+	} {
+		var other schemas.Volume
+		if err := json.Unmarshal([]byte(body), &other); err != nil {
+			t.Fatal(err)
+		}
+		other.SetClient(f)
+		if got, err := other.ClientEndpoints(); err != nil || got != nil || len(f.calls) != 0 {
+			t.Fatalf("expected no client endpoints or GETs, got %v, %v, %v", got, err, f.calls)
+		}
+	}
+}
+
 func TestVolumeDeclaredConnections(t *testing.T) {
 	const owner = "/redfish/v1/Storage/array/Disks/73"
 	const records = "/redfish/v1/StorageServices/site/RecordedPaths/"

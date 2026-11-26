@@ -3836,6 +3836,21 @@ moon test volume_connections_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolumeDeclaredConnections$' .
 ```
 
+## Declared volume client endpoints
+
+Volume 73 in the [saved inventory](../../tools/fixtures/storage-group-mappings.json)
+lists E9, an uncaptured endpoint and E3 in `Links.ClientEndpoints`. GoFish
+v0.27.0 and MoonRedfish both return E9 (SAS) followed by E3 (FC), with a 404
+at the middle URI. The trace contains the volume and its three declared endpoint
+URIs. E3's peer and the volume's separate connection records remain unread.
+An omitted, null or empty declaration requires zero member reads. The MoonRedfish
+URI accessor distinguishes all three states.
+
+```sh
+moon test volume_client_endpoints_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolumeDeclaredClientEndpoints$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
