@@ -181,6 +181,34 @@ async test "chassis environment preserves units, sensor health, and missing read
 }
 
 ///|
+test "saved sensor thresholds preserve the group, entry and reading separately" {
+  let uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
+  let missing = parse_resource(uri, {
+    "ReadingRangeMin": 0, "MinAllowableOperatingValue": 5, "PeakReading": 35,
+  }).sensor()
+  assert_true(missing.thresholds() is Missing)
+  assert_true(parse_resource(uri, { "Thresholds": null }).sensor().thresholds() is Null)
+  let empty = parse_resource(uri, { "Thresholds": {} }).sensor()
+  guard empty.thresholds() is Value(group) else { fail("expected a reported threshold group") }
+  assert_true(group.lower_fatal is Missing && group.upper_critical_user is Missing)
+
+  let sensor = parse_resource(uri, {
+    "Thresholds": {
+      "LowerCaution": null, "LowerCritical": {}, "LowerFatal": { "Reading": 0 },
+      "UpperCritical": { "Reading": null }, "UpperCriticalUser": { "Reading": 65.5 },
+      "UpperCautionUser": { "HysteresisReading": 2 },
+    },
+  }).sensor()
+  guard sensor.thresholds() is Value(t) else { fail("expected saved thresholds") }
+  assert_true(t.lower_caution is Null && t.lower_caution_user is Missing)
+  assert_true(t.lower_critical is Value({ reading: Missing }))
+  assert_true(t.lower_fatal is Value({ reading: Value(0.0) }))
+  assert_true(t.upper_critical is Value({ reading: Null }))
+  assert_true(t.upper_critical_user is Value({ reading: Value(65.5) }))
+  assert_true(t.upper_caution_user is Value({ reading: Missing }) && t.upper_caution is Missing)
+}
+
+///|
 test "equipment operating limits retain each reported endpoint independently" {
   let uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
   let sensor = parse_resource(uri, {

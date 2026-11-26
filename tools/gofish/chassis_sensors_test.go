@@ -36,6 +36,39 @@ func TestSavedSensorReadingTimeAndRange(t *testing.T) {
 	}
 }
 
+func TestSavedSensorThresholds(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	sensor, err := schemas.GetSensor(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	thresholds := sensor.Thresholds
+	for _, tc := range []struct {
+		name string
+		got  *float64
+		want float64
+	}{
+		{"LowerCaution", thresholds.LowerCaution.Reading, 8},
+		{"LowerCautionUser", thresholds.LowerCautionUser.Reading, 9.5},
+		{"LowerCritical", thresholds.LowerCritical.Reading, 5},
+		{"LowerCriticalUser", thresholds.LowerCriticalUser.Reading, 6},
+		{"LowerFatal", thresholds.LowerFatal.Reading, 0},
+		{"UpperCaution", thresholds.UpperCaution.Reading, 60},
+		{"UpperCautionUser", thresholds.UpperCautionUser.Reading, 59.5},
+		{"UpperCritical", thresholds.UpperCritical.Reading, 70},
+		{"UpperCriticalUser", thresholds.UpperCriticalUser.Reading, 68.5},
+		{"UpperFatal", thresholds.UpperFatal.Reading, 74.5},
+	} {
+		if tc.got == nil || *tc.got != tc.want {
+			t.Errorf("%s: expected %g from the saved threshold", tc.name, tc.want)
+		}
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestSavedSensorOperatingLimits(t *testing.T) {
 	const uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
 	f := savedComputeFixture(t, "power-cooling-locations")

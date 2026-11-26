@@ -147,6 +147,40 @@ fn rail_reading_at(rows : Array[@moonredfish.SensorReading], index : Int) -> Str
 }
 
 ///|
+fn print_sensor_thresholds(thresholds : @moonredfish.Field[@moonredfish.SensorThresholds]) -> Unit {
+  match thresholds {
+    Missing => println("sensor thresholds=missing")
+    Null => println("sensor thresholds=null")
+    Value(t) => {
+      for (level, entry) in [
+        ("LowerCaution", t.lower_caution),
+        ("LowerCautionUser", t.lower_caution_user),
+        ("LowerCritical", t.lower_critical),
+        ("LowerCriticalUser", t.lower_critical_user),
+        ("LowerFatal", t.lower_fatal),
+        ("UpperCaution", t.upper_caution),
+        ("UpperCautionUser", t.upper_caution_user),
+        ("UpperCritical", t.upper_critical),
+        ("UpperCriticalUser", t.upper_critical_user),
+        ("UpperFatal", t.upper_fatal),
+      ] {
+        let text = match entry {
+          Missing => "missing"
+          Null => "null"
+          Value(threshold) =>
+            match threshold.reading {
+              Missing => "reading missing"
+              Null => "reading null"
+              Value(reading) => reading.to_string()
+            }
+        }
+        println("alarm threshold (\{level})=\{text}")
+      }
+    }
+  }
+}
+
+///|
 async fn offline_sensor_reading(path : String, uri : String) -> Unit {
   let archive = @snapshot_archive.load(path, "sensor reading")
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())
@@ -163,13 +197,7 @@ async fn offline_sensor_reading(path : String, uri : String) -> Unit {
   println("equipment allowable maximum=\{field_text(sensor.max_allowable_operating_value())}")
   println("adjusted allowable minimum=\{field_text(sensor.adjusted_min_allowable_operating_value())}")
   println("adjusted allowable maximum=\{field_text(sensor.adjusted_max_allowable_operating_value())}")
-  if sensor.resource.json is { "Thresholds": Object(thresholds), .. } {
-    for level in ["LowerCritical", "UpperCritical"] {
-      if thresholds.get(level) is Some({ "Reading": Number(value, ..), .. }) {
-        println("critical alarm threshold (\{level})=\{value}")
-      }
-    }
-  }
+  print_sensor_thresholds(sensor.thresholds())
   println("reading accuracy (reading units)=\{field_text(sensor.reading_accuracy())}")
   println("precision (significant digits)=\{field_text(sensor.precision())}")
   println("reading basis=\{quoted_field_text(sensor.reading_basis())}")

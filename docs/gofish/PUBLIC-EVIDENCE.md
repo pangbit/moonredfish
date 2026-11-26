@@ -442,6 +442,11 @@ The same fixture reports equipment limits of −5.5 and 76.25 Cel, with adjusted
 limits of −1.25 and 72.5 Cel. Both SDKs read the four reported endpoints
 from the selected record. The MoonRedfish offline check also covers partial
 records containing only some of those endpoints.
+The same archive contains ten distinct readings across the Sensor v1.12.0
+threshold keys. MoonRedfish and GoFish read all ten, including a lower fatal
+threshold of zero. GoFish represents each entry as a value struct with a
+pointer for the reading. MoonRedfish retains presence at the group, entry and
+reading levels. Only threshold readings are mapped here.
 The saved sampling values are `2.5` in the legacy numeric interval,
 `PT0.750S` in the duration field and `PhysicalSensor` for the implementation.
 MoonRedfish and the fixed GoFish reader return all three from the same record.
@@ -478,7 +483,7 @@ its user label is `Feed B`, and its physical context and sub-context are
 
 ```sh
 moon test --frozen --target native --deny-warn chassis_sensors_wbtest.mbt chassis_environment_example_wbtest.mbt
-go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisEnvironmentSensors|ChassisSensorsEmptyOrUnadvertised|SavedSensorReadingTimeAndRange|SavedSensorOperatingLimits|SavedSensorSampling|SavedSensorAveraging|SavedSensorHistoricalExtrema|SavedSensorLifetime|SavedSensorACPower|SavedSensorCurrentWaveform|SavedSensorPhysicalContext)$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisEnvironmentSensors|ChassisSensorsEmptyOrUnadvertised|SavedSensorReadingTimeAndRange|SavedSensorOperatingLimits|SavedSensorThresholds|SavedSensorSampling|SavedSensorAveraging|SavedSensorHistoricalExtrema|SavedSensorLifetime|SavedSensorACPower|SavedSensorCurrentWaveform|SavedSensorPhysicalContext)$' .
 ```
 
 ## Offline service root system discovery

@@ -2571,6 +2571,16 @@ Read the equipment limits with `min_allowable_operating_value()` and
 the equipment's reported adjustments. Each endpoint preserves zero, null
 and omission independently.
 
+Use `sensor.thresholds()` to read the saved threshold group. Each direction
+has Caution, Critical and Fatal entries, plus independent CautionUser and
+CriticalUser entries. A present entry exposes `reading` in the sensor's
+reading units. For example, `upper_critical` reports 70 Cel in this archive
+and `upper_critical_user` reports 68.5 Cel. The SDK keeps both values.
+
+A missing or null group remains distinguishable from an empty group. Inside
+a group, a missing entry, a null entry, an entry without `Reading`, an
+explicitly null `Reading`, and a numeric zero remain distinct.
+
 The saved ambient sensor reports `2.5` through `sensing_frequency()`.
 [Sensor v1.12.0](https://redfish.dmtf.org/schemas/v1/Sensor.v1_12_0.json)
 defines this legacy number as an interval between readings, gives no unit

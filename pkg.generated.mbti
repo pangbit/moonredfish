@@ -2884,6 +2884,7 @@ pub fn Sensor::sensing_frequency(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::sensing_interval(Self) -> Field[String] raise RedfishError
 pub fn Sensor::sensor_reset_time(Self) -> Field[String] raise RedfishError
 pub fn Sensor::thd_percent(Self) -> Field[Double] raise RedfishError
+pub fn Sensor::thresholds(Self) -> Field[SensorThresholds] raise RedfishError
 pub fn Sensor::user_label(Self) -> Field[String] raise RedfishError
 pub fn Sensor::voltage_type(Self) -> Field[String] raise RedfishError
 
@@ -2904,6 +2905,23 @@ pub struct SensorReading {
   reading : Field[Double]
 }
 pub fn SensorReading::data_source_uri(Self) -> Field[String] raise RedfishError
+
+pub struct SensorThreshold {
+  reading : Field[Double]
+}
+
+pub struct SensorThresholds {
+  lower_caution : Field[SensorThreshold]
+  lower_caution_user : Field[SensorThreshold]
+  lower_critical : Field[SensorThreshold]
+  lower_critical_user : Field[SensorThreshold]
+  lower_fatal : Field[SensorThreshold]
+  upper_caution : Field[SensorThreshold]
+  upper_caution_user : Field[SensorThreshold]
+  upper_critical : Field[SensorThreshold]
+  upper_critical_user : Field[SensorThreshold]
+  upper_fatal : Field[SensorThreshold]
+}
 
 pub struct Session {
   resource : Resource
