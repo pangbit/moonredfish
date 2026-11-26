@@ -2247,7 +2247,7 @@ After `client.thermal_subsystem(chassis)` returns a resource, call `resource.the
 
 The archive example also prints `fans_full_speed_override_enable()` as the subsystem's reported configuration. The labels `true` and `false` mean the saved override was enabled and disabled, respectively. Omitted and explicit null values keep their own labels. Actual speed and health have separate readings. [Override comparison](gofish/PUBLIC-EVIDENCE.md#reported-fan-full-speed-override)
 
-Both `CoolingLoop::coolant()` and `CoolingUnit::coolant()` return `Field[Coolant]` from the selected record. The archive example prints the reported fluid type, additive name and percentage by volume, and separate used and rated service hours for each owner. [Reported coolant comparison](gofish/PUBLIC-EVIDENCE.md#reported-loop-and-unit-coolant)
+Both `CoolingLoop::coolant()` and `CoolingUnit::coolant()` return `Field[Coolant]` from the selected record. The archive example prints the reported fluid type, additive name and percentage by volume, and separate used and rated service hours for each owner. It also prints density in kg/m³, specific heat capacity in kJ/(kg·K), and the reported service date with its original spelling and UTC offset. [Reported coolant comparison](gofish/PUBLIC-EVIDENCE.md#reported-loop-and-unit-coolant)
 
 The offline default displays the synthetic thermal reading and two systems. It shows
 physical and logical processor counts, total and enabled cores per processor, and

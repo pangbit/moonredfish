@@ -33,6 +33,14 @@ func TestReportedLoopAndUnitCoolant(t *testing.T) {
 		b.ServiceHours == nil || *b.ServiceHours != 10.75 || b.RatedServiceHours != nil {
 		t.Fatalf("unexpected saved unit coolant: %+v", b)
 	}
+	if a.DensityKgPerCubicMeter == nil || *a.DensityKgPerCubicMeter != 997.25 ||
+		a.SpecificHeatkJoulesPerKgK == nil || *a.SpecificHeatkJoulesPerKgK != 4.1875 ||
+		a.ServicedDate != "2025-06-18T09:15:30.250+05:30" {
+		t.Fatalf("unexpected loop density, specific heat or serviced date: %+v", a)
+	}
+	if b.DensityKgPerCubicMeter != nil || b.SpecificHeatkJoulesPerKgK != nil || b.ServicedDate != "" {
+		t.Fatalf("unexpected unit density, specific heat or serviced date: %+v", b)
+	}
 	if !slices.Equal(f.calls, []string{loopURI, unitURI}) {
 		t.Fatalf("unexpected reads: %v", f.calls)
 	}

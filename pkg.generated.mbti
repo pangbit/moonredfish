@@ -1023,6 +1023,9 @@ pub struct Coolant {
   additive_percent : Field[Double]
   service_hours : Field[Double]
   rated_service_hours : Field[Double]
+  density_kg_per_cubic_meter : Field[Double]
+  specific_heat_kj_per_kg_k : Field[Double]
+  serviced_date : Field[String]
 }
 
 pub struct CoolantConnector {

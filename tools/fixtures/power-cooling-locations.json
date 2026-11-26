@@ -5,14 +5,16 @@
       "Id": "L1",
       "Coolant": {
         "CoolantType": "Water", "AdditiveName": "Sample A", "AdditivePercent": 1.25,
-        "ServiceHours": 0, "RatedServiceHours": 1200.5
+        "ServiceHours": 0, "RatedServiceHours": 1200.5,
+        "DensityKgPerCubicMeter": 997.25, "SpecificHeatkJoulesPerKgK": 4.1875,
+        "ServicedDate": "2025-06-18T09:15:30.250+05:30"
       }
     },
     "/redfish/v1/ThermalEquipment/CDUs/U1": {
       "Id": "U1", "EquipmentType": "CDU",
       "Coolant": {
         "CoolantType": "FutureFluid", "AdditiveName": null, "AdditivePercent": 0,
-        "ServiceHours": 10.75
+        "ServiceHours": 10.75, "SpecificHeatkJoulesPerKgK": null, "ServicedDate": null
       }
     },
     "/redfish/v1/Chassis/rack": {

@@ -1665,9 +1665,11 @@ python3 tools/test_packaged_inventory.py
 
 ## Reported loop and unit coolant
 
-[CoolingLoop v1.1.0](https://redfish.dmtf.org/schemas/v1/CoolingLoop.v1_1_0.json) defines the shared coolant object used by [CoolingUnit v1.5.0](https://redfish.dmtf.org/schemas/v1/CoolingUnit.v1_5_0.json). GoFish v0.27.0 decodes both into `schemas.Coolant`. The SDK reads five reported properties. Additive percent is by volume and both service-hour fields support fractions.
+[CoolingLoop v1.1.0](https://redfish.dmtf.org/schemas/v1/CoolingLoop.v1_1_0.json) defines the shared coolant object used by [CoolingUnit v1.5.0](https://redfish.dmtf.org/schemas/v1/CoolingUnit.v1_5_0.json). GoFish v0.27.0 decodes both into `schemas.Coolant`. Additive percent is by volume and both service-hour fields support fractions.
 
 In the [synthetic archive](../../tools/fixtures/power-cooling-locations.json), the loop reports Water, Sample A, 1.25 percent, zero used hours and 1200.5 rated hours. The unit reports FutureFluid, a null additive name, zero percent and 10.75 used hours. It omits rated hours. GoFish preserves the unknown type, zeroes and fractions, and decodes the null name as an empty string. The MoonRedfish view distinguishes absent properties, explicit nulls and reported values at both levels.
+
+The same loop reports density of 997.25 kg/m³ and specific heat capacity of 4.1875 kJ/(kg·K). The schema defines both at room temperature and atmospheric pressure. Its `ServicedDate` is `2025-06-18T09:15:30.250+05:30`, the reported time of last service or quality testing. The SDK preserves that string. The unit omits density and explicitly reports null for both specific heat and date. GoFish gives nil for both numeric fields and an empty date string on the unit.
 
 ```sh
 moon test cooling_loop_inventory_wbtest.mbt --frozen --target native --deny-warn

@@ -82,6 +82,10 @@ fn print_coolant(
       println(
         "  service hours=\{field_text(c.service_hours)} | rated service hours=\{field_text(c.rated_service_hours)}",
       )
+      println(
+        "  density (kg/m³)=\{field_text(c.density_kg_per_cubic_meter)} | specific heat (kJ/(kg·K))=\{field_text(c.specific_heat_kj_per_kg_k)}",
+      )
+      println("  serviced date=\{coolant_string(c.serviced_date)}")
     }
   }
 }

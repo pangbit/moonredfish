@@ -1542,7 +1542,7 @@
     "readonly-304": {
       "summary": "PUBLIC-EVIDENCE.md#reported-loop-and-unit-coolant",
       "review": "../INVENTORY.md",
-      "scope": "Loop and unit coolant type, additive name and volume percent, used and rated service hours"
+      "scope": "Loop and unit coolant type, additive name and volume percent, used and rated service hours, density, specific heat capacity and serviced date"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1568,8 +1568,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9290,
-      "P": 2290
+      "U": 9287,
+      "P": 2293
     }
   },
   "files": [
@@ -4868,11 +4868,11 @@
       {"kind": "field", "name": "Coolant.AdditiveName", "signature": "string", "line": 216, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Coolant.additive_name", "evidence": "readonly-304"},
       {"kind": "field", "name": "Coolant.AdditivePercent", "signature": "*float64 `json:\",omitempty\"`", "line": 219, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Coolant.additive_percent", "evidence": "readonly-304"},
       {"kind": "field", "name": "Coolant.CoolantType", "signature": "CoolantType", "line": 221, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Coolant.coolant_type", "evidence": "readonly-304"},
-      {"kind": "field", "name": "Coolant.DensityKgPerCubicMeter", "signature": "*float64 `json:\",omitempty\"`", "line": 225, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Coolant.DensityKgPerCubicMeter", "signature": "*float64 `json:\",omitempty\"`", "line": 225, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Coolant.density_kg_per_cubic_meter", "evidence": "readonly-304"},
       {"kind": "field", "name": "Coolant.RatedServiceHours", "signature": "*float64 `json:\",omitempty\"`", "line": 228, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Coolant.rated_service_hours", "evidence": "readonly-304"},
       {"kind": "field", "name": "Coolant.ServiceHours", "signature": "*float64 `json:\",omitempty\"`", "line": 231, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Coolant.service_hours", "evidence": "readonly-304"},
-      {"kind": "field", "name": "Coolant.ServicedDate", "signature": "string", "line": 234, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Coolant.SpecificHeatkJoulesPerKgK", "signature": "*float64 `json:\",omitempty\"`", "line": 238, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Coolant.ServicedDate", "signature": "string", "line": 234, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Coolant.serviced_date", "evidence": "readonly-304"},
+      {"kind": "field", "name": "Coolant.SpecificHeatkJoulesPerKgK", "signature": "*float64 `json:\",omitempty\"`", "line": 238, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Coolant.specific_heat_kj_per_kg_k", "evidence": "readonly-304"},
       {"kind": "type", "name": "CoolantType", "signature": "string", "line": 14, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "CoolingLoop", "signature": "struct", "line": 40, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolingLoop", "evidence": "readonly-103"},
       {"kind": "field", "name": "CoolingLoop.ConsumingEquipmentNames", "signature": "[]string", "line": 45, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolingLoop.consuming_equipment_names", "evidence": "readonly-103"},

@@ -24,7 +24,10 @@ test "coolant retains missing, null and empty objects on both owners" {
       c.additive_name is Missing &&
       c.additive_percent is Missing &&
       c.service_hours is Missing &&
-      c.rated_service_hours is Missing,
+      c.rated_service_hours is Missing &&
+      c.density_kg_per_cubic_meter is Missing &&
+      c.specific_heat_kj_per_kg_k is Missing &&
+      c.serviced_date is Missing,
     )
   }
 }
@@ -38,6 +41,9 @@ test "coolant reads each nested report independently" {
       "AdditivePercent": null,
       "ServiceHours": 0,
       "RatedServiceHours": 12.5,
+      "DensityKgPerCubicMeter": 0,
+      "SpecificHeatkJoulesPerKgK": 4.1875,
+      "ServicedDate": "2025-06-18T09:15:30.250+05:30",
     },
   }
   guard parse_resource("/redfish/v1/ThermalEquipment/CoolingLoops/L1", body)
@@ -54,6 +60,33 @@ test "coolant reads each nested report independently" {
     report.additive_percent is Null &&
     report.service_hours is Value(0.0) &&
     report.rated_service_hours is Value(12.5),
+  )
+  assert_true(
+    report.density_kg_per_cubic_meter is Value(0.0) &&
+    report.specific_heat_kj_per_kg_k is Value(4.1875) &&
+    report.serviced_date is Value("2025-06-18T09:15:30.250+05:30"),
+  )
+}
+
+///|
+test "cooling unit retains explicit null coolant properties" {
+  let body : Json = {
+    "Coolant": {
+      "DensityKgPerCubicMeter": null,
+      "SpecificHeatkJoulesPerKgK": null,
+      "ServicedDate": null,
+    },
+  }
+  guard parse_resource("/redfish/v1/ThermalEquipment/CDUs/U1", body)
+    .cooling_unit()
+    .coolant()
+    is Value(report) else {
+    fail("expected the unit coolant")
+  }
+  assert_true(
+    report.density_kg_per_cubic_meter is Null &&
+    report.specific_heat_kj_per_kg_k is Null &&
+    report.serviced_date is Null,
   )
 }
 
