@@ -122,6 +122,8 @@ From a checkout, run the default example without any network access:
 moon run examples/offline --target native
 ```
 
+To inspect storage health offline, run the [saved storage health example](docs/INVENTORY.md#saved-storage-health). It lists the service’s groups, connections and endpoints, then shows the volumes declared by the group you select.
+
 For a complete inventory from a synthetic service root, run
 `moon run examples/inventory_snapshot --target native` with this source candidate.
 The PCIe device and function links identify two drives that also appear in the RAID volume.

@@ -2390,6 +2390,42 @@ truncated; it exits 0 if no attempted read was incomplete. An undeclared
 optional link does not trigger status 2, and success does not certify the
 whole service. Invalid input remains a separate error without a report.
 
+## Saved storage health
+
+Read one storage service and select one of its storage groups by URI in the
+bundled [synthetic archive](../tools/fixtures/storage-group-mappings.json).
+
+```sh
+moon run examples/storage_health --frozen --target native -- \
+  tools/fixtures/storage-group-mappings.json \
+  /redfish/v1/StorageServices/site \
+  /redfish/v1/Storage/array/AccessSets/B
+```
+
+The [example](../examples/storage_health/main.mbt) replays the service’s
+storage groups, consistency groups, connection records and endpoints in memory.
+Each row uses that resource’s own `Status`. Connections and endpoints are
+listed at service scope. Only the selected storage group’s explicit `Volumes`
+entries are expanded. Parent groups, LUN mappings and endpoint links are
+left unexplored.
+
+For the three volume references in group B the example prints:
+
+```text
+Volume /redfish/v1/Storage/array/Disks/09 | status=not reported
+Volume /redfish/v1/Storage/array/Disks/73 | state="StandbyOffline" health="Warning" rollup=not reported
+Volume /redfish/v1/Storage/array/Disks/unavailable | not captured
+```
+
+Volume 09 was captured without a `Status` property. Volume 73 reports its
+state and health and omits `HealthRollup`. The last URI has no entry in the
+archive. Explicit JSON `null` prints as `null`. Successfully read members keep
+their declared order, followed by read failures sorted by URI.
+
+把最后一个参数改为 `/redfish/v1/Storage/array/AccessSets/A` 可看到
+`Volumes | not reported`。该组有 LUN 映射，但没有声明 `Volumes`。端点和连接
+行均来自服务自己的清单。每行单独显示该资源报告的状态，未采集的资源保留 URI。
+
 ## Comparing drive snapshots
 
 Run `python3 tools/test_packaged_inventory.py --drive-diff` to execute the

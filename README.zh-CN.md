@@ -104,6 +104,8 @@ Linux CI 需要 OpenSSL 与 zlib 开发包，平台依赖见
 moon run examples/offline --target native
 ```
 
+要离线查看存储健康，可运行[已保存的存储健康示例](docs/INVENTORY.md#saved-storage-health)。示例列出服务的组、连接和端点，再显示所选存储组声明的卷。
+
 在当前源码候选中运行 `moon run examples/inventory_snapshot --target native`，可从合成服务根
 盘点 CPU 和 DIMM、RAID 成员盘与热备盘，以及机箱温度。沿 PCIe 设备及其功能的链接，还能找到同一 RAID 卷中的两块盘。示例通过
 `Client::from_inventory` 读取内存快照。系统存储集合有两页，中间一个子系统返回 404；
