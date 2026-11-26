@@ -104,15 +104,41 @@ fn print_adapter_controllers(adapter : @moonredfish.NetworkAdapter) -> Unit rais
 }
 
 ///|
+fn print_function_limits(device : @moonredfish.NetworkDeviceFunction) -> Unit raise @moonredfish.RedfishError {
+  match device.limits() {
+    Missing => println("Limits: not reported")
+    Null => println("Limits: null")
+    Value([]) => println("Limits: []")
+    Value(rows) =>
+      for index, entry in rows {
+        match entry {
+          Missing => println("Limits[\{index}]: not reported")
+          Null => println("Limits[\{index}]: null")
+          Value(row) => {
+            let burst = "burst B/s=\{text(row.burst_bytes_per_second)} | burst packets/s=\{text(row.burst_packets_per_second)}"
+            let sustained = "sustained B/s=\{text(row.sustained_bytes_per_second)} | sustained packets/s=\{text(row.sustained_packets_per_second)}"
+            println("Limits[\{index}] Direction=\{reported_string(row.direction)} | \{burst} | \{sustained}")
+          }
+        }
+      }
+  }
+}
+
+///|
 async fn main {
   let args = @env.args()
-  if args is [_, "--assignable-port-counts", ..] {
+  if args is [_, mode, ..] && (mode == "--assignable-port-counts" || mode == "--function-limits") {
     guard args is [_, _, path, owner] else {
-      fail("usage: port_speeds --assignable-port-counts ARCHIVE FUNCTION_URI")
+      fail("usage: port_speeds \{mode} ARCHIVE FUNCTION_URI")
     }
-    let archive = @snapshot_archive.load(path, "assignable port counts")
+    let label = if mode == "--function-limits" { "function limits" } else { "assignable port counts" }
+    let archive = @snapshot_archive.load(path, label)
     guard archive.resources.get(owner) is Some(body) else { fail("network function missing from archive") }
     let device = @moonredfish.parse_resource(owner, body).network_device_function()
+    if mode == "--function-limits" {
+      print_function_limits(device)
+      return
+    }
     println("AssignablePhysicalNetworkPorts@odata.count=\{text(device.assignable_physical_network_ports_count())}")
     println("AssignablePhysicalPorts@odata.count (legacy)=\{text(device.assignable_physical_ports_count())}")
     return

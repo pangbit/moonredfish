@@ -4,6 +4,11 @@
     "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1": {
       "@odata.type": "#NetworkDeviceFunction.v1_11_1.NetworkDeviceFunction",
       "Id": "1",
+      "Limits": [
+        { "Direction": "Egress", "BurstBytesPerSecond": 1200, "BurstPacketsPerSecond": 36, "SustainedBytesPerSecond": 800, "SustainedPacketsPerSecond": 24 },
+        null,
+        { "Direction": "Ingress", "BurstBytesPerSecond": 0, "SustainedPacketsPerSecond": null }
+      ],
       "AssignablePhysicalNetworkPorts": [],
       "AssignablePhysicalNetworkPorts@odata.count": 7,
       "AssignablePhysicalPorts": [],
@@ -12,6 +17,7 @@
     "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/2": {
       "@odata.type": "#NetworkDeviceFunction.v1_11_1.NetworkDeviceFunction",
       "Id": "2",
+      "Limits": [],
       "AssignablePhysicalNetworkPorts@odata.count": null
     },
     "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/3": {

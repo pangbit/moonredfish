@@ -241,7 +241,8 @@ func TestPCIeFunctionMissingNetworkDevices(t *testing.T) {
 	}
 }
 
-func TestSavedAssignablePortCounts(t *testing.T) {
+func savedFunctionReports(t *testing.T) map[string]schemas.NetworkDeviceFunction {
+	t.Helper()
 	data, err := os.ReadFile("../fixtures/function-assignable-port-counts.json")
 	if err != nil {
 		t.Fatal(err)
@@ -252,16 +253,46 @@ func TestSavedAssignablePortCounts(t *testing.T) {
 	if err := json.Unmarshal(data, &archive); err != nil {
 		t.Fatal(err)
 	}
-	const base = "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/"
+	return archive.Resources
+}
+
+const savedFunctionBase = "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/"
+
+func TestSavedAssignablePortCounts(t *testing.T) {
+	functions := savedFunctionReports(t)
 	for _, tc := range []struct {
 		id     string
 		modern int
 		legacy int
 	}{{"1", 7, 0}, {"2", 0, 0}, {"3", 0, 3}} {
-		device, ok := archive.Resources[base+tc.id]
+		device, ok := functions[savedFunctionBase+tc.id]
 		if !ok || device.AssignablePhysicalNetworkPortsCount != tc.modern || device.AssignablePhysicalPortsCount != tc.legacy {
 			t.Errorf("function %s: got modern %d, legacy %d, want %d and %d", tc.id,
 				device.AssignablePhysicalNetworkPortsCount, device.AssignablePhysicalPortsCount, tc.modern, tc.legacy)
 		}
+	}
+}
+
+func TestSavedNetworkFunctionLimits(t *testing.T) {
+	functions := savedFunctionReports(t)
+	rows := functions[savedFunctionBase+"1"].Limits
+	want := []string{
+		`["Egress",1200,36,800,24]`,
+		`["",null,null,null,null]`,
+		`["Ingress",0,null,null,null]`,
+	}
+	if len(rows) != len(want) {
+		t.Fatalf("got %d limit rows, want %d", len(rows), len(want))
+	}
+	for i, row := range rows {
+		got, err := json.Marshal([]any{row.Direction, row.BurstBytesPerSecond, row.BurstPacketsPerSecond,
+			row.SustainedBytesPerSecond, row.SustainedPacketsPerSecond})
+		if err != nil || string(got) != want[i] {
+			t.Errorf("row %d: got %s (%v), want %s", i, got, err, want[i])
+		}
+	}
+	empty, omitted := functions[savedFunctionBase+"2"].Limits, functions[savedFunctionBase+"3"].Limits
+	if empty == nil || len(empty) != 0 || omitted != nil {
+		t.Fatal("expected an empty limit list on function 2 and no list on function 3")
 	}
 }

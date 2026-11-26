@@ -148,3 +148,41 @@ test "saved assignable port counts distinguish missing, null and zero" {
   assert_true(partial.assignable_physical_network_ports_count() is Null)
   assert_true(partial.assignable_physical_ports_count() is Missing)
 }
+
+///|
+test "saved function limits preserve direction and four independent rates" {
+  let wire = @json.parse(
+    (
+      #|{"Limits":[{"Direction":"Egress","BurstBytesPerSecond":9007199254740993,
+      #| "SustainedBytesPerSecond":800,"BurstPacketsPerSecond":36,"SustainedPacketsPerSecond":24},
+      #| null,{"Direction":"FutureDirection","BurstBytesPerSecond":0,"SustainedPacketsPerSecond":null},{}]}
+    ),
+    preserve_number_repr=true,
+  )
+  let device = parse_resource("/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1", wire).network_device_function()
+  guard device.limits() is Value([Value(a), Null, Value(b), Value(c)]) else {
+    fail("expected four saved rows")
+  }
+  assert_true(a.direction is Value("Egress"))
+  assert_true(a.burst_bytes_per_second is Value(9007199254740993L))
+  assert_true(a.sustained_bytes_per_second is Value(800L))
+  assert_true(a.burst_packets_per_second is Value(36L))
+  assert_true(a.sustained_packets_per_second is Value(24L))
+  assert_true(b.direction is Value("FutureDirection") && b.burst_bytes_per_second is Value(0L))
+  assert_true(b.sustained_packets_per_second is Null && b.burst_packets_per_second is Missing)
+  assert_true(c.direction is Missing && c.sustained_bytes_per_second is Missing)
+}
+
+///|
+test "saved function limits distinguish omitted, null and empty arrays" {
+  let limits = fn(body : Json) raise {
+    parse_resource("/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1", body).network_device_function().limits()
+  }
+  assert_true(limits({ "SustainedBytesPerSecond": 800 }) is Missing)
+  assert_true(limits({ "Limits": null }) is Null)
+  assert_true(limits({ "Limits": [] }) is Value([]))
+  guard limits({ "Limits": [{ "Direction": null }] }) is Value([Value(row)]) else {
+    fail("expected an entry with null direction")
+  }
+  assert_true(row.direction is Null && row.sustained_bytes_per_second is Missing)
+}

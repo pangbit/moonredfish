@@ -35,6 +35,35 @@ pub fn Resource::network_device_function(
 }
 
 ///|
+/// Burst and sustained limits reported for one data direction on the function.
+pub struct NetworkDeviceFunctionLimit {
+  direction : Field[String]
+  burst_bytes_per_second : Field[Int64]
+  sustained_bytes_per_second : Field[Int64]
+  burst_packets_per_second : Field[Int64]
+  sustained_packets_per_second : Field[Int64]
+}
+
+///|
+/// Reads the saved Limits array in report order.
+pub fn NetworkDeviceFunction::limits(
+  self : NetworkDeviceFunction,
+) -> Field[Array[Field[NetworkDeviceFunctionLimit]]] raise RedfishError {
+  read_array(self.resource.json, "Limits", item => {
+    match item {
+      Null => Null
+      row => Value({
+        direction: read_field(row, "Direction", string_value),
+        burst_bytes_per_second: read_field(row, "BurstBytesPerSecond", model_integer),
+        sustained_bytes_per_second: read_field(row, "SustainedBytesPerSecond", model_integer),
+        burst_packets_per_second: read_field(row, "BurstPacketsPerSecond", model_integer),
+        sustained_packets_per_second: read_field(row, "SustainedPacketsPerSecond", model_integer),
+      })
+    }
+  })
+}
+
+///|
 /// Reads an already-known NetworkDeviceFunction URI.
 pub async fn Client::get_network_device_function(
   self : Client,

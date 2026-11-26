@@ -1623,8 +1623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 8920,
-      "P": 2660
+      "U": 8913,
+      "P": 2667
     }
   },
   "files": [
@@ -8477,12 +8477,12 @@
       {"kind": "field", "name": "InfiniBand.SupportedMTUSizes", "signature": "[]*int", "line": 580, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "InfiniBand.SystemGUID", "signature": "string", "line": 586, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "InfiniBandNetworkDeviceTechnology", "signature": "NetworkDeviceTechnology = \"InfiniBand\"", "line": 68, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "Limit", "signature": "struct", "line": 591, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Limit.BurstBytesPerSecond", "signature": "*int `json:\",omitempty\"`", "line": 596, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Limit.BurstPacketsPerSecond", "signature": "*int `json:\",omitempty\"`", "line": 601, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Limit.Direction", "signature": "DataDirection", "line": 606, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Limit.SustainedBytesPerSecond", "signature": "*int `json:\",omitempty\"`", "line": 611, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Limit.SustainedPacketsPerSecond", "signature": "*int `json:\",omitempty\"`", "line": 616, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "Limit", "signature": "struct", "line": 591, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunctionLimit", "evidence": "saved-function-limits"},
+      {"kind": "field", "name": "Limit.BurstBytesPerSecond", "signature": "*int `json:\",omitempty\"`", "line": 596, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunctionLimit.burst_bytes_per_second", "evidence": "saved-function-limits"},
+      {"kind": "field", "name": "Limit.BurstPacketsPerSecond", "signature": "*int `json:\",omitempty\"`", "line": 601, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunctionLimit.burst_packets_per_second", "evidence": "saved-function-limits"},
+      {"kind": "field", "name": "Limit.Direction", "signature": "DataDirection", "line": 606, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunctionLimit.direction", "evidence": "saved-function-limits"},
+      {"kind": "field", "name": "Limit.SustainedBytesPerSecond", "signature": "*int `json:\",omitempty\"`", "line": 611, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunctionLimit.sustained_bytes_per_second", "evidence": "saved-function-limits"},
+      {"kind": "field", "name": "Limit.SustainedPacketsPerSecond", "signature": "*int `json:\",omitempty\"`", "line": 616, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunctionLimit.sustained_packets_per_second", "evidence": "saved-function-limits"},
       {"kind": "function", "name": "ListReferencedNetworkDeviceFunctions", "signature": "func(c Client, link string) ([]*NetworkDeviceFunction, error)", "line": 287, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "type", "name": "NetworkDeviceFunction", "signature": "struct", "line": 84, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunction (selected function identity/status)", "evidence": "readonly-146"},
       {"kind": "field", "name": "NetworkDeviceFunction.AssignablePhysicalNetworkPortsCount", "signature": "int `json:\"AssignablePhysicalNetworkPorts@odata.count\"`", "line": 99, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunction.assignable_physical_network_ports_count", "evidence": "saved-assignable-port-counts"},
@@ -8495,7 +8495,7 @@
       {"kind": "field", "name": "NetworkDeviceFunction.HTTPBoot", "signature": "HTTPBoot", "line": 128, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkDeviceFunction.ISCSIBoot", "signature": "ISCSIBoot", "line": 194, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkDeviceFunction.InfiniBand", "signature": "InfiniBand", "line": 133, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkDeviceFunction.Limits", "signature": "[]Limit", "line": 138, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NetworkDeviceFunction.Limits", "signature": "[]Limit", "line": 138, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunction.limits", "evidence": "saved-function-limits"},
       {"kind": "field", "name": "NetworkDeviceFunction.MaxVirtualFunctions", "signature": "*int `json:\",omitempty\"`", "line": 141, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunction.max_virtual_functions", "evidence": "readonly-146"},
       {"kind": "field", "name": "NetworkDeviceFunction.NetDevFuncCapabilities", "signature": "[]NetworkDeviceTechnology", "line": 151, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunction.capabilities", "evidence": "readonly-146"},
       {"kind": "field", "name": "NetworkDeviceFunction.NetDevFuncType", "signature": "NetworkDeviceTechnology", "line": 154, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunction.technology", "evidence": "readonly-146"},

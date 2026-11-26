@@ -3796,6 +3796,16 @@ moon run examples/port_speeds --frozen --target native -- --assignable-port-coun
   tools/fixtures/function-assignable-port-counts.json /redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1
 ```
 
+On a saved function, `limits()` returns the reported `Limits` rows in order.
+`Ingress` applies to received data and `Egress` to transmitted data. Each row
+keeps the burst and sustained maxima in bytes per second and packets per
+second. Unknown direction text, zero, null and omitted fields are preserved.
+
+```sh
+moon run examples/port_speeds --frozen --target native -- --function-limits \
+  tools/fixtures/function-assignable-port-counts.json /redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1
+```
+
 `function.assigned_port_uri()` shows its modern assignment declaration
 without a request. For an explicit read, `function.assigned_port(client)`
 fetches only that declared Port, which may represent a physical or

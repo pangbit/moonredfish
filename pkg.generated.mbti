@@ -2153,9 +2153,18 @@ pub fn NetworkDeviceFunction::assignable_physical_network_ports_count(Self) -> F
 pub fn NetworkDeviceFunction::assignable_physical_ports_count(Self) -> Field[Int64] raise RedfishError
 pub async fn NetworkDeviceFunction::assigned_port(Self, Client) -> Field[Port]
 pub fn NetworkDeviceFunction::assigned_port_uri(Self) -> Field[String] raise RedfishError
+pub fn NetworkDeviceFunction::limits(Self) -> Field[Array[Field[NetworkDeviceFunctionLimit]]] raise RedfishError
 pub async fn NetworkDeviceFunction::metrics(Self, Client) -> Field[NetworkDeviceFunctionMetrics]
 pub async fn NetworkDeviceFunction::pcie_function(Self, Client) -> Field[PCIeFunction]
 pub fn NetworkDeviceFunction::pcie_function_uri(Self) -> Field[String] raise RedfishError
+
+pub struct NetworkDeviceFunctionLimit {
+  direction : Field[String]
+  burst_bytes_per_second : Field[Int64]
+  sustained_bytes_per_second : Field[Int64]
+  burst_packets_per_second : Field[Int64]
+  sustained_packets_per_second : Field[Int64]
+}
 
 pub struct NetworkDeviceFunctionMetrics {
   resource : Resource
