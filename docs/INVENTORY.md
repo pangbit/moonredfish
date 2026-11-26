@@ -3783,6 +3783,19 @@ settings or fetches performance metrics implicitly.
 空值和未识别的能力名称，不解析或展示协议配置与凭据，也不改设置、不自动读取指标。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-network-device-function-inventory)
 
+On a saved NetworkDeviceFunction, `assignable_physical_network_ports_count()`
+reads the root `AssignablePhysicalNetworkPorts@odata.count` annotation for
+assignable physical or aggregated `Port` resources. `assignable_physical_ports_count()`
+reads the separate `AssignablePhysicalPorts@odata.count` annotation for legacy
+`NetworkPort` resources. The legacy list was deprecated in v1.5.0. Each
+accessor preserves zero, explicit null and absence. The synthetic function
+below reports seven modern and zero legacy candidates with both lists empty.
+
+```sh
+moon run examples/port_speeds --frozen --target native -- --assignable-port-counts \
+  tools/fixtures/function-assignable-port-counts.json /redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1
+```
+
 `function.assigned_port_uri()` shows its modern assignment declaration
 without a request. For an explicit read, `function.assigned_port(client)`
 fetches only that declared Port, which may represent a physical or

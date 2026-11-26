@@ -1,9 +1,11 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
+	"os"
 	"slices"
 	"testing"
 
@@ -235,6 +237,31 @@ func TestPCIeFunctionMissingNetworkDevices(t *testing.T) {
 		items, err := pcie.NetworkDeviceFunctions()
 		if err != nil || len(items) != 0 || !slices.Equal(f.calls, []string{owner}) {
 			t.Fatalf("unexpected probe for unreported or empty associations: %+v %v %v", items, err, f.calls)
+		}
+	}
+}
+
+func TestSavedAssignablePortCounts(t *testing.T) {
+	data, err := os.ReadFile("../fixtures/function-assignable-port-counts.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var archive struct {
+		Resources map[string]schemas.NetworkDeviceFunction `json:"resources"`
+	}
+	if err := json.Unmarshal(data, &archive); err != nil {
+		t.Fatal(err)
+	}
+	const base = "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/"
+	for _, tc := range []struct {
+		id     string
+		modern int
+		legacy int
+	}{{"1", 7, 0}, {"2", 0, 0}, {"3", 0, 3}} {
+		device, ok := archive.Resources[base+tc.id]
+		if !ok || device.AssignablePhysicalNetworkPortsCount != tc.modern || device.AssignablePhysicalPortsCount != tc.legacy {
+			t.Errorf("function %s: got modern %d, legacy %d, want %d and %d", tc.id,
+				device.AssignablePhysicalNetworkPortsCount, device.AssignablePhysicalPortsCount, tc.modern, tc.legacy)
 		}
 	}
 }

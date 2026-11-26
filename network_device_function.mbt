@@ -58,6 +58,22 @@ pub async fn NetworkAdapter::network_device_functions(
 }
 
 ///|
+/// Reads the reported count for the modern Port list on this saved function.
+pub fn NetworkDeviceFunction::assignable_physical_network_ports_count(
+  self : NetworkDeviceFunction,
+) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "AssignablePhysicalNetworkPorts@odata.count", exact_storage_inventory_count)
+}
+
+///|
+/// Reads the reported count for the legacy NetworkPort list on this saved function.
+pub fn NetworkDeviceFunction::assignable_physical_ports_count(
+  self : NetworkDeviceFunction,
+) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "AssignablePhysicalPorts@odata.count", exact_storage_inventory_count)
+}
+
+///|
 /// Returns only the modern assignment declaration, without visiting the port.
 pub fn NetworkDeviceFunction::assigned_port_uri(
   self : NetworkDeviceFunction,

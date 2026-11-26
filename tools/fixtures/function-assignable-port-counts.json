@@ -1,0 +1,23 @@
+{
+  "service": "synthetic-assignable-port-counts",
+  "resources": {
+    "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1": {
+      "@odata.type": "#NetworkDeviceFunction.v1_11_1.NetworkDeviceFunction",
+      "Id": "1",
+      "AssignablePhysicalNetworkPorts": [],
+      "AssignablePhysicalNetworkPorts@odata.count": 7,
+      "AssignablePhysicalPorts": [],
+      "AssignablePhysicalPorts@odata.count": 0
+    },
+    "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/2": {
+      "@odata.type": "#NetworkDeviceFunction.v1_11_1.NetworkDeviceFunction",
+      "Id": "2",
+      "AssignablePhysicalNetworkPorts@odata.count": null
+    },
+    "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/3": {
+      "@odata.type": "#NetworkDeviceFunction.v1_11_1.NetworkDeviceFunction",
+      "Id": "3",
+      "AssignablePhysicalPorts@odata.count": 3
+    }
+  }
+}

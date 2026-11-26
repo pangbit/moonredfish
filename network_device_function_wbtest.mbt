@@ -114,3 +114,37 @@ async test "network functions are not inferred without a declared collection" {
   }
   assert_eq(reads, [])
 }
+
+///|
+test "saved assignable port counts use independent root annotations" {
+  let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1"
+  let wire = @json.parse(
+    (
+      #|{"AssignablePhysicalNetworkPorts":[],"AssignablePhysicalPorts":[],
+      #| "AssignablePhysicalNetworkPorts@odata.count":9007199254740993,"AssignablePhysicalPorts@odata.count":0}
+    ),
+    preserve_number_repr=true,
+  )
+  let device = parse_resource(uri, wire).network_device_function()
+  assert_true(device.assignable_physical_network_ports_count() is Value(9007199254740993L))
+  assert_true(device.assignable_physical_ports_count() is Value(0L))
+  let legacy = parse_resource(uri, { "AssignablePhysicalPorts@odata.count": 3 }).network_device_function()
+  assert_true(legacy.assignable_physical_network_ports_count() is Missing)
+  assert_true(legacy.assignable_physical_ports_count() is Value(3L))
+}
+
+///|
+test "saved assignable port counts distinguish missing, null and zero" {
+  let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/2"
+  let modern = parse_resource(uri, {
+    "AssignablePhysicalNetworkPorts@odata.count": 0, "AssignablePhysicalPorts@odata.count": null,
+  }).network_device_function()
+  assert_true(modern.assignable_physical_network_ports_count() is Value(0L))
+  assert_true(modern.assignable_physical_ports_count() is Null)
+  let partial = parse_resource(uri, {
+    "AssignablePhysicalNetworkPorts@odata.count": null, "AssignablePhysicalPorts": [],
+    "Links": { "AssignablePhysicalPorts@odata.count": 12 },
+  }).network_device_function()
+  assert_true(partial.assignable_physical_network_ports_count() is Null)
+  assert_true(partial.assignable_physical_ports_count() is Missing)
+}

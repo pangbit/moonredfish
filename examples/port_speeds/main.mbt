@@ -105,7 +105,19 @@ fn print_adapter_controllers(adapter : @moonredfish.NetworkAdapter) -> Unit rais
 
 ///|
 async fn main {
-  let (path, owner, capabilities_only) = match @env.args() {
+  let args = @env.args()
+  if args is [_, "--assignable-port-counts", ..] {
+    guard args is [_, _, path, owner] else {
+      fail("usage: port_speeds --assignable-port-counts ARCHIVE FUNCTION_URI")
+    }
+    let archive = @snapshot_archive.load(path, "assignable port counts")
+    guard archive.resources.get(owner) is Some(body) else { fail("network function missing from archive") }
+    let device = @moonredfish.parse_resource(owner, body).network_device_function()
+    println("AssignablePhysicalNetworkPorts@odata.count=\{text(device.assignable_physical_network_ports_count())}")
+    println("AssignablePhysicalPorts@odata.count (legacy)=\{text(device.assignable_physical_ports_count())}")
+    return
+  }
+  let (path, owner, capabilities_only) = match args {
     [_, "--adapter-capabilities", path, owner] => (path, owner, true)
     [_, "--adapter-capabilities", ..] => fail("usage: port_speeds --adapter-capabilities ARCHIVE ADAPTER_URI")
     [_, path, owner] => (path, owner, false)

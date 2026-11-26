@@ -1623,8 +1623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 8922,
-      "P": 2658
+      "U": 8920,
+      "P": 2660
     }
   },
   "files": [
@@ -8485,8 +8485,8 @@
       {"kind": "field", "name": "Limit.SustainedPacketsPerSecond", "signature": "*int `json:\",omitempty\"`", "line": 616, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "function", "name": "ListReferencedNetworkDeviceFunctions", "signature": "func(c Client, link string) ([]*NetworkDeviceFunction, error)", "line": 287, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "type", "name": "NetworkDeviceFunction", "signature": "struct", "line": 84, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunction (selected function identity/status)", "evidence": "readonly-146"},
-      {"kind": "field", "name": "NetworkDeviceFunction.AssignablePhysicalNetworkPortsCount", "signature": "int `json:\"AssignablePhysicalNetworkPorts@odata.count\"`", "line": 99, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkDeviceFunction.AssignablePhysicalPortsCount", "signature": "int `json:\"AssignablePhysicalPorts@odata.count\"`", "line": 109, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NetworkDeviceFunction.AssignablePhysicalNetworkPortsCount", "signature": "int `json:\"AssignablePhysicalNetworkPorts@odata.count\"`", "line": 99, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunction.assignable_physical_network_ports_count", "evidence": "saved-assignable-port-counts"},
+      {"kind": "field", "name": "NetworkDeviceFunction.AssignablePhysicalPortsCount", "signature": "int `json:\"AssignablePhysicalPorts@odata.count\"`", "line": 109, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunction.assignable_physical_ports_count", "evidence": "saved-assignable-port-counts"},
       {"kind": "field", "name": "NetworkDeviceFunction.BootMode", "signature": "BootMode", "line": 113, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkDeviceFunction.DeviceEnabled", "signature": "bool", "line": 117, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkDeviceFunction.device_enabled", "evidence": "readonly-146"},
       {"kind": "embed", "name": "NetworkDeviceFunction.Entity", "signature": "Entity", "line": 85, "state": "U", "acceptance": "A-API,A-EMBED"},
