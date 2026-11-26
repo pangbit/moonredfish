@@ -512,6 +512,8 @@ async fn offline_connector_identity(path : String, uri : String) -> Unit {
   println("  part number=\{quoted_field_text(connector.part_number)}")
   println("  spare part number=\{quoted_field_text(connector.spare_part_number)}")
   println("  serial number=\{quoted_field_text(connector.serial_number)}")
+  println("  SKU=\{quoted_field_text(connector.sku())}")
+  println("  location indicator active=\{field_text(connector.location_indicator_active())}")
 }
 
 ///|

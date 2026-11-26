@@ -35,7 +35,8 @@ func TestReportedConnectorIdentity(t *testing.T) {
 		t.Fatal(err)
 	}
 	if b.Manufacturer != "Example Thermal" || b.Model != "CX-02" || b.PartNumber != "00042" ||
-		b.SparePartNumber != "00910" || b.SerialNumber != "00000087" {
+		b.SparePartNumber != "00910" || b.SerialNumber != "00000087" ||
+		b.SKU != "00067-K" || !b.LocationIndicatorActive {
 		t.Fatal("connector identity differs from the saved fixture")
 	}
 	if !slices.Equal(f.calls, []string{uri}) {

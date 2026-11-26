@@ -1077,6 +1077,8 @@ pub fn CoolantConnector::connected_cooling_loop_link(Self) -> Field[String] rais
 pub async fn CoolantConnector::connected_cooling_unit(Self, Client) -> Field[CoolingUnit]
 pub fn CoolantConnector::connected_cooling_unit_link(Self) -> Field[String] raise RedfishError
 pub fn CoolantConnector::coolant(Self) -> Field[Coolant] raise RedfishError
+pub fn CoolantConnector::location_indicator_active(Self) -> Field[Bool] raise RedfishError
+pub fn CoolantConnector::sku(Self) -> Field[String] raise RedfishError
 
 pub struct CoolingLoop {
   resource : Resource

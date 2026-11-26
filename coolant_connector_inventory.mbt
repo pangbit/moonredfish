@@ -74,6 +74,20 @@ pub fn Resource::coolant_connector(
 }
 
 ///|
+/// Stock-keeping unit reported by this connector.
+pub fn CoolantConnector::sku(self : CoolantConnector) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "SKU", string_value)
+}
+
+///|
+/// Saved state of this connector's physical identification indicator.
+pub fn CoolantConnector::location_indicator_active(
+  self : CoolantConnector,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "LocationIndicatorActive", bool_value)
+}
+
+///|
 /// Reads a connector at its known URI.
 pub async fn Client::get_coolant_connector(
   self : Client,
