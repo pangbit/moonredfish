@@ -176,6 +176,10 @@ async fn offline_sensor_reading(path : String, uri : String) -> Unit {
     println("reactive power (VAR)=\{field_text(sensor.reactive_var())}")
     println("power factor (unitless)=\{field_text(sensor.power_factor())}")
   }
+  if sensor.reading_type is Value("EnergykWh") {
+    println("apparent energy (kVAh)=\{field_text(sensor.apparent_kvah())}")
+    println("reactive energy (kVARh)=\{field_text(sensor.reactive_kvarh())}")
+  }
 }
 
 ///|

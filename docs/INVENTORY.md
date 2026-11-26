@@ -2581,6 +2581,10 @@ For a metered energy sensor, `lifetime_reading()` gives the device-reported
 lifetime accumulation. `lifetime_start_datetime()` preserves the timestamp
 at which accumulation began. The archive reports a 12.5 kW.h reading since
 the last metrics reset and 4832.75 kW.h over the sensor's lifetime.
+For `ReadingType: EnergykWh`, `apparent_kvah()` and `reactive_kvarh()`
+read the separately reported apparent and reactive energy. The same sample
+reports 15.625 kVAh and −9.375 kVARh. Both fields retain their original
+sign and distinguish zero, null and omission.
 
 ```sh
 moon run examples/hardware --frozen --target native -- --sensor-reading-archive \

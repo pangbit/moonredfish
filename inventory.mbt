@@ -632,3 +632,15 @@ pub fn Sensor::reactive_var(self : Sensor) -> Field[Double] raise RedfishError {
 pub fn Sensor::power_factor(self : Sensor) -> Field[Double] raise RedfishError {
   read_field(self.resource.json, "PowerFactor", number_value)
 }
+
+///|
+/// Apparent energy reported by an EnergykWh sensor, in kilovolt-ampere-hours.
+pub fn Sensor::apparent_kvah(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "ApparentkVAh", number_value)
+}
+
+///|
+/// Reactive energy reported by an EnergykWh sensor, in reactive kilovolt-ampere-hours.
+pub fn Sensor::reactive_kvarh(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "ReactivekVARh", number_value)
+}

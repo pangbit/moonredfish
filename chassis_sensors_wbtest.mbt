@@ -368,6 +368,29 @@ test "power sensor preserves each reported AC quantity independently" {
 }
 
 ///|
+test "energy sensor preserves separate active, apparent and reactive energy" {
+  let uri = "/redfish/v1/Chassis/rack/Sensors/metered-energy"
+  let partial = parse_resource(uri, {
+    "ReadingType": "EnergykWh", "ReadingUnits": "kW.h", "Reading": 12.5,
+    "LifetimeReading": 4832.75, "ReactivekVARh": -9.375,
+  }).sensor()
+  assert_true(partial.reading is Value(12.5))
+  assert_true(partial.apparent_kvah() is Missing)
+  assert_true(partial.reactive_kvarh() is Value(-9.375))
+
+  let zero = parse_resource(uri, {
+    "ReadingType": "EnergykWh", "ApparentkVAh": 0, "ReactivekVARh": null,
+  }).sensor()
+  assert_true(zero.apparent_kvah() is Value(0.0))
+  assert_true(zero.reactive_kvarh() is Null)
+  let unreported = parse_resource(uri, {
+    "ReadingType": "EnergykWh", "Reading": 12.5, "ApparentkVAh": null,
+  }).sensor()
+  assert_true(unreported.apparent_kvah() is Null)
+  assert_true(unreported.reactive_kvarh() is Missing)
+}
+
+///|
 async test "absent and empty chassis sensor collections leave legacy links alone" {
   let owner = "/redfish/v1/Chassis/rack-4"
   let page = owner + "/Sensors"

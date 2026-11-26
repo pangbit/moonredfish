@@ -455,6 +455,8 @@ The saved `metered-energy` sensor reports 12.5 kW.h since the latest metrics
 reset and a lifetime accumulation of 4832.75 kW.h. MoonRedfish and GoFish
 read its original lifetime start timestamp `2023-01-17T06:07:08.0120-03:30`
 and the separate reset time `2024-06-01T08:30:00Z`.
+Both readers also obtain 15.625 kVAh of apparent energy and −9.375 kVARh
+of reactive energy directly from this `EnergykWh` sensor.
 
 The `input-power` sensor reports 80.4 W, 100.5 VA, 60.3 VAR and a power
 factor of 0.8. MoonRedfish and GoFish read all four values directly from the

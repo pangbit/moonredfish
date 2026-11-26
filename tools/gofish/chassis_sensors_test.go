@@ -92,6 +92,10 @@ func TestSavedSensorLifetime(t *testing.T) {
 		sensor.SensorResetTime != "2024-06-01T08:30:00Z" {
 		t.Fatal("energy readings or timestamps differ from the saved sensor")
 	}
+	if sensor.ApparentkVAh == nil || *sensor.ApparentkVAh != 15.625 ||
+		sensor.ReactivekVARh == nil || *sensor.ReactivekVARh != -9.375 {
+		t.Fatal("apparent or reactive energy differs from the saved sensor")
+	}
 	if !slices.Equal(f.calls, []string{uri}) {
 		t.Fatalf("unexpected reads: %v", f.calls)
 	}
