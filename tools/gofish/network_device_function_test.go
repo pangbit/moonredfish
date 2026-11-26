@@ -296,3 +296,23 @@ func TestSavedNetworkFunctionLimits(t *testing.T) {
 		t.Fatal("expected an empty limit list on function 2 and no list on function 3")
 	}
 }
+
+func TestSavedVirtualFunctionAllocation(t *testing.T) {
+	functions := savedFunctionReports(t)
+	for _, tc := range []struct {
+		id                 string
+		allocated, maximum int
+		enabled            bool
+	}{{"1", 6, 32, true}, {"2", 0, 8, false}, {"3", 0, 64, true}} {
+		device := functions[savedFunctionBase+tc.id]
+		if device.VirtualFunctionAllocation != tc.allocated || device.MaxVirtualFunctions == nil ||
+			*device.MaxVirtualFunctions != tc.maximum || device.VirtualFunctionsEnabled != tc.enabled {
+			t.Errorf("saved function %s: unexpected allocation, maximum or enable flag", tc.id)
+		}
+	}
+	// A fresh GoFish value decodes null to the same int zero as an omitted field.
+	var device schemas.NetworkDeviceFunction
+	if err := json.Unmarshal([]byte(`{"VirtualFunctionAllocation":null}`), &device); err != nil || device.VirtualFunctionAllocation != 0 {
+		t.Fatalf("null allocation decoded as %d (%v)", device.VirtualFunctionAllocation, err)
+	}
+}

@@ -2157,6 +2157,7 @@ pub fn NetworkDeviceFunction::limits(Self) -> Field[Array[Field[NetworkDeviceFun
 pub async fn NetworkDeviceFunction::metrics(Self, Client) -> Field[NetworkDeviceFunctionMetrics]
 pub async fn NetworkDeviceFunction::pcie_function(Self, Client) -> Field[PCIeFunction]
 pub fn NetworkDeviceFunction::pcie_function_uri(Self) -> Field[String] raise RedfishError
+pub fn NetworkDeviceFunction::virtual_function_allocation(Self) -> Field[Int64] raise RedfishError
 
 pub struct NetworkDeviceFunctionLimit {
   direction : Field[String]

@@ -4,6 +4,9 @@
     "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1": {
       "@odata.type": "#NetworkDeviceFunction.v1_11_1.NetworkDeviceFunction",
       "Id": "1",
+      "VirtualFunctionAllocation": 6,
+      "MaxVirtualFunctions": 32,
+      "VirtualFunctionsEnabled": true,
       "Limits": [
         { "Direction": "Egress", "BurstBytesPerSecond": 1200, "BurstPacketsPerSecond": 36, "SustainedBytesPerSecond": 800, "SustainedPacketsPerSecond": 24 },
         null,
@@ -17,12 +20,17 @@
     "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/2": {
       "@odata.type": "#NetworkDeviceFunction.v1_11_1.NetworkDeviceFunction",
       "Id": "2",
+      "VirtualFunctionAllocation": 0,
+      "MaxVirtualFunctions": 8,
+      "VirtualFunctionsEnabled": false,
       "Limits": [],
       "AssignablePhysicalNetworkPorts@odata.count": null
     },
     "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/3": {
       "@odata.type": "#NetworkDeviceFunction.v1_11_1.NetworkDeviceFunction",
       "Id": "3",
+      "MaxVirtualFunctions": 64,
+      "VirtualFunctionsEnabled": true,
       "AssignablePhysicalPorts@odata.count": 3
     }
   }

@@ -186,3 +186,29 @@ test "saved function limits distinguish omitted, null and empty arrays" {
   }
   assert_true(row.direction is Null && row.sustained_bytes_per_second is Missing)
 }
+
+///|
+test "saved virtual function allocation preserves the reported integer" {
+  let body = @json.parse(
+    (
+      #|{"VirtualFunctionAllocation":9007199254740993,"MaxVirtualFunctions":8,"VirtualFunctionsEnabled":false}
+    ),
+    preserve_number_repr=true,
+  )
+  let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1"
+  let device = parse_resource(uri, body).network_device_function()
+  assert_true(device.virtual_function_allocation() is Value(9007199254740993L))
+  assert_true(device.max_virtual_functions is Value(8L))
+  assert_true(device.virtual_functions_enabled is Value(false))
+}
+
+///|
+test "saved virtual function allocation distinguishes zero, null and absence" {
+  let allocation = fn(body : Json) raise {
+    let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/2"
+    parse_resource(uri, body).network_device_function().virtual_function_allocation()
+  }
+  assert_true(allocation({ "VirtualFunctionAllocation": 0 }) is Value(0L))
+  assert_true(allocation({ "VirtualFunctionAllocation": null }) is Null)
+  assert_true(allocation({ "MaxVirtualFunctions": 64, "VirtualFunctionsEnabled": true }) is Missing)
+}

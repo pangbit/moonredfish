@@ -35,6 +35,14 @@ pub fn Resource::network_device_function(
 }
 
 ///|
+/// Reads the allocated virtual-function count reported by this saved function.
+pub fn NetworkDeviceFunction::virtual_function_allocation(
+  self : NetworkDeviceFunction,
+) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "VirtualFunctionAllocation", exact_storage_inventory_count)
+}
+
+///|
 /// Burst and sustained limits reported for one data direction on the function.
 pub struct NetworkDeviceFunctionLimit {
   direction : Field[String]

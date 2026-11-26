@@ -127,20 +127,32 @@ fn print_function_limits(device : @moonredfish.NetworkDeviceFunction) -> Unit ra
 ///|
 async fn main {
   let args = @env.args()
-  if args is [_, mode, ..] && (mode == "--assignable-port-counts" || mode == "--function-limits") {
+  let mode = args.get(1).unwrap_or("")
+  let function_report = match mode {
+    "--assignable-port-counts" => Some("assignable port counts")
+    "--function-limits" => Some("function limits")
+    "--virtual-functions" => Some("virtual functions")
+    _ => None
+  }
+  if function_report is Some(label) {
     guard args is [_, _, path, owner] else {
       fail("usage: port_speeds \{mode} ARCHIVE FUNCTION_URI")
     }
-    let label = if mode == "--function-limits" { "function limits" } else { "assignable port counts" }
     let archive = @snapshot_archive.load(path, label)
     guard archive.resources.get(owner) is Some(body) else { fail("network function missing from archive") }
     let device = @moonredfish.parse_resource(owner, body).network_device_function()
-    if mode == "--function-limits" {
-      print_function_limits(device)
-      return
+    match mode {
+      "--virtual-functions" => {
+        println("VirtualFunctionAllocation=\{text(device.virtual_function_allocation())}")
+        println("MaxVirtualFunctions=\{text(device.max_virtual_functions)}")
+        println("VirtualFunctionsEnabled=\{text(device.virtual_functions_enabled)}")
+      }
+      "--function-limits" => print_function_limits(device)
+      _ => {
+        println("AssignablePhysicalNetworkPorts@odata.count=\{text(device.assignable_physical_network_ports_count())}")
+        println("AssignablePhysicalPorts@odata.count (legacy)=\{text(device.assignable_physical_ports_count())}")
+      }
     }
-    println("AssignablePhysicalNetworkPorts@odata.count=\{text(device.assignable_physical_network_ports_count())}")
-    println("AssignablePhysicalPorts@odata.count (legacy)=\{text(device.assignable_physical_ports_count())}")
     return
   }
   let (path, owner, capabilities_only) = match args {

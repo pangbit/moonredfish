@@ -3806,6 +3806,17 @@ moon run examples/port_speeds --frozen --target native -- --function-limits \
   tools/fixtures/function-assignable-port-counts.json /redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1
 ```
 
+The saved function's `virtual_function_allocation()` reads its reported
+allocation as an exact integer. This field was introduced in v1.11.0.
+The example displays the allocation alongside the reported maximum and
+enable flag. An omitted allocation prints `not reported`, an explicit JSON
+null prints `null`, and a reported zero prints `0`. [DMTF NetworkDeviceFunction v1.11.1](https://redfish.dmtf.org/schemas/v1/NetworkDeviceFunction.v1_11_1.json)
+
+```sh
+moon run examples/port_speeds --frozen --target native -- --virtual-functions \
+  tools/fixtures/function-assignable-port-counts.json /redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1
+```
+
 `function.assigned_port_uri()` shows its modern assignment declaration
 without a request. For an explicit read, `function.assigned_port(client)`
 fetches only that declared Port, which may represent a physical or
