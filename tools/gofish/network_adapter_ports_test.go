@@ -173,7 +173,8 @@ func TestNetworkAdapterPortCollectionAbsence(t *testing.T) {
 	}
 }
 
-func TestSavedAdapterPortCapabilities(t *testing.T) {
+func savedPortCapabilityAdapters(t *testing.T) map[string]schemas.NetworkAdapter {
+	t.Helper()
 	data, err := os.ReadFile("../fixtures/adapter-port-capabilities.json")
 	if err != nil {
 		t.Fatal(err)
@@ -184,6 +185,11 @@ func TestSavedAdapterPortCapabilities(t *testing.T) {
 	if err := json.Unmarshal(data, &archive); err != nil {
 		t.Fatal(err)
 	}
+	return archive.Resources
+}
+
+func TestSavedAdapterPortCapabilities(t *testing.T) {
+	adapters := savedPortCapabilityAdapters(t)
 	const base = "/redfish/v1/Chassis/demo/NetworkAdapters/"
 	for _, tc := range []struct {
 		id   string
@@ -192,7 +198,7 @@ func TestSavedAdapterPortCapabilities(t *testing.T) {
 		{"A", `[false,0,2,8,16,4]`},
 		{"B", `[false,null,null,null,0,null]`},
 	} {
-		adapter, ok := archive.Resources[base+tc.id]
+		adapter, ok := adapters[base+tc.id]
 		if !ok {
 			t.Fatalf("missing adapter %s", tc.id)
 		}
@@ -205,5 +211,28 @@ func TestSavedAdapterPortCapabilities(t *testing.T) {
 		if string(got) != tc.want {
 			t.Errorf("adapter %s: got %s, want %s", tc.id, got, tc.want)
 		}
+	}
+}
+
+func TestSavedAdapterControllerCounts(t *testing.T) {
+	adapters := savedPortCapabilityAdapters(t)
+	const base = "/redfish/v1/Chassis/demo/NetworkAdapters/"
+	rows := adapters[base+"A"].Controllers
+	want := []string{`["02.10",2,0]`, `["",null,null]`, `["",null,null]`, `["",0,null]`, `["",null,null]`}
+	if len(rows) != len(want) {
+		t.Fatalf("controller rows: got %d, want %d", len(rows), len(want))
+	}
+	for i, row := range rows {
+		caps := row.ControllerCapabilities
+		got, err := json.Marshal([...]any{row.FirmwarePackageVersion, caps.NetworkPortCount, caps.NetworkDeviceFunctionCount})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(got) != want[i] {
+			t.Errorf("controller %d: got %s, want %s", i, got, want[i])
+		}
+	}
+	if empty := adapters[base+"B"].Controllers; empty == nil || len(empty) != 0 {
+		t.Fatal("expected an explicit empty controller array")
 	}
 }

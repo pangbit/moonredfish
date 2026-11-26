@@ -80,6 +80,30 @@ fn print_adapter_capabilities(adapter : @moonredfish.NetworkAdapter) -> Unit rai
 }
 
 ///|
+fn print_adapter_controllers(adapter : @moonredfish.NetworkAdapter) -> Unit raise @moonredfish.RedfishError {
+  match adapter.controllers() {
+    Missing => println("Controllers: not reported")
+    Null => println("Controllers: null")
+    Value([]) => println("Controllers: []")
+    Value(rows) =>
+      for index, row in rows {
+        match row {
+          Missing => println("Controllers[\{index}]: not reported")
+          Null => println("Controllers[\{index}]: null")
+          Value(c) => {
+            let counts = match c.controller_capabilities {
+              Missing => "ControllerCapabilities: not reported"
+              Null => "ControllerCapabilities: null"
+              Value(v) => "NetworkPortCount=\{text(v.network_port_count)} | NetworkDeviceFunctionCount=\{text(v.network_device_function_count)}"
+            }
+            println("Controllers[\{index}] FirmwarePackageVersion=\{reported_string(c.firmware_package_version)} | \{counts}")
+          }
+        }
+      }
+  }
+}
+
+///|
 async fn main {
   let (path, owner, capabilities_only) = match @env.args() {
     [_, "--adapter-capabilities", path, owner] => (path, owner, true)
@@ -90,7 +114,9 @@ async fn main {
   let archive = @snapshot_archive.load(path, "port speeds")
   if capabilities_only {
     guard archive.resources.get(owner) is Some(body) else { fail("adapter missing from archive") }
-    print_adapter_capabilities(@moonredfish.parse_resource(owner, body).network_adapter())
+    let adapter = @moonredfish.parse_resource(owner, body).network_adapter()
+    print_adapter_capabilities(adapter)
+    print_adapter_controllers(adapter)
     return
   }
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())

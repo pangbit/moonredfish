@@ -3707,6 +3707,12 @@ and the maximum per physical port. The scalar views preserve zero, false,
 explicit null and omitted fields. The following mode reads one adapter record
 directly. It does not enumerate ports or inspect network addresses.
 
+The same mode displays `adapter.controllers()` in saved array order. Each
+entry exposes its `FirmwarePackageVersion` and its own `ControllerCapabilities`.
+`NetworkPortCount` reports physical ports and `NetworkDeviceFunctionCount`
+reports physical functions. In the example, controller 0 reports firmware
+`"02.10"`, two ports and zero functions. Controller 1 is an explicit null.
+
 ```sh
 moon run examples/port_speeds --frozen --target native -- --adapter-capabilities \
   tools/fixtures/adapter-port-capabilities.json /redfish/v1/Chassis/demo/NetworkAdapters/A

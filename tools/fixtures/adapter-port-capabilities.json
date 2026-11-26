@@ -4,6 +4,19 @@
     "/redfish/v1/Chassis/demo/NetworkAdapters/A": {
       "@odata.type": "#NetworkAdapter.v1_14_0.NetworkAdapter",
       "Id": "A",
+      "Controllers": [
+        {
+          "FirmwarePackageVersion": "02.10",
+          "ControllerCapabilities": { "NetworkPortCount": 2, "NetworkDeviceFunctionCount": 0 }
+        },
+        null,
+        {},
+        {
+          "FirmwarePackageVersion": "",
+          "ControllerCapabilities": { "NetworkPortCount": 0, "NetworkDeviceFunctionCount": null }
+        },
+        { "FirmwarePackageVersion": null, "ControllerCapabilities": null }
+      ],
       "PortAggregation": {
         "AggregationEnabled": false,
         "ConfiguredAggregatedPorts": 0,
@@ -18,6 +31,7 @@
     "/redfish/v1/Chassis/demo/NetworkAdapters/B": {
       "@odata.type": "#NetworkAdapter.v1_14_0.NetworkAdapter",
       "Id": "B",
+      "Controllers": [],
       "PortAggregation": {
         "ConfiguredPhysicalPortsPerAggregation": null
       },

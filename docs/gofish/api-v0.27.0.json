@@ -1623,8 +1623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 8931,
-      "P": 2649
+      "U": 8924,
+      "P": 2656
     }
   },
   "files": [
@@ -8277,12 +8277,12 @@
       {"kind": "method", "name": "*NetworkAdapter.ResetSettingsToDefault", "signature": "func() (*TaskMonitorInfo, error)", "line": 218, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*NetworkAdapter.UnmarshalJSON", "signature": "func(b []byte) error", "line": 132, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "NetworkAdapter selected-field decoding"},
       {"kind": "method", "name": "*NetworkAdapter.Update", "signature": "func() error", "line": 180, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "type", "name": "ControllerCapabilities", "signature": "struct", "line": 282, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "ControllerCapabilities", "signature": "struct", "line": 282, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterControllerCapabilities", "evidence": "saved-adapter-controllers"},
       {"kind": "field", "name": "ControllerCapabilities.DataCenterBridging", "signature": "DataCenterBridging", "line": 285, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ControllerCapabilities.NPAR", "signature": "NicPartitioning", "line": 290, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ControllerCapabilities.NPIV", "signature": "NPIV", "line": 293, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "ControllerCapabilities.NetworkDeviceFunctionCount", "signature": "*int `json:\",omitempty\"`", "line": 296, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "ControllerCapabilities.NetworkPortCount", "signature": "*int `json:\",omitempty\"`", "line": 299, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "ControllerCapabilities.NetworkDeviceFunctionCount", "signature": "*int `json:\",omitempty\"`", "line": 296, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterControllerCapabilities.network_device_function_count", "evidence": "saved-adapter-controllers"},
+      {"kind": "field", "name": "ControllerCapabilities.NetworkPortCount", "signature": "*int `json:\",omitempty\"`", "line": 299, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterControllerCapabilities.network_port_count", "evidence": "saved-adapter-controllers"},
       {"kind": "field", "name": "ControllerCapabilities.VirtualizationOffload", "signature": "VirtualizationOffload", "line": 302, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "ControllerLinks", "signature": "struct", "line": 307, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ControllerLinks.NetworkDeviceFunctionsCount", "signature": "int `json:\"NetworkDeviceFunctions@odata.count\"`", "line": 319, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -8291,9 +8291,9 @@
       {"kind": "field", "name": "ControllerLinks.PCIeDevicesCount", "signature": "int `json:\"PCIeDevices@odata.count\"`", "line": 338, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ControllerLinks.PortsCount", "signature": "int `json:\"Ports@odata.count\"`", "line": 345, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ControllerLinks.SoftwareImagesCount", "signature": "int `json:\"SoftwareImages@odata.count\"`", "line": 353, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "Controllers", "signature": "struct", "line": 422, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Controllers.ControllerCapabilities", "signature": "ControllerCapabilities", "line": 424, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Controllers.FirmwarePackageVersion", "signature": "string", "line": 427, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "Controllers", "signature": "struct", "line": 422, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterController", "evidence": "saved-adapter-controllers"},
+      {"kind": "field", "name": "Controllers.ControllerCapabilities", "signature": "ControllerCapabilities", "line": 424, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterController.controller_capabilities", "evidence": "saved-adapter-controllers"},
+      {"kind": "field", "name": "Controllers.FirmwarePackageVersion", "signature": "string", "line": 427, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapterController.firmware_package_version", "evidence": "saved-adapter-controllers"},
       {"kind": "field", "name": "Controllers.Identifiers", "signature": "[]Identifier", "line": 432, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Controllers.Location", "signature": "Location", "line": 437, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Controllers.PCIeInterface", "signature": "PCIeInterface", "line": 442, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -8305,7 +8305,7 @@
       {"kind": "field", "name": "NPIV.MaxDeviceLogins", "signature": "*int `json:\",omitempty\"`", "line": 458, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NPIV.MaxPortLogins", "signature": "*int `json:\",omitempty\"`", "line": 461, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "NetworkAdapter", "signature": "struct", "line": 18, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapter"},
-      {"kind": "field", "name": "NetworkAdapter.Controllers", "signature": "[]Controllers", "line": 33, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NetworkAdapter.Controllers", "signature": "[]Controllers", "line": 33, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapter.controllers", "evidence": "saved-adapter-controllers"},
       {"kind": "embed", "name": "NetworkAdapter.Entity", "signature": "Entity", "line": 19, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "NetworkAdapter.Identifiers", "signature": "[]Identifier", "line": 45, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapter::identifiers", "evidence": "readonly-293"},
       {"kind": "field", "name": "NetworkAdapter.LLDPEnabled", "signature": "bool", "line": 51, "state": "U", "acceptance": "A-API,A-DATA"},
