@@ -1742,6 +1742,18 @@ replacement sets. The snapshot labels service and pool summaries separately.
 读取已知目录。两种入口只读摘要，不跟随实物、位置、替换组。快照区分服务和池。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#storage-service-spare-resource-sets)
 
+On a saved Swordfish FileShare v1.3.0, `resource.file_share()` reads the
+reported quota type (such as `Soft` or `Hard`), the remaining and total quota
+in bytes, and the separately reported `RemainingCapacityPercent`. All four
+fields preserve omission and explicit null. Byte counts retain exact integer
+values and the quota type retains unfamiliar text. The built-in example
+reads a synthetic record with 250 quota bytes remaining out of 1000 and
+a reported remaining capacity of 37%.
+
+```sh
+moon run examples/hardware --frozen --target native -- --file-share-quota-demo
+```
+
 `storage_service.file_systems(client)` reads only the explicit
 Swordfish `FileSystems` metadata collection. The selected model retains
 block size and the reported `Capacity.Data` byte fields;

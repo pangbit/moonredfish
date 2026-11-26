@@ -1623,8 +1623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 8955,
-      "P": 2625
+      "U": 8950,
+      "P": 2630
     }
   },
   "files": [
@@ -6107,28 +6107,28 @@
       {"kind": "field", "name": "SupportedFeature.FeatureName", "signature": "string", "line": 148, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "SupportedFeature.Version", "signature": "string", "line": 151, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/fileshare.go", "package": "schemas", "sha256": "28753e8fc78186df4307e88a51e3b2f62f58379518a58bc17a07a549818c8511", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/FileShare.v1_3_0.json", "phase": "P3", "track": "Swordfish", "state": "U", "symbols": [
+    {"path": "schemas/fileshare.go", "package": "schemas", "sha256": "28753e8fc78186df4307e88a51e3b2f62f58379518a58bc17a07a549818c8511", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/FileShare.v1_3_0.json", "phase": "P3", "track": "Swordfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*FileShare.ClassOfService", "signature": "func() (*ClassOfService, error)", "line": 165, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*FileShare.EthernetInterfaces", "signature": "func() ([]*EthernetInterface, error)", "line": 181, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*FileShare.FileSystem", "signature": "func() (*FileSystem, error)", "line": 173, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*FileShare.UnmarshalJSON", "signature": "func(b []byte) error", "line": 110, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*FileShare.Update", "signature": "func() error", "line": 141, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "type", "name": "FileShare", "signature": "struct", "line": 29, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "FileShare", "signature": "struct", "line": 29, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileShare (reported quota and capacity percentage)", "evidence": "saved-file-share-quota"},
       {"kind": "field", "name": "FileShare.CASupported", "signature": "bool", "line": 36, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileShare.DefaultAccessCapabilities", "signature": "[]StorageAccessCapability", "line": 41, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "embed", "name": "FileShare.Entity", "signature": "Entity", "line": 30, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "FileShare.ExecuteSupport", "signature": "bool", "line": 47, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileShare.FileSharePath", "signature": "string", "line": 51, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "FileShare.FileShareQuotaType", "signature": "QuotaType", "line": 55, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "FileShare.FileShareRemainingQuotaBytes", "signature": "*int `json:\",omitempty\"`", "line": 58, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "FileShare.FileShareTotalQuotaBytes", "signature": "*int `json:\",omitempty\"`", "line": 61, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "FileShare.FileShareQuotaType", "signature": "QuotaType", "line": 55, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileShare.quota_type", "evidence": "saved-file-share-quota"},
+      {"kind": "field", "name": "FileShare.FileShareRemainingQuotaBytes", "signature": "*int `json:\",omitempty\"`", "line": 58, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileShare.remaining_quota_bytes", "evidence": "saved-file-share-quota"},
+      {"kind": "field", "name": "FileShare.FileShareTotalQuotaBytes", "signature": "*int `json:\",omitempty\"`", "line": 61, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileShare.total_quota_bytes", "evidence": "saved-file-share-quota"},
       {"kind": "field", "name": "FileShare.FileSharingProtocols", "signature": "[]FileProtocol", "line": 65, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileShare.LowSpaceWarningThresholdPercents", "signature": "[]*int", "line": 73, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileShare.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 75, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileShare.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 77, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileShare.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 81, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileShare.RawData", "signature": "[]byte", "line": 106, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "FileShare.RemainingCapacityPercent", "signature": "*int `json:\",omitempty\"`", "line": 87, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "FileShare.RemainingCapacityPercent", "signature": "*int `json:\",omitempty\"`", "line": 87, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileShare.remaining_capacity_percent", "evidence": "saved-file-share-quota"},
       {"kind": "field", "name": "FileShare.ReplicationEnabled", "signature": "bool", "line": 93, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileShare.RootAccess", "signature": "bool", "line": 96, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileShare.Status", "signature": "Status", "line": 98, "state": "U", "acceptance": "A-API,A-DATA"},

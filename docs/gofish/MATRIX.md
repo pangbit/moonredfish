@@ -2,11 +2,11 @@
 
 The [item matrix](api-v0.27.0.json) records the exported declarations, source locations
 and candidate states for 253 source files in the pinned GoFish version. Current totals
-are **2625 P / 8,955 U / 0 V**. See the [comparison summary](PUBLIC-EVIDENCE.md) for
+are **2630 P / 8,950 U / 0 V**. See the [comparison summary](PUBLIC-EVIDENCE.md) for
 the measured cases and reproduction commands.
 
 [逐项矩阵](api-v0.27.0.json)记录固定 GoFish 版本 253 个源码文件的公开声明、位置和候选状态。
-当前为 **2625 P / 8,955 U / 0 V**。实测用例和复现命令见[公开验证记录](PUBLIC-EVIDENCE.md)。
+当前为 **2630 P / 8,950 U / 0 V**。实测用例和复现命令见[公开验证记录](PUBLIC-EVIDENCE.md)。
 
 `P` = overlapping subset/candidate; `U` = unmapped gap/unverified. No `V` (verified parity) rows exist.
 `P` 为已有子集/映射候选，`U` 为未映射差距/未验证，当前没有完整对齐的 `V` 项。
@@ -117,7 +117,7 @@ Phase is model/read/support allocation; all mutations require the P4/P5/P6 gate,
 | [schemas/facility.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/facility.go) | Redfish | 2 | 19 | 10 | 1 | P | P3 |
 | [schemas/fan.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/fan.go) | Redfish | 1 | 6 | 21 | 1 | P | P2 |
 | [schemas/featuresregistry.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/featuresregistry.go) | Swordfish | 4 | 4 | 20 | 1 | U | P3 |
-| [schemas/fileshare.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/fileshare.go) | Swordfish | 2 | 7 | 20 | 1 | U | P3 |
+| [schemas/fileshare.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/fileshare.go) | Swordfish | 2 | 7 | 20 | 1 | P | P3 |
 | [schemas/filesystem.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/filesystem.go) | Swordfish | 3 | 9 | 41 | 1 | P | P3 |
 | [schemas/filesystemmetrics.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/filesystemmetrics.go) | Swordfish | 1 | 2 | 7 | 1 | P | P3 |
 | [schemas/filter.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/filter.go) | Redfish | 1 | 5 | 20 | 1 | P | P3 |

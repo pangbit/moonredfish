@@ -1503,6 +1503,13 @@ pub enum Field[T] {
 pub fn Field::to_strings(Self[Array[Link]]) -> Self[Array[String]]
 pub fn[T] Field::value(Self[T]) -> T?
 
+pub struct FileShare {
+  quota_type : Field[String]
+  remaining_quota_bytes : Field[Int64]
+  total_quota_bytes : Field[Int64]
+  remaining_capacity_percent : Field[Int64]
+}
+
 pub struct FileSystem {
   resource : Resource
   block_size_bytes : Field[Int64]
@@ -2792,6 +2799,7 @@ pub fn Resource::external_account_provider(Self) -> ExternalAccountProvider rais
 pub fn Resource::facility(Self) -> Facility raise RedfishError
 pub fn Resource::fan(Self) -> Fan raise RedfishError
 pub fn Resource::fan_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
+pub fn Resource::file_share(Self) -> FileShare raise RedfishError
 pub fn Resource::file_system(Self) -> FileSystem raise RedfishError
 pub fn Resource::file_system_metrics(Self) -> FileSystemMetrics raise RedfishError
 pub fn Resource::filter(Self) -> Filter raise RedfishError
