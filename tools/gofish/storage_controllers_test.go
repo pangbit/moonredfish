@@ -5,11 +5,56 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"os"
 	"slices"
 	"testing"
 
 	"github.com/stmcginnis/gofish/schemas"
 )
+
+func TestReportedControllerInventory(t *testing.T) {
+	const array = "/redfish/v1/Storage/array"
+	const volumeURI = array + "/Volumes/V1"
+	const controls = array + "/Controllers/"
+	data, err := os.ReadFile("../fixtures/controller-inventory.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var saved struct{ Resources map[string]json.RawMessage }
+	if err := json.Unmarshal(data, &saved); err != nil {
+		t.Fatal(err)
+	}
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
+	for uri, body := range saved.Resources {
+		f.routes[uri] = driveVolumeReply(200, string(body))
+	}
+	volume, err := schemas.GetVolume(f, volumeURI)
+	if err != nil {
+		t.Fatal(err)
+	}
+	controllers, err := volume.Controllers()
+	if err != nil || len(controllers) != 2 || controllers[0].ID != "A" || controllers[1].ID != "B" {
+		t.Fatalf("expected controllers A and B: %v", err)
+	}
+	a, b := controllers[0], controllers[1]
+	id := schemas.Identifier{DurableName: "0007", DurableNameFormat: schemas.NSIDDurableNameFormat}
+	label := schemas.Identifier{DurableName: " Controller A ", DurableNameFormat: "VendorLabel"}
+	if !slices.Equal(a.Identifiers, []schemas.Identifier{id, label, id}) || a.Location.PartLocation.ServiceLabel != " BAY 01 " || a.Location.PartLocationContext != "Drawer 02" {
+		t.Fatal("unexpected controller A identity or location")
+	}
+	if b.Identifiers != nil || b.Location.PartLocation.ServiceLabel != "" || b.Location.PartLocationContext != "" {
+		t.Fatal("unexpected identity or location on controller B")
+	}
+	if len(volume.Identifiers) != 1 || volume.Identifiers[0].DurableName != "volume-only" {
+		t.Fatal("expected a separate volume identifier")
+	}
+	want := []string{volumeURI, controls + "A", controls + "B"}
+	slices.Sort(want)
+	slices.Sort(f.calls)
+	if !slices.Equal(f.calls, want) {
+		t.Fatalf("unexpected inventory reads: %v", f.calls)
+	}
+}
 
 func TestStorageControllersWithoutVolumes(t *testing.T) {
 	const shelf = "/redfish/v1/Systems/node/Storage/shelf"

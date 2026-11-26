@@ -40,6 +40,13 @@ fn[T] nested_field(
 }
 
 ///|
+fn part_location_service_label(
+  location : Json,
+) -> Field[String] raise RedfishError {
+  nested_field(location, "PartLocation", "ServiceLabel", string_value)
+}
+
+///|
 fn string_value(value : Json) -> String raise RedfishError {
   guard value is String(value) else {
     raise InvalidResponse("expected inventory string")

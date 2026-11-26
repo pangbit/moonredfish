@@ -3916,6 +3916,22 @@ moon test storage_group_volumes_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^Test(VolumeDeclaredStorageGroups|StorageGroupDeclaredVolumes|StorageGroupVolumeMappings)$' .
 ```
 
+## Reported storage controller identifiers and location
+
+In the [saved inventory](../../tools/fixtures/controller-inventory.json),
+controller A reports NSID `0007`, a vendor label, and the same NSID again.
+Its reported bay label has surrounding spaces and its context is `Drawer 02`.
+Controller B omits both fields. The volume declares its own identifier and the
+chassis reports a different service label. GoFish v0.27.0 keeps B's identifiers
+nil and its location strings empty. MoonRedfish preserves missing fields,
+explicit null and empty values. Both inventory paths keep controller records
+separate from the related assets.
+
+```sh
+moon test storage_controller_location_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedControllerInventory$' .
+```
+
 ## Reported drive identifiers
 
 In the [saved chassis](../../tools/fixtures/chassis-drives.json), drive B reports

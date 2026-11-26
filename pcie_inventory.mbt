@@ -167,7 +167,7 @@ pub fn PCIeDevice::slot(
     let label = match location {
       Missing => Missing
       Null => Null
-      Value(location) => nested_field(location, "PartLocation", "ServiceLabel", string_value)
+      Value(location) => part_location_service_label(location)
     }
     {
       service_label: label,

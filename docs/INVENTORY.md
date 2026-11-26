@@ -630,6 +630,14 @@ slots and the distinction between a missing, null or empty array. It performs no
 可读控制器按声明顺序保留，单项错误按 URI 返回。
 旧数组用 `storage.embedded_controllers()` 就地读取，保留行顺序、局部 `MemberId`、型号和固件原文。
 
+On an individual controller, `controller.identifiers()` returns its ordered
+durable names and formats. `controller.location()` reads two fields from its
+own `Location`: `PartLocation.ServiceLabel` and `PartLocationContext`.
+Use the label to identify a service bay and the context to distinguish a bay
+in one drawer from a similarly labelled bay in another. Each field retains
+missing, null and empty text. Other location fields remain in the resource JSON.
+[控制器自身标识、位置与合成对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-controller-identifiers-and-location)
+
 Use `controller.metrics(client)` on a controller from `volume.controllers(client)`
 to follow that controller's advertised metrics resource. ECC and parity counts
 describe controller memory, not attached drive media. State-change count is

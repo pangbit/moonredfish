@@ -1,0 +1,35 @@
+{
+  "service": "synthetic-controller-inventory",
+  "resources": {
+    "/redfish/v1/Chassis/shelf": {
+      "Id": "shelf",
+      "Location": { "PartLocationContext": "Room 4", "PartLocation": { "ServiceLabel": "RACK-4" } }
+    },
+    "/redfish/v1/Storage/array": {
+      "Id": "array",
+      "Controllers": { "@odata.id": "/redfish/v1/Storage/array/Controllers" },
+      "Links": { "Enclosures": [{ "@odata.id": "/redfish/v1/Chassis/shelf" }] }
+    },
+    "/redfish/v1/Storage/array/Controllers": {
+      "Members": [{ "@odata.id": "/redfish/v1/Storage/array/Controllers/A" }, { "@odata.id": "/redfish/v1/Storage/array/Controllers/B" }]
+    },
+    "/redfish/v1/Storage/array/Controllers/A": {
+      "Id": "A",
+      "Identifiers": [
+        { "DurableName": "0007", "DurableNameFormat": "NSID" },
+        { "DurableName": " Controller A ", "DurableNameFormat": "VendorLabel" },
+        { "DurableName": "0007", "DurableNameFormat": "NSID" }
+      ],
+      "Location": { "PartLocationContext": "Drawer 02", "PartLocation": { "ServiceLabel": " BAY 01 " } }
+    },
+    "/redfish/v1/Storage/array/Controllers/B": {
+      "Id": "B",
+      "Links": { "AttachedVolumes": [{ "@odata.id": "/redfish/v1/Storage/array/Volumes/V1" }] }
+    },
+    "/redfish/v1/Storage/array/Volumes/V1": {
+      "Id": "V1",
+      "Identifiers": [{ "DurableName": "volume-only", "DurableNameFormat": "VendorLabel" }],
+      "Links": { "Controllers": [{ "@odata.id": "/redfish/v1/Storage/array/Controllers/A" }, { "@odata.id": "/redfish/v1/Storage/array/Controllers/B" }] }
+    }
+  }
+}

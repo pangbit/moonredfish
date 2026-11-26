@@ -2724,6 +2724,8 @@ pub async fn StorageController::assembly(Self, Client) -> Field[Assembly]
 pub fn StorageController::cache_summary(Self) -> Field[StorageControllerCacheSummary] raise RedfishError
 pub fn StorageController::controller_rates(Self) -> Field[StorageControllerRates] raise RedfishError
 pub async fn StorageController::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
+pub fn StorageController::identifiers(Self) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError
+pub fn StorageController::location(Self) -> Field[StorageControllerLocation] raise RedfishError
 pub async fn StorageController::metrics(Self, Client) -> Field[StorageControllerMetrics]
 pub fn StorageController::nvme_ana_observations(Self) -> Field[Array[Field[StorageControllerNvmeAnaObservation]]] raise RedfishError
 pub fn StorageController::nvme_max_attached_namespaces(Self) -> Field[UInt64] raise RedfishError
@@ -2737,6 +2739,11 @@ pub struct StorageControllerCacheSummary {
   total_size_mib : Field[UInt64]
   persistent_size_mib : Field[UInt64]
   status : Field[Health]
+}
+
+pub struct StorageControllerLocation {
+  service_label : Field[String]
+  part_location_context : Field[String]
 }
 
 pub struct StorageControllerMetrics {
