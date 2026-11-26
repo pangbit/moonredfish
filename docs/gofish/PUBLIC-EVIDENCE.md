@@ -446,7 +446,10 @@ The same archive contains ten distinct readings across the Sensor v1.12.0
 threshold keys. MoonRedfish and GoFish read all ten, including a lower fatal
 threshold of zero. GoFish represents each entry as a value struct with a
 pointer for the reading. MoonRedfish retains presence at the group, entry and
-reading levels. Only threshold readings are mapped here.
+reading levels. The saved upper critical entry retains its 70 Cel reading with
+`Disabled`, `PT1.250S` dwell, `PT2.500S` hysteresis duration and a −1.75 Cel
+hysteresis offset. The separate lower user-critical entry reports `Decreasing`
+and an explicit zero offset. The fixed GoFish comparison checks both entries.
 The saved sampling values are `2.5` in the legacy numeric interval,
 `PT0.750S` in the duration field and `PhysicalSensor` for the implementation.
 MoonRedfish and the fixed GoFish reader return all three from the same record.

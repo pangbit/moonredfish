@@ -2577,6 +2577,14 @@ CriticalUser entries. A present entry exposes `reading` in the sensor's
 reading units. For example, `upper_critical` reports 70 Cel in this archive
 and `upper_critical_user` reports 68.5 Cel. The SDK keeps both values.
 
+The same upper critical entry reports `activation = "Disabled"` alongside
+the numeric reading of 70 Cel. Its `dwell_time` is the reported duration
+beyond the threshold, and `hysteresis_duration` is the reported duration
+back within it. The SDK preserves the original strings `PT1.250S` and
+`PT2.500S`. The signed offset is `hysteresis_reading = -1.75` Cel,
+read directly from the schema's `HysteresisReading` property. The example
+prints the metadata beneath its own threshold when any of it is present.
+
 A missing or null group remains distinguishable from an empty group. Inside
 a group, a missing entry, a null entry, an entry without `Reading`, an
 explicitly null `Reading`, and a numeric zero remain distinct.

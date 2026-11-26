@@ -44,6 +44,16 @@ func TestSavedSensorThresholds(t *testing.T) {
 		t.Fatal(err)
 	}
 	thresholds := sensor.Thresholds
+	critical := thresholds.UpperCritical
+	if critical.Activation != schemas.DisabledThresholdActivation || critical.DwellTime != "PT1.250S" ||
+		critical.HysteresisDuration != "PT2.500S" || critical.HysteresisReading == nil || *critical.HysteresisReading != -1.75 {
+		t.Fatal("upper critical threshold metadata differs from the saved entry")
+	}
+	lowerUser := thresholds.LowerCriticalUser
+	if lowerUser.Activation != schemas.DecreasingThresholdActivation ||
+		lowerUser.HysteresisReading == nil || *lowerUser.HysteresisReading != 0 {
+		t.Fatal("lower user threshold metadata differs from the saved entry")
+	}
 	for _, tc := range []struct {
 		name string
 		got  *float64

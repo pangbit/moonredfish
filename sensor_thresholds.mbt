@@ -1,7 +1,11 @@
 ///|
-/// A reported threshold entry. Reading uses the sensor's reading units.
+/// A saved threshold entry. Reading and hysteresis_reading use the sensor's reading units.
 pub struct SensorThreshold {
   reading : Field[Double]
+  activation : Field[String]
+  dwell_time : Field[String]
+  hysteresis_duration : Field[String]
+  hysteresis_reading : Field[Double]
 }
 
 ///|
@@ -21,7 +25,13 @@ pub struct SensorThresholds {
 
 ///|
 fn parse_sensor_threshold(value : Json) -> SensorThreshold raise RedfishError {
-  { reading: read_field(value, "Reading", number_value) }
+  {
+    reading: read_field(value, "Reading", number_value),
+    activation: read_field(value, "Activation", string_value),
+    dwell_time: read_field(value, "DwellTime", string_value),
+    hysteresis_duration: read_field(value, "HysteresisDuration", string_value),
+    hysteresis_reading: read_field(value, "HysteresisReading", number_value),
+  }
 }
 
 ///|

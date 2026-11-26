@@ -201,11 +201,42 @@ test "saved sensor thresholds preserve the group, entry and reading separately" 
   }).sensor()
   guard sensor.thresholds() is Value(t) else { fail("expected saved thresholds") }
   assert_true(t.lower_caution is Null && t.lower_caution_user is Missing)
-  assert_true(t.lower_critical is Value({ reading: Missing }))
-  assert_true(t.lower_fatal is Value({ reading: Value(0.0) }))
-  assert_true(t.upper_critical is Value({ reading: Null }))
-  assert_true(t.upper_critical_user is Value({ reading: Value(65.5) }))
-  assert_true(t.upper_caution_user is Value({ reading: Missing }) && t.upper_caution is Missing)
+  assert_true(t.lower_critical is Value({ reading: Missing, .. }))
+  assert_true(t.lower_fatal is Value({ reading: Value(0.0), .. }))
+  assert_true(t.upper_critical is Value({ reading: Null, .. }))
+  assert_true(t.upper_critical_user is Value({ reading: Value(65.5), .. }))
+  assert_true(t.upper_caution_user is Value({ reading: Missing, .. }) && t.upper_caution is Missing)
+}
+
+///|
+test "saved threshold metadata stays attached to its own reading" {
+  let uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
+  let sensor = parse_resource(uri, {
+    "Thresholds": {
+      "UpperCritical": {
+        "Reading": 70, "Activation": "Disabled", "DwellTime": "PT1.250S",
+        "HysteresisDuration": "PT2.500S", "HysteresisReading": -1.75,
+      },
+      "UpperCriticalUser": {
+        "Activation": "FutureDirection", "DwellTime": null, "HysteresisReading": 0,
+      },
+      "LowerCaution": { "Activation": null, "HysteresisDuration": "PT0S" },
+      "LowerFatal": { "Reading": 0, "HysteresisDuration": null, "HysteresisReading": null },
+    },
+  }).sensor()
+  guard sensor.thresholds() is Value(group) &&
+    group.upper_critical is Value(critical) && group.upper_critical_user is Value(user) &&
+    group.lower_caution is Value(caution) && group.lower_fatal is Value(fatal) else {
+    fail("expected four reported threshold entries")
+  }
+  assert_true(critical.reading is Value(70.0) && critical.activation is Value("Disabled"))
+  assert_true(critical.dwell_time is Value("PT1.250S") && critical.hysteresis_duration is Value("PT2.500S"))
+  assert_true(critical.hysteresis_reading is Value(-1.75))
+  assert_true(user.reading is Missing && user.activation is Value("FutureDirection"))
+  assert_true(user.dwell_time is Null && user.hysteresis_duration is Missing && user.hysteresis_reading is Value(0.0))
+  assert_true(caution.activation is Null && caution.hysteresis_duration is Value("PT0S"))
+  assert_true(caution.dwell_time is Missing && caution.hysteresis_reading is Missing)
+  assert_true(fatal.activation is Missing && fatal.hysteresis_duration is Null && fatal.hysteresis_reading is Null)
 }
 
 ///|

@@ -175,6 +175,15 @@ fn print_sensor_thresholds(thresholds : @moonredfish.Field[@moonredfish.SensorTh
             }
         }
         println("alarm threshold (\{level})=\{text}")
+        if entry is Value(t) {
+          match (t.activation, t.dwell_time, t.hysteresis_duration, t.hysteresis_reading) {
+            (Missing, Missing, Missing, Missing) => ()
+            (activation, dwell, duration, offset) => {
+              println("  activation=\{quoted_field_text(activation)} | dwell time=\{quoted_field_text(dwell)}")
+              println("  hysteresis duration=\{quoted_field_text(duration)} | hysteresis offset (reading units)=\{field_text(offset)}")
+            }
+          }
+        }
       }
     }
   }

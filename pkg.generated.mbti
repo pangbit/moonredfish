@@ -2908,6 +2908,10 @@ pub fn SensorReading::data_source_uri(Self) -> Field[String] raise RedfishError
 
 pub struct SensorThreshold {
   reading : Field[Double]
+  activation : Field[String]
+  dwell_time : Field[String]
+  hysteresis_duration : Field[String]
+  hysteresis_reading : Field[Double]
 }
 
 pub struct SensorThresholds {
