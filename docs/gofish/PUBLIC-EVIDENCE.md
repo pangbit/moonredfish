@@ -941,6 +941,24 @@ moon test extended_test.mbt --filter 'log entry code and event type*' --frozen -
 (cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestLogEntryReportedCodeAndType$' .)
 ```
 
+## SEL generator identifiers
+
+DMTF LogEntry v1.21.0 identifies `GeneratorId` as a read-only SEL property
+introduced in v1.5.0. It accepts null or a string with a `0x` or `0X` prefix and
+four hex digits. GoFish v0.27.0 decodes the string as supplied. Its zero value
+for an absent or null property is the empty string. MoonRedfish retains absence
+and null independently. [DMTF schema](https://redfish.dmtf.org/schemas/v1/LogEntry.v1_21_0.json) · [GoFish source](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/logentry.go#L448-L452)
+
+The saved inventory returns both sensor-zero records in collection order. The
+first reports `0X002a` and the outlet sensor URI. The second reports `0x00B4`
+and the inlet URI. The tests also read records that supply only one of these
+properties. The GoFish comparison inspects the declared link in the saved JSON.
+
+```sh
+moon test log_entry_sensor_test.mbt --filter 'SEL generator*' --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestLogEntrySELGenerator$' .)
+```
+
 ## System storage inventory
 
 `ComputerSystem.Storage` declares one collection link. The collection advertises

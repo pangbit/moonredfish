@@ -103,6 +103,35 @@ func TestLogEntryEventTimestampAndResolution(t *testing.T) {
 	}
 }
 
+func TestLogEntrySELGenerator(t *testing.T) {
+	const inlet = "/redfish/v1/Chassis/rack/Sensors/inlet"
+	const outlet = "/redfish/v1/Chassis/rack/Sensors/outlet"
+	for _, tc := range []struct{ name, fields, generator, origin string }{
+		{"first", fmt.Sprintf(`"GeneratorId":"0X002a","Links":{"OriginOfCondition":{"@odata.id":%q}}`, outlet), "0X002a", outlet},
+		{"second", fmt.Sprintf(`"GeneratorId":"0x00B4","Links":{"OriginOfCondition":{"@odata.id":%q}}`, inlet), "0x00B4", inlet},
+		{"origin only", fmt.Sprintf(`"Links":{"OriginOfCondition":{"@odata.id":%q}}`, inlet), "", inlet},
+		{"generator only", `"GeneratorId":"0x0000"`, "0x0000", ""},
+		{"null generator", `"GeneratorId":null`, "", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var entry schemas.LogEntry
+			body := `{"EntryType":"SEL","SensorNumber":0,` + tc.fields + "}"
+			if err := json.Unmarshal([]byte(body), &entry); err != nil {
+				t.Fatal(err)
+			}
+			var declared struct {
+				Links struct{ OriginOfCondition schemas.Link }
+			}
+			if err := json.Unmarshal(entry.RawData, &declared); err != nil {
+				t.Fatal(err)
+			}
+			if entry.SensorNumber == nil || *entry.SensorNumber != 0 || entry.GeneratorID != tc.generator || declared.Links.OriginOfCondition.String() != tc.origin {
+				t.Fatalf("unexpected sensor number, generator or origin in %s", tc.name)
+			}
+		})
+	}
+}
+
 func TestLogEntrySELSensorFields(t *testing.T) {
 	zero, powerSensor := 0, 37
 	for _, tc := range []struct {

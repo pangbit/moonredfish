@@ -2360,6 +2360,12 @@ if entry.sensor_type() is Value(kind) {
 
 [SEL sensor field comparison](gofish/PUBLIC-EVIDENCE.md#sel-log-entry-sensor-fields)
 
+Use `entry.generator_id()` for the SEL generator identifier. It preserves the
+original hex prefix, leading zeros and letter case. Read a source URI separately
+with `entry.origin_of_condition().uri`. Two records can report sensor number zero
+and still have distinct generators and source URIs.
+[SEL generator comparison](gofish/PUBLIC-EVIDENCE.md#sel-generator-identifiers)
+
 `entry.origin_of_condition()` reads `Links.OriginOfCondition` and the
 top-level `OriginOfConditionUnavailable` flag from the log entry already in
 memory. Both fields distinguish omission, null and a reported value. The URI

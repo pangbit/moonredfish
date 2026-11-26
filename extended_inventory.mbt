@@ -386,6 +386,14 @@ pub fn LogEntry::resolved(self : LogEntry) -> Field[Bool] raise RedfishError {
 }
 
 ///|
+/// Reads the SEL record's GeneratorId with its original hex spelling.
+pub fn LogEntry::generator_id(
+  self : LogEntry,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "GeneratorId", string_value)
+}
+
+///|
 /// Reads the sensor number reported by an IPMI System Event Log entry.
 pub fn LogEntry::sensor_number(
   self : LogEntry,
