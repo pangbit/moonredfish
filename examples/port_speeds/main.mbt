@@ -131,6 +131,7 @@ async fn main {
   let function_report = match mode {
     "--assignable-port-counts" => Some("assignable port counts")
     "--function-limits" => Some("function limits")
+    "--ethernet-protocols" => Some("Ethernet protocol support")
     "--ethernet-mtu" => Some("Ethernet MTU")
     "--infiniband-mtu" => Some("InfiniBand MTU")
     "--virtual-functions" => Some("virtual functions")
@@ -144,6 +145,14 @@ async fn main {
     guard archive.resources.get(owner) is Some(body) else { fail("network function missing from archive") }
     let device = @moonredfish.parse_resource(owner, body).network_device_function()
     match mode {
+      "--ethernet-protocols" => {
+        let protocols = match device.ethernet_additional_protocols() {
+          Missing => "not reported"
+          Null => "null"
+          Value(items) => "[" + items.map(reported_string).join(", ") + "]"
+        }
+        println("Ethernet.AdditionalProtocols (hardware/firmware support)=\{protocols}")
+      }
       "--ethernet-mtu" =>
         match device.ethernet_mtu() {
           Missing => println("Ethernet: not reported")

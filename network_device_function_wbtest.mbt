@@ -288,3 +288,35 @@ test "saved Ethernet function MTU distinguishes zero, missing and null" {
   }
   assert_true(b.mtu_size_bytes is Null && b.mtu_size_maximum_bytes is Value(0L))
 }
+
+///|
+test "saved Ethernet additional protocols preserve reported entries" {
+  let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1"
+  let device = parse_resource(uri, {
+    "NetDevFuncCapabilities": ["Ethernet"],
+    "Ethernet": {
+      "AdditionalProtocols": ["RoCE", "FutureProtocol", null, "", "RoCE"],
+    },
+  }).network_device_function()
+  assert_true(
+    device.ethernet_additional_protocols()
+    is Value([Value("RoCE"), Value("FutureProtocol"), Null, Value(""), Value("RoCE")]),
+  )
+  assert_true(device.capabilities is Value([Value("Ethernet")]))
+}
+
+///|
+test "saved Ethernet additional protocols distinguish missing, null and empty" {
+  let read = fn(body : Json) raise {
+    let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/2"
+    parse_resource(uri, body).network_device_function().ethernet_additional_protocols()
+  }
+  assert_true(read({ "NetDevFuncCapabilities": ["Ethernet"] }) is Missing)
+  assert_true(read({ "Ethernet": null }) is Null)
+  assert_true(read({
+    "Ethernet": {}, "AdditionalProtocols": ["iSCSI"],
+    "InfiniBand": { "AdditionalProtocols": ["RoCE"] },
+  }) is Missing)
+  assert_true(read({ "Ethernet": { "AdditionalProtocols": null } }) is Null)
+  assert_true(read({ "Ethernet": { "AdditionalProtocols": [] } }) is Value([]))
+}

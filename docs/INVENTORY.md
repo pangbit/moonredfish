@@ -3817,6 +3817,17 @@ moon run examples/port_speeds --frozen --target native -- --virtual-functions \
   tools/fixtures/function-assignable-port-counts.json /redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1
 ```
 
+On a saved network device function, `ethernet_additional_protocols()`
+reads the Ethernet protocols its hardware or firmware reports supporting.
+The example prints the original list in order, including repeated names
+and unrecognized strings. It makes no claim about protocol use or discovery.
+[DMTF NetworkDeviceFunction v1.11.1](https://redfish.dmtf.org/schemas/v1/NetworkDeviceFunction.v1_11_1.json)
+
+```sh
+moon run examples/port_speeds --frozen --target native -- --ethernet-protocols \
+  tools/fixtures/function-assignable-port-counts.json /redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1
+```
+
 For Ethernet, `ethernet_mtu()` reads two byte sizes from the selected
 network device function. `MTUSize` is its hardware configuration at capture
 time and serves as the driver's boot default. The operating system can

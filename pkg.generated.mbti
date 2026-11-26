@@ -2163,6 +2163,7 @@ pub fn NetworkDeviceFunction::assignable_physical_network_ports_count(Self) -> F
 pub fn NetworkDeviceFunction::assignable_physical_ports_count(Self) -> Field[Int64] raise RedfishError
 pub async fn NetworkDeviceFunction::assigned_port(Self, Client) -> Field[Port]
 pub fn NetworkDeviceFunction::assigned_port_uri(Self) -> Field[String] raise RedfishError
+pub fn NetworkDeviceFunction::ethernet_additional_protocols(Self) -> Field[Array[Field[String]]] raise RedfishError
 pub fn NetworkDeviceFunction::ethernet_mtu(Self) -> Field[EthernetFunctionMTU] raise RedfishError
 pub fn NetworkDeviceFunction::infiniband_mtu(Self) -> Field[InfiniBandMTU] raise RedfishError
 pub fn NetworkDeviceFunction::limits(Self) -> Field[Array[Field[NetworkDeviceFunctionLimit]]] raise RedfishError

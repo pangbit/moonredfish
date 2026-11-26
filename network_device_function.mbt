@@ -35,6 +35,16 @@ pub fn Resource::network_device_function(
 }
 
 ///|
+/// Ethernet protocols the saved function reports as supported by its hardware or firmware.
+pub fn NetworkDeviceFunction::ethernet_additional_protocols(
+  self : NetworkDeviceFunction,
+) -> Field[Array[Field[String]]] raise RedfishError {
+  nested_field(self.resource.json, "Ethernet", "AdditionalProtocols", items => {
+    typed_collection_array(items).map(nullable_string_value)
+  })
+}
+
+///|
 /// Ethernet hardware MTU used as a driver boot default and the function's supported maximum.
 pub struct EthernetFunctionMTU {
   mtu_size_bytes : Field[Int64]

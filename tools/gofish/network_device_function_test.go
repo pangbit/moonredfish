@@ -358,3 +358,33 @@ func TestSavedEthernetFunctionMTU(t *testing.T) {
 		}
 	}
 }
+
+func TestSavedEthernetAdditionalProtocols(t *testing.T) {
+	functions := savedFunctionReports(t)
+	for _, tc := range []struct{ id, want string }{
+		{"1", `["RoCE","iSCSI","RoCE","FutureProtocol"]`},
+		{"2", `[]`},
+		{"3", `null`},
+	} {
+		device, ok := functions[savedFunctionBase+tc.id]
+		got, err := json.Marshal(device.Ethernet.AdditionalProtocols)
+		if !ok || err != nil || string(got) != tc.want {
+			t.Errorf("function %s: got %s (%v), want %s", tc.id, got, err, tc.want)
+		}
+	}
+	// GoFish uses a slice of string-backed Protocol values.
+	for _, tc := range []struct{ ethernet, want string }{
+		{`{}`, `null`},
+		{`{"AdditionalProtocols":null}`, `null`},
+		{`{"AdditionalProtocols":[null,"","FutureProtocol"]}`, `["","","FutureProtocol"]`},
+	} {
+		var ethernet schemas.Ethernet
+		if err := json.Unmarshal([]byte(tc.ethernet), &ethernet); err != nil {
+			t.Fatal(err)
+		}
+		got, err := json.Marshal(ethernet.AdditionalProtocols)
+		if err != nil || string(got) != tc.want {
+			t.Errorf("archived %s: got %s (%v), want %s", tc.ethernet, got, err, tc.want)
+		}
+	}
+}
