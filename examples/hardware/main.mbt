@@ -58,6 +58,11 @@ fn synthetic_battery_identity_demo() -> Unit raise @moonredfish.RedfishError {
     "ServicedDate": "2025-02-21T18:15:00.000-03:30",
     "Version": "002-HW.B",
     "FirmwareVersion": "0007-FW.rc1",
+    "Location": {
+      "PartLocation": { "ServiceLabel": "DEMO-BAT-00", "LocationOrdinalValue": 0 },
+      "PartLocationContext": "Battery tray", "Placement": { "RackOffset": 0, "RackOffsetUnits": "EIA_310" },
+    },
+    "LocationIndicatorActive": false, "HotPluggable": false, "Replaceable": true,
   }).battery()
   println("Manufacturer=\{quoted_field_text(battery.manufacturer())}")
   println("Model=\{quoted_field_text(battery.model())}")
@@ -68,6 +73,10 @@ fn synthetic_battery_identity_demo() -> Unit raise @moonredfish.RedfishError {
   println("ServicedDate=\{quoted_field_text(battery.serviced_date())}")
   println("Version (hardware)=\{quoted_field_text(battery.hardware_version())}")
   println("FirmwareVersion=\{quoted_field_text(battery.firmware_version())}")
+  print_equipment_location(battery.location())
+  println("LocationIndicatorActive=\{field_text(battery.location_indicator_active())}")
+  println("HotPluggable=\{field_text(battery.hot_pluggable())}")
+  println("Replaceable=\{field_text(battery.replaceable())}")
 }
 
 ///|

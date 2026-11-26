@@ -628,6 +628,12 @@ seconds and the UTC offset. `hardware_version()` reads `Version` and
 `firmware_version()` reads `FirmwareVersion`. Each getter reports its own
 property's presence independently.
 
+In the synthetic demo, `battery.location()` reads the service label, part
+context, ordinal and rack placement from the selected battery. Its
+`location_indicator_active()`, `hot_pluggable()` and `replaceable()` values
+describe the captured indicator state and two separately reported capabilities.
+Each preserves an omitted flag, explicit null, and explicit false.
+
 Use `battery.protected_memory_links()` and
 `battery.protected_storage_controller_links()` to inspect the declared components
 backed by a battery during power loss. These methods read the `Links` object

@@ -103,6 +103,30 @@ pub fn Battery::firmware_version(self : Battery) -> Field[String] raise RedfishE
 }
 
 ///|
+/// Service label and placement from this battery's saved Location object.
+pub fn Battery::location(self : Battery) -> Field[EquipmentLocation] raise RedfishError {
+  read_field(self.resource.json, "Location", parse_equipment_location)
+}
+
+///|
+/// State of the location indicator reported by this battery.
+pub fn Battery::location_indicator_active(self : Battery) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "LocationIndicatorActive", bool_value)
+}
+
+///|
+/// Hot-plug capability reported by this battery.
+pub fn Battery::hot_pluggable(self : Battery) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "HotPluggable", bool_value)
+}
+
+///|
+/// Independent replacement capability reported by this battery.
+pub fn Battery::replaceable(self : Battery) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "Replaceable", bool_value)
+}
+
+///|
 /// Reads a Battery resource at its known URI.
 pub async fn Client::get_battery(self : Client, path : String) -> Battery {
   self.get(path).battery()

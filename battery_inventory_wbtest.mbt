@@ -221,3 +221,42 @@ test "battery dates and versions retain their individual saved text" {
   assert_true(in_service.production_date() is Null && in_service.serviced_date() is Value("2025-02-21T18:15:00.000-03:30"))
   assert_true(in_service.hardware_version() is Missing && in_service.firmware_version() is Value("0001"))
 }
+
+///|
+test "battery location and service flags use the selected record" {
+  let uri = "/redfish/v1/Chassis/demo/PowerSubsystem/Batteries/A"
+  let pack = parse_resource(uri, {
+    "Location": {
+      "PartLocation": { "ServiceLabel": "DEMO-BAT-00", "LocationOrdinalValue": 0 },
+      "PartLocationContext": "Battery tray",
+      "Placement": { "RackOffset": 0, "RackOffsetUnits": "EIA_310" },
+    },
+    "LocationIndicatorActive": false, "HotPluggable": false, "Replaceable": true,
+  }).battery()
+  guard pack.location() is Value(loc) else { fail("expected a saved battery location") }
+  assert_true(loc.component.service_label is Value("DEMO-BAT-00"))
+  assert_true(loc.component.part_location_context is Value("Battery tray"))
+  assert_true(loc.location_ordinal_value is Value(0L) && loc.rack_offset is Value(0L))
+  assert_true(loc.rack_offset_units is Value("EIA_310"))
+  assert_true(pack.location_indicator_active() is Value(false))
+  assert_true(pack.hot_pluggable() is Value(false) && pack.replaceable() is Value(true))
+
+  let partial = parse_resource(uri, {
+    "Location": { "PartLocation": { "ServiceLabel": "" }, "Placement": null },
+    "LocationIndicatorActive": true, "Replaceable": null,
+  }).battery()
+  guard partial.location() is Value(pos) else { fail("expected a partial location") }
+  assert_true(pos.component.service_label is Value("") && pos.location_ordinal_value is Missing)
+  assert_true(pos.rack_offset is Null && pos.rack_offset_units is Null)
+  assert_true(partial.location_indicator_active() is Value(true))
+  assert_true(partial.hot_pluggable() is Missing && partial.replaceable() is Null)
+
+  let unknown = parse_resource(uri, {
+    "Location": null, "LocationIndicatorActive": null, "HotPluggable": true, "Replaceable": false,
+  }).battery()
+  assert_true(unknown.location() is Null && unknown.location_indicator_active() is Null)
+  assert_true(unknown.hot_pluggable() is Value(true) && unknown.replaceable() is Value(false))
+  let absent = parse_resource(uri, { "Assembly": { "@odata.id": "/redfish/v1/Chassis/demo/Assembly" } }).battery()
+  assert_true(absent.location() is Missing && absent.location_indicator_active() is Missing)
+  assert_true(absent.hot_pluggable() is Missing && absent.replaceable() is Missing)
+}

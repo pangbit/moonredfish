@@ -422,7 +422,7 @@
     "readonly-80": {
       "summary": "PUBLIC-EVIDENCE.md#declared-battery-inventory",
       "review": "../INVENTORY.md",
-      "scope": "PowerSubsystem.Batteries pagination, selected Battery rated/actual capacity, charge state, health readings and the battery's own five asset identifiers, production and in-service dates, and hardware and firmware versions. A failed member is recorded by URI; no charge percentage inference, metrics requests or actions."
+      "scope": "PowerSubsystem.Batteries pagination, selected Battery rated/actual capacity, charge state, health readings and the battery's own five asset identifiers, production and in-service dates, hardware and firmware versions, service location and independent indicator, hot-plug and replacement flags. A failed member is recorded by URI; no charge percentage inference, metrics requests or actions."
     },
     "readonly-81": {
       "summary": "PUBLIC-EVIDENCE.md#battery-measurements",
@@ -1603,8 +1603,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9036,
-      "P": 2544
+      "U": 9032,
+      "P": 2548
     }
   },
   "files": [
@@ -3170,9 +3170,9 @@
       {"kind": "field", "name": "Battery.EnergyStorageType", "signature": "EnergyStorageType", "line": 88, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery.energy_storage_type", "evidence": "readonly-80"},
       {"kind": "embed", "name": "Battery.Entity", "signature": "Entity", "line": 60, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "Battery.FirmwareVersion", "signature": "string", "line": 91, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery::firmware_version", "evidence": "readonly-80"},
-      {"kind": "field", "name": "Battery.HotPluggable", "signature": "bool", "line": 99, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Battery.Location", "signature": "Location", "line": 101, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Battery.LocationIndicatorActive", "signature": "bool", "line": 104, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Battery.HotPluggable", "signature": "bool", "line": 99, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery::hot_pluggable", "evidence": "readonly-80"},
+      {"kind": "field", "name": "Battery.Location", "signature": "Location", "line": 101, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery::location (service label and placement)", "evidence": "readonly-80"},
+      {"kind": "field", "name": "Battery.LocationIndicatorActive", "signature": "bool", "line": 104, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery::location_indicator_active", "evidence": "readonly-80"},
       {"kind": "field", "name": "Battery.Manufacturer", "signature": "string", "line": 108, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery::manufacturer", "evidence": "readonly-80"},
       {"kind": "field", "name": "Battery.MaxChargeRateAmps", "signature": "*float64 `json:\",omitempty\"`", "line": 111, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery.max_charge_rate_amps", "evidence": "readonly-80"},
       {"kind": "field", "name": "Battery.MaxChargeVoltage", "signature": "*float64 `json:\",omitempty\"`", "line": 116, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery.max_charge_voltage_volts", "evidence": "readonly-80"},
@@ -3185,7 +3185,7 @@
       {"kind": "field", "name": "Battery.PartNumber", "signature": "string", "line": 141, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery::part_number", "evidence": "readonly-80"},
       {"kind": "field", "name": "Battery.ProductionDate", "signature": "string", "line": 144, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery::production_date", "evidence": "readonly-80"},
       {"kind": "field", "name": "Battery.RawData", "signature": "[]byte", "line": 184, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Battery.Replaceable", "signature": "bool", "line": 152, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Battery.Replaceable", "signature": "bool", "line": 152, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery::replaceable", "evidence": "readonly-80"},
       {"kind": "field", "name": "Battery.SerialNumber", "signature": "string", "line": 155, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery::serial_number", "evidence": "readonly-80"},
       {"kind": "field", "name": "Battery.ServicedDate", "signature": "string", "line": 159, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery::serviced_date", "evidence": "readonly-80"},
       {"kind": "field", "name": "Battery.SparePartNumber", "signature": "string", "line": 162, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Battery::spare_part_number", "evidence": "readonly-80"},

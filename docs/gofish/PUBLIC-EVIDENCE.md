@@ -1479,6 +1479,11 @@ records manufacture and `ServicedDate` records entry into active service
 `FirmwareVersion` identifies the firmware revision. The battery test covers
 distinct offsets, fractional seconds, version text and partial records.
 
+The same Battery source declares a `Location` object and three independent
+booleans for `LocationIndicatorActive`, `HotPluggable` and `Replaceable`.
+The saved battery test exercises zero-valued placement, partial location data
+and mixed flag values using the existing equipment-location decoder.
+
 ## Battery measurements
 
 [Redfish BatteryMetrics v1.1.0](https://redfish.dmtf.org/schemas/v1/BatteryMetrics.v1_1_0.json)
