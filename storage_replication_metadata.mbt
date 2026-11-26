@@ -11,7 +11,7 @@ fn read_replica_target_references(
 }
 
 ///|
-/// Replication observations reported by the volume or consistency group.
+/// Replication observations reported by a volume, consistency group, or file system.
 pub struct VolumeReplicaInfo {
   role : Field[String]
   state : Field[String]
@@ -45,6 +45,14 @@ pub fn Volume::replica_info(
 /// Reads the consistency group's own inline replication observations.
 pub fn ConsistencyGroup::replica_info(
   self : ConsistencyGroup,
+) -> Field[VolumeReplicaInfo] raise RedfishError {
+  read_replica_info(self.resource.json)
+}
+
+///|
+/// Reads the file system's own inline replication observations.
+pub fn FileSystem::replica_info(
+  self : FileSystem,
 ) -> Field[VolumeReplicaInfo] raise RedfishError {
   read_replica_info(self.resource.json)
 }

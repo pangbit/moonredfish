@@ -1623,8 +1623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 8956,
-      "P": 2624
+      "U": 8955,
+      "P": 2625
     }
   },
   "files": [
@@ -6174,7 +6174,7 @@
       {"kind": "field", "name": "FileSystem.RecoverableCapacitySourceCount", "signature": "*int `json:\",omitempty\"`", "line": 163, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem::recoverable_capacity_source_count", "evidence": "saved-file-system-identifiers-and-recoverable-sources"},
       {"kind": "field", "name": "FileSystem.RemainingCapacity", "signature": "Capacity", "line": 172, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem.remaining_data_capacity selected Data fields", "evidence": "readonly-200"},
       {"kind": "field", "name": "FileSystem.RemainingCapacityPercent", "signature": "*int `json:\",omitempty\"`", "line": 178, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem.remaining_capacity_percent", "evidence": "readonly-200"},
-      {"kind": "field", "name": "FileSystem.ReplicaInfo", "signature": "ReplicaInfo", "line": 182, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "FileSystem.ReplicaInfo", "signature": "ReplicaInfo", "line": 182, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem::replica_info (shared VolumeReplicaInfo view)", "evidence": "saved-file-system-replica-info"},
       {"kind": "field", "name": "FileSystem.ReplicaTargets", "signature": "[]Entity", "line": 187, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem::replica_target_uris", "evidence": "readonly-208"},
       {"kind": "field", "name": "FileSystem.ReplicaTargetsCount", "signature": "int `json:\"ReplicaTargets@odata.count\"`", "line": 189, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem::replica_targets_count", "evidence": "readonly-208"},
       {"kind": "field", "name": "FileSystem.ReplicationEnabled", "signature": "bool", "line": 195, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem::replication_enabled", "evidence": "readonly-208"},

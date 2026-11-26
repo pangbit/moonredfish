@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"net/http"
 	"slices"
 	"testing"
@@ -44,5 +45,34 @@ func TestFileSystemDoesNotDeriveReplicationMetadata(t *testing.T) {
 	if err != nil || fs == nil || fs.ReplicationEnabled || fs.ReplicaTargetsCount != 0 ||
 		fs.ReplicaTargets == nil || len(fs.ReplicaTargets) != 0 || !slices.Equal(f.calls, []string{missing, unset, empty}) {
 		t.Fatalf("unexpected empty replica targets or extra request: %+v %v %v", fs, err, f.calls)
+	}
+}
+
+func TestSavedFileSystemReplicaInfo(t *testing.T) {
+	zero, partial := 0, 75
+	for _, tc := range []struct {
+		body    string
+		role    string
+		state   string
+		percent *int
+		sync    bool
+	}{
+		{`{"ReplicaInfo":{"ReplicaRole":"Target","ReplicaState":"Unsynchronized","PercentSynced":0,"SyncMaintained":false,"Replica":{"@odata.id":"/redfish/v1/StorageServices/demo/FileSystems/source"}}}`, "Target", "Unsynchronized", &zero, false},
+		{`{"ReplicaInfo":{"ReplicaRole":null,"RequestedReplicaState":"Synchronized","PercentSynced":75,"SyncMaintained":null}}`, "", "", &partial, false},
+		{`{"ReplicaInfo":{"ReplicaState":"Synchronized","SyncMaintained":true}}`, "", "Synchronized", nil, true},
+		{`{"ReplicaInfo":null}`, "", "", nil, false},
+		{`{"ReplicationEnabled":true,"ReplicaTargets":[{"@odata.id":"/redfish/v1/StorageServices/demo/FileSystems/B"}]}`, "", "", nil, false},
+	} {
+		var fs schemas.FileSystem
+		if err := json.Unmarshal([]byte(tc.body), &fs); err != nil {
+			t.Fatal(err)
+		}
+		info := fs.ReplicaInfo
+		if string(info.ReplicaRole) != tc.role || string(info.ReplicaState) != tc.state || info.SyncMaintained != tc.sync {
+			t.Errorf("unexpected role, state or sync flag for %s", tc.body)
+		}
+		if (info.PercentSynced == nil) != (tc.percent == nil) || (tc.percent != nil && *info.PercentSynced != *tc.percent) {
+			t.Errorf("unexpected percent synced for %s", tc.body)
+		}
 	}
 }

@@ -1760,6 +1760,13 @@ capacity sources available if an equivalent source fails. The count is an
 independent `Field[Int64]`. Zero, null and omission remain distinct even when
 the record includes capacity bytes or a capacity-source list.
 
+On that same saved file system, `replica_info()` reads the inline
+`ReplicaInfo` object with the same typed view used for volumes and
+consistency groups. The demo shows the reported legacy role, current state,
+percent synced and whether synchronization is maintained. Each field has
+its own presence, including an explicit zero percent or false flag. The
+accessor reads only the selected record and requires no target records.
+
 ```sh
 moon run examples/hardware --frozen --target native -- --storage-identifiers-demo
 ```

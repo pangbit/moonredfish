@@ -894,10 +894,26 @@ fn synthetic_storage_identifiers_demo() -> Unit raise @moonredfish.RedfishError 
       { "DurableName": "00000000-0000-4000-8000-00000000f501", "DurableNameFormat": "UUID" },
       { "DurableName": "6000000000000001", "DurableNameFormat": "NAA" },
     ],
+    "ReplicaInfo": {
+      "ReplicaRole": "Target",
+      "ReplicaState": "Unsynchronized",
+      "PercentSynced": 0,
+      "SyncMaintained": false,
+    },
     "RecoverableCapacitySourceCount": 5,
   }).file_system()
   print_storage_identifiers("FileSystem", fs.identifiers())
   println("FileSystem.RecoverableCapacitySourceCount=\{field_text(fs.recoverable_capacity_source_count())}")
+  match fs.replica_info() {
+    Missing => println("FileSystem.ReplicaInfo=missing")
+    Null => println("FileSystem.ReplicaInfo=null")
+    Value(info) => {
+      println("FileSystem.ReplicaRole=\{quoted_field_text(info.role)}")
+      println("FileSystem.ReplicaState=\{quoted_field_text(info.state)}")
+      println("FileSystem.PercentSynced=\{field_text(info.percent_synced)}")
+      println("FileSystem.SyncMaintained=\{field_text(info.sync_maintained)}")
+    }
+  }
 }
 
 ///|
