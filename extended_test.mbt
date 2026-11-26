@@ -54,6 +54,34 @@ test "saved volume usage, boot capability and LUN preserve independent reported 
 }
 
 ///|
+test "saved volume compression, deduplication and allocation policy are independent" {
+  let path = "/redfish/v1/Storage/demo/Volumes/A"
+  let saved = @moonredfish.parse_resource(path, {
+    "Compressed": false, "Deduplicated": true, "ProvisioningPolicy": "Thin",
+  }).volume()
+  assert_true(saved.compressed() is Value(false) && saved.deduplicated() is Value(true))
+  assert_true(saved.provisioning_policy() is Value("Thin"))
+  let other = @moonredfish.parse_resource(path, {
+    "Compressed": true, "Deduplicated": false, "ProvisioningPolicy": "FuturePolicy",
+  }).volume()
+  assert_true(other.compressed() is Value(true) && other.deduplicated() is Value(false))
+  assert_true(other.provisioning_policy() is Value("FuturePolicy"))
+  let partial = @moonredfish.parse_resource(path, {
+    "Compressed": null, "ProvisioningPolicy": "",
+  }).volume()
+  assert_true(partial.compressed() is Null && partial.deduplicated() is Missing)
+  assert_true(partial.provisioning_policy() is Value(""))
+  let unset = @moonredfish.parse_resource(path, {
+    "Deduplicated": null, "ProvisioningPolicy": null, "CapacityBytes": 4096,
+  }).volume()
+  assert_true(unset.compressed() is Missing && unset.deduplicated() is Null)
+  assert_true(unset.provisioning_policy() is Null)
+  let omitted = @moonredfish.parse_resource(path, { "CapacityBytes": 0, "VolumeUsage": "Data" }).volume()
+  assert_true(omitted.compressed() is Missing && omitted.deduplicated() is Missing)
+  assert_true(omitted.provisioning_policy() is Missing)
+}
+
+///|
 test "network views distinguish false null missing and unknown link state" {
   let raw : Json = {
     "MACAddress": "02:00:00:00:00:01",

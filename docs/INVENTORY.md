@@ -784,6 +784,10 @@ On a saved Volume, `volume_usage()` returns the reported usage text and
 Swordfish Volume v1.10.2 defines this property for a single connection without
 a StorageGroup configuration. Each accessor preserves omission and explicit
 null, including the distinction between an omitted LUN and LUN zero.
+The same saved volume exposes its reported use of compression through
+`compressed()` and deduplication through `deduplicated()`. Each flag retains
+explicit false, null, and omission. `provisioning_policy()` preserves the
+reported allocation policy text, including unfamiliar values.
 Run the built-in synthetic volume example with:
 
 ```sh

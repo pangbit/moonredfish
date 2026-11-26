@@ -771,10 +771,16 @@ fn synthetic_volume_usage_demo() -> Unit raise @moonredfish.RedfishError {
     "VolumeUsage": "SystemData",
     "IsBootCapable": false,
     "LogicalUnitNumber": 0,
+    "Compressed": false,
+    "Deduplicated": true,
+    "ProvisioningPolicy": "Thin",
   }).volume()
   println("VolumeUsage=\{quoted_field_text(volume.volume_usage())}")
   println("IsBootCapable=\{field_text(volume.is_boot_capable())}")
   println("LogicalUnitNumber=\{field_text(volume.logical_unit_number())}")
+  println("Compressed=\{field_text(volume.compressed())}")
+  println("Deduplicated=\{field_text(volume.deduplicated())}")
+  println("ProvisioningPolicy=\{quoted_field_text(volume.provisioning_policy())}")
 }
 
 ///|

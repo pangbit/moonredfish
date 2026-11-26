@@ -144,3 +144,26 @@ func TestSavedVolumeUsage(t *testing.T) {
 		}
 	}
 }
+
+func TestSavedVolumeProvisioning(t *testing.T) {
+	for _, tc := range []struct {
+		body         string
+		compressed   bool
+		deduplicated bool
+		policy       schemas.ProvisioningPolicy
+	}{
+		{`{"Compressed":false,"Deduplicated":true,"ProvisioningPolicy":"Thin"}`, false, true, schemas.ThinProvisioningPolicy},
+		{`{"Compressed":true,"Deduplicated":false,"ProvisioningPolicy":"FuturePolicy"}`, true, false, "FuturePolicy"},
+		{`{"ProvisioningPolicy":"Fixed"}`, false, false, schemas.FixedProvisioningPolicy},
+		{`{"Compressed":null,"Deduplicated":null,"ProvisioningPolicy":null}`, false, false, ""},
+		{`{"CapacityBytes":0,"VolumeUsage":"Data"}`, false, false, ""},
+	} {
+		var volume schemas.Volume
+		if err := json.Unmarshal([]byte(tc.body), &volume); err != nil {
+			t.Fatal(err)
+		}
+		if volume.Compressed != tc.compressed || volume.Deduplicated != tc.deduplicated || volume.ProvisioningPolicy != tc.policy {
+			t.Errorf("got compressed %v, deduplicated %v, policy %q for %s", volume.Compressed, volume.Deduplicated, volume.ProvisioningPolicy, tc.body)
+		}
+	}
+}

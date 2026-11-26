@@ -287,6 +287,24 @@ pub fn Volume::logical_unit_number(self : Volume) -> Field[Int64] raise RedfishE
 }
 
 ///|
+/// Reads the volume's reported use of compression.
+pub fn Volume::compressed(self : Volume) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "Compressed", bool_value)
+}
+
+///|
+/// Reads the volume's reported use of deduplication.
+pub fn Volume::deduplicated(self : Volume) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "Deduplicated", bool_value)
+}
+
+///|
+/// Reads the supported storage allocation policy reported on the volume.
+pub fn Volume::provisioning_policy(self : Volume) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "ProvisioningPolicy", string_value)
+}
+
+///|
 /// Interface inventory. MAC addresses and hostname remain private caller data.
 pub struct EthernetInterface {
   resource : Resource
