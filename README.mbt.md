@@ -129,6 +129,8 @@ moon run examples/memory_domains --frozen --target native -- \
   tools/fixtures/system-memory-domains.json /redfish/v1/Systems/host
 ```
 
+The two network reports below ship in the unreleased 0.2.0 candidate. Run them from a prepared source checkout or [prepare an unpacked candidate ZIP for offline use](docs/INVENTORY.md#running-the-network-reports-from-a-local-zip).
+
 Read one archived port's physical width, current speed and link configuration rows as JSON. Each row keeps its advertised speeds, autonegotiation settings and allowed speed/width pairs together. [Report fields and example](docs/INVENTORY.md#saved-port-capabilities-as-json)
 
 ```sh

@@ -3689,6 +3689,23 @@ URI. For older inventories, call `adapter.network_ports(client)` to read the sep
 
 Use `NetworkPort::supported_link_capabilities()` for each legacy port's technology and integer `CapableLinkSpeedMbps` list. On a modern port, `Port::link_configuration()` exposes each row's technology and fractional `CapableLinkSpeedGbps` list. These saved lists retain row order, units, empty arrays and missing fields. Read `current_link_speed_mbps` or `current_speed_gbps` on the same member for the reported current value.
 
+### Running the network reports from a local ZIP
+
+With the native toolchain and `moonbitlang/async` 0.22.1 prepared in the candidate checkout, `moon package --frozen` writes `_build/publish/pangbit-moonredfish-0.2.0.zip`. Extract it into an empty directory. The ZIP includes both network reports and their synthetic MoonRedfish fixtures. DMTF defines the resource fields used by the [Port](https://redfish.dmtf.org/schemas/v1/Port.v1_15_0.json) and [NetworkDeviceFunction](https://redfish.dmtf.org/schemas/v1/NetworkDeviceFunction.v1_11_1.json) examples.
+
+The ZIP leaves dependencies out, and `--frozen` skips dependency installation. From the freshly unpacked root, set `PREPARED_CHECKOUT` to the absolute path of the prepared source checkout and copy its pinned dependency once. Then run either README command from this unpacked root.
+
+在新解包的根目录，将 `PREPARED_CHECKOUT` 设为已有依赖的源码目录绝对路径，执行下列命令复用固定版本的依赖，再从此处运行 README 的两条报告命令。
+
+```sh
+: "${PREPARED_CHECKOUT:?Set this to the prepared MoonRedfish checkout}"
+dep="$PREPARED_CHECKOUT/.mooncakes/moonbitlang/async"
+grep -Fxq 'version = "0.22.1"' "$dep/moon.mod" &&
+  test ! -e .mooncakes/moonbitlang/async &&
+  mkdir -p .mooncakes/moonbitlang &&
+  cp -R "$dep" .mooncakes/moonbitlang/async
+```
+
 ### Saved port capabilities as JSON
 
 ```sh

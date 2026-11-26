@@ -111,6 +111,8 @@ moon run examples/memory_domains --frozen --target native -- \
   tools/fixtures/system-memory-domains.json /redfish/v1/Systems/host
 ```
 
+以下两条网络报告命令随未发布的 0.2.0 候选包交付。可在已备好依赖的源码目录直接运行，或按[离线 ZIP 准备步骤](docs/INVENTORY.md#running-the-network-reports-from-a-local-zip)在解包目录运行。
+
 从归档中选定一个端口，以 JSON 读取物理宽度、当前速率和链路配置。每一行保留该行声明的支持速率、自动协商标志和允许的速率／宽度配对。[输出字段与示例](docs/INVENTORY.md#saved-port-capabilities-as-json)
 
 ```sh

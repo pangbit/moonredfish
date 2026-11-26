@@ -21,6 +21,8 @@ fn inventory_error(err : Error) -> String raise {
 }
 ```
 
+- Export a saved Port or NetworkDeviceFunction as JSON with the bundled `examples/port_speeds` example. / 随包示例支持导出已保存端口或网络功能的 JSON 报告。[Offline ZIP setup / 离线 ZIP 用法](docs/INVENTORY.md#running-the-network-reports-from-a-local-zip)
+
 - Add the SimpleStorage read model with Devices, exact nullable UInt64 capacities,
   direct/collection reads and independent Chassis/Storage navigation. / 新增 SimpleStorage
   只读模型，包含 Devices、精确可空 UInt64 容量、直接/集合读取及独立 Chassis/Storage 导航。
