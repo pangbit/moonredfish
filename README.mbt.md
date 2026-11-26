@@ -129,6 +129,13 @@ moon run examples/memory_domains --frozen --target native -- \
   tools/fixtures/system-memory-domains.json /redfish/v1/Systems/host
 ```
 
+Read one archived port's physical width, current speed and link configuration rows as JSON. Each row keeps its advertised speeds, autonegotiation settings and allowed speed/width pairs together. [Report fields and example](docs/INVENTORY.md#saved-port-capabilities-as-json)
+
+```sh
+moon run examples/port_speeds --frozen --target native -- --port-capabilities-json \
+  tools/fixtures/adapter-port-capabilities.json /redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1
+```
+
 ## Install and examples
 
 Requires native MoonBit and `moonbitlang/async` 0.22.1. The verified compiler is

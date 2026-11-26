@@ -3689,6 +3689,19 @@ URI. For older inventories, call `adapter.network_ports(client)` to read the sep
 
 Use `NetworkPort::supported_link_capabilities()` for each legacy port's technology and integer `CapableLinkSpeedMbps` list. On a modern port, `Port::link_configuration()` exposes each row's technology and fractional `CapableLinkSpeedGbps` list. These saved lists retain row order, units, empty arrays and missing fields. Read `current_link_speed_mbps` or `current_speed_gbps` on the same member for the reported current value.
 
+### Saved port capabilities as JSON
+
+```sh
+moon run examples/port_speeds --frozen --target native -- --port-capabilities-json \
+  tools/fixtures/adapter-port-capabilities.json /redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1
+```
+
+The command selects one saved modern Port by its exact archive key and writes a single object to stdout. `schema_version` is `1`. The `port` object contains only the reported `Width`, `CurrentSpeedGbps`, `LinkStatus` and `LinkConfiguration`. An absent property is omitted. Explicit `null`, empty arrays, false and zero retain their JSON representations. A missing record, a saved error response or an explicitly different resource type makes the command fail.
+
+In the sample, `port.Width` is 8 and `port.CurrentSpeedGbps` is 25. `port.LinkConfiguration[0]` reports Ethernet with autonegotiation disabled and a first allowed pair of 2.5 Gbit/s per lane at width 4. Row 1 is null. Row 2 also reports Ethernet, with autonegotiation enabled and an empty pair list. Use the array position when processing repeated technologies. An integer-aware JSON reader preserves full-width counts.
+
+### Reading individual saved port fields
+
 Use `Port::auto_speed_negotiation()` to read whether each saved
 `LinkConfiguration` row reports speed autonegotiation capability and whether
 it reports autonegotiation enabled. The array retains the same row positions

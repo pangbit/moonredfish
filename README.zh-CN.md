@@ -111,6 +111,13 @@ moon run examples/memory_domains --frozen --target native -- \
   tools/fixtures/system-memory-domains.json /redfish/v1/Systems/host
 ```
 
+从归档中选定一个端口，以 JSON 读取物理宽度、当前速率和链路配置。每一行保留该行声明的支持速率、自动协商标志和允许的速率／宽度配对。[输出字段与示例](docs/INVENTORY.md#saved-port-capabilities-as-json)
+
+```sh
+moon run examples/port_speeds --frozen --target native -- --port-capabilities-json \
+  tools/fixtures/adapter-port-capabilities.json /redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1
+```
+
 ## 安装与示例
 
 需要 native MoonBit 工具链与 `moonbitlang/async` 0.22.1。已验证编译器为
