@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -203,6 +204,33 @@ func TestComputeStorageMissingDeclaredPools(t *testing.T) {
 		items, err := storage.StoragePools()
 		if err != nil || items != nil || !slices.Equal(f.calls, []string{uri}) {
 			t.Fatalf("unexpected fallback from an unadvertised pool collection: %+v %v %v", items, err, f.calls)
+		}
+	}
+}
+
+func TestSavedStoragePoolTypes(t *testing.T) {
+	for _, tc := range []struct {
+		body string
+		want string
+	}{
+		{`{"PoolType":["Block",null,"FuturePool"],"SupportedPoolTypes":["File","Block","File"],"SupportedProvisioningPolicies":["Thin","",null,"FuturePolicy"],"SupportedRAIDTypes":["RAID6","FutureRAID","RAID1","RAID6"]}`,
+			`[["Block","","FuturePool"],["File","Block","File"],["Thin","","","FuturePolicy"],["RAID6","FutureRAID","RAID1","RAID6"]]`},
+		{`{"PoolType":["Object"]}`, `[["Object"],null,null,null]`},
+		{`{"SupportedPoolTypes":["File"],"Capacity":{"IsThinProvisioned":true}}`, `[null,["File"],null,null]`},
+		{`{"PoolType":[],"SupportedPoolTypes":[],"SupportedProvisioningPolicies":[],"SupportedRAIDTypes":[]}`, `[[],[],[],[]]`},
+		{`{"PoolType":null,"SupportedPoolTypes":null,"SupportedProvisioningPolicies":null,"SupportedRAIDTypes":null}`, `[null,null,null,null]`},
+		{`{}`, `[null,null,null,null]`},
+	} {
+		var pool schemas.StoragePool
+		if err := json.Unmarshal([]byte(tc.body), &pool); err != nil {
+			t.Fatal(err)
+		}
+		got, err := json.Marshal([...]any{pool.PoolType, pool.SupportedPoolTypes, pool.SupportedProvisioningPolicies, pool.SupportedRAIDTypes})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(got) != tc.want {
+			t.Errorf("reported pool types and capabilities: got %s, want %s", got, tc.want)
 		}
 	}
 }

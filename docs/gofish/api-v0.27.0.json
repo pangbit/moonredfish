@@ -1623,8 +1623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 8977,
-      "P": 2603
+      "U": 8973,
+      "P": 2607
     }
   },
   "files": [
@@ -12284,15 +12284,15 @@
       {"kind": "field", "name": "StoragePool.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 183, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StoragePool.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 185, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StoragePool.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 189, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StoragePool.PoolType", "signature": "[]StoragePoolType", "line": 197, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "StoragePool.PoolType", "signature": "[]StoragePoolType", "line": 197, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool::pool_type", "evidence": "saved-storage-pool-types"},
       {"kind": "field", "name": "StoragePool.RawData", "signature": "[]byte", "line": 250, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StoragePool.RecoverableCapacitySourceCount", "signature": "*int `json:\",omitempty\"`", "line": 203, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool::recoverable_capacity_source_count", "evidence": "readonly-210"},
       {"kind": "field", "name": "StoragePool.RemainingCapacityPercent", "signature": "*int `json:\",omitempty\"`", "line": 209, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool::remaining_capacity_percent", "evidence": "readonly-203"},
       {"kind": "field", "name": "StoragePool.ReplicationEnabled", "signature": "bool", "line": 215, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool::replication_enabled", "evidence": "readonly-210"},
       {"kind": "field", "name": "StoragePool.Status", "signature": "Status", "line": 217, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool.status", "evidence": "readonly-136"},
-      {"kind": "field", "name": "StoragePool.SupportedPoolTypes", "signature": "[]StoragePoolType", "line": 222, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StoragePool.SupportedProvisioningPolicies", "signature": "[]ProvisioningPolicy", "line": 227, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StoragePool.SupportedRAIDTypes", "signature": "[]RAIDType", "line": 232, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "StoragePool.SupportedPoolTypes", "signature": "[]StoragePoolType", "line": 222, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool::supported_pool_types", "evidence": "saved-storage-pool-types"},
+      {"kind": "field", "name": "StoragePool.SupportedProvisioningPolicies", "signature": "[]ProvisioningPolicy", "line": 227, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool::supported_provisioning_policies", "evidence": "saved-storage-pool-types"},
+      {"kind": "field", "name": "StoragePool.SupportedRAIDTypes", "signature": "[]RAIDType", "line": 232, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool::supported_raid_types", "evidence": "saved-storage-pool-types"},
       {"kind": "type", "name": "StoragePoolType", "signature": "string", "line": 25, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
     {"path": "schemas/storagepoolmetrics.go", "package": "schemas", "sha256": "0c826b176c1c1782ebd4468cbea915fa3bafa734fe261ee4dff3fc8788e5f72f", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/StoragePoolMetrics.v1_1_0.json", "phase": "P3", "track": "Swordfish", "state": "P", "symbols": [

@@ -1945,6 +1945,17 @@ allocated volumes or metrics.
 不访问容量来源、后端设备、已分配卷或指标。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-storage-pool-capacities)
 
+On a saved `StoragePool`, `pool_type()` reads the legacy `PoolType` array,
+deprecated in v1.7.0. `supported_pool_types()`, `supported_provisioning_policies()`
+and `supported_raid_types()` each read the corresponding supported values from
+the same record. All four lists preserve order, duplicates, unknown text and
+null entries. Missing, explicit null and an empty list remain distinct.
+Read actual allocations separately from these reported capabilities.
+
+```sh
+moon run examples/hardware --frozen --target native -- --storage-pool-types-demo
+```
+
 `pool.remaining_capacity_percent()` reads the integer reported on that
 pool, independently of capacity bytes and the presence of metrics. Missing,
 null and zero are distinct; it does not calculate a fallback, inspect backing

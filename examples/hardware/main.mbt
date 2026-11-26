@@ -765,6 +765,21 @@ fn synthetic_drive_identity_demo() -> Unit raise @moonredfish.RedfishError {
 }
 
 ///|
+fn synthetic_storage_pool_types_demo() -> Unit raise @moonredfish.RedfishError {
+  let pool = @moonredfish.parse_resource("/redfish/v1/StorageServices/demo/StoragePools/A", {
+    "@odata.type": "#StoragePool.v1_9_2.StoragePool",
+    "PoolType": ["Block"],
+    "SupportedPoolTypes": ["File", "Block"],
+    "SupportedProvisioningPolicies": ["Thin", "Fixed"],
+    "SupportedRAIDTypes": ["RAID6", "RAID1", "FutureRAID"],
+  }).storage_pool()
+  println("PoolType (legacy)=\{name_list_text(pool.pool_type())}")
+  println("SupportedPoolTypes=\{name_list_text(pool.supported_pool_types())}")
+  println("SupportedProvisioningPolicies=\{name_list_text(pool.supported_provisioning_policies())}")
+  println("SupportedRAIDTypes=\{name_list_text(pool.supported_raid_types())}")
+}
+
+///|
 fn synthetic_storage_metrics_demo() -> Unit raise @moonredfish.RedfishError {
   let pool = @moonredfish.parse_resource("/redfish/v1/Storage/demo/StoragePools/A/Metrics", {
     "@odata.type": "#StoragePoolMetrics.v1_1_0.StoragePoolMetrics",
@@ -1409,6 +1424,10 @@ async fn main {
     synthetic_drive_identity_demo()
     return
   }
+  if args is [_, "--storage-pool-types-demo"] {
+    synthetic_storage_pool_types_demo()
+    return
+  }
   if args is [_, "--storage-metrics-demo"] {
     synthetic_storage_metrics_demo()
     return
@@ -1502,7 +1521,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-identity-demo | --sensor-reading-archive ARCHIVE SENSOR_URI | --chassis-power-archive ARCHIVE CHASSIS_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --battery-identity-demo | --fan-identity-demo | --fan-properties-demo | --pump-asset-demo | --leak-detector-asset-demo | --controller-identity-demo | --drive-identity-demo | --storage-metrics-demo | --volume-metrics-demo | --volume-usage-demo | --storage-identifiers-demo | --storage-counts-demo | --drive-physical-demo | --chassis-parts-demo | --supermicro-chassis-demo | --chassis-dimensions-archive ARCHIVE CHASSIS_URI | --fan-archive ARCHIVE FAN_URI | --thermal-archive ARCHIVE CHASSIS_URI [--chassis-only] | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-identity-demo | --sensor-reading-archive ARCHIVE SENSOR_URI | --chassis-power-archive ARCHIVE CHASSIS_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --battery-identity-demo | --fan-identity-demo | --fan-properties-demo | --pump-asset-demo | --leak-detector-asset-demo | --controller-identity-demo | --drive-identity-demo | --storage-pool-types-demo | --storage-metrics-demo | --volume-metrics-demo | --volume-usage-demo | --storage-identifiers-demo | --storage-counts-demo | --drive-physical-demo | --chassis-parts-demo | --supermicro-chassis-demo | --chassis-dimensions-archive ARCHIVE CHASSIS_URI | --fan-archive ARCHIVE FAN_URI | --thermal-archive ARCHIVE CHASSIS_URI [--chassis-only] | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")

@@ -115,3 +115,46 @@ test "storage capacity accessors leave missing fields unreported and reject frac
     _ => fail("expected noninteger bytes to fail")
   }
 }
+
+///|
+test "saved pool type and supported lists retain their separate declarations" {
+  let path = "/redfish/v1/StorageServices/demo/StoragePools/A"
+  let pool = parse_resource(path, {
+    "PoolType": ["Block", null, "FuturePool"],
+    "SupportedPoolTypes": ["File", "Block", "File"],
+    "SupportedProvisioningPolicies": ["Thin", "", null, "FuturePolicy"],
+    "SupportedRAIDTypes": ["RAID6", "FutureRAID", "RAID1", "RAID6"],
+  }).storage_pool()
+  assert_true(pool.pool_type() is Value([Value("Block"), Null, Value("FuturePool")]))
+  assert_true(pool.supported_pool_types() is Value([Value("File"), Value("Block"), Value("File")]))
+  assert_true(pool.supported_provisioning_policies() is Value([Value("Thin"), Value(""), Null, Value("FuturePolicy")]))
+  assert_true(pool.supported_raid_types() is Value([Value("RAID6"), Value("FutureRAID"), Value("RAID1"), Value("RAID6")]))
+  let legacy = parse_resource(path, { "PoolType": ["Object"] }).storage_pool()
+  assert_true(legacy.supported_pool_types() is Missing)
+  let supported = parse_resource(path, {
+    "SupportedPoolTypes": ["File"], "Capacity": { "IsThinProvisioned": true },
+  }).storage_pool()
+  assert_true(supported.pool_type() is Missing && supported.supported_provisioning_policies() is Missing)
+  assert_true(supported.supported_raid_types() is Missing)
+}
+
+///|
+test "saved pool lists distinguish missing, explicit null and empty arrays" {
+  let path = "/redfish/v1/StorageServices/demo/StoragePools/B"
+  let absent = parse_resource(path, {}).storage_pool()
+  let unset = parse_resource(path, {
+    "PoolType": null, "SupportedPoolTypes": null, "SupportedProvisioningPolicies": null, "SupportedRAIDTypes": null,
+  }).storage_pool()
+  let empty = parse_resource(path, {
+    "PoolType": [], "SupportedPoolTypes": [], "SupportedProvisioningPolicies": [], "SupportedRAIDTypes": [],
+  }).storage_pool()
+  for f in [absent.pool_type(), absent.supported_pool_types(), absent.supported_provisioning_policies(), absent.supported_raid_types()] {
+    assert_true(f is Missing)
+  }
+  for f in [unset.pool_type(), unset.supported_pool_types(), unset.supported_provisioning_policies(), unset.supported_raid_types()] {
+    assert_true(f is Null)
+  }
+  for f in [empty.pool_type(), empty.supported_pool_types(), empty.supported_provisioning_policies(), empty.supported_raid_types()] {
+    assert_true(f is Value([]))
+  }
+}

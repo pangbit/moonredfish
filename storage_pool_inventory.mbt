@@ -55,6 +55,38 @@ pub fn Resource::storage_pool(self : Resource) -> StoragePool raise RedfishError
 }
 
 ///|
+/// Reads the legacy PoolType array, deprecated in StoragePool v1.7.0.
+pub fn StoragePool::pool_type(
+  self : StoragePool,
+) -> Field[Array[Field[String]]] raise RedfishError {
+  read_array(self.resource.json, "PoolType", nullable_string_value)
+}
+
+///|
+/// Reads the pool types this storage pool reports it supports.
+pub fn StoragePool::supported_pool_types(
+  self : StoragePool,
+) -> Field[Array[Field[String]]] raise RedfishError {
+  read_array(self.resource.json, "SupportedPoolTypes", nullable_string_value)
+}
+
+///|
+/// Reads the allocation policies this storage pool reports it supports.
+pub fn StoragePool::supported_provisioning_policies(
+  self : StoragePool,
+) -> Field[Array[Field[String]]] raise RedfishError {
+  read_array(self.resource.json, "SupportedProvisioningPolicies", nullable_string_value)
+}
+
+///|
+/// Reads the RAID types this storage pool reports it supports.
+pub fn StoragePool::supported_raid_types(
+  self : StoragePool,
+) -> Field[Array[Field[String]]] raise RedfishError {
+  read_array(self.resource.json, "SupportedRAIDTypes", nullable_string_value)
+}
+
+///|
 /// Reads a storage pool at an already-known URI.
 pub async fn Client::get_storage_pool(self : Client, path : String) -> StoragePool {
   self.get(path).storage_pool()
