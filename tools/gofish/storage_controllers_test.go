@@ -169,3 +169,35 @@ func TestSavedModernControllerAssetStrings(t *testing.T) {
 		}
 	}
 }
+
+func TestSavedModernControllerInterface(t *testing.T) {
+	const body = `{"IsLogical":false,"SpeedGbps":22.5,"PCIeInterface":{"PCIeType":"Gen4","MaxPCIeType":"Gen5","LanesInUse":4,"MaxLanes":8}}`
+	var controller schemas.StorageController
+	if err := json.Unmarshal([]byte(body), &controller); err != nil {
+		t.Fatal(err)
+	}
+	if controller.IsLogical || controller.SpeedGbps == nil || *controller.SpeedGbps != 22.5 {
+		t.Fatal("unexpected controller type or storage bus speed")
+	}
+	host := controller.PCIeInterface
+	if host.PCIeType != "Gen4" || host.MaxPCIeType != "Gen5" ||
+		host.LanesInUse == nil || *host.LanesInUse != 4 || host.MaxLanes == nil || *host.MaxLanes != 8 {
+		t.Fatalf("unexpected host PCIe interface: %+v", host)
+	}
+	var logical schemas.StorageController
+	if err := json.Unmarshal([]byte(`{"IsLogical":true,"SpeedGbps":0,"PCIeInterface":{}}`), &logical); err != nil {
+		t.Fatal(err)
+	}
+	if !logical.IsLogical || logical.SpeedGbps == nil || *logical.SpeedGbps != 0 || logical.PCIeInterface.LanesInUse != nil {
+		t.Fatal("lost logical flag, zero bus speed or omitted lane count")
+	}
+	for _, saved := range []string{`{}`, `{"IsLogical":null,"SpeedGbps":null,"PCIeInterface":null}`} {
+		var empty schemas.StorageController
+		if err := json.Unmarshal([]byte(saved), &empty); err != nil {
+			t.Fatal(err)
+		}
+		if empty.IsLogical || empty.SpeedGbps != nil || empty.PCIeInterface.PCIeType != "" || empty.PCIeInterface.MaxLanes != nil {
+			t.Fatal("unexpected Go zero values for absent or null properties")
+		}
+	}
+}

@@ -877,8 +877,12 @@ Read a standalone controller's reported manufacturer, installed part number,
 SKU, serial number and inventory tag with `manufacturer()`, `part_number()`,
 `sku()`, `serial_number()` and `asset_tag()`. Each accessor reads one string
 from the selected StorageController record and preserves whitespace, leading
-zeros, empty strings, null and omission. To display the built-in synthetic
-controller, run:
+zeros, empty strings, null and omission. The same record exposes its logical
+controller flag through `is_logical()` and the maximum speed of the bus to
+its storage devices in Gbit/s through `speed_gbps()`. On the host side,
+`pcie_interface()` returns the shared `PCIeInterface` view with negotiated
+and maximum generations and lane counts. Each accessor preserves omission
+and explicit null. To display the built-in synthetic controller, run:
 
 ```sh
 moon run examples/hardware --frozen --target native -- --controller-identity-demo

@@ -1623,8 +1623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9003,
-      "P": 2577
+      "U": 9000,
+      "P": 2580
     }
   },
   "files": [
@@ -12078,7 +12078,7 @@
       {"kind": "embed", "name": "StorageController.Entity", "signature": "Entity", "line": 48, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "StorageController.FirmwareVersion", "signature": "string", "line": 75, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageController.firmware_version", "evidence": "readonly-58"},
       {"kind": "field", "name": "StorageController.Identifiers", "signature": "[]Identifier", "line": 78, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageController::identifiers", "evidence": "readonly-267"},
-      {"kind": "field", "name": "StorageController.IsLogical", "signature": "bool", "line": 82, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "StorageController.IsLogical", "signature": "bool", "line": 82, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageController::is_logical", "evidence": "controller-interface"},
       {"kind": "field", "name": "StorageController.Location", "signature": "Location", "line": 85, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageController::location (selected fields)", "evidence": "readonly-267"},
       {"kind": "field", "name": "StorageController.MPFProperties", "signature": "MPFProperties", "line": 92, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageController.Manufacturer", "signature": "string", "line": 96, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageController::manufacturer", "evidence": "controller-asset-strings"},
@@ -12088,12 +12088,12 @@
       {"kind": "field", "name": "StorageController.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 118, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageController.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 120, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageController.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 124, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StorageController.PCIeInterface", "signature": "PCIeInterface", "line": 127, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "StorageController.PCIeInterface", "signature": "PCIeInterface", "line": 127, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageController::pcie_interface", "evidence": "controller-interface"},
       {"kind": "field", "name": "StorageController.PartNumber", "signature": "string", "line": 130, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageController::part_number", "evidence": "controller-asset-strings"},
       {"kind": "field", "name": "StorageController.RawData", "signature": "[]byte", "line": 178, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageController.SKU", "signature": "string", "line": 135, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageController::sku", "evidence": "controller-asset-strings"},
       {"kind": "field", "name": "StorageController.SerialNumber", "signature": "string", "line": 138, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageController::serial_number", "evidence": "controller-asset-strings"},
-      {"kind": "field", "name": "StorageController.SpeedGbps", "signature": "*float64 `json:\",omitempty\"`", "line": 143, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "StorageController.SpeedGbps", "signature": "*float64 `json:\",omitempty\"`", "line": 143, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageController::speed_gbps", "evidence": "controller-interface"},
       {"kind": "field", "name": "StorageController.Status", "signature": "Status", "line": 145, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageController.status", "evidence": "readonly-58"},
       {"kind": "field", "name": "StorageController.SupportedControllerProtocols", "signature": "[]Protocol", "line": 148, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageController::supported_controller_protocols", "evidence": "readonly-225"},
       {"kind": "field", "name": "StorageController.SupportedDeviceProtocols", "signature": "[]Protocol", "line": 151, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageController::supported_device_protocols", "evidence": "readonly-225"},

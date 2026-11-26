@@ -105,6 +105,24 @@ pub fn StorageController::asset_tag(self : StorageController) -> Field[String] r
 }
 
 ///|
+/// Reports whether the selected controller is logical.
+pub fn StorageController::is_logical(self : StorageController) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "IsLogical", bool_value)
+}
+
+///|
+/// Maximum supported storage-bus speed between this controller and its devices, in Gbit/s.
+pub fn StorageController::speed_gbps(self : StorageController) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "SpeedGbps", number_value)
+}
+
+///|
+/// PCIe interface reported for the connection from this controller to its host.
+pub fn StorageController::pcie_interface(self : StorageController) -> Field[PCIeInterface] raise RedfishError {
+  read_field(self.resource.json, "PCIeInterface", parse_pcie_interface)
+}
+
+///|
 /// Selected physical drive inventory, without conflating it with a volume.
 pub struct Drive {
   resource : Resource

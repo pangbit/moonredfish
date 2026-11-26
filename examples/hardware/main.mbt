@@ -718,12 +718,27 @@ fn synthetic_controller_identity_demo() -> Unit raise @moonredfish.RedfishError 
     "SKU": "0003-SKU",
     "SerialNumber": "0006-SYN",
     "AssetTag": " 0007-DEMO ",
+    "IsLogical": false,
+    "SpeedGbps": 22.5,
+    "PCIeInterface": {
+      "PCIeType": "Gen4", "MaxPCIeType": "Gen5", "LanesInUse": 4, "MaxLanes": 8,
+    },
   }).storage_controller()
   println("Manufacturer=\{quoted_field_text(controller.manufacturer())}")
   println("PartNumber=\{quoted_field_text(controller.part_number())}")
   println("SKU=\{quoted_field_text(controller.sku())}")
   println("SerialNumber=\{quoted_field_text(controller.serial_number())}")
   println("AssetTag=\{quoted_field_text(controller.asset_tag())}")
+  println("Logical controller=\{field_text(controller.is_logical())}")
+  println("Maximum storage bus speed (Gbit/s)=\{field_text(controller.speed_gbps())}")
+  match controller.pcie_interface() {
+    Missing => println("Host PCIe interface=missing")
+    Null => println("Host PCIe interface=null")
+    Value(host) => {
+      println("Host PCIe generation=\{field_text(host.pcie_type)} | maximum=\{field_text(host.max_pcie_type)}")
+      println("Host PCIe lanes in use=\{field_text(host.lanes_in_use)} | maximum=\{field_text(host.max_lanes)}")
+    }
+  }
 }
 
 ///|
