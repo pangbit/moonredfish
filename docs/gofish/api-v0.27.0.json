@@ -327,7 +327,7 @@
     "readonly-61": {
       "summary": "PUBLIC-EVIDENCE.md#offline-chassis-environmental-sensors",
       "review": "../INVENTORY.md",
-      "scope": "Service-root chassis discovery and the advertised Sensors collection preserve environmental readings, units and health. A selected saved sensor reports its own acquisition time, range, accuracy in reading units, significant digits, reading basis, average reading, averaging interval and whether that interval was achieved. The sensor reports interval extrema, historical extrema, observation times and its last metrics reset time independently. Missing and null readings, a stopped fan, a member 404, and empty or absent collections are checked in memory."
+      "scope": "Service-root chassis discovery and the advertised Sensors collection preserve environmental readings, units and health. A selected saved sensor reports its own acquisition time, range, accuracy in reading units, significant digits, reading basis, average reading, averaging interval and whether that interval was achieved. The sensor reports interval extrema, historical extrema, observation times and its last metrics reset time independently. A saved energy sensor reports its lifetime accumulation and start time. Missing and null readings, a stopped fan, a member 404, and empty or absent collections are checked in memory."
     },
     "readonly-62": {
       "summary": "PUBLIC-EVIDENCE.md#offline-service-root-system-discovery",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9149,
-      "P": 2431
+      "U": 9147,
+      "P": 2433
     }
   },
   "files": [
@@ -11073,8 +11073,8 @@
       {"kind": "field", "name": "Sensor.Enabled", "signature": "bool", "line": 377, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "embed", "name": "Sensor.Entity", "signature": "Entity", "line": 294, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "Sensor.Implementation", "signature": "ImplementationType", "line": 381, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Sensor.LifetimeReading", "signature": "*float64 `json:\",omitempty\"`", "line": 387, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Sensor.LifetimeStartDateTime", "signature": "string", "line": 394, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Sensor.LifetimeReading", "signature": "*float64 `json:\",omitempty\"`", "line": 387, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::lifetime_reading", "evidence": "readonly-61"},
+      {"kind": "field", "name": "Sensor.LifetimeStartDateTime", "signature": "string", "line": 394, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::lifetime_start_datetime", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.LoadPercent", "signature": "*float64 `json:\",omitempty\"`", "line": 402, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.Location", "signature": "Location", "line": 404, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::location (service label and part context)", "evidence": "readonly-272"},
       {"kind": "field", "name": "Sensor.LowestIntervalReading", "signature": "*float64 `json:\",omitempty\"`", "line": 411, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::lowest_interval_reading", "evidence": "readonly-61"},

@@ -602,3 +602,15 @@ pub fn Sensor::peak_interval_reading(self : Sensor) -> Field[Double] raise Redfi
 pub fn Sensor::sensor_reset_time(self : Sensor) -> Field[String] raise RedfishError {
   read_field(self.resource.json, "SensorResetTime", string_value)
 }
+
+///|
+/// Total accumulation reported over the sensor's lifetime, in ReadingUnits.
+pub fn Sensor::lifetime_reading(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "LifetimeReading", number_value)
+}
+
+///|
+/// Original timestamp at which this sensor started its lifetime accumulation.
+pub fn Sensor::lifetime_start_datetime(self : Sensor) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "LifetimeStartDateTime", string_value)
+}

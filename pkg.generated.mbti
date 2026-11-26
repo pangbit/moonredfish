@@ -2850,6 +2850,8 @@ pub struct Sensor {
 pub fn Sensor::average_reading(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::averaging_interval(Self) -> Field[String] raise RedfishError
 pub fn Sensor::averaging_interval_achieved(Self) -> Field[Bool] raise RedfishError
+pub fn Sensor::lifetime_reading(Self) -> Field[Double] raise RedfishError
+pub fn Sensor::lifetime_start_datetime(Self) -> Field[String] raise RedfishError
 pub fn Sensor::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub fn Sensor::lowest_interval_reading(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::lowest_reading(Self) -> Field[Double] raise RedfishError

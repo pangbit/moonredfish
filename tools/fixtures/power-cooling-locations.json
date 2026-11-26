@@ -170,6 +170,14 @@
       "PeakReading": 35, "PeakReadingTime": "2024-06-03T12:00:00Z",
       "Thresholds": { "LowerCritical": { "Reading": 5 }, "UpperCritical": { "Reading": 70 } }
     },
+    "/redfish/v1/Chassis/rack/Sensors/metered-energy": {
+      "@odata.type": "#Sensor.v1_12_0.Sensor",
+      "Id": "metered-energy", "ReadingType": "EnergykWh", "ReadingUnits": "kW.h",
+      "Reading": 12.5, "ReadingTime": "2024-06-03T12:16:02Z",
+      "AverageReading": 10, "AveragingInterval": "PT5M",
+      "SensorResetTime": "2024-06-01T08:30:00Z",
+      "LifetimeReading": 4832.75, "LifetimeStartDateTime": "2023-01-17T06:07:08.0120-03:30"
+    },
     "/redfish/v1/Chassis/rack/Telemetry/environment": {
       "@odata.type": "#EnvironmentMetrics.v1_5_0.EnvironmentMetrics",
       "Id": "environment",

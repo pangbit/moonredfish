@@ -451,9 +451,14 @@ Both read the interval extrema directly from `LowestIntervalReading` and
 (`2024-06-02T22:10:11.0400-03:30`). The archive example retains each field's
 missing or null state even when historical values and times are present.
 
+The saved `metered-energy` sensor reports 12.5 kW.h since the latest metrics
+reset and a lifetime accumulation of 4832.75 kW.h. MoonRedfish and GoFish
+read its original lifetime start timestamp `2023-01-17T06:07:08.0120-03:30`
+and the separate reset time `2024-06-01T08:30:00Z`.
+
 ```sh
 moon test --frozen --target native --deny-warn chassis_sensors_wbtest.mbt chassis_environment_example_wbtest.mbt
-go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisEnvironmentSensors|ChassisSensorsEmptyOrUnadvertised|SavedSensorReadingTimeAndRange|SavedSensorAveraging|SavedSensorHistoricalExtrema)$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisEnvironmentSensors|ChassisSensorsEmptyOrUnadvertised|SavedSensorReadingTimeAndRange|SavedSensorAveraging|SavedSensorHistoricalExtrema|SavedSensorLifetime)$' .
 ```
 
 ## Offline service root system discovery

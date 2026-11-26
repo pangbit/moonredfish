@@ -169,6 +169,8 @@ async fn offline_sensor_reading(path : String, uri : String) -> Unit {
   println("interval low (reading units)=\{field_text(sensor.lowest_interval_reading())}")
   println("interval peak (reading units)=\{field_text(sensor.peak_interval_reading())}")
   println("sensor reset time=\{quoted_field_text(sensor.sensor_reset_time())}")
+  println("lifetime reading (reading units)=\{field_text(sensor.lifetime_reading())}")
+  println("lifetime start time=\{quoted_field_text(sensor.lifetime_start_datetime())}")
 }
 
 ///|

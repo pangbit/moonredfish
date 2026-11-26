@@ -2577,6 +2577,16 @@ moon run examples/hardware --frozen --target native -- --sensor-reading-archive 
   tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/rack/Sensors/ambient-sample
 ```
 
+For a metered energy sensor, `lifetime_reading()` gives the device-reported
+lifetime accumulation. `lifetime_start_datetime()` preserves the timestamp
+at which accumulation began. The archive reports a 12.5 kW.h reading since
+the last metrics reset and 4832.75 kW.h over the sensor's lifetime.
+
+```sh
+moon run examples/hardware --frozen --target native -- --sensor-reading-archive \
+  tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/rack/Sensors/metered-energy
+```
+
 The [runnable example](../chassis_environment_example_wbtest.mbt) displays
 inlet temperature in `Cel`, fan rotational frequency in `{rev}/min`, and
 input power in `W`. It retains a reported zero, distinguishes omitted and

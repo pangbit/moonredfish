@@ -78,6 +78,25 @@ func TestSavedSensorHistoricalExtrema(t *testing.T) {
 	}
 }
 
+func TestSavedSensorLifetime(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/Sensors/metered-energy"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	sensor, err := schemas.GetSensor(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sensor.ReadingType != schemas.EnergykWhReadingType || sensor.ReadingUnits != "kW.h" ||
+		sensor.Reading == nil || *sensor.Reading != 12.5 ||
+		sensor.LifetimeReading == nil || *sensor.LifetimeReading != 4832.75 ||
+		sensor.LifetimeStartDateTime != "2023-01-17T06:07:08.0120-03:30" ||
+		sensor.SensorResetTime != "2024-06-01T08:30:00Z" {
+		t.Fatal("energy readings or timestamps differ from the saved sensor")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestChassisEnvironmentSensors(t *testing.T) {
 	const owners = "/redfish/v1/Chassis"
 	const chassis = owners + "/rack-4"

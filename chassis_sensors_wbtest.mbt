@@ -320,6 +320,28 @@ test "sensor interval extrema and last reset time use only their own fields" {
 }
 
 ///|
+test "sensor lifetime accumulation and start time are reported independently" {
+  let uri = "/redfish/v1/Chassis/rack/Sensors/metered-energy"
+  let period = parse_resource(uri, {
+    "Reading": 12.5, "AverageReading": 10, "AveragingInterval": "PT5M",
+    "SensorResetTime": "2024-06-01T08:30:00Z",
+  }).sensor()
+  assert_true(period.lifetime_reading() is Missing)
+  assert_true(period.lifetime_start_datetime() is Missing)
+
+  let zero = parse_resource(uri, {
+    "LifetimeReading": 0, "LifetimeStartDateTime": null,
+  }).sensor()
+  assert_true(zero.lifetime_reading() is Value(0.0))
+  assert_true(zero.lifetime_start_datetime() is Null)
+  let start = parse_resource(uri, {
+    "LifetimeReading": null, "LifetimeStartDateTime": "2023-01-17T06:07:08.0120-03:30",
+  }).sensor()
+  assert_true(start.lifetime_reading() is Null)
+  assert_true(start.lifetime_start_datetime() is Value("2023-01-17T06:07:08.0120-03:30"))
+}
+
+///|
 async test "absent and empty chassis sensor collections leave legacy links alone" {
   let owner = "/redfish/v1/Chassis/rack-4"
   let page = owner + "/Sensors"
