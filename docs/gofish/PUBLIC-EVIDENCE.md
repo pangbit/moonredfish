@@ -2107,6 +2107,9 @@ The stored rack and floor units share local ID `R1`. The rack record reports tag
 The floor record reports tag `00017`, service label `PDU-B` and rack offset 0.
 The rack unit reports `2024-06-18T07:08:09.120+05:45`, hardware revision `0007-B` and firmware `FW-4.2`.
 The floor unit reports a null production date and firmware `FW-8.0` and omits its hardware revision.
+The rack unit also reports a user label and a synthetic mixed-case UUID. The floor unit explicitly
+reports an empty label and a null UUID. GoFish decodes both floor fields as empty strings.
+MoonRedfish distinguishes the empty label, null UUID and omitted properties.
 GoFish retains the rack strings and returns empty strings for the floor date and revision. MoonRedfish exposes the two field states separately.
 GoFish v0.27.0 decodes its present `PartLocation` with an omitted ordinal as
 zero. MoonRedfish preserves that omission as `Missing`. The GoFish read trace

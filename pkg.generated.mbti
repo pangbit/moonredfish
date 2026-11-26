@@ -2369,6 +2369,8 @@ pub async fn PowerDistribution::outlet_groups(Self, Client) -> TypedCollection[O
 pub async fn PowerDistribution::outlets(Self, Client) -> TypedCollection[Outlet]
 pub fn PowerDistribution::production_date(Self) -> Field[String] raise RedfishError
 pub async fn PowerDistribution::subfeeds(Self, Client) -> TypedCollection[Circuit]
+pub fn PowerDistribution::user_label(Self) -> Field[String] raise RedfishError
+pub fn PowerDistribution::uuid(Self) -> Field[String] raise RedfishError
 
 pub struct PowerDistributionLocation {
   component : ComponentLocation

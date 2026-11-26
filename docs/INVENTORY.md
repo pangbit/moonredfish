@@ -898,6 +898,9 @@ For a saved unit, `unit.asset_tag()` returns the reported tag as text.
 `unit.location()` reads its service label, part context, part ordinal, rack offset
 and reported offset units. `unit.production_date()` preserves the reported date-time text and offset.
 `unit.hardware_version()` reads the vendor's hardware revision from `Version`.
+`unit.user_label()` and `unit.uuid()` preserve the strings on the selected unit. An explicitly
+unassigned `UserLabel` is an empty string. The schema allows a null UUID. The archive reader
+also preserves an explicit null label if present, independently of a missing field.
 Select the unit's full archive URI to display these values.
 
 ```sh
@@ -907,6 +910,7 @@ moon run examples/hardware --frozen --target native -- --power-distribution-asse
 
 示例仅读取选中配电设备的归档记录。资产标签保留前导零，部件序号和机架偏移分别显示。
 同一归档中的楼层 PDU 报告机架偏移 0，未报告部件序号。生产日期保留原文与时区偏移，硬件版本独立于固件版本。
+示例分别显示所选 PDU 的用户标签和 UUID。未分配的标签显示为 `""`，未报告与显式 `null` 各自保留。
 
 The same selected unit metadata is available from the separately advertised
 `electrical_buses(client)`, `power_shelves(client)`, `switchgear(client)`, and

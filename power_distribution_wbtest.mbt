@@ -136,6 +136,26 @@ test "distribution unit asset and location retain independent availability" {
 }
 
 ///|
+test "distribution unit label and UUID preserve the selected fields" {
+  let uri = "/redfish/v1/PowerEquipment/RackPDUs/R1"
+  let unit = parse_resource(uri, {
+    "UserLabel": " Demo feed A ", "UUID": "00000000-0000-4000-8000-000000000aA1",
+  }).power_distribution()
+  assert_true(unit.user_label() is Value(" Demo feed A "))
+  assert_true(unit.uuid() is Value("00000000-0000-4000-8000-000000000aA1"))
+  let unassigned = parse_resource(uri, {
+    "UserLabel": "", "UUID": null,
+  }).power_distribution()
+  assert_true(unassigned.user_label() is Value("") && unassigned.uuid() is Null)
+  let partial = parse_resource(uri, { "UserLabel": null, "UUID": "" }).power_distribution()
+  assert_true(partial.user_label() is Null && partial.uuid() is Value(""))
+  let absent = parse_resource(uri, {
+    "Id": "R1", "Name": "Rack PDU", "AssetTag": "00042",
+  }).power_distribution()
+  assert_true(absent.user_label() is Missing && absent.uuid() is Missing)
+}
+
+///|
 test "distribution unit production date and hardware version retain the reported text" {
   let path = "/redfish/v1/PowerEquipment/RackPDUs/R1"
   let unit = parse_resource(path, {

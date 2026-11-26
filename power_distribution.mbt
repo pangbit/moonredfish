@@ -49,6 +49,22 @@ pub fn PowerDistribution::asset_tag(
 }
 
 ///|
+/// The user-assigned label on this unit. An explicitly unassigned label is empty.
+pub fn PowerDistribution::user_label(
+  self : PowerDistribution,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "UserLabel", string_value)
+}
+
+///|
+/// The selected unit's UUID, with its reported spelling.
+pub fn PowerDistribution::uuid(
+  self : PowerDistribution,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "UUID", string_value)
+}
+
+///|
 /// The unit's reported production date-time, including its original UTC offset.
 pub fn PowerDistribution::production_date(
   self : PowerDistribution,

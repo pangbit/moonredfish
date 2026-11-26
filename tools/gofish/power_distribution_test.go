@@ -41,6 +41,9 @@ func TestSavedPDUAssetLocations(t *testing.T) {
 	if b.ProductionDate != "" || b.Version != "" || b.FirmwareVersion != "FW-8.0" {
 		t.Fatal("unexpected floor production date, hardware version or firmware version")
 	}
+	if a.UserLabel != "Demo feed A" || a.UUID != "00000000-0000-4000-8000-000000000aA1" || b.UserLabel != "" || b.UUID != "" {
+		t.Fatal("unexpected user label or UUID for the two saved PDUs")
+	}
 	// GoFish materializes zero when a present PartLocation omits the ordinal.
 	if b.Location.PartLocation.LocationOrdinalValue == nil || *b.Location.PartLocation.LocationOrdinalValue != 0 {
 		t.Fatal("unexpected GoFish behavior for the omitted floor unit ordinal")

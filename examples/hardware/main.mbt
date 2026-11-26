@@ -411,6 +411,8 @@ async fn offline_distribution_asset(path : String, uri : String) -> Unit {
   }
   println("production date=\{quoted_field_text(unit.production_date())}")
   println("hardware version=\{quoted_field_text(unit.hardware_version())}")
+  println("user label=\{quoted_field_text(unit.user_label())}")
+  println("UUID=\{quoted_field_text(unit.uuid())}")
 }
 
 ///|
