@@ -27,9 +27,11 @@ async test "chassis drive collection takes precedence even when empty or unreada
   let client = drive_volume_fixture(replies, requests)
   let body : Json = {
     "Drives": { "@odata.id": @json.to_json(page), "href": @json.to_json(old) },
-    "Links": { "Drives": [{ "@odata.id": @json.to_json(old) }] },
+    "Links": { "Drives": [{ "@odata.id": @json.to_json(old) }], "Drives@odata.count": 7 },
   }
   let chassis = parse_resource(owner, body).chassis_info()
+  assert_true(chassis.linked_drives_count() is Value(7L))
+  assert_true(requests.is_empty())
   let result = chassis.drives(client)
   guard result.items is Value(drives) else { fail("expected readable drives") }
   assert_eq(drives.map(drive => drive.resource.id), [Some("B"), Some("A")])
@@ -101,4 +103,27 @@ async test "chassis drive links preserve readable legacy members and distinguish
     assert_true(result.failures.is_empty())
   }
   assert_true(requests.is_empty())
+}
+
+///|
+test "saved chassis reads only the nested drive count annotation" {
+  let uri = "/redfish/v1/Chassis/shelf"
+  let data = @json.parse(
+    (
+      #|{"Drives@odata.count":3,"Links":{"Drives":[],"Drives@odata.count":9007199254740993}}
+    ),
+    preserve_number_repr=true,
+  )
+  assert_true(parse_resource(uri, data).chassis_info().linked_drives_count() is Value(9007199254740993L))
+  let zero = parse_resource(uri, { "Drives@odata.count": 3, "Links": { "Drives@odata.count": 0 } }).chassis_info()
+  assert_true(zero.linked_drives_count() is Value(0L))
+  let unset = parse_resource(uri, { "Drives@odata.count": 3, "Links": { "Drives@odata.count": null } }).chassis_info()
+  assert_true(unset.linked_drives_count() is Null)
+  let pages : Array[Json] = [
+    { "Drives@odata.count": 3, "Drives": { "@odata.id": "/redfish/v1/Chassis/shelf/Drives" } },
+    { "Links": { "Drives": [{ "@odata.id": "/redfish/v1/Drives/A" }] } },
+  ]
+  for page in pages {
+    assert_true(parse_resource(uri, page).chassis_info().linked_drives_count() is Missing)
+  }
 }

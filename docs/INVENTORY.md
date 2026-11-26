@@ -503,6 +503,11 @@ equipment. Duplicate labels, surrounding spaces, empty strings and null slots ke
 their positions. The SDK also distinguishes an omitted array, a captured null and
 an empty list. Reading the labels requires only the saved chassis record.
 
+The sled also reports `Links.Drives@odata.count` as 7 alongside one legacy
+drive link. `chassis.linked_drives_count()` reads this saved annotation as
+`Field[Int64]`; it needs only the chassis record. An explicit zero, a JSON null,
+and an omitted count remain distinct.
+
 The chassis demo prints the reported `LocationIndicatorActive` boolean and
 the legacy `IndicatorLED` string on separate lines. Use
 `chassis.location_indicator_active()` and `chassis.indicator_led()` to read

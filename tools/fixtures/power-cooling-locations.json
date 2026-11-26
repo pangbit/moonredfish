@@ -271,7 +271,12 @@
       "EnvironmentalClass": "A3", "ThermalDirection": "FrontToBack", "ThermalManagedByParent": false,
       "HeightMm": 65.75, "WidthMm": 438.25, "DepthMm": 610.5, "WeightKg": 17.125,
       "HeightRackUnits": 1.5, "RackUnits": "EIA_310",
-      "Links": { "ContainedBy": { "@odata.id": "/redfish/v1/Chassis/rack" } }
+      "Drives": { "@odata.id": "/redfish/v1/Chassis/sled-demo/Drives" },
+      "Links": {
+        "ContainedBy": { "@odata.id": "/redfish/v1/Chassis/rack" },
+        "Drives": [{ "@odata.id": "/redfish/v1/Drives/demo-A" }],
+        "Drives@odata.count": 7
+      }
     },
     "/redfish/v1/Chassis/rack": {
       "Status": { "Health": "OK" },

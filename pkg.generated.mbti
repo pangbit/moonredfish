@@ -718,6 +718,7 @@ pub fn ChassisInfo::heating_cooling_equipment_names(Self) -> Field[Array[Field[S
 pub fn ChassisInfo::hot_pluggable(Self) -> Field[Bool] raise RedfishError
 pub fn ChassisInfo::indicator_led(Self) -> Field[String] raise RedfishError
 pub async fn ChassisInfo::leak_detectors(Self, Client) -> TypedCollection[LeakDetector]
+pub fn ChassisInfo::linked_drives_count(Self) -> Field[Int64] raise RedfishError
 pub fn ChassisInfo::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub fn ChassisInfo::location_indicator_active(Self) -> Field[Bool] raise RedfishError
 pub fn ChassisInfo::managing_manager_uris(Self) -> Field[Array[String]] raise RedfishError

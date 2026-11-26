@@ -139,3 +139,27 @@ func TestChassisDriveDiscovery(t *testing.T) {
 		})
 	}
 }
+
+func TestSavedChassisDriveCount(t *testing.T) {
+	for _, tc := range []struct {
+		body string
+		want int
+	}{
+		{`{"Links":{"Drives":[{"@odata.id":"/redfish/v1/Drives/A"}],"Drives@odata.count":7}}`, 7},
+		{`{"Links":{"Drives@odata.count":9007199254740993}}`, 9007199254740993},
+		{`{"Drives@odata.count":0,"Links":{"Drives@odata.count":7}}`, 7},
+		{`{"Drives@odata.count":3,"Links":{"Drives@odata.count":7}}`, 3},
+		{`{"Drives@odata.count":3}`, 3},
+		{`{"Links":{"Drives@odata.count":0}}`, 0},
+		{`{"Links":{"Drives@odata.count":null}}`, 0},
+		{`{"Links":{"Drives":[]}}`, 0},
+	} {
+		var c schemas.Chassis
+		if err := json.Unmarshal([]byte(tc.body), &c); err != nil {
+			t.Fatal(err)
+		}
+		if c.DrivesCount != tc.want {
+			t.Errorf("saved %s: got %d, want %d", tc.body, c.DrivesCount, tc.want)
+		}
+	}
+}

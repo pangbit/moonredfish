@@ -725,6 +725,7 @@ async fn offline_chassis_parts_demo() -> Unit {
   println("heating/cooling equipment names=\{name_list_text(chassis.heating_cooling_equipment_names())}")
   println("LocationIndicatorActive=\{field_text(chassis.location_indicator_active())}")
   println("IndicatorLED (legacy)=\{quoted_field_text(chassis.indicator_led())}")
+  println("reported Links.Drives@odata.count=\{field_text(chassis.linked_drives_count())}")
 }
 
 ///|

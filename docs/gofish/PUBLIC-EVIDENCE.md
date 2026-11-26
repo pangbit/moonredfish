@@ -4343,6 +4343,18 @@ list to be read. With neither address source, the result is an explicit empty
 list and there are no member GETs. An advertised empty collection instead
 returns nil items (`Null` in MoonRedfish).
 
+`ChassisInfo::linked_drives_count()` reads only `Links.Drives@odata.count`.
+The bundled chassis parts demo reports 7 with one legacy link and no captured
+drive records for the sled. The SDK test also retains 9007199254740993 exactly.
+GoFish v0.27.0 exposes one integer: when the top-level annotation decodes to
+zero it uses a positive nested count, and missing or null decodes to zero.
+MoonRedfish preserves the nested annotation's own presence and value even
+when a different top-level count is present.
+
+```sh
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestSavedChassisDriveCount$' .
+```
+
 ```sh
 moon test chassis_drives_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestChassisDriveDiscovery$' .

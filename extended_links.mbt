@@ -22,6 +22,19 @@ pub async fn SystemInfo::storage(
 }
 
 ///|
+/// Reads Links.Drives@odata.count from this chassis without opening any drive links.
+pub fn ChassisInfo::linked_drives_count(
+  self : ChassisInfo,
+) -> Field[Int64] raise RedfishError {
+  nested_field(self.resource.json, "Links", "Drives@odata.count", value => {
+    if value is Number(_, repr=None) {
+      return safe_integer_value(value).to_int64()
+    }
+    storage_inventory_count(value)
+  })
+}
+
+///|
 /// Follows the declared chassis drive collection, or legacy Links.Drives when
 /// the collection URI is empty. Successful drives retain declaration order.
 pub async fn ChassisInfo::drives(

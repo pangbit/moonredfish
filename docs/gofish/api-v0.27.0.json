@@ -1207,7 +1207,7 @@
     "readonly-237": {
       "summary": "PUBLIC-EVIDENCE.md#chassis-drive-discovery",
       "review": "../INVENTORY.md",
-      "scope": "Chassis drive collection precedence and legacy member discovery with ordered partial results"
+      "scope": "Chassis drive collection precedence, ordered partial results and the separately reported legacy drive count"
     },
     "readonly-238": {
       "summary": "PUBLIC-EVIDENCE.md#storage-group-volume-mappings",
@@ -1603,8 +1603,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9027,
-      "P": 2553
+      "U": 9026,
+      "P": 2554
     }
   },
   "files": [
@@ -3657,7 +3657,7 @@
       {"kind": "field", "name": "Chassis.ChassisType", "signature": "ChassisType", "line": 208, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo.chassis_type"},
       {"kind": "field", "name": "Chassis.DepthMm", "signature": "*float64 `json:\",omitempty\"`", "line": 218, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo::dimensions; ChassisDimensions.depth_mm", "evidence": "readonly-271"},
       {"kind": "field", "name": "Chassis.Doors", "signature": "Doors", "line": 223, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Chassis.DrivesCount", "signature": "int `json:\"Drives@odata.count\"`", "line": 564, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Chassis.DrivesCount", "signature": "int `json:\"Drives@odata.count\"`", "line": 564, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo::linked_drives_count (Links annotation only)", "evidence": "readonly-237"},
       {"kind": "field", "name": "Chassis.ElectricalSourceManagerURIs", "signature": "[]string", "line": 229, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Chassis.ElectricalSourceNames", "signature": "[]string", "line": 235, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo::electrical_source_names", "evidence": "readonly-271"},
       {"kind": "embed", "name": "Chassis.Entity", "signature": "Entity", "line": 190, "state": "U", "acceptance": "A-API,A-EMBED"},
