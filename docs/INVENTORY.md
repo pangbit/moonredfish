@@ -545,6 +545,15 @@ or resolved into an effective availability decision.
 不合并或推断实际可用性。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-controller-nvme-ana-observations)
 
+Call `storage.controllers(client)` to list the modern controller collection declared
+by a storage subsystem. This works on shelves without volumes. Readable controllers
+retain their advertised order, and each failed member has its own URI in `failures`.
+Volume associations remain available separately through `volume.controllers(client)`.
+The legacy embedded `StorageControllers` array has a different representation.
+
+通过 `storage.controllers(client)` 可读取存储子系统声明的控制器集合。无卷的磁盘柜也可盘点；
+可读控制器按声明顺序保留，单项错误按 URI 返回。
+
 Use `controller.metrics(client)` on a controller from `volume.controllers(client)`
 to follow that controller's advertised metrics resource. ECC and parity counts
 describe controller memory, not attached drive media. State-change count is

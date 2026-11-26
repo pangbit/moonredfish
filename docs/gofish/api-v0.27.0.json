@@ -1193,6 +1193,11 @@
       "summary": "PUBLIC-EVIDENCE.md#declared-root-storage-and-volume-inventory",
       "review": "../INVENTORY.md",
       "scope": "Root Storage pager and independent explicit volume inventory, with per-URI partial failures"
+    },
+    "readonly-235": {
+      "summary": "PUBLIC-EVIDENCE.md#storage-subsystem-controller-discovery",
+      "review": "../INVENTORY.md",
+      "scope": "Storage.Controllers discovery on a shelf without volumes, with ordered readable controllers and a member-level 404"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1218,8 +1223,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9463,
-      "P": 2117
+      "U": 9462,
+      "P": 2118
     }
   },
   "files": [
@@ -11398,7 +11403,7 @@
       {"kind": "method", "name": "*Storage.BlockSecurityIDUpdateUnsuccessfulDrives", "signature": "func() ([]*Drive, error)", "line": 680, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Storage.Connections", "signature": "func() ([]*Connection, error)", "line": 718, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Storage.ConsistencyGroups", "signature": "func() ([]*ConsistencyGroup, error)", "line": 726, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Storage.Controllers", "signature": "func() ([]*StorageController, error)", "line": 734, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Storage.Controllers", "signature": "func() ([]*StorageController, error)", "line": 734, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Storage::controllers -> TypedCollection[StorageController]", "evidence": "readonly-235"},
       {"kind": "method", "name": "*Storage.Drives", "signature": "func() ([]*Drive, error)", "line": 742, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Client::drives, Storage::drives -> TypedCollection[Drive]", "evidence": "readonly-76"},
       {"kind": "method", "name": "*Storage.Enclosures", "signature": "func() ([]*Chassis, error)", "line": 685, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Storage.enclosures and Storage.enclosure_uris", "evidence": "readonly-183"},
       {"kind": "method", "name": "*Storage.EndpointGroups", "signature": "func() ([]*EndpointGroup, error)", "line": 747, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

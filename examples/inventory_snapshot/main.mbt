@@ -2390,6 +2390,18 @@ async fn main {
         }
         Missing | Null => ()
       }
+      for
+        controller in context.members(
+          storage.controllers(client),
+          controller => Some(controller.resource),
+          error_prefix="    subsystem controllers: ",
+        ) {
+        let uri = controller.resource.uri
+        record_once(controllers, seen_controllers, controller, uri)
+        println(
+          "    Subsystem controller \{uri} model=\{reported(controller.model)} firmware=\{reported(controller.firmware_version)}",
+        )
+      }
       let disks = context.members(storage.drives(client), disk => {
         Some(disk.resource)
       }) catch {

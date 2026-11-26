@@ -3540,6 +3540,19 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestServiceRoot(StorageRet
 python3 tools/test_packaged_inventory.py
 ```
 
+## Storage subsystem controller discovery
+
+The synthetic inventory snapshot and the pinned GoFish v0.27.0 test read a shelf
+with a declared `Controllers` collection and no volumes. Its middle member returns
+404. Both retain controller IDs B and A in that order with their original firmware strings.
+The failure is attributed to the unavailable member URI.
+
+```sh
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageControllersWithoutVolumes$' .
+moon test storage_controllers_test.mbt --frozen --target native --deny-warn
+python3 tools/test_packaged_inventory.py
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

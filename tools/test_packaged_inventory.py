@@ -572,6 +572,9 @@ def check_inventory(output):
     storage_inventory = [
         f'failed to retrieve some items: [{{"link":"{systems_storage}/unavailable","error":"HTTP 404"}}]',
         f"  Storage {systems_storage}/shelf",
+        f'    subsystem controllers: failed to retrieve some items: [{{"link":"{systems_storage}/shelf/Modules/unavailable","error":"HTTP 404"}}]',
+        f"    Subsystem controller {systems_storage}/shelf/Modules/B model=Shelf B firmware=02.01",
+        f"    Subsystem controller {systems_storage}/shelf/Modules/A model=Shelf A firmware=01.08",
         'failed to retrieve some items: [{"link":"/redfish/v1/Chassis/rack/Drives/bay3","error":"HTTP 404"}]',
         "    direct drive /redfish/v1/Chassis/rack/Drives/bay2 block_bytes=512",
         "    direct drive /redfish/v1/Chassis/rack/Drives/bay1 block_bytes=4096",
@@ -1050,8 +1053,9 @@ def check_inventory(output):
         elif metrics:
             raise SystemExit(f"Unexpected thermal metrics for {header}")
     missing = [line for line in required if line not in output.splitlines()]
-    if missing or output.count("failed to retrieve some items:") != 44:
-        raise SystemExit(f"Unexpected inventory output. Missing lines: {missing}")
+    failure_count = output.count("failed to retrieve some items:")
+    if missing or failure_count != 45:
+        raise SystemExit(f"Unexpected inventory output: {failure_count} collection errors, missing lines: {missing}")
     traces = {}
     current = None
     for line in output.splitlines():

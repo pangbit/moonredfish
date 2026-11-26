@@ -89,6 +89,7 @@ fn inventory_snapshot() -> Map[String, Json] {
   let memory_assembly = memory + "/dimm0" + "/Parts/catalog"
   let storage = system + "/Storage"
   let shelf = storage + "/shelf"
+  let shelf_modules = shelf + "/Modules"
   let shelf_disk = "/redfish/v1/Chassis/rack/Drives/bay"
   let array = storage + "/array"
   let volumes = array + "/Volumes"
@@ -1458,6 +1459,7 @@ fn inventory_snapshot() -> Map[String, Json] {
       shelf,
       {
         "Id": "shelf",
+        "Controllers": link(shelf_modules),
         "Drives": [
           link(shelf_disk + "2"),
           link(shelf_disk + "3"),
@@ -1465,6 +1467,14 @@ fn inventory_snapshot() -> Map[String, Json] {
         ],
       },
     ),
+    (
+      shelf_modules,
+      collection([
+        shelf_modules + "/B", shelf_modules + "/unavailable", shelf_modules + "/A",
+      ]),
+    ),
+    (shelf_modules + "/B", { "Id": "B", "Model": "Shelf B", "FirmwareVersion": "02.01" }),
+    (shelf_modules + "/A", { "Id": "A", "Model": "Shelf A", "FirmwareVersion": "01.08" }),
     (shelf_disk + "2", { "Id": "bay2", "BlockSizeBytes": 512 }),
     (
       shelf_disk + "1",

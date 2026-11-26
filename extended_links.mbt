@@ -35,6 +35,20 @@ pub async fn Client::volumes(
 }
 
 ///|
+/// Lists the controllers declared by the storage subsystem, including those
+/// with no associated volumes. Member failures are keyed by their URI.
+pub async fn Storage::controllers(
+  self : Storage,
+  client : Client,
+) -> TypedCollection[StorageController] {
+  let path = match self.resource.json {
+    { "Controllers": value, .. } => collection_link(value)
+    _ => ""
+  }
+  client.get_collection_objects(path, Resource::storage_controller)
+}
+
+///|
 /// Reads the advertised Storage.Volumes collection with the shared typed reader.
 /// Successful volumes and per-URI failures can coexist. Missing or empty links
 /// return Null items without a request.
