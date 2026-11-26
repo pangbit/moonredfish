@@ -28,6 +28,9 @@ func TestThermalSubsystemConnectorReports(t *testing.T) {
 		subsystem.Status.Health != schemas.WarningHealth || subsystem.Status.HealthRollup != schemas.CriticalHealth {
 		t.Fatal("unexpected chassis or subsystem status")
 	}
+	if !subsystem.FansFullSpeedOverrideEnable {
+		t.Fatal("expected the full-speed override setting reported by the saved subsystem")
+	}
 	groups := subsystem.CoolantConnectorRedundancy
 	if len(groups) != 2 || groups[0].GroupName != "Supply" || groups[0].Status.Health != schemas.CriticalHealth ||
 		groups[1].GroupName != "Reserve" || groups[1].Status.Health != "" ||
@@ -48,6 +51,26 @@ func TestThermalSubsystemConnectorReports(t *testing.T) {
 	}
 	if !slices.Equal(f.calls, []string{rack, thermal}) {
 		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
+func TestThermalSubsystemFanOverridePresence(t *testing.T) {
+	for _, tc := range []struct {
+		body string
+		want bool
+	}{
+		{`{}`, false},
+		{`{"FansFullSpeedOverrideEnable":null}`, false},
+		{`{"FansFullSpeedOverrideEnable":false}`, false},
+		{`{"FansFullSpeedOverrideEnable":true}`, true},
+	} {
+		var subsystem schemas.ThermalSubsystem
+		if err := json.Unmarshal([]byte(tc.body), &subsystem); err != nil {
+			t.Fatal(err)
+		}
+		if got := subsystem.FansFullSpeedOverrideEnable; got != tc.want {
+			t.Errorf("%s: got %t, want %t", tc.body, got, tc.want)
+		}
 	}
 }
 

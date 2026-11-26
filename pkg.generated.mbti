@@ -3151,6 +3151,7 @@ pub struct ThermalSubsystem {
   status : Field[Health]
   coolant_connector_redundancy : Field[Array[RedundantGroup]]
 }
+pub fn ThermalSubsystem::fans_full_speed_override_enable(Self) -> Field[Bool] raise RedfishError
 
 pub struct TimeBasedOneTimePassword {
   enabled : Field[Bool]

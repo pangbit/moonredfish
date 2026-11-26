@@ -80,6 +80,7 @@
       "Id": "2"
     },
     "/redfish/v1/Chassis/rack/ThermalSubsystem": {
+      "FansFullSpeedOverrideEnable": true,
       "Id": "ThermalSubsystem",
       "Status": { "State": "Enabled", "Health": "Warning", "HealthRollup": "Critical" },
       "FanRedundancy": [{

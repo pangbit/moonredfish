@@ -920,6 +920,15 @@ moon test fan_inventory_wbtest.mbt --frozen --target native --deny-warn
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported fan full-speed override
+
+[DMTF ThermalSubsystem v1.5.0](https://redfish.dmtf.org/schemas/v1/ThermalSubsystem.v1_5_0.json) introduces `FansFullSpeedOverrideEnable` as a nullable boolean configuration setting. In the [saved subsystem](../../tools/fixtures/power-cooling-locations.json) it is true while subsystem health is Warning. The [offline hardware example](../../examples/hardware/main.mbt) reads the setting from the subsystem body without requesting fans or speed measurements. MoonRedfish represents the four input cases as missing, null, false and true. GoFish v0.27.0 decodes the first three as false and the last as true.
+
+```sh
+moon test fan_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestThermalSubsystem(FanOverridePresence|ConnectorReports)$' .
+```
+
 ## Thermal subsystem health and coolant connector groups
 
 [DMTF ThermalSubsystem v1.5.0](https://redfish.dmtf.org/schemas/v1/ThermalSubsystem.v1_5_0.json) defines subsystem `Status` and the embedded `CoolantConnectorRedundancy` groups added in v1.3.0. In the [saved rack](../../tools/fixtures/power-cooling-locations.json), the chassis reports OK, the subsystem reports Warning with a Critical rollup, and the Exhaust fan group reports OK. The Supply connector group reports Critical and declares B followed by A. B's saved record reports OK and A was never captured. Reserve declares an empty member list and a null status. The SDK reads only the chassis and its advertised subsystem. Incomplete archive tests distinguish omitted properties, explicit nulls and empty arrays.

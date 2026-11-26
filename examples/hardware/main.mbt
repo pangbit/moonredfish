@@ -41,6 +41,9 @@ async fn offline_thermal_subsystem(path : String, chassis_uri : String) -> Unit 
       println(
         "thermal subsystem status: \{thermal_status_text(thermal.status)}",
       )
+      println(
+        "fan full-speed override setting: \{field_text(thermal.fans_full_speed_override_enable())}",
+      )
       let groups = thermal.coolant_connector_redundancy
       println("coolant connector groups: \{count(groups)}")
       if groups is Value(declared) {

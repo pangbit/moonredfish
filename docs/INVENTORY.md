@@ -2240,6 +2240,8 @@ moon run examples/hardware --target native -- https://authorized-bmc.example.inv
 
 After `client.thermal_subsystem(chassis)` returns a resource, call `resource.thermal_subsystem()` on its saved body. The view exposes `status` and ordered `coolant_connector_redundancy` groups. Each group has its own status and declared member URIs. The archive example reports the number of declared members even when their bodies were never captured. [Fixed reference and fixture](gofish/PUBLIC-EVIDENCE.md#thermal-subsystem-health-and-coolant-connector-groups)
 
+The archive example also prints `fans_full_speed_override_enable()` as the subsystem's reported configuration. The labels `true` and `false` mean the saved override was enabled and disabled, respectively. Omitted and explicit null values keep their own labels. Actual speed and health have separate readings. [Override comparison](gofish/PUBLIC-EVIDENCE.md#reported-fan-full-speed-override)
+
 The offline default displays the synthetic thermal reading and two systems. It shows
 physical and logical processor counts, total and enabled cores per processor, and
 volatile and persistent memory in GiB. Unreported fields appear as `missing` or `null`

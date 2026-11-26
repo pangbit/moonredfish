@@ -82,6 +82,14 @@ pub fn Resource::thermal_subsystem(
 }
 
 ///|
+/// Reads the full-speed override setting reported by this subsystem.
+pub fn ThermalSubsystem::fans_full_speed_override_enable(
+  self : ThermalSubsystem,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "FansFullSpeedOverrideEnable", bool_value)
+}
+
+///|
 /// Reads the embedded groups in ThermalSubsystem.FanRedundancy without fetching members.
 pub fn Resource::fan_redundancy(
   self : Resource,

@@ -1533,6 +1533,11 @@
       "summary": "PUBLIC-EVIDENCE.md#thermal-subsystem-health-and-coolant-connector-groups",
       "review": "../INVENTORY.md",
       "scope": "Thermal subsystem status and its declared coolant connector redundancy groups"
+    },
+    "readonly-303": {
+      "summary": "PUBLIC-EVIDENCE.md#reported-fan-full-speed-override",
+      "review": "../INVENTORY.md",
+      "scope": "Reported thermal subsystem fan full-speed override setting"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1558,8 +1563,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9299,
-      "P": 2281
+      "U": 9298,
+      "P": 2282
     }
   },
   "files": [
@@ -12863,7 +12868,7 @@
       {"kind": "field", "name": "ThermalSubsystem.CoolantConnectorRedundancy", "signature": "[]RedundantGroup", "line": 24, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ThermalSubsystem.coolant_connector_redundancy", "evidence": "readonly-302"},
       {"kind": "embed", "name": "ThermalSubsystem.Entity", "signature": "Entity", "line": 17, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "ThermalSubsystem.FanRedundancy", "signature": "[]RedundantGroup", "line": 33, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Resource::fan_redundancy", "evidence": "readonly-70"},
-      {"kind": "field", "name": "ThermalSubsystem.FansFullSpeedOverrideEnable", "signature": "bool", "line": 40, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "ThermalSubsystem.FansFullSpeedOverrideEnable", "signature": "bool", "line": 40, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ThermalSubsystem::fans_full_speed_override_enable", "evidence": "readonly-303"},
       {"kind": "field", "name": "ThermalSubsystem.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 62, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ThermalSubsystem.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 64, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ThermalSubsystem.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 68, "state": "U", "acceptance": "A-API,A-DATA"},

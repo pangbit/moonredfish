@@ -137,6 +137,26 @@ async test "paginated fan inventory keeps unavailable readings and reports a mis
 }
 
 ///|
+test "thermal subsystem preserves all four fan override reports" {
+  let uri = "/redfish/v1/Chassis/rack/ThermalSubsystem"
+  let bodies : Array[Json] = [
+    {
+      "Fans": { "@odata.id": "/redfish/v1/Chassis/rack/ThermalSubsystem/Fans" },
+      "Status": { "Health": "Warning" },
+    },
+    { "FansFullSpeedOverrideEnable": null, "Status": { "Health": "Warning" } },
+    { "FansFullSpeedOverrideEnable": false, "Status": { "Health": "Warning" } },
+    { "FansFullSpeedOverrideEnable": true, "Status": { "Health": "Warning" } },
+  ]
+  let reports = bodies.map(body => {
+    parse_resource(uri, body)
+    .thermal_subsystem()
+    .fans_full_speed_override_enable()
+  })
+  assert_true(reports is [Missing, Null, Value(false), Value(true)])
+}
+
+///|
 test "thermal subsystem reports keep missing, null and empty connector groups distinct" {
   let uri = "/redfish/v1/Chassis/rack/ThermalSubsystem"
   let missing = parse_resource(uri, {
