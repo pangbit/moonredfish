@@ -212,6 +212,28 @@ pub async fn SystemInfo::processors(
 }
 
 ///|
+/// Returns this DIMM's Links.Processors declarations in array order.
+pub fn Memory::processor_uris(
+  self : Memory,
+) -> Field[Array[String]] raise RedfishError {
+  nested_field(self.resource.json, "Links", "Processors", value => {
+    typed_collection_array(value).map(collection_link)
+  })
+}
+
+///|
+/// Reads the processors declared by this DIMM and retains failures by URI.
+pub async fn Memory::processors(
+  self : Memory,
+  client : Client,
+) -> TypedCollection[Processor] {
+  client.get_objects(
+    self.processor_uris().value().unwrap_or([]),
+    Resource::processor,
+  )
+}
+
+///|
 /// Follows ComputerSystem.Memory; incomplete collections are never returned.
 pub async fn Client::memory(
   self : Client,

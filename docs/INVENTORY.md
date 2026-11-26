@@ -2270,6 +2270,13 @@ Inspect the `items` and `failures` from each call separately. A missing processo
 DIMM leaves the other inventory available. `client.processors(resource)` and
 `client.memory(resource)` provide strict traversal and stop on a failed member.
 
+For an individual DIMM, `dimm.processor_uris()` returns its declared
+`Links.Processors` in order and distinguishes omission, null and an empty array.
+`dimm.processors(client)` reads those processors one hop. Inspect `items` for
+readable processors and `failures` for individual URIs. A DIMM with no declared
+targets produces no processor requests, even when its socket and the system's
+processor collection are known. [DIMM relationship comparison](gofish/PUBLIC-EVIDENCE.md#processors-declared-by-a-dimm)
+
 The [runnable example](../system_compute_example_wbtest.mbt) prints the model
 and total cores of processors reporting `ProcessorType` as `CPU`, followed
 by each DIMM's location and capacity in MiB. The processor collection also

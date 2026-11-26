@@ -704,6 +704,21 @@ moon test chassis_adapter_locations_test.mbt --frozen --target native --deny-war
 (cd tools/gofish && GOPROXY=off go test -run '^TestReportedChassisAndAdapterLocations$' -count=1 .)
 ```
 
+## Processors declared by a DIMM
+
+GoFish v0.27.0 decodes `Memory.Links.Processors` and reads each declared URI as
+a processor. The [synthetic inventory](../../tools/fixtures/dimm-processors.json)
+has two DIMMs in the same system with the same reported socket number. DIMM B
+declares processors 2, 5 and 7 in that order. When 5 is unavailable, 2 and 7
+remain in order and the failure identifies the URI for 5. DIMM A has no processor
+links and issues no target reads. The system also lists a GPU outside B's
+declaration. [GoFish Memory](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/memory.go#L923-L926)
+
+```sh
+moon test system_processors_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestDIMMProcessors$' .)
+```
+
 ## Reported DIMM and processor locations
 
 The [system inventory fixture](../../system_processors_wbtest.mbt) walks one tagged

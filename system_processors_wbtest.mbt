@@ -72,7 +72,14 @@ fn system_compute_fixture(
       {
         "Id": "B",
         "DeviceLocator": "DIMM B1",
-        "MemoryLocation": { "Slot": 3 },
+        "MemoryLocation": { "Slot": 3, "Socket": 7 },
+        "Links": {
+          "Processors": [
+            link(processors + "/2"),
+            link(processors + "/5"),
+            link(processors + "/7"),
+          ],
+        },
         "Location": {
           "PartLocation": { "ServiceLabel": "B blue" },
           "PartLocationContext": "Front riser",
@@ -85,7 +92,7 @@ fn system_compute_fixture(
       {
         "Id": "A",
         "DeviceLocator": "DIMM A1",
-        "MemoryLocation": { "Slot": 1 },
+        "MemoryLocation": { "Slot": 1, "Socket": 7 },
         "CapacityMiB": 16384,
       },
     ),
@@ -99,6 +106,51 @@ fn system_compute_fixture(
     }
   }
   drive_volume_fixture(replies, requests)
+}
+
+///|
+async test "DIMM processor links retain readable members and exclude unlinked system CPUs" {
+  let node = "/redfish/v1/Systems/node-4"
+  let cpu = node + "/Processors"
+  let requests = []
+  let client = system_compute_fixture(requests, missing=cpu + "/5")
+  let b = client.get(node + "/Memory/B").memory()
+  let a = client.get(node + "/Memory/A").memory()
+  requests.clear()
+  assert_true(a.processor_uris() is Missing)
+  let none = a.processors(client)
+  assert_true(none.items is Null && none.failures.is_empty())
+  let expected = [cpu + "/2", cpu + "/5", cpu + "/7"]
+  assert_eq(b.processor_uris().value(), Some(expected))
+  assert_true(requests.is_empty())
+  let found = b.processors(client)
+  guard found.items is Value([first, last]) else {
+    fail("expected two readable processors")
+  }
+  assert_eq([first.resource.uri, last.resource.uri], [cpu + "/2", cpu + "/7"])
+  assert_true(first.model is Value("Demo 8") && last.model is Value("Demo 24"))
+  assert_true(
+    found.failures.length() == 1 &&
+    found.failures.get(cpu + "/5") is Some(HttpStatus(404)),
+  )
+  assert_eq(requests, expected)
+}
+
+///|
+async test "null and empty DIMM processor declarations make no requests" {
+  let calls = []
+  let client = system_compute_fixture(calls)
+  let path = "/redfish/v1/Systems/node-4/Memory/B"
+  let nulls = parse_resource(path, { "Links": { "Processors": null } }).memory()
+  let empty = parse_resource(path, { "Links": { "Processors": [] } }).memory()
+  assert_true(
+    nulls.processor_uris() is Null && empty.processor_uris() is Value([]),
+  )
+  for dimm in [nulls, empty] {
+    let result = dimm.processors(client)
+    assert_true(result.items is Null && result.failures.is_empty())
+  }
+  assert_true(calls.is_empty())
 }
 
 ///|

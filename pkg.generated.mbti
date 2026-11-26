@@ -1733,6 +1733,8 @@ pub async fn Memory::assembly(Self, Client) -> Field[Assembly]
 pub async fn Memory::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub fn Memory::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub async fn Memory::metrics(Self, Client) -> Field[MemoryMetrics]
+pub fn Memory::processor_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn Memory::processors(Self, Client) -> TypedCollection[Processor]
 
 pub struct MemoryMetrics {
   resource : Resource

@@ -1433,6 +1433,11 @@
       "summary": "PUBLIC-EVIDENCE.md#sel-generator-identifiers",
       "review": "../INVENTORY.md",
       "scope": "Reported LogEntry SEL generator strings alongside sensor numbers and declared origins"
+    },
+    "readonly-283": {
+      "summary": "PUBLIC-EVIDENCE.md#processors-declared-by-a-dimm",
+      "review": "../INVENTORY.md",
+      "scope": "One-hop processor inventory from Memory.Links.Processors"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1458,8 +1463,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9360,
-      "P": 2220
+      "U": 9359,
+      "P": 2221
     }
   },
   "files": [
@@ -7505,7 +7510,7 @@
       {"kind": "method", "name": "*Memory.MemoryRegionMediaSources", "signature": "func() ([]*MemoryRegion, error)", "line": 919, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Memory.Metrics", "signature": "func() (*MemoryMetrics, error)", "line": 952, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Memory::metrics", "evidence": "readonly-85"},
       {"kind": "method", "name": "*Memory.OverwriteUnit", "signature": "func(passphrase string, regionID string) (*TaskMonitorInfo, error)", "line": 767, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Memory.Processors", "signature": "func() ([]*Processor, error)", "line": 924, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Memory.Processors", "signature": "func() ([]*Processor, error)", "line": 924, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Memory::processors", "evidence": "readonly-283"},
       {"kind": "method", "name": "*Memory.Reset", "signature": "func(resetType ResetType) (*TaskMonitorInfo, error)", "line": 783, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Memory.ResetToDefaults", "signature": "func() (*TaskMonitorInfo, error)", "line": 796, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Memory.ScanMedia", "signature": "func(length int, noEventLog bool, physicalAddress string) (*TaskMonitorInfo, error)", "line": 814, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

@@ -1,0 +1,34 @@
+{
+  "service": "synthetic-dimm-processors",
+  "resources": {
+    "/redfish/v1/Systems/node-4": {
+      "Id": "node-4", "Memory": { "@odata.id": "/redfish/v1/Systems/node-4/Memory" },
+      "Processors": { "@odata.id": "/redfish/v1/Systems/node-4/Processors" }
+    },
+    "/redfish/v1/Systems/node-4/Memory": {
+      "Members": [{ "@odata.id": "/redfish/v1/Systems/node-4/Memory/B" }, { "@odata.id": "/redfish/v1/Systems/node-4/Memory/A" }]
+    },
+    "/redfish/v1/Systems/node-4/Memory/B": {
+      "Id": "B", "DeviceLocator": "DIMM B1", "MemoryLocation": { "Socket": 7, "Slot": 3 },
+      "Links": { "Processors": [
+        { "@odata.id": "/redfish/v1/Systems/node-4/Processors/2" },
+        { "@odata.id": "/redfish/v1/Systems/node-4/Processors/5" },
+        { "@odata.id": "/redfish/v1/Systems/node-4/Processors/7" }
+      ] }
+    },
+    "/redfish/v1/Systems/node-4/Memory/A": {
+      "Id": "A", "DeviceLocator": "DIMM A1", "MemoryLocation": { "Socket": 7, "Slot": 1 }
+    },
+    "/redfish/v1/Systems/node-4/Processors": {
+      "Members": [
+        { "@odata.id": "/redfish/v1/Systems/node-4/Processors/7" },
+        { "@odata.id": "/redfish/v1/Systems/node-4/Processors/5" },
+        { "@odata.id": "/redfish/v1/Systems/node-4/Processors/2" },
+        { "@odata.id": "/redfish/v1/Systems/node-4/Processors/gpu" }
+      ]
+    },
+    "/redfish/v1/Systems/node-4/Processors/7": { "Id": "7", "Model": "Demo 24", "Socket": "Socket 7" },
+    "/redfish/v1/Systems/node-4/Processors/2": { "Id": "2", "Model": "Demo 8" },
+    "/redfish/v1/Systems/node-4/Processors/gpu": { "Id": "gpu", "Model": "Demo Graphics" }
+  }
+}

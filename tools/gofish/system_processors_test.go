@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"os"
 	"slices"
 	"testing"
 
@@ -138,6 +139,48 @@ func TestSystemCPUAndDIMMInventory(t *testing.T) {
 				t.Fatalf("GETs = %v, want %v", f.calls, wantGETs)
 			}
 		})
+	}
+}
+
+func TestDIMMProcessors(t *testing.T) {
+	const node = "/redfish/v1/Systems/node-4"
+	const cpu = node + "/Processors/"
+	data, err := os.ReadFile("../fixtures/dimm-processors.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var saved struct{ Resources map[string]json.RawMessage }
+	if err := json.Unmarshal(data, &saved); err != nil {
+		t.Fatal(err)
+	}
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
+	for uri, body := range saved.Resources {
+		f.routes[uri] = driveVolumeReply(200, string(body))
+	}
+	f.routes[cpu+"5"] = driveVolumeReply(404, "{}")
+	b, err := schemas.GetMemory(f, node+"/Memory/B")
+	if err != nil {
+		t.Fatal(err)
+	}
+	items, err := b.Processors()
+	var partial *schemas.CollectionError
+	if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[cpu+"5"]) != http.StatusNotFound {
+		t.Fatalf("expected one 404 for processor 5, got %v", err)
+	}
+	if len(items) != 2 || items[0].ID != "2" || items[0].Model != "Demo 8" || items[1].ID != "7" || items[1].Model != "Demo 24" {
+		t.Fatalf("unexpected readable processors: %v", items)
+	}
+	a, err := schemas.GetMemory(f, node+"/Memory/A")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if extra, err := a.Processors(); extra != nil || err != nil {
+		t.Fatalf("DIMM without links returned %v, %v", extra, err)
+	}
+	want := []string{node + "/Memory/A", node + "/Memory/B", cpu + "2", cpu + "5", cpu + "7"}
+	slices.Sort(f.calls)
+	if !slices.Equal(f.calls, want) {
+		t.Fatalf("requests = %v, want %v", f.calls, want)
 	}
 }
 
