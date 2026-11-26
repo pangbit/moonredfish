@@ -2253,9 +2253,15 @@ resets metrics or infers state from the excerpts.
 
 Outlet v1.4.4 declares four named current excerpts and six named voltage excerpts. The saved five-wire outlet reports 0 A on Line1, 403.5 V between Line1 and Line2, and 230.25 V between Line1 and Neutral. The outlet's scalar excerpts report 38.5 W, 44.25 VA, 0 period kWh and 93.75 lifetime kWh. GoFish reads the outlet once and retains the declared sensor sources. Its value structs yield a nil `Reading` for unavailable excerpts and readings. MoonRedfish retains the availability of each group, conductor pair and reading.
 
+The same archive contains two outlets that both report `On`. Outlet 7 reports the label
+`Demo outlet 7` and a pending delayed transition. Outlet 8 reports an empty label, a false
+transition flag, 0 W and 0% load. GoFish reads only the two selected outlet URIs. Its
+transition flag is a Go `bool`; the MoonRedfish archive view distinguishes a reported
+false from an omitted property or an explicit null.
+
 ```sh
 moon test outlet_measurements_wbtest.mbt --frozen --target native --deny-warn
-go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedOutlet(Measurements|Phases)$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedOutlet(Measurements|Phases|State)$' .
 python3 tools/test_packaged_inventory.py
 ```
 

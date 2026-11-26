@@ -994,6 +994,10 @@ frequency, real power, load and energy excerpts without a request. A measured
 value does not establish whether the outlet is energized or safe. Missing
 readings are not replaced by ratings or derived from polyphase excerpts.
 
+The same saved outlet exposes `user_label()`, `power_state()` and `power_state_in_transition()`.
+The transition flag reports a pending delayed change. The example shows an explicitly empty label
+as `""` and preserves missing fields and nulls. Outlet `8` reports `On` and `false` at zero watts.
+
 `outlet.polyphase_current_amps()` reads each conductor in amperes. `outlet.polyphase_voltage_volts()` reads the voltage for each named conductor pair. `outlet.total_power_excerpt()` reads the outlet's real power in W and apparent power in VA. `outlet.total_energy_excerpt()` reads period and lifetime energy in kWh. The archive example displays each reported source URI alongside its excerpt.
 
 ```sh
@@ -1001,6 +1005,7 @@ moon run examples/hardware --frozen --target native -- --outlet-phases-archive \
   tools/fixtures/power-cooling-locations.json /redfish/v1/PowerEquipment/RackPDUs/R1/Outlets/7
 ```
 
+把命令中的插座编号改为 `8`，可看到空标签、设备报告的 `On`、转换标志 `false` 和 0 W。
 示例读取指定插座的归档，按导体显示电流，按导体对显示电压，并单列插座自身报告的 W、VA、本周期及生命周期 kWh。
 
 `outlet.measurements()` 只解码已有插座摘录。实测值不作为通电或安全判断，不以额定值或其他相

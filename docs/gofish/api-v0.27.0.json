@@ -677,7 +677,7 @@
     "readonly-131": {
       "summary": "PUBLIC-EVIDENCE.md#reported-outlet-measurements",
       "review": "../INVENTORY.md",
-      "scope": "Reported outlet scalar readings, current by conductor and voltage by conductor pair from the saved outlet."
+      "scope": "Reported outlet user label, power state, delayed transition flag, scalar readings, current by conductor and voltage by conductor pair from the saved outlet."
     },
     "readonly-132": {
       "summary": "PUBLIC-EVIDENCE.md#declared-outlet-group-inventory",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9192,
-      "P": 2388
+      "U": 9189,
+      "P": 2391
     }
   },
   "files": [
@@ -8858,13 +8858,13 @@
       {"kind": "field", "name": "Outlet.PowerOnDelaySeconds", "signature": "*float64 `json:\",omitempty\"`", "line": 197, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Outlet.PowerRestoreDelaySeconds", "signature": "*float64 `json:\",omitempty\"`", "line": 200, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Outlet.PowerRestorePolicy", "signature": "PowerRestorePolicyTypes", "line": 204, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Outlet.PowerState", "signature": "OutletPowerState", "line": 206, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Outlet.PowerStateInTransition", "signature": "bool", "line": 214, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Outlet.PowerState", "signature": "OutletPowerState", "line": 206, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet::power_state", "evidence": "readonly-131"},
+      {"kind": "field", "name": "Outlet.PowerStateInTransition", "signature": "bool", "line": 214, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet::power_state_in_transition", "evidence": "readonly-131"},
       {"kind": "field", "name": "Outlet.PowerWatts", "signature": "SensorPowerExcerpt", "line": 220, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet::measurements().power_watts, Outlet::total_power_excerpt", "evidence": "readonly-131"},
       {"kind": "field", "name": "Outlet.RatedCurrentAmps", "signature": "*float64 `json:\",omitempty\"`", "line": 224, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet.rated_current_amps", "evidence": "readonly-129"},
       {"kind": "field", "name": "Outlet.RawData", "signature": "[]byte", "line": 255, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Outlet.Status", "signature": "Status", "line": 226, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet.status", "evidence": "readonly-129"},
-      {"kind": "field", "name": "Outlet.UserLabel", "signature": "string", "line": 232, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Outlet.UserLabel", "signature": "string", "line": 232, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet::user_label", "evidence": "readonly-131"},
       {"kind": "field", "name": "Outlet.Voltage", "signature": "SensorVoltageExcerpt", "line": 239, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet::measurements().voltage_volts", "evidence": "readonly-131"},
       {"kind": "field", "name": "Outlet.VoltageType", "signature": "VoltageType", "line": 241, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet.voltage_type", "evidence": "readonly-129"},
       {"kind": "type", "name": "OutletPowerState", "signature": "string", "line": 14, "state": "U", "acceptance": "A-API,A-DATA"},

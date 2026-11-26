@@ -53,8 +53,32 @@ async test "outlet metrics keep reported measurements separate from rating and o
   assert_eq(frequency.reading.value(), Some(49.95))
   assert_eq(power.reading.value(), Some(0.0))
   assert_eq(energy.reading.value(), Some(2.25))
+  assert_true(outlet.power_state() is Value("Off") && outlet.power_state_in_transition() is Missing)
   assert_true(load.reading is Null)
   assert_eq(reads, [path])
+}
+
+///|
+test "saved outlet state and transition have independent availability" {
+  let uri = "/redfish/v1/PowerEquipment/RackPDUs/R1/Outlets/8"
+  let idle = parse_resource(uri, {
+    "UserLabel": "", "PowerState": "On", "PowerStateInTransition": false,
+    "PowerWatts": { "Reading": 0 }, "PowerLoadPercent": { "Reading": 0 },
+  }).outlet()
+  assert_true(idle.user_label() is Value("") && idle.power_state() is Value("On"))
+  assert_true(idle.power_state_in_transition() is Value(false))
+  let missing = parse_resource(uri, { "PowerWatts": { "Reading": 0 } }).outlet()
+  assert_true(missing.user_label() is Missing && missing.power_state() is Missing)
+  assert_true(missing.power_state_in_transition() is Missing)
+  let partial = parse_resource(uri, {
+    "UserLabel": null, "PowerState": null, "PowerStateInTransition": true,
+  }).outlet()
+  assert_true(partial.user_label() is Null && partial.power_state() is Null)
+  assert_true(partial.power_state_in_transition() is Value(true))
+  let future = parse_resource(uri, {
+    "PowerState": "FutureState", "PowerStateInTransition": null,
+  }).outlet()
+  assert_true(future.power_state() is Value("FutureState") && future.power_state_in_transition() is Null)
 }
 
 ///|

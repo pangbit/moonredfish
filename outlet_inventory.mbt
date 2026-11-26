@@ -26,6 +26,26 @@ pub fn Resource::outlet(self : Resource) -> Outlet raise RedfishError {
 }
 
 ///|
+/// The user-assigned label from this outlet's saved record.
+pub fn Outlet::user_label(self : Outlet) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "UserLabel", string_value)
+}
+
+///|
+/// The power state reported by this outlet.
+pub fn Outlet::power_state(self : Outlet) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "PowerState", string_value)
+}
+
+///|
+/// Whether this outlet reports a delayed change of power state.
+pub fn Outlet::power_state_in_transition(
+  self : Outlet,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "PowerStateInTransition", bool_value)
+}
+
+///|
 /// Reads an outlet at its already-known URI.
 pub async fn Client::get_outlet(self : Client, path : String) -> Outlet {
   self.get(path).outlet()

@@ -296,6 +296,9 @@ async fn offline_outlet_phases(path : String, uri : String) -> Unit {
   println("Outlet=\{outlet.resource.uri}")
   print_phase_current_and_voltage(outlet.polyphase_current_amps(), outlet.polyphase_voltage_volts())
   print_electrical_totals(outlet.total_power_excerpt(), outlet.total_energy_excerpt())
+  println("user label=\{quoted_field_text(outlet.user_label())}")
+  println("power state=\{quoted_field_text(outlet.power_state())}")
+  println("power state in transition=\{field_text(outlet.power_state_in_transition())}")
 }
 
 ///|

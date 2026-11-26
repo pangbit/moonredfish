@@ -2105,8 +2105,11 @@ pub fn Outlet::branch_circuit_link(Self) -> Field[String] raise RedfishError
 pub fn Outlet::measurements(Self) -> OutletMeasurements raise RedfishError
 pub fn Outlet::polyphase_current_amps(Self) -> Field[PolyphaseCurrentReadings] raise RedfishError
 pub fn Outlet::polyphase_voltage_volts(Self) -> Field[PolyphaseVoltageReadings] raise RedfishError
+pub fn Outlet::power_state(Self) -> Field[String] raise RedfishError
+pub fn Outlet::power_state_in_transition(Self) -> Field[Bool] raise RedfishError
 pub fn Outlet::total_energy_excerpt(Self) -> Field[SensorEnergykWhExcerpt] raise RedfishError
 pub fn Outlet::total_power_excerpt(Self) -> Field[SensorPowerExcerpt] raise RedfishError
+pub fn Outlet::user_label(Self) -> Field[String] raise RedfishError
 
 pub struct OutletGroup {
   resource : Resource

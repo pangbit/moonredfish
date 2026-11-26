@@ -49,6 +49,30 @@ func TestReportedOutletPhases(t *testing.T) {
 	}
 }
 
+func TestReportedOutletState(t *testing.T) {
+	const base = "/redfish/v1/PowerEquipment/RackPDUs/R1/Outlets/"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	changing, err := schemas.GetOutlet(f, base+"7")
+	if err != nil {
+		t.Fatal(err)
+	}
+	idle, err := schemas.GetOutlet(f, base+"8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if changing.UserLabel != "Demo outlet 7" || changing.PowerState != schemas.OnOutletPowerState || !changing.PowerStateInTransition {
+		t.Fatal("unexpected label, power state or transition on outlet 7")
+	}
+	if idle.UserLabel != "" || idle.PowerState != schemas.OnOutletPowerState || idle.PowerStateInTransition ||
+		idle.PowerLoadPercent.Reading == nil || *idle.PowerLoadPercent.Reading != 0 ||
+		idle.PowerWatts.Reading == nil || *idle.PowerWatts.Reading != 0 {
+		t.Fatal("unexpected state or load on idle outlet 8")
+	}
+	if !slices.Equal(f.calls, []string{base + "7", base + "8"}) {
+		t.Fatalf("unexpected outlet reads: %v", f.calls)
+	}
+}
+
 func TestReportedOutletMeasurements(t *testing.T) {
 	const path = "/redfish/v1/PowerEquipment/site/Rack/B/Receptacles/B"
 	const source = "/redfish/v1/PowerEquipment/Sensors/receptacle-voltage"
