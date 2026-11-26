@@ -1198,6 +1198,11 @@
       "summary": "PUBLIC-EVIDENCE.md#storage-subsystem-controller-discovery",
       "review": "../INVENTORY.md",
       "scope": "Storage.Controllers discovery on a shelf without volumes, with ordered readable controllers and a member-level 404"
+    },
+    "readonly-236": {
+      "summary": "PUBLIC-EVIDENCE.md#embedded-storage-controller-inventory",
+      "review": "../INVENTORY.md",
+      "scope": "Ordered legacy StorageControllers inline inventory with member IDs, models and firmware versions"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1223,8 +1228,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9462,
-      "P": 2118
+      "U": 9461,
+      "P": 2119
     }
   },
   "files": [
@@ -11545,7 +11550,7 @@
       {"kind": "field", "name": "Storage.RawData", "signature": "[]byte", "line": 352, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Storage.RedundancyCount", "signature": "int `json:\"Redundancy@odata.count\"`", "line": 277, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Storage.Status", "signature": "Status", "line": 279, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Storage.status"},
-      {"kind": "field", "name": "Storage.StorageControllers", "signature": "[]StorageController", "line": 286, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Storage.StorageControllers", "signature": "[]StorageController", "line": 286, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Storage::embedded_controllers", "evidence": "readonly-236"},
       {"kind": "field", "name": "Storage.StorageControllersCount", "signature": "int `json:\"StorageControllers@odata.count\"`", "line": 288, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Storage.TargetConfigurationLockLevel", "signature": "TargetConfigurationLockLevel", "line": 311, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "StorageResetToDefaultsType", "signature": "string", "line": 130, "state": "U", "acceptance": "A-API,A-DATA"},

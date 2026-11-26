@@ -1162,6 +1162,12 @@ pub struct DriveOperationObservation {
   percentage_complete : Field[UInt64]
 }
 
+pub struct EmbeddedStorageController {
+  member_id : Field[String]
+  model : Field[String]
+  firmware_version : Field[String]
+}
+
 pub struct EnrollmentState {
   last_operation : Field[String]
   last_operation_status : Field[String]
@@ -2637,6 +2643,7 @@ pub struct Storage {
 }
 pub async fn Storage::controllers(Self, Client) -> TypedCollection[StorageController]
 pub async fn Storage::drives(Self, Client) -> TypedCollection[Drive]
+pub fn Storage::embedded_controllers(Self) -> Field[Array[Field[EmbeddedStorageController]]] raise RedfishError
 pub fn Storage::enclosure_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Storage::enclosures(Self, Client) -> TypedCollection[ChassisInfo]
 pub fn Storage::hosting_storage_system_uris(Self) -> Field[Array[String]] raise RedfishError

@@ -3553,6 +3553,22 @@ moon test storage_controllers_test.mbt --frozen --target native --deny-warn
 python3 tools/test_packaged_inventory.py
 ```
 
+## Embedded storage controller inventory
+
+A synthetic Storage v1.12 response contains two `StorageControllers` entries and
+omits `Controllers` and `Volumes`. MoonRedfish and GoFish v0.27.0 read models
+Shelf B, Shelf A and firmware strings `02.01`, `01.08` in order. Both issue only
+the owner GET. GoFish declares the slice as `[]StorageController`; its element
+type exposes model and firmware. A separate decode using GoFish's legacy
+`StorageStorageController` type confirms member IDs `007` and `02`.
+The MoonBit test also checks absent, null and empty values and a resource that
+declares both forms.
+
+```sh
+moon test storage_embedded_controllers_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestEmbeddedStorageControllers$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

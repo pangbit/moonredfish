@@ -549,10 +549,14 @@ Call `storage.controllers(client)` to list the modern controller collection decl
 by a storage subsystem. This works on shelves without volumes. Readable controllers
 retain their advertised order, and each failed member has its own URI in `failures`.
 Volume associations remain available separately through `volume.controllers(client)`.
-The legacy embedded `StorageControllers` array has a different representation.
+For the legacy `StorageControllers` array, call `storage.embedded_controllers()` on
+an already-read Storage. Each row exposes its local `member_id`, `model` and
+`firmware_version` as reported strings. The accessor preserves array order, null
+slots and the distinction between a missing, null or empty array. It performs no GET.
 
 通过 `storage.controllers(client)` 可读取存储子系统声明的控制器集合。无卷的磁盘柜也可盘点；
 可读控制器按声明顺序保留，单项错误按 URI 返回。
+旧数组用 `storage.embedded_controllers()` 就地读取，保留行顺序、局部 `MemberId`、型号和固件原文。
 
 Use `controller.metrics(client)` on a controller from `volume.controllers(client)`
 to follow that controller's advertised metrics resource. ECC and parity counts
@@ -2764,7 +2768,7 @@ order and uses the existing path, page, member, byte and deadline checks.
 从 `items` 取已读卷，即使有结果也应检查 `failures`。成员失败按该成员 URI 记录，分页
 失败按集合起始 URI 记录。读取保留服务顺序，并沿用路径、页数、成员数、字节及时限检查。
 
-Storage and SimpleStorage are not merged. Embedded storage controllers, other port fields,
+Storage and SimpleStorage are not merged. Other port fields,
 network functions, additional IP address fields, VLAN models, update actions, BIOS SettingsObject and attribute
 registries remain raw/unmodeled. `Updateable`, `InterfaceEnabled` and log capability fields
 describe reported state, not authorization. Firmware update, BIOS PATCH, log clearing,
@@ -2779,7 +2783,7 @@ returning existing selected ChassisInfo/Storage views, with empty links yielding
 GET. This is not complete Chassis/Storage model parity or a storage mutation API. See
 [batch 43](gofish/READONLY-43.md).
 
-Storage 不与 SimpleStorage 合并；嵌入控制器、其余端口字段、网络功能、其他 IP 地址字段、VLAN 模型、更新动作、
+Storage 不与 SimpleStorage 合并；其余端口字段、网络功能、其他 IP 地址字段、VLAN 模型、更新动作、
 BIOS SettingsObject 和属性注册表尚无专用解析。Updateable 等标志是设备报告状态，不代表
 当前账户权限。不实现固件更新、BIOS PATCH、清日志或网络修改。
 resource.simple_storage() 现提供 Devices、精确可空 UInt64 容量、选定 Status 字符串、

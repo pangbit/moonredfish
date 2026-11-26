@@ -11,6 +11,31 @@ pub fn Resource::storage(self : Resource) -> Storage raise RedfishError {
 }
 
 ///|
+/// One controller entry embedded in a Storage resource. MemberId is local to that array.
+pub struct EmbeddedStorageController {
+  member_id : Field[String]
+  model : Field[String]
+  firmware_version : Field[String]
+}
+
+///|
+/// Reads the legacy StorageControllers array in place, preserving order and null entries.
+pub fn Storage::embedded_controllers(
+  self : Storage,
+) -> Field[Array[Field[EmbeddedStorageController]]] raise RedfishError {
+  read_array(self.resource.json, "StorageControllers", item => {
+    match item {
+      Null => Null
+      row => Value({
+        member_id: read_field(row, "MemberId", string_value),
+        model: read_field(row, "Model", string_value),
+        firmware_version: read_field(row, "FirmwareVersion", string_value),
+      })
+    }
+  })
+}
+
+///|
 /// Model, firmware and reported health of an individual storage controller.
 pub struct StorageController {
   resource : Resource
