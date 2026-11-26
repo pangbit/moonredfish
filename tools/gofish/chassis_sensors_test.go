@@ -235,6 +235,23 @@ func TestSavedSensorCurrentWaveform(t *testing.T) {
 	}
 }
 
+func TestSavedSensorAssetIdentifiers(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/Sensors/input-current"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	sensor, err := schemas.GetSensor(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sensor.Manufacturer != "Example Instruments" || sensor.Model != "T-Probe 02" ||
+		sensor.PartNumber != "00042-P" || sensor.SparePartNumber != "00042-S" ||
+		sensor.SKU != "0004207" || sensor.SerialNumber != "000007-DEMO" {
+		t.Fatal("sensor asset identifiers differ from the selected synthetic record")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestSavedSensorPhysicalContext(t *testing.T) {
 	const uri = "/redfish/v1/Chassis/rack/Sensors/input-current"
 	f := savedComputeFixture(t, "power-cooling-locations")

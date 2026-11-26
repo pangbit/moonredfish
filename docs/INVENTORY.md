@@ -2668,6 +2668,20 @@ moon run examples/hardware --frozen --target native -- --sensor-reading-archive 
   tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/rack/Sensors/input-current
 ```
 
+To view the synthetic current probe's asset identifiers, run the explicit demo
+from the repository root or the root of the unpacked package:
+
+```sh
+moon run examples/hardware --frozen --target native -- --sensor-identity-demo
+```
+
+The demo reads the bundled `power-cooling-locations.json` fixture. The SDK's
+`manufacturer()`, `model()`, `part_number()`, `spare_part_number()`, `sku()`
+and `serial_number()` accessors return separate strings. An empty string,
+an explicit null and an omitted field remain distinguishable. For example,
+the synthetic probe reports `00042-P` for the installed part and `00042-S`
+for the spare.
+
 The [runnable example](../chassis_environment_example_wbtest.mbt) displays
 inlet temperature in `Cel`, fan rotational frequency in `{rev}/min`, and
 input power in `W`. It retains a reported zero, distinguishes omitted and

@@ -190,6 +190,19 @@ fn print_sensor_thresholds(thresholds : @moonredfish.Field[@moonredfish.SensorTh
 }
 
 ///|
+async fn offline_sensor_identity_demo() -> Unit {
+  let archive = @snapshot_archive.load("tools/fixtures/power-cooling-locations.json", "sensor identity")
+  let client = @moonredfish.Client::from_inventory(archive.replay_resources())
+  let sensor = client.get("/redfish/v1/Chassis/rack/Sensors/input-current").sensor()
+  println("Manufacturer=\{quoted_field_text(sensor.manufacturer())}")
+  println("Model=\{quoted_field_text(sensor.model())}")
+  println("PartNumber=\{quoted_field_text(sensor.part_number())}")
+  println("SparePartNumber=\{quoted_field_text(sensor.spare_part_number())}")
+  println("SKU=\{quoted_field_text(sensor.sku())}")
+  println("SerialNumber=\{quoted_field_text(sensor.serial_number())}")
+}
+
+///|
 async fn offline_sensor_reading(path : String, uri : String) -> Unit {
   let archive = @snapshot_archive.load(path, "sensor reading")
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())
@@ -902,6 +915,10 @@ async fn main {
     offline_circuit_phases(path, uri)
     return
   }
+  if args is [_, "--sensor-identity-demo"] {
+    offline_sensor_identity_demo()
+    return
+  }
   if args.length() >= 2 && args[1] == "--sensor-reading-archive" {
     guard args is [_, _, path, uri] else {
       fail("usage: hardware --sensor-reading-archive ARCHIVE SENSOR_URI")
@@ -1005,7 +1022,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-reading-archive ARCHIVE SENSOR_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-identity-demo | --sensor-reading-archive ARCHIVE SENSOR_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")

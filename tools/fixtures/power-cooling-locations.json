@@ -200,6 +200,8 @@
     "/redfish/v1/Chassis/rack/Sensors/input-current": {
       "@odata.type": "#Sensor.v1_12_0.Sensor",
       "Id": "input-current", "Name": "Assignable current probe",
+      "Manufacturer": "Example Instruments", "Model": "T-Probe 02",
+      "PartNumber": "00042-P", "SparePartNumber": "00042-S", "SKU": "0004207", "SerialNumber": "000007-DEMO",
       "ReadingType": "Current", "ReadingUnits": "A", "UserLabel": "Feed B",
       "PhysicalContext": "PowerSupply", "PhysicalSubContext": "Input",
       "ElectricalContext": "Line2ToNeutral", "VoltageType": "AC",

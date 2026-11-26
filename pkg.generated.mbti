@@ -2865,8 +2865,11 @@ pub fn Sensor::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub fn Sensor::lowest_interval_reading(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::lowest_reading(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::lowest_reading_time(Self) -> Field[String] raise RedfishError
+pub fn Sensor::manufacturer(Self) -> Field[String] raise RedfishError
 pub fn Sensor::max_allowable_operating_value(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::min_allowable_operating_value(Self) -> Field[Double] raise RedfishError
+pub fn Sensor::model(Self) -> Field[String] raise RedfishError
+pub fn Sensor::part_number(Self) -> Field[String] raise RedfishError
 pub fn Sensor::peak_interval_reading(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::peak_reading(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::peak_reading_time(Self) -> Field[String] raise RedfishError
@@ -2885,6 +2888,9 @@ pub fn Sensor::reading_time(Self) -> Field[String] raise RedfishError
 pub fn Sensor::sensing_frequency(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::sensing_interval(Self) -> Field[String] raise RedfishError
 pub fn Sensor::sensor_reset_time(Self) -> Field[String] raise RedfishError
+pub fn Sensor::serial_number(Self) -> Field[String] raise RedfishError
+pub fn Sensor::sku(Self) -> Field[String] raise RedfishError
+pub fn Sensor::spare_part_number(Self) -> Field[String] raise RedfishError
 pub fn Sensor::thd_percent(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::thresholds(Self) -> Field[SensorThresholds] raise RedfishError
 pub fn Sensor::user_label(Self) -> Field[String] raise RedfishError

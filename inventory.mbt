@@ -730,6 +730,36 @@ pub fn Sensor::user_label(self : Sensor) -> Field[String] raise RedfishError {
 }
 
 ///|
+pub fn Sensor::manufacturer(self : Sensor) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "Manufacturer", string_value)
+}
+
+///|
+pub fn Sensor::model(self : Sensor) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "Model", string_value)
+}
+
+///|
+pub fn Sensor::part_number(self : Sensor) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "PartNumber", string_value)
+}
+
+///|
+pub fn Sensor::spare_part_number(self : Sensor) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "SparePartNumber", string_value)
+}
+
+///|
+pub fn Sensor::sku(self : Sensor) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "SKU", string_value)
+}
+
+///|
+pub fn Sensor::serial_number(self : Sensor) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "SerialNumber", string_value)
+}
+
+///|
 /// Legacy numeric interval between sensor readings. Sensor v1.12.0 specifies no unit.
 pub fn Sensor::sensing_frequency(self : Sensor) -> Field[Double] raise RedfishError {
   read_field(self.resource.json, "SensingFrequency", number_value)

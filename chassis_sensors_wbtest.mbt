@@ -557,6 +557,25 @@ test "sensor conductor combination and monitored voltage type are independent" {
 }
 
 ///|
+test "sensor identifiers retain their own text and availability" {
+  let uri = "/redfish/v1/Chassis/rack/Sensors/input-current"
+  let sparse = parse_resource(uri, {
+    "Id": "input-current", "Name": "Assignable current probe", "UserLabel": "Feed B",
+    "Manufacturer": "", "Model": null, "PartNumber": "00042-P", "SerialNumber": "000007-DEMO",
+  }).sensor()
+  assert_true(sparse.manufacturer() is Value("") && sparse.model() is Null)
+  assert_true(sparse.part_number() is Value("00042-P") && sparse.spare_part_number() is Missing)
+  assert_true(sparse.sku() is Missing && sparse.serial_number() is Value("000007-DEMO"))
+
+  let alternate = parse_resource(uri, {
+    "Name": "Assignable current probe", "SparePartNumber": "00042-S", "SKU": "", "SerialNumber": null,
+  }).sensor()
+  assert_true(alternate.manufacturer() is Missing && alternate.model() is Missing)
+  assert_true(alternate.part_number() is Missing && alternate.spare_part_number() is Value("00042-S"))
+  assert_true(alternate.sku() is Value("") && alternate.serial_number() is Null)
+}
+
+///|
 test "sensor physical context and user label retain each saved field" {
   let uri = "/redfish/v1/Chassis/rack/Sensors/input-current"
   let reported = parse_resource(uri, {
