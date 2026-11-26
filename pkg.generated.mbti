@@ -1736,10 +1736,16 @@ pub async fn Memory::metrics(Self, Client) -> Field[MemoryMetrics]
 pub fn Memory::processor_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Memory::processors(Self, Client) -> TypedCollection[Processor]
 
+pub struct MemoryChunk {
+  resource : Resource
+  size_mib : Field[Int64]
+}
+
 pub struct MemoryDomain {
   resource : Resource
   memory_size_mib : Field[Int64]
 }
+pub async fn MemoryDomain::memory_chunks(Self, Client) -> TypedCollection[MemoryChunk]
 
 pub struct MemoryMetrics {
   resource : Resource
@@ -2483,6 +2489,7 @@ pub fn Resource::manager_diagnostic_data(Self) -> ManagerDiagnosticData raise Re
 pub fn Resource::manager_info(Self) -> ManagerInfo raise RedfishError
 pub fn Resource::manager_providing_service_uri(Self) -> Field[String] raise RedfishError
 pub fn Resource::memory(Self) -> Memory raise RedfishError
+pub fn Resource::memory_chunk(Self) -> MemoryChunk raise RedfishError
 pub fn Resource::memory_domain(Self) -> MemoryDomain raise RedfishError
 pub fn Resource::memory_metrics(Self) -> MemoryMetrics raise RedfishError
 pub fn Resource::message_registry_file(Self) -> MessageRegistryFile raise RedfishError

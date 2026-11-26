@@ -1448,6 +1448,11 @@
       "summary": "PUBLIC-EVIDENCE.md#system-memory-domains",
       "review": "../INVENTORY.md",
       "scope": "ComputerSystem.MemoryDomains collection and reported per-domain capacity"
+    },
+    "readonly-286": {
+      "summary": "PUBLIC-EVIDENCE.md#memory-chunks-declared-by-a-domain",
+      "review": "../INVENTORY.md",
+      "scope": "Chunks in the declared MemoryDomain.MemoryChunks collection and reported chunk size"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1473,8 +1478,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9355,
-      "P": 2225
+      "U": 9352,
+      "P": 2228
     }
   },
   "files": [
@@ -7723,7 +7728,7 @@
       {"kind": "const", "name": "VolatileMemoryClassification", "signature": "MemoryClassification = \"Volatile\"", "line": 60, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "VolatileOperatingMemoryModes", "signature": "OperatingMemoryModes = \"Volatile\"", "line": 193, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/memorychunks.go", "package": "schemas", "sha256": "f2669354d1b60a08da77030a628e96e389b64725cafe145cef952328ba6b0745", "schema": "http://redfish.dmtf.org/schemas/v1/MemoryChunks.v1_6_2.json", "release": "2023.2", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/memorychunks.go", "package": "schemas", "sha256": "f2669354d1b60a08da77030a628e96e389b64725cafe145cef952328ba6b0745", "schema": "http://redfish.dmtf.org/schemas/v1/MemoryChunks.v1_6_2.json", "release": "2023.2", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*InterleaveSet.Memory", "signature": "func(client Client) (*Entity, error)", "line": 215, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*InterleaveSet.UnmarshalJSON", "signature": "func(b []byte) error", "line": 194, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*MemoryChunks.CXLLogicalDevices", "signature": "func() ([]*CXLLogicalDevice, error)", "line": 162, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -7742,7 +7747,7 @@
       {"kind": "function", "name": "ListReferencedMemoryChunkss", "signature": "func(c Client, link string) ([]*MemoryChunks, error)", "line": 157, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "const", "name": "LocalMediaLocation", "signature": "MediaLocation = \"Local\"", "line": 29, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "MediaLocation", "signature": "string", "line": 25, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "MemoryChunks", "signature": "struct", "line": 51, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "MemoryChunks", "signature": "struct", "line": 51, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MemoryChunk (identity and reported size)", "evidence": "readonly-286"},
       {"kind": "field", "name": "MemoryChunks.AddressRangeOffsetMiB", "signature": "*int `json:\",omitempty\"`", "line": 57, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MemoryChunks.AddressRangeType", "signature": "AddressRangeType", "line": 59, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MemoryChunks.DisplayName", "signature": "string", "line": 64, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -7751,7 +7756,7 @@
       {"kind": "field", "name": "MemoryChunks.IsMirrorEnabled", "signature": "bool", "line": 71, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MemoryChunks.IsSpare", "signature": "bool", "line": 73, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MemoryChunks.MediaLocation", "signature": "MediaLocation", "line": 78, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MemoryChunks.MemoryChunkSizeMiB", "signature": "*int `json:\",omitempty\"`", "line": 80, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "MemoryChunks.MemoryChunkSizeMiB", "signature": "*int `json:\",omitempty\"`", "line": 80, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MemoryChunk.size_mib", "evidence": "readonly-286"},
       {"kind": "field", "name": "MemoryChunks.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 82, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MemoryChunks.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 84, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MemoryChunks.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 88, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -7770,7 +7775,7 @@
       {"kind": "method", "name": "*MemoryDomain.CXLLogicalDevices", "signature": "func() ([]*CXLLogicalDevice, error)", "line": 121, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*MemoryDomain.FabricAdapters", "signature": "func() ([]*FabricAdapter, error)", "line": 126, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*MemoryDomain.MediaControllers", "signature": "func() ([]*MediaController, error)", "line": 131, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*MemoryDomain.MemoryChunks", "signature": "func() ([]*MemoryChunks, error)", "line": 141, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*MemoryDomain.MemoryChunks", "signature": "func() ([]*MemoryChunks, error)", "line": 141, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "MemoryDomain::memory_chunks", "evidence": "readonly-286"},
       {"kind": "method", "name": "*MemoryDomain.PCIeFunctions", "signature": "func() ([]*PCIeFunction, error)", "line": 136, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*MemoryDomain.UnmarshalJSON", "signature": "func(b []byte) error", "line": 78, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*MemorySet.MemorySet", "signature": "func(client Client) ([]*Memory, error)", "line": 178, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

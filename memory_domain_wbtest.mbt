@@ -1,11 +1,16 @@
 ///|
-async test "system memory domains retain readable members across pages without reading DIMMs or chunks" {
+async test "domain and chunk inventory each follow one declared collection and retain partial results" {
   let system = "/redfish/v1/Systems/host"
   let catalog = system + "/Domains"
   let next = catalog + "?cursor=next"
   let first = catalog + "/B"
   let missing = catalog + "/unavailable"
   let last = catalog + "/A"
+  let chunks = first + "/Chunks"
+  let chunk_page = chunks + "?cursor=more"
+  let high = chunks + "/high"
+  let offline = chunks + "/offline"
+  let low = chunks + "/low"
   let link = fn(uri : String) -> Json { { "@odata.id": Json::string(uri) } }
   let replay = Client::from_inventory(
     Map([
@@ -19,13 +24,27 @@ async test "system memory domains retain readable members across pages without r
       (next, { "Members": [link(last)] }),
       (
         first,
-        {
-          "Id": "B",
-          "MemorySizeMiB": 65536,
-          "MemoryChunks": link(first + "/Chunks"),
-        },
+        { "Id": "B", "MemorySizeMiB": 65536, "MemoryChunks": link(chunks) },
       ),
       (last, { "Id": "A", "MemorySizeMiB": 0 }),
+      (
+        chunks,
+        {
+          "Members": [link(high), link(offline)],
+          "Members@odata.nextLink": Json::string(chunk_page),
+        },
+      ),
+      (chunk_page, { "Members": [link(low)] }),
+      (high, { "Id": "high", "MemoryChunkSizeMiB": 4096 }),
+      (
+        low,
+        {
+          "Id": "low",
+          "InterleaveSets": [
+            { "Memory": link(system + "/Memory/1"), "SizeMiB": 1024 },
+          ],
+        },
+      ),
     ]),
   )
   let seen = []
@@ -55,6 +74,21 @@ async test "system memory domains retain readable members across pages without r
   )
   assert_eq(seen, [catalog, next, first, missing, last])
   seen.clear()
+  let blocks = b.memory_chunks(client)
+  guard blocks.items is Value([h, l]) else {
+    fail("expected two readable chunks")
+  }
+  assert_eq([h.resource.uri, l.resource.uri], [high, low])
+  assert_true(h.size_mib is Value(4096L) && l.size_mib is Missing)
+  assert_true(
+    blocks.failures.length() == 1 &&
+    blocks.failures.get(offline) is Some(HttpStatus(404)),
+  )
+  assert_eq(seen, [chunks, chunk_page, high, offline, low])
+  seen.clear()
+  let none = a.memory_chunks(client)
+  assert_true(none.items is Null && none.failures.is_empty())
+  assert_true(seen.is_empty())
   let undeclared : Array[Json] = [
     { "Memory": link(system + "/Memory") },
     { "Memory": link(system + "/Memory"), "MemoryDomains": null },
@@ -78,4 +112,12 @@ test "memory domain capacity distinguishes omission and null" {
     parse_resource(uri, { "MemorySizeMiB": null }).memory_domain().memory_size_mib
     is Null,
   )
+}
+
+///|
+test "memory chunk capacity preserves explicit zero and null" {
+  let path = "/redfish/v1/Systems/host/Domains/B/Chunks/high"
+  let zero = parse_resource(path, { "MemoryChunkSizeMiB": 0 }).memory_chunk()
+  let null_size = parse_resource(path, { "MemoryChunkSizeMiB": null }).memory_chunk()
+  assert_true(zero.size_mib is Value(0L) && null_size.size_mib is Null)
 }

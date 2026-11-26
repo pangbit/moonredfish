@@ -25,3 +25,31 @@ pub async fn SystemInfo::memory_domains(
   let navigation = { ..client, default_query_options: [], }
   navigation.get_collection_objects(path, Resource::memory_domain)
 }
+
+///|
+/// A memory chunk and the size it reports in MiB.
+pub struct MemoryChunk {
+  resource : Resource
+  size_mib : Field[Int64]
+}
+
+///|
+pub fn Resource::memory_chunk(
+  self : Resource,
+) -> MemoryChunk raise RedfishError {
+  {
+    resource: self,
+    size_mib: read_field(self.json, "MemoryChunkSizeMiB", model_integer),
+  }
+}
+
+///|
+/// Reads this domain's declared MemoryChunks collection, retaining per-URI failures.
+pub async fn MemoryDomain::memory_chunks(
+  self : MemoryDomain,
+  client : Client,
+) -> TypedCollection[MemoryChunk] {
+  let path = self.resource.link("MemoryChunks").unwrap_or("")
+  let navigation = { ..client, default_query_options: [], }
+  navigation.get_collection_objects(path, Resource::memory_chunk)
+}

@@ -721,6 +721,22 @@ moon test memory_domain_wbtest.mbt --frozen --target native --deny-warn
 (cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestSystemMemoryDomains$' .)
 ```
 
+## Memory chunks declared by a domain
+
+In the [saved inventory](../../tools/fixtures/system-memory-domains.json), domain B
+advertises a two-page `MemoryChunks` collection. Both SDKs retain `high` and
+`low` in order and record a 404 for `offline`. Only `high` reports
+`MemoryChunkSizeMiB` (4096). The 1024 MiB in an interleave entry on `low`
+belongs to that entry. The chunk size stays unreported, and its linked DIMM
+receives no request. Domain A omits the collection and causes no target reads.
+[GoFish MemoryDomain.MemoryChunks](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/memorydomain.go#L140-L146)
+· [GoFish MemoryChunkSizeMiB](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/memorychunks.go#L79-L80)
+
+```sh
+moon test memory_domain_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^Test(SystemMemoryDomains|DomainMemoryChunks)$' .)
+```
+
 ## Processors declared by a DIMM
 
 GoFish v0.27.0 decodes `Memory.Links.Processors` and reads each declared URI as

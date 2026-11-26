@@ -37,6 +37,24 @@
       "MemorySizeMiB": 65536,
       "MemoryChunks": {"@odata.id": "/redfish/v1/Systems/host/Domains/B/Chunks"}
     },
+    "/redfish/v1/Systems/host/Domains/B/Chunks": {
+      "Members": [{"@odata.id": "/redfish/v1/Systems/host/Domains/B/Chunks/high"}, {"@odata.id": "/redfish/v1/Systems/host/Domains/B/Chunks/offline"}],
+      "Members@odata.nextLink": "/redfish/v1/Systems/host/Domains/B/Chunks?cursor=more"
+    },
+    "/redfish/v1/Systems/host/Domains/B/Chunks?cursor=more": {
+      "Members": [{"@odata.id": "/redfish/v1/Systems/host/Domains/B/Chunks/low"}]
+    },
+    "/redfish/v1/Systems/host/Domains/B/Chunks/high": {
+      "Id": "high",
+      "MemoryChunkSizeMiB": 4096
+    },
+    "/redfish/v1/Systems/host/Domains/B/Chunks/low": {
+      "Id": "low",
+      "InterleaveSets": [{
+        "Memory": {"@odata.id": "/redfish/v1/Systems/host/Memory/1"},
+        "SizeMiB": 1024
+      }]
+    },
     "/redfish/v1/Systems/host/Domains/A": {
       "Id": "A",
       "Name": "Spare memory",

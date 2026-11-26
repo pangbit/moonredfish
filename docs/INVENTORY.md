@@ -2276,6 +2276,11 @@ and its own `memory_size_mib`. The method preserves page and member order and
 returns failures by URI. System DIMMs and child memory chunks are outside this
 read. [Memory domain comparison](gofish/PUBLIC-EVIDENCE.md#system-memory-domains)
 
+To inspect one domain's chunks, call `domain.memory_chunks(client)`. Read
+`chunk.size_mib` for the chunk's reported `MemoryChunkSizeMiB` and
+`result.failures` for member errors. A domain total or an interleave set size
+cannot supply a missing chunk size. [Chunk comparison](gofish/PUBLIC-EVIDENCE.md#memory-chunks-declared-by-a-domain)
+
 For an individual DIMM, `dimm.processor_uris()` returns its declared
 `Links.Processors` in order and distinguishes omission, null and an empty array.
 `dimm.processors(client)` reads those processors one hop. Inspect `items` for

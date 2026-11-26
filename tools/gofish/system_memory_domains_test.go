@@ -46,3 +46,39 @@ func TestSystemMemoryDomains(t *testing.T) {
 		t.Fatalf("requests = %v, want %v", f.calls, want)
 	}
 }
+
+func TestDomainMemoryChunks(t *testing.T) {
+	const domains = "/redfish/v1/Systems/host/Domains"
+	const page = domains + "/B/Chunks"
+	const missing = page + "/offline"
+	f := savedComputeFixture(t, "system-memory-domains")
+	f.routes[missing] = driveVolumeReply(http.StatusNotFound, "{}")
+	b, err := schemas.GetMemoryDomain(f, domains+"/B")
+	if err != nil {
+		t.Fatal(err)
+	}
+	chunks, err := b.MemoryChunks()
+	var partial *schemas.CollectionError
+	if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[missing]) != http.StatusNotFound {
+		t.Fatalf("expected one 404 at %s, got %v", missing, err)
+	}
+	if len(chunks) != 2 || chunks[0].ID != "high" || chunks[1].ID != "low" {
+		t.Fatalf("unexpected chunk identities or order: %v", chunks)
+	}
+	if chunks[0].MemoryChunkSizeMiB == nil || *chunks[0].MemoryChunkSizeMiB != 4096 || chunks[1].MemoryChunkSizeMiB != nil {
+		t.Fatal("expected 4096 MiB for high and an unreported size for low")
+	}
+	a, err := schemas.GetMemoryDomain(f, domains+"/A")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if extra, err := a.MemoryChunks(); extra != nil || err != nil {
+		t.Fatalf("domain without a collection returned %v, %v", extra, err)
+	}
+	want := []string{domains + "/B", page, page + "?cursor=more", page + "/high", missing, page + "/low", domains + "/A"}
+	slices.Sort(want)
+	slices.Sort(f.calls)
+	if !slices.Equal(f.calls, want) {
+		t.Fatalf("requests = %v, want %v", f.calls, want)
+	}
+}
