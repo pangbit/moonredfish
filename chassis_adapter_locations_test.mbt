@@ -117,7 +117,7 @@ test "chassis mechanical specifications preserve independent values and units" {
   let physical = @moonredfish.parse_resource(uri, {
     "ChassisType": "RackMount",
     "HeightMm": 65.75, "WidthMm": 438.25, "DepthMm": 610.5, "WeightKg": 17.125,
-    "RackMountDepthMm": 750, "RackMountCapacityUnits": 42,
+    "RackMountDepthMm": 750,
   }).chassis_info().dimensions()
   assert_true(physical.height_mm is Value(65.75))
   assert_true(physical.width_mm is Value(438.25))
@@ -131,4 +131,34 @@ test "chassis mechanical specifications preserve independent values and units" {
   assert_true(rack_height.height_rack_units is Value(1.5))
   assert_true(rack_height.height_mm is Missing && rack_height.depth_mm is Missing)
   assert_true(rack_height.width_mm is Value(0.0) && rack_height.weight_kg is Null)
+}
+
+///|
+test "rack mounting space and equipment dimensions are independently reported" {
+  let uri = "/redfish/v1/Chassis/rack"
+  let rack = @moonredfish.parse_resource(uri, {
+    "ChassisType": "Rack", "DepthMm": 1100, "WidthMm": 740,
+    "RackMountCapacityUnits": 42.5, "RackMountDepthMm": 884.5,
+    "RackMountWidth": "EIA_310_Telco", "RackUnits": "EIA_310",
+  }).chassis_info()
+  let mount = rack.rack_mount()
+  assert_true(mount.capacity_units is Value(42.5) && mount.depth_mm is Value(884.5))
+  assert_true(mount.width_type is Value("EIA_310_Telco") && mount.rack_units is Value("EIA_310"))
+  assert_true(rack.dimensions().depth_mm is Value(1100.0))
+  assert_true(rack.dimensions().height_rack_units is Missing)
+
+  let partial = @moonredfish.parse_resource(uri, {
+    "ChassisType": "Rack", "DepthMm": 1100,
+    "RackMountCapacityUnits": 0, "RackMountDepthMm": null,
+    "RackMountWidth": "FutureWidth", "RackUnits": "FutureUnits",
+  }).chassis_info().rack_mount()
+  assert_true(partial.capacity_units is Value(0.0) && partial.depth_mm is Null)
+  assert_true(partial.width_type is Value("FutureWidth") && partial.rack_units is Value("FutureUnits"))
+
+  let sled = @moonredfish.parse_resource("/redfish/v1/Chassis/sled-demo", {
+    "ChassisType": "RackMount", "HeightRackUnits": 1.5, "DepthMm": 610.5,
+    "RackUnits": "OpenU",
+  }).chassis_info().rack_mount()
+  assert_true(sled.capacity_units is Missing && sled.depth_mm is Missing)
+  assert_true(sled.width_type is Missing && sled.rack_units is Value("OpenU"))
 }

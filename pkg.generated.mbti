@@ -713,7 +713,15 @@ pub fn ChassisInfo::power_outlet_uris(Self) -> Field[Array[String]] raise Redfis
 pub async fn ChassisInfo::power_outlets(Self, Client) -> TypedCollection[Outlet]
 pub async fn ChassisInfo::power_supplies(Self, Client) -> TypedCollection[PowerSupply]
 pub fn ChassisInfo::power_supply_uris(Self) -> Field[Array[String]] raise RedfishError
+pub fn ChassisInfo::rack_mount(Self) -> ChassisRackMount raise RedfishError
 pub async fn ChassisInfo::sensors(Self, Client) -> TypedCollection[Sensor]
+
+pub struct ChassisRackMount {
+  capacity_units : Field[Double]
+  depth_mm : Field[Double]
+  width_type : Field[String]
+  rack_units : Field[String]
+}
 
 pub struct Circuit {
   resource : Resource

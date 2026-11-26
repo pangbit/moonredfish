@@ -630,12 +630,20 @@ fn print_equipment_location(report : @moonredfish.Field[@moonredfish.EquipmentLo
 async fn offline_chassis_dimensions(path : String, uri : String) -> Unit {
   let archive = @snapshot_archive.load(path, "chassis dimensions")
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())
-  let dims = client.get(uri).chassis_info().dimensions()
+  let chassis = client.get(uri).chassis_info()
+  let dims = chassis.dimensions()
   println("height (mm)=\{field_text(dims.height_mm)}")
   println("width (mm)=\{field_text(dims.width_mm)}")
   println("depth (mm)=\{field_text(dims.depth_mm)}")
   println("weight (kg)=\{field_text(dims.weight_kg)}")
   println("height (reported rack units)=\{field_text(dims.height_rack_units)}")
+  if chassis.chassis_type is Value("Rack") {
+    let mount = chassis.rack_mount()
+    println("mounting capacity (rack units)=\{field_text(mount.capacity_units)}")
+    println("usable mounting depth (mm)=\{field_text(mount.depth_mm)}")
+    println("mounting width type=\{quoted_field_text(mount.width_type)}")
+    println("rack unit type=\{quoted_field_text(mount.rack_units)}")
+  }
 }
 
 ///|

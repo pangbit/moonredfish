@@ -269,7 +269,11 @@
     "/redfish/v1/Chassis/rack": {
       "Status": { "Health": "OK" },
       "ThermalSubsystem": { "@odata.id": "/redfish/v1/Chassis/rack/ThermalSubsystem" },
-      "Id": "rack",
+      "@odata.type": "#Chassis.v1_28_0.Chassis", "@odata.id": "/redfish/v1/Chassis/rack",
+      "Id": "rack", "Name": "Synthetic equipment rack", "ChassisType": "Rack",
+      "WidthMm": 740, "DepthMm": 1100,
+      "RackMountCapacityUnits": 42.5, "RackMountDepthMm": 884.5,
+      "RackMountWidth": "EIA_310_Telco", "RackUnits": "EIA_310",
       "Location": {
         "PartLocation": { "ServiceLabel": "RACK-4" },
         "PartLocationContext": "Room 4"

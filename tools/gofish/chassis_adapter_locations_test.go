@@ -60,3 +60,22 @@ func TestSavedChassisDimensions(t *testing.T) {
 		t.Fatalf("unexpected reads: %v", f.calls)
 	}
 }
+
+func TestSavedRackMountSpace(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	rack, err := schemas.GetChassis(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rack.ChassisType != "Rack" ||
+		rack.RackMountCapacityUnits == nil || *rack.RackMountCapacityUnits != 42.5 ||
+		rack.RackMountDepthMm == nil || *rack.RackMountDepthMm != 884.5 ||
+		rack.RackMountWidth != schemas.EIA310TelcoRackMountWidth || rack.RackUnits != schemas.EIA310RackUnits ||
+		rack.DepthMm == nil || *rack.DepthMm != 1100 || rack.HeightRackUnits != nil {
+		t.Fatal("mounting space or external dimensions differ from the saved rack")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}

@@ -71,6 +71,15 @@ pub struct ChassisDimensions {
 }
 
 ///|
+/// Mounting space and unit conventions reported by the chassis.
+pub struct ChassisRackMount {
+  capacity_units : Field[Double]
+  depth_mm : Field[Double]
+  width_type : Field[String]
+  rack_units : Field[String]
+}
+
+///|
 /// Common Manager inventory fields, including BMC firmware when reported.
 pub struct ManagerInfo {
   resource : Resource
@@ -438,6 +447,18 @@ pub fn ChassisInfo::dimensions(self : ChassisInfo) -> ChassisDimensions raise Re
     depth_mm: read_field(json, "DepthMm", number_value),
     weight_kg: read_field(json, "WeightKg", number_value),
     height_rack_units: read_field(json, "HeightRackUnits", number_value),
+  }
+}
+
+///|
+/// Reads the saved mounting specifications. RackMountCapacityUnits is defined for Rack chassis.
+pub fn ChassisInfo::rack_mount(self : ChassisInfo) -> ChassisRackMount raise RedfishError {
+  let json = self.resource.json
+  {
+    capacity_units: read_field(json, "RackMountCapacityUnits", number_value),
+    depth_mm: read_field(json, "RackMountDepthMm", number_value),
+    width_type: read_field(json, "RackMountWidth", string_value),
+    rack_units: read_field(json, "RackUnits", string_value),
   }
 }
 

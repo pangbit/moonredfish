@@ -849,9 +849,15 @@ five values from the chassis itself. GoFish uses optional floating-point
 fields. MoonRedfish distinguishes an omitted value, an explicit null and
 a reported zero. [DMTF Chassis v1.28.0](https://redfish.dmtf.org/schemas/v1/Chassis.v1_28_0.json)
 
+In the same archive the rack reports 42.5 usable rack units, 884.5 mm of
+mounting depth, `EIA_310_Telco` mounting width and `EIA_310` rack units.
+Its 1100 mm external depth and the sled's 1.5-unit height are independent
+measurements. The GoFish comparison reads only the rack. MoonRedfish retains
+unknown conventions and distinguishes omitted, null and zero values.
+
 ```sh
 moon test chassis_adapter_locations_test.mbt --frozen --target native --deny-warn
-(cd tools/gofish && GOPROXY=off go test -run '^Test(ReportedChassisAndAdapterLocations|SavedChassisDimensions)$' -count=1 .)
+(cd tools/gofish && GOPROXY=off go test -run '^Test(ReportedChassisAndAdapterLocations|SavedChassisDimensions|SavedRackMountSpace)$' -count=1 .)
 ```
 
 ## System memory domains

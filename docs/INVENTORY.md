@@ -492,6 +492,12 @@ moon run examples/hardware --frozen --target native -- --chassis-dimensions-arch
   tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/sled-demo
 ```
 
+Select `/redfish/v1/Chassis/rack` in the same command to display the rack's
+mounting specifications. `ChassisInfo::rack_mount()` reads its reported
+capacity (42.5 rack units), usable depth (884.5 mm), width convention
+(`EIA_310_Telco`) and rack-unit convention (`EIA_310`). The enclosure itself
+is 1100 mm deep. `RackMountCapacityUnits` is defined for `ChassisType: Rack`.
+
 Use `dimm.location()` or `processor.location()` to read the component's reported
 `Location.PartLocation.ServiceLabel` and `Location.PartLocationContext`. Read
 `dimm.device_locator` or `processor.socket` separately when you need the
