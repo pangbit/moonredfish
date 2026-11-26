@@ -130,6 +130,22 @@
     },
     "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2/Telemetry/sample": {
       "Id": "sample",
+      "@odata.type": "#PowerSupplyMetrics.v1_2_0.PowerSupplyMetrics",
+      "InputCurrentAmps": { "Reading": 11.25 },
+      "InputVoltage": { "Reading": 235 },
+      "PolyPhaseCurrentAmps": {
+        "Line3": { "Reading": null },
+        "Line1": { "Reading": 0, "DataSourceUri": "/redfish/v1/Chassis/rack/Sensors/input-l1" },
+        "Line2": null
+      },
+      "PolyPhaseVoltage": {
+        "Line3ToNeutral": { "Reading": 232 },
+        "Line2ToNeutral": {},
+        "Line1ToNeutral": { "Reading": 231.5, "DataSourceUri": null },
+        "Line3ToLine1": { "Reading": 401.75 },
+        "Line1ToLine2": { "Reading": 400.25 },
+        "Line2ToLine3": { "Reading": 399.5 }
+      },
       "OutputPowerWatts": { "Reading": 62.75 },
       "RailCurrentAmps": [null, { "Reading": 0 }],
       "RailPowerWatts": [{ "Reading": null }, { "Reading": 8.5 }, { "Reading": 19.25 }, { "Reading": 1.75 }],

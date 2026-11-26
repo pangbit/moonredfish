@@ -443,12 +443,14 @@ reads a known metrics URI directly. Input and output power (W) remain distinct
 from the supply's rated capacity and the chassis's total power. The metrics
 resource has its own status. Fan and rail arrays retain service order, and each
 reported count is independent of the array length. The single fan reading and
-fan array are not combined. Polyphase fields and other excerpt details are
-available in the original JSON. No sensor excerpt URI is followed.
+fan array are not combined. `metrics.polyphase_current_amps()` returns the named input
+conductors. `metrics.polyphase_voltage_volts()` returns the named conductor pairs.
+Each excerpt retains its reading and its declared sensor URI. The archive reader never
+follows that URI. Polyphase power and energy remain available in the original JSON.
 
 `supply.metrics(client)` 读取现代电源单元显式声明的指标，传统内嵌电源不会额外发起请求。
 额定功率、实测输入/输出功率、整机功率分别保留，指标的健康状态不覆盖电源本身的健康状态。
-风扇与输出电源轨按响应顺序列出，计数不由数组长度推断。多相读数仍保留于原始 JSON。
+风扇与输出电源轨按响应顺序列出，计数不由数组长度推断。输入多相电流按导体、电压按导体对分别读取，保留各自的单位、零值、显式 null 和未报告状态。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#power-supply-measurements)
 
 Follow the power subsystem's advertised `Batteries` collection with
@@ -2239,6 +2241,10 @@ moon run examples/hardware --frozen --target native -- --coolant-archive \
   tools/fixtures/power-cooling-locations.json \
   /redfish/v1/ThermalEquipment/CoolingLoops/L1 /redfish/v1/ThermalEquipment/CDUs/U1 \
   /redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/B
+
+# Read the selected supply's reported input current and voltage by conductor
+moon run examples/hardware --frozen --target native -- --power-input-archive \
+  tools/fixtures/power-cooling-locations.json phases /redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2
 
 # Compare output rails with the selected supply's saved Metrics record
 moon run examples/hardware --frozen --target native -- --power-rails-archive \

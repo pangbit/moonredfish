@@ -668,6 +668,17 @@ moon test power_supply_inventory_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestStandaloneSupplyLineProperties$' .
 ```
 
+## Power supply input phase readings
+
+PowerSupplyMetrics v1.2.0 introduces four input current excerpts in amperes and six input voltage excerpts in volts. The voltage keys identify both conductors. GoFish v0.27.0 uses `CurrentSensors` and `VoltageSensors` for these groups. Its value structs collapse missing and null excerpts. MoonRedfish preserves both states, an excerpt without a reading, a null reading, and a reported zero. A `DataSourceUri` is available as recorded text. [DMTF PowerSupplyMetrics v1.2.0](https://redfish.dmtf.org/schemas/v1/PowerSupplyMetrics.v1_2_0.json)
+
+The saved PSU reports 0 A on Line1, 400.25 V between Line1 and Line2, and 231.5 V between Line1 and Neutral. The fixture puts the keys in a different order from the display. GoFish reads only the selected supply and its declared metrics record.
+
+```sh
+moon test power_supply_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerSupplyInputPhases$' .
+```
+
 ## Power supply output rail indices
 
 A standalone supply declares each output rail's nominal voltage and physical context. Producers order the rails by ascending nominal voltage. The associated current, power and voltage excerpts use those same array positions. The reader preserves the order in the archive, including unavailable slots and unmatched tails. [PowerSupply v1.6.0](https://redfish.dmtf.org/schemas/v1/PowerSupply.v1_6_0.json) · [PowerSupplyMetrics v1.1.2](https://redfish.dmtf.org/schemas/v1/PowerSupplyMetrics.v1_1_2.json)
@@ -1291,7 +1302,7 @@ reported metrics health and other selected electrical readings. The declared
 source sensor is not fetched. MoonRedfish also tests legacy supplies, absent/null
 links, exact preservation of zero and one-time expanded reads. The packaged
 example reports a separate metrics 404 for another otherwise readable supply.
-Polyphase measurements remain raw; no reset or control is implemented.
+Input phase current and voltage now have [named accessors](#power-supply-input-phase-readings). Polyphase power and energy remain available in the raw metrics record.
 [GoFish v0.27.0 PowerSupplyUnit.Metrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powersupply.go#L300-L303)
 
 ```sh

@@ -40,6 +40,45 @@ func TestPowerSupplyOutputRailIndices(t *testing.T) {
 	}
 }
 
+func TestPowerSupplyInputPhases(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	supply, err := schemas.GetPowerSupplyUnit(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, err := supply.Metrics()
+	if err != nil || m == nil {
+		t.Fatalf("declared metrics: %v", err)
+	}
+	c, v := m.PolyPhaseCurrentAmps, m.PolyPhaseVoltage
+	for _, tc := range []struct {
+		key  string
+		got  *float64
+		want float64
+	}{
+		{"Line1", c.Line1.Reading, 0},
+		{"Line1ToLine2", v.Line1ToLine2.Reading, 400.25},
+		{"Line1ToNeutral", v.Line1ToNeutral.Reading, 231.5},
+		{"Line2ToLine3", v.Line2ToLine3.Reading, 399.5},
+		{"Line3ToLine1", v.Line3ToLine1.Reading, 401.75},
+		{"Line3ToNeutral", v.Line3ToNeutral.Reading, 232},
+		{"InputCurrentAmps", m.InputCurrentAmps.Reading, 11.25},
+		{"InputVoltage", m.InputVoltage.Reading, 235},
+	} {
+		if tc.got == nil || *tc.got != tc.want {
+			t.Errorf("%s: expected %g", tc.key, tc.want)
+		}
+	}
+	if c.Line1.DataSourceURI != "/redfish/v1/Chassis/rack/Sensors/input-l1" ||
+		c.Line2.Reading != nil || c.Line3.Reading != nil || c.Neutral.Reading != nil || v.Line2ToNeutral.Reading != nil {
+		t.Error("unexpected saved phase source or unreported reading")
+	}
+	if !slices.Equal(f.calls, []string{uri, uri + "/Telemetry/sample"}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestPowerSupplyMetricsInventory(t *testing.T) {
 	const supply = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/B"
 	const metrics = supply + "/Telemetry/live"

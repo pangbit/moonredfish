@@ -1568,6 +1568,11 @@
       "summary": "PUBLIC-EVIDENCE.md#standalone-power-supply-line-properties",
       "review": "../INVENTORY.md",
       "scope": "Standalone supply line input status and nominal single-line output category"
+    },
+    "readonly-310": {
+      "summary": "PUBLIC-EVIDENCE.md#power-supply-input-phase-readings",
+      "review": "../INVENTORY.md",
+      "scope": "Saved PSU input current by conductor and voltage by conductor pair"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1593,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9236,
-      "P": 2344
+      "U": 9222,
+      "P": 2358
     }
   },
   "files": [
@@ -3823,11 +3828,11 @@
       {"kind": "field", "name": "Circuit.Voltage", "signature": "SensorVoltageExcerpt", "line": 470, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Circuit::measurements().voltage_volts", "evidence": "readonly-128"},
       {"kind": "field", "name": "Circuit.VoltageType", "signature": "VoltageType", "line": 472, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "CircuitType", "signature": "string", "line": 25, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "CurrentSensors", "signature": "struct", "line": 647, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CurrentSensors.Line1", "signature": "SensorCurrentExcerpt", "line": 653, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CurrentSensors.Line2", "signature": "SensorCurrentExcerpt", "line": 659, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CurrentSensors.Line3", "signature": "SensorCurrentExcerpt", "line": 665, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CurrentSensors.Neutral", "signature": "SensorCurrentExcerpt", "line": 671, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "CurrentSensors", "signature": "struct", "line": 647, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PolyphaseCurrentReadings", "evidence": "readonly-310"},
+      {"kind": "field", "name": "CurrentSensors.Line1", "signature": "SensorCurrentExcerpt", "line": 653, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PolyphaseCurrentReadings.line1", "evidence": "readonly-310"},
+      {"kind": "field", "name": "CurrentSensors.Line2", "signature": "SensorCurrentExcerpt", "line": 659, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PolyphaseCurrentReadings.line2", "evidence": "readonly-310"},
+      {"kind": "field", "name": "CurrentSensors.Line3", "signature": "SensorCurrentExcerpt", "line": 665, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PolyphaseCurrentReadings.line3", "evidence": "readonly-310"},
+      {"kind": "field", "name": "CurrentSensors.Neutral", "signature": "SensorCurrentExcerpt", "line": 671, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PolyphaseCurrentReadings.neutral", "evidence": "readonly-310"},
       {"kind": "const", "name": "DC12VNominalVoltageType", "signature": "NominalVoltageType = \"DC12V\"", "line": 124, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "DC16VNominalVoltageType", "signature": "NominalVoltageType = \"DC16V\"", "line": 121, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "DC18VNominalVoltageType", "signature": "NominalVoltageType = \"DC1_8V\"", "line": 136, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -3901,13 +3906,13 @@
       {"kind": "const", "name": "TrippedBreakerStates", "signature": "BreakerStates = \"Tripped\"", "line": 20, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "TwoPhase3WirePhaseWiringType", "signature": "PhaseWiringType = \"TwoPhase3Wire\"", "line": 147, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "TwoPhase4WirePhaseWiringType", "signature": "PhaseWiringType = \"TwoPhase4Wire\"", "line": 158, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "VoltageSensors", "signature": "struct", "line": 758, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "VoltageSensors.Line1ToLine2", "signature": "SensorVoltageExcerpt", "line": 764, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "VoltageSensors.Line1ToNeutral", "signature": "SensorVoltageExcerpt", "line": 770, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "VoltageSensors.Line2ToLine3", "signature": "SensorVoltageExcerpt", "line": 776, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "VoltageSensors.Line2ToNeutral", "signature": "SensorVoltageExcerpt", "line": 782, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "VoltageSensors.Line3ToLine1", "signature": "SensorVoltageExcerpt", "line": 788, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "VoltageSensors.Line3ToNeutral", "signature": "SensorVoltageExcerpt", "line": 794, "state": "U", "acceptance": "A-API,A-DATA"}
+      {"kind": "type", "name": "VoltageSensors", "signature": "struct", "line": 758, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PolyphaseVoltageReadings", "evidence": "readonly-310"},
+      {"kind": "field", "name": "VoltageSensors.Line1ToLine2", "signature": "SensorVoltageExcerpt", "line": 764, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PolyphaseVoltageReadings.line1_to_line2", "evidence": "readonly-310"},
+      {"kind": "field", "name": "VoltageSensors.Line1ToNeutral", "signature": "SensorVoltageExcerpt", "line": 770, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PolyphaseVoltageReadings.line1_to_neutral", "evidence": "readonly-310"},
+      {"kind": "field", "name": "VoltageSensors.Line2ToLine3", "signature": "SensorVoltageExcerpt", "line": 776, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PolyphaseVoltageReadings.line2_to_line3", "evidence": "readonly-310"},
+      {"kind": "field", "name": "VoltageSensors.Line2ToNeutral", "signature": "SensorVoltageExcerpt", "line": 782, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PolyphaseVoltageReadings.line2_to_neutral", "evidence": "readonly-310"},
+      {"kind": "field", "name": "VoltageSensors.Line3ToLine1", "signature": "SensorVoltageExcerpt", "line": 788, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PolyphaseVoltageReadings.line3_to_line1", "evidence": "readonly-310"},
+      {"kind": "field", "name": "VoltageSensors.Line3ToNeutral", "signature": "SensorVoltageExcerpt", "line": 794, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PolyphaseVoltageReadings.line3_to_neutral", "evidence": "readonly-310"}
     ]},
     {"path": "schemas/classofservice.go", "package": "schemas", "sha256": "0a04e0b9e2934118dcebea6947a197952777c4668a7ccd9b9c85b08d0fab446a", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/ClassOfService.v1_2_0.json", "phase": "P3", "track": "Swordfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*ClassOfService.DataProtectionLinesOfService", "signature": "func() ([]*DataProtectionLineOfService, error)", "line": 130, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -9982,10 +9987,10 @@
       {"kind": "field", "name": "PowerSupplyMetrics.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 63, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerSupplyMetrics.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 67, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerSupplyMetrics.OutputPowerWatts", "signature": "SensorPowerExcerpt", "line": 72, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics.output_power_watts (selected excerpt)", "evidence": "readonly-79"},
-      {"kind": "field", "name": "PowerSupplyMetrics.PolyPhaseCurrentAmps", "signature": "CurrentSensors", "line": 77, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "PowerSupplyMetrics.PolyPhaseCurrentAmps", "signature": "CurrentSensors", "line": 77, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics::polyphase_current_amps", "evidence": "readonly-310"},
       {"kind": "field", "name": "PowerSupplyMetrics.PolyPhaseEnergykWh", "signature": "EnergySensors", "line": 82, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PowerSupplyMetrics.PolyPhasePowerWatts", "signature": "PowerSensors", "line": 87, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerSupplyMetrics.PolyPhaseVoltage", "signature": "VoltageSensors", "line": 92, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "PowerSupplyMetrics.PolyPhaseVoltage", "signature": "VoltageSensors", "line": 92, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics::polyphase_voltage_volts", "evidence": "readonly-310"},
       {"kind": "field", "name": "PowerSupplyMetrics.RailCurrentAmps", "signature": "[]SensorCurrentExcerpt", "line": 99, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics.rail_current_amps (selected excerpts)", "evidence": "readonly-79"},
       {"kind": "field", "name": "PowerSupplyMetrics.RailCurrentAmpsCount", "signature": "int `json:\"RailCurrentAmps@odata.count\"`", "line": 101, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics.rail_current_count", "evidence": "readonly-79"},
       {"kind": "field", "name": "PowerSupplyMetrics.RailPowerWatts", "signature": "[]SensorPowerExcerpt", "line": 108, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupplyMetrics.rail_power_watts (selected excerpts)", "evidence": "readonly-79"},

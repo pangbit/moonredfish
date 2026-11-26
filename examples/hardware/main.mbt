@@ -192,6 +192,59 @@ async fn offline_power_rails(path : String, uri : String) -> Unit {
 }
 
 ///|
+fn print_input_phase(
+  key : String,
+  unit : String,
+  field : @moonredfish.Field[@moonredfish.SensorReading],
+) -> Unit raise @moonredfish.RedfishError {
+  let source = match field {
+    Value(excerpt) => " | DataSourceUri=" + quoted_field_text(excerpt.data_source_uri())
+    _ => ""
+  }
+  println("  \{key} (\{unit})=\{sensor_reading_text(field)}\{source}")
+}
+
+///|
+async fn print_supply_input_phases(
+  supply : @moonredfish.PowerSupply,
+  client : @moonredfish.Client,
+) -> Unit {
+  let metrics = try supply.metrics(client) catch {
+    @moonredfish.HttpStatus(404) => { println("Metrics=not captured"); return }
+    err => raise err
+  } noraise {
+    Missing => { println("Metrics=missing"); return }
+    Null => { println("Metrics=null"); return }
+    Value(report) => report
+  }
+  println("Metrics=\{metrics.resource.uri}")
+  match metrics.polyphase_current_amps() {
+    Missing => println("PolyPhaseCurrentAmps=missing")
+    Null => println("PolyPhaseCurrentAmps=null")
+    Value(phases) => {
+      println("PolyPhaseCurrentAmps")
+      print_input_phase("Line1", "A", phases.line1)
+      print_input_phase("Line2", "A", phases.line2)
+      print_input_phase("Line3", "A", phases.line3)
+      print_input_phase("Neutral", "A", phases.neutral)
+    }
+  }
+  match metrics.polyphase_voltage_volts() {
+    Missing => println("PolyPhaseVoltage=missing")
+    Null => println("PolyPhaseVoltage=null")
+    Value(phases) => {
+      println("PolyPhaseVoltage")
+      print_input_phase("Line1ToLine2", "V", phases.line1_to_line2)
+      print_input_phase("Line1ToNeutral", "V", phases.line1_to_neutral)
+      print_input_phase("Line2ToLine3", "V", phases.line2_to_line3)
+      print_input_phase("Line2ToNeutral", "V", phases.line2_to_neutral)
+      print_input_phase("Line3ToLine1", "V", phases.line3_to_line1)
+      print_input_phase("Line3ToNeutral", "V", phases.line3_to_neutral)
+    }
+  }
+}
+
+///|
 async fn offline_power_input(path : String, form : String, uri : String) -> Unit {
   let archive = @snapshot_archive.load(path, "power supply input")
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())
@@ -236,7 +289,8 @@ async fn offline_power_input(path : String, form : String, uri : String) -> Unit
         "load (%)=\{field_text(row.load_percent)} | rated efficiency (%)=\{field_text(row.efficiency_percent)}",
       )
     }
-    _ => fail("expected legacy or modern for the saved power supply input")
+    "phases" => print_supply_input_phases(client.get(uri).power_supply(), client)
+    _ => fail("expected legacy, modern or phases for the saved power supply input")
   }
 }
 
@@ -539,7 +593,7 @@ async fn main {
   }
   if args.length() >= 2 && args[1] == "--power-input-archive" {
     guard args is [_, _, path, form, uri] else {
-      fail("usage: hardware --power-input-archive ARCHIVE legacy|modern URI")
+      fail("usage: hardware --power-input-archive ARCHIVE legacy|modern|phases URI")
     }
     offline_power_input(path, form, uri)
     return
@@ -598,7 +652,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")

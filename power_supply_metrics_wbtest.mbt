@@ -193,6 +193,34 @@ test "output rail descriptions and excerpt arrays retain every reported position
 }
 
 ///|
+test "PSU input phase readings preserve group, conductor and excerpt availability" {
+  let uri = "/redfish/v1/Chassis/demo/PowerSubsystem/PowerSupplies/A/Metrics"
+  let metrics = parse_resource(uri, {
+    "PolyPhaseCurrentAmps": {
+      "Neutral": { "Reading": 0, "DataSourceUri": "/redfish/v1/Chassis/demo/Sensors/N" },
+      "Line2": null,
+      "Line3": { "Reading": null },
+    },
+    "PolyPhaseVoltage": { "Line1ToNeutral": {}, "Line1ToLine2": { "Reading": 400.25 } },
+  }).power_supply_metrics()
+  guard metrics.polyphase_current_amps() is Value(current) &&
+    metrics.polyphase_voltage_volts() is Value(voltage) else { fail("expected both input groups") }
+  guard current.neutral is Value(neutral) && current.line3 is Value(line3) &&
+    voltage.line1_to_neutral is Value(to_neutral) && voltage.line1_to_line2 is Value(to_line2) else {
+    fail("expected the named excerpts")
+  }
+  assert_true(current.line1 is Missing && current.line2 is Null && line3.reading is Null)
+  assert_true(neutral.reading is Value(0.0))
+  assert_true(neutral.data_source_uri() is Value("/redfish/v1/Chassis/demo/Sensors/N"))
+  assert_true(to_neutral.reading is Missing && to_line2.reading is Value(400.25))
+  let ordinary = parse_resource(uri, { "InputVoltage": { "Reading": 234 } }).power_supply_metrics()
+  assert_true(ordinary.polyphase_current_amps() is Missing && ordinary.polyphase_voltage_volts() is Missing)
+  let empty = parse_resource(uri, { "PolyPhaseCurrentAmps": {}, "PolyPhaseVoltage": null }).power_supply_metrics()
+  guard empty.polyphase_current_amps() is Value(declared) else { fail("expected empty group") }
+  assert_true(declared.line1 is Missing && declared.neutral is Missing && empty.polyphase_voltage_volts() is Null)
+}
+
+///|
 test "power supply metrics reject invalid counts and selected excerpt types" {
   let uri = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/B/Metrics"
   let invalid : Array[Json] = [

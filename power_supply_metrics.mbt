@@ -50,7 +50,53 @@ pub struct PowerSupplyMetrics {
 }
 
 ///|
-/// Reads individual supply measurements; polyphase excerpts remain in the resource JSON.
+/// Input current in amperes by conductor at one power supply.
+pub struct PolyphaseCurrentReadings {
+  line1 : Field[SensorReading]
+  line2 : Field[SensorReading]
+  line3 : Field[SensorReading]
+  neutral : Field[SensorReading]
+}
+
+///|
+pub fn PowerSupplyMetrics::polyphase_current_amps(
+  self : PowerSupplyMetrics,
+) -> Field[PolyphaseCurrentReadings] raise RedfishError {
+  read_field(self.resource.json, "PolyPhaseCurrentAmps", phases => {
+    line1: read_field(phases, "Line1", parse_sensorreading),
+    line2: read_field(phases, "Line2", parse_sensorreading),
+    line3: read_field(phases, "Line3", parse_sensorreading),
+    neutral: read_field(phases, "Neutral", parse_sensorreading),
+  })
+}
+
+///|
+/// Input voltage in volts by the reported conductor pair at one power supply.
+pub struct PolyphaseVoltageReadings {
+  line1_to_line2 : Field[SensorReading]
+  line1_to_neutral : Field[SensorReading]
+  line2_to_line3 : Field[SensorReading]
+  line2_to_neutral : Field[SensorReading]
+  line3_to_line1 : Field[SensorReading]
+  line3_to_neutral : Field[SensorReading]
+}
+
+///|
+pub fn PowerSupplyMetrics::polyphase_voltage_volts(
+  self : PowerSupplyMetrics,
+) -> Field[PolyphaseVoltageReadings] raise RedfishError {
+  read_field(self.resource.json, "PolyPhaseVoltage", phases => {
+    line1_to_line2: read_field(phases, "Line1ToLine2", parse_sensorreading),
+    line1_to_neutral: read_field(phases, "Line1ToNeutral", parse_sensorreading),
+    line2_to_line3: read_field(phases, "Line2ToLine3", parse_sensorreading),
+    line2_to_neutral: read_field(phases, "Line2ToNeutral", parse_sensorreading),
+    line3_to_line1: read_field(phases, "Line3ToLine1", parse_sensorreading),
+    line3_to_neutral: read_field(phases, "Line3ToNeutral", parse_sensorreading),
+  })
+}
+
+///|
+/// Reads the saved measurements for this supply.
 pub fn Resource::power_supply_metrics(
   self : Resource,
 ) -> PowerSupplyMetrics raise RedfishError {

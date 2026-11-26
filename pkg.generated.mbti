@@ -2187,6 +2187,22 @@ pub struct Payload {
   target_uri : Field[String]
 }
 
+pub struct PolyphaseCurrentReadings {
+  line1 : Field[SensorReading]
+  line2 : Field[SensorReading]
+  line3 : Field[SensorReading]
+  neutral : Field[SensorReading]
+}
+
+pub struct PolyphaseVoltageReadings {
+  line1_to_line2 : Field[SensorReading]
+  line1_to_neutral : Field[SensorReading]
+  line2_to_line3 : Field[SensorReading]
+  line2_to_neutral : Field[SensorReading]
+  line3_to_line1 : Field[SensorReading]
+  line3_to_neutral : Field[SensorReading]
+}
+
 pub struct Port {
   resource : Resource
   link_status : Field[String]
@@ -2439,6 +2455,8 @@ pub struct PowerSupplyMetrics {
   temperature_celsius : Field[SensorReading]
   status : Field[Health]
 }
+pub fn PowerSupplyMetrics::polyphase_current_amps(Self) -> Field[PolyphaseCurrentReadings] raise RedfishError
+pub fn PowerSupplyMetrics::polyphase_voltage_volts(Self) -> Field[PolyphaseVoltageReadings] raise RedfishError
 
 pub struct PowerSupplyOutputRail {
   nominal_voltage : Field[Double]
