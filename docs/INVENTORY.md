@@ -2933,14 +2933,15 @@ or null link returns `Null` items without a request. A present link must have
 a valid `@odata.id`. The reader follows collection pages, uses inline ports
 directly and fetches linked members. Successful ports stay in service order.
 Inspect `failures` for member URIs or, if a page failed, the initial collection
-URI. The deprecated `NetworkPorts` collection is independent.
+URI. For older inventories, call `adapter.network_ports(client)` to read the separate `NetworkPorts` collection. Its `NetworkPort` records expose `PhysicalPortNumber` as text, `LinkStatus`, and `CurrentLinkSpeedMbps` as an integer. Call either reader explicitly. Each keeps readable members in order and identifies individual failed URIs.
 [DMTF NetworkAdapter v1.14.0](https://redfish.dmtf.org/schemas/v1/NetworkAdapter.v1_14_0.json)
 
 从 `client.network_adapters(chassis)` 取得网卡后，可调用 `adapter.ports(client)`
 读取顶层 `Ports` 集合。链接缺失或为 null 时，`items` 返回 `Null`，不发请求；
 已声明的链接须提供有效的 `@odata.id`。读取器跟随分页，直接使用内嵌端口，按链接获取
 其余成员。成功项保留服务顺序；`failures` 以失败成员的 URI 或分页失败时的集合起始
-URI 为键。旧 `NetworkPorts` 集合独立处理。
+URI 为键。旧版清单用 `adapter.network_ports(client)` 读取 `NetworkPorts` 集合。其 `NetworkPort` 记录保留物理端口号原文、链路状态和整数 Mbps。调用方分别选择新旧入口，两者各自保留可读成员顺序和失败 URI。
+[新旧端口合成对照](gofish/PUBLIC-EVIDENCE.md#separate-network-adapter-port-collections)
 
 The loopback test also starts at a chassis, reads its network adapters and
 ports, then follows the port's advertised Ethernet interface link. It checks

@@ -1488,6 +1488,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-network-adapter-identifiers",
       "review": "../INVENTORY.md",
       "scope": "Durable names and formats declared by individual network adapters"
+    },
+    "readonly-294": {
+      "summary": "PUBLIC-EVIDENCE.md#separate-network-adapter-port-collections",
+      "review": "../INVENTORY.md",
+      "scope": "Independent modern and legacy port collection reads, legacy physical port number, link status and current Mbps"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1513,8 +1518,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9332,
-      "P": 2248
+      "U": 9326,
+      "P": 2254
     }
   },
   "files": [
@@ -8160,8 +8165,8 @@
       {"kind": "method", "name": "*NetworkAdapter.EnvironmentMetrics", "signature": "func() (*EnvironmentMetrics, error)", "line": 240, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "NetworkAdapter.environment_metrics", "evidence": "readonly-152"},
       {"kind": "method", "name": "*NetworkAdapter.Metrics", "signature": "func() (*NetworkAdapterMetrics, error)", "line": 245, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "NetworkAdapter.metrics", "evidence": "readonly-145"},
       {"kind": "method", "name": "*NetworkAdapter.NetworkDeviceFunctions", "signature": "func() ([]*NetworkDeviceFunction, error)", "line": 250, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "NetworkAdapter.network_device_functions", "evidence": "readonly-146"},
-      {"kind": "method", "name": "*NetworkAdapter.NetworkPorts", "signature": "func() ([]*NetworkPort, error)", "line": 258, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*NetworkAdapter.Ports", "signature": "func() ([]*Port, error)", "line": 266, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*NetworkAdapter.NetworkPorts", "signature": "func() ([]*NetworkPort, error)", "line": 258, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "NetworkAdapter::network_ports", "evidence": "readonly-294"},
+      {"kind": "method", "name": "*NetworkAdapter.Ports", "signature": "func() ([]*Port, error)", "line": 266, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "NetworkAdapter::ports", "evidence": "readonly-294"},
       {"kind": "method", "name": "*NetworkAdapter.Processors", "signature": "func() ([]*Processor, error)", "line": 274, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "NetworkAdapter::processors", "evidence": "readonly-284"},
       {"kind": "method", "name": "*NetworkAdapter.Reset", "signature": "func(resetType ResetType) (*TaskMonitorInfo, error)", "line": 205, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*NetworkAdapter.ResetSettingsToDefault", "signature": "func() (*TaskMonitorInfo, error)", "line": 218, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -8463,7 +8468,7 @@
       {"kind": "field", "name": "NetworkInterface.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 37, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkInterface.Status", "signature": "Status", "line": 44, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
-    {"path": "schemas/networkport.go", "package": "schemas", "sha256": "e9ceaa61af6d43f731ef951cd862dfcae012c519d2c20ad251042c7ae1b4dad5", "schema": "http://redfish.dmtf.org/schemas/v1/NetworkPort.v1_4_3.json", "release": "2020.4", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
+    {"path": "schemas/networkport.go", "package": "schemas", "sha256": "e9ceaa61af6d43f731ef951cd862dfcae012c519d2c20ad251042c7ae1b4dad5", "schema": "http://redfish.dmtf.org/schemas/v1/NetworkPort.v1_4_3.json", "release": "2020.4", "phase": "P3", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*NetDevFuncMaxBWAlloc.NetworkDeviceFunction", "signature": "func(client Client) (*NetworkDeviceFunction, error)", "line": 238, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*NetDevFuncMaxBWAlloc.UnmarshalJSON", "signature": "func(b []byte) error", "line": 217, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*NetDevFuncMinBWAlloc.NetworkDeviceFunction", "signature": "func(client Client) (*NetworkDeviceFunction, error)", "line": 280, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
@@ -8481,17 +8486,17 @@
       {"kind": "field", "name": "NetDevFuncMaxBWAlloc.MaxBWAllocPercent", "signature": "*int `json:\",omitempty\"`", "line": 209, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "NetDevFuncMinBWAlloc", "signature": "struct", "line": 247, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetDevFuncMinBWAlloc.MinBWAllocPercent", "signature": "*int `json:\",omitempty\"`", "line": 251, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "NetworkPort", "signature": "struct", "line": 67, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "NetworkPort", "signature": "struct", "line": 67, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkPort (selected legacy port inventory)", "evidence": "readonly-294"},
       {"kind": "field", "name": "NetworkPort.ActiveLinkTechnology", "signature": "LinkNetworkTechnology", "line": 71, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkPort.AssociatedNetworkAddresses", "signature": "[]string", "line": 77, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkPort.CurrentLinkSpeedMbps", "signature": "*int `json:\",omitempty\"`", "line": 82, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NetworkPort.CurrentLinkSpeedMbps", "signature": "*int `json:\",omitempty\"`", "line": 82, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkPort.current_link_speed_mbps", "evidence": "readonly-294"},
       {"kind": "field", "name": "NetworkPort.EEEEnabled", "signature": "bool", "line": 85, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "embed", "name": "NetworkPort.Entity", "signature": "Entity", "line": 68, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "NetworkPort.FCFabricName", "signature": "string", "line": 89, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkPort.FCPortConnectionType", "signature": "NetworkPortConnectionType", "line": 93, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkPort.FlowControlConfiguration", "signature": "FlowControl", "line": 96, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkPort.FlowControlStatus", "signature": "FlowControl", "line": 99, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkPort.LinkStatus", "signature": "NetworkPortLinkStatus", "line": 102, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NetworkPort.LinkStatus", "signature": "NetworkPortLinkStatus", "line": 102, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkPort.link_status", "evidence": "readonly-294"},
       {"kind": "field", "name": "NetworkPort.MaxFrameSize", "signature": "*int `json:\",omitempty\"`", "line": 106, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkPort.NetDevFuncMaxBWAlloc", "signature": "[]NetDevFuncMaxBWAlloc", "line": 109, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkPort.NetDevFuncMinBWAlloc", "signature": "[]NetDevFuncMinBWAlloc", "line": 113, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -8499,7 +8504,7 @@
       {"kind": "field", "name": "NetworkPort.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 120, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkPort.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 122, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkPort.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 126, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkPort.PhysicalPortNumber", "signature": "string", "line": 130, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NetworkPort.PhysicalPortNumber", "signature": "string", "line": 130, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkPort.physical_port_number", "evidence": "readonly-294"},
       {"kind": "field", "name": "NetworkPort.PortMaximumMTU", "signature": "*int `json:\",omitempty\"`", "line": 133, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkPort.RawData", "signature": "[]byte", "line": 155, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkPort.SignalDetected", "signature": "bool", "line": 136, "state": "U", "acceptance": "A-API,A-DATA"},

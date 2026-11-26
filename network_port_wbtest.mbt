@@ -1,0 +1,119 @@
+///|
+async test "legacy network ports page independently and retain a missing member" {
+  let uri = "/redfish/v1/Chassis/shelf/NetworkAdapters/A"
+  let legacy = uri + "/LegacySockets"
+  let modern = uri + "/Ports"
+  let next = legacy + "?cursor=next"
+  let link = fn(path : String) -> Json { { "@odata.id": Json::string(path) } }
+  let snapshot = Client::from_inventory(
+    Map([
+      (
+        legacy,
+        {
+          "Members": [link(legacy + "/9"), link(legacy + "/missing")],
+          "Members@odata.nextLink": Json::string(next),
+        },
+      ),
+      (next, { "Members": [link(legacy + "/1")] }),
+      (
+        legacy + "/9",
+        {
+          "Id": "9",
+          "PhysicalPortNumber": "09",
+          "LinkStatus": "Down",
+          "CurrentLinkSpeedMbps": 0,
+        },
+      ),
+      (
+        legacy + "/1",
+        {
+          "Id": "1",
+          "PhysicalPortNumber": "01",
+          "LinkStatus": "Up",
+          "CurrentLinkSpeedMbps": 1000,
+        },
+      ),
+      (modern, { "Members": [link(modern + "/1")] }),
+      (
+        modern + "/1",
+        { "Id": "1", "LinkStatus": "LinkUp", "CurrentSpeedGbps": 2.5 },
+      ),
+    ]),
+  )
+  let reads : Array[String] = []
+  let client = {
+    ..snapshot,
+    resource_get: (c, path, headers, budget) => {
+      reads.push(path)
+      (snapshot.resource_get)(c, path, headers, budget)
+    },
+  }
+  let nic = parse_resource(uri, {
+    "NetworkPorts": link(legacy),
+    "Ports": link(modern),
+  }).network_adapter()
+  let result = nic.network_ports(client)
+  guard result.items is Value([a, b]) else {
+    fail("expected the two captured legacy ports")
+  }
+  assert_eq([a.resource.uri, b.resource.uri], [legacy + "/9", legacy + "/1"])
+  assert_eq([a.physical_port_number.value(), b.physical_port_number.value()], [
+    Some("09"),
+    Some("01"),
+  ])
+  assert_eq([a.link_status.value(), b.link_status.value()], [
+    Some("Down"),
+    Some("Up"),
+  ])
+  assert_eq(
+    [a.current_link_speed_mbps.value(), b.current_link_speed_mbps.value()],
+    [Some(0L), Some(1000L)],
+  )
+  assert_eq(result.failures.length(), 1)
+  assert_true(result.failures.get(legacy + "/missing") is Some(HttpStatus(404)))
+  let observed = reads.copy()
+  observed.sort_by(String::lexical_compare)
+  let expected = [
+    legacy,
+    next,
+    legacy + "/9",
+    legacy + "/1",
+    legacy + "/missing",
+  ]
+  expected.sort_by(String::lexical_compare)
+  assert_eq(observed, expected)
+  reads.clear()
+  let current = nic.ports(client)
+  guard current.items is Value([port]) && current.failures.is_empty() else {
+    fail("expected the modern port")
+  }
+  assert_eq(port.resource.uri, modern + "/1")
+  assert_true(
+    port.current_speed_gbps is Value(2.5) && port.link_status is Value("LinkUp"),
+  )
+  assert_eq(reads, [modern, modern + "/1"])
+}
+
+///|
+async test "an absent network port collection never falls back to the other link" {
+  let uri = "/redfish/v1/Chassis/shelf/NetworkAdapters/A"
+  let link : Json = { "@odata.id": Json::string(uri + "/some-ports") }
+  let reads = []
+  let client = drive_volume_fixture(Map([]), reads)
+  let modern_only = parse_resource(uri, { "Ports": link }).network_adapter()
+  let legacy_only = parse_resource(uri, { "NetworkPorts": link }).network_adapter()
+  let explicit = parse_resource(uri, { "NetworkPorts": null, "Ports": link }).network_adapter()
+  for adapter in [modern_only, explicit] {
+    let result = adapter.network_ports(client)
+    assert_true(result.items is Null && result.failures.is_empty())
+  }
+  let result = legacy_only.ports(client)
+  assert_true(result.items is Null && result.failures.is_empty())
+  assert_eq(reads, [])
+  let saved = parse_resource(uri + "/record", { "PhysicalPortNumber": null }).network_port()
+  assert_true(
+    saved.physical_port_number is Null &&
+    saved.current_link_speed_mbps is Missing &&
+    saved.link_status is Missing,
+  )
+}

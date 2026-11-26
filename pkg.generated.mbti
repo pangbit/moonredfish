@@ -1914,6 +1914,7 @@ pub fn NetworkAdapter::identifiers(Self) -> Field[Array[Field[VolumeIdentifier]]
 pub fn NetworkAdapter::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub async fn NetworkAdapter::metrics(Self, Client) -> Field[NetworkAdapterMetrics]
 pub async fn NetworkAdapter::network_device_functions(Self, Client) -> TypedCollection[NetworkDeviceFunction]
+pub async fn NetworkAdapter::network_ports(Self, Client) -> TypedCollection[NetworkPort]
 pub async fn NetworkAdapter::ports(Self, Client) -> TypedCollection[Port]
 pub async fn NetworkAdapter::processors(Self, Client) -> TypedCollection[Processor]
 
@@ -1965,6 +1966,13 @@ pub struct NetworkDeviceFunctionMetrics {
   tx_queues_full : Field[Int64]
   rx_queues_empty : Field[Bool]
   tx_queues_empty : Field[Bool]
+}
+
+pub struct NetworkPort {
+  resource : Resource
+  physical_port_number : Field[String]
+  link_status : Field[String]
+  current_link_speed_mbps : Field[Int64]
 }
 
 pub struct NvmeEnduranceGroupWarnings {
@@ -2525,6 +2533,7 @@ pub fn Resource::network_adapter(Self) -> NetworkAdapter raise RedfishError
 pub fn Resource::network_adapter_metrics(Self) -> NetworkAdapterMetrics raise RedfishError
 pub fn Resource::network_device_function(Self) -> NetworkDeviceFunction raise RedfishError
 pub fn Resource::network_device_function_metrics(Self) -> NetworkDeviceFunctionMetrics raise RedfishError
+pub fn Resource::network_port(Self) -> NetworkPort raise RedfishError
 pub fn Resource::outlet(Self) -> Outlet raise RedfishError
 pub fn Resource::outlet_group(Self) -> OutletGroup raise RedfishError
 pub fn Resource::pcie_device(Self) -> PCIeDevice raise RedfishError

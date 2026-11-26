@@ -4207,6 +4207,17 @@ moon test endpoint_connected_entities_wbtest.mbt --frozen --target native --deny
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestEndpointConnectedEntities$' .
 ```
 
+## Separate network adapter port collections
+
+The [saved adapter](../../tools/fixtures/dimm-processors.json) declares `NetworkPorts` at `LegacySockets` and `Ports` at a different URI. In GoFish v0.27.0 and MoonRedfish, the legacy call returns P9 and P1 across two pages, with a 404 for the intervening member. Their physical labels are `09` and `01`, their link states are `Down` and `Up`, and their reported speeds are 0 and 1000 Mbps. A separate modern call returns its own P1 at 2.5 Gbps. Each request trace contains only the chosen collection and its members.
+
+With just one link declared, calling the other reader makes zero collection requests. For an absent or null link, GoFish returns a nil slice and MoonRedfish returns `Null` items with no failures.
+
+```sh
+moon test network_port_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestNetworkAdapterPortCollection' .
+```
+
 ## Reported network adapter identifiers
 
 In the [saved chassis inventory](../../tools/fixtures/dimm-processors.json), `io` reports a mixed-case UUID, an NAA name and the same UUID again. `peer` reports that UUID once. Both GoFish v0.27.0 and the packaged MoonRedfish SDK retain the two adapter records and their ordered lists. The remaining adapter, `basic`, has identifiers on its inline controller and a port with its own `PortId`. Its adapter identifiers remain absent (nil in GoFish and `Missing` in MoonRedfish). The GoFish trace contains the chassis, collection and three adapter reads.
