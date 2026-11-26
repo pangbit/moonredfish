@@ -68,7 +68,7 @@ async fn main {
   let legacy = adapter.network_ports(client)
   for port in legacy.items.value().unwrap_or([]) {
     println(
-      "NetworkPort \{port.resource.uri} | current Mbps=\{text(port.current_link_speed_mbps)}",
+      "NetworkPort \{port.resource.uri} | current Mbps=\{text(port.current_link_speed_mbps)} | maximum configurable MTU (bytes)=\{text(port.port_maximum_mtu_bytes())}",
     )
     println(
       "  MaxFrameSize (bytes)=\{text(port.max_frame_size_bytes())} | SignalDetected=\{text(port.signal_detected())}",
@@ -86,7 +86,7 @@ async fn main {
   let modern = adapter.ports(client)
   for port in modern.items.value().unwrap_or([]) {
     println(
-      "Port \{port.resource.uri} | current Gbps=\{text(port.current_speed_gbps)}",
+      "Port \{port.resource.uri} | current Gbps=\{text(port.current_speed_gbps)} | maximum Gbps=\{text(port.max_speed_gbps())}",
     )
     println(
       "  MaxFrameSize (bytes)=\{text(port.max_frame_size_bytes())} | SignalDetected=\{text(port.signal_detected())}",

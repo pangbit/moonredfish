@@ -4207,6 +4207,17 @@ moon test endpoint_connected_entities_wbtest.mbt --frozen --target native --deny
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestEndpointConnectedEntities$' .
 ```
 
+## Reported port MTU and speed limits
+
+[DMTF NetworkPort v1.4.3](https://redfish.dmtf.org/schemas/v1/NetworkPort.v1_4_3.json) defines `PortMaximumMTU` as the largest MTU configurable on the port. [Port v1.18.0](https://redfish.dmtf.org/schemas/v1/Port.v1_18_0.json) defines `MaxSpeedGbps` as the maximum unidirectional speed for the port as configured, including protocol overhead.
+
+The [saved adapter](../../tools/fixtures/dimm-processors.json) reports a 9000-byte MTU limit and a 9216-byte frame limit on legacy P9. Legacy P1 omits its MTU limit. Modern P1 reports a maximum of 12.5 Gbit/s and a current speed of 2.5 Gbit/s. Modern P2 explicitly reports a null maximum while listing a 25 Gbit/s capability. GoFish v0.27.0 returns nil for the omitted and null limits. The [offline example](../../examples/port_speeds/main.mbt) displays them separately.
+
+```sh
+moon test port_link_status_test.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(NetworkAdapterPortCollections|ModernPortReportedState)$' .
+```
+
 ## Legacy port link technology and flow control
 
 [DMTF NetworkPort v1.4.3](https://redfish.dmtf.org/schemas/v1/NetworkPort.v1_4_3.json) defines `ActiveLinkTechnology` as the configured technology and distinguishes the local IEEE 802.3x setting from the negotiated Ethernet behavior. The [saved P1](../../tools/fixtures/dimm-processors.json) reports Ethernet, local `TX_RX` and negotiated `RX`. P9 lists Ethernet and Fibre Channel capabilities, omits its configured technology, reports local `FuturePause` and has a null negotiated result. GoFish v0.27.0 preserves the future string and returns an empty string for the omitted and null fields. The [packaged example](../../examples/port_speeds/main.mbt) displays those two cases separately.

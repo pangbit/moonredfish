@@ -270,6 +270,12 @@ pub fn Port::max_frame_size_bytes(
 }
 
 ///|
+/// Reads the port's reported maximum unidirectional speed in Gbit/s, including protocol overhead.
+pub fn Port::max_speed_gbps(self : Port) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "MaxSpeedGbps", number_value)
+}
+
+///|
 /// Reads whether this port reports a signal appropriate for its link technology.
 pub fn Port::signal_detected(self : Port) -> Field[Bool] raise RedfishError {
   read_field(self.resource.json, "SignalDetected", bool_value)

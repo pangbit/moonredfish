@@ -38,6 +38,9 @@ func TestNetworkAdapterPortCollections(t *testing.T) {
 		rows[1].FlowControlConfiguration != schemas.TXRXFlowControl || rows[1].FlowControlStatus != schemas.RXFlowControl {
 		t.Fatal("unexpected configured technology, local setting or negotiated flow control on P1")
 	}
+	if rows[0].PortMaximumMTU == nil || *rows[0].PortMaximumMTU != 9000 || rows[1].PortMaximumMTU != nil {
+		t.Fatal("unexpected maximum configurable MTU on the legacy ports")
+	}
 	if rows[0].MaxFrameSize == nil || *rows[0].MaxFrameSize != 9216 || !rows[0].SignalDetected ||
 		rows[1].MaxFrameSize != nil || rows[1].SignalDetected {
 		t.Fatal("unexpected legacy frame size or signal report")
@@ -99,6 +102,9 @@ func TestModernPortReportedState(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if a.MaxSpeedGbps == nil || *a.MaxSpeedGbps != 12.5 || a.CurrentSpeedGbps == nil || *a.CurrentSpeedGbps != 2.5 {
+		t.Fatal("unexpected maximum or current speed on P1")
+	}
 	if a.MaxFrameSize == nil || *a.MaxFrameSize != 4096 || a.SignalDetected {
 		t.Fatal("unexpected frame size or Go default for a null signal report on P1")
 	}
@@ -113,6 +119,9 @@ func TestModernPortReportedState(t *testing.T) {
 	b, err := schemas.GetPort(f, p2)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if b.MaxSpeedGbps != nil {
+		t.Fatal("expected a nil maximum speed on P2 despite its speed capability")
 	}
 	if b.MaxFrameSize != nil || b.SignalDetected {
 		t.Fatal("unexpected frame size or explicit signal report on P2")

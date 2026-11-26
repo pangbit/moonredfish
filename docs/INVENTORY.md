@@ -2946,6 +2946,8 @@ On both `NetworkPort` and `Port`, `max_frame_size_bytes()` reads the reported fr
 
 For a legacy `NetworkPort`, `active_link_technology()` reads the configured technology. `flow_control_configuration()` reads the local IEEE 802.3x setting and `flow_control_status()` reads the Ethernet behavior negotiated with the partner. Legacy P1 reports `TX_RX` locally and `RX` as the negotiated result. [Legacy flow control comparison](gofish/PUBLIC-EVIDENCE.md#legacy-port-link-technology-and-flow-control)
 
+`NetworkPort::port_maximum_mtu_bytes()` gives the largest MTU configurable on the legacy port. The archive's P9 reports 9000 bytes for this limit and 9216 bytes for its frame limit. On modern P1, `Port::max_speed_gbps()` gives the reported unidirectional maximum of 12.5 Gbit/s, alongside a current speed of 2.5 Gbit/s and a capability row listing 1, 2.5 and 10 Gbit/s. [Reported port limits](gofish/PUBLIC-EVIDENCE.md#reported-port-mtu-and-speed-limits)
+
 Run the [offline port speed example](../examples/port_speeds/main.mbt) with the saved dual-collection adapter.
 
 ```sh

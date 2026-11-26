@@ -171,11 +171,42 @@ test "each port reads its own frame size and signal report" {
     "/redfish/v1/Systems/demo/EthernetInterfaces/1",
     { "MTUSize": 1500 },
   ).ethernet_interface()
+  assert_true(legacy.port_maximum_mtu_bytes() is Value(9000L))
   assert_true(legacy.max_frame_size_bytes() is Value(9216L))
   assert_true(legacy.signal_detected() is Value(true))
   assert_true(modern.max_frame_size_bytes() is Value(1518L))
   assert_true(modern.signal_detected() is Value(false))
   assert_true(interface_.mtu_size_bytes is Value(1500L))
+}
+
+///|
+test "port limits retain omissions, nulls and numeric reports independently" {
+  let uri = "/redfish/v1/Chassis/rack/NetworkAdapters/A"
+  let old_port = uri + "/NetworkPorts/1"
+  let port = uri + "/Ports/1"
+  let legacy = @moonredfish.parse_resource(old_port, { "MaxFrameSize": 9216 }).network_port()
+  assert_true(legacy.port_maximum_mtu_bytes() is Missing)
+  let cleared = @moonredfish.parse_resource(old_port, {
+    "PortMaximumMTU": null,
+    "MaxFrameSize": 9216,
+  }).network_port()
+  assert_true(cleared.port_maximum_mtu_bytes() is Null)
+  let measured = @moonredfish.parse_resource(port, {
+    "CurrentSpeedGbps": 2.5,
+    "LinkConfiguration": [{ "CapableLinkSpeedGbps": [1, 10] }],
+  }).port()
+  assert_true(measured.max_speed_gbps() is Missing)
+  let unknown = @moonredfish.parse_resource(port, {
+    "MaxSpeedGbps": null,
+    "CurrentSpeedGbps": 2.5,
+  }).port()
+  assert_true(unknown.max_speed_gbps() is Null)
+  let reported = @moonredfish.parse_resource(port, {
+    "MaxSpeedGbps": 12.5,
+    "CurrentSpeedGbps": 2.5,
+  }).port()
+  assert_true(reported.max_speed_gbps() is Value(12.5))
+  assert_true(reported.current_speed_gbps is Value(2.5))
 }
 
 ///|

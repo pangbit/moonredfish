@@ -1523,6 +1523,11 @@
       "summary": "PUBLIC-EVIDENCE.md#legacy-port-link-technology-and-flow-control",
       "review": "../INVENTORY.md",
       "scope": "Configured technology, local flow control setting and negotiated flow control on legacy NetworkPort records"
+    },
+    "readonly-301": {
+      "summary": "PUBLIC-EVIDENCE.md#reported-port-mtu-and-speed-limits",
+      "review": "../INVENTORY.md",
+      "scope": "Maximum configurable MTU on legacy NetworkPort and maximum unidirectional speed on modern Port"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1548,8 +1553,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9303,
-      "P": 2277
+      "U": 9301,
+      "P": 2279
     }
   },
   "files": [
@@ -8535,7 +8540,7 @@
       {"kind": "field", "name": "NetworkPort.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 122, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkPort.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 126, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkPort.PhysicalPortNumber", "signature": "string", "line": 130, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkPort.physical_port_number", "evidence": "readonly-294"},
-      {"kind": "field", "name": "NetworkPort.PortMaximumMTU", "signature": "*int `json:\",omitempty\"`", "line": 133, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NetworkPort.PortMaximumMTU", "signature": "*int `json:\",omitempty\"`", "line": 133, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkPort::port_maximum_mtu_bytes", "evidence": "readonly-301"},
       {"kind": "field", "name": "NetworkPort.RawData", "signature": "[]byte", "line": 155, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkPort.SignalDetected", "signature": "bool", "line": 136, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkPort::signal_detected", "evidence": "readonly-299"},
       {"kind": "field", "name": "NetworkPort.Status", "signature": "Status", "line": 138, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkPort.status", "evidence": "readonly-295"},
@@ -9373,7 +9378,7 @@
       {"kind": "field", "name": "Port.Location", "signature": "Location", "line": 511, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Port.LocationIndicatorActive", "signature": "bool", "line": 518, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Port.MaxFrameSize", "signature": "*int `json:\",omitempty\"`", "line": 522, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Port::max_frame_size_bytes", "evidence": "readonly-299"},
-      {"kind": "field", "name": "Port.MaxSpeedGbps", "signature": "*float64 `json:\",omitempty\"`", "line": 527, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Port.MaxSpeedGbps", "signature": "*float64 `json:\",omitempty\"`", "line": 527, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Port::max_speed_gbps", "evidence": "readonly-301"},
       {"kind": "field", "name": "Port.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 536, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Port.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 538, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Port.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 542, "state": "U", "acceptance": "A-API,A-DATA"},

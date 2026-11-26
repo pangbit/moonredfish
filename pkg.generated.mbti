@@ -1980,6 +1980,7 @@ pub fn NetworkPort::active_link_technology(Self) -> Field[String] raise RedfishE
 pub fn NetworkPort::flow_control_configuration(Self) -> Field[String] raise RedfishError
 pub fn NetworkPort::flow_control_status(Self) -> Field[String] raise RedfishError
 pub fn NetworkPort::max_frame_size_bytes(Self) -> Field[Int64] raise RedfishError
+pub fn NetworkPort::port_maximum_mtu_bytes(Self) -> Field[Int64] raise RedfishError
 pub fn NetworkPort::signal_detected(Self) -> Field[Bool] raise RedfishError
 pub fn NetworkPort::supported_link_capabilities(Self) -> Field[Array[Field[NetworkPortLinkCapability]]] raise RedfishError
 
@@ -2155,6 +2156,7 @@ pub fn Port::link_configuration(Self) -> Field[Array[Field[PortLinkConfiguration
 pub fn Port::link_network_technology(Self) -> Field[String] raise RedfishError
 pub fn Port::link_state(Self) -> Field[String] raise RedfishError
 pub fn Port::max_frame_size_bytes(Self) -> Field[Int64] raise RedfishError
+pub fn Port::max_speed_gbps(Self) -> Field[Double] raise RedfishError
 pub async fn Port::metrics(Self, Client) -> Field[PortMetrics]
 pub fn Port::port_id(Self) -> Field[String] raise RedfishError
 pub fn Port::port_medium(Self) -> Field[String] raise RedfishError

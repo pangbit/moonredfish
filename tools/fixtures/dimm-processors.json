@@ -30,7 +30,7 @@
       "Members": [{ "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic/Ports/P1" }]
     },
     "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic/Ports/P1": { "Id": "P1", "PortId": "port-only-07", "LinkStatus": "LinkUp", "CurrentSpeedGbps": 2.5,
-      "MaxFrameSize": 4096, "SignalDetected": null,
+      "MaxFrameSize": 4096, "MaxSpeedGbps": 12.5, "SignalDetected": null,
       "PortMedium": "Optical", "PortProtocol": "NVMeOverFabrics",
       "LinkState": "Enabled", "LinkNetworkTechnology": "InfiniBand",
       "Status": { "State": "Updating", "Health": "Warning", "HealthRollup": "Critical" },
@@ -48,7 +48,7 @@
     },
     "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic/LegacySockets/P9": {
       "FlowControlConfiguration": "FuturePause", "FlowControlStatus": null,
-      "MaxFrameSize": 9216, "SignalDetected": true,
+      "MaxFrameSize": 9216, "PortMaximumMTU": 9000, "SignalDetected": true,
       "Id": "P9", "PhysicalPortNumber": "09", "LinkStatus": "Down", "CurrentLinkSpeedMbps": 0,
       "SupportedLinkCapabilities": [
         { "LinkNetworkTechnology": "Ethernet", "CapableLinkSpeedMbps": [1000, 10000] },
@@ -69,7 +69,7 @@
       "Members": [{ "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/peer/Ports/P2" }]
     },
     "/redfish/v1/Chassis/enclosure/NetworkAdapters/peer/Ports/P2": {
-      "MaxFrameSize": null, "SignalDetected": false,
+      "MaxFrameSize": null, "MaxSpeedGbps": null, "SignalDetected": false,
       "PortId": "0007", "PortMedium": null, "PortProtocol": "FutureFabric",
       "Id": "P2", "LinkState": null, "LinkStatus": "FutureLinkReport",
       "Status": { "State": null, "Health": "FutureHealth" },

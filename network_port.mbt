@@ -74,6 +74,14 @@ pub fn NetworkPort::max_frame_size_bytes(
 }
 
 ///|
+/// Reads the largest MTU configurable on this port, in bytes.
+pub fn NetworkPort::port_maximum_mtu_bytes(
+  self : NetworkPort,
+) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "PortMaximumMTU", model_integer)
+}
+
+///|
 /// Reads whether this port reports enough signal on enough lanes to establish a link.
 pub fn NetworkPort::signal_detected(
   self : NetworkPort,
