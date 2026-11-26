@@ -144,10 +144,22 @@
     "/redfish/v1/StorageServices/site/Endpoints/E3": {
       "Id": "E3",
       "Name": "Fabric port three",
+      "ConnectedEntities": [
+        { "EntityType": "Drive", "Identifiers": [{ "DurableName": "0088", "DurableNameFormat": "NSID" }] }
+      ],
       "EndpointProtocol": "FC",
       "Links": { "MutuallyExclusiveEndpoints": [{ "@odata.id": "/redfish/v1/StorageServices/site/Endpoints/E2" }] }
     },
-    "/redfish/v1/StorageServices/site/Endpoints/E9": { "Id": "E9", "Name": "Fabric port nine", "EndpointProtocol": "SAS" },
+    "/redfish/v1/StorageServices/site/Endpoints/E9": {
+      "Id": "E9",
+      "Name": "Fabric port nine",
+      "EndpointProtocol": "SAS",
+      "Identifiers": [
+        { "DurableName": "00000000-0000-4000-8000-00000000aB09", "DurableNameFormat": "UUID" },
+        { "DurableName": " Port 009 ", "DurableNameFormat": "VendorLabel" },
+        { "DurableName": "00000000-0000-4000-8000-00000000aB09", "DurableNameFormat": "UUID" }
+      ]
+    },
     "/redfish/v1/StorageServices/site/RecordedPaths": {
       "Members": [{ "@odata.id": "/redfish/v1/StorageServices/site/RecordedPaths/C7" }, { "@odata.id": "/redfish/v1/StorageServices/site/RecordedPaths/unavailable" }],
       "Members@odata.nextLink": "/redfish/v1/StorageServices/site/RecordedPaths?page=2"
@@ -201,6 +213,7 @@
     "/redfish/v1/StorageServices/site/Endpoints/E7": {
       "Id": "E7",
       "Name": "Fabric port seven",
+      "Identifiers": [{ "DurableName": "00000000-0000-4000-8000-00000000aB09", "DurableNameFormat": "UUID" }],
       "Status": { "State": "Disabled", "Health": "Critical", "HealthRollup": "Critical" },
       "EndpointProtocol": "FC",
       "Links": { "MutuallyExclusiveEndpoints": [{ "@odata.id": "/redfish/v1/StorageServices/site/Endpoints/peer" }] }

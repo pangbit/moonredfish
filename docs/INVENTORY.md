@@ -1469,6 +1469,12 @@ that belong to none of its reported groups.
 不查询端点组。可读成员保留各自的身份和协议，单项失败可按 URI 查询。
 [服务端点集合对照](gofish/PUBLIC-EVIDENCE.md#storage-service-endpoint-collection)
 
+Call `endpoint.identifiers()` on a saved endpoint to read its own ordered
+`VolumeIdentifier` rows. Each row keeps the reported name and format text.
+The endpoint URI identifies the record even when peers report the same value.
+Identifiers on connected entities belong to those entities.
+[端点标识与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-endpoint-identifiers)
+
 Use `group.endpoint_uris()` to inspect the group's declared `Links.Endpoints`
 in order, including URIs absent from a saved inventory. With a replay client,
 `group.endpoints(client)` reads those member records in one hop. Each readable

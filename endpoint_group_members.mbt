@@ -6,6 +6,7 @@ pub struct Endpoint {
   name : String?
   endpoint_protocol : Field[String]
   status : Field[Health]
+  priv json : Json
 }
 
 ///|
@@ -13,11 +14,20 @@ pub struct Endpoint {
 pub fn Resource::endpoint(self : Resource) -> Endpoint raise RedfishError {
   {
     uri: self.uri,
+    json: self.json,
     id: self.id,
     name: self.name,
     endpoint_protocol: read_field(self.json, "EndpointProtocol", string_value),
     status: read_field(self.json, "Status", parse_health),
   }
+}
+
+///|
+/// Reads the endpoint's own inline identifiers in declaration order.
+pub fn Endpoint::identifiers(
+  self : Endpoint,
+) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError {
+  storage_identifiers(self.json)
 }
 
 ///|

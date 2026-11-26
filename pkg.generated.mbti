@@ -1195,7 +1195,9 @@ pub struct Endpoint {
   name : String?
   endpoint_protocol : Field[String]
   status : Field[Health]
+  // private fields
 }
+pub fn Endpoint::identifiers(Self) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError
 
 pub struct EndpointGroup {
   resource : Resource

@@ -3788,6 +3788,21 @@ moon test endpoint_group_members_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestEndpointGroupDeclaredMembers$' .
 ```
 
+## Reported endpoint identifiers
+
+In the [saved service](../../tools/fixtures/storage-group-mappings.json), E9
+reports a mixed-case UUID, a vendor label with surrounding spaces and the same
+UUID again. E7 reports that UUID once. GoFish v0.27.0 and MoonRedfish return
+the two endpoint records in page order and preserve each list. E3 reports an
+NSID only on a connected entity. Its own identifiers are absent (a nil slice
+in GoFish and `Missing` in MoonRedfish). The MoonRedfish accessor uses only the
+saved endpoint and preserves explicit null, empty arrays and nullable rows.
+
+```sh
+moon test endpoint_identifiers_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageServiceEndpoints$' .
+```
+
 ## Storage service endpoint collection
 
 The [saved service](../../tools/fixtures/storage-group-mappings.json) advertises

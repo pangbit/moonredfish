@@ -282,8 +282,9 @@ func TestStorageServiceEndpoints(t *testing.T) {
 	const catalog = owner + "/ManagedPorts"
 	const members = owner + "/Endpoints/"
 	const missing = members + "not-captured"
+	saved := readStorageGroupArchive(t)
 	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
-	for uri, body := range readStorageGroupArchive(t) {
+	for uri, body := range saved {
 		f.routes[uri] = driveVolumeReply(http.StatusOK, string(body))
 	}
 	f.routes[missing] = driveVolumeReply(http.StatusNotFound, "{}")
@@ -299,6 +300,20 @@ func TestStorageServiceEndpoints(t *testing.T) {
 	if len(endpoints) != 2 || endpoints[0].ID != "E9" || endpoints[0].EndpointProtocol != schemas.SASProtocol ||
 		endpoints[1].ID != "E7" || endpoints[1].EndpointProtocol != schemas.FCProtocol {
 		t.Fatal("expected managed endpoints E9 (SAS), then E7 (FC)")
+	}
+	shared := schemas.Identifier{DurableName: "00000000-0000-4000-8000-00000000aB09", DurableNameFormat: schemas.UUIDDurableNameFormat}
+	label := schemas.Identifier{DurableName: " Port 009 ", DurableNameFormat: "VendorLabel"}
+	if !slices.Equal(endpoints[0].Identifiers, []schemas.Identifier{shared, label, shared}) ||
+		!slices.Equal(endpoints[1].Identifiers, []schemas.Identifier{shared}) {
+		t.Fatal("expected ordered identifiers on both endpoint records")
+	}
+	var nested schemas.Endpoint
+	if err := json.Unmarshal(saved[members+"E3"], &nested); err != nil {
+		t.Fatal(err)
+	}
+	child := schemas.Identifier{DurableName: "0088", DurableNameFormat: schemas.NSIDDurableNameFormat}
+	if nested.Identifiers != nil || len(nested.ConnectedEntities) != 1 || !slices.Equal(nested.ConnectedEntities[0].Identifiers, []schemas.Identifier{child}) {
+		t.Fatal("expected the identifier only on the connected entity")
 	}
 	reported := endpoints[1].Status
 	if reported.Health != schemas.CriticalHealth || reported.HealthRollup != schemas.CriticalHealth || reported.State != schemas.DisabledState {

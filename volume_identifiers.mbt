@@ -1,5 +1,5 @@
 ///|
-/// A durable name and the format reported by a drive or volume.
+/// A durable name and the format reported by a drive, volume or endpoint.
 pub struct VolumeIdentifier {
   durable_name : Field[String]
   durable_name_format : Field[String]
