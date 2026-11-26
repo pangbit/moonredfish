@@ -464,6 +464,30 @@ test "sensor physical context and user label retain each saved field" {
 }
 
 ///|
+test "sensor sampling fields retain their independent reported representations" {
+  let uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
+  let legacy = parse_resource(uri, {
+    "SensingFrequency": 0, "AveragingInterval": "PT1M", "ReadingType": "Temperature",
+  }).sensor()
+  assert_true(legacy.sensing_frequency() is Value(0.0))
+  assert_true(legacy.sensing_interval() is Missing)
+  assert_true(legacy.implementation() is Missing)
+
+  let duration = parse_resource(uri, {
+    "SensingInterval": "PT0.750S", "Implementation": "FutureAcquisition",
+  }).sensor()
+  assert_true(duration.sensing_frequency() is Missing)
+  assert_true(duration.sensing_interval() is Value("PT0.750S"))
+  assert_true(duration.implementation() is Value("FutureAcquisition"))
+
+  let unavailable = parse_resource(uri, {
+    "SensingFrequency": null, "SensingInterval": null, "Implementation": null,
+  }).sensor()
+  assert_true(unavailable.sensing_frequency() is Null)
+  assert_true(unavailable.sensing_interval() is Null && unavailable.implementation() is Null)
+}
+
+///|
 async test "absent and empty chassis sensor collections leave legacy links alone" {
   let owner = "/redfish/v1/Chassis/rack-4"
   let page = owner + "/Sensors"

@@ -2555,6 +2555,14 @@ those units. `precision()` gives the reported number of significant digits.
 accessor preserves omission and explicit null. The schema gives omitted
 `ReadingBasis` an interpretation of `Zero`, while the archive shows it as `missing`.
 
+The saved ambient sensor reports `2.5` through `sensing_frequency()`.
+[Sensor v1.12.0](https://redfish.dmtf.org/schemas/v1/Sensor.v1_12_0.json)
+defines this legacy number as an interval between readings, gives no unit
+and marks it deprecated since v1.1.0. The sensor separately reports the
+duration `PT0.750S` through `sensing_interval()` and the acquisition type
+`PhysicalSensor` through `implementation()`. Each accessor reads its own
+property and preserves omission or explicit null.
+
 `average_reading()` returns the device-reported average in the same units as
 `Reading`. `averaging_interval()` preserves the duration text, and
 `averaging_interval_achieved()` reports whether the sensor collected enough

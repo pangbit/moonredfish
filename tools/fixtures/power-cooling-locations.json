@@ -160,6 +160,7 @@
     "/redfish/v1/Chassis/rack/Sensors/ambient-sample": {
       "@odata.type": "#Sensor.v1_12_0.Sensor",
       "Id": "ambient-sample", "ReadingType": "Temperature", "ReadingUnits": "Cel",
+      "SensingFrequency": 2.5, "SensingInterval": "PT0.750S", "Implementation": "PhysicalSensor",
       "Reading": 23.5, "ReadingTime": "2024-06-03T18:01:02.1200+05:45",
       "ReadingRangeMin": -40.5, "ReadingRangeMax": 85.75,
       "Accuracy": 4.5, "ReadingAccuracy": 0.25, "Precision": 3, "ReadingBasis": "Delta",

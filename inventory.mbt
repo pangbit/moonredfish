@@ -692,3 +692,21 @@ pub fn Sensor::physical_sub_context(self : Sensor) -> Field[String] raise Redfis
 pub fn Sensor::user_label(self : Sensor) -> Field[String] raise RedfishError {
   read_field(self.resource.json, "UserLabel", string_value)
 }
+
+///|
+/// Legacy numeric interval between sensor readings. Sensor v1.12.0 specifies no unit.
+pub fn Sensor::sensing_frequency(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "SensingFrequency", number_value)
+}
+
+///|
+/// Reported interval between sensor readings, retaining the original duration text.
+pub fn Sensor::sensing_interval(self : Sensor) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "SensingInterval", string_value)
+}
+
+///|
+/// How this sensor reports that its reading is obtained.
+pub fn Sensor::implementation(self : Sensor) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "Implementation", string_value)
+}
