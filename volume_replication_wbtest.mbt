@@ -120,3 +120,49 @@ test "replica role and state retain presence and are never derived from progress
   }
   assert_true(empty_info.role is Value("") && empty_info.state is Null)
 }
+
+///|
+test "snapshot state and replica progress never supply a maintenance flag" {
+  let uri = "/redfish/v1/Storage/array/Disks/snapshot"
+  let snapshot = parse_resource(uri, {
+    "ReplicaInfo": {
+      "ReplicaType": "Snapshot",
+      "ReplicaState": "Synchronized",
+      "PercentSynced": 100,
+    },
+  }).volume()
+  guard snapshot.replica_info() is Value(info) else {
+    fail("expected the saved snapshot")
+  }
+  assert_true(
+    info.state is Value("Synchronized") && info.percent_synced is Value(100L),
+  )
+  assert_true(info.sync_maintained is Missing)
+  let zero = parse_resource(uri, {
+    "ReplicaInfo": { "PercentSynced": 0, "SyncMaintained": false },
+  }).volume()
+  guard zero.replica_info() is Value(initial) else {
+    fail("expected the explicit zero and false")
+  }
+  assert_true(
+    initial.percent_synced is Value(0L) &&
+    initial.sync_maintained is Value(false),
+  )
+  let unset = parse_resource(uri, {
+    "ReplicaInfo": { "PercentSynced": null, "SyncMaintained": null },
+  }).volume()
+  guard unset.replica_info() is Value(unknown) else {
+    fail("expected both null fields")
+  }
+  assert_true(unknown.percent_synced is Null && unknown.sync_maintained is Null)
+  let mirror = parse_resource(uri, {
+    "ReplicaInfo": { "ReplicaType": "Mirror", "SyncMaintained": true },
+  }).volume()
+  guard mirror.replica_info() is Value(maintained) else {
+    fail("expected the declared maintenance flag")
+  }
+  assert_true(
+    maintained.percent_synced is Missing &&
+    maintained.sync_maintained is Value(true),
+  )
+}

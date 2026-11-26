@@ -1706,6 +1706,15 @@ volume. Members and replica peers can have different states.
 `group.replica_info()` 只读取保存的一致性组自身报告的角色和当前状态，无需访问成员卷或复制对端。
 [合成清单与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-consistency-group-replica-role-and-state)
 
+On both groups and volumes, `percent_synced` is the reported integer percentage
+and `sync_maintained` is the reported maintenance flag. A group's `Mixed`
+state and 50 percent progress describe the group. A snapshot can report
+`Synchronized` and `sync_maintained = false` at the same time.
+
+组和卷的这两个字段分别保留缺失、null 和报告值。组进度直接取自保存清单；
+不会据此给成员赋值，也不会把快照当前已同步解释为持续同步。
+[固定 schema、GoFish 对照与复现命令](gofish/PUBLIC-EVIDENCE.md#reported-replica-progress-and-sync-maintenance)
+
 To list the volumes in a consistency group, call `group.volumes(client)`.
 It reads only the group's top-level `Volumes` array. The result retains readable
 volumes in declaration order and records failures by URI. Use `group.volume_uris()`

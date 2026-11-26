@@ -569,6 +569,32 @@ func TestStorageServiceUndeclaredGroups(t *testing.T) {
 	}
 }
 
+func TestReportedReplicaProgress(t *testing.T) {
+	saved := readStorageGroupArchive(t)
+	var group schemas.ConsistencyGroup
+	if err := json.Unmarshal(saved["/redfish/v1/StorageServices/site/ConsistencyGroups/mixed"], &group); err != nil {
+		t.Fatal(err)
+	}
+	g := group.ReplicaInfo
+	if g.ReplicaState != schemas.MixedReplicaState || g.PercentSynced == nil || *g.PercentSynced != 50 || g.SyncMaintained {
+		t.Fatal("unexpected group replica state, reported average or maintenance flag")
+	}
+	var volume schemas.Volume
+	if err := json.Unmarshal(saved["/redfish/v1/Storage/array/Disks/snapshot"], &volume); err != nil {
+		t.Fatal(err)
+	}
+	v := volume.ReplicaInfo
+	if v.ReplicaType != schemas.SnapshotReplicaType || v.ReplicaState != schemas.SynchronizedReplicaState || v.PercentSynced == nil || *v.PercentSynced != 100 || v.SyncMaintained {
+		t.Fatal("unexpected snapshot replica observations")
+	}
+	for _, body := range []string{`{}`, `{"PercentSynced":null,"SyncMaintained":null}`} {
+		var info schemas.ReplicaInfo
+		if err := json.Unmarshal([]byte(body), &info); err != nil || info.PercentSynced != nil || info.SyncMaintained {
+			t.Fatalf("unexpected Go defaults for absent or null observations: %v", err)
+		}
+	}
+}
+
 func TestConsistencyGroupReplicaInfo(t *testing.T) {
 	const groups = "/redfish/v1/StorageServices/site/ConsistencyGroups/"
 	saved := readStorageGroupArchive(t)

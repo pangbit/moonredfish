@@ -3149,6 +3149,8 @@ pub struct VolumeOperationObservation {
 pub struct VolumeReplicaInfo {
   role : Field[String]
   state : Field[String]
+  percent_synced : Field[Int64]
+  sync_maintained : Field[Bool]
 }
 
 // Type aliases

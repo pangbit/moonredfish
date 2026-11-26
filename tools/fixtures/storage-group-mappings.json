@@ -262,6 +262,23 @@
         ]
       }
     },
+    "/redfish/v1/StorageServices/site/ConsistencyGroups/mixed": {
+      "Id": "mixed",
+      "ReplicaInfo": { "ReplicaState": "Mixed", "PercentSynced": 50 },
+      "Volumes": [
+        { "@odata.id": "/redfish/v1/Storage/array/Disks/snapshot" },
+        { "@odata.id": "/redfish/v1/Storage/array/Disks/uncaptured" }
+      ]
+    },
+    "/redfish/v1/Storage/array/Disks/snapshot": {
+      "Id": "snapshot",
+      "ReplicaInfo": {
+        "ReplicaType": "Snapshot",
+        "ReplicaState": "Synchronized",
+        "PercentSynced": 100,
+        "SyncMaintained": false
+      }
+    },
     "/redfish/v1/StorageServices/site/ConsistencyGroups/9": {
       "Id": "9",
       "Name": "Ledger checkpoint",

@@ -179,3 +179,19 @@ test "a consistency group preserves missing replica info and independently repor
   }
   assert_true(info.role is Null && info.state is Missing)
 }
+
+///|
+test "mixed replica group retains its reported percentage with no member captures" {
+  let group = parse_resource(
+    "/redfish/v1/StorageServices/site/ConsistencyGroups/mixed",
+    {
+      "ReplicaInfo": { "ReplicaState": "Mixed", "PercentSynced": 50 },
+      "Volumes": [{ "@odata.id": "/redfish/v1/Storage/array/Disks/uncaptured" }],
+    },
+  ).consistency_group()
+  guard group.replica_info() is Value(info) else {
+    fail("expected saved group observations")
+  }
+  assert_true(info.state is Value("Mixed") && info.percent_synced is Value(50L))
+  assert_true(info.sync_maintained is Missing)
+}

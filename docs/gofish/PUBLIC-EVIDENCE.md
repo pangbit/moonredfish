@@ -3932,6 +3932,26 @@ moon test volume_consistency_groups_wbtest.mbt --frozen --target native --deny-w
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestConsistencyGroupReplicaInfo$' .
 ```
 
+## Reported replica progress and sync maintenance
+
+[StorageReplicaInfo v1.4.0](https://redfish.dmtf.org/schemas/swordfish/v1/StorageReplicaInfo.v1_4_0.json)
+defines `PercentSynced` as a nullable integer percentage. A group reports the
+mean across its members; MoonRedfish reads the published value directly.
+`SyncMaintained` is a nullable boolean with a schema default of false. The SDK
+preserves whether each field was supplied. GoFish v0.27.0 decodes missing and
+null progress to a nil pointer and missing or null maintenance to false.
+
+In the [saved inventory](../../tools/fixtures/storage-group-mappings.json),
+the group reports `Mixed` and 50 percent. One member is absent from the
+archive. The captured snapshot independently reports `Synchronized`,
+100 percent and explicit false for ongoing synchronization.
+
+```sh
+moon test volume_consistency_groups_wbtest.mbt --frozen --target native --deny-warn
+moon test volume_replication_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedReplicaProgress$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
