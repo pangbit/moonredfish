@@ -420,6 +420,13 @@
     },
     "/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/1": {
       "Id": "1",
+      "@odata.type": "#Fan.v1_6_0.Fan", "RatedSpeedRPM": 6000, "RatedSecondarySpeedRPM": 4000,
+      "SpeedPercent": { "Reading": 50 },
+      "SecondarySpeedPercent": {
+        "Reading": 25.3125, "SpeedRPM": 1012.5,
+        "DataSourceUri": "/redfish/v1/Chassis/rack/Sensors/secondary-speed"
+      },
+      "PowerWatts": { "Reading": 18.75, "DataSourceUri": "/redfish/v1/Chassis/rack/Sensors/fan-power" },
       "Location": {
         "PartLocation": { "ServiceLabel": "FAN 1" },
         "PartLocationContext": "Front tray"

@@ -1401,6 +1401,10 @@ pub struct Fan {
 }
 pub async fn Fan::assembly(Self, Client) -> Field[Assembly]
 pub fn Fan::location(Self) -> Field[ComponentLocation] raise RedfishError
+pub fn Fan::power_watts(Self) -> Field[SensorPowerExcerpt] raise RedfishError
+pub fn Fan::rated_secondary_speed_rpm(Self) -> Field[Int64] raise RedfishError
+pub fn Fan::rated_speed_rpm(Self) -> Field[Int64] raise RedfishError
+pub fn Fan::secondary_speed_percent(Self) -> Field[SensorFanExcerpt] raise RedfishError
 
 pub enum Field[T] {
   Missing
@@ -2906,6 +2910,11 @@ pub fn Sensor::voltage_type(Self) -> Field[String] raise RedfishError
 pub struct SensorEnergykWhExcerpt {
   sensor : SensorReading
   lifetime_kwh : Field[Double]
+}
+
+pub struct SensorFanExcerpt {
+  sensor : SensorReading
+  speed_rpm : Field[Double]
 }
 
 #alias(PowerSupplyPowerExcerpt)

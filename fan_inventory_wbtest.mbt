@@ -274,3 +274,40 @@ async test "unadvertised cooling links issue no reads and an empty fan collectio
   assert_true(empty.items is Null && empty.failures.is_empty())
   assert_eq(reads, [fans])
 }
+
+///|
+test "standalone fan retains rotor ratings, secondary observations and power" {
+  let uri = "/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/1"
+  let partial = parse_resource(uri, {
+    "RatedSpeedRPM": 6000, "RatedSecondarySpeedRPM": 4000, "SpeedPercent": { "Reading": 50 },
+    "SecondarySpeedPercent": { "Reading": 25.3125 }, "PowerWatts": { "Reading": 0 },
+  }).fan()
+  assert_true(partial.rated_speed_rpm() is Value(6000L))
+  assert_true(partial.rated_secondary_speed_rpm() is Value(4000L))
+  guard partial.secondary_speed_percent() is Value(speed) else { fail("missing secondary excerpt") }
+  assert_true(speed.sensor.reading is Value(25.3125) && speed.speed_rpm is Missing)
+  assert_true(partial.power_watts() is Value({ sensor: { reading: Value(0.0), .. }, .. }))
+
+  let measured = parse_resource(uri, {
+    "SecondarySpeedPercent": { "SpeedRPM": 1012.5 }, "PowerWatts": { "Reading": null },
+  }).fan()
+  assert_true(measured.rated_speed_rpm() is Missing && measured.rated_secondary_speed_rpm() is Missing)
+  assert_true(measured.secondary_speed_percent() is Value({ sensor: { reading: Missing, .. }, speed_rpm: Value(1012.5) }))
+  assert_true(measured.power_watts() is Value({ sensor: { reading: Null, .. }, .. }))
+
+  let unavailable = parse_resource(uri, {
+    "RatedSpeedRPM": null, "RatedSecondarySpeedRPM": 0,
+    "SecondarySpeedPercent": null, "PowerWatts": {},
+  }).fan()
+  assert_true(unavailable.rated_speed_rpm() is Null && unavailable.rated_secondary_speed_rpm() is Value(0L))
+  assert_true(unavailable.secondary_speed_percent() is Null)
+  assert_true(unavailable.power_watts() is Value({ sensor: { reading: Missing, .. }, .. }))
+
+  let embedded = parse_resource("/redfish/v1/Chassis/rack/Thermal", {
+    "Fans": [{ "MemberId": "1", "Reading": 1750, "ReadingUnits": "RPM" }],
+  }).thermal()
+  guard embedded.fans is Value([legacy]) else { fail("missing embedded fan") }
+  assert_true(legacy.reading is Value(1750.0))
+  assert_true(legacy.rated_speed_rpm() is Missing && legacy.rated_secondary_speed_rpm() is Missing)
+  assert_true(legacy.secondary_speed_percent() is Missing && legacy.power_watts() is Missing)
+}

@@ -30,6 +30,26 @@ fn thermal_status_text(
 }
 
 ///|
+async fn offline_fan(path : String, uri : String) -> Unit {
+  let archive = @snapshot_archive.load(path, "fan")
+  let client = @moonredfish.Client::from_inventory(archive.replay_resources())
+  let fan = client.get(uri).fan()
+  println("rated speed (RPM)=\{field_text(fan.rated_speed_rpm())}")
+  println("rated secondary speed (RPM)=\{field_text(fan.rated_secondary_speed_rpm())}")
+  println("primary speed (%)=\{sensor_reading_text(fan.speed_percent)}")
+  match fan.secondary_speed_percent() {
+    Missing => println("secondary speed excerpt=missing")
+    Null => println("secondary speed excerpt=null")
+    Value(speed) => {
+      println("secondary speed (%)=\{field_text(speed.sensor.reading)}")
+      println("secondary speed (RPM)=\{field_text(speed.speed_rpm)}")
+    }
+  }
+  print_electrical_excerpt("PowerWatts", fan.power_watts(), power =>
+    "Reading (W)=\{field_text(power.sensor.reading)}")
+}
+
+///|
 async fn offline_thermal_subsystem(path : String, chassis_uri : String) -> Unit {
   let archive = @snapshot_archive.load(path, "thermal subsystem")
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())
@@ -1007,6 +1027,13 @@ async fn main {
     }
     return
   }
+  if args.length() >= 2 && args[1] == "--fan-archive" {
+    guard args is [_, _, path, uri] else {
+      fail("usage: hardware --fan-archive ARCHIVE FAN_URI")
+    }
+    offline_fan(path, uri)
+    return
+  }
   if args.length() >= 2 && args[1] == "--thermal-archive" {
     guard args is [_, _, path, chassis_uri] else {
       fail("usage: hardware --thermal-archive ARCHIVE CHASSIS_URI")
@@ -1036,7 +1063,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-identity-demo | --sensor-reading-archive ARCHIVE SENSOR_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-identity-demo | --sensor-reading-archive ARCHIVE SENSOR_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --fan-archive ARCHIVE FAN_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")

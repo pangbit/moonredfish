@@ -74,6 +74,27 @@ func TestThermalSubsystemFanOverridePresence(t *testing.T) {
 	}
 }
 
+func TestSavedFanRotorAndPower(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/1"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	fan, err := schemas.GetFan(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondary := fan.SecondarySpeedPercent
+	if fan.RatedSpeedRPM == nil || *fan.RatedSpeedRPM != 6000 ||
+		fan.RatedSecondarySpeedRPM == nil || *fan.RatedSecondarySpeedRPM != 4000 ||
+		fan.SpeedPercent.Reading == nil || *fan.SpeedPercent.Reading != 50 ||
+		secondary.Reading == nil || *secondary.Reading != 25.3125 ||
+		secondary.SpeedRPM == nil || *secondary.SpeedRPM != 1012.5 ||
+		fan.PowerWatts.Reading == nil || *fan.PowerWatts.Reading != 18.75 {
+		t.Fatal("fan ratings, rotor observations or total power differ from the saved record")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestChassisFanInventory(t *testing.T) {
 	const rack = "/redfish/v1/Chassis/rack"
 	const subsystem = rack + "/ThermalSubsystem"

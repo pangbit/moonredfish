@@ -1048,6 +1048,13 @@ displays the reported percentage and the fan's own `Status.Health`.
 [DMTF ThermalSubsystem v1.5.0](https://github.com/DMTF/Redfish-Publications/blob/main/json-schema/ThermalSubsystem.v1_5_0.json) ·
 [DMTF Fan v1.6.0](https://github.com/DMTF/Redfish-Publications/blob/main/json-schema/Fan.v1_6_0.json)
 
+The [saved two-rotor fan](../../tools/fixtures/power-cooling-locations.json)
+reports rated maxima of 6000 and 4000 RPM. Its secondary excerpt contains
+25.3125% and 1012.5 RPM, and its total power reading is 18.75 W. GoFish's
+standalone Fan reader and the MoonRedfish archive example read the selected
+resource only. The MoonBit tests also omit each secondary measurement in
+turn to check that the other value stays independent.
+
 Across two pages, the GoFish and packaged MoonRedfish fixtures retain B (42.5%, OK)
 and A (0%, Warning) around an unavailable fan and return the 404 at its declared URI.
 GoFish's subsystem method returns `ThermalFan` records for membership and status.
@@ -1059,7 +1066,7 @@ speed excerpt, and its read trace ends at the declared members.
 
 ```sh
 moon test fan_inventory_wbtest.mbt --frozen --target native --deny-warn
-(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestChassisFanInventory$' .)
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^Test(ChassisFanInventory|SavedFanRotorAndPower)$' .)
 python3 tools/test_packaged_inventory.py
 ```
 

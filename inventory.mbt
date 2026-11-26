@@ -141,6 +141,40 @@ pub struct Fan {
 }
 
 ///|
+/// A rotor speed excerpt with a percentage reading and an independent RPM reading.
+pub struct SensorFanExcerpt {
+  sensor : SensorReading
+  speed_rpm : Field[Double]
+}
+
+///|
+pub fn Fan::rated_speed_rpm(self : Fan) -> Field[Int64] raise RedfishError {
+  guard self.resource is Some(fan) else { return Missing }
+  read_field(fan.json, "RatedSpeedRPM", model_integer)
+}
+
+///|
+pub fn Fan::rated_secondary_speed_rpm(self : Fan) -> Field[Int64] raise RedfishError {
+  guard self.resource is Some(fan) else { return Missing }
+  read_field(fan.json, "RatedSecondarySpeedRPM", model_integer)
+}
+
+///|
+pub fn Fan::secondary_speed_percent(self : Fan) -> Field[SensorFanExcerpt] raise RedfishError {
+  guard self.resource is Some(fan) else { return Missing }
+  read_field(fan.json, "SecondarySpeedPercent", value => {
+    { sensor: parse_sensorreading(value), speed_rpm: read_field(value, "SpeedRPM", number_value) }
+  })
+}
+
+///|
+/// Total power excerpt on the standalone Fan resource.
+pub fn Fan::power_watts(self : Fan) -> Field[SensorPowerExcerpt] raise RedfishError {
+  guard self.resource is Some(fan) else { return Missing }
+  read_field(fan.json, "PowerWatts", parse_power_sensor_excerpt)
+}
+
+///|
 /// Legacy embedded supply or modern PowerSupply resource.
 pub struct PowerSupply {
   json : Json

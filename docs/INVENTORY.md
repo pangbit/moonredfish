@@ -183,6 +183,20 @@ and [Thermal v1.7.3](https://redfish.dmtf.org/schemas/v1/Thermal.v1_7_3.json)
 `Processor.max_speed_mhz` 和传统 `Thermal.Fans[].Reading` 按各自单位读取整数。
 现代风扇的 `SpeedPercent.Reading` 保留小数百分比。
 
+To inspect a saved standalone fan, select its record in the archive:
+
+```sh
+moon run examples/hardware --frozen --target native -- --fan-archive \
+  tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/rack/ThermalSubsystem/Fans/1
+```
+
+The synthetic fan reports 6000 RPM through `rated_speed_rpm()` and 4000 RPM
+through `rated_secondary_speed_rpm()`. Its primary speed reading is 50%.
+The secondary excerpt reports 25.3125% in `sensor.reading` and 1012.5 RPM in
+`speed_rpm`. The separate `power_watts()` excerpt reports 18.75 W for the
+whole fan. Each measurement preserves its own missing, null or zero value.
+[DMTF Fan v1.6.0](https://redfish.dmtf.org/schemas/v1/Fan.v1_6_0.json)
+
 ## Follow advertised links / 跟随显式链接
 
 | Client method / 方法 | Owner / 来源 | Result inside `Field` / 三态内结果 |
