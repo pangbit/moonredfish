@@ -2555,6 +2555,22 @@ those units. `precision()` gives the reported number of significant digits.
 accessor preserves omission and explicit null. The schema gives omitted
 `ReadingBasis` an interpretation of `Zero`, while the archive shows it as `missing`.
 
+The ambient sensor archive reports these temperature pairs in `Cel`.
+Each row comes from separate properties on the selected sensor.
+
+| Reported quantity | Lower | Upper |
+| --- | ---: | ---: |
+| Equipment allowable operating values | −5.5 | 76.25 |
+| Equipment allowable values adjusted for environmental conditions | −1.25 | 72.5 |
+| Instrument reading range | −40.5 | 85.75 |
+| Historical observations | 12 | 35 |
+| Critical alarm thresholds | 5 | 70 |
+
+Read the equipment limits with `min_allowable_operating_value()` and
+`max_allowable_operating_value()`. Their `adjusted_` counterparts return
+the equipment's reported adjustments. Each endpoint preserves zero, null
+and omission independently.
+
 The saved ambient sensor reports `2.5` through `sensing_frequency()`.
 [Sensor v1.12.0](https://redfish.dmtf.org/schemas/v1/Sensor.v1_12_0.json)
 defines this legacy number as an interval between readings, gives no unit

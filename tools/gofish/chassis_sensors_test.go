@@ -36,6 +36,24 @@ func TestSavedSensorReadingTimeAndRange(t *testing.T) {
 	}
 }
 
+func TestSavedSensorOperatingLimits(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	sensor, err := schemas.GetSensor(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sensor.MinAllowableOperatingValue == nil || *sensor.MinAllowableOperatingValue != -5.5 ||
+		sensor.MaxAllowableOperatingValue == nil || *sensor.MaxAllowableOperatingValue != 76.25 ||
+		sensor.AdjustedMinAllowableOperatingValue == nil || *sensor.AdjustedMinAllowableOperatingValue != -1.25 ||
+		sensor.AdjustedMaxAllowableOperatingValue == nil || *sensor.AdjustedMaxAllowableOperatingValue != 72.5 {
+		t.Fatal("reported equipment limits differ from the saved sensor")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestSavedSensorSampling(t *testing.T) {
 	const uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
 	f := savedComputeFixture(t, "power-cooling-locations")

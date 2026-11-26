@@ -327,7 +327,7 @@
     "readonly-61": {
       "summary": "PUBLIC-EVIDENCE.md#offline-chassis-environmental-sensors",
       "review": "../INVENTORY.md",
-      "scope": "Service-root chassis discovery and the advertised Sensors collection preserve environmental readings, units and health. A selected saved sensor reports its own acquisition time, range, accuracy in reading units, significant digits, reading basis, average reading, averaging interval and whether that interval was achieved. Sampling reports the legacy numeric interval, the duration text and the implementation independently. The sensor reports interval extrema, historical extrema, observation times and its last metrics reset time independently. A saved energy sensor reports active, apparent and reactive energy, plus its lifetime accumulation and start time. A power sensor reports apparent power, reactive power, power factor and phase angle. A current sensor reports harmonic distortion, crest factor, the conductor combination and the monitored input voltage type. The sensor reports its measurement component, sub-region and user-assigned label independently. Missing and null readings, a stopped fan, a member 404, and empty or absent collections are checked in memory."
+      "scope": "Service-root chassis discovery and the advertised Sensors collection preserve environmental readings, units and health. A selected saved sensor reports its own acquisition time, range, accuracy in reading units, significant digits, reading basis, average reading, averaging interval and whether that interval was achieved. The sensor reports minimum and maximum equipment operating values and their environmental adjustments independently. Sampling reports the legacy numeric interval, the duration text and the implementation independently. The sensor reports interval extrema, historical extrema, observation times and its last metrics reset time independently. A saved energy sensor reports active, apparent and reactive energy, plus its lifetime accumulation and start time. A power sensor reports apparent power, reactive power, power factor and phase angle. A current sensor reports harmonic distortion, crest factor, the conductor combination and the monitored input voltage type. The sensor reports its measurement component, sub-region and user-assigned label independently. Missing and null readings, a stopped fan, a member 404, and empty or absent collections are checked in memory."
     },
     "readonly-62": {
       "summary": "PUBLIC-EVIDENCE.md#offline-service-root-system-discovery",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9131,
-      "P": 2449
+      "U": 9127,
+      "P": 2453
     }
   },
   "files": [
@@ -11059,8 +11059,8 @@
       {"kind": "const", "name": "RotationalVelocityReadingType", "signature": "ReadingType = \"RotationalVelocity\"", "line": 251, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "Sensor", "signature": "struct", "line": 293, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor"},
       {"kind": "field", "name": "Sensor.Accuracy", "signature": "*float64 `json:\",omitempty\"`", "line": 300, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Sensor.AdjustedMaxAllowableOperatingValue", "signature": "*float64 `json:\",omitempty\"`", "line": 306, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Sensor.AdjustedMinAllowableOperatingValue", "signature": "*float64 `json:\",omitempty\"`", "line": 312, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Sensor.AdjustedMaxAllowableOperatingValue", "signature": "*float64 `json:\",omitempty\"`", "line": 306, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::adjusted_max_allowable_operating_value", "evidence": "readonly-61"},
+      {"kind": "field", "name": "Sensor.AdjustedMinAllowableOperatingValue", "signature": "*float64 `json:\",omitempty\"`", "line": 312, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::adjusted_min_allowable_operating_value", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.ApparentVA", "signature": "*float64 `json:\",omitempty\"`", "line": 317, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::apparent_va", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.ApparentkVAh", "signature": "*float64 `json:\",omitempty\"`", "line": 324, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::apparent_kvah", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.AverageReading", "signature": "*float64 `json:\",omitempty\"`", "line": 331, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::average_reading", "evidence": "readonly-61"},
@@ -11081,8 +11081,8 @@
       {"kind": "field", "name": "Sensor.LowestReading", "signature": "*float64 `json:\",omitempty\"`", "line": 417, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::lowest_reading", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.LowestReadingTime", "signature": "string", "line": 422, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::lowest_reading_time", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.Manufacturer", "signature": "string", "line": 429, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Sensor.MaxAllowableOperatingValue", "signature": "*float64 `json:\",omitempty\"`", "line": 433, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Sensor.MinAllowableOperatingValue", "signature": "*float64 `json:\",omitempty\"`", "line": 437, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Sensor.MaxAllowableOperatingValue", "signature": "*float64 `json:\",omitempty\"`", "line": 433, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::max_allowable_operating_value", "evidence": "readonly-61"},
+      {"kind": "field", "name": "Sensor.MinAllowableOperatingValue", "signature": "*float64 `json:\",omitempty\"`", "line": 437, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::min_allowable_operating_value", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.Model", "signature": "string", "line": 443, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 445, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 447, "state": "U", "acceptance": "A-API,A-DATA"},

@@ -181,6 +181,38 @@ async test "chassis environment preserves units, sensor health, and missing read
 }
 
 ///|
+test "equipment operating limits retain each reported endpoint independently" {
+  let uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
+  let sensor = parse_resource(uri, {
+    "ReadingRangeMin": -40, "ReadingRangeMax": 85,
+    "LowestReading": 12, "PeakReading": 35,
+    "Thresholds": { "LowerCritical": { "Reading": 5 }, "UpperCritical": { "Reading": 70 } },
+  }).sensor()
+  assert_true(sensor.min_allowable_operating_value() is Missing)
+  assert_true(sensor.max_allowable_operating_value() is Missing)
+  assert_true(sensor.adjusted_min_allowable_operating_value() is Missing)
+  assert_true(sensor.adjusted_max_allowable_operating_value() is Missing)
+
+  let partial = parse_resource(uri, {
+    "MinAllowableOperatingValue": 0, "MaxAllowableOperatingValue": null,
+    "AdjustedMaxAllowableOperatingValue": 72.5,
+  }).sensor()
+  assert_true(partial.min_allowable_operating_value() is Value(0.0))
+  assert_true(partial.max_allowable_operating_value() is Null)
+  assert_true(partial.adjusted_min_allowable_operating_value() is Missing)
+  assert_true(partial.adjusted_max_allowable_operating_value() is Value(72.5))
+
+  let adjusted = parse_resource(uri, {
+    "MinAllowableOperatingValue": null,
+    "AdjustedMinAllowableOperatingValue": -1.25, "AdjustedMaxAllowableOperatingValue": null,
+  }).sensor()
+  assert_true(adjusted.min_allowable_operating_value() is Null)
+  assert_true(adjusted.max_allowable_operating_value() is Missing)
+  assert_true(adjusted.adjusted_min_allowable_operating_value() is Value(-1.25))
+  assert_true(adjusted.adjusted_max_allowable_operating_value() is Null)
+}
+
+///|
 test "sensor acquisition time and range use only their reported properties" {
   let uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
   let historical = parse_resource(uri, {

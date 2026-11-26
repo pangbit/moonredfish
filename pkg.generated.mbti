@@ -2847,6 +2847,8 @@ pub struct Sensor {
   reading_type : Field[String]
   status : Field[Health]
 }
+pub fn Sensor::adjusted_max_allowable_operating_value(Self) -> Field[Double] raise RedfishError
+pub fn Sensor::adjusted_min_allowable_operating_value(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::apparent_kvah(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::apparent_va(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::average_reading(Self) -> Field[Double] raise RedfishError
@@ -2861,6 +2863,8 @@ pub fn Sensor::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub fn Sensor::lowest_interval_reading(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::lowest_reading(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::lowest_reading_time(Self) -> Field[String] raise RedfishError
+pub fn Sensor::max_allowable_operating_value(Self) -> Field[Double] raise RedfishError
+pub fn Sensor::min_allowable_operating_value(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::peak_interval_reading(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::peak_reading(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::peak_reading_time(Self) -> Field[String] raise RedfishError

@@ -159,6 +159,17 @@ async fn offline_sensor_reading(path : String, uri : String) -> Unit {
   println("sensor implementation=\{quoted_field_text(sensor.implementation())}")
   println("reading range minimum=\{field_text(sensor.reading_range_min())}")
   println("reading range maximum=\{field_text(sensor.reading_range_max())}")
+  println("equipment allowable minimum=\{field_text(sensor.min_allowable_operating_value())}")
+  println("equipment allowable maximum=\{field_text(sensor.max_allowable_operating_value())}")
+  println("adjusted allowable minimum=\{field_text(sensor.adjusted_min_allowable_operating_value())}")
+  println("adjusted allowable maximum=\{field_text(sensor.adjusted_max_allowable_operating_value())}")
+  if sensor.resource.json is { "Thresholds": Object(thresholds), .. } {
+    for level in ["LowerCritical", "UpperCritical"] {
+      if thresholds.get(level) is Some({ "Reading": Number(value, ..), .. }) {
+        println("critical alarm threshold (\{level})=\{value}")
+      }
+    }
+  }
   println("reading accuracy (reading units)=\{field_text(sensor.reading_accuracy())}")
   println("precision (significant digits)=\{field_text(sensor.precision())}")
   println("reading basis=\{quoted_field_text(sensor.reading_basis())}")

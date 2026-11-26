@@ -163,6 +163,8 @@
       "SensingFrequency": 2.5, "SensingInterval": "PT0.750S", "Implementation": "PhysicalSensor",
       "Reading": 23.5, "ReadingTime": "2024-06-03T18:01:02.1200+05:45",
       "ReadingRangeMin": -40.5, "ReadingRangeMax": 85.75,
+      "MinAllowableOperatingValue": -5.5, "MaxAllowableOperatingValue": 76.25,
+      "AdjustedMinAllowableOperatingValue": -1.25, "AdjustedMaxAllowableOperatingValue": 72.5,
       "Accuracy": 4.5, "ReadingAccuracy": 0.25, "Precision": 3, "ReadingBasis": "Delta",
       "AverageReading": 21.75, "AveragingInterval": "PT1M30.500S", "AveragingIntervalAchieved": true,
       "LowestIntervalReading": 19.25, "PeakIntervalReading": 25.75,

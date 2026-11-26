@@ -526,6 +526,30 @@ pub fn Sensor::reading_range_max(self : Sensor) -> Field[Double] raise RedfishEr
 }
 
 ///|
+/// Minimum allowable operating value reported for the monitored equipment.
+pub fn Sensor::min_allowable_operating_value(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "MinAllowableOperatingValue", number_value)
+}
+
+///|
+/// Maximum allowable operating value reported for the monitored equipment.
+pub fn Sensor::max_allowable_operating_value(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "MaxAllowableOperatingValue", number_value)
+}
+
+///|
+/// Reported minimum allowable operating value adjusted for environmental conditions.
+pub fn Sensor::adjusted_min_allowable_operating_value(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "AdjustedMinAllowableOperatingValue", number_value)
+}
+
+///|
+/// Reported maximum allowable operating value adjusted for environmental conditions.
+pub fn Sensor::adjusted_max_allowable_operating_value(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "AdjustedMaxAllowableOperatingValue", number_value)
+}
+
+///|
 /// Reported maximum absolute deviation, expressed in ReadingUnits.
 pub fn Sensor::reading_accuracy(self : Sensor) -> Field[Double] raise RedfishError {
   read_field(self.resource.json, "ReadingAccuracy", number_value)
