@@ -1584,6 +1584,15 @@ and `failures` for unreadable member URIs. The read stops at each group.
 null 和空数组的区别。读取时只访问卷直接列出的一致性组，不从组的卷清单反推归属。
 [合成归档与固定版本对照](gofish/PUBLIC-EVIDENCE.md#volume-consistency-groups)
 
+To list the volumes in a consistency group, call `group.volumes(client)`.
+It reads only the group's top-level `Volumes` array. The result retains readable
+volumes in declaration order and records failures by URI. Use `group.volume_uris()`
+to inspect the declaration without reading its members.
+
+从一致性组盘点卷时，`volume_uris()` 区分未声明、null 和空数组。
+`volumes(client)` 只走一跳；卷即使列出该组，也不会因此被补入组的结果。
+[组到卷的合成对照](gofish/PUBLIC-EVIDENCE.md#volumes-declared-by-a-consistency-group)
+
 On an ordinary volume, `volume.cache_volume_source(client)` follows its single
 `Links.CacheVolumeSource` declaration. `volume.cache_data_volumes(client)`
 reads the ordered `Links.CacheDataVolumes` members and reports failed members

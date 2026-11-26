@@ -17,6 +17,23 @@ pub fn Resource::consistency_group(
 }
 
 ///|
+/// Returns the member URIs in the group's top-level Volumes array.
+pub fn ConsistencyGroup::volume_uris(
+  self : ConsistencyGroup,
+) -> Field[Array[String]] raise RedfishError {
+  read_array(self.resource.json, "Volumes", value => collection_link(value))
+}
+
+///|
+/// Reads the declared volumes in order and records any failure by member URI.
+pub async fn ConsistencyGroup::volumes(
+  self : ConsistencyGroup,
+  client : Client,
+) -> TypedCollection[Volume] {
+  client.get_objects(self.volume_uris().value().unwrap_or([]), Resource::volume)
+}
+
+///|
 /// Returns the volume's declared consistency group URIs in order.
 pub fn Volume::consistency_group_uris(
   self : Volume,

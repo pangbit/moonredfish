@@ -3708,6 +3708,20 @@ moon test volume_consistency_groups_wbtest.mbt --frozen --target native --deny-w
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolumeConsistencyGroups$' .
 ```
 
+## Volumes declared by a consistency group
+
+Group 9 in the [shared archive](../../tools/fixtures/storage-group-mappings.json)
+declares three top-level `Volumes` links. GoFish v0.27.0 `ConsistencyGroup.Volumes()`
+and MoonRedfish `group.volumes(client)` return volumes 73 and 09 in order and
+report the middle URI's 404. After loading the group, both read only those three
+URIs. Volume 73 declares groups 9 and 2. Group 2 has no `Volumes` declaration,
+so reading its member list fetches nothing.
+
+```sh
+moon test volume_consistency_groups_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ConsistencyGroupVolumes|VolumeConsistencyGroups)$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

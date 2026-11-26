@@ -131,6 +131,7 @@
       "ConsistencyType": "ApplicationConsistent",
       "Volumes": [
         { "@odata.id": "/redfish/v1/Storage/array/Disks/73" },
+        { "@odata.id": "/redfish/v1/Storage/array/Disks/unavailable" },
         { "@odata.id": "/redfish/v1/Storage/array/Disks/09" }
       ]
     },

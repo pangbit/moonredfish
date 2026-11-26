@@ -994,6 +994,8 @@ pub struct ConsistencyGroup {
   resource : Resource
   consistency_type : Field[String]
 }
+pub fn ConsistencyGroup::volume_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn ConsistencyGroup::volumes(Self, Client) -> TypedCollection[Volume]
 
 pub struct CoolantConnector {
   resource : Resource

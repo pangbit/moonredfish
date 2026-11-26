@@ -69,6 +69,61 @@ async test "missing, null and empty declarations make no consistency group reque
 }
 
 ///|
+async test "a consistency group reads only its declared volumes and retains a middle 404" {
+  let owner = "/redfish/v1/StorageServices/site/ConsistencyGroups/9"
+  let base = "/redfish/v1/Storage/array/Disks/"
+  let first = base + "73"
+  let missing = base + "unavailable"
+  let last = base + "09"
+  let link = fn(uri : String) -> Json { { "@odata.id": Json::string(uri) } }
+  let group = parse_resource(owner, {
+    "Volumes": [link(first), link(missing), link(last)],
+  }).consistency_group()
+  let first_body : Json = {
+    "Id": "73",
+    "Links": { "ConsistencyGroups": [link(owner)] },
+  }
+  let last_body : Json = { "Id": "09" }
+  let reads = []
+  let client = drive_volume_fixture(
+    Map([
+      (first, (200, first_body.stringify())),
+      (missing, (404, "{}")),
+      (last, (200, last_body.stringify())),
+    ]),
+    reads,
+  )
+  assert_eq(group.volume_uris().value(), Some([first, missing, last]))
+  assert_true(reads.is_empty())
+  let result = group.volumes(client)
+  guard result.items is Value([a, b]) else {
+    fail("expected two readable volumes")
+  }
+  assert_eq([a.resource.id, b.resource.id], [Some("73"), Some("09")])
+  assert_eq(result.failures.length(), 1)
+  assert_true(result.failures.get(missing) is Some(HttpStatus(404)))
+  assert_eq(reads, [first, missing, last])
+}
+
+///|
+async test "missing, null and empty volume lists on a consistency group make no reads" {
+  let uri = "/redfish/v1/StorageServices/site/ConsistencyGroups/2"
+  let absent = parse_resource(uri, {}).consistency_group()
+  let unset = parse_resource(uri, { "Volumes": null }).consistency_group()
+  let empty = parse_resource(uri, { "Volumes": [] }).consistency_group()
+  assert_true(absent.volume_uris() is Missing)
+  assert_true(unset.volume_uris() is Null)
+  assert_true(empty.volume_uris() is Value([]))
+  let reads = []
+  let client = drive_volume_fixture(Map([]), reads)
+  for group in [absent, unset, empty] {
+    let volumes = group.volumes(client)
+    assert_true(volumes.items is Null && volumes.failures.is_empty())
+  }
+  assert_true(reads.is_empty())
+}
+
+///|
 test "group consistency type preserves missing and null" {
   let uri = "/redfish/v1/StorageServices/site/ConsistencyGroups/9"
   assert_true(
