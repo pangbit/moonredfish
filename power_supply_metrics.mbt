@@ -1,4 +1,32 @@
 ///|
+/// Nominal voltage in volts and physical context declared for one output rail.
+pub struct PowerSupplyOutputRail {
+  nominal_voltage : Field[Double]
+  physical_context : Field[String]
+}
+
+///|
+/// Reads a standalone supply's saved output rails in their declared order.
+pub fn PowerSupply::output_rails(
+  self : PowerSupply,
+) -> Field[Array[Field[PowerSupplyOutputRail]]] raise RedfishError {
+  guard self.resource is Some(_) else { return Missing }
+  read_nullable_items(self.json, "OutputRails", row => {
+    nominal_voltage: read_field(row, "NominalVoltage", number_value),
+    physical_context: read_field(row, "PhysicalContext", string_value),
+  })
+}
+
+///|
+/// Keep a null rail excerpt at its wire index in the existing SensorReading array.
+fn parse_rail_excerpt(value : Json) -> SensorReading raise RedfishError {
+  match value {
+    Null => { json: value, reading: Null }
+    _ => parse_sensorreading(value)
+  }
+}
+
+///|
 /// Reported measurements for one modern power supply, not its nameplate capacity.
 pub struct PowerSupplyMetrics {
   resource : Resource
@@ -46,15 +74,15 @@ pub fn Resource::power_supply_metrics(
     output_power_watts: read_field(
       json, "OutputPowerWatts", parse_sensorreading,
     ),
-    rail_current_amps: read_array(json, "RailCurrentAmps", parse_sensorreading),
+    rail_current_amps: read_array(json, "RailCurrentAmps", parse_rail_excerpt),
     rail_current_count: read_field(
       json, "RailCurrentAmps@odata.count", count_value,
     ),
-    rail_power_watts: read_array(json, "RailPowerWatts", parse_sensorreading),
+    rail_power_watts: read_array(json, "RailPowerWatts", parse_rail_excerpt),
     rail_power_count: read_field(
       json, "RailPowerWatts@odata.count", count_value,
     ),
-    rail_voltage_volts: read_array(json, "RailVoltage", parse_sensorreading),
+    rail_voltage_volts: read_array(json, "RailVoltage", parse_rail_excerpt),
     rail_voltage_count: read_field(json, "RailVoltage@odata.count", count_value),
     temperature_celsius: read_field(
       json, "TemperatureCelsius", parse_sensorreading,

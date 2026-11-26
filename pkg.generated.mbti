@@ -2406,6 +2406,7 @@ pub fn PowerSupply::legacy_input_ranges(Self) -> Field[Array[Field[LegacyPowerIn
 pub fn PowerSupply::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub async fn PowerSupply::metrics(Self, Client) -> Field[PowerSupplyMetrics]
 pub fn PowerSupply::modern_input_ranges(Self) -> Field[Array[Field[ModernPowerInputRange]]] raise RedfishError
+pub fn PowerSupply::output_rails(Self) -> Field[Array[Field[PowerSupplyOutputRail]]] raise RedfishError
 pub fn PowerSupply::power_input_watts(Self) -> Field[Double] raise RedfishError
 pub fn PowerSupply::power_output_watts(Self) -> Field[Double] raise RedfishError
 
@@ -2433,6 +2434,11 @@ pub struct PowerSupplyMetrics {
   rail_voltage_count : Field[Int32]
   temperature_celsius : Field[SensorReading]
   status : Field[Health]
+}
+
+pub struct PowerSupplyOutputRail {
+  nominal_voltage : Field[Double]
+  physical_context : Field[String]
 }
 
 pub struct PreferredApplyTime {

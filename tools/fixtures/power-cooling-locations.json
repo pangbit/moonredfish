@@ -102,6 +102,12 @@
       }
     },
     "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2": {
+      "OutputRails": [
+        { "PhysicalContext": "Backplane" },
+        { "NominalVoltage": 5, "PhysicalContext": "StorageDevice" },
+        { "NominalVoltage": 12, "PhysicalContext": "SystemBoard" }
+      ],
+      "Metrics": { "@odata.id": "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2/Telemetry/sample" },
       "EfficiencyRatings": [
         { "LoadPercent": 75.5, "EfficiencyPercent": 93.25 },
         null,
@@ -115,6 +121,13 @@
         { "NominalVoltageType": "AC200To240V", "CapacityWatts": 950.5 },
         { "NominalVoltageType": "AC100To127V", "CapacityWatts": 700 }
       ]
+    },
+    "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2/Telemetry/sample": {
+      "Id": "sample",
+      "OutputPowerWatts": { "Reading": 62.75 },
+      "RailCurrentAmps": [null, { "Reading": 0 }],
+      "RailPowerWatts": [{ "Reading": null }, { "Reading": 8.5 }, { "Reading": 19.25 }, { "Reading": 1.75 }],
+      "RailVoltage": [{}, { "Reading": 5.1 }, { "Reading": 11.9 }]
     },
     "/redfish/v1/Chassis/rack/ThermalSubsystem": {
       "FansFullSpeedOverrideEnable": true,

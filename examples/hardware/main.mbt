@@ -91,7 +91,7 @@ fn print_coolant(
 }
 
 ///|
-fn connector_reading_text(
+fn sensor_reading_text(
   field : @moonredfish.Field[@moonredfish.SensorReading],
 ) -> String {
   match field {
@@ -132,6 +132,60 @@ fn print_supply_service_info(supply : @moonredfish.PowerSupply) -> Unit {
   println(
     "    firmware version=\{quoted_field_text(supply.firmware_version)} | reported hot-plug capability=\{field_text(supply.hot_pluggable)}",
   )
+}
+
+///|
+fn rail_reading_at(rows : Array[@moonredfish.SensorReading], index : Int) -> String {
+  match rows.get(index) {
+    None => "no entry"
+    Some(row) if row.json is Null => "null excerpt"
+    Some(row) => field_text(row.reading)
+  }
+}
+
+///|
+async fn offline_power_rails(path : String, uri : String) -> Unit {
+  let archive = @snapshot_archive.load(path, "power supply rails")
+  let client = @moonredfish.Client::from_inventory(archive.replay_resources())
+  let supply = client.get(uri).power_supply()
+  let rails = supply.output_rails()
+  let (source, metrics) = try supply.metrics(client) catch {
+    @moonredfish.HttpStatus(404) => ("not captured", None)
+    err => raise err
+  } noraise {
+    Missing => ("missing", None)
+    Null => ("null", None)
+    Value(m) => (m.resource.uri, Some(m))
+  }
+  println("PSU=\{uri} | Metrics=\{source}")
+  let (counts, currents, powers, volts) = match metrics {
+    Some(m) => {
+      println("reported total output (W)=\{sensor_reading_text(m.output_power_watts)}")
+      (
+        "current=\{count(m.rail_current_amps)} | power=\{count(m.rail_power_watts)} | voltage=\{count(m.rail_voltage_volts)}",
+        m.rail_current_amps.value().unwrap_or([]),
+        m.rail_power_watts.value().unwrap_or([]),
+        m.rail_voltage_volts.value().unwrap_or([]),
+      )
+    }
+    None => ("current=unavailable | power=unavailable | voltage=unavailable", [], [], [])
+  }
+  println("entries: output rails=\{count(rails)} | \{counts}")
+  let descriptions = rails.value().unwrap_or([])
+  let n = descriptions.length().max(currents.length()).max(powers.length()).max(volts.length())
+  if [descriptions.length(), currents.length(), powers.length(), volts.length()].any(length => length != n) {
+    println("Columns have different numbers of captured entries. Each row uses the original index. No entry means no captured slot.")
+  }
+  for index in 0..<n {
+    let description = match descriptions.get(index) {
+      None => "description=no entry"
+      Some(Null) => "description=null"
+      Some(Missing) => "description=missing"
+      Some(Value(rail)) =>
+        "nominal (V)=\{field_text(rail.nominal_voltage)} | context=\{quoted_field_text(rail.physical_context)}"
+    }
+    println("rail[\{index}] \{description} | current (A)=\{rail_reading_at(currents, index)} | power (W)=\{rail_reading_at(powers, index)} | voltage (V)=\{rail_reading_at(volts, index)}")
+  }
 }
 
 ///|
@@ -223,16 +277,16 @@ async fn offline_coolant(
     let connector = client.get_coolant_connector(uri)
     print_coolant("connector", connector.coolant())
     println(
-      "  connector flow (L/min): measured=\{connector_reading_text(connector.flow_liters_per_minute)} | rated=\{field_text(connector.rated_flow_liters_per_minute)}",
+      "  connector flow (L/min): measured=\{sensor_reading_text(connector.flow_liters_per_minute)} | rated=\{field_text(connector.rated_flow_liters_per_minute)}",
     )
     println(
       "  connector pressure ratings (kPa): at rated flow=\{field_text(connector.rated_flow_pressure_kpa)} | rated maximum=\{field_text(connector.rated_pressure_kpa)}",
     )
     println(
-      "  connector pressure (kPa): supply=\{connector_reading_text(connector.supply_pressure_kpa)} | return=\{connector_reading_text(connector.return_pressure_kpa)} | reported delta=\{connector_reading_text(connector.delta_pressure_kpa)}",
+      "  connector pressure (kPa): supply=\{sensor_reading_text(connector.supply_pressure_kpa)} | return=\{sensor_reading_text(connector.return_pressure_kpa)} | reported delta=\{sensor_reading_text(connector.delta_pressure_kpa)}",
     )
     println(
-      "  connector temperature (°C): supply=\{connector_reading_text(connector.supply_temperature_celsius)} | return=\{connector_reading_text(connector.return_temperature_celsius)} | reported delta=\{connector_reading_text(connector.delta_temperature_celsius)}",
+      "  connector temperature (°C): supply=\{sensor_reading_text(connector.supply_temperature_celsius)} | return=\{sensor_reading_text(connector.return_temperature_celsius)} | reported delta=\{sensor_reading_text(connector.delta_temperature_celsius)}",
     )
   }
 }
@@ -469,6 +523,13 @@ async fn inventory(client : @moonredfish.Client) -> Unit {
 ///|
 async fn main {
   let args = @env.args()
+  if args.length() >= 2 && args[1] == "--power-rails-archive" {
+    guard args is [_, _, path, uri] else {
+      fail("usage: hardware --power-rails-archive ARCHIVE SUPPLY_URI")
+    }
+    offline_power_rails(path, uri)
+    return
+  }
   if args.length() >= 2 && args[1] == "--power-input-archive" {
     guard args is [_, _, path, form, uri] else {
       fail("usage: hardware --power-input-archive ARCHIVE legacy|modern URI")
@@ -530,7 +591,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--power-input-archive ARCHIVE legacy|modern URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")

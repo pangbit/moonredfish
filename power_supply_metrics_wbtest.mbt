@@ -153,6 +153,46 @@ async test "power supply metrics distinguish legacy, absent, null and unavailabl
 }
 
 ///|
+test "output rail descriptions and excerpt arrays retain every reported position" {
+  let uri = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2"
+  let rail_list = parse_resource(uri, {
+    "OutputRails": [
+      null,
+      { "NominalVoltage": 12.5, "PhysicalContext": "FutureContext" },
+      { "NominalVoltage": 5 },
+    ],
+  }).power_supply().output_rails()
+  guard rail_list is Value([Null, Value(first), Value(second)]) else {
+    fail("expected three description slots in saved order")
+  }
+  assert_true(first.nominal_voltage is Value(12.5) && first.physical_context is Value("FutureContext"))
+  assert_true(second.nominal_voltage is Value(5.0) && second.physical_context is Missing)
+  assert_true(parse_resource(uri, {}).power_supply().output_rails() is Missing)
+  assert_true(parse_resource(uri, { "OutputRails": null }).power_supply().output_rails() is Null)
+  assert_true(parse_resource(uri, { "OutputRails": [] }).power_supply().output_rails() is Value([]))
+  assert_true(parse_powersupply({ "OutputRails": [] }, None).output_rails() is Missing)
+
+  let metrics = parse_resource(uri + "/Telemetry/sample", {
+    "RailCurrentAmps": [null, { "Reading": 0 }],
+    "RailPowerWatts": [null, { "Reading": null }, { "Reading": 1.75 }],
+    "RailVoltage": [null, {}, { "Reading": 11.9 }, { "Reading": 4.8 }],
+    "OutputPowerWatts": { "Reading": 62.75 },
+  }).power_supply_metrics()
+  guard metrics.rail_current_amps is Value([a0, a1]) &&
+    metrics.rail_power_watts is Value([w0, w1, w2]) &&
+    metrics.rail_voltage_volts is Value([v0, v1, v2, v3]) else {
+    fail("expected the captured lengths of two, three and four")
+  }
+  for empty in [a0, w0, v0] {
+    assert_true(empty.json is Null && empty.reading is Null && empty.data_source_uri() is Null)
+  }
+  assert_true(a1.reading is Value(0.0) && w1.reading is Null && w2.reading is Value(1.75))
+  assert_true(v1.reading is Missing && v2.reading is Value(11.9) && v3.reading is Value(4.8))
+  guard metrics.output_power_watts is Value(total) else { fail("expected the reported total") }
+  assert_true(total.reading is Value(62.75))
+}
+
+///|
 test "power supply metrics reject invalid counts and selected excerpt types" {
   let uri = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/B/Metrics"
   let invalid : Array[Json] = [

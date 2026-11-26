@@ -9,6 +9,37 @@ import (
 	"github.com/stmcginnis/gofish/schemas"
 )
 
+func TestPowerSupplyOutputRailIndices(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	supply, err := schemas.GetPowerSupplyUnit(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rails := supply.OutputRails
+	equal := func(p *float64, want float64) bool { return p != nil && *p == want }
+	if len(rails) != 3 || rails[0].NominalVoltage != nil || rails[0].PhysicalContext != "Backplane" ||
+		!equal(rails[1].NominalVoltage, 5) || rails[1].PhysicalContext != "StorageDevice" ||
+		!equal(rails[2].NominalVoltage, 12) || rails[2].PhysicalContext != "SystemBoard" {
+		t.Fatal("unexpected declared output rail positions")
+	}
+	metrics, err := supply.Metrics()
+	if err != nil || metrics == nil {
+		t.Fatalf("declared metrics: %v", err)
+	}
+	amps, watts, volts := metrics.RailCurrentAmps, metrics.RailPowerWatts, metrics.RailVoltage
+	if len(amps) != 2 || amps[0].Reading != nil || !equal(amps[1].Reading, 0) ||
+		len(watts) != 4 || watts[0].Reading != nil || !equal(watts[1].Reading, 8.5) ||
+		!equal(watts[2].Reading, 19.25) || !equal(watts[3].Reading, 1.75) ||
+		len(volts) != 3 || volts[0].Reading != nil || !equal(volts[1].Reading, 5.1) || !equal(volts[2].Reading, 11.9) ||
+		!equal(metrics.OutputPowerWatts.Reading, 62.75) {
+		t.Fatal("unexpected saved rail readings or PSU total")
+	}
+	if !slices.Equal(f.calls, []string{uri, uri + "/Telemetry/sample"}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestPowerSupplyMetricsInventory(t *testing.T) {
 	const supply = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/B"
 	const metrics = supply + "/Telemetry/live"

@@ -2240,6 +2240,10 @@ moon run examples/hardware --frozen --target native -- --coolant-archive \
   /redfish/v1/ThermalEquipment/CoolingLoops/L1 /redfish/v1/ThermalEquipment/CDUs/U1 \
   /redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/B
 
+# Compare output rails with the selected supply's saved Metrics record
+moon run examples/hardware --frozen --target native -- --power-rails-archive \
+  tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2
+
 # Read embedded supplies on a saved Power resource, or one standalone supply
 moon run examples/hardware --frozen --target native -- --power-input-archive \
   tools/fixtures/power-cooling-locations.json legacy /redfish/v1/Chassis/rack/Power
@@ -2266,6 +2270,8 @@ The archive example also prints `fans_full_speed_override_enable()` as the subsy
 `CoolingLoop::coolant()`, `CoolingUnit::coolant()` and `CoolantConnector::coolant()` each return `Field[Coolant]` from the selected record. Omit the final connector URI for the original two-record output. The example reads only the archive keys supplied on the command line. The archive example prints the reported fluid type, additive name and percentage by volume, and separate used and rated service hours for each owner. It also prints density in kg/m³, specific heat capacity in kJ/(kg·K), and the reported service date with its original spelling and UTC offset. [Reported coolant comparison](gofish/PUBLIC-EVIDENCE.md#reported-loop-and-unit-coolant)
 
 The power input example reads only the specified archive entry. Both forms report `power_supply_type`. Embedded members report their supported `line_input_voltage_type` and numeric `line_input_voltage` in volts. Standalone supplies report their detected `input_nominal_voltage_type`. Use `legacy_input_ranges()` on an embedded member for its input type, voltage limits (V), frequency limits (Hz) and rated output (W). Use `modern_input_ranges()` on a standalone supply for its declared nominal voltage categories and rated capacities (W). Both return rows in declaration order and distinguish an omitted list, an explicit null and an empty list. The accessor for the other resource form returns `Missing`. On an embedded supply, `power_input_watts()`, `power_output_watts()` and `efficiency_percent()` read the reported measurements independently. The example labels `last_power_output_watts` as average output and `power_capacity_watts` as rated capacity. Standalone supplies have a separate `PowerSupplyMetrics` resource. [Fixed schema and fixture comparison](gofish/PUBLIC-EVIDENCE.md#reported-power-supply-input)
+
+The `--power-rails-archive` mode reads the selected PSU's `output_rails()` and its own advertised Metrics record from the archive. It prints the actual lengths of the description, current, power and voltage arrays. Each output row uses the same zero-based index across all four arrays, through the longest one. An unmatched slot displays `no entry`; an unavailable excerpt displays `null excerpt`. The total comes from the PSU's reported `OutputPowerWatts.Reading`. [Rail index comparison](gofish/PUBLIC-EVIDENCE.md#power-supply-output-rail-indices)
 
 For a standalone supply, `efficiency_ratings()` returns its declared load and rated efficiency percentages as paired rows. The modern archive example prints each row in the order recorded. Omitted, null and empty tables have separate output labels. [Rating point comparison](gofish/PUBLIC-EVIDENCE.md#declared-power-supply-efficiency-ratings)
 

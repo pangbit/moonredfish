@@ -33,6 +33,7 @@ pub struct ThermalMetrics {
 pub fn SensorReading::data_source_uri(
   self : SensorReading,
 ) -> Field[String] raise RedfishError {
+  if self.json is Null { return Null }
   read_field(self.json, "DataSourceUri", string_value)
 }
 

@@ -659,6 +659,17 @@ moon test power_supply_inventory_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestReported(PowerSupplyInput(s|Ranges)|LegacyPowerMeasurements)$' .
 ```
 
+## Power supply output rail indices
+
+A standalone supply declares each output rail's nominal voltage and physical context. Producers order the rails by ascending nominal voltage. The associated current, power and voltage excerpts use those same array positions. The reader preserves the order in the archive, including unavailable slots and unmatched tails. [PowerSupply v1.6.0](https://redfish.dmtf.org/schemas/v1/PowerSupply.v1_6_0.json) · [PowerSupplyMetrics v1.1.2](https://redfish.dmtf.org/schemas/v1/PowerSupplyMetrics.v1_1_2.json)
+
+The [fixture](../../tools/fixtures/power-cooling-locations.json) has three rail descriptions, two current slots, four power slots and three voltage slots. Index 1 reports 5 V nominal, 0 A, 8.5 W and 5.1 V measured. Index 3 has only the 1.75 W reading. The PSU reports 62.75 W total independently. The GoFish test reads the PSU and its advertised telemetry URI. Its value-struct slices preserve indices and yield a nil reading for either a null excerpt or an omitted reading. MoonRedfish also keeps the raw null excerpt distinguishable from an object with an omitted or null reading. [GoFish supply](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powersupply.go#L128-L132) · [GoFish metrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powersupplymetrics.go#L93-L119)
+
+```sh
+moon test power_supply_metrics_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerSupplyOutputRailIndices$' .
+```
+
 ## Declared power supply efficiency ratings
 
 The standalone supply's `EfficiencyRatings` array pairs `LoadPercent` with the rated `EfficiencyPercent` at that load. Both values are percentages and either property can be null. A null row keeps its position. The SDK presents the points in declaration order. The embedded supply's measured `EfficiencyPercent` has a separate accessor. [DMTF PowerSupply v1.6.0](https://redfish.dmtf.org/schemas/v1/PowerSupply.v1_6_0.json) · [GoFish v0.27.0](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powersupply.go#L305-L313)
