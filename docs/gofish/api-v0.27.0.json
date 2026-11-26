@@ -1623,8 +1623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 8945,
-      "P": 2635
+      "U": 8943,
+      "P": 2637
     }
   },
   "files": [
@@ -6162,7 +6162,7 @@
       {"kind": "field", "name": "FileSystem.CharacterCodeSet", "signature": "[]CharacterCodeSet", "line": 105, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem::character_code_sets", "evidence": "readonly-202"},
       {"kind": "field", "name": "FileSystem.ClusterSizeBytes", "signature": "*uint `json:\",omitempty\"`", "line": 110, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem.cluster_size_bytes", "evidence": "readonly-201"},
       {"kind": "embed", "name": "FileSystem.Entity", "signature": "Entity", "line": 79, "state": "U", "acceptance": "A-API,A-EMBED"},
-      {"kind": "field", "name": "FileSystem.IOStatistics", "signature": "IOStatistics", "line": 121, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "FileSystem.IOStatistics", "signature": "IOStatistics", "line": 121, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem.embedded_io_statistics", "evidence": "saved-embedded-io-statistics"},
       {"kind": "field", "name": "FileSystem.Identifiers", "signature": "[]Identifier", "line": 126, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem::identifiers", "evidence": "saved-file-system-identifiers-and-recoverable-sources"},
       {"kind": "field", "name": "FileSystem.ImportedShares", "signature": "[]any", "line": 131, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileSystem.LowSpaceWarningThresholdPercents", "signature": "[]*int", "line": 139, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileSystem::low_space_warning_threshold_percents", "evidence": "readonly-220"},
@@ -13531,7 +13531,7 @@
       {"kind": "field", "name": "Volume.EncryptionTypes", "signature": "[]EncryptionTypes", "line": 434, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::encryption_types", "evidence": "readonly-221"},
       {"kind": "embed", "name": "Volume.Entity", "signature": "Entity", "line": 377, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "Volume.IOPerfModeEnabled", "signature": "bool", "line": 439, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::io_perf_mode_enabled", "evidence": "saved-volume-access-capabilities"},
-      {"kind": "field", "name": "Volume.IOStatistics", "signature": "IOStatistics", "line": 447, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Volume.IOStatistics", "signature": "IOStatistics", "line": 447, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume.embedded_io_statistics", "evidence": "saved-embedded-io-statistics"},
       {"kind": "field", "name": "Volume.Identifiers", "signature": "[]Identifier", "line": 450, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::identifiers", "evidence": "readonly-256"},
       {"kind": "field", "name": "Volume.InitializeMethod", "signature": "InitializeMethod", "line": 457, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Volume.IsBootCapable", "signature": "bool", "line": 465, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::is_boot_capable", "evidence": "saved-volume-usage"},

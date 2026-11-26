@@ -28,3 +28,19 @@ fn parse_storage_io_statistics(json : Json) -> StorageIOStatistics raise Redfish
     non_io_request_time: read_field(json, "NonIORequestTime", string_value),
   }
 }
+
+///|
+/// Reads this saved FileSystem's root IOStatistics, deprecated in v1.4.0.
+pub fn FileSystem::embedded_io_statistics(
+  self : FileSystem,
+) -> Field[StorageIOStatistics] raise RedfishError {
+  read_field(self.resource.json, "IOStatistics", parse_storage_io_statistics)
+}
+
+///|
+/// Reads this saved Volume's root IOStatistics, deprecated in v1.10.0.
+pub fn Volume::embedded_io_statistics(
+  self : Volume,
+) -> Field[StorageIOStatistics] raise RedfishError {
+  read_field(self.resource.json, "IOStatistics", parse_storage_io_statistics)
+}

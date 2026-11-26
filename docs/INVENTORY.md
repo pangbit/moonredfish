@@ -1804,6 +1804,13 @@ reported. It does not use the deprecated embedded `IOStatistics`, derive
 capacity, or open shares or files. The offline snapshot shows measurements
 separately from the file system's metadata.
 
+For older saved records, `file_system.embedded_io_statistics()` and
+`volume.embedded_io_statistics()` decode the root `IOStatistics`. This property
+was deprecated in FileSystem v1.4.0 and Volume v1.10.0. Each accessor reads
+only its owner's counters, KiB totals and reported duration strings. For a
+separately saved metrics record, use its typed `io_statistics()` accessor.
+The `--volume-metrics-demo` example shows all four sources side by side.
+
 文件系统指标只读取明示的现代资源，保留压缩、去重和精简节省字节及 I/O 次数、KiB、
 原时长。未声明时不借弃用的内嵌统计，不据此算容量或访问共享内容。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-file-system-savings-and-io)

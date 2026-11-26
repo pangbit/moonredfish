@@ -824,9 +824,19 @@ fn synthetic_storage_metrics_demo() -> Unit raise @moonredfish.RedfishError {
 }
 
 ///|
+fn saved_read_requests_text(stats : @moonredfish.Field[@moonredfish.StorageIOStatistics]) -> String {
+  match stats {
+    Missing => "missing"
+    Null => "null"
+    Value(io) => field_text(io.read_io_requests)
+  }
+}
+
+///|
 fn synthetic_volume_metrics_demo() -> Unit raise @moonredfish.RedfishError {
   let metrics = @moonredfish.parse_resource("/redfish/v1/Storage/demo/Volumes/A/Metrics", {
     "@odata.type": "#VolumeMetrics.v1_2_0.VolumeMetrics",
+    "IOStatistics": { "ReadIORequests": 11 },
     "ConsistencyCheckCount": 23, "ConsistencyCheckErrorCount": 0,
     "RebuildErrorCount": 2, "StateChangeCount": 5, "CorrectableIOReadErrorCount": 7,
   }).volume_metrics()
@@ -835,6 +845,20 @@ fn synthetic_volume_metrics_demo() -> Unit raise @moonredfish.RedfishError {
   println("Rebuild errors=\{field_text(metrics.rebuild_error_count())}")
   println("Status.State changes=\{field_text(metrics.state_change_count())}")
   println("Correctable I/O read errors=\{field_text(metrics.correctable_io_read_error_count)}")
+  let volume = @moonredfish.parse_resource("/redfish/v1/Storage/demo/Volumes/A", {
+    "IOStatistics": { "ReadIORequests": 0 },
+  }).volume()
+  let fs_uri = "/redfish/v1/StorageServices/demo/FileSystems/A"
+  let fs = @moonredfish.parse_resource(fs_uri, {
+    "IOStatistics": { "ReadIORequests": 22 },
+  }).file_system()
+  let fs_metrics = @moonredfish.parse_resource(fs_uri + "/Metrics", {
+    "IOStatistics": { "ReadIORequests": 3 },
+  }).file_system_metrics()
+  println("Volume embedded ReadIORequests=\{saved_read_requests_text(volume.embedded_io_statistics())}")
+  println("VolumeMetrics ReadIORequests=\{saved_read_requests_text(metrics.io_statistics())}")
+  println("FileSystem embedded ReadIORequests=\{saved_read_requests_text(fs.embedded_io_statistics())}")
+  println("FileSystemMetrics ReadIORequests=\{saved_read_requests_text(fs_metrics.io_statistics())}")
 }
 
 ///|

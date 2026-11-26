@@ -109,3 +109,42 @@ func TestSavedVolumeMetricCounters(t *testing.T) {
 		}
 	}
 }
+
+func TestSavedEmbeddedIOStatistics(t *testing.T) {
+	// Decode four independently captured resources without constructing a client.
+	var fs schemas.FileSystem
+	var vol schemas.Volume
+	var fm schemas.FileSystemMetrics
+	var vm schemas.VolumeMetrics
+	for _, tc := range []struct {
+		dst  any
+		body string
+	}{
+		{&fs, `{"IOStatistics":{"ReadIORequests":22,"WriteIOKiBytes":null},"Metrics":{"IOStatistics":{"ReadIORequests":3}}}`},
+		{&vol, `{"IOStatistics":{"ReadIORequests":0,"ReadIORequestTime":"PT0.005S"},"Metrics":{"IOStatistics":{"ReadIORequests":11}}}`},
+		{&fm, `{"IOStatistics":{"ReadIORequests":3,"WriteIOKiBytes":9}}`},
+		{&vm, `{"IOStatistics":{"ReadIORequests":11,"NonIORequests":1}}`},
+	} {
+		if err := json.Unmarshal([]byte(tc.body), tc.dst); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, tc := range []struct {
+		io   schemas.IOStatistics
+		want int
+	}{{fs.IOStatistics, 22}, {vol.IOStatistics, 0}, {fm.IOStatistics, 3}, {vm.IOStatistics, 11}} {
+		if tc.io.ReadIORequests == nil || *tc.io.ReadIORequests != tc.want {
+			t.Errorf("read request count: got %v, want %d", tc.io.ReadIORequests, tc.want)
+		}
+	}
+	if fs.IOStatistics.WriteIOKiBytes != nil || vol.IOStatistics.ReadIORequestTime != "PT0.005S" {
+		t.Fatal("unexpected embedded write KiB or read duration")
+	}
+	var onlyMetrics schemas.Volume
+	if err := json.Unmarshal([]byte(`{"Metrics":{"IOStatistics":{"ReadIORequests":11}}}`), &onlyMetrics); err != nil {
+		t.Fatal(err)
+	}
+	if onlyMetrics.IOStatistics.ReadIORequests != nil {
+		t.Fatal("embedded read requests unexpectedly populated")
+	}
+}
