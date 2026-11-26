@@ -2934,6 +2934,9 @@ a valid `@odata.id`. The reader follows collection pages, uses inline ports
 directly and fetches linked members. Successful ports stay in service order.
 Inspect `failures` for member URIs or, if a page failed, the initial collection
 URI. For older inventories, call `adapter.network_ports(client)` to read the separate `NetworkPorts` collection. Its `NetworkPort` records expose `PhysicalPortNumber` as text, `LinkStatus`, and `CurrentLinkSpeedMbps` as an integer. Call either reader explicitly. Each keeps readable members in order and identifies individual failed URIs.
+
+On each legacy port, `status` exposes the reported `State`, `Health` and `HealthRollup`. `associated_network_addresses` contains the saved address strings in order, including duplicates. An omitted property returns `Missing` even when `LinkStatus` is present.
+[Reported legacy port status and addresses](gofish/PUBLIC-EVIDENCE.md#reported-legacy-port-status-and-addresses)
 [DMTF NetworkAdapter v1.14.0](https://redfish.dmtf.org/schemas/v1/NetworkAdapter.v1_14_0.json)
 
 从 `client.network_adapters(chassis)` 取得网卡后，可调用 `adapter.ports(client)`
@@ -2942,6 +2945,8 @@ URI. For older inventories, call `adapter.network_ports(client)` to read the sep
 其余成员。成功项保留服务顺序；`failures` 以失败成员的 URI 或分页失败时的集合起始
 URI 为键。旧版清单用 `adapter.network_ports(client)` 读取 `NetworkPorts` 集合。其 `NetworkPort` 记录保留物理端口号原文、链路状态和整数 Mbps。调用方分别选择新旧入口，两者各自保留可读成员顺序和失败 URI。
 [新旧端口合成对照](gofish/PUBLIC-EVIDENCE.md#separate-network-adapter-port-collections)
+
+旧端口的 `status` 读取本条记录中的运行状态、健康和汇总健康。`associated_network_addresses` 按归档顺序保留地址原文和重复项。即使端口报告了链路状态，缺失属性仍为 `Missing`。
 
 The loopback test also starts at a chassis, reads its network adapters and
 ports, then follows the port's advertised Ethernet interface link. It checks

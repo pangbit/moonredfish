@@ -22,6 +22,14 @@ async test "legacy network ports page independently and retain a missing member"
           "PhysicalPortNumber": "09",
           "LinkStatus": "Down",
           "CurrentLinkSpeedMbps": 0,
+          "Status": {
+            "State": "Enabled",
+            "Health": "OK",
+            "HealthRollup": "Warning",
+          },
+          "AssociatedNetworkAddresses": [
+            "02:00:00:00:aB:09", "02:00:00:00:0c:01", "02:00:00:00:aB:09",
+          ],
         },
       ),
       (
@@ -69,6 +77,25 @@ async test "legacy network ports page independently and retain a missing member"
     [a.current_link_speed_mbps.value(), b.current_link_speed_mbps.value()],
     [Some(0L), Some(1000L)],
   )
+  guard a.status is Value(status) else {
+    fail("expected the first port's reported status")
+  }
+  assert_true(
+    status.state is Value("Enabled") &&
+    status.health is Value("OK") &&
+    status.health_rollup is Value("Warning"),
+  )
+  assert_true(
+    a.associated_network_addresses
+    is Value(
+      [
+        Value("02:00:00:00:aB:09"),
+        Value("02:00:00:00:0c:01"),
+        Value("02:00:00:00:aB:09"),
+      ]
+    ),
+  )
+  assert_true(b.status is Missing && b.associated_network_addresses is Missing)
   assert_eq(result.failures.length(), 1)
   assert_true(result.failures.get(legacy + "/missing") is Some(HttpStatus(404)))
   let observed = reads.copy()
@@ -115,5 +142,37 @@ async test "an absent network port collection never falls back to the other link
     saved.physical_port_number is Null &&
     saved.current_link_speed_mbps is Missing &&
     saved.link_status is Missing,
+  )
+}
+
+///|
+test "legacy port status and address lists retain explicit null and empty values" {
+  let uri = "/redfish/v1/Chassis/shelf/NetworkAdapters/A/LegacySockets/1"
+  let cleared = parse_resource(uri, {
+    "Status": null,
+    "AssociatedNetworkAddresses": null,
+  }).network_port()
+  assert_true(
+    cleared.status is Null && cleared.associated_network_addresses is Null,
+  )
+  let partial = parse_resource(uri, {
+    "Status": { "Health": null },
+    "AssociatedNetworkAddresses": [],
+  }).network_port()
+  guard partial.status is Value(status) else {
+    fail("expected a reported status object")
+  }
+  assert_true(
+    status.state is Missing &&
+    status.health is Null &&
+    status.health_rollup is Missing,
+  )
+  assert_true(partial.associated_network_addresses is Value([]))
+  let mixed = parse_resource(uri, {
+    "AssociatedNetworkAddresses": [null, "", "  saved text  "],
+  }).network_port()
+  assert_true(
+    mixed.associated_network_addresses
+    is Value([Null, Value(""), Value("  saved text  ")]),
   )
 }

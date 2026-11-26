@@ -38,7 +38,9 @@
       "Members": [{ "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic/LegacySockets/P1" }]
     },
     "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic/LegacySockets/P9": {
-      "Id": "P9", "PhysicalPortNumber": "09", "LinkStatus": "Down", "CurrentLinkSpeedMbps": 0
+      "Id": "P9", "PhysicalPortNumber": "09", "LinkStatus": "Down", "CurrentLinkSpeedMbps": 0,
+      "Status": { "State": "Enabled", "Health": "OK", "HealthRollup": "Warning" },
+      "AssociatedNetworkAddresses": ["02:00:00:00:aB:09", "02:00:00:00:0c:01", "02:00:00:00:aB:09"]
     },
     "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic/LegacySockets/P1": {
       "Id": "P1", "PhysicalPortNumber": "01", "LinkStatus": "Up", "CurrentLinkSpeedMbps": 1000

@@ -31,6 +31,17 @@ func TestNetworkAdapterPortCollections(t *testing.T) {
 		rows[1].CurrentLinkSpeedMbps == nil || *rows[1].CurrentLinkSpeedMbps != 1000 {
 		t.Fatalf("unexpected legacy port inventory: %+v", rows)
 	}
+	reported := rows[0].Status
+	if reported.State != schemas.EnabledState || reported.Health != schemas.OKHealth || reported.HealthRollup != schemas.WarningHealth {
+		t.Fatal("expected the reported status on the down port")
+	}
+	if !slices.Equal(rows[0].AssociatedNetworkAddresses, []string{"02:00:00:00:aB:09", "02:00:00:00:0c:01", "02:00:00:00:aB:09"}) {
+		t.Fatal("unexpected address order, spelling or multiplicity")
+	}
+	absent := rows[1].Status
+	if absent.State != "" || absent.Health != "" || absent.HealthRollup != "" || rows[1].AssociatedNetworkAddresses != nil {
+		t.Fatal("expected unreported status and addresses on the up port")
+	}
 	want := []string{owner, legacy, legacy + "?cursor=next", legacy + "/P9", legacy + "/unavailable", legacy + "/P1"}
 	slices.Sort(f.calls)
 	slices.Sort(want)

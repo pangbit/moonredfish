@@ -1973,6 +1973,8 @@ pub struct NetworkPort {
   physical_port_number : Field[String]
   link_status : Field[String]
   current_link_speed_mbps : Field[Int64]
+  status : Field[Health]
+  associated_network_addresses : Field[Array[Field[String]]]
 }
 
 pub struct NvmeEnduranceGroupWarnings {

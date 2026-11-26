@@ -4207,6 +4207,15 @@ moon test endpoint_connected_entities_wbtest.mbt --frozen --target native --deny
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestEndpointConnectedEntities$' .
 ```
 
+## Reported legacy port status and addresses
+
+In the [saved legacy port collection](../../tools/fixtures/dimm-processors.json), P9 reports link `Down`, state `Enabled`, health `OK` and rollup `Warning`. Its three address entries retain their mixed case, order and duplicate. P1 reports link `Up` and omits both properties. MoonRedfish returns `Missing` for both on P1. GoFish v0.27.0 decodes empty status strings and a nil address slice. The collection request traces contain only the advertised pages and members. The MoonRedfish fixture checks explicit nulls and empty lists separately.
+
+```sh
+moon test network_port_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestNetworkAdapterPortCollections$' .
+```
+
 ## Separate network adapter port collections
 
 The [saved adapter](../../tools/fixtures/dimm-processors.json) declares `NetworkPorts` at `LegacySockets` and `Ports` at a different URI. In GoFish v0.27.0 and MoonRedfish, the legacy call returns P9 and P1 across two pages, with a 404 for the intervening member. Their physical labels are `09` and `01`, their link states are `Down` and `Up`, and their reported speeds are 0 and 1000 Mbps. A separate modern call returns its own P1 at 2.5 Gbps. Each request trace contains only the chosen collection and its members.

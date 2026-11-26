@@ -5,6 +5,8 @@ pub struct NetworkPort {
   physical_port_number : Field[String]
   link_status : Field[String]
   current_link_speed_mbps : Field[Int64]
+  status : Field[Health]
+  associated_network_addresses : Field[Array[Field[String]]]
 }
 
 ///|
@@ -24,6 +26,17 @@ pub fn Resource::network_port(
       self.json,
       "CurrentLinkSpeedMbps",
       model_integer,
+    ),
+    status: read_field(self.json, "Status", parse_health),
+    associated_network_addresses: read_array(
+      self.json,
+      "AssociatedNetworkAddresses",
+      entry => {
+        match entry {
+          Null => Null
+          value => Value(string_value(value))
+        }
+      },
     ),
   }
 }
