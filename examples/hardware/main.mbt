@@ -107,6 +107,22 @@ fn connector_reading_text(
 }
 
 ///|
+async fn offline_cooling_unit_asset(path : String, uri : String) -> Unit {
+  let archive = @snapshot_archive.load(path, "cooling unit asset")
+  let client = @moonredfish.Client::from_inventory(archive.replay_resources())
+  let unit = client.get_cooling_unit(uri)
+  println("asset tag=\{quoted_field_text(unit.asset_tag)}")
+  match unit.location() {
+    Missing => println("location=missing")
+    Null => println("location=null")
+    Value(location) => {
+      println("service label=\{quoted_field_text(location.service_label)}")
+      println("part location context=\{quoted_field_text(location.part_location_context)}")
+    }
+  }
+}
+
+///|
 async fn offline_connector_identity(path : String, uri : String) -> Unit {
   let archive = @snapshot_archive.load(path, "connector identity")
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())
@@ -380,6 +396,13 @@ async fn inventory(client : @moonredfish.Client) -> Unit {
 ///|
 async fn main {
   let args = @env.args()
+  if args.length() >= 2 && args[1] == "--cooling-unit-asset-archive" {
+    guard args is [_, _, path, unit_uri] else {
+      fail("usage: hardware --cooling-unit-asset-archive ARCHIVE UNIT_URI")
+    }
+    offline_cooling_unit_asset(path, unit_uri)
+    return
+  }
   if args.length() >= 2 && args[1] == "--connector-identity-archive" {
     guard args is [_, _, path, connector_uri] else {
       fail("usage: hardware --connector-identity-archive ARCHIVE CONNECTOR_URI")
@@ -427,7 +450,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")

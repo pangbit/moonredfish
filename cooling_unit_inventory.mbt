@@ -2,6 +2,7 @@
 /// Reported cooling unit identity, ratings, and health.
 pub struct CoolingUnit {
   resource : Resource
+  asset_tag : Field[String]
   equipment_type : Field[String]
   manufacturer : Field[String]
   model : Field[String]
@@ -19,6 +20,7 @@ pub fn Resource::cooling_unit(self : Resource) -> CoolingUnit raise RedfishError
   let json = self.json
   {
     resource: self,
+    asset_tag: read_field(json, "AssetTag", string_value),
     equipment_type: read_field(json, "EquipmentType", string_value),
     manufacturer: read_field(json, "Manufacturer", string_value),
     model: read_field(json, "Model", string_value),

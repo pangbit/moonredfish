@@ -12,6 +12,22 @@ import (
 	"github.com/stmcginnis/gofish/schemas"
 )
 
+func TestReportedCoolingUnitAssetLocation(t *testing.T) {
+	const uri = "/redfish/v1/ThermalEquipment/CDUs/U1"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	unit, err := schemas.GetCoolingUnit(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if unit.AssetTag != "00047" || unit.Location.PartLocation.ServiceLabel != "CDU-04" ||
+		unit.Location.PartLocationContext != "Module bay B" {
+		t.Fatal("unit asset tag or service location differs from the saved unit")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestThermalEquipmentCoolingUnitCategories(t *testing.T) {
 	const equipment = "/redfish/v1/ThermalEquipment/plant"
 	const cdus, hx, immersion, rpus = equipment + "/LiquidModules", equipment + "/AirRejectors", equipment + "/Tanks", equipment + "/ReservoirPumps"

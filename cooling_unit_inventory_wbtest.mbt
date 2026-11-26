@@ -153,6 +153,33 @@ async test "missing cooling unit categories are not guessed and empty collection
 }
 
 ///|
+test "cooling unit asset tag and service location retain independent field states" {
+  let uri = "/redfish/v1/ThermalEquipment/CDUs/U1"
+  let linked = parse_resource(uri, {
+    "Links": { "Chassis": [{ "@odata.id": "/redfish/v1/Chassis/rack" }] },
+  }).cooling_unit()
+  assert_true(linked.asset_tag is Missing && linked.location() is Missing)
+
+  let unreported = parse_resource(uri, {
+    "AssetTag": "00047",
+    "Location": null,
+  }).cooling_unit()
+  assert_eq(unreported.asset_tag.value(), Some("00047"))
+  assert_true(unreported.location() is Null)
+
+  let partial = parse_resource(uri, {
+    "AssetTag": null,
+    "Location": { "PartLocation": { "ServiceLabel": "CDU-04" } },
+  }).cooling_unit()
+  assert_true(partial.asset_tag is Null)
+  guard partial.location() is Value(location) else {
+    fail("expected the unit's own location")
+  }
+  assert_eq(location.service_label.value(), Some("CDU-04"))
+  assert_true(location.part_location_context is Missing)
+}
+
+///|
 test "cooling unit ratings reject fractions and preserve null or zero" {
   let path = "/redfish/v1/ThermalEquipment/plant/LiquidModules/Z"
   let accepted = parse_resource(path, {

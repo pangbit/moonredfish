@@ -12,6 +12,15 @@
     },
     "/redfish/v1/ThermalEquipment/CDUs/U1": {
       "Id": "U1", "EquipmentType": "CDU",
+      "AssetTag": "00047",
+      "Location": {
+        "PartLocation": { "ServiceLabel": "CDU-04" },
+        "PartLocationContext": "Module bay B"
+      },
+      "Links": {
+        "Chassis": [{ "@odata.id": "/redfish/v1/Chassis/rack" }],
+        "Facility": { "@odata.id": "/redfish/v1/Facilities/demo" }
+      },
       "Coolant": {
         "CoolantType": "FutureFluid", "AdditiveName": null, "AdditivePercent": 0,
         "ServiceHours": 10.75, "SpecificHeatkJoulesPerKgK": null, "ServicedDate": null

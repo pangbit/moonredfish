@@ -1085,6 +1085,7 @@ pub fn CoolingLoop::supply_equipment_name_entries(Self) -> Field[Array[Field[Str
 
 pub struct CoolingUnit {
   resource : Resource
+  asset_tag : Field[String]
   equipment_type : Field[String]
   manufacturer : Field[String]
   model : Field[String]
@@ -1107,6 +1108,7 @@ pub async fn CoolingUnit::environment_metrics(Self, Client) -> Field[Environment
 pub fn CoolingUnit::filter_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
 pub async fn CoolingUnit::filters(Self, Client) -> TypedCollection[Filter]
 pub async fn CoolingUnit::leak_detection(Self, Client) -> Field[LeakDetection]
+pub fn CoolingUnit::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub fn CoolingUnit::managing_manager_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn CoolingUnit::managing_managers(Self, Client) -> TypedCollection[ManagerInfo]
 pub async fn CoolingUnit::primary_coolant_connectors(Self, Client) -> TypedCollection[CoolantConnector]

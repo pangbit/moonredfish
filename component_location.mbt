@@ -18,6 +18,14 @@ fn parse_component_location(
 }
 
 ///|
+/// Reads the service location declared by this cooling unit.
+pub fn CoolingUnit::location(
+  self : CoolingUnit,
+) -> Field[ComponentLocation] raise RedfishError {
+  read_field(self.resource.json, "Location", parse_component_location)
+}
+
+///|
 /// Reads the location on this standalone or embedded power supply.
 pub fn PowerSupply::location(
   self : PowerSupply,

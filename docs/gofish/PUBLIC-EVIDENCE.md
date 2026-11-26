@@ -1708,11 +1708,13 @@ unavailable member by URI. On 64-bit hosts both read a synthetic 9,007,199,254,7
 capacity exactly; A has zero capacity and no reported numeric heat-loss value.
 The RPU member reports health but no type; the collection name is not a fallback.
 No configuration, component or metrics resources are requested.
+
+In the [saved archive](../../tools/fixtures/power-cooling-locations.json), CDU U1 declares asset tag `00047`, service label `CDU-04` and part location context `Module bay B`. The linked chassis reports a different label. The fixed GoFish comparison reads only U1. The MoonRedfish location view preserves the state of each selected field and of the location object itself.
 [GoFish v0.27.0 ThermalEquipment collection getters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermalequipment.go#L94-L134)
 
 ```sh
 moon test cooling_unit_inventory_wbtest.mbt --frozen --target native --deny-warn
-go -C tools/gofish test -mod=readonly -count=1 -run '^TestThermalEquipmentCoolingUnitCategories$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ThermalEquipmentCoolingUnitCategories|ReportedCoolingUnitAssetLocation)$' .
 python3 tools/test_packaged_inventory.py
 ```
 

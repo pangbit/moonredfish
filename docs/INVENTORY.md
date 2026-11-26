@@ -2240,6 +2240,10 @@ moon run examples/hardware --frozen --target native -- --coolant-archive \
   /redfish/v1/ThermalEquipment/CoolingLoops/L1 /redfish/v1/ThermalEquipment/CDUs/U1 \
   /redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/B
 
+# Show the selected saved cooling unit's asset tag and service location
+moon run examples/hardware --frozen --target native -- --cooling-unit-asset-archive \
+  tools/fixtures/power-cooling-locations.json /redfish/v1/ThermalEquipment/CDUs/U1
+
 # Show the selected saved connector's identity, including its serial number
 moon run examples/hardware --frozen --target native -- --connector-identity-archive \
   tools/fixtures/power-cooling-locations.json \
@@ -2254,6 +2258,8 @@ After `client.thermal_subsystem(chassis)` returns a resource, call `resource.the
 The archive example also prints `fans_full_speed_override_enable()` as the subsystem's reported configuration. The labels `true` and `false` mean the saved override was enabled and disabled, respectively. Omitted and explicit null values keep their own labels. Actual speed and health have separate readings. [Override comparison](gofish/PUBLIC-EVIDENCE.md#reported-fan-full-speed-override)
 
 `CoolingLoop::coolant()`, `CoolingUnit::coolant()` and `CoolantConnector::coolant()` each return `Field[Coolant]` from the selected record. Omit the final connector URI for the original two-record output. The example reads only the archive keys supplied on the command line. The archive example prints the reported fluid type, additive name and percentage by volume, and separate used and rated service hours for each owner. It also prints density in kg/m³, specific heat capacity in kJ/(kg·K), and the reported service date with its original spelling and UTC offset. [Reported coolant comparison](gofish/PUBLIC-EVIDENCE.md#reported-loop-and-unit-coolant)
+
+The `--cooling-unit-asset-archive` mode reads the selected unit's `asset_tag` and `location()`. It displays `Location.PartLocation.ServiceLabel` and `Location.PartLocationContext` independently when the unit reports a location object. An omitted or null location keeps its own output state. [Cooling unit comparison](gofish/PUBLIC-EVIDENCE.md#thermal-equipment-cooling-unit-categories)
 
 The explicit `--connector-identity-archive` mode prints the selected connector's own manufacturer, model, part number, spare part number and serial number. Quoted strings retain leading zeroes and empty text. Omitted and null properties appear as `missing` and `null`.
 
