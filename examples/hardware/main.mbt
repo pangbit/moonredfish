@@ -409,6 +409,8 @@ async fn offline_distribution_asset(path : String, uri : String) -> Unit {
       println("rack offset=\{field_text(location.rack_offset)} | units=\{quoted_field_text(location.rack_offset_units)}")
     }
   }
+  println("production date=\{quoted_field_text(unit.production_date())}")
+  println("hardware version=\{quoted_field_text(unit.hardware_version())}")
 }
 
 ///|

@@ -136,6 +136,27 @@ test "distribution unit asset and location retain independent availability" {
 }
 
 ///|
+test "distribution unit production date and hardware version retain the reported text" {
+  let path = "/redfish/v1/PowerEquipment/RackPDUs/R1"
+  let unit = parse_resource(path, {
+    "ProductionDate": "2024-06-18T07:08:09.120+05:45",
+    "Version": "0007-B",
+    "FirmwareVersion": "FW-4.2",
+  }).power_distribution()
+  assert_true(unit.production_date() is Value("2024-06-18T07:08:09.120+05:45"))
+  assert_true(unit.hardware_version() is Value("0007-B"))
+  assert_true(unit.firmware_version is Value("FW-4.2"))
+  let partial = parse_resource(path, {
+    "ProductionDate": null, "FirmwareVersion": "FW-8.0",
+  }).power_distribution()
+  assert_true(partial.production_date() is Null && partial.hardware_version() is Missing)
+  let other = parse_resource(path, { "Version": null }).power_distribution()
+  assert_true(other.production_date() is Missing && other.hardware_version() is Null)
+  let empty = parse_resource(path, { "Version": "" }).power_distribution()
+  assert_true(empty.hardware_version() is Value(""))
+}
+
+///|
 test "apparent power rating keeps the exact unsigned range and distinguishes null" {
   let path = "/redfish/v1/PowerEquipment/site/Rack/A"
   let max = @json.parse(

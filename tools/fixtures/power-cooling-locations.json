@@ -6,6 +6,7 @@
       "@odata.id": "/redfish/v1/PowerEquipment/RackPDUs/R1",
       "Id": "R1", "Name": "Synthetic rack PDU", "EquipmentType": "RackPDU",
       "AssetTag": "00042",
+      "ProductionDate": "2024-06-18T07:08:09.120+05:45", "Version": "0007-B", "FirmwareVersion": "FW-4.2",
       "Location": {
         "PartLocation": { "ServiceLabel": "PDU-A", "LocationOrdinalValue": 0 },
         "PartLocationContext": "Mount A",
@@ -19,6 +20,7 @@
       "@odata.id": "/redfish/v1/PowerEquipment/FloorPDUs/R1",
       "Id": "R1", "Name": "Synthetic floor PDU", "EquipmentType": "FloorPDU",
       "AssetTag": "00017",
+      "ProductionDate": null, "FirmwareVersion": "FW-8.0",
       "Location": {
         "PartLocation": { "ServiceLabel": "PDU-B" },
         "PartLocationContext": null,

@@ -2360,12 +2360,14 @@ pub fn PowerDistribution::asset_tag(Self) -> Field[String] raise RedfishError
 pub async fn PowerDistribution::branches(Self, Client) -> TypedCollection[Circuit]
 pub fn PowerDistribution::distribution_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
 pub async fn PowerDistribution::feeders(Self, Client) -> TypedCollection[Circuit]
+pub fn PowerDistribution::hardware_version(Self) -> Field[String] raise RedfishError
 pub fn PowerDistribution::location(Self) -> Field[PowerDistributionLocation] raise RedfishError
 pub async fn PowerDistribution::mains(Self, Client) -> TypedCollection[Circuit]
 pub fn PowerDistribution::mains_redundancy(Self) -> Field[RedundantGroup] raise RedfishError
 pub async fn PowerDistribution::metrics(Self, Client) -> Field[PowerDistributionMetrics]
 pub async fn PowerDistribution::outlet_groups(Self, Client) -> TypedCollection[OutletGroup]
 pub async fn PowerDistribution::outlets(Self, Client) -> TypedCollection[Outlet]
+pub fn PowerDistribution::production_date(Self) -> Field[String] raise RedfishError
 pub async fn PowerDistribution::subfeeds(Self, Client) -> TypedCollection[Circuit]
 
 pub struct PowerDistributionLocation {

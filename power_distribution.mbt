@@ -49,6 +49,22 @@ pub fn PowerDistribution::asset_tag(
 }
 
 ///|
+/// The unit's reported production date-time, including its original UTC offset.
+pub fn PowerDistribution::production_date(
+  self : PowerDistribution,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "ProductionDate", string_value)
+}
+
+///|
+/// The vendor's hardware version for this distribution unit.
+pub fn PowerDistribution::hardware_version(
+  self : PowerDistribution,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "Version", string_value)
+}
+
+///|
 /// Reads this unit's saved physical location without navigating to related assets.
 pub fn PowerDistribution::location(
   self : PowerDistribution,
