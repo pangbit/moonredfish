@@ -711,6 +711,17 @@ func TestVolumeConsistencyGroups(t *testing.T) {
 		found[0].ConsistencyType != schemas.ApplicationConsistentConsistencyType || found[1].ConsistencyType != schemas.CrashConsistentConsistencyType {
 		t.Fatal("expected readable groups 9 (application) and 2 (crash) in declaration order")
 	}
+	reported := found[0].Status
+	if reported.State != schemas.EnabledState || reported.Health != schemas.OKHealth || reported.HealthRollup != schemas.CriticalHealth {
+		t.Fatal("unexpected status for group 9")
+	}
+	if volume.Status.State != schemas.StandbyOfflineState || volume.Status.Health != schemas.WarningHealth {
+		t.Fatal("unexpected member volume status")
+	}
+	absent := found[1].Status
+	if absent.State != "" || absent.Health != "" || absent.HealthRollup != "" {
+		t.Fatal("unexpected Go defaults for missing group status")
+	}
 	want := []string{disks + "73", groups + "9", missing, groups + "2"}
 	slices.Sort(want)
 	slices.Sort(f.calls)

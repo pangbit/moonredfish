@@ -1691,13 +1691,21 @@ Check `failures` for unreadable group URIs.
 
 Use `volume.consistency_groups(client)` to list the consistency groups declared
 in a volume's `Links.ConsistencyGroups`. Each readable group exposes its identity
-and reported `consistency_type`. Check `items` for groups in declaration order
+and reported `consistency_type` and `status`. Check `items` for groups in declaration order
 and `failures` for unreadable member URIs. The read stops at each group.
 `volume.consistency_group_uris()` inspects the original declaration without a GET.
 
 卷的一致性组与存储访问组是两种独立关系。`consistency_group_uris()` 保留未声明、
 null 和空数组的区别。读取时只访问卷直接列出的一致性组，不从组的卷清单反推归属。
 [合成归档与固定版本对照](gofish/PUBLIC-EVIDENCE.md#volume-consistency-groups)
+
+Read `group.status` for the group's reported `state`, `health` and
+`health_rollup`. Each field keeps its own presence. The rollup comes from
+the service even when the inventory captures only some member volumes.
+
+`group.status` 读取组自身的运行状态、健康和汇总健康。缺少 `Status` 时返回
+`Missing`，即使清单含有成员状态、复制状态或完成百分比。
+[组状态的固定参考与复现命令](gofish/PUBLIC-EVIDENCE.md#reported-consistency-group-status)
 
 Use `group.replica_info()` on a saved consistency group to read its own reported
 role and current state. It returns the same `Field[VolumeReplicaInfo]` as a

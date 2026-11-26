@@ -1,8 +1,9 @@
 ///|
-/// A volume consistency group's identity and reported consistency type.
+/// A volume consistency group's identity, reported consistency type and status.
 pub struct ConsistencyGroup {
   resource : Resource
   consistency_type : Field[String]
+  status : Field[Health]
 }
 
 ///|
@@ -13,6 +14,7 @@ pub fn Resource::consistency_group(
   {
     resource: self,
     consistency_type: read_field(self.json, "ConsistencyType", string_value),
+    status: read_field(self.json, "Status", parse_health),
   }
 }
 

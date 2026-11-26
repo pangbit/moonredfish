@@ -227,6 +227,7 @@
     },
     "/redfish/v1/Storage/array/Disks/73": {
       "Id": "73",
+      "Status": { "State": "StandbyOffline", "Health": "Warning" },
       "ReplicaInfo": {
         "ReplicaRole": "Target",
         "ReplicaState": "Unsynchronized",
@@ -283,6 +284,7 @@
     "/redfish/v1/StorageServices/site/ConsistencyGroups/9": {
       "Id": "9",
       "Name": "Ledger checkpoint",
+      "Status": { "State": "Enabled", "Health": "OK", "HealthRollup": "Critical" },
       "ReplicaInfo": {
         "ReplicaRole": "Target",
         "ReplicaType": "Mirror",

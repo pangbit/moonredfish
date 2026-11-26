@@ -1002,6 +1002,7 @@ pub struct Connection {
 pub struct ConsistencyGroup {
   resource : Resource
   consistency_type : Field[String]
+  status : Field[Health]
 }
 pub fn ConsistencyGroup::replica_info(Self) -> Field[VolumeReplicaInfo] raise RedfishError
 pub fn ConsistencyGroup::volume_uris(Self) -> Field[Array[String]] raise RedfishError

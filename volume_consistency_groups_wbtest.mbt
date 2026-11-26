@@ -15,6 +15,7 @@ async test "volume consistency groups keep readable members in order and stop at
   let ledger : Json = {
     "Id": "9",
     "ConsistencyType": "ApplicationConsistent",
+    "Status": { "State": "Enabled", "Health": "OK", "HealthRollup": "Critical" },
     "Volumes": [link(owner)],
   }
   let archive : Json = { "Id": "2", "ConsistencyType": "CrashConsistent" }
@@ -39,6 +40,9 @@ async test "volume consistency groups keep readable members in order and stop at
   assert_eq([a.resource.uri, b.resource.uri], [first, last])
   assert_eq(a.consistency_type.value(), Some("ApplicationConsistent"))
   assert_eq(b.consistency_type.value(), Some("CrashConsistent"))
+  guard a.status is Value(status) else { fail("expected group 9 status") }
+  assert_true(status.state is Value("Enabled") && status.health is Value("OK"))
+  assert_true(status.health_rollup is Value("Critical") && b.status is Missing)
   assert_eq(result.failures.length(), 1)
   assert_true(result.failures.get(missing) is Some(HttpStatus(404)))
   assert_eq(reads, [first, missing, last])
@@ -199,4 +203,28 @@ test "mixed replica group retains its reported percentage with no member capture
   }
   assert_true(info.state is Value("Mixed") && info.percent_synced is Value(50L))
   assert_true(info.sync_maintained is Missing)
+}
+
+///|
+test "group status preserves field presence independently of replication and members" {
+  let uri = "/redfish/v1/StorageServices/site/ConsistencyGroups/mixed"
+  let mixed = parse_resource(uri, {
+    "ReplicaInfo": { "ReplicaState": "Mixed", "PercentSynced": 50 },
+    "Volumes": [{ "@odata.id": "/redfish/v1/Storage/array/Disks/snapshot" }],
+  }).consistency_group()
+  assert_true(mixed.status is Missing)
+  assert_true(
+    parse_resource(uri, { "Status": null }).consistency_group().status is Null,
+  )
+  let partial = parse_resource(uri, {
+    "Status": { "State": "VendorState", "HealthRollup": null },
+  }).consistency_group()
+  guard partial.status is Value(status) else {
+    fail("expected the reported status object")
+  }
+  assert_true(
+    status.state is Value("VendorState") &&
+    status.health is Missing &&
+    status.health_rollup is Null,
+  )
 }

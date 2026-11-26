@@ -3972,6 +3972,22 @@ moon test volume_consistency_groups_wbtest.mbt --frozen --target native --deny-w
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedReplicaTypeAndRequest$' .
 ```
 
+## Reported consistency group status
+
+[Swordfish ConsistencyGroup v1.1.1](https://redfish.dmtf.org/schemas/swordfish/v1/ConsistencyGroup.v1_1_1.json)
+uses the standard resource status for the group. In the
+[saved inventory](../../tools/fixtures/storage-group-mappings.json), group 9
+reports `Enabled`, health `OK` and rollup `Critical`. Its member volume 73
+reports `StandbyOffline` and `Warning`. The group retains its reported
+values when a member is unavailable. Group 2 omits status; MoonRedfish
+keeps it missing and GoFish v0.27.0 yields empty strings for the three fields.
+The group named `mixed` supplies replication state and progress only.
+
+```sh
+moon test volume_consistency_groups_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolumeConsistencyGroups$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
