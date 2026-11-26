@@ -6,9 +6,10 @@ pub struct StorageGroupVolumeMapping {
 }
 
 ///|
-/// A storage group's identity and ordered, inline volume mappings.
+/// A storage group's identity, reported status and ordered inline volume mappings.
 pub struct StorageGroup {
   resource : Resource
+  status : Field[Health]
   mapped_volumes : Field[Array[Field[StorageGroupVolumeMapping]]]
 }
 
@@ -28,6 +29,7 @@ fn storage_group_lun(value : Json) -> String raise RedfishError {
 pub fn Resource::storage_group(self : Resource) -> StorageGroup raise RedfishError {
   {
     resource: self,
+    status: read_field(self.json, "Status", parse_health),
     mapped_volumes: read_array(self.json, "MappedVolumes", row => {
       match row {
         Null => Null

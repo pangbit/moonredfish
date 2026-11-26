@@ -30,6 +30,7 @@ async test "storage group mappings keep group order, LUN scope and partial failu
         b,
         {
           "Id": "B",
+          "Status": { "State": "Enabled", "Health": "OK", "HealthRollup": "Warning" },
           "MappedVolumes": [
             { "LogicalUnitNumber": "0007", "Volume": link(volume) },
           ],
@@ -57,6 +58,9 @@ async test "storage group mappings keep group order, LUN scope and partial failu
     fail("expected both readable groups")
   }
   assert_eq([batch.resource.id, archive.resource.id], [Some("B"), Some("A")])
+  guard batch.status is Value(status) else { fail("expected storage group B status") }
+  assert_true(status.state is Value("Enabled") && status.health is Value("OK"))
+  assert_true(status.health_rollup is Value("Warning") && archive.status is Missing)
   guard batch.mapped_volumes is Value([Value(first)]) &&
     archive.mapped_volumes is Value([Value(second)]) else {
     fail("expected a mapping in each group")
@@ -117,5 +121,33 @@ test "stored group mapping fields distinguish missing, null, empty and exact LUN
   assert_true(
     large.logical_unit_number is Value("9007199254740993") &&
     large.volume_uri is Missing,
+  )
+}
+
+///|
+test "storage group status preserves its own declaration and individual fields" {
+  let uri = "/redfish/v1/Storage/array/AccessSets/9"
+  let linked = parse_resource(uri, {
+    "Links": {
+      "ParentStorageGroups": [
+        { "@odata.id": "/redfish/v1/Storage/array/AccessSets/B" },
+      ],
+    },
+    "Volumes": [{ "@odata.id": "/redfish/v1/Storage/array/Disks/73" }],
+  }).storage_group()
+  assert_true(linked.status is Missing)
+  assert_true(
+    parse_resource(uri, { "Status": null }).storage_group().status is Null,
+  )
+  let partial = parse_resource(uri, {
+    "Status": { "Health": null, "State": "VendorState" },
+  }).storage_group()
+  guard partial.status is Value(status) else {
+    fail("expected the group's partial status")
+  }
+  assert_true(
+    status.health is Null &&
+    status.health_rollup is Missing &&
+    status.state is Value("VendorState"),
   )
 }

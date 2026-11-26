@@ -2766,6 +2766,7 @@ pub struct StorageControllerRates {
 
 pub struct StorageGroup {
   resource : Resource
+  status : Field[Health]
   mapped_volumes : Field[Array[Field[StorageGroupVolumeMapping]]]
 }
 pub async fn StorageGroup::child_storage_groups(Self, Client) -> TypedCollection[Self]

@@ -158,6 +158,17 @@ func TestVolumeDeclaredStorageGroups(t *testing.T) {
 		groups[1].ID != "B" || len(groups[1].MappedVolumes) != 2 || groups[1].MappedVolumes[0].LogicalUnitNumber != "0007" {
 		t.Fatal("expected group A, then B with its reported LUN mapping")
 	}
+	batch := groups[1].Status
+	if batch.Health != schemas.OKHealth || batch.HealthRollup != schemas.WarningHealth || batch.State != schemas.EnabledState {
+		t.Fatal("unexpected status for storage group B")
+	}
+	if volume.Status.Health != schemas.WarningHealth || volume.Status.State != schemas.StandbyOfflineState {
+		t.Fatal("unexpected status for member volume 73")
+	}
+	absent := groups[0].Status
+	if absent.Health != "" || absent.HealthRollup != "" || absent.State != "" {
+		t.Fatal("unexpected Go defaults for missing group A status")
+	}
 	want := []string{disks + "73", sets + "A", missing, sets + "B"}
 	slices.Sort(want)
 	slices.Sort(f.calls)
@@ -873,6 +884,13 @@ func TestStorageGroupHierarchy(t *testing.T) {
 			}
 			if len(groups) != 2 || groups[0].ID != tc.first || groups[1].ID != tc.last {
 				t.Fatalf("expected successful groups in order %s, %s", tc.first, tc.last)
+			}
+			reported := groups[0].Status
+			if tc.name == "parents" && (reported.Health != schemas.CriticalHealth || reported.HealthRollup != schemas.CriticalHealth || reported.State != schemas.DisabledState) {
+				t.Fatal("unexpected status for parent storage group 7")
+			}
+			if tc.name == "children" && (reported.Health != "" || reported.HealthRollup != "" || reported.State != "") {
+				t.Fatal("child storage group 9 inherited status")
 			}
 			want := []string{base + tc.first, base + tc.missing, base + tc.last}
 			slices.Sort(want)

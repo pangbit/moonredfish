@@ -3988,6 +3988,22 @@ moon test volume_consistency_groups_wbtest.mbt --frozen --target native --deny-w
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolumeConsistencyGroups$' .
 ```
 
+## Reported storage group status
+
+[Swordfish StorageGroup v1.6.0](https://redfish.dmtf.org/schemas/swordfish/v1/StorageGroup.v1_6_0.json)
+declares the standard resource status on the group itself. In the
+[synthetic inventory](../../tools/fixtures/storage-group-mappings.json),
+storage group B reports `Enabled`, health `OK` and rollup `Warning`. Its
+parent 7 reports `Disabled` and `Critical`; volume 73 reports
+`StandbyOffline` and `Warning`. Group A and child 9 omit status.
+MoonRedfish returns `Missing` for each absent status object. GoFish v0.27.0
+decodes the three absent status strings to their zero values.
+
+```sh
+moon test storage_group_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(VolumeDeclaredStorageGroups|StorageGroupHierarchy)$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

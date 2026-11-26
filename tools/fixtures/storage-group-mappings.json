@@ -35,6 +35,7 @@
     "/redfish/v1/Storage/array/AccessSets/B": {
       "Id": "B",
       "Name": "Batch clients",
+      "Status": { "State": "Enabled", "Health": "OK", "HealthRollup": "Warning" },
       "ClientEndpointGroups": [
         { "@odata.id": "/redfish/v1/StorageServices/site/PortSets/G5" },
         { "@odata.id": "/redfish/v1/StorageServices/site/PortSets/client-missing" },
@@ -89,6 +90,7 @@
     },
     "/redfish/v1/Storage/array/AccessSets/7": {
       "Id": "7",
+      "Status": { "State": "Disabled", "Health": "Critical", "HealthRollup": "Critical" },
       "Links": { "ChildStorageGroups": [{ "@odata.id": "/redfish/v1/Storage/array/AccessSets/B" }] }
     },
     "/redfish/v1/Storage/array/AccessSets/1": {

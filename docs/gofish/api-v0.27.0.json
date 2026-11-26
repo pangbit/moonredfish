@@ -1328,6 +1328,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-consistency-group-status",
       "review": "../INVENTORY.md",
       "scope": "ConsistencyGroup.Status with its own reported State, Health and HealthRollup"
+    },
+    "readonly-262": {
+      "summary": "PUBLIC-EVIDENCE.md#reported-storage-group-status",
+      "review": "../INVENTORY.md",
+      "scope": "StorageGroup.Status with its own reported State, Health and HealthRollup"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1353,8 +1358,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9412,
-      "P": 2168
+      "U": 9411,
+      "P": 2169
     }
   },
   "files": [
@@ -11925,7 +11930,7 @@
       {"kind": "field", "name": "StorageGroup.ReplicaTargets", "signature": "[]Entity", "line": 101, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageGroup.ReplicaTargetsCount", "signature": "int `json:\"ReplicaTargets@odata.count\"`", "line": 103, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageGroup.ServerEndpointGroupsCount", "signature": "int `json:\"ServerEndpointGroups@odata.count\"`", "line": 108, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StorageGroup.Status", "signature": "Status", "line": 110, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "StorageGroup.Status", "signature": "Status", "line": 110, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageGroup.status (reported State, Health and HealthRollup)", "evidence": "readonly-262"},
       {"kind": "field", "name": "StorageGroup.VolumesAreExposed", "signature": "bool", "line": 119, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageGroup.VolumesCount", "signature": "int `json:\"Volumes@odata.count\"`", "line": 121, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},

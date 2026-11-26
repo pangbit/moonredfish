@@ -552,6 +552,13 @@ rows. A row pairs the reported SCSI `logical_unit_number` with its declared
 Inspect `result.failures` alongside the readable groups. Reading the mappings
 performs no volume GET.
 
+Read `group.status` for the storage group's own `health`, `health_rollup` and
+operating `state`. The service supplies the rollup. When a child omits its
+status, its field stays missing even if its parent reports a value.
+
+`StorageGroup.status` 保留存储组报告的健康、汇总健康和运行状态。盘点卷或父组时，
+每个资源保留自己的读数。[保存清单与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-group-status)
+
 On a group that declares the legacy top-level `Volumes` array,
 `group.volume_uris()` inspects that list and `group.volumes(client)` reads its
 members. Check both `items` and `failures`. The group can declare volumes with
