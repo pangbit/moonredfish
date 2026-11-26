@@ -75,6 +75,36 @@ pub fn Resource::storage_controller(
 }
 
 ///|
+/// Reads Manufacturer from this individual StorageController record.
+pub fn StorageController::manufacturer(self : StorageController) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "Manufacturer", string_value)
+}
+
+///|
+/// Reads PartNumber from this individual StorageController record.
+pub fn StorageController::part_number(self : StorageController) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "PartNumber", string_value)
+}
+
+///|
+/// Reads SKU from this individual StorageController record.
+pub fn StorageController::sku(self : StorageController) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "SKU", string_value)
+}
+
+///|
+/// Reads SerialNumber from this individual StorageController record.
+pub fn StorageController::serial_number(self : StorageController) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "SerialNumber", string_value)
+}
+
+///|
+/// Reads AssetTag from this individual StorageController record.
+pub fn StorageController::asset_tag(self : StorageController) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "AssetTag", string_value)
+}
+
+///|
 /// Selected physical drive inventory, without conflating it with a volume.
 pub struct Drive {
   resource : Resource

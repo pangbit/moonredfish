@@ -873,6 +873,17 @@ stay distinct. Only the selected Storage record is needed.
 moon run examples/hardware --frozen --target native -- --storage-counts-demo
 ```
 
+Read a standalone controller's reported manufacturer, installed part number,
+SKU, serial number and inventory tag with `manufacturer()`, `part_number()`,
+`sku()`, `serial_number()` and `asset_tag()`. Each accessor reads one string
+from the selected StorageController record and preserves whitespace, leading
+zeros, empty strings, null and omission. To display the built-in synthetic
+controller, run:
+
+```sh
+moon run examples/hardware --frozen --target native -- --controller-identity-demo
+```
+
 On an individual controller, `controller.identifiers()` returns its ordered
 durable names and formats. `controller.location()` reads two fields from its
 own `Location`: `PartLocation.ServiceLabel` and `PartLocationContext`.

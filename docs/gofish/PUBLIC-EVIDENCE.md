@@ -4861,6 +4861,21 @@ moon test storage_group_volumes_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^Test(VolumeDeclaredStorageGroups|StorageGroupDeclaredVolumes|StorageGroupVolumeMappings)$' .
 ```
 
+## Modern storage controller asset strings
+
+The saved collection test gives one standalone controller five distinct asset
+strings with leading zeros and surrounding spaces. A second controller omits
+all five, while a legacy embedded row with the same local ID has its own values.
+The second controller's fields remain missing. GoFish v0.27.0 decodes the five
+standalone fields as Go strings, so omitted, null and empty strings all decode
+to `""`. MoonRedfish preserves each property's presence.
+[DMTF StorageController v1.11.0](https://redfish.dmtf.org/schemas/v1/StorageController.v1_11_0.json)
+
+```sh
+moon test storage_controllers_test.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestSavedModernControllerAssetStrings$' .
+```
+
 ## Reported storage controller identifiers and location
 
 In the [saved inventory](../../tools/fixtures/controller-inventory.json),

@@ -146,3 +146,26 @@ func TestSavedStorageArrayCounts(t *testing.T) {
 		}
 	}
 }
+
+func TestSavedModernControllerAssetStrings(t *testing.T) {
+	for _, tc := range []struct {
+		body string
+		want [5]string
+	}{
+		{
+			`{"Manufacturer":" Demo Controller Works ","PartNumber":"0004-PN","SKU":"0003-SKU","SerialNumber":"0006-SYN","AssetTag":" 0007-DEMO "}`,
+			[5]string{" Demo Controller Works ", "0004-PN", "0003-SKU", "0006-SYN", " 0007-DEMO "},
+		},
+		{`{"Manufacturer":"","PartNumber":null,"SerialNumber":"","AssetTag":null}`, [5]string{}},
+		{`{"Id":"B","Model":"Controller B"}`, [5]string{}},
+	} {
+		var controller schemas.StorageController
+		if err := json.Unmarshal([]byte(tc.body), &controller); err != nil {
+			t.Fatal(err)
+		}
+		got := [5]string{controller.Manufacturer, controller.PartNumber, controller.SKU, controller.SerialNumber, controller.AssetTag}
+		if got != tc.want {
+			t.Errorf("controller asset strings: got %q, want %q", got, tc.want)
+		}
+	}
+}
