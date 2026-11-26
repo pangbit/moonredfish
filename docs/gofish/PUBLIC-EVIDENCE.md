@@ -4004,6 +4004,24 @@ moon test storage_group_inventory_wbtest.mbt --frozen --target native --deny-war
 go -C tools/gofish test -mod=readonly -count=1 -run '^Test(VolumeDeclaredStorageGroups|StorageGroupHierarchy)$' .
 ```
 
+## Reported connection and endpoint status
+
+[Connection v1.4.0](https://redfish.dmtf.org/schemas/v1/Connection.v1_4_0.json)
+and [Endpoint v1.8.2](https://redfish.dmtf.org/schemas/v1/Endpoint.v1_8_2.json)
+each declare a resource status. In the [saved inventory](../../tools/fixtures/storage-group-mappings.json),
+connection C7 reports `Enabled`, health `OK` and rollup `Warning`. Its
+target endpoint E7 reports `Disabled`, health `Critical` and rollup
+`Critical`. Connection C2 also declares E7 as a target and omits status.
+Endpoint E9 omits status too. MoonRedfish preserves the missing status objects;
+GoFish v0.27.0 yields empty strings for their absent status fields. Each
+collection test checks the requested paths, paged members and individual 404.
+
+```sh
+moon test storage_service_connections_wbtest.mbt --frozen --target native --deny-warn
+moon test endpoint_group_members_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageService(Endpoints|ConnectionRecords)$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

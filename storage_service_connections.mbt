@@ -1,10 +1,11 @@
 ///|
-/// A Redfish connection record and its reported group references.
+/// A Redfish connection record, its reported status and its group references.
 pub struct Connection {
   uri : String
   id : String?
   name : String?
   connection_type : Field[String]
+  status : Field[Health]
   initiator_endpoint_group_uris : Field[Array[String]]
   target_endpoint_group_uris : Field[Array[String]]
 }
@@ -22,6 +23,7 @@ pub fn Resource::connection(self : Resource) -> Connection raise RedfishError {
     id: self.id,
     name: self.name,
     connection_type: read_field(self.json, "ConnectionType", string_value),
+    status: read_field(self.json, "Status", parse_health),
     initiator_endpoint_group_uris: nested_field(
       self.json,
       "Links",

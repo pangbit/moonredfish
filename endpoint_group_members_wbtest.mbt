@@ -22,6 +22,7 @@ async test "endpoint group reads declared members in order across a missing reco
         {
           "Id": "E7",
           "Name": "Fabric port seven",
+          "Status": { "State": "Disabled", "Health": "Critical", "HealthRollup": "Critical" },
           "EndpointProtocol": "FC",
           "Links": {
             "MutuallyExclusiveEndpoints": [link(base + "/Endpoints/peer")],
@@ -50,6 +51,9 @@ async test "endpoint group reads declared members in order across a missing reco
   assert_eq([a.id, b.id], [Some("E7"), Some("E2")])
   assert_eq(a.name, Some("Fabric port seven"))
   assert_true(a.endpoint_protocol is Value("FC"))
+  guard a.status is Value(status) else { fail("expected saved endpoint status") }
+  assert_true(status.state is Value("Disabled") && status.health is Value("Critical"))
+  assert_true(status.health_rollup is Value("Critical") && b.status is Missing)
   assert_true(b.endpoint_protocol is Value("SAS"))
   assert_eq(members.failures.length(), 1)
   assert_true(members.failures.get(missing) is Some(HttpStatus(404)))

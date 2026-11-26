@@ -1,10 +1,11 @@
 ///|
-/// Identity and reported protocol of a fabric endpoint.
+/// Identity, reported protocol and status of a fabric endpoint.
 pub struct Endpoint {
   uri : String
   id : String?
   name : String?
   endpoint_protocol : Field[String]
+  status : Field[Health]
 }
 
 ///|
@@ -15,6 +16,7 @@ pub fn Resource::endpoint(self : Resource) -> Endpoint raise RedfishError {
     id: self.id,
     name: self.name,
     endpoint_protocol: read_field(self.json, "EndpointProtocol", string_value),
+    status: read_field(self.json, "Status", parse_health),
   }
 }
 

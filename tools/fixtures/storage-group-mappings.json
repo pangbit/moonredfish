@@ -156,6 +156,7 @@
     "/redfish/v1/StorageServices/site/RecordedPaths/C7": {
       "Id": "C7",
       "Name": "Ledger path",
+      "Status": { "State": "Enabled", "Health": "OK", "HealthRollup": "Warning" },
       "ConnectionType": "Storage",
       "Links": {
         "InitiatorEndpointGroups": [{ "@odata.id": "/redfish/v1/StorageServices/site/PortSets/G3" }, { "@odata.id": "/redfish/v1/StorageServices/site/PortSets/G1" }],
@@ -168,7 +169,11 @@
       "Id": "C2",
       "Name": "Archive path",
       "ConnectionType": "Storage",
-      "Links": { "InitiatorEndpointGroups": [], "TargetEndpointGroups": null }
+      "Links": {
+        "InitiatorEndpointGroups": [],
+        "TargetEndpointGroups": null,
+        "TargetEndpoints": [{ "@odata.id": "/redfish/v1/StorageServices/site/Endpoints/E7" }]
+      }
     },
     "/redfish/v1/StorageServices/site/PortSets": {
       "Members": [
@@ -196,6 +201,7 @@
     "/redfish/v1/StorageServices/site/Endpoints/E7": {
       "Id": "E7",
       "Name": "Fabric port seven",
+      "Status": { "State": "Disabled", "Health": "Critical", "HealthRollup": "Critical" },
       "EndpointProtocol": "FC",
       "Links": { "MutuallyExclusiveEndpoints": [{ "@odata.id": "/redfish/v1/StorageServices/site/Endpoints/peer" }] }
     },

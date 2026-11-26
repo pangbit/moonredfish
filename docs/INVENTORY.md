@@ -1490,6 +1490,15 @@ unreadable records alongside the readable `items`.
 null 和空数组的区别。读取止于记录本身，引用不触发组查询或网络连接。
 [保存清单与固定版本对照](gofish/PUBLIC-EVIDENCE.md#saved-storage-service-connections)
 
+Read `connection.status` for the connection record and `endpoint.status`
+for the endpoint record. Both expose the resource's own `state`, `health`
+and `health_rollup`. A saved connection can report `Enabled` while its
+target endpoint reports `Disabled`. A link alone supplies no status.
+
+连接记录和端点的运行状态、健康及汇总健康分别读取。即使关联端点报告健康，
+未声明 `Status` 的连接记录仍返回 `Missing`。
+[合成清单与固定参考对照](gofish/PUBLIC-EVIDENCE.md#reported-connection-and-endpoint-status)
+
 For a selected Swordfish storage service, `service.metrics(client)`
 reads the service's own declared current savings and optional I/O totals.
 It does not add or substitute subordinate compute storage, pool or volume

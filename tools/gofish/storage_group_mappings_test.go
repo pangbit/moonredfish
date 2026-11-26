@@ -300,6 +300,14 @@ func TestStorageServiceEndpoints(t *testing.T) {
 		endpoints[1].ID != "E7" || endpoints[1].EndpointProtocol != schemas.FCProtocol {
 		t.Fatal("expected managed endpoints E9 (SAS), then E7 (FC)")
 	}
+	reported := endpoints[1].Status
+	if reported.Health != schemas.CriticalHealth || reported.HealthRollup != schemas.CriticalHealth || reported.State != schemas.DisabledState {
+		t.Fatal("unexpected status for saved endpoint E7")
+	}
+	absent := endpoints[0].Status
+	if absent.Health != "" || absent.HealthRollup != "" || absent.State != "" {
+		t.Fatal("unexpected status for endpoint E9 with no declaration")
+	}
 	want := []string{owner, catalog, catalog + "?page=2", members + "E9", missing, members + "E7"}
 	slices.Sort(want)
 	slices.Sort(f.calls)
@@ -476,6 +484,14 @@ func TestStorageServiceConnectionRecords(t *testing.T) {
 	}
 	if len(records) != 2 || records[0].ID != "C7" || records[0].Name != "Ledger path" || records[0].ConnectionType != schemas.StorageConnectionType || records[1].ID != "C2" {
 		t.Fatal("expected saved connections C7 and C2 in order")
+	}
+	reported := records[0].Status
+	if reported.Health != schemas.OKHealth || reported.HealthRollup != schemas.WarningHealth || reported.State != schemas.EnabledState {
+		t.Fatal("unexpected status for saved connection C7")
+	}
+	absent := records[1].Status
+	if absent.Health != "" || absent.HealthRollup != "" || absent.State != "" {
+		t.Fatal("unexpected status for connection C2 with no declaration")
 	}
 	// Decode group declarations from the same saved bytes without resolving them.
 	var refs struct {

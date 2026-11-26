@@ -995,6 +995,7 @@ pub struct Connection {
   id : String?
   name : String?
   connection_type : Field[String]
+  status : Field[Health]
   initiator_endpoint_group_uris : Field[Array[String]]
   target_endpoint_group_uris : Field[Array[String]]
 }
@@ -1192,6 +1193,7 @@ pub struct Endpoint {
   id : String?
   name : String?
   endpoint_protocol : Field[String]
+  status : Field[Health]
 }
 
 pub struct EndpointGroup {
