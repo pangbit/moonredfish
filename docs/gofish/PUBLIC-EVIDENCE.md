@@ -859,10 +859,15 @@ part number `0009-SP` and hardware version `003-Rev.B`. Both readers preserve
 these strings. The GoFish comparison reads only the sled. The package archive
 test checks that SKU, spare part number and hardware version stay out of the
 ordinary text and JSON reports.
+The sled also reports `Replaceable: true`, `HotPluggable: true` and
+`ReadyToRemove: false`. The GoFish test reads only the sled and checks the
+original JSON for the explicit false value because its Go bool defaults to
+false when omitted. The MoonRedfish test distinguishes null and omission
+independently for all three fields.
 
 ```sh
 moon test chassis_adapter_locations_test.mbt --frozen --target native --deny-warn
-(cd tools/gofish && GOPROXY=off go test -run '^Test(ReportedChassisAndAdapterLocations|SavedChassisDimensions|SavedRackMountSpace|SavedChassisPartIdentifiers)$' -count=1 .)
+(cd tools/gofish && GOPROXY=off go test -run '^Test(ReportedChassisAndAdapterLocations|SavedChassisDimensions|SavedRackMountSpace|SavedChassisPartIdentifiers|SavedChassisReplacementFlags)$' -count=1 .)
 ```
 
 ## System memory domains

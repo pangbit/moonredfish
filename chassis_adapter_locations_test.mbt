@@ -188,3 +188,36 @@ test "chassis part identifiers and hardware revision preserve reported text" {
   assert_true(other.sku() is Missing && other.spare_part_number() is Missing)
   assert_true(other.hardware_version() is Null)
 }
+
+///|
+test "chassis replacement flags and captured readiness are independent" {
+  let uri = "/redfish/v1/Chassis/sled-demo"
+  let saved = @moonredfish.parse_resource(uri, {
+    "Replaceable": true, "HotPluggable": true, "ReadyToRemove": false,
+  }).chassis_info()
+  assert_true(saved.replaceable() is Value(true))
+  assert_true(saved.hot_pluggable() is Value(true))
+  assert_true(saved.ready_to_remove() is Value(false))
+
+  let partial = @moonredfish.parse_resource(uri, {
+    "Replaceable": false, "HotPluggable": null, "ReadyToRemove": true,
+  }).chassis_info()
+  assert_true(partial.replaceable() is Value(false))
+  assert_true(partial.hot_pluggable() is Null)
+  assert_true(partial.ready_to_remove() is Value(true))
+
+  let cold = @moonredfish.parse_resource(uri, {
+    "Replaceable": null, "HotPluggable": false, "ReadyToRemove": null,
+  }).chassis_info()
+  assert_true(cold.replaceable() is Null)
+  assert_true(cold.hot_pluggable() is Value(false))
+  assert_true(cold.ready_to_remove() is Null)
+
+  let missing = @moonredfish.parse_resource(uri, {
+    "PowerState": "Off", "Status": { "Health": "OK" },
+    "Links": { "ContainedBy": { "@odata.id": "/redfish/v1/Chassis/rack" } },
+  }).chassis_info()
+  assert_true(missing.replaceable() is Missing)
+  assert_true(missing.hot_pluggable() is Missing)
+  assert_true(missing.ready_to_remove() is Missing)
+}

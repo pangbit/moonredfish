@@ -1377,7 +1377,7 @@
     "readonly-271": {
       "summary": "PUBLIC-EVIDENCE.md#reported-chassis-and-network-adapter-locations",
       "review": "../INVENTORY.md",
-      "scope": "Independent Chassis and NetworkAdapter service labels and part location contexts. Saved chassis dimensions in mm, mass in kg and separately reported rack height. Declared mounting capacity, usable depth, mounting width type and rack units. Saved chassis SKU, spare part number and hardware version."
+      "scope": "Independent Chassis and NetworkAdapter service labels and part location contexts. Saved chassis dimensions in mm, mass in kg and separately reported rack height. Declared mounting capacity, usable depth, mounting width type and rack units. Saved chassis SKU, spare part number, hardware version, replacement and hot-plug capabilities, and captured removal readiness."
     },
     "readonly-272": {
       "summary": "PUBLIC-EVIDENCE.md#reported-sensor-and-manager-locations",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9053,
-      "P": 2527
+      "U": 9050,
+      "P": 2530
     }
   },
   "files": [
@@ -3661,7 +3661,7 @@
       {"kind": "field", "name": "Chassis.HeatingCoolingManagerURIs", "signature": "[]string", "line": 273, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Chassis.HeightMm", "signature": "*float64 `json:\",omitempty\"`", "line": 278, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo::dimensions; ChassisDimensions.height_mm", "evidence": "readonly-271"},
       {"kind": "field", "name": "Chassis.HeightRackUnits", "signature": "*float64 `json:\",omitempty\"`", "line": 283, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo::dimensions; ChassisDimensions.height_rack_units", "evidence": "readonly-271"},
-      {"kind": "field", "name": "Chassis.HotPluggable", "signature": "bool", "line": 294, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Chassis.HotPluggable", "signature": "bool", "line": 294, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo::hot_pluggable", "evidence": "readonly-271"},
       {"kind": "field", "name": "Chassis.IndicatorLED", "signature": "IndicatorLED", "line": 301, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Chassis.Location", "signature": "Location", "line": 310, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo::location (service label and part context)", "evidence": "readonly-271"},
       {"kind": "field", "name": "Chassis.LocationIndicatorActive", "signature": "*bool `json:\",omitempty\"`", "line": 319, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -3682,8 +3682,8 @@
       {"kind": "field", "name": "Chassis.RackMountWidth", "signature": "RackMountWidth", "line": 448, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo::rack_mount; ChassisRackMount.width_type", "evidence": "readonly-271"},
       {"kind": "field", "name": "Chassis.RackUnits", "signature": "RackUnits", "line": 453, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo::rack_mount; ChassisRackMount.rack_units", "evidence": "readonly-271"},
       {"kind": "field", "name": "Chassis.RawData", "signature": "[]byte", "line": 591, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Chassis.ReadyToRemove", "signature": "bool", "line": 460, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Chassis.Replaceable", "signature": "bool", "line": 468, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Chassis.ReadyToRemove", "signature": "bool", "line": 460, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo::ready_to_remove", "evidence": "readonly-271"},
+      {"kind": "field", "name": "Chassis.Replaceable", "signature": "bool", "line": 468, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo::replaceable", "evidence": "readonly-271"},
       {"kind": "field", "name": "Chassis.SKU", "signature": "string", "line": 470, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo::sku", "evidence": "readonly-271"},
       {"kind": "field", "name": "Chassis.SerialNumber", "signature": "string", "line": 479, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo.serial_number"},
       {"kind": "field", "name": "Chassis.SparePartNumber", "signature": "string", "line": 483, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo::spare_part_number", "evidence": "readonly-271"},

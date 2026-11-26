@@ -492,6 +492,10 @@ moon run examples/hardware --frozen --target native -- --chassis-parts-demo
 and `spare_part_number()` the spare part number. `hardware_version()` reads
 the vendor's `Chassis.Version` text. Chassis v1.28.0 has no top-level
 `FirmwareVersion` property.
+The same demo shows the vendor-policy independent replacement flag (`replaceable()`),
+the hot-plug capability (`hot_pluggable()`), and readiness at capture time
+(`ready_to_remove()`). The sled explicitly reports `true`, `true` and `false`,
+respectively. Each flag comes directly from the selected chassis record.
 
 `ChassisInfo::power_profile()` reads the reported lower and upper bounds on total
 chassis power consumption in watts. `powered_by_parent` records whether the

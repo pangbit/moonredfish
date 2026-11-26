@@ -657,6 +657,9 @@ async fn offline_chassis_parts_demo() -> Unit {
   println("part number=\{quoted_field_text(chassis.part_number)}")
   println("spare part number=\{quoted_field_text(chassis.spare_part_number())}")
   println("hardware version=\{quoted_field_text(chassis.hardware_version())}")
+  println("reported replaceable=\{field_text(chassis.replaceable())}")
+  println("reported hot-pluggable=\{field_text(chassis.hot_pluggable())}")
+  println("reported ready to remove=\{field_text(chassis.ready_to_remove())}")
 }
 
 ///|

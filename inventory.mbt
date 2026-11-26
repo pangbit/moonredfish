@@ -474,6 +474,24 @@ pub fn ChassisInfo::hardware_version(
 }
 
 ///|
+/// Independent replacement under the vendor's policy, as reported by this chassis.
+pub fn ChassisInfo::replaceable(self : ChassisInfo) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "Replaceable", bool_value)
+}
+
+///|
+/// Hot-plug capability reported by this chassis.
+pub fn ChassisInfo::hot_pluggable(self : ChassisInfo) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "HotPluggable", bool_value)
+}
+
+///|
+/// Readiness flag captured in this chassis's saved report.
+pub fn ChassisInfo::ready_to_remove(self : ChassisInfo) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "ReadyToRemove", bool_value)
+}
+
+///|
 /// Reads the selected chassis's own published dimensions and mass.
 pub fn ChassisInfo::dimensions(self : ChassisInfo) -> ChassisDimensions raise RedfishError {
   let json = self.resource.json

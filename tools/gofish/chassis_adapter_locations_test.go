@@ -95,3 +95,22 @@ func TestSavedChassisPartIdentifiers(t *testing.T) {
 		t.Fatalf("unexpected reads: %v", f.calls)
 	}
 }
+
+func TestSavedChassisReplacementFlags(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/sled-demo"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	chassis, err := schemas.GetChassis(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !chassis.Replaceable || !chassis.HotPluggable || chassis.ReadyToRemove {
+		t.Fatal("replacement flags or captured readiness differ from the saved chassis")
+	}
+	var saved struct{ ReadyToRemove *bool }
+	if err := json.Unmarshal(chassis.RawData, &saved); err != nil || saved.ReadyToRemove == nil || *saved.ReadyToRemove {
+		t.Fatal("fixture must explicitly report false for ReadyToRemove")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
