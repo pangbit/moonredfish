@@ -1424,6 +1424,15 @@ its continuation pages and returns readable groups in declaration order. Check
 可读组。旧的 `StorageGroups` 未声明时不会改读 `Connections`；读取组摘要也不会
 继续读取组内的卷、父组或子组。[分页与逐项失败对照](gofish/PUBLIC-EVIDENCE.md#storage-service-group-collections)
 
+Call `service.endpoint_groups(client)` to inventory the groups in the service's
+`EndpointGroups` collection. Read each group's `resource` for its identity and
+`group_type` for its reported role. The reader follows collection pages and records
+failed members by URI. It stops at the group summary.
+
+端点组角色取自组自身的 `GroupType`，缺失和 null 分别保留。服务未声明
+`EndpointGroups` 时不会拼接旧的客户端组与服务器组，也不会访问成员端点或连接。
+[角色与分页对照](gofish/PUBLIC-EVIDENCE.md#storage-service-endpoint-groups)
+
 For a selected Swordfish storage service, `service.metrics(client)`
 reads the service's own declared current savings and optional I/O totals.
 It does not add or substitute subordinate compute storage, pool or volume

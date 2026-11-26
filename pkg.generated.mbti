@@ -1176,6 +1176,11 @@ pub struct EmbeddedStorageController {
   firmware_version : Field[String]
 }
 
+pub struct EndpointGroup {
+  resource : Resource
+  group_type : Field[String]
+}
+
 pub struct EnrollmentState {
   last_operation : Field[String]
   last_operation_status : Field[String]
@@ -2381,6 +2386,7 @@ pub fn Resource::disable_etag_match(Self, Bool) -> Unit
 pub fn Resource::drive(Self) -> Drive raise RedfishError
 pub fn Resource::drive_measurements(Self) -> DriveMeasurements
 pub fn Resource::drive_metrics(Self) -> DriveMetrics raise RedfishError
+pub fn Resource::endpoint_group(Self) -> EndpointGroup raise RedfishError
 pub fn Resource::environment_metrics(Self) -> EnvironmentMetrics raise RedfishError
 pub fn Resource::ethernet_interface(Self) -> EthernetInterface raise RedfishError
 pub fn Resource::event_service(Self) -> EventService raise RedfishError
@@ -2829,6 +2835,7 @@ pub fn StorageService::classes_of_service_uri(Self) -> Field[String] raise Redfi
 pub async fn StorageService::consistency_groups(Self, Client) -> TypedCollection[ConsistencyGroup]
 pub async fn StorageService::default_class_of_service(Self, Client) -> Field[ClassOfService]
 pub async fn StorageService::drives(Self, Client) -> TypedCollection[Drive]
+pub async fn StorageService::endpoint_groups(Self, Client) -> TypedCollection[EndpointGroup]
 pub async fn StorageService::file_systems(Self, Client) -> TypedCollection[FileSystem]
 pub fn StorageService::file_systems_uri(Self) -> Field[String] raise RedfishError
 pub async fn StorageService::metrics(Self, Client) -> Field[StorageServiceMetrics]

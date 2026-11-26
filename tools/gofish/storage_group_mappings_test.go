@@ -122,13 +122,14 @@ func TestStorageGroupUndeclaredVolumes(t *testing.T) {
 func TestStorageServiceGroupCollections(t *testing.T) {
 	const owner = "/redfish/v1/StorageServices/site"
 	const catalog = owner + "/Checkpoints"
+	const ports = owner + "/PortSets"
 	const groups = owner + "/ConsistencyGroups/"
 	const sets = "/redfish/v1/Storage/array/AccessSets"
 	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
 	for uri, body := range readStorageGroupArchive(t) {
 		f.routes[uri] = driveVolumeReply(http.StatusOK, string(body))
 	}
-	for _, missing := range []string{groups + "unavailable", sets + "/unavailable"} {
+	for _, missing := range []string{groups + "unavailable", sets + "/unavailable", ports + "/unavailable"} {
 		f.routes[missing] = driveVolumeReply(http.StatusNotFound, "{}")
 	}
 	service, err := schemas.GetStorageService(f, owner)
@@ -159,12 +160,23 @@ func TestStorageServiceGroupCollections(t *testing.T) {
 	if len(storage) != 2 || storage[0].ID != "B" || storage[1].ID != "A" || len(storage[0].MappedVolumes) != 2 || storage[0].MappedVolumes[0].LogicalUnitNumber != "0007" {
 		t.Fatal("expected storage group B with its LUN mapping, then group A")
 	}
+	f.calls = nil
+	endpointGroups, err := service.EndpointGroups()
+	check(err, ports+"/unavailable", []string{ports, ports + "?page=2", ports + "/G7", ports + "/unavailable", ports + "/G1"})
+	if len(endpointGroups) != 2 {
+		t.Fatalf("expected two readable endpoint groups, got %d", len(endpointGroups))
+	}
+	first, last := endpointGroups[0], endpointGroups[1]
+	if first.ID != "G7" || first.Name != "Set seven" || first.GroupType != schemas.TargetGroupType ||
+		last.ID != "G1" || last.Name != "Set one" || last.GroupType != schemas.InitiatorGroupType {
+		t.Fatal("unexpected endpoint group identities, order or roles")
+	}
 }
 
 func TestStorageServiceUndeclaredGroups(t *testing.T) {
 	f := &driveVolumeFixture{}
 	for _, body := range []string{
-		`{"Connections":{"@odata.id":"/redfish/v1/StorageServices/site/Connections"}}`,
+		`{"ClientEndpointGroups":{"@odata.id":"/redfish/v1/StorageServices/site/Clients"},"ServerEndpointGroups":{"@odata.id":"/redfish/v1/StorageServices/site/Servers"},"Endpoints":{"@odata.id":"/redfish/v1/StorageServices/site/Endpoints"},"Connections":{"@odata.id":"/redfish/v1/StorageServices/site/Connections"}}`,
 		`{"ConsistencyGroups":null,"StorageGroups":{}}`,
 		`{"ConsistencyGroups":{},"StorageGroups":null}`,
 	} {
@@ -178,6 +190,9 @@ func TestStorageServiceUndeclaredGroups(t *testing.T) {
 		}
 		if groups, err := service.StorageGroups(); groups != nil || err != nil {
 			t.Fatalf("undeclared storage groups: %v, %v", groups, err)
+		}
+		if groups, err := service.EndpointGroups(); groups != nil || err != nil {
+			t.Fatalf("undeclared endpoint groups: %v, %v", groups, err)
 		}
 	}
 	if len(f.calls) != 0 {

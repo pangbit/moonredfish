@@ -114,15 +114,17 @@ async test "missing or null StorageServices do not substitute another storage co
 async test "storage service group collections stay separate across pages and member failures" {
   let owner = "/redfish/v1/StorageServices/site"
   let checkpoints = owner + "/Checkpoints"
+  let ports = owner + "/PortSets"
   let sets = "/redfish/v1/Storage/array/AccessSets"
   let link = fn(uri : String) -> Json { { "@odata.id": Json::string(uri) } }
   let service = parse_resource(owner, {
     "ConsistencyGroups": link(checkpoints),
+    "EndpointGroups": link(ports),
     "StorageGroups": link(sets),
     "Connections": link(owner + "/Connections"),
   }).storage_service()
   let rows : Map[String, Json] = Map([])
-  for catalog in [checkpoints, sets] {
+  for catalog in [checkpoints, sets, ports] {
     rows[catalog] = {
       "Members": [link(catalog + "/B"), link(catalog + "/unavailable")],
       "Members@odata.nextLink": Json::string(catalog + "?next=2"),
@@ -135,6 +137,15 @@ async test "storage service group collections stay separate across pages and mem
     "ConsistencyType": "ApplicationConsistent",
     "Volumes": [link(owner + "/Volumes/73")],
   }
+  rows[ports + "/B"] = {
+    "Id": "B",
+    "GroupType": "Target",
+    "Links": {
+      "Endpoints": [link(owner + "/Endpoints/E7")],
+      "Connections": [link(owner + "/Connections/C7")],
+    },
+  }
+  rows[ports + "/A"] = { "Id": "A", "GroupType": "Initiator" }
   rows[sets + "/B"] = {
     "Id": "B",
     "MappedVolumes": [
@@ -190,6 +201,21 @@ async test "storage service group collections stay separate across pages and mem
     storage.failures.get(sets + "/unavailable") is Some(HttpStatus(404)),
   )
   assert_eq(reads, expected(sets))
+  reads.clear()
+  let endpoints = service.endpoint_groups(client)
+  guard endpoints.items is Value([b, a]) else {
+    fail("expected both endpoint groups")
+  }
+  assert_eq([b.resource.uri, a.resource.uri], [ports + "/B", ports + "/A"])
+  assert_eq([b.group_type.value(), a.group_type.value()], [
+    Some("Target"),
+    Some("Initiator"),
+  ])
+  assert_eq(endpoints.failures.length(), 1)
+  assert_true(
+    endpoints.failures.get(ports + "/unavailable") is Some(HttpStatus(404)),
+  )
+  assert_eq(reads, expected(ports))
 }
 
 ///|
@@ -198,21 +224,39 @@ async test "absent service group catalogs do not fall back to other collections"
   let reads = []
   let client = drive_volume_fixture(Map([]), reads)
   let alternatives : Json = {
+    "ClientEndpointGroups": { "@odata.id": owner + "/Clients" },
+    "ServerEndpointGroups": { "@odata.id": owner + "/Servers" },
+    "Endpoints": { "@odata.id": owner + "/Endpoints" },
     "Connections": { "@odata.id": owner + "/Connections" },
   }
   for
     body in [
       alternatives,
-      { "StorageGroups": null, "ConsistencyGroups": {} },
-      { "StorageGroups": {}, "ConsistencyGroups": null },
+      { "StorageGroups": null, "ConsistencyGroups": {}, "EndpointGroups": null },
+      { "StorageGroups": {}, "ConsistencyGroups": null, "EndpointGroups": {} },
     ] {
     let service = parse_resource(owner, body).storage_service()
     let consistency = service.consistency_groups(client)
     let storage = service.storage_groups(client)
+    let endpoints = service.endpoint_groups(client)
+    assert_true(endpoints.items is Null && endpoints.failures.is_empty())
     assert_true(consistency.items is Null && consistency.failures.is_empty())
     assert_true(storage.items is Null && storage.failures.is_empty())
   }
   assert_true(reads.is_empty())
+}
+
+///|
+test "endpoint groups retain reported role text and distinguish missing and null" {
+  let path = "/redfish/v1/StorageServices/site/PortSets/G7"
+  let absent = parse_resource(path, { "Name": "Target" }).endpoint_group()
+  let unset = parse_resource(path, { "GroupType": null }).endpoint_group()
+  assert_true(absent.group_type is Missing)
+  assert_true(unset.group_type is Null)
+  for role in ["Server", "Client"] {
+    let group = parse_resource(path, { "GroupType": Json::string(role) }).endpoint_group()
+    assert_eq(group.group_type.value(), Some(role))
+  }
 }
 
 ///|

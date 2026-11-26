@@ -2,11 +2,11 @@
 
 The [item matrix](api-v0.27.0.json) records the exported declarations, source locations
 and candidate states for 253 source files in the pinned GoFish version. Current totals
-are **2138 P / 9,442 U / 0 V**. See the [comparison summary](PUBLIC-EVIDENCE.md) for
+are **2141 P / 9,439 U / 0 V**. See the [comparison summary](PUBLIC-EVIDENCE.md) for
 the measured cases and reproduction commands.
 
 [逐项矩阵](api-v0.27.0.json)记录固定 GoFish 版本 253 个源码文件的公开声明、位置和候选状态。
-当前为 **2138 P / 9,442 U / 0 V**。实测用例和复现命令见[公开验证记录](PUBLIC-EVIDENCE.md)。
+当前为 **2141 P / 9,439 U / 0 V**。实测用例和复现命令见[公开验证记录](PUBLIC-EVIDENCE.md)。
 
 `P` = overlapping subset/candidate; `U` = unmapped gap/unverified. No `V` (verified parity) rows exist.
 `P` 为已有子集/映射候选，`U` 为未映射差距/未验证，当前没有完整对齐的 `V` 项。
@@ -104,7 +104,7 @@ Phase is model/read/support allocation; all mutations require the P4/P5/P6 gate,
 | [schemas/drive.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/drive.go) | Redfish | 12 | 27 | 101 | 1 | P | P2 |
 | [schemas/drivemetrics.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/drivemetrics.go) | Redfish | 1 | 2 | 14 | 1 | P | P3 |
 | [schemas/endpoint.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/endpoint.go) | Redfish | 8 | 15 | 55 | 1 | U | P3 |
-| [schemas/endpointgroup.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/endpointgroup.go) | Redfish | 2 | 6 | 14 | 1 | U | P3 |
+| [schemas/endpointgroup.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/endpointgroup.go) | Redfish | 2 | 6 | 14 | 1 | P | P3 |
 | [schemas/entity.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/entity.go) | Core/support | 5 | 27 | 13 | 2 | P | P1 |
 | [schemas/environmentmetrics.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/environmentmetrics.go) | Redfish | 1 | 6 | 18 | 1 | P | P3 |
 | [schemas/ethernetinterface.go](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/ethernetinterface.go) | Redfish | 11 | 13 | 75 | 1 | P | P2 |

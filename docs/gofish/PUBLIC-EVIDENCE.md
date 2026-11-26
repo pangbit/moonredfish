@@ -3739,6 +3739,23 @@ moon test storage_service_inventory_wbtest.mbt --frozen --target native --deny-w
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageService(GroupCollections|UndeclaredGroups)$' .
 ```
 
+## Storage service endpoint groups
+
+The [synthetic service](../../tools/fixtures/storage-group-mappings.json)
+advertises `PortSets` through its top-level `EndpointGroups` link. GoFish
+v0.27.0 and MoonRedfish retain G7 (Set seven, `Target`) and G1 (Set one,
+`Initiator`) in order across two pages. Each reports a 404 at the intervening
+member URI. After loading the service, the GET trace contains only the two
+pages and three member URIs, even though G7 advertises endpoints and connections.
+With only the older client/server group catalogs present, the modern reader
+makes no requests. MoonRedfish also preserves explicit `Client` and `Server`
+role text and distinguishes a missing `GroupType` from null.
+
+```sh
+moon test storage_service_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageService(GroupCollections|UndeclaredGroups)$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

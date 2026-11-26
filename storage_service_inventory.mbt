@@ -54,6 +54,33 @@ async fn[T] StorageService::read_group_collection(
 }
 
 ///|
+/// A group's identity and the role reported on the group itself.
+pub struct EndpointGroup {
+  resource : Resource
+  group_type : Field[String]
+}
+
+///|
+/// Decodes the summary without visiting member endpoints or connections.
+pub fn Resource::endpoint_group(
+  self : Resource,
+) -> EndpointGroup raise RedfishError {
+  {
+    resource: self,
+    group_type: read_field(self.json, "GroupType", string_value),
+  }
+}
+
+///|
+/// Lists endpoint groups advertised by this storage service's EndpointGroups link.
+pub async fn StorageService::endpoint_groups(
+  self : StorageService,
+  client : Client,
+) -> TypedCollection[EndpointGroup] {
+  self.read_group_collection(client, "EndpointGroups", Resource::endpoint_group)
+}
+
+///|
 /// Reads the consistency groups in the service's declared collection.
 pub async fn StorageService::consistency_groups(
   self : StorageService,
