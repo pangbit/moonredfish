@@ -514,6 +514,12 @@ pub fn Port::port_protocol(self : Port) -> Field[String] raise RedfishError {
 }
 
 ///|
+/// Reads the connection type reported in this port's FibreChannel object.
+pub fn Port::fibre_channel_connection_type(self : Port) -> Field[String] raise RedfishError {
+  nested_field(self.resource.json, "FibreChannel", "PortConnectionType", string_value)
+}
+
+///|
 /// Reads the desired administrative state declared by this port.
 pub fn Port::link_state(self : Port) -> Field[String] raise RedfishError {
   read_field(self.resource.json, "LinkState", string_value)

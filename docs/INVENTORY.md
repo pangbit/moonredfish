@@ -3733,6 +3733,17 @@ On both `NetworkPort` and `Port`, `max_frame_size_bytes()` reads the reported fr
 
 For a legacy `NetworkPort`, `active_link_technology()` reads the configured technology. `flow_control_configuration()` reads the local IEEE 802.3x setting and `flow_control_status()` reads the Ethernet behavior negotiated with the partner. Legacy P1 reports `TX_RX` locally and `RX` as the negotiated result. [Legacy flow control comparison](gofish/PUBLIC-EVIDENCE.md#legacy-port-link-technology-and-flow-control)
 
+Use `Port::fibre_channel_connection_type()` to read the selected port's
+`FibreChannel.PortConnectionType` text verbatim. The sample reports
+`NotConnected` for this property, `LinkUp` for `LinkStatus`, and `FC` for
+`PortProtocol`. Each comes from its own field in the archive.
+[DMTF Port v1.15.0](https://redfish.dmtf.org/schemas/v1/Port.v1_15_0.json)
+
+```sh
+moon run examples/port_speeds --frozen --target native -- --port-fc-connection-type \
+  tools/fixtures/adapter-port-capabilities.json /redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/3
+```
+
 On a modern `Port`, `flow_control_configuration()` reads the local IEEE 802.3x
 setting at `Ethernet.FlowControlConfiguration`. `flow_control_status()` reads
 the separately reported result negotiated with the link partner at

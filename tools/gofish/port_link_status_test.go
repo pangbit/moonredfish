@@ -332,3 +332,33 @@ func TestSavedPortPhysicalWidth(t *testing.T) {
 		}
 	}
 }
+
+func TestSavedPortFibreChannelConnectionType(t *testing.T) {
+	resources := savedPortCapabilityResources(t)
+	var port schemas.Port
+	if err := json.Unmarshal(resources["/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/3"], &port); err != nil {
+		t.Fatal(err)
+	}
+	if port.FibreChannel.PortConnectionType != schemas.NotConnectedPortConnectionType || port.LinkStatus != "LinkUp" || port.PortProtocol != schemas.FCProtocol {
+		t.Fatal("expected the saved NotConnected, LinkUp and FC reports")
+	}
+	for _, tc := range []struct {
+		body string
+		want string
+	}{
+		{`{"PortConnectionType":"NPort"}`, ""},
+		{`{"FibreChannel":null}`, ""},
+		{`{"FibreChannel":{"PortConnectionType":null}}`, ""},
+		{`{"FibreChannel":{"PortConnectionType":""}}`, ""},
+		{`{"FibreChannel":{"PortConnectionType":"ExtenderFabric"}}`, "ExtenderFabric"},
+		{`{"PortConnectionType":"FPort","FibreChannel":{"PortConnectionType":" FutureFC "}}`, " FutureFC "},
+	} {
+		var saved schemas.Port
+		if err := json.Unmarshal([]byte(tc.body), &saved); err != nil {
+			t.Fatal(err)
+		}
+		if got := string(saved.FibreChannel.PortConnectionType); got != tc.want {
+			t.Errorf("%s: got %q, want %q", tc.body, got, tc.want)
+		}
+	}
+}

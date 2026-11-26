@@ -169,6 +169,7 @@ async fn main {
   let args = @env.args()
   let mode = args.get(1).unwrap_or("")
   let port_report = match mode {
+    "--port-fc-connection-type" => Some("port Fibre Channel connection type")
     "--port-width" => Some("port width")
     "--port-configured-links" => Some("port configured links")
     "--port-auto-speed-negotiation" => Some("port speed autonegotiation")
@@ -184,6 +185,8 @@ async fn main {
     guard archive.resources.get(owner) is Some(body) else { fail("port missing from archive") }
     let port = @moonredfish.parse_resource(owner, body).port()
     match mode {
+      "--port-fc-connection-type" =>
+        println("FibreChannel.PortConnectionType=\{reported_string(port.fibre_channel_connection_type())}")
       "--port-width" => println("Width (physical transport links)=\{text(port.width())}")
       "--port-configured-links" => print_link_configuration_rows(port.configured_network_links(), row => {
         "technology=\{reported_string(row.link_network_technology)} | ConfiguredNetworkLinks=\{configured_pairs(row.configured_network_links)}"

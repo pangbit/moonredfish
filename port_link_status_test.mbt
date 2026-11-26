@@ -418,3 +418,28 @@ test "saved port Ethernet settings retain null and missing flags" {
   let reverse = read({ "Ethernet": { "LLDPEnabled": null } })
   assert_true(reverse.eee_enabled() is Missing && reverse.lldp_enabled() is Null)
 }
+
+///|
+test "saved port Fibre Channel connection type preserves the reported text" {
+  let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/3"
+  for reported in ["NotConnected", "ExtenderFabric", "EPort", "", " FutureFC "] {
+    let port = @moonredfish.parse_resource(uri, {
+      "PortProtocol": "FC", "LinkStatus": "LinkUp", "PortConnectionType": "FPort",
+      "FibreChannel": { "PortConnectionType": Json::string(reported) },
+    }).port()
+    assert_eq(port.fibre_channel_connection_type().value(), Some(reported))
+    assert_true(port.link_status is Value("LinkUp") && port.port_protocol() is Value("FC"))
+  }
+}
+
+///|
+test "saved port Fibre Channel connection type retains null and missing" {
+  let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/3"
+  let read = fn(body : Json) raise {
+    @moonredfish.parse_resource(uri, body).port().fibre_channel_connection_type()
+  }
+  assert_true(read({ "PortConnectionType": "NPort", "LinkStatus": "LinkUp" }) is Missing)
+  assert_true(read({ "FibreChannel": {}, "Ethernet": { "PortConnectionType": "FPort" } }) is Missing)
+  assert_true(read({ "FibreChannel": null }) is Null)
+  assert_true(read({ "FibreChannel": { "PortConnectionType": null } }) is Null)
+}

@@ -1623,8 +1623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 8896,
-      "P": 2684
+      "U": 8895,
+      "P": 2685
     }
   },
   "files": [
@@ -9334,7 +9334,7 @@
       {"kind": "field", "name": "FibreChannelProperties.AssociatedWorldWideNames", "signature": "[]string", "line": 911, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FibreChannelProperties.FabricName", "signature": "string", "line": 916, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FibreChannelProperties.NumberDiscoveredRemotePorts", "signature": "*int `json:\",omitempty\"`", "line": 921, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "FibreChannelProperties.PortConnectionType", "signature": "PortConnectionType", "line": 925, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "FibreChannelProperties.PortConnectionType", "signature": "PortConnectionType", "line": 925, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Port::fibre_channel_connection_type", "evidence": "saved-port-fibre-channel-connection-type"},
       {"kind": "type", "name": "FunctionMaxBandwidth", "signature": "struct", "line": 930, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FunctionMaxBandwidth.AllocationPercent", "signature": "*uint `json:\",omitempty\"`", "line": 935, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "FunctionMinBandwidth", "signature": "struct", "line": 975, "state": "U", "acceptance": "A-API,A-DATA"},

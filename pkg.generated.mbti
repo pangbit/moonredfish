@@ -2433,6 +2433,7 @@ pub fn Port::configured_network_links(Self) -> Field[Array[Field[PortLinkRestric
 pub fn Port::eee_enabled(Self) -> Field[Bool] raise RedfishError
 pub async fn Port::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub fn Port::ethernet_interface_links(Self) -> Field[Array[String]] raise RedfishError
+pub fn Port::fibre_channel_connection_type(Self) -> Field[String] raise RedfishError
 pub fn Port::flow_control_configuration(Self) -> Field[String] raise RedfishError
 pub fn Port::flow_control_status(Self) -> Field[String] raise RedfishError
 pub fn Port::link_configuration(Self) -> Field[Array[Field[PortLinkConfiguration]]] raise RedfishError
