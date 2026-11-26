@@ -1378,6 +1378,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-chassis-and-network-adapter-locations",
       "review": "../INVENTORY.md",
       "scope": "Independent Chassis and NetworkAdapter service labels and part location contexts"
+    },
+    "readonly-272": {
+      "summary": "PUBLIC-EVIDENCE.md#reported-sensor-and-manager-locations",
+      "review": "../INVENTORY.md",
+      "scope": "Reported Sensor and Manager service labels and part location contexts, independent of linked resources"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1403,8 +1408,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9389,
-      "P": 2191
+      "U": 9387,
+      "P": 2193
     }
   },
   "files": [
@@ -7119,7 +7124,7 @@
       {"kind": "field", "name": "Manager.FirmwareVersion", "signature": "string", "line": 201, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ManagerInfo.firmware_version"},
       {"kind": "field", "name": "Manager.GraphicalConsole", "signature": "GraphicalConsole", "line": 208, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Manager.LastResetTime", "signature": "string", "line": 218, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Manager.Location", "signature": "Location", "line": 222, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Manager.Location", "signature": "Location", "line": 222, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ManagerInfo::location (service label and part context)", "evidence": "readonly-272"},
       {"kind": "field", "name": "Manager.LocationIndicatorActive", "signature": "bool", "line": 229, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Manager.ManagerType", "signature": "ManagerType", "line": 243, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ManagerInfo.manager_type"},
       {"kind": "field", "name": "Manager.Manufacturer", "signature": "string", "line": 249, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ManagerInfo.manufacturer"},
@@ -10881,7 +10886,7 @@
       {"kind": "field", "name": "Sensor.LifetimeReading", "signature": "*float64 `json:\",omitempty\"`", "line": 387, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.LifetimeStartDateTime", "signature": "string", "line": 394, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.LoadPercent", "signature": "*float64 `json:\",omitempty\"`", "line": 402, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Sensor.Location", "signature": "Location", "line": 404, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Sensor.Location", "signature": "Location", "line": 404, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::location (service label and part context)", "evidence": "readonly-272"},
       {"kind": "field", "name": "Sensor.LowestIntervalReading", "signature": "*float64 `json:\",omitempty\"`", "line": 411, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.LowestReading", "signature": "*float64 `json:\",omitempty\"`", "line": 417, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.LowestReadingTime", "signature": "string", "line": 422, "state": "U", "acceptance": "A-API,A-DATA"},

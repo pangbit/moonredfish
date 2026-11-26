@@ -62,3 +62,19 @@ pub fn NetworkAdapter::location(
 ) -> Field[ComponentLocation] raise RedfishError {
   read_field(self.resource.json, "Location", parse_component_location)
 }
+
+///|
+/// Reads the service location reported by this sensor.
+pub fn Sensor::location(
+  self : Sensor,
+) -> Field[ComponentLocation] raise RedfishError {
+  read_field(self.resource.json, "Location", parse_component_location)
+}
+
+///|
+/// Reads the service location reported by this manager.
+pub fn ManagerInfo::location(
+  self : ManagerInfo,
+) -> Field[ComponentLocation] raise RedfishError {
+  read_field(self.resource.json, "Location", parse_component_location)
+}

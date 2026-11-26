@@ -1678,6 +1678,7 @@ pub fn ManagerInfo::active_software_image_uri(Self) -> Field[String] raise Redfi
 pub async fn ManagerInfo::containing_chassis(Self, Client) -> Field[ChassisInfo]
 pub fn ManagerInfo::containing_chassis_uri(Self) -> Field[String] raise RedfishError
 pub async fn ManagerInfo::diagnostic_data(Self, Client) -> Field[ManagerDiagnosticData]
+pub fn ManagerInfo::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub async fn ManagerInfo::managed_chassis(Self, Client) -> TypedCollection[ChassisInfo]
 pub fn ManagerInfo::managed_chassis_uris(Self) -> Field[Array[String]] raise RedfishError
 pub fn ManagerInfo::managed_manager_uris(Self) -> Field[Array[String]] raise RedfishError
@@ -2595,6 +2596,7 @@ pub struct Sensor {
   reading_type : Field[String]
   status : Field[Health]
 }
+pub fn Sensor::location(Self) -> Field[ComponentLocation] raise RedfishError
 
 pub struct SensorReading {
   json : @json.Json

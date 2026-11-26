@@ -385,6 +385,16 @@ not aggregated into a chassis reading.
 不回退到专用指标、机箱或传感器；已展开的环境与专用指标各自只使用一次。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#per-component-environment-metrics)
 
+Use `sensor.location()` and `manager.location()` to read the service label and
+part location context from the saved resource. A sensor can have a physical
+context, related items or a log entry that refers to it and still omit
+`Location`. A manager can likewise declare its containing chassis and omit
+its own service location.
+
+`sensor.location()` 和 `manager.location()` 仅读取各自声明的维修位置。
+即使日志指向该传感器，或管理器所在的机箱有标签，缺失的位置也保留为缺失。
+[合成用例与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-sensor-and-manager-locations)
+
 Use `chassis.location()` and `adapter.location()` for the service labels and
 part location contexts reported on each resource. After listing adapters with
 `chassis.network_adapters(client)`, the two location accessors read the saved

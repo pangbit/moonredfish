@@ -573,6 +573,25 @@ moon test power_supply_inventory_wbtest.mbt --frozen --target native --deny-warn
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported sensor and manager locations
+
+The [saved inventory test](../../sensor_manager_locations_test.mbt) distinguishes
+a chassis label, a sensor on a board edge and a manager in a rear tray. A second
+sensor is associated with the labelled sensor and is the origin of a log entry.
+A second manager declares the labelled chassis as its physical enclosure. Both
+omit their own service locations. Explicit null, an empty object and an empty
+service label are covered separately.
+
+The [pinned GoFish v0.27.0 comparison](../../tools/gofish/sensor_manager_locations_test.go)
+reads the same four sensor and manager records using the public SDK. Inspecting
+their locations requires no additional GET. GoFish's omitted location strings
+have zero values; MoonRedfish preserves `Missing`.
+
+```sh
+moon test sensor_manager_locations_test.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off go test -run '^TestReportedSensorAndManagerLocations$' -count=1 .)
+```
+
 ## Reported chassis and network adapter locations
 
 The [public SDK test](../../chassis_adapter_locations_test.mbt) lists two adapters
