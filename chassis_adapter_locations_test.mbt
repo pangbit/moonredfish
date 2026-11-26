@@ -162,3 +162,29 @@ test "rack mounting space and equipment dimensions are independently reported" {
   assert_true(sled.capacity_units is Missing && sled.depth_mm is Missing)
   assert_true(sled.width_type is Missing && sled.rack_units is Value("OpenU"))
 }
+
+///|
+test "chassis part identifiers and hardware revision preserve reported text" {
+  let uri = "/redfish/v1/Chassis/sled-demo"
+  let chassis = @moonredfish.parse_resource(uri, {
+    "SKU": "0007-SKU", "PartNumber": "0014-PN", "SparePartNumber": "0009-SP",
+    "Version": "003-Rev.B",
+  }).chassis_info()
+  assert_true(chassis.sku() is Value("0007-SKU"))
+  assert_true(chassis.part_number is Value("0014-PN"))
+  assert_true(chassis.spare_part_number() is Value("0009-SP"))
+  assert_true(chassis.hardware_version() is Value("003-Rev.B"))
+
+  let partial = @moonredfish.parse_resource(uri, {
+    "PartNumber": "0014-PN", "SKU": "", "SparePartNumber": null,
+    "Oem": { "Example": { "FirmwareVersion": "FW-7.4" } },
+  }).chassis_info()
+  assert_true(partial.sku() is Value(""))
+  assert_true(partial.spare_part_number() is Null)
+  assert_true(partial.hardware_version() is Missing)
+  let other = @moonredfish.parse_resource(uri, {
+    "PartNumber": "0014-PN", "Version": null,
+  }).chassis_info()
+  assert_true(other.sku() is Missing && other.spare_part_number() is Missing)
+  assert_true(other.hardware_version() is Null)
+}

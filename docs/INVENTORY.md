@@ -482,6 +482,17 @@ leaves a missing adapter location unchanged.
 网卡缺失位置时，即使机箱或网卡内嵌控制器有标签，结果也保留为缺失。
 [合成用例与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-chassis-and-network-adapter-locations)
 
+Use `--chassis-parts-demo` to inspect the bundled synthetic chassis:
+
+```sh
+moon run examples/hardware --frozen --target native -- --chassis-parts-demo
+```
+
+`sku()` reads the stock-keeping unit, `part_number` the installed part number,
+and `spare_part_number()` the spare part number. `hardware_version()` reads
+the vendor's `Chassis.Version` text. Chassis v1.28.0 has no top-level
+`FirmwareVersion` property.
+
 `ChassisInfo::power_profile()` reads the reported lower and upper bounds on total
 chassis power consumption in watts. `powered_by_parent` records whether the
 containing chassis supplies power. A reported `false` leaves the individual

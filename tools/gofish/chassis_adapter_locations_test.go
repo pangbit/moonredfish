@@ -79,3 +79,19 @@ func TestSavedRackMountSpace(t *testing.T) {
 		t.Fatalf("unexpected reads: %v", f.calls)
 	}
 }
+
+func TestSavedChassisPartIdentifiers(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/sled-demo"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	chassis, err := schemas.GetChassis(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if chassis.SKU != "0007-SKU" || chassis.PartNumber != "0014-PN" ||
+		chassis.SparePartNumber != "0009-SP" || chassis.Version != "003-Rev.B" {
+		t.Fatal("part identifiers or hardware revision differ from the saved chassis")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}

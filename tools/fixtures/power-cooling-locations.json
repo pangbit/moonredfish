@@ -262,6 +262,7 @@
     "/redfish/v1/Chassis/sled-demo": {
       "@odata.type": "#Chassis.v1_28_0.Chassis", "@odata.id": "/redfish/v1/Chassis/sled-demo",
       "Id": "sled-demo", "Name": "Synthetic rack-mount chassis", "ChassisType": "RackMount",
+      "SKU": "0007-SKU", "PartNumber": "0014-PN", "SparePartNumber": "0009-SP", "Version": "003-Rev.B",
       "MinPowerWatts": 0, "MaxPowerWatts": 312.75, "PoweredByParent": false,
       "EnvironmentalClass": "A3", "ThermalDirection": "FrontToBack", "ThermalManagedByParent": false,
       "HeightMm": 65.75, "WidthMm": 438.25, "DepthMm": 610.5, "WeightKg": 17.125,

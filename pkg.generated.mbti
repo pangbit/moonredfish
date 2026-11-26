@@ -699,6 +699,7 @@ pub async fn ChassisInfo::facility(Self, Client) -> Field[Facility]
 pub fn ChassisInfo::facility_uri(Self) -> Field[String] raise RedfishError
 pub fn ChassisInfo::fan_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn ChassisInfo::fans(Self, Client) -> TypedCollection[Fan]
+pub fn ChassisInfo::hardware_version(Self) -> Field[String] raise RedfishError
 pub async fn ChassisInfo::leak_detectors(Self, Client) -> TypedCollection[LeakDetector]
 pub fn ChassisInfo::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub fn ChassisInfo::managing_manager_uris(Self) -> Field[Array[String]] raise RedfishError
@@ -716,6 +717,8 @@ pub async fn ChassisInfo::power_supplies(Self, Client) -> TypedCollection[PowerS
 pub fn ChassisInfo::power_supply_uris(Self) -> Field[Array[String]] raise RedfishError
 pub fn ChassisInfo::rack_mount(Self) -> ChassisRackMount raise RedfishError
 pub async fn ChassisInfo::sensors(Self, Client) -> TypedCollection[Sensor]
+pub fn ChassisInfo::sku(Self) -> Field[String] raise RedfishError
+pub fn ChassisInfo::spare_part_number(Self) -> Field[String] raise RedfishError
 pub fn ChassisInfo::thermal_profile(Self) -> ChassisThermalProfile raise RedfishError
 
 pub struct ChassisPowerProfile {

@@ -454,6 +454,26 @@ pub fn Resource::chassis_info(
 }
 
 ///|
+pub fn ChassisInfo::sku(self : ChassisInfo) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "SKU", string_value)
+}
+
+///|
+pub fn ChassisInfo::spare_part_number(
+  self : ChassisInfo,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "SparePartNumber", string_value)
+}
+
+///|
+/// The vendor's hardware revision reported in the chassis Version field.
+pub fn ChassisInfo::hardware_version(
+  self : ChassisInfo,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "Version", string_value)
+}
+
+///|
 /// Reads the selected chassis's own published dimensions and mass.
 pub fn ChassisInfo::dimensions(self : ChassisInfo) -> ChassisDimensions raise RedfishError {
   let json = self.resource.json

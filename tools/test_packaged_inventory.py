@@ -1448,6 +1448,7 @@ def check_inventory_archive(directory, native_flags, package="."):
         chassis: collection(rack, legacy_rack, uncaptured_rack),
         rack: {
             "Status": {"Health": "OK", "HealthRollup": "Warning"},
+            "SKU": private + "-sku", "SparePartNumber": private + "-spare", "Version": private + "-hw",
             "Sensors": link(sensors), "LogServices": link(root + private),
             "Thermal": link(rack + "/unused-legacy"),
         },

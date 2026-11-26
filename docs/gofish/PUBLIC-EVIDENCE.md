@@ -854,10 +854,15 @@ mounting depth, `EIA_310_Telco` mounting width and `EIA_310` rack units.
 Its 1100 mm external depth and the sled's 1.5-unit height are independent
 measurements. The GoFish comparison reads only the rack. MoonRedfish retains
 unknown conventions and distinguishes omitted, null and zero values.
+The synthetic sled reports SKU `0007-SKU`, part number `0014-PN`, spare
+part number `0009-SP` and hardware version `003-Rev.B`. Both readers preserve
+these strings. The GoFish comparison reads only the sled. The package archive
+test checks that SKU, spare part number and hardware version stay out of the
+ordinary text and JSON reports.
 
 ```sh
 moon test chassis_adapter_locations_test.mbt --frozen --target native --deny-warn
-(cd tools/gofish && GOPROXY=off go test -run '^Test(ReportedChassisAndAdapterLocations|SavedChassisDimensions|SavedRackMountSpace)$' -count=1 .)
+(cd tools/gofish && GOPROXY=off go test -run '^Test(ReportedChassisAndAdapterLocations|SavedChassisDimensions|SavedRackMountSpace|SavedChassisPartIdentifiers)$' -count=1 .)
 ```
 
 ## System memory domains
