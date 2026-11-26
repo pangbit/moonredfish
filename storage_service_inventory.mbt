@@ -31,6 +31,29 @@ pub async fn Client::get_storage_service(
 }
 
 ///|
+/// Returns the resource URI the service declares in Links.HostingSystem.
+pub fn StorageService::hosting_system_uri(
+  self : StorageService,
+) -> Field[String] raise RedfishError {
+  nested_field(self.resource.json, "Links", "HostingSystem", value => {
+    collection_link(value)
+  })
+}
+
+///|
+/// Reads the declared host once, preserving its reported resource type.
+pub async fn StorageService::hosting_system(
+  self : StorageService,
+  client : Client,
+) -> Field[Resource] {
+  match self.hosting_system_uri() {
+    Missing => Missing
+    Null | Value("") => Null
+    Value(uri) => Value(client.get(uri))
+  }
+}
+
+///|
 /// Lists only services declared by the root's StorageServices collection.
 pub async fn Client::list_storage_services(
   self : Client,

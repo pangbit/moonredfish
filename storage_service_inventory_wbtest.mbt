@@ -111,6 +111,81 @@ async test "missing or null StorageServices do not substitute another storage co
 }
 
 ///|
+async test "a storage service reads only the resource it declares as its host" {
+  let service_uri = "/redfish/v1/StorageServices/site"
+  let host_uri = "/redfish/v1/Systems/storage-node-4"
+  let missing_uri = "/redfish/v1/Systems/not-captured"
+  let saved = Client::from_inventory(
+    Map([
+      (
+        service_uri,
+        {
+          "Links": { "HostingSystem": { "@odata.id": Json::string(host_uri) } },
+        },
+      ),
+      (
+        host_uri,
+        {
+          "Id": "storage-node-4",
+          "Name": "Archive controller",
+          "@odata.type": "#ComputerSystem.v1_20_0.ComputerSystem",
+          "Storage": { "@odata.id": Json::string(host_uri + "/Storage") },
+        },
+      ),
+    ]),
+  )
+  let reads = []
+  let client = {
+    ..saved,
+    resource_get: (c, path, headers, budget) => {
+      reads.push(path)
+      (saved.resource_get)(c, path, headers, budget)
+    },
+  }
+  let service = client.get_storage_service(service_uri)
+  assert_eq(service.hosting_system_uri().value(), Some(host_uri))
+  assert_eq(reads, [service_uri])
+  guard service.hosting_system(client) is Value(host) else {
+    fail("expected host resource")
+  }
+  assert_eq(host.uri, host_uri)
+  assert_eq(host.id, Some("storage-node-4"))
+  assert_eq(host.name, Some("Archive controller"))
+  assert_eq(host.resource_type, Some("#ComputerSystem.v1_20_0.ComputerSystem"))
+  assert_eq(reads, [service_uri, host_uri])
+  let standby = parse_resource("/redfish/v1/StorageServices/standby", {
+    "Links": { "HostingSystem": { "@odata.id": Json::string(missing_uri) } },
+  }).storage_service()
+  reads.clear()
+  try standby.hosting_system(client) catch {
+    HttpStatus(404) => ()
+    error => raise error
+  } noraise {
+    _ => fail("expected the declared host's 404")
+  }
+  assert_eq(reads, [missing_uri])
+}
+
+///|
+async test "a missing hosting link does not select a system from the service path or other fields" {
+  let uri = "/redfish/v1/Systems/nearby/StorageServices/site"
+  let nearby : Json = { "@odata.id": "/redfish/v1/Systems/nearby" }
+  let absent = parse_resource(uri, {
+    "HostingSystem": nearby,
+    "Links": { "HostingStorageSystems": [nearby] },
+  }).storage_service()
+  let unset = parse_resource(uri, { "Links": { "HostingSystem": null } }).storage_service()
+  let empty = parse_resource(uri, { "Links": { "HostingSystem": {} } }).storage_service()
+  let client = Client::from_inventory(Map([]))
+  assert_true(absent.hosting_system_uri() is Missing)
+  assert_true(unset.hosting_system_uri() is Null)
+  assert_true(empty.hosting_system_uri() is Value(""))
+  assert_true(absent.hosting_system(client) is Missing)
+  assert_true(unset.hosting_system(client) is Null)
+  assert_true(empty.hosting_system(client) is Null)
+}
+
+///|
 async test "storage service catalogs stay separate across pages and member failures" {
   let owner = "/redfish/v1/StorageServices/site"
   let managed = owner + "/ManagedPorts"

@@ -1424,6 +1424,16 @@ reads do not visit devices, pools, exports, endpoints or provisioning policy.
 磁盘、存储池、卷地址，不替代根或计算系统的 `Storage`；不访问子项、访问端点或配置策略。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-storage-service-summaries)
 
+Inspect `service.hosting_system_uri()` for the service's own `Links.HostingSystem`.
+Call `service.hosting_system(client)` to read that resource in one hop. The returned
+`Resource` exposes the host's URI, ID, name and reported type. A missing field stays
+`Missing`, a null or empty link has no target, and a failed read of a declared
+host propagates its error.
+
+服务宿主只取自 `Links.HostingSystem`。检查 URI 时不会读取宿主。显式读取止于宿主
+资源本身，即使服务 URI 位于某个系统下，也不会用路径或系统目录推断归属。
+[宿主声明、缺失与 404 对照](gofish/PUBLIC-EVIDENCE.md#declared-storage-service-host)
+
 Use `service.consistency_groups(client)` for consistency group identities and
 types. Use `service.storage_groups(client)` for legacy storage groups and
 their inline LUN mappings. Each reads its own top-level collection link, follows

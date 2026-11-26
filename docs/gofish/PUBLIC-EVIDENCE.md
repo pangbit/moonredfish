@@ -3851,6 +3851,21 @@ moon test volume_client_endpoints_wbtest.mbt --frozen --target native --deny-war
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolumeDeclaredClientEndpoints$' .
 ```
 
+## Declared storage service host
+
+In the [saved inventory](../../tools/fixtures/storage-group-mappings.json), the
+service `site` declares `/redfish/v1/Systems/storage-node-4` in `Links.HostingSystem`.
+GoFish v0.27.0 and MoonRedfish read that URI once and return the host's identity,
+name and reported resource type. Its child storage collection stays unread.
+The service `standby` declares a different, uncaptured host. Both readers return
+its 404 after one lookup. Missing, null and empty links trigger no host lookup.
+MoonRedfish also distinguishes a missing declaration from an explicit null.
+
+```sh
+moon test storage_service_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageServiceHostingSystem$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

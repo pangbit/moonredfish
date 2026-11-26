@@ -108,8 +108,20 @@
         }
       ]
     },
+    "/redfish/v1/Systems/storage-node-4": {
+      "@odata.id": "/redfish/v1/Systems/storage-node-4",
+      "@odata.type": "#ComputerSystem.v1_20_0.ComputerSystem",
+      "Id": "storage-node-4",
+      "Name": "Archive controller",
+      "Storage": { "@odata.id": "/redfish/v1/Systems/storage-node-4/Storage" }
+    },
+    "/redfish/v1/StorageServices/standby": {
+      "Id": "standby",
+      "Links": { "HostingSystem": { "@odata.id": "/redfish/v1/Systems/not-captured" } }
+    },
     "/redfish/v1/StorageServices/site": {
       "Id": "site",
+      "Links": { "HostingSystem": { "@odata.id": "/redfish/v1/Systems/storage-node-4" } },
       "Connections": { "@odata.id": "/redfish/v1/StorageServices/site/RecordedPaths" },
       "Endpoints": { "@odata.id": "/redfish/v1/StorageServices/site/ManagedPorts" },
       "EndpointGroups": { "@odata.id": "/redfish/v1/StorageServices/site/PortSets" },

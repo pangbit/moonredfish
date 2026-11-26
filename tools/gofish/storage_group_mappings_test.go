@@ -119,6 +119,51 @@ func TestStorageGroupUndeclaredVolumes(t *testing.T) {
 	}
 }
 
+func TestStorageServiceHostingSystem(t *testing.T) {
+	const services = "/redfish/v1/StorageServices/"
+	const hostURI = "/redfish/v1/Systems/storage-node-4"
+	const missing = "/redfish/v1/Systems/not-captured"
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
+	for uri, body := range readStorageGroupArchive(t) {
+		f.routes[uri] = driveVolumeReply(http.StatusOK, string(body))
+	}
+	f.routes[missing] = driveVolumeReply(http.StatusNotFound, "{}")
+	site, err := schemas.GetStorageService(f, services+"site")
+	if err != nil {
+		t.Fatal(err)
+	}
+	host, err := site.HostingSystem()
+	if err != nil || host == nil || host.ODataID != hostURI || host.ID != "storage-node-4" ||
+		host.Name != "Archive controller" || host.ODataType != "#ComputerSystem.v1_20_0.ComputerSystem" {
+		t.Fatalf("unexpected host resource %v, %v", host, err)
+	}
+	if !slices.Equal(f.calls, []string{services + "site", hostURI}) {
+		t.Fatalf("host reads %v", f.calls)
+	}
+	standby, err := schemas.GetStorageService(f, services+"standby")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.calls = nil
+	if host, err := standby.HostingSystem(); host != nil || status(err) != http.StatusNotFound || !slices.Equal(f.calls, []string{missing}) {
+		t.Fatalf("unavailable host: %v, %v, reads %v", host, err, f.calls)
+	}
+	f.calls = nil
+	for _, body := range []string{
+		`{"HostingSystem":{"@odata.id":"/redfish/v1/Systems/nearby"},"Links":{"HostingStorageSystems":[{"@odata.id":"/redfish/v1/Systems/other"}]}}`,
+		`{"Links":{"HostingSystem":null}}`, `{"Links":{"HostingSystem":{}}}`,
+	} {
+		var service schemas.StorageService
+		if err := json.Unmarshal([]byte(body), &service); err != nil {
+			t.Fatal(err)
+		}
+		service.SetClient(f)
+		if host, err := service.HostingSystem(); host != nil || err != nil || len(f.calls) != 0 {
+			t.Fatalf("expected no host or reads, got %v, %v, %v", host, err, f.calls)
+		}
+	}
+}
+
 func TestStorageServiceEndpoints(t *testing.T) {
 	const owner = "/redfish/v1/StorageServices/site"
 	const catalog = owner + "/ManagedPorts"

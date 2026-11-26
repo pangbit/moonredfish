@@ -2862,6 +2862,8 @@ pub async fn StorageService::endpoint_groups(Self, Client) -> TypedCollection[En
 pub async fn StorageService::endpoints(Self, Client) -> TypedCollection[Endpoint]
 pub async fn StorageService::file_systems(Self, Client) -> TypedCollection[FileSystem]
 pub fn StorageService::file_systems_uri(Self) -> Field[String] raise RedfishError
+pub async fn StorageService::hosting_system(Self, Client) -> Field[Resource]
+pub fn StorageService::hosting_system_uri(Self) -> Field[String] raise RedfishError
 pub async fn StorageService::metrics(Self, Client) -> Field[StorageServiceMetrics]
 pub fn StorageService::spare_resource_set_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn StorageService::spare_resource_sets(Self, Client) -> TypedCollection[SpareResourceSet]
