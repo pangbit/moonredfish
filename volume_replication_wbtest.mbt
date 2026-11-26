@@ -66,3 +66,57 @@ test "missing null and empty volume replica fields do not derive from each other
   assert_true(empty.replica_target_uris() is Value([]))
   assert_true(empty.remote_replica_target_uris() is Value([]))
 }
+
+///|
+test "volume reads its reported replica state independently of the requested state" {
+  let volume = parse_resource("/redfish/v1/Storage/array/Volumes/target", {
+    "ReplicaInfo": {
+      "ReplicaRole": "Target",
+      "ReplicaState": "Unsynchronized",
+      "RequestedReplicaState": "Synchronized",
+      "SourceReplica": {
+        "@odata.id": "/redfish/v1/Storage/second/Volumes/source",
+      },
+    },
+  }).volume()
+  guard volume.replica_info() is Value(info) else {
+    fail("expected the inline replica observations")
+  }
+  assert_true(info.role is Value("Target"))
+  assert_true(info.state is Value("Unsynchronized"))
+}
+
+///|
+test "replica role and state retain presence and are never derived from progress" {
+  let uri = "/redfish/v1/Storage/array/Volumes/target"
+  assert_true(parse_resource(uri, {}).volume().replica_info() is Missing)
+  assert_true(
+    parse_resource(uri, { "ReplicaInfo": null }).volume().replica_info() is Null,
+  )
+  let progress = parse_resource(uri, {
+    "ReplicaInfo": {
+      "PercentSynced": 100,
+      "RequestedReplicaState": "Synchronized",
+    },
+  }).volume()
+  guard progress.replica_info() is Value(progress_info) else {
+    fail("expected the reported ReplicaInfo object")
+  }
+  assert_true(progress_info.role is Missing && progress_info.state is Missing)
+  let partial = parse_resource(uri, {
+    "ReplicaInfo": { "ReplicaRole": null, "ReplicaState": "VendorState" },
+  }).volume()
+  guard partial.replica_info() is Value(partial_info) else {
+    fail("expected the independent field states")
+  }
+  assert_true(
+    partial_info.role is Null && partial_info.state is Value("VendorState"),
+  )
+  let empty = parse_resource(uri, {
+    "ReplicaInfo": { "ReplicaRole": "", "ReplicaState": null },
+  }).volume()
+  guard empty.replica_info() is Value(empty_info) else {
+    fail("expected the explicit empty role")
+  }
+  assert_true(empty_info.role is Value("") && empty_info.state is Null)
+}

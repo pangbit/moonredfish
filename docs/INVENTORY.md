@@ -1653,6 +1653,15 @@ null entries; observing a target never enables replication.
 不合并、推断开关、访问目标或开启复制。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-replica-targets)
 
+Call `volume.replica_info()` on a saved volume to read its reported role and
+current state. The SDK keeps the original text for each field, including a
+legacy `ReplicaRole`. An archive containing only a requested state or a copy
+percentage leaves the current state missing.
+
+`volume.replica_info()` 离线读取卷声明的复制角色和当前状态，分别保留缺失、null 和原始文本。
+当清单只给出期望状态或进度时，当前状态仍为缺失。读取过程不访问复制对端。
+[固定版本对照与复现命令](gofish/PUBLIC-EVIDENCE.md#reported-volume-replica-role-and-state)
+
 Call `volume.client_endpoint_uris()` to inspect the ordered URIs in
 `Links.ClientEndpoints`. With a saved inventory, `volume.client_endpoints(client)`
 returns the captured `Endpoint` records, including their identity and reported

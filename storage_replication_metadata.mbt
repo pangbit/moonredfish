@@ -11,6 +11,24 @@ fn read_replica_target_references(
 }
 
 ///|
+/// Reports the role and current state recorded in a volume's inline ReplicaInfo.
+pub struct VolumeReplicaInfo {
+  role : Field[String]
+  state : Field[String]
+}
+
+///|
+/// Reads the saved role and state independently, including a reported legacy role.
+pub fn Volume::replica_info(
+  self : Volume,
+) -> Field[VolumeReplicaInfo] raise RedfishError {
+  read_field(self.resource.json, "ReplicaInfo", info => {
+    role: read_field(info, "ReplicaRole", string_value),
+    state: read_field(info, "ReplicaState", string_value),
+  })
+}
+
+///|
 /// Returns the volume's reported replication state, without changing it.
 pub fn Volume::replication_enabled(
   self : Volume,

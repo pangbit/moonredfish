@@ -75,6 +75,28 @@ func TestStorageGroupVolumeMappings(t *testing.T) {
 	}
 }
 
+func TestVolumeReplicaInfo(t *testing.T) {
+	const disks = "/redfish/v1/Storage/array/Disks/"
+	saved := readStorageGroupArchive(t)
+	for _, tc := range []struct {
+		id    string
+		role  schemas.ReplicaRole
+		state schemas.ReplicaState
+	}{
+		{"73", schemas.TargetReplicaRole, schemas.UnsynchronizedReplicaState},
+		{"41", "", ""},
+		{"09", "", ""},
+	} {
+		var volume schemas.Volume
+		if err := json.Unmarshal(saved[disks+tc.id], &volume); err != nil {
+			t.Fatal(err)
+		}
+		if volume.ID != tc.id || volume.ReplicaInfo.ReplicaRole != tc.role || volume.ReplicaInfo.ReplicaState != tc.state {
+			t.Fatalf("unexpected replica role or state on volume %s", tc.id)
+		}
+	}
+}
+
 func TestVolumeIdentifiers(t *testing.T) {
 	const disks = "/redfish/v1/Storage/array/Disks/"
 	uuid := schemas.Identifier{DurableName: "00000000-0000-4000-8000-00000000aBcD", DurableNameFormat: schemas.UUIDDurableNameFormat}
