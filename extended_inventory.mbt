@@ -262,6 +262,26 @@ pub fn Resource::port(self : Resource) -> Port raise RedfishError {
 }
 
 ///|
+/// Reads the desired administrative state declared by this port.
+pub fn Port::link_state(self : Port) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "LinkState", string_value)
+}
+
+///|
+/// Reads the current network technology reported at the top level of this port.
+pub fn Port::link_network_technology(
+  self : Port,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "LinkNetworkTechnology", string_value)
+}
+
+///|
+/// Reads this port's own operating state, health and health rollup.
+pub fn Port::status(self : Port) -> Field[Health] raise RedfishError {
+  read_field(self.resource.json, "Status", parse_health)
+}
+
+///|
 /// Read-only log service metadata. No clear-log or log-control API exists.
 pub struct LogService {
   resource : Resource

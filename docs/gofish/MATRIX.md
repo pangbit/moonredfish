@@ -2,11 +2,11 @@
 
 The [item matrix](api-v0.27.0.json) records the exported declarations, source locations
 and candidate states for 253 source files in the pinned GoFish version. Current totals
-are **2264 P / 9,316 U / 0 V**. See the [comparison summary](PUBLIC-EVIDENCE.md) for
+are **2267 P / 9,313 U / 0 V**. See the [comparison summary](PUBLIC-EVIDENCE.md) for
 the measured cases and reproduction commands.
 
 [逐项矩阵](api-v0.27.0.json)记录固定 GoFish 版本 253 个源码文件的公开声明、位置和候选状态。
-当前为 **2264 P / 9,316 U / 0 V**。实测用例和复现命令见[公开验证记录](PUBLIC-EVIDENCE.md)。
+当前为 **2267 P / 9,313 U / 0 V**。实测用例和复现命令见[公开验证记录](PUBLIC-EVIDENCE.md)。
 
 `P` = overlapping subset/candidate; `U` = unmapped gap/unverified. No `V` (verified parity) rows exist.
 `P` 为已有子集/映射候选，`U` 为未映射差距/未验证，当前没有完整对齐的 `V` 项。

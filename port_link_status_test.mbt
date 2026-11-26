@@ -152,3 +152,73 @@ test "port EthernetInterface links retain presence and validate each link" {
     _ => fail("expected a link without an @odata.id to be rejected")
   }
 }
+
+///|
+test "a modern port keeps desired, observed, current technology and own status separate" {
+  let uri = "/redfish/v1/Chassis/rack/NetworkAdapters/A/Ports/P1"
+  let port = @moonredfish.parse_resource(uri, {
+    "LinkState": "DesiredFuture",
+    "LinkStatus": "NoLink",
+    "LinkNetworkTechnology": "CurrentFuture",
+    "LinkConfiguration": [{ "LinkNetworkTechnology": "Ethernet" }],
+    "Status": {
+      "State": "Updating",
+      "Health": "FutureHealth",
+      "HealthRollup": "Warning",
+    },
+  }).port()
+  assert_true(
+    port.link_state() is Value("DesiredFuture") &&
+    port.link_status is Value("NoLink"),
+  )
+  assert_true(port.link_network_technology() is Value("CurrentFuture"))
+  guard port.status() is Value(s) else {
+    fail("expected the port's Status object")
+  }
+  assert_true(
+    s.state is Value("Updating") &&
+    s.health is Value("FutureHealth") &&
+    s.health_rollup is Value("Warning"),
+  )
+}
+
+///|
+test "a modern port retains omitted and null reports independently" {
+  let uri = "/redfish/v1/Chassis/rack/NetworkAdapters/A/Ports/P1"
+  let omitted = @moonredfish.parse_resource(uri, {
+    "LinkStatus": "LinkUp",
+    "CurrentSpeedGbps": 25,
+    "LinkConfiguration": [{ "LinkNetworkTechnology": "Ethernet" }],
+    "SFP": { "Status": { "Health": "OK" } },
+  }).port()
+  assert_true(
+    omitted.link_state() is Missing &&
+    omitted.link_network_technology() is Missing &&
+    omitted.status() is Missing,
+  )
+  let explicit = @moonredfish.parse_resource(uri, {
+    "LinkState": null,
+    "LinkStatus": null,
+    "LinkNetworkTechnology": null,
+    "Status": null,
+  }).port()
+  assert_true(
+    explicit.link_state() is Null &&
+    explicit.link_status is Null &&
+    explicit.link_network_technology() is Null &&
+    explicit.status() is Null,
+  )
+  let partial = @moonredfish.parse_resource(uri, {
+    "LinkState": "",
+    "Status": { "State": null, "HealthRollup": "" },
+  }).port()
+  guard partial.status() is Value(s) else {
+    fail("expected partial port status")
+  }
+  assert_true(
+    partial.link_state() is Value("") &&
+    s.state is Null &&
+    s.health is Missing &&
+    s.health_rollup is Value(""),
+  )
+}

@@ -4207,6 +4207,17 @@ moon test endpoint_connected_entities_wbtest.mbt --frozen --target native --deny
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestEndpointConnectedEntities$' .
 ```
 
+## Modern port operational state
+
+GoFish v0.27.0's [pinned Port definition](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/port.go#L483-L502) identifies [DMTF Port v1.18.0](https://redfish.dmtf.org/schemas/v1/Port.v1_18_0.json). `LinkState` records the desired state, `LinkStatus` the link report, and top-level `LinkNetworkTechnology` the current technology. `Status` belongs to the port resource.
+
+In the [saved inventory](../../tools/fixtures/dimm-processors.json), basic/P1 reports `Enabled`, `LinkUp` and `InfiniBand`. Its own status reports `Updating`, `Warning` and a `Critical` rollup. Peer/P2 reports an explicit null desired state and `FutureLinkReport`. It omits current technology while listing Ethernet in a capability row. Its status has a null state, `FutureHealth` and no rollup. GoFish retains the unknown strings and returns zero-value strings for the omitted or null fields. The MoonRedfish [offline example](../../examples/port_speeds/main.mbt) distinguishes both cases.
+
+```sh
+moon test port_link_status_test.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestModernPortReportedState$' .
+```
+
 ## Reported port speed capabilities
 
 The [saved adapter](../../tools/fixtures/dimm-processors.json) declares two separate collections. Its legacy P9 reports current speed 0 Mbps and Ethernet capabilities of 1000 and 10000 Mbps. The Fibre Channel row omits its speed list. Legacy P1 reports 1000 Mbps and omits its capabilities. Modern P1 reports current speed 2.5 Gbps, an Ethernet list of 1, 2.5 and 10 Gbps, and an empty InfiniBand list. Both GoFish v0.27.0 and MoonRedfish keep the reported rows in order. The packaged [SDK example](../../examples/port_speeds/main.mbt) reads this archive offline and reports the missing legacy member alongside readable ones.

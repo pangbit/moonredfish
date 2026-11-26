@@ -8,6 +8,25 @@ fn[T : Show] text(field : @moonredfish.Field[T]) -> String {
 }
 
 ///|
+fn reported_string(field : @moonredfish.Field[String]) -> String {
+  match field {
+    Value(s) => Json::string(s).stringify()
+    Missing => "not reported"
+    Null => "null"
+  }
+}
+
+///|
+fn port_status(field : @moonredfish.Field[@moonredfish.Health]) -> String {
+  match field {
+    Missing => "not reported"
+    Null => "null"
+    Value(s) =>
+      "State=\{reported_string(s.state)} | Health=\{reported_string(s.health)} | HealthRollup=\{reported_string(s.health_rollup)}"
+  }
+}
+
+///|
 fn[T : Show] speeds(
   field : @moonredfish.Field[Array[@moonredfish.Field[T]]],
 ) -> String {
@@ -63,6 +82,13 @@ async fn main {
     println(
       "Port \{port.resource.uri} | current Gbps=\{text(port.current_speed_gbps)}",
     )
+    println(
+      "  desired LinkState=\{reported_string(port.link_state())} | reported LinkStatus=\{reported_string(port.link_status)}",
+    )
+    println(
+      "  current LinkNetworkTechnology=\{reported_string(port.link_network_technology())}",
+    )
+    println("  port Status: \{port_status(port.status())}")
     print_capabilities(port.link_configuration(), row => {
       "technology=\{text(row.link_network_technology)} | capable Gbps=\{speeds(row.capable_link_speed_gbps)}"
     })

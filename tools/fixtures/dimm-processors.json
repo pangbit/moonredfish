@@ -30,6 +30,8 @@
       "Members": [{ "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic/Ports/P1" }]
     },
     "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic/Ports/P1": { "Id": "P1", "PortId": "port-only-07", "LinkStatus": "LinkUp", "CurrentSpeedGbps": 2.5,
+      "LinkState": "Enabled", "LinkNetworkTechnology": "InfiniBand",
+      "Status": { "State": "Updating", "Health": "Warning", "HealthRollup": "Critical" },
       "LinkConfiguration": [
         { "LinkNetworkTechnology": "Ethernet", "CapableLinkSpeedGbps": [1, 2.5, 10] },
         { "LinkNetworkTechnology": "InfiniBand", "CapableLinkSpeedGbps": [] }
@@ -55,7 +57,16 @@
       "Id": "P1", "PhysicalPortNumber": "01", "LinkStatus": "Up", "CurrentLinkSpeedMbps": 1000
     },
     "/redfish/v1/Chassis/enclosure/NetworkAdapters/peer": {
-      "Id": "peer", "Identifiers": [{ "DurableName": "00000000-0000-4000-8000-00000000aB17", "DurableNameFormat": "UUID" }]
+      "Id": "peer", "Identifiers": [{ "DurableName": "00000000-0000-4000-8000-00000000aB17", "DurableNameFormat": "UUID" }],
+      "Ports": { "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/peer/Ports" }
+    },
+    "/redfish/v1/Chassis/enclosure/NetworkAdapters/peer/Ports": {
+      "Members": [{ "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/peer/Ports/P2" }]
+    },
+    "/redfish/v1/Chassis/enclosure/NetworkAdapters/peer/Ports/P2": {
+      "Id": "P2", "LinkState": null, "LinkStatus": "FutureLinkReport",
+      "Status": { "State": null, "Health": "FutureHealth" },
+      "LinkConfiguration": [{ "LinkNetworkTechnology": "Ethernet", "CapableLinkSpeedGbps": [25] }]
     },
     "/redfish/v1/Chassis/enclosure/NetworkAdapters/io/Offload": {
       "Members": [{ "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/io/Offload/Z" }, { "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/io/Offload/M" }],

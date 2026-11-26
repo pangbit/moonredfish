@@ -2937,12 +2937,17 @@ URI. For older inventories, call `adapter.network_ports(client)` to read the sep
 
 Use `NetworkPort::supported_link_capabilities()` for each legacy port's technology and integer `CapableLinkSpeedMbps` list. On a modern port, `Port::link_configuration()` exposes each row's technology and fractional `CapableLinkSpeedGbps` list. These saved lists retain row order, units, empty arrays and missing fields. Read `current_link_speed_mbps` or `current_speed_gbps` on the same member for the reported current value.
 
+On a modern port, `link_state()` gives the desired administrative link state, `link_status` gives the observed link report and `link_network_technology()` reads the current technology from that port. `status()` reads its own `State`, `Health` and `HealthRollup`. An omitted field appears as `not reported`, explicit null as `null`, and reported strings are quoted in the operational output. The `peer` adapter in the same archive demonstrates an unrecognized link report and an omitted current technology.
+[Saved state comparison](gofish/PUBLIC-EVIDENCE.md#modern-port-operational-state)
+
 Run the [offline port speed example](../examples/port_speeds/main.mbt) with the saved dual-collection adapter.
 
 ```sh
 moon run examples/port_speeds --frozen --target native -- \
   tools/fixtures/dimm-processors.json /redfish/v1/Chassis/enclosure/NetworkAdapters/basic
 ```
+
+现代端口分别显示期望链路状态、实际链路报告、当前网络技术和本端口的健康状态。将示例命令末尾的 `basic` 换成 `peer`，可查看显式 null、未报告和未知文本的输出。
 
 旧端口按技术条目列出整数 Mbps，现代端口按配置条目列出可含小数的 Gbps。示例分别显示每个端口报告的当前速率、能力清单和未采集成员。
 

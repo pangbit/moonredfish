@@ -80,6 +80,33 @@ func TestNetworkAdapterPortCollections(t *testing.T) {
 	}
 }
 
+func TestModernPortReportedState(t *testing.T) {
+	const adapters = "/redfish/v1/Chassis/enclosure/NetworkAdapters/"
+	p1, p2 := adapters+"basic/Ports/P1", adapters+"peer/Ports/P2"
+	f := savedComputeFixture(t, "dimm-processors")
+	a, err := schemas.GetPort(f, p1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.LinkState != schemas.EnabledLinkState || a.LinkStatus != schemas.LinkUpPortLinkStatus ||
+		a.LinkNetworkTechnology != schemas.InfiniBandLinkNetworkTechnology || a.Status.State != schemas.UpdatingState ||
+		a.Status.Health != schemas.WarningHealth || a.Status.HealthRollup != schemas.CriticalHealth {
+		t.Fatal("unexpected administrative, observed, technology or health fields on P1")
+	}
+	b, err := schemas.GetPort(f, p2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b.LinkState != "" || b.LinkStatus != "FutureLinkReport" || b.LinkNetworkTechnology != "" ||
+		b.Status.State != "" || b.Status.Health != "FutureHealth" || b.Status.HealthRollup != "" ||
+		len(b.LinkConfiguration) != 1 || b.LinkConfiguration[0].LinkNetworkTechnology != schemas.EthernetLinkNetworkTechnology {
+		t.Fatal("unexpected open strings or Go defaults on P2")
+	}
+	if !slices.Equal(f.calls, []string{p1, p2}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestNetworkAdapterPortCollectionAbsence(t *testing.T) {
 	const owner = "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic"
 	for _, tc := range []struct {
