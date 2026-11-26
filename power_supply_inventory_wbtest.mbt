@@ -144,6 +144,42 @@ test "power supply input descriptions preserve their resource form and reported 
 }
 
 ///|
+test "legacy supply power and efficiency preserve independent reported values" {
+  let power = parse_resource("/redfish/v1/Chassis/rack/Power", {
+    "PowerSupplies": [
+      { "PowerInputWatts": 500.5, "PowerOutputWatts": 400.25, "EfficiencyPercent": 92.5,
+        "LastPowerOutputWatts": 375.75, "PowerCapacityWatts": 1400 },
+      { "PowerInputWatts": 0, "PowerOutputWatts": null, "LastPowerOutputWatts": 16 },
+      { "PowerInputWatts": null, "PowerOutputWatts": 0, "EfficiencyPercent": 0 },
+      { "EfficiencyPercent": null, "LastPowerOutputWatts": 30, "PowerCapacityWatts": 900 },
+    ],
+  }).power()
+  guard power.power_supplies is Value([a, b, c, d]) else {
+    fail("expected the four embedded supply reports")
+  }
+  assert_true(a.power_input_watts() is Value(500.5))
+  assert_true(a.power_output_watts() is Value(400.25))
+  assert_true(a.efficiency_percent() is Value(92.5))
+  assert_true(a.last_power_output_watts is Value(375.75) && a.power_capacity_watts is Value(1400.0))
+  assert_true(b.power_input_watts() is Value(0.0) && b.power_output_watts() is Null)
+  assert_true(b.efficiency_percent() is Missing && b.last_power_output_watts is Value(16.0))
+  assert_true(c.power_input_watts() is Null && c.power_output_watts() is Value(0.0))
+  assert_true(c.efficiency_percent() is Value(0.0))
+  assert_true(d.power_input_watts() is Missing && d.power_output_watts() is Missing)
+  assert_true(d.efficiency_percent() is Null)
+}
+
+///|
+test "standalone supply never supplies a legacy measurement" {
+  let modern = parse_resource("/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2", {
+    "PowerInputWatts": 10, "PowerOutputWatts": 9, "EfficiencyPercent": 90,
+    "PowerCapacityWatts": 1200, "Metrics": { "@odata.id": "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2/Metrics" },
+  }).power_supply()
+  assert_true(modern.power_input_watts() is Missing && modern.power_output_watts() is Missing)
+  assert_true(modern.efficiency_percent() is Missing && modern.power_capacity_watts is Value(1200.0))
+}
+
+///|
 test "embedded and standalone input ranges keep their wire shape and declaration order" {
   let power = parse_resource("/redfish/v1/Chassis/rack/Power", {
     "PowerSupplies": [{

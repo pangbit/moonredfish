@@ -2398,10 +2398,13 @@ pub struct PowerSupply {
   status : Field[Health]
 }
 pub async fn PowerSupply::assembly(Self, Client) -> Field[Assembly]
+pub fn PowerSupply::efficiency_percent(Self) -> Field[Double] raise RedfishError
 pub fn PowerSupply::legacy_input_ranges(Self) -> Field[Array[Field[LegacyPowerInputRange]]] raise RedfishError
 pub fn PowerSupply::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub async fn PowerSupply::metrics(Self, Client) -> Field[PowerSupplyMetrics]
 pub fn PowerSupply::modern_input_ranges(Self) -> Field[Array[Field[ModernPowerInputRange]]] raise RedfishError
+pub fn PowerSupply::power_input_watts(Self) -> Field[Double] raise RedfishError
+pub fn PowerSupply::power_output_watts(Self) -> Field[Double] raise RedfishError
 
 pub struct PowerSupplyMetrics {
   resource : Resource

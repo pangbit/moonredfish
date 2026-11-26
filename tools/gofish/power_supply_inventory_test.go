@@ -75,6 +75,31 @@ func TestReportedPowerSupplyInputRanges(t *testing.T) {
 	}
 }
 
+func TestReportedLegacyPowerMeasurements(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/Power"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	power, err := schemas.GetPower(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(power.PowerSupplies) != 2 {
+		t.Fatalf("got %d embedded supplies", len(power.PowerSupplies))
+	}
+	a, b := power.PowerSupplies[0], power.PowerSupplies[1]
+	if a.PowerInputWatts == nil || *a.PowerInputWatts != 0 || a.PowerOutputWatts != nil ||
+		a.EfficiencyPercent != nil || a.LastPowerOutputWatts == nil || *a.LastPowerOutputWatts != 16 {
+		t.Fatal("unexpected sparse power measurements on member 1")
+	}
+	if b.PowerInputWatts == nil || *b.PowerInputWatts != 500.5 || b.PowerOutputWatts == nil || *b.PowerOutputWatts != 400.25 ||
+		b.EfficiencyPercent == nil || *b.EfficiencyPercent != 92.5 || b.LastPowerOutputWatts == nil || *b.LastPowerOutputWatts != 375.75 ||
+		b.PowerCapacityWatts == nil || *b.PowerCapacityWatts != 1400 {
+		t.Fatal("unexpected measured power, efficiency, average output or rated capacity on member 2")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestChassisPowerSupplyInventory(t *testing.T) {
 	const chassis = "/redfish/v1/Chassis/rack"
 	const subsystem = chassis + "/PowerSubsystem"

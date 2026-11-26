@@ -141,6 +141,12 @@ async fn offline_power_input(path : String, form : String, uri : String) -> Unit
             println(
               "  member=\{quoted_field_text(supply.member_id)} | supply type=\{quoted_field_text(supply.power_supply_type)} | supported line voltage category=\{quoted_field_text(supply.line_input_voltage_type)} | reported line input (V)=\{field_text(supply.line_input_voltage)}",
             )
+            println(
+              "    measured input (W)=\{field_text(supply.power_input_watts())} | measured output (W)=\{field_text(supply.power_output_watts())} | measured efficiency (%)=\{field_text(supply.efficiency_percent())}",
+            )
+            println(
+              "    average output (W)=\{field_text(supply.last_power_output_watts)} | rated capacity (W)=\{field_text(supply.power_capacity_watts)}",
+            )
             print_input_ranges(supply.legacy_input_ranges(), row =>
               "input type=\{quoted_field_text(row.input_type)} | min voltage (V)=\{field_text(row.minimum_voltage)} | max voltage (V)=\{field_text(row.maximum_voltage)} | min frequency (Hz)=\{field_text(row.minimum_frequency_hz)} | max frequency (Hz)=\{field_text(row.maximum_frequency_hz)} | rated output (W)=\{field_text(row.output_wattage)}",
             )

@@ -164,6 +164,7 @@
         {
           "MemberId": "1",
           "PowerSupplyType": "AC", "LineInputVoltageType": "ACMidLine", "LineInputVoltage": 0,
+          "PowerInputWatts": 0, "PowerOutputWatts": null, "LastPowerOutputWatts": 16,
           "InputRanges": [],
           "Location": {
             "PartLocation": { "ServiceLabel": "PSU old" },
@@ -173,6 +174,8 @@
         {
           "MemberId": "2",
           "PowerSupplyType": null, "LineInputVoltageType": "FutureLineClass", "LineInputVoltage": 231.5,
+          "PowerInputWatts": 500.5, "PowerOutputWatts": 400.25, "EfficiencyPercent": 92.5,
+          "LastPowerOutputWatts": 375.75, "PowerCapacityWatts": 1400,
           "InputRanges": [
             { "InputType": "AC", "MinimumVoltage": 200.5, "MaximumVoltage": 240, "MinimumFrequencyHz": 47.5, "MaximumFrequencyHz": 63, "OutputWattage": 1200.5 },
             { "InputType": "DC", "MinimumVoltage": 48, "MaximumVoltage": 60, "MinimumFrequencyHz": 0, "OutputWattage": null }

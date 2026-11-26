@@ -163,6 +163,39 @@ pub struct PowerSupply {
 }
 
 ///|
+fn PowerSupply::embedded_measurement(
+  self : PowerSupply,
+  key : String,
+) -> Field[Double] raise RedfishError {
+  guard self.resource is None else { return Missing }
+  read_field(self.json, key, number_value)
+}
+
+///|
+/// Measured input power in watts on an embedded Power.PowerSupplies member.
+pub fn PowerSupply::power_input_watts(
+  self : PowerSupply,
+) -> Field[Double] raise RedfishError {
+  self.embedded_measurement("PowerInputWatts")
+}
+
+///|
+/// Measured output power in watts on an embedded Power.PowerSupplies member.
+pub fn PowerSupply::power_output_watts(
+  self : PowerSupply,
+) -> Field[Double] raise RedfishError {
+  self.embedded_measurement("PowerOutputWatts")
+}
+
+///|
+/// The efficiency percentage reported by an embedded Power.PowerSupplies member.
+pub fn PowerSupply::efficiency_percent(
+  self : PowerSupply,
+) -> Field[Double] raise RedfishError {
+  self.embedded_measurement("EfficiencyPercent")
+}
+
+///|
 /// One legacy PowerControl entry. Values are reported watts, not derived.
 pub struct PowerControl {
   json : Json

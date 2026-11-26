@@ -652,9 +652,11 @@ In the [synthetic archive](../../tools/fixtures/power-cooling-locations.json), l
 
 Both schemas name the ordered array `InputRanges`. In the [embedded GoFish view](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/power.go#L189-L230), each row declares its input type, voltage bounds (V), frequency bounds (Hz) and rated output (W). In the [standalone view](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powersupply.go#L315-L325), each row declares a nominal voltage category and rated capacity (W). The fixture places the higher-voltage row first in both forms. Legacy member 1 has an empty list. Member 2 declares an AC row followed by a DC row. The DC row reports 0 Hz for its minimum, omits its maximum frequency and explicitly sets its wattage to null. GoFish returns nil pointers for the last two values. MoonRedfish preserves their separate availability states.
 
+Power v1.5 added three read-only measurements to embedded supplies. Power v1.7 deprecated the enclosing `Power` resource in favor of `PowerSubsystem`. The three properties have no individual deprecation marker in v1.7.3. The archive's second member reports 500.5 W input, 400.25 W output and 92.5% measured efficiency, alongside 375.75 W average output (`LastPowerOutputWatts`) and 1400 W rated capacity (`PowerCapacityWatts`). Each SDK accessor reads the named property. GoFish uses float32 pointers for the two watt readings and a float64 pointer for efficiency. The comparison uses exactly representable readings. [DMTF Power v1.7.3](https://redfish.dmtf.org/schemas/v1/Power.v1_7_3.json) · [GoFish v0.27.0](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/power.go#L422-L504)
+
 ```sh
 moon test power_supply_inventory_wbtest.mbt --frozen --target native --deny-warn
-go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedPowerSupplyInput(s|Ranges)$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestReported(PowerSupplyInput(s|Ranges)|LegacyPowerMeasurements)$' .
 ```
 
 ## Modern chassis power supply inventory
