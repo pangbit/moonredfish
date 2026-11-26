@@ -94,6 +94,24 @@ pub fn Resource::drive(self : Resource) -> Drive raise RedfishError {
 }
 
 ///|
+/// Form factor of the drive installed in the slot, as reported on this drive.
+pub fn Drive::drive_form_factor(self : Drive) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "DriveFormFactor", string_value)
+}
+
+///|
+/// Form factor of the slot, as reported on this drive.
+pub fn Drive::slot_form_factor(self : Drive) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "SlotFormFactor", string_value)
+}
+
+///|
+/// Rotation speed reported by the drive, in revolutions per minute.
+pub fn Drive::rotation_speed_rpm(self : Drive) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "RotationSpeedRPM", number_value)
+}
+
+///|
 /// The smallest addressable block reported by the drive, in bytes.
 pub fn Drive::block_size_bytes(self : Drive) -> Field[Int64] raise RedfishError {
   self.resource.drive_measurements().block_size_bytes()

@@ -51,3 +51,27 @@ test "invalid drive speed leaves the other reading and existing inventory access
     _ => fail("expected a numeric negotiated speed")
   }
 }
+
+///|
+test "drive and slot form factors and reported RPM stay independent" {
+  let uri = "/redfish/v1/Drives/demo"
+  let disk = @moonredfish.parse_resource(uri, {
+    "DriveFormFactor": "Drive2_5", "SlotFormFactor": "Drive3_5", "RotationSpeedRPM": 7200.5,
+  }).drive()
+  assert_true(disk.drive_form_factor() is Value("Drive2_5"))
+  assert_true(disk.slot_form_factor() is Value("Drive3_5"))
+  assert_true(disk.rotation_speed_rpm() is Value(7200.5))
+  let sparse = @moonredfish.parse_resource(uri, {
+    "DriveFormFactor": null, "SlotFormFactor": "FutureSlot", "MediaType": "SSD",
+  }).drive()
+  assert_true(sparse.drive_form_factor() is Null && sparse.slot_form_factor() is Value("FutureSlot"))
+  assert_true(sparse.rotation_speed_rpm() is Missing)
+  let stopped = @moonredfish.parse_resource(uri, {
+    "DriveFormFactor": "FutureModule", "SlotFormFactor": null, "RotationSpeedRPM": 0,
+  }).drive()
+  assert_true(stopped.drive_form_factor() is Value("FutureModule") && stopped.slot_form_factor() is Null)
+  assert_true(stopped.rotation_speed_rpm() is Value(0.0))
+  let unknown = @moonredfish.parse_resource(uri, { "MediaType": "HDD", "RotationSpeedRPM": null }).drive()
+  assert_true(unknown.drive_form_factor() is Missing && unknown.slot_form_factor() is Missing)
+  assert_true(unknown.rotation_speed_rpm() is Null)
+}

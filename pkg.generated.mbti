@@ -1250,6 +1250,7 @@ pub fn Drive::block_size_bytes(Self) -> Field[Int64] raise RedfishError
 pub fn Drive::capable_speed_gbps(Self) -> Field[Double] raise RedfishError
 pub async fn Drive::containing_chassis(Self, Client) -> Field[ChassisInfo]
 pub fn Drive::containing_chassis_uri(Self) -> Field[String] raise RedfishError
+pub fn Drive::drive_form_factor(Self) -> Field[String] raise RedfishError
 pub fn Drive::encryption_ability(Self) -> Field[String] raise RedfishError
 pub fn Drive::encryption_status(Self) -> Field[String] raise RedfishError
 pub async fn Drive::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
@@ -1264,6 +1265,8 @@ pub fn Drive::operation_observations(Self) -> Field[Array[DriveOperationObservat
 pub fn Drive::pcie_function_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Drive::pcie_functions(Self, Client) -> TypedCollection[PCIeFunction]
 pub fn Drive::physical_location(Self) -> Field[ComponentLocation] raise RedfishError
+pub fn Drive::rotation_speed_rpm(Self) -> Field[Double] raise RedfishError
+pub fn Drive::slot_form_factor(Self) -> Field[String] raise RedfishError
 pub fn Drive::software_image_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Drive::software_images(Self, Client) -> TypedCollection[SoftwareInventory]
 pub fn Drive::status_indicator(Self) -> Field[String] raise RedfishError

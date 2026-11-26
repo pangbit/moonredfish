@@ -3308,6 +3308,16 @@ Capacity is reported in bytes and Ethernet interface speed in Mbps.
 调用者的 Json 若已丢失原文则无法恢复精度；自行解析外部 JSON 时应启用
 `preserve_number_repr=true`。raw JSON 再序列化保留数字拼写。容量单位为字节，以太网接口速率单位为 Mbps。
 
+Use `drive.drive_form_factor()` for the installed drive, `drive.slot_form_factor()`
+for its slot, and `drive.rotation_speed_rpm()` for the reported revolutions per
+minute. Each accessor reads only its own saved property. The two form factors
+retain unknown strings. The speed retains fractions and zero; an omitted or
+null speed stays distinct even when the media type is known.
+
+```sh
+moon run examples/hardware --frozen --target native -- --drive-physical-demo
+```
+
 `drive.capable_speed_gbps()` reads the drive's maximum supported bus speed.
 `drive.negotiated_speed_gbps()` reads its current speed on the link to the
 storage controller. Both return `Field[Double]` in Gbit/s and preserve zero,

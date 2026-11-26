@@ -44,3 +44,27 @@ func TestDriveBusSpeeds(t *testing.T) {
 		}
 	}
 }
+
+func TestSavedDrivePhysicalInventory(t *testing.T) {
+	saved := readChassisDriveArchive(t)
+	fractional, zero := 7200.5, 0.0
+	for _, tc := range []struct {
+		id         string
+		drive, bay schemas.FormFactor
+		rpm        *float64
+	}{
+		{"B", schemas.Drive25FormFactor, schemas.Drive35FormFactor, &fractional},
+		{"A", "FutureModule", "", &zero},
+		{"L", "", schemas.Drive35FormFactor, nil},
+	} {
+		var d schemas.Drive
+		if err := json.Unmarshal(saved["/redfish/v1/Drives/"+tc.id], &d); err != nil {
+			t.Fatal(err)
+		}
+		if d.DriveFormFactor != tc.drive || d.SlotFormFactor != tc.bay ||
+			(d.RotationSpeedRPM == nil) != (tc.rpm == nil) ||
+			(tc.rpm != nil && *d.RotationSpeedRPM != *tc.rpm) {
+			t.Errorf("unexpected physical inventory for saved drive %s", tc.id)
+		}
+	}
+}

@@ -242,6 +242,22 @@ moon test --frozen --target native --deny-warn drive_speeds_test.mbt
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestDriveBusSpeeds$' .
 ```
 
+## Saved drive physical inventory
+
+The [saved drives](../../tools/fixtures/chassis-drives.json) include a
+`Drive2_5` drive in a `Drive3_5` slot reporting 7200.5 RPM. Another drive
+reports a future form factor, a null slot and zero RPM. The third reports only
+its slot. GoFish v0.27.0 decodes both form factors as strings and the RPM as
+a floating-point pointer. Its enum zero value collapses missing and null to
+the empty string, and both absent RPM states decode to nil. MoonRedfish keeps
+each saved property's presence. [DMTF Drive v1.22.0](https://redfish.dmtf.org/schemas/v1/Drive.v1_22_0.json)
+
+```sh
+moon test drive_speeds_test.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestSavedDrivePhysicalInventory$' .
+moon run examples/hardware --frozen --target native -- --drive-physical-demo
+```
+
 ## Offline drive block size
 
 DMTF defines `BlockSizeBytes` as a read-only, nullable integer measured in bytes.

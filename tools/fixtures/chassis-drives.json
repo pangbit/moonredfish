@@ -35,6 +35,7 @@
     },
     "/redfish/v1/Drives/B": {
       "Id": "B",
+      "DriveFormFactor": "Drive2_5", "SlotFormFactor": "Drive3_5", "RotationSpeedRPM": 7200.5,
       "Location": [
         { "PartLocationContext": "Legacy drawer", "PartLocation": { "ServiceLabel": "B-2" } },
         { "PartLocation": { "ServiceLabel": "B-1" } }
@@ -49,12 +50,14 @@
     },
     "/redfish/v1/Drives/A": {
       "Id": "A",
+      "DriveFormFactor": "FutureModule", "SlotFormFactor": null, "RotationSpeedRPM": 0,
       "PhysicalLocation": { "PartLocation": { "ServiceLabel": "BAY A" } },
       "Identifiers": [{ "DurableName": "0007", "DurableNameFormat": "NSID" }],
       "CapacityBytes": 4194304
     },
     "/redfish/v1/Drives/L": {
       "Id": "L",
+      "SlotFormFactor": "Drive3_5",
       "Location": [{ "PartLocation": { "ServiceLabel": "Legacy L" } }],
       "CapacityBytes": 2097152
     }
