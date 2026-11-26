@@ -3932,6 +3932,25 @@ moon test storage_controller_location_wbtest.mbt --frozen --target native --deny
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedControllerInventory$' .
 ```
 
+## Reported drive locations
+
+In the [saved shelf](../../tools/fixtures/chassis-drives.json), drive B declares
+two legacy locations in order, `B-2` then `B-1`. Its `PhysicalLocation` reports
+a different label with surrounding spaces and the context `Drawer B`. Drive A
+has only the singular object. Drive L has only a legacy row. The chassis has
+its own label. GoFish v0.27.0 decodes the two drive properties separately.
+Its Drive schema marks the array deprecated and introduces the singular object
+at v1.4.0.
+
+MoonRedfish keeps missing, null and empty declarations distinct, including
+null array rows and a present location object with omitted fields. Both drive
+accessors use the same label and context decoder as storage controllers.
+
+```sh
+moon test drive_locations_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestDriveLocations$' .
+```
+
 ## Reported drive identifiers
 
 In the [saved chassis](../../tools/fixtures/chassis-drives.json), drive B reports

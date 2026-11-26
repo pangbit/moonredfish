@@ -3,6 +3,7 @@
   "resources": {
     "/redfish/v1/Chassis/shelf": {
       "Id": "shelf",
+      "Location": { "PartLocation": { "ServiceLabel": "RACK-4" } },
       "Drives": {
         "@odata.id": "/redfish/v1/Chassis/shelf/Bays"
       },
@@ -34,6 +35,11 @@
     },
     "/redfish/v1/Drives/B": {
       "Id": "B",
+      "Location": [
+        { "PartLocationContext": "Legacy drawer", "PartLocation": { "ServiceLabel": "B-2" } },
+        { "PartLocation": { "ServiceLabel": "B-1" } }
+      ],
+      "PhysicalLocation": { "PartLocationContext": "Drawer B", "PartLocation": { "ServiceLabel": " BAY B " } },
       "Identifiers": [
         { "DurableName": "0007", "DurableNameFormat": "NSID" },
         { "DurableName": " Demo/Slot-B ", "DurableNameFormat": "VendorLabel" },
@@ -43,11 +49,13 @@
     },
     "/redfish/v1/Drives/A": {
       "Id": "A",
+      "PhysicalLocation": { "PartLocation": { "ServiceLabel": "BAY A" } },
       "Identifiers": [{ "DurableName": "0007", "DurableNameFormat": "NSID" }],
       "CapacityBytes": 4194304
     },
     "/redfish/v1/Drives/L": {
       "Id": "L",
+      "Location": [{ "PartLocation": { "ServiceLabel": "Legacy L" } }],
       "CapacityBytes": 2097152
     }
   }

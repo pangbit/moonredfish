@@ -1659,6 +1659,15 @@ each pool's own allocations requires a separate call.
 要查为该卷提供容量的池，请使用前述 `volume.providing_storage_pool(client)`。
 [合成归档与固定版本对照](gofish/PUBLIC-EVIDENCE.md#pools-allocated-from-a-volume)
 
+Use `drive.locations()` for the legacy `Location` array and
+`drive.physical_location()` for the singular `PhysicalLocation` object.
+Both return `StorageLocation` records with the service label and part location
+context reported on the drive. The controller's existing `StorageControllerLocation`
+type name remains available.
+Each accessor reads one declaration. With only legacy rows in the saved drive,
+`physical_location()` returns `Missing`, even when its chassis has a label.
+[旧位置数组、新位置对象与合成对照](gofish/PUBLIC-EVIDENCE.md#reported-drive-locations)
+
 Call `drive.identifiers()` on a parsed physical drive to read its own ordered
 `VolumeIdentifier` rows. The [saved shelf](../tools/fixtures/chassis-drives.json)
 contains drives B and A with the same NSID. Inventory keeps both drive URIs.

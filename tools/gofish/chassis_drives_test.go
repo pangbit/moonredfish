@@ -11,7 +11,8 @@ import (
 	"github.com/stmcginnis/gofish/schemas"
 )
 
-func TestDriveIdentifiers(t *testing.T) {
+func readChassisDriveArchive(t *testing.T) map[string]json.RawMessage {
+	t.Helper()
 	data, err := os.ReadFile("../fixtures/chassis-drives.json")
 	if err != nil {
 		t.Fatal(err)
@@ -20,6 +21,39 @@ func TestDriveIdentifiers(t *testing.T) {
 	if err := json.Unmarshal(data, &archive); err != nil {
 		t.Fatal(err)
 	}
+	return archive.Resources
+}
+
+func TestDriveLocations(t *testing.T) {
+	saved := readChassisDriveArchive(t)
+	for _, tc := range []struct {
+		id, label, context string
+		oldLabels          []string
+	}{
+		{"B", " BAY B ", "Drawer B", []string{"B-2", "B-1"}},
+		{"A", "BAY A", "", nil},
+		{"L", "", "", []string{"Legacy L"}},
+	} {
+		var d schemas.Drive
+		if err := json.Unmarshal(saved["/redfish/v1/Drives/"+tc.id], &d); err != nil {
+			t.Fatal(err)
+		}
+		var labels []string
+		for _, loc := range d.Location {
+			labels = append(labels, loc.PartLocation.ServiceLabel)
+		}
+		if d.ID != tc.id || !slices.Equal(labels, tc.oldLabels) || (d.Location == nil) != (tc.oldLabels == nil) ||
+			d.PhysicalLocation.PartLocation.ServiceLabel != tc.label || d.PhysicalLocation.PartLocationContext != tc.context {
+			t.Fatalf("unexpected legacy or physical location on drive %s", tc.id)
+		}
+		if tc.id == "B" && d.Location[0].PartLocationContext != "Legacy drawer" {
+			t.Fatal("expected the legacy row's own context")
+		}
+	}
+}
+
+func TestDriveIdentifiers(t *testing.T) {
+	saved := readChassisDriveArchive(t)
 	nsid := schemas.Identifier{DurableName: "0007", DurableNameFormat: schemas.NSIDDurableNameFormat}
 	vendor := schemas.Identifier{DurableName: " Demo/Slot-B ", DurableNameFormat: "VendorLabel"}
 	for _, tc := range []struct {
@@ -31,7 +65,7 @@ func TestDriveIdentifiers(t *testing.T) {
 		{"L", nil},
 	} {
 		var drive schemas.Drive
-		if err := json.Unmarshal(archive.Resources["/redfish/v1/Drives/"+tc.id], &drive); err != nil {
+		if err := json.Unmarshal(saved["/redfish/v1/Drives/"+tc.id], &drive); err != nil {
 			t.Fatal(err)
 		}
 		if drive.ID != tc.id || !slices.Equal(drive.Identifiers, tc.want) || (drive.Identifiers == nil) != (tc.want == nil) {
@@ -44,14 +78,7 @@ func TestChassisDriveDiscovery(t *testing.T) {
 	const owner = "/redfish/v1/Chassis/shelf"
 	const page = owner + "/Bays"
 	const disk = "/redfish/v1/Drives/"
-	data, err := os.ReadFile("../fixtures/chassis-drives.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var archive struct{ Resources map[string]json.RawMessage }
-	if err := json.Unmarshal(data, &archive); err != nil {
-		t.Fatal(err)
-	}
+	saved := readChassisDriveArchive(t)
 
 	legacy := `"Links":{"Drives":[{"@odata.id":"` + disk + `L"}]}`
 	modernGets := []string{page, page + "?page=2", disk + "B", disk + "missing", disk + "A"}
@@ -60,7 +87,7 @@ func TestChassisDriveDiscovery(t *testing.T) {
 		calls, ids    []string
 		failed        string
 	}{
-		{"both", string(archive.Resources[owner]), modernGets, []string{"B", "A"}, disk + "missing"},
+		{"both", string(saved[owner]), modernGets, []string{"B", "A"}, disk + "missing"},
 		{"absent", `{` + legacy + `}`, []string{disk + "L"}, []string{"L"}, ""},
 		{"null", `{"Drives":null,` + legacy + `}`, []string{disk + "L"}, []string{"L"}, ""},
 		{"empty object", `{"Drives":{},` + legacy + `}`, []string{disk + "L"}, []string{"L"}, ""},
@@ -75,7 +102,7 @@ func TestChassisDriveDiscovery(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
-			for uri, body := range archive.Resources {
+			for uri, body := range saved {
 				f.routes[uri] = driveVolumeReply(200, string(body))
 			}
 			f.routes[owner] = driveVolumeReply(200, tc.chassis)
