@@ -1693,11 +1693,16 @@ under its URI. B reports 72.5%, 1200 RPM and 156.25 kPa inlet pressure.
 A reports an explicit zero percent and a null inlet pressure, without
 reporting RPM. The read trace stops at those members. Sensor and control
 URIs are not followed and the SDK performs no controls.
+The separate [saved pump](../../tools/fixtures/power-cooling-locations.json)
+has asset tag `00073` and user label `Pump A`. Both readers return its own
+`P-00` service label, `Pump drawer` context, part ordinal 0 and rack offset 0.
+The fixed GoFish fixture records one read of the pump. MoonRedfish also
+distinguishes empty text, null and omitted input.
 [GoFish v0.27.0 ThermalSubsystem.Pumps](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermalsubsystem.go#L177-L183)
 
 ```sh
 moon test pump_inventory_wbtest.mbt --frozen --target native --deny-warn
-go -C tools/gofish test -mod=readonly -count=1 -run '^TestThermalSubsystemPumpInventory$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ThermalSubsystemPumpInventory|SavedPumpAssetLocation)$' .
 python3 tools/test_packaged_inventory.py
 ```
 

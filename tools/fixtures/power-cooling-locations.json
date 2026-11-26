@@ -157,6 +157,15 @@
         "ServiceHours": 10.75, "SpecificHeatkJoulesPerKgK": null, "ServicedDate": null
       }
     },
+    "/redfish/v1/ThermalEquipment/CDUs/U1/Pumps/P1": {
+      "@odata.type": "#Pump.v1_2_0.Pump", "Id": "P1", "Name": "Synthetic circulation pump",
+      "AssetTag": "00073", "UserLabel": "Pump A",
+      "Location": {
+        "PartLocation": { "ServiceLabel": "P-00", "LocationType": "Slot", "LocationOrdinalValue": 0 },
+        "PartLocationContext": "Pump drawer",
+        "Placement": { "RackOffset": 0, "RackOffsetUnits": "EIA_310" }
+      }
+    },
     "/redfish/v1/Chassis/rack/Sensors/ambient-sample": {
       "@odata.type": "#Sensor.v1_12_0.Sensor",
       "Id": "ambient-sample", "ReadingType": "Temperature", "ReadingUnits": "Cel",

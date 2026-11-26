@@ -613,13 +613,8 @@ async fn offline_power_input(path : String, form : String, uri : String) -> Unit
 }
 
 ///|
-async fn offline_distribution_asset(path : String, uri : String) -> Unit {
-  let archive = @snapshot_archive.load(path, "power distribution asset")
-  let client = @moonredfish.Client::from_inventory(archive.replay_resources())
-  let unit = client.get_power_distribution(uri)
-  println("distribution unit=\{unit.resource.uri}")
-  println("asset tag=\{quoted_field_text(unit.asset_tag())}")
-  match unit.location() {
+fn print_equipment_location(report : @moonredfish.Field[@moonredfish.EquipmentLocation]) -> Unit {
+  match report {
     Missing => println("location=missing")
     Null => println("location=null")
     Value(location) => {
@@ -629,6 +624,26 @@ async fn offline_distribution_asset(path : String, uri : String) -> Unit {
       println("rack offset=\{field_text(location.rack_offset)} | units=\{quoted_field_text(location.rack_offset_units)}")
     }
   }
+}
+
+///|
+async fn offline_pump_asset_demo() -> Unit {
+  let archive = @snapshot_archive.load("tools/fixtures/power-cooling-locations.json", "synthetic pump")
+  let client = @moonredfish.Client::from_inventory(archive.replay_resources())
+  let pump = client.get_pump("/redfish/v1/ThermalEquipment/CDUs/U1/Pumps/P1")
+  println("asset tag=\{quoted_field_text(pump.asset_tag())}")
+  println("user label=\{quoted_field_text(pump.user_label())}")
+  print_equipment_location(pump.location())
+}
+
+///|
+async fn offline_distribution_asset(path : String, uri : String) -> Unit {
+  let archive = @snapshot_archive.load(path, "power distribution asset")
+  let client = @moonredfish.Client::from_inventory(archive.replay_resources())
+  let unit = client.get_power_distribution(uri)
+  println("distribution unit=\{unit.resource.uri}")
+  println("asset tag=\{quoted_field_text(unit.asset_tag())}")
+  print_equipment_location(unit.location())
   println("production date=\{quoted_field_text(unit.production_date())}")
   println("hardware version=\{quoted_field_text(unit.hardware_version())}")
   println("user label=\{quoted_field_text(unit.user_label())}")
@@ -1053,6 +1068,10 @@ async fn main {
     }
     return
   }
+  if args is [_, "--pump-asset-demo"] {
+    offline_pump_asset_demo()
+    return
+  }
   if args is [_, "--fan-properties-demo"] {
     offline_fan_properties_demo()
     return
@@ -1097,7 +1116,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-identity-demo | --sensor-reading-archive ARCHIVE SENSOR_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --fan-identity-demo | --fan-properties-demo | --fan-archive ARCHIVE FAN_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-identity-demo | --sensor-reading-archive ARCHIVE SENSOR_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --fan-identity-demo | --fan-properties-demo | --pump-asset-demo | --fan-archive ARCHIVE FAN_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")

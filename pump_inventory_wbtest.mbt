@@ -158,3 +158,29 @@ test "pump readings reject malformed numbers but allow explicitly unavailable me
     _ => fail("expected invalid pressure to fail")
   }
 }
+
+///|
+test "saved pump keeps its own asset labels and placement" {
+  let uri = "/redfish/v1/ThermalEquipment/CDUs/U1/Pumps/P1"
+  let pump = parse_resource(uri, {
+    "AssetTag": "00073", "UserLabel": "",
+    "Location": {
+      "PartLocation": { "ServiceLabel": "P-00", "LocationOrdinalValue": 0 },
+      "PartLocationContext": "", "Placement": { "RackOffset": 0, "RackOffsetUnits": "EIA_310" },
+    },
+  }).pump()
+  assert_true(pump.asset_tag() is Value("00073") && pump.user_label() is Value(""))
+  guard pump.location() is Value(loc) else { fail("missing saved pump location") }
+  assert_true(loc.component.service_label is Value("P-00") && loc.component.part_location_context is Value(""))
+  assert_true(loc.location_ordinal_value is Value(0L) && loc.rack_offset is Value(0L))
+  assert_true(loc.rack_offset_units is Value("EIA_310"))
+
+  let absent = parse_resource(uri, { "Name": "Pump A" }).pump()
+  assert_true(absent.asset_tag() is Missing && absent.user_label() is Missing && absent.location() is Missing)
+  let nulls = parse_resource(uri, { "AssetTag": null, "UserLabel": null, "Location": null }).pump()
+  assert_true(nulls.asset_tag() is Null && nulls.user_label() is Null && nulls.location() is Null)
+  let partial = parse_resource(uri, { "AssetTag": "", "Location": { "Placement": null } }).pump()
+  assert_true(partial.asset_tag() is Value("") && partial.user_label() is Missing)
+  guard partial.location() is Value(loc) else { fail("missing partial pump location") }
+  assert_true(loc.location_ordinal_value is Missing && loc.rack_offset is Null)
+}

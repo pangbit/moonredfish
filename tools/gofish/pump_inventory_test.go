@@ -10,6 +10,25 @@ import (
 	"github.com/stmcginnis/gofish/schemas"
 )
 
+func TestSavedPumpAssetLocation(t *testing.T) {
+	const uri = "/redfish/v1/ThermalEquipment/CDUs/U1/Pumps/P1"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	pump, err := schemas.GetPump(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	part, placement := pump.Location.PartLocation, pump.Location.Placement
+	if pump.AssetTag != "00073" || pump.UserLabel != "Pump A" || part.ServiceLabel != "P-00" ||
+		pump.Location.PartLocationContext != "Pump drawer" ||
+		part.LocationOrdinalValue == nil || *part.LocationOrdinalValue != 0 ||
+		placement.RackOffset == nil || *placement.RackOffset != 0 || placement.RackOffsetUnits != "EIA_310" {
+		t.Fatal("asset labels or location differ from the saved pump")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestThermalSubsystemPumpInventory(t *testing.T) {
 	const rack = "/redfish/v1/Chassis/rack"
 	const thermal = rack + "/ThermalSubsystem"

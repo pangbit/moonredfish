@@ -32,13 +32,8 @@ pub fn Resource::power_distribution(
 }
 
 ///|
-/// The service location and rack placement reported by one distribution unit.
-pub struct PowerDistributionLocation {
-  component : ComponentLocation
-  location_ordinal_value : Field[Int64]
-  rack_offset : Field[Int64]
-  rack_offset_units : Field[String]
-}
+/// Existing name for a distribution unit's equipment location.
+pub type PowerDistributionLocation = EquipmentLocation
 
 ///|
 /// Reads the inventory tag recorded on this distribution unit.
@@ -85,14 +80,7 @@ pub fn PowerDistribution::hardware_version(
 pub fn PowerDistribution::location(
   self : PowerDistribution,
 ) -> Field[PowerDistributionLocation] raise RedfishError {
-  read_field(self.resource.json, "Location", location => {
-    component: parse_component_location(location),
-    location_ordinal_value: nested_field(
-      location, "PartLocation", "LocationOrdinalValue", model_integer,
-    ),
-    rack_offset: nested_field(location, "Placement", "RackOffset", model_integer),
-    rack_offset_units: nested_field(location, "Placement", "RackOffsetUnits", string_value),
-  })
+  read_field(self.resource.json, "Location", parse_equipment_location)
 }
 
 ///|

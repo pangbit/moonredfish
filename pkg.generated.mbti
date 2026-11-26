@@ -1300,6 +1300,14 @@ pub struct EnvironmentMetrics {
 }
 pub fn EnvironmentMetrics::power_limit_set_point_watts(Self) -> Field[Double] raise RedfishError
 
+#alias(PowerDistributionLocation)
+pub struct EquipmentLocation {
+  component : ComponentLocation
+  location_ordinal_value : Field[Int64]
+  rack_offset : Field[Int64]
+  rack_offset_units : Field[String]
+}
+
 pub struct EthernetInterface {
   resource : Resource
   auto_neg : Field[Bool]
@@ -2401,7 +2409,7 @@ pub async fn PowerDistribution::branches(Self, Client) -> TypedCollection[Circui
 pub fn PowerDistribution::distribution_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
 pub async fn PowerDistribution::feeders(Self, Client) -> TypedCollection[Circuit]
 pub fn PowerDistribution::hardware_version(Self) -> Field[String] raise RedfishError
-pub fn PowerDistribution::location(Self) -> Field[PowerDistributionLocation] raise RedfishError
+pub fn PowerDistribution::location(Self) -> Field[EquipmentLocation] raise RedfishError
 pub async fn PowerDistribution::mains(Self, Client) -> TypedCollection[Circuit]
 pub fn PowerDistribution::mains_redundancy(Self) -> Field[RedundantGroup] raise RedfishError
 pub async fn PowerDistribution::metrics(Self, Client) -> Field[PowerDistributionMetrics]
@@ -2411,13 +2419,6 @@ pub fn PowerDistribution::production_date(Self) -> Field[String] raise RedfishEr
 pub async fn PowerDistribution::subfeeds(Self, Client) -> TypedCollection[Circuit]
 pub fn PowerDistribution::user_label(Self) -> Field[String] raise RedfishError
 pub fn PowerDistribution::uuid(Self) -> Field[String] raise RedfishError
-
-pub struct PowerDistributionLocation {
-  component : ComponentLocation
-  location_ordinal_value : Field[Int64]
-  rack_offset : Field[Int64]
-  rack_offset_units : Field[String]
-}
 
 pub struct PowerDistributionMetrics {
   resource : Resource
@@ -2617,7 +2618,10 @@ pub struct Pump {
   speed_percent : Field[SensorReading]
   status : Field[Health]
 }
+pub fn Pump::asset_tag(Self) -> Field[String] raise RedfishError
+pub fn Pump::location(Self) -> Field[EquipmentLocation] raise RedfishError
 pub fn Pump::speed_rpm(Self) -> Field[Double] raise RedfishError
+pub fn Pump::user_label(Self) -> Field[String] raise RedfishError
 
 pub struct Query {
   // private fields

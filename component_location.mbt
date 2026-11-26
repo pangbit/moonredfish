@@ -18,6 +18,27 @@ fn parse_component_location(
 }
 
 ///|
+/// The service location and rack placement reported on an individual resource.
+pub struct EquipmentLocation {
+  component : ComponentLocation
+  location_ordinal_value : Field[Int64]
+  rack_offset : Field[Int64]
+  rack_offset_units : Field[String]
+}
+
+///|
+fn parse_equipment_location(location : Json) -> EquipmentLocation raise RedfishError {
+  {
+    component: parse_component_location(location),
+    location_ordinal_value: nested_field(
+      location, "PartLocation", "LocationOrdinalValue", model_integer,
+    ),
+    rack_offset: nested_field(location, "Placement", "RackOffset", model_integer),
+    rack_offset_units: nested_field(location, "Placement", "RackOffsetUnits", string_value),
+  }
+}
+
+///|
 /// Reads the service location declared by this cooling unit.
 pub fn CoolingUnit::location(
   self : CoolingUnit,

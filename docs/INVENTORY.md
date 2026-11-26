@@ -313,6 +313,19 @@ The SDK does not follow sensor or control sources or set the pump's mode.
 的 RPM 与配置设定值不同，不转换、不跟读其来源，也不设置泵的工作模式。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#thermal-pump-inventory)
 
+To inspect the bundled synthetic pump, run from the repository or unpacked package root:
+
+```sh
+moon run examples/hardware --frozen --target native -- --pump-asset-demo
+```
+
+The pump reports `00073` through `asset_tag()` and `Pump A` through
+`user_label()`. Its own `location()` reports service label `P-00`, part
+ordinal 0, and rack offset 0 in `EIA_310` units. The cooling unit has its
+own tag and location. The demo reads only the selected pump. Empty strings,
+explicit nulls and omitted fields remain distinguishable.
+[DMTF Pump v1.2.0](https://redfish.dmtf.org/schemas/v1/Pump.v1_2_0.json)
+
 Use `client.list_heaters(subsystem)` for the declared heaters. It keeps readable
 models, part numbers, physical context and reported condition in service order,
 with failures keyed by URI. `client.heaters(subsystem)` is strict, and

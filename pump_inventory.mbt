@@ -40,6 +40,22 @@ pub fn Resource::pump(self : Resource) -> Pump raise RedfishError {
 }
 
 ///|
+pub fn Pump::asset_tag(self : Pump) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "AssetTag", string_value)
+}
+
+///|
+pub fn Pump::user_label(self : Pump) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "UserLabel", string_value)
+}
+
+///|
+/// Service location and placement from this pump's saved resource.
+pub fn Pump::location(self : Pump) -> Field[EquipmentLocation] raise RedfishError {
+  read_field(self.resource.json, "Location", parse_equipment_location)
+}
+
+///|
 /// Reads a cooling pump at its known URI.
 pub async fn Client::get_pump(self : Client, path : String) -> Pump {
   self.get(path).pump()
