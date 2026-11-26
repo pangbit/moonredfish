@@ -131,6 +131,30 @@ func TestLogEntrySELSensorFields(t *testing.T) {
 	}
 }
 
+func TestLogEntryEventIDPresence(t *testing.T) {
+	zero, other := 0, 37
+	for _, tc := range []struct {
+		name, body, eventID string
+		groupID             *int
+	}{
+		{"omitted", `{"Id":"10","MessageId":"Example.1.0.Observation"}`, "", nil},
+		{"empty ID, null group", `{"EventId":"","EventGroupId":null}`, "", nil},
+		{"null ID, group zero", `{"EventId":null,"EventGroupId":0}`, "", &zero},
+		{"reported", `{"EventId":"ev-0007","EventGroupId":37}`, "ev-0007", &other},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var entry schemas.LogEntry
+			if err := json.Unmarshal([]byte(tc.body), &entry); err != nil {
+				t.Fatal(err)
+			}
+			if entry.EventID != tc.eventID || (entry.EventGroupID == nil) != (tc.groupID == nil) ||
+				(tc.groupID != nil && *entry.EventGroupID != *tc.groupID) {
+				t.Fatalf("unexpected event identifiers for %s", tc.body)
+			}
+		})
+	}
+}
+
 func TestEventLogInventory(t *testing.T) {
 	for _, tc := range []struct{ kind, id string }{{"Chassis", "rack"}, {"Systems", "node"}} {
 		t.Run(tc.kind, func(t *testing.T) { checkEventLogInventory(t, tc.kind, tc.id) })
@@ -162,8 +186,8 @@ func checkEventLogInventory(t *testing.T, kind, id string) {
 		service:                    map[string]any{"Id": "environment", "Entries": link(entries)},
 		entries:                    first,
 		entries + "?$skip=2":       page(entries + "/2"),
-		entries + "/9":             map[string]string{"Id": "9", "EntryType": "Event", "Created": "2026-01-06T09:00:00Z", "Severity": "Warning", "Message": "Inlet temperature above range."},
-		entries + "/2":             map[string]string{"Id": "2", "EntryType": "Event", "Created": "2026-01-06T09:05:00Z", "Severity": "OK", "Message": "Inlet temperature returned to range."},
+		entries + "/9":             map[string]any{"Id": "9", "EntryType": "Event", "EventId": "ev-0007", "EventGroupId": 0, "Created": "2026-01-06T09:00:00Z", "Severity": "Warning", "Message": "Inlet temperature above range."},
+		entries + "/2":             map[string]any{"Id": "2", "EntryType": "Event", "EventId": "ev-0007", "EventGroupId": 0, "Created": "2026-01-06T09:05:00Z", "Severity": "OK", "Message": "Inlet temperature returned to range."},
 	}
 	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{
 		services + "/unavailable": driveVolumeReply(404, `{}`),
@@ -215,6 +239,9 @@ func checkEventLogInventory(t *testing.T, kind, id string) {
 		{"2", "2026-01-06T09:05:00Z", "OK", "Inlet temperature returned to range."},
 	} {
 		got := items[i]
+		if got.EventID != "ev-0007" || got.EventGroupID == nil || *got.EventGroupID != 0 {
+			t.Fatalf("unexpected event identifiers for entry %s", got.ID)
+		}
 		if got.ID != want.id || got.Created != want.created || string(got.Severity) != want.severity || got.Message != want.message {
 			t.Fatalf("unexpected entry at index %d: %v", i, got)
 		}

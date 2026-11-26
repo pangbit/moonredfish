@@ -338,6 +338,20 @@ pub fn LogEntry::related_log_entry_links(
 }
 
 ///|
+/// Reads the event identifier exactly as reported by the log entry.
+pub fn LogEntry::event_id(self : LogEntry) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "EventId", string_value)
+}
+
+///|
+/// Reads the reported event group, including group zero.
+pub fn LogEntry::event_group_id(
+  self : LogEntry,
+) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "EventGroupId", model_integer)
+}
+
+///|
 /// Reads the reported occurrence time verbatim, including its offset and precision.
 pub fn LogEntry::event_timestamp(
   self : LogEntry,

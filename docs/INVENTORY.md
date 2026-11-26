@@ -2331,6 +2331,13 @@ including whitespace. Both accessors distinguish a missing field, JSON null and
 an empty string. The existing `entry.resolved()` reads the separate boolean flag.
 [Log entry comparison](gofish/PUBLIC-EVIDENCE.md#log-entry-event-time-and-resolution-text)
 
+Use `entry.event_id()` for the service's event identifier and
+`entry.event_group_id()` for its reported integer group, including zero.
+Each returns a `Field` that preserves omission and JSON null. Retain the log
+resource URI for each record, including when event IDs or group numbers repeat
+across pages. Group numbers carry no chronological ordering.
+[Event identifier comparison](gofish/PUBLIC-EVIDENCE.md#log-entry-event-identifiers)
+
 For an IPMI System Event Log (`EntryType: SEL`) record, read the sensor number
 and type directly from the entry. Each accessor preserves omission and JSON null.
 Zero identifies sensor 0. The following snippet displays each field when the

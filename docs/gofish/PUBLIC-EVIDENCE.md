@@ -911,6 +911,21 @@ moon test log_entry_sensor_test.mbt --frozen --target native --deny-warn
 (cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestLogEntrySELSensorFields$' .)
 ```
 
+## Log entry event identifiers
+
+GoFish v0.27.0 decodes `EventId` as a string and `EventGroupId` as an optional
+integer. Its system and chassis log collection tests retain two entries on
+different pages with the same event ID and group zero. The MoonRedfish SDK test
+also checks separate entries sharing just one identifier and preserves their URI
+order. GoFish decodes an absent or null ID to the empty string and an absent or
+null group to nil. MoonRedfish preserves each field's presence with `Field`.
+[GoFish LogEntry source](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/logentry.go#L412-L424)
+
+```sh
+moon test log_entry_identifiers_test.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^(TestLogEntryEventIDPresence|TestEventLogInventory)$' .)
+```
+
 ## System storage inventory
 
 `ComputerSystem.Storage` declares one collection link. The collection advertises
