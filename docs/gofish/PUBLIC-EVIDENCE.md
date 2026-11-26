@@ -1392,11 +1392,12 @@ explicit null and missing values, including an excerpt with other fields only.
 The packaged inventory continues after one chassis's environment link returns
 404 and prints the other chassis's readings.
 The saved sled separately declares class `A3`, direction `FrontToBack` and `ThermalManagedByParent: false`. GoFish uses a plain bool, so its test also checks the original JSON for explicit false and verifies that only the sled was read. The MoonRedfish profile preserves unknown names, null and missing values. [DMTF Chassis v1.28.0](https://redfish.dmtf.org/schemas/v1/Chassis.v1_28_0.json)
+The same sled reports total power consumption bounds of 0 W and 312.75 W. `PoweredByParent` is explicitly `false` in the saved JSON. The GoFish fixture records one read of the sled. The MoonRedfish profile preserves each field independently when the parent and power metrics are absent.
 [GoFish v0.27.0 Chassis.EnvironmentMetrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/chassis.go#L965-L968)
 
 ```sh
 moon test environment_metrics_wbtest.mbt chassis_environment_example_wbtest.mbt --frozen --target native --deny-warn
-go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisEnvironmentMetrics|SavedEnvironmentPowerLimit|SavedChassisThermalProfile)$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisEnvironmentMetrics|SavedEnvironmentPowerLimit|SavedChassisThermalProfile|SavedChassisPowerProfile)$' .
 python3 tools/test_packaged_inventory.py
 ```
 

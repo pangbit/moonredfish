@@ -482,6 +482,17 @@ leaves a missing adapter location unchanged.
 网卡缺失位置时，即使机箱或网卡内嵌控制器有标签，结果也保留为缺失。
 [合成用例与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-chassis-and-network-adapter-locations)
 
+`ChassisInfo::power_profile()` reads the reported lower and upper bounds on total
+chassis power consumption in watts. `powered_by_parent` records whether the
+containing chassis supplies power. A reported `false` leaves the individual
+power source unspecified. The synthetic sled reports 0 W, 312.75 W and `false`.
+To read these specifications from the archive:
+
+```sh
+moon run examples/hardware --frozen --target native -- --chassis-power-archive \
+  tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/sled-demo
+```
+
 `ChassisInfo::dimensions()` reads the selected chassis's published height, width
 and depth in millimetres, mass in kilograms, and separately reported rack height.
 The rack height uses the chassis's `RackUnits` convention and can be fractional.

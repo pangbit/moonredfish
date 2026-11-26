@@ -71,6 +71,14 @@ pub struct ChassisDimensions {
 }
 
 ///|
+/// Reported bounds on total chassis power consumption and the parent supply flag.
+pub struct ChassisPowerProfile {
+  min_power_watts : Field[Double]
+  max_power_watts : Field[Double]
+  powered_by_parent : Field[Bool]
+}
+
+///|
 /// Mounting space and unit conventions reported by the chassis.
 pub struct ChassisRackMount {
   capacity_units : Field[Double]
@@ -455,6 +463,17 @@ pub fn ChassisInfo::dimensions(self : ChassisInfo) -> ChassisDimensions raise Re
     depth_mm: read_field(json, "DepthMm", number_value),
     weight_kg: read_field(json, "WeightKg", number_value),
     height_rack_units: read_field(json, "HeightRackUnits", number_value),
+  }
+}
+
+///|
+/// Reads the saved power specifications on this chassis.
+pub fn ChassisInfo::power_profile(self : ChassisInfo) -> ChassisPowerProfile raise RedfishError {
+  let json = self.resource.json
+  {
+    min_power_watts: read_field(json, "MinPowerWatts", number_value),
+    max_power_watts: read_field(json, "MaxPowerWatts", number_value),
+    powered_by_parent: read_field(json, "PoweredByParent", bool_value),
   }
 }
 

@@ -122,3 +122,23 @@ func TestSavedChassisThermalProfile(t *testing.T) {
 		t.Fatalf("unexpected reads: %v", f.calls)
 	}
 }
+
+func TestSavedChassisPowerProfile(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/sled-demo"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	chassis, err := schemas.GetChassis(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if chassis.MinPowerWatts == nil || *chassis.MinPowerWatts != 0 ||
+		chassis.MaxPowerWatts == nil || *chassis.MaxPowerWatts != 312.75 || chassis.PoweredByParent {
+		t.Fatal("total power bounds or parent supply flag differ from the saved chassis")
+	}
+	var saved struct{ PoweredByParent *bool }
+	if err := json.Unmarshal(chassis.RawData, &saved); err != nil || saved.PoweredByParent == nil || *saved.PoweredByParent {
+		t.Fatal("fixture must explicitly report false for parent-supplied power")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}

@@ -74,3 +74,33 @@ test "chassis thermal characteristics keep each saved field independent" {
   assert_true(partial.environmental_class is Null && partial.thermal_direction is Missing)
   assert_true(partial.thermal_managed_by_parent is Null)
 }
+
+///|
+test "chassis total power bounds and parent supply are reported independently" {
+  let uri = "/redfish/v1/Chassis/sled-demo"
+  let saved = parse_resource(uri, {
+    "MinPowerWatts": 0, "MaxPowerWatts": 312.75, "PoweredByParent": false,
+    "Links": { "ContainedBy": { "@odata.id": "/redfish/v1/Chassis/rack" } },
+  }).chassis_info().power_profile()
+  assert_true(saved.min_power_watts is Value(0.0))
+  assert_true(saved.max_power_watts is Value(312.75))
+  assert_true(saved.powered_by_parent is Value(false))
+
+  let partial = parse_resource(uri, {
+    "MinPowerWatts": null, "PoweredByParent": true,
+  }).chassis_info().power_profile()
+  assert_true(partial.min_power_watts is Null && partial.max_power_watts is Missing)
+  assert_true(partial.powered_by_parent is Value(true))
+
+  let absent = parse_resource(uri, {
+    "PowerState": "On",
+    "EnvironmentMetrics": { "@odata.id": "/redfish/v1/Chassis/sled-demo/EnvironmentMetrics" },
+    "Links": { "ContainedBy": { "@odata.id": "/redfish/v1/Chassis/rack" } },
+  }).chassis_info().power_profile()
+  assert_true(absent.min_power_watts is Missing && absent.max_power_watts is Missing)
+  assert_true(absent.powered_by_parent is Missing)
+  let nulls = parse_resource(uri, {
+    "MaxPowerWatts": null, "PoweredByParent": null,
+  }).chassis_info().power_profile()
+  assert_true(nulls.max_power_watts is Null && nulls.powered_by_parent is Null)
+}

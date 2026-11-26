@@ -711,11 +711,18 @@ pub async fn ChassisInfo::power_distribution(Self, Client) -> Field[PowerDistrib
 pub fn ChassisInfo::power_distribution_uri(Self) -> Field[String] raise RedfishError
 pub fn ChassisInfo::power_outlet_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn ChassisInfo::power_outlets(Self, Client) -> TypedCollection[Outlet]
+pub fn ChassisInfo::power_profile(Self) -> ChassisPowerProfile raise RedfishError
 pub async fn ChassisInfo::power_supplies(Self, Client) -> TypedCollection[PowerSupply]
 pub fn ChassisInfo::power_supply_uris(Self) -> Field[Array[String]] raise RedfishError
 pub fn ChassisInfo::rack_mount(Self) -> ChassisRackMount raise RedfishError
 pub async fn ChassisInfo::sensors(Self, Client) -> TypedCollection[Sensor]
 pub fn ChassisInfo::thermal_profile(Self) -> ChassisThermalProfile raise RedfishError
+
+pub struct ChassisPowerProfile {
+  min_power_watts : Field[Double]
+  max_power_watts : Field[Double]
+  powered_by_parent : Field[Bool]
+}
 
 pub struct ChassisRackMount {
   capacity_units : Field[Double]

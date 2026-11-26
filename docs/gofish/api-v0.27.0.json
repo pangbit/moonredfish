@@ -412,7 +412,7 @@
     "readonly-78": {
       "summary": "PUBLIC-EVIDENCE.md#chassis-environment-metrics",
       "review": "../INVENTORY.md",
-      "scope": "Chassis EnvironmentMetrics navigation and selected unit-preserving sensor excerpts and counts. The saved PowerLimitWatts.SetPoint is read in watts. The standalone chassis profile reads its own environmental class, thermal path direction and parent-management flag. Excerpt sources are not fetched. No reset, control or parity claim."
+      "scope": "Chassis EnvironmentMetrics navigation and selected unit-preserving sensor excerpts and counts. The saved PowerLimitWatts.SetPoint is read in watts. The standalone chassis profile reads its own environmental class, thermal path direction and parent-management flag. Chassis power specifications retain bounds on total power consumption and the parent supply flag. Excerpt sources are not fetched. No reset, control or parity claim."
     },
     "readonly-79": {
       "summary": "PUBLIC-EVIDENCE.md#power-supply-measurements",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9059,
-      "P": 2521
+      "U": 9056,
+      "P": 2524
     }
   },
   "files": [
@@ -3666,9 +3666,9 @@
       {"kind": "field", "name": "Chassis.Location", "signature": "Location", "line": 310, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo::location (service label and part context)", "evidence": "readonly-271"},
       {"kind": "field", "name": "Chassis.LocationIndicatorActive", "signature": "*bool `json:\",omitempty\"`", "line": 319, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Chassis.Manufacturer", "signature": "string", "line": 326, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo.manufacturer"},
-      {"kind": "field", "name": "Chassis.MaxPowerWatts", "signature": "*float64 `json:\",omitempty\"`", "line": 331, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Chassis.MaxPowerWatts", "signature": "*float64 `json:\",omitempty\"`", "line": 331, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo::power_profile; ChassisPowerProfile.max_power_watts", "evidence": "readonly-78"},
       {"kind": "field", "name": "Chassis.Measurements", "signature": "[]MeasurementBlock", "line": 339, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Chassis.MinPowerWatts", "signature": "*float64 `json:\",omitempty\"`", "line": 364, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Chassis.MinPowerWatts", "signature": "*float64 `json:\",omitempty\"`", "line": 364, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo::power_profile; ChassisPowerProfile.min_power_watts", "evidence": "readonly-78"},
       {"kind": "field", "name": "Chassis.Model", "signature": "string", "line": 367, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo.model"},
       {"kind": "field", "name": "Chassis.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 374, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Chassis.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 376, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -3676,7 +3676,7 @@
       {"kind": "field", "name": "Chassis.PartNumber", "signature": "string", "line": 400, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo.part_number"},
       {"kind": "field", "name": "Chassis.PhysicalSecurity", "signature": "PhysicalSecurity", "line": 405, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Chassis.PowerState", "signature": "PowerState", "line": 417, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo.power_state"},
-      {"kind": "field", "name": "Chassis.PoweredByParent", "signature": "bool", "line": 431, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Chassis.PoweredByParent", "signature": "bool", "line": 431, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo::power_profile; ChassisPowerProfile.powered_by_parent", "evidence": "readonly-78"},
       {"kind": "field", "name": "Chassis.RackMountCapacityUnits", "signature": "*float64 `json:\",omitempty\"`", "line": 438, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo::rack_mount; ChassisRackMount.capacity_units", "evidence": "readonly-271"},
       {"kind": "field", "name": "Chassis.RackMountDepthMm", "signature": "*float64 `json:\",omitempty\"`", "line": 443, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo::rack_mount; ChassisRackMount.depth_mm", "evidence": "readonly-271"},
       {"kind": "field", "name": "Chassis.RackMountWidth", "signature": "RackMountWidth", "line": 448, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ChassisInfo::rack_mount; ChassisRackMount.width_type", "evidence": "readonly-271"},
