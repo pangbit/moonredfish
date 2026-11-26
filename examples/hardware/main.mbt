@@ -18,7 +18,7 @@ fn[T : Show] field_text(field : @moonredfish.Field[T]) -> String {
 }
 
 ///|
-fn thermal_status_text(
+fn reported_status_text(
   status : @moonredfish.Field[@moonredfish.Health],
 ) -> String {
   match status {
@@ -132,7 +132,7 @@ async fn offline_chassis_thermal(
     Value(raw) => {
       let thermal = raw.thermal_subsystem()
       println(
-        "thermal subsystem status: \{thermal_status_text(thermal.status)}",
+        "thermal subsystem status: \{reported_status_text(thermal.status)}",
       )
       println(
         "fan full-speed override setting: \{field_text(thermal.fans_full_speed_override_enable())}",
@@ -142,7 +142,7 @@ async fn offline_chassis_thermal(
       if groups is Value(declared) {
         for group in declared {
           println(
-            "  \{field_text(group.group_name)}: declared members=\{count(group.member_links)} | group status: \{thermal_status_text(group.status)}",
+            "  \{field_text(group.group_name)}: declared members=\{count(group.member_links)} | group status: \{reported_status_text(group.status)}",
           )
         }
       }
@@ -304,13 +304,13 @@ async fn offline_sensor_reading(path : String, uri : String) -> Unit {
   println("units=\{quoted_field_text(sensor.reading_units)}")
   println("sensor enabled=\{field_text(sensor.enabled())}")
   println("reported speed (RPM)=\{field_text(sensor.speed_rpm())}")
-  println("sensor status: \{thermal_status_text(sensor.status)}")
+  println("sensor status: \{reported_status_text(sensor.status)}")
   match sensor.sensor_group() {
     Missing => println("sensor group: missing")
     Null => println("sensor group: null")
     Value(group) => {
       println("sensor group: name=\{quoted_field_text(group.group_name)} | declared members=\{count(group.member_links)}")
-      println("group status: \{thermal_status_text(group.status)}")
+      println("group status: \{reported_status_text(group.status)}")
     }
   }
   println("reading time=\{quoted_field_text(sensor.reading_time())}")
@@ -888,6 +888,8 @@ fn synthetic_file_share_quota_demo() -> Unit raise @moonredfish.RedfishError {
     "FileSharingProtocols": ["SMBv3_1_1", "NFSv4_1"],
     "CASupported": false,
     "ReplicationEnabled": true,
+    "Status": { "Health": "OK", "HealthRollup": "Warning", "State": "Enabled" },
+    "LowSpaceWarningThresholdPercents": [50, 10, 25],
   })
   let share = resource.file_share()
   println("FileShareQuotaType=\{quoted_field_text(share.quota_type)}")
@@ -898,6 +900,14 @@ fn synthetic_file_share_quota_demo() -> Unit raise @moonredfish.RedfishError {
   println("FileSharingProtocols=\{name_list_text(capabilities.file_sharing_protocols)}")
   println("CASupported=\{field_text(capabilities.continuous_availability_supported)}")
   println("ReplicationEnabled=\{field_text(capabilities.replication_enabled)}")
+  let report = resource.file_share_health()
+  println("Status: \{reported_status_text(report.status)}")
+  let thresholds = match report.low_space_warning_threshold_percents {
+    Missing => "missing"
+    Null => "null"
+    Value(items) => "[" + items.map(field_text).join(", ") + "]"
+  }
+  println("LowSpaceWarningThresholdPercents=\{thresholds}")
 }
 
 ///|

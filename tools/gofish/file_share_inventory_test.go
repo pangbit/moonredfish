@@ -59,3 +59,28 @@ func TestSavedFileShareCapabilities(t *testing.T) {
 		}
 	}
 }
+
+func TestSavedFileShareHealthAndThresholds(t *testing.T) {
+	for _, tc := range []struct {
+		body string
+		want string
+	}{
+		{`{"Status":{"Health":"OK","HealthRollup":"Warning","State":"Enabled"},"LowSpaceWarningThresholdPercents":[50,null,0,25,50],"RemainingCapacityPercent":37}`, `["OK","Warning","Enabled",[50,null,0,25,50]]`},
+		{`{"Status":{"Health":null,"State":"FutureState"}}`, `["","","FutureState",null]`},
+		{`{"Status":{},"LowSpaceWarningThresholdPercents":[]}`, `["","","",[]]`},
+		{`{"Status":null,"LowSpaceWarningThresholdPercents":null}`, `["","","",null]`},
+		{`{"RemainingCapacityPercent":0}`, `["","","",null]`},
+	} {
+		var share schemas.FileShare
+		if err := json.Unmarshal([]byte(tc.body), &share); err != nil {
+			t.Fatal(err)
+		}
+		got, err := json.Marshal([...]any{share.Status.Health, share.Status.HealthRollup, share.Status.State, share.LowSpaceWarningThresholdPercents})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(got) != tc.want {
+			t.Errorf("saved share status and thresholds: got %s, want %s", got, tc.want)
+		}
+	}
+}

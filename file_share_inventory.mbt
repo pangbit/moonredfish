@@ -39,3 +39,19 @@ pub fn Resource::file_share_capabilities(
     replication_enabled: read_field(json, "ReplicationEnabled", bool_value),
   }
 }
+
+///|
+/// Status and ordered low-space thresholds reported by one saved share.
+pub struct FileShareHealth {
+  status : Field[Health]
+  low_space_warning_threshold_percents : Field[Array[Field[Int64]]]
+}
+
+///|
+/// Reads the saved declarations without evaluating thresholds or fetching a file system.
+pub fn Resource::file_share_health(self : Resource) -> FileShareHealth raise RedfishError {
+  {
+    status: read_field(self.json, "Status", parse_health),
+    low_space_warning_threshold_percents: read_low_space_thresholds(self.json),
+  }
+}

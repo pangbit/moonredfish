@@ -1757,6 +1757,13 @@ unfamiliar names and null entries. Each flag keeps its own reported value.
 For example, listing SMB leaves continuous availability unknown when the flag
 is absent. These observations require only the share's saved metadata.
 
+Use `resource.file_share_health()` for the share's reported `Status.State`,
+`Status.Health`, `Status.HealthRollup` and `LowSpaceWarningThresholdPercents`.
+The array retains its reported order, duplicates, zeroes and null entries.
+An empty list, an explicit null and an omitted field remain distinguishable.
+The example reports 37% remaining, health `OK` and thresholds of 50%, 10%
+and 25% in that order. Reading these fields performs no alert evaluation.
+
 ```sh
 moon run examples/hardware --frozen --target native -- --file-share-quota-demo
 ```

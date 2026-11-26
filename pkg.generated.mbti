@@ -1516,6 +1516,11 @@ pub struct FileShareCapabilities {
   replication_enabled : Field[Bool]
 }
 
+pub struct FileShareHealth {
+  status : Field[Health]
+  low_space_warning_threshold_percents : Field[Array[Field[Int64]]]
+}
+
 pub struct FileSystem {
   resource : Resource
   block_size_bytes : Field[Int64]
@@ -2807,6 +2812,7 @@ pub fn Resource::fan(Self) -> Fan raise RedfishError
 pub fn Resource::fan_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
 pub fn Resource::file_share(Self) -> FileShare raise RedfishError
 pub fn Resource::file_share_capabilities(Self) -> FileShareCapabilities raise RedfishError
+pub fn Resource::file_share_health(Self) -> FileShareHealth raise RedfishError
 pub fn Resource::file_system(Self) -> FileSystem raise RedfishError
 pub fn Resource::file_system_metrics(Self) -> FileSystemMetrics raise RedfishError
 pub fn Resource::filter(Self) -> Filter raise RedfishError

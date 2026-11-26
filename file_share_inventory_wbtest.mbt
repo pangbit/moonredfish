@@ -68,3 +68,37 @@ test "file share separates missing, null and empty protocol or flag declarations
   let smb = parse_resource(p, { "FileSharingProtocols": ["SMBv3_1_1"] }).file_share_capabilities()
   assert_true(smb.continuous_availability_supported is Missing && smb.replication_enabled is Missing)
 }
+
+///|
+test "file share preserves its own status and reported low-space thresholds in order" {
+  let resource = parse_resource("/redfish/v1/StorageServices/demo/FileShares/A", {
+    "Status": { "Health": "OK", "HealthRollup": "Warning", "State": "Enabled" },
+    "LowSpaceWarningThresholdPercents": [50, null, 0, 25, 50],
+    "RemainingCapacityPercent": 37,
+  })
+  let report = resource.file_share_health()
+  guard report.status is Value(s) else { fail("expected saved share status") }
+  assert_true(s.health is Value("OK") && s.health_rollup is Value("Warning"))
+  assert_true(s.state is Value("Enabled"))
+  assert_true(report.low_space_warning_threshold_percents is Value([
+    Value(50L), Null, Value(0L), Value(25L), Value(50L),
+  ]))
+  assert_true(resource.file_share().remaining_capacity_percent is Value(37L))
+}
+
+///|
+test "file share separates missing, null and empty status or threshold values" {
+  let uri = "/redfish/v1/StorageServices/demo/FileShares/A"
+  let empty = parse_resource(uri, { "Status": {}, "LowSpaceWarningThresholdPercents": [] }).file_share_health()
+  guard empty.status is Value(status) else { fail("expected empty status object") }
+  assert_true(status.health is Missing && status.health_rollup is Missing && status.state is Missing)
+  assert_true(empty.low_space_warning_threshold_percents is Value([]))
+  let partial = parse_resource(uri, { "Status": { "Health": null, "State": "FutureState" } }).file_share_health()
+  guard partial.status is Value(s) else { fail("expected partial status") }
+  assert_true(s.health is Null && s.health_rollup is Missing && s.state is Value("FutureState"))
+  assert_true(partial.low_space_warning_threshold_percents is Missing)
+  let unset = parse_resource(uri, { "Status": null, "LowSpaceWarningThresholdPercents": null }).file_share_health()
+  assert_true(unset.status is Null && unset.low_space_warning_threshold_percents is Null)
+  let missing = parse_resource(uri, { "RemainingCapacityPercent": 0 }).file_share_health()
+  assert_true(missing.status is Missing && missing.low_space_warning_threshold_percents is Missing)
+}
