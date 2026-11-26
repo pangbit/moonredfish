@@ -34,10 +34,16 @@
     },
     "/redfish/v1/Drives/B": {
       "Id": "B",
+      "Identifiers": [
+        { "DurableName": "0007", "DurableNameFormat": "NSID" },
+        { "DurableName": " Demo/Slot-B ", "DurableNameFormat": "VendorLabel" },
+        { "DurableName": "0007", "DurableNameFormat": "NSID" }
+      ],
       "CapacityBytes": 8388608
     },
     "/redfish/v1/Drives/A": {
       "Id": "A",
+      "Identifiers": [{ "DurableName": "0007", "DurableNameFormat": "NSID" }],
       "CapacityBytes": 4194304
     },
     "/redfish/v1/Drives/L": {

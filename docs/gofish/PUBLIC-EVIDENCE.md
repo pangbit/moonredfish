@@ -3885,6 +3885,20 @@ moon test storage_group_volumes_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^Test(VolumeDeclaredStorageGroups|StorageGroupDeclaredVolumes|StorageGroupVolumeMappings)$' .
 ```
 
+## Reported drive identifiers
+
+In the [saved chassis](../../tools/fixtures/chassis-drives.json), drive B reports
+NSID `0007`, a vendor label with surrounding spaces, and the same NSID again.
+Drive A reports that NSID once. GoFish v0.27.0 and MoonRedfish preserve both
+drives and their ordered values. Drive L omits the array. GoFish returns a nil
+slice for L. MoonRedfish uses the same three-state decoder as volumes for the
+array and its rows, including the individual name and format fields.
+
+```sh
+moon test drive_identifiers_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestDriveIdentifiers$' .
+```
+
 ## Reported volume identifiers
 
 Volume 73 in the [synthetic inventory](../../tools/fixtures/storage-group-mappings.json)

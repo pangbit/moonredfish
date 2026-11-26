@@ -1,5 +1,5 @@
 ///|
-/// A durable name and the format reported for that name on a volume.
+/// A durable name and the format reported by a drive or volume.
 pub struct VolumeIdentifier {
   durable_name : Field[String]
   durable_name_format : Field[String]
@@ -10,7 +10,22 @@ pub struct VolumeIdentifier {
 pub fn Volume::identifiers(
   self : Volume,
 ) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError {
-  read_array(self.resource.json, "Identifiers", row => {
+  storage_identifiers(self.resource.json)
+}
+
+///|
+/// Reads the identifiers reported inline by this physical drive in declaration order.
+pub fn Drive::identifiers(
+  self : Drive,
+) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError {
+  storage_identifiers(self.resource.json)
+}
+
+///|
+fn storage_identifiers(
+  resource : Json,
+) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError {
+  read_array(resource, "Identifiers", row => {
     match row {
       Null => Null
       _ =>

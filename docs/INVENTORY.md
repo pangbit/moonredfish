@@ -1639,6 +1639,11 @@ each pool's own allocations requires a separate call.
 要查为该卷提供容量的池，请使用前述 `volume.providing_storage_pool(client)`。
 [合成归档与固定版本对照](gofish/PUBLIC-EVIDENCE.md#pools-allocated-from-a-volume)
 
+Call `drive.identifiers()` on a parsed physical drive to read its own ordered
+`VolumeIdentifier` rows. The [saved shelf](../tools/fixtures/chassis-drives.json)
+contains drives B and A with the same NSID. Inventory keeps both drive URIs.
+[磁盘标识及固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-drive-identifiers)
+
 Call `volume.identifiers()` on an already parsed volume to read its inline
 `Identifiers`. Each populated row pairs `durable_name` with its reported
 `durable_name_format`. Both retain the original text, including case, leading
