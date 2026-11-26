@@ -54,11 +54,17 @@ identity/state/privileges and explicit links without changing accounts or inferr
 - Original JSON retained for optional/OEM properties instead of a large generated schema.
 - Unreleased typed System/Chassis/Manager summaries, Processor/Memory inventory, legacy
   Thermal/Power and modern Sensor/Fan/PowerSupply reads. Missing, null and zero stay distinct.
+- Synthetic fixtures verify selected read-only Swordfish relationships in the unreleased SDK.
+  A storage group can report its [declared volumes](docs/gofish/PUBLIC-EVIDENCE.md#declared-storage-group-volumes)
+  and its [LUN-to-volume mappings](docs/gofish/PUBLIC-EVIDENCE.md#storage-group-volume-mappings) independently.
+  For a volume, the SDK follows [pools allocated from that volume](docs/gofish/PUBLIC-EVIDENCE.md#pools-allocated-from-a-volume)
+  and [cache source and data volume links](docs/gofish/PUBLIC-EVIDENCE.md#declared-volume-cache-links).
 
 **Boundary:** inventory reads plus authentication lifecycle only. There are no APIs for
-power reset, firmware updates, account changes, PATCH, or arbitrary POST/DELETE. No
-Swordfish, subscriptions, task polling, Basic authentication, or vendor compatibility
-claim. Tests use synthetic local HTTP/HTTPS services, not physical BMCs. Creating a
+power reset, firmware updates, account changes, PATCH, or arbitrary POST/DELETE. Storage
+writes, event subscriptions, task polling and Basic authentication are unsupported. The SDK
+claims neither full Swordfish conformance nor vendor compatibility. Tests use synthetic
+local HTTP/HTTPS services, not physical BMCs. Creating a
 session changes server state, even though inventory operations are read-only.
 
 ## Typed hardware inventory (Unreleased)

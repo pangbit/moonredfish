@@ -77,10 +77,15 @@ BIOS 写入、日志清除或网络控制。运行 `moon run examples/extended -
 - 集合分页、链接去重、循环检测与页数上限。
 - 单次请求超时和响应正文大小限制；不跟随重定向，不自动重试。
 - 保留原始 JSON，支持访问可选属性与 OEM 字段，不建立庞大的生成式 schema 框架。
+- 未发布的 SDK 已用合成夹具验证部分 Swordfish 只读关系。存储组分别报告
+  [显式声明的卷](docs/gofish/PUBLIC-EVIDENCE.md#declared-storage-group-volumes)和
+  [LUN 到卷的映射](docs/gofish/PUBLIC-EVIDENCE.md#storage-group-volume-mappings)。
+  对于卷，可读取[从该卷分配出去的池](docs/gofish/PUBLIC-EVIDENCE.md#pools-allocated-from-a-volume)以及
+  [缓存来源和数据卷链接](docs/gofish/PUBLIC-EVIDENCE.md#declared-volume-cache-links)。
 
 **边界：仅清单读取与认证生命周期。** 不提供电源重启、固件更新、账户修改、PATCH，
-也不提供任意 POST / DELETE。不支持 Swordfish、事件订阅、任务轮询、Basic 认证，
-不承诺任何厂商的完整兼容。当前验证仅使用本地合成 HTTP / HTTPS 服务，未连接真实 BMC。
+也不提供任意 POST / DELETE。不支持存储写操作、事件订阅、任务轮询或 Basic 认证。
+本 SDK 不承诺完整符合 Swordfish 规范或与任何厂商完全兼容。当前验证仅使用本地合成 HTTP / HTTPS 服务，未连接真实 BMC。
 会话创建会改变服务端状态，不能视为纯粹的只读操作。
 
 运行 `moon run examples/version_inventory --frozen --target native`，可从内存快照列出
