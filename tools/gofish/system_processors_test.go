@@ -245,6 +245,39 @@ func TestDIMMProcessors(t *testing.T) {
 	}
 }
 
+func TestNetworkAdapterIdentifiers(t *testing.T) {
+	const chassisURI = "/redfish/v1/Chassis/enclosure"
+	const base = chassisURI + "/NetworkAdapters"
+	f := savedComputeFixture(t, "dimm-processors")
+	chassis, err := schemas.GetChassis(f, chassisURI)
+	if err != nil {
+		t.Fatal(err)
+	}
+	adapters, err := chassis.NetworkAdapters()
+	if err != nil || len(adapters) != 3 {
+		t.Fatalf("expected three adapter records: %v, %v", adapters, err)
+	}
+	io, basic, peer := adapters[0], adapters[1], adapters[2]
+	if io.ID != "io" || basic.ID != "basic" || peer.ID != "peer" {
+		t.Fatalf("unexpected adapter records: %q, %q, %q", io.ID, basic.ID, peer.ID)
+	}
+	shared := schemas.Identifier{DurableName: "00000000-0000-4000-8000-00000000aB17", DurableNameFormat: schemas.UUIDDurableNameFormat}
+	second := schemas.Identifier{DurableName: "50000000000000aB", DurableNameFormat: schemas.NAADurableNameFormat}
+	if !slices.Equal(io.Identifiers, []schemas.Identifier{shared, second, shared}) ||
+		!slices.Equal(peer.Identifiers, []schemas.Identifier{shared}) {
+		t.Fatalf("unexpected adapter identifiers: %v, %v", io.Identifiers, peer.Identifiers)
+	}
+	if basic.Identifiers != nil || len(basic.Controllers) != 1 ||
+		!slices.Equal(basic.Controllers[0].Identifiers, []schemas.Identifier{{DurableName: "00000000-0000-4000-8000-00000000cD05", DurableNameFormat: schemas.UUIDDurableNameFormat}}) {
+		t.Fatal("expected identifiers only on the inline controller")
+	}
+	want := []string{chassisURI, base, base + "/basic", base + "/io", base + "/peer"}
+	slices.Sort(f.calls)
+	if !slices.Equal(f.calls, want) {
+		t.Fatalf("unexpected inventory requests: %v", f.calls)
+	}
+}
+
 func TestNetworkAdapterProcessors(t *testing.T) {
 	const adapters = "/redfish/v1/Chassis/enclosure/NetworkAdapters"
 	const page = adapters + "/io/Offload"

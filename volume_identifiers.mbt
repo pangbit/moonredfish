@@ -1,5 +1,5 @@
 ///|
-/// A durable name and the format reported by a storage resource or endpoint.
+/// A durable name and its format, as reported by the resource.
 pub struct VolumeIdentifier {
   durable_name : Field[String]
   durable_name_format : Field[String]
@@ -25,6 +25,14 @@ pub fn Drive::identifiers(
 /// Reads the identifiers reported inline by this storage controller.
 pub fn StorageController::identifiers(
   self : StorageController,
+) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError {
+  storage_identifiers(self.resource.json)
+}
+
+///|
+/// Reads only the identifiers declared by this network adapter, in order.
+pub fn NetworkAdapter::identifiers(
+  self : NetworkAdapter,
 ) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError {
   storage_identifiers(self.resource.json)
 }

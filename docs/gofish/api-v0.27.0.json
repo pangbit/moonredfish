@@ -1483,6 +1483,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-memory-domain-and-chunk-status",
       "review": "../INVENTORY.md",
       "scope": "State, health and health rollup reported by individual memory domains and chunks"
+    },
+    "readonly-293": {
+      "summary": "PUBLIC-EVIDENCE.md#reported-network-adapter-identifiers",
+      "review": "../INVENTORY.md",
+      "scope": "Durable names and formats declared by individual network adapters"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1508,8 +1513,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9333,
-      "P": 2247
+      "U": 9332,
+      "P": 2248
     }
   },
   "files": [
@@ -8192,7 +8197,7 @@
       {"kind": "type", "name": "NetworkAdapter", "signature": "struct", "line": 18, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapter"},
       {"kind": "field", "name": "NetworkAdapter.Controllers", "signature": "[]Controllers", "line": 33, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "embed", "name": "NetworkAdapter.Entity", "signature": "Entity", "line": 19, "state": "U", "acceptance": "A-API,A-EMBED"},
-      {"kind": "field", "name": "NetworkAdapter.Identifiers", "signature": "[]Identifier", "line": 45, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NetworkAdapter.Identifiers", "signature": "[]Identifier", "line": 45, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapter::identifiers", "evidence": "readonly-293"},
       {"kind": "field", "name": "NetworkAdapter.LLDPEnabled", "signature": "bool", "line": 51, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkAdapter.Location", "signature": "Location", "line": 55, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapter::location (service label and part context)", "evidence": "readonly-271"},
       {"kind": "field", "name": "NetworkAdapter.Manufacturer", "signature": "string", "line": 58, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapter.manufacturer"},

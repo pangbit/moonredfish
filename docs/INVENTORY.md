@@ -2924,6 +2924,9 @@ unavailable or `--build-only` to compile without a listener.
 与失败 URI，使用本地缓存的 GoFish v0.27.0。缺少参考时可加 `--moonbit-only`，
 只编译可加 `--build-only`。
 
+`adapter.identifiers()` returns the adapter's own `DurableName` and `DurableNameFormat` pairs in declaration order, including duplicates. Each pair belongs to its reporting adapter URI. Controller identifiers and port IDs stay on their respective records. An omitted array, explicit null and an empty array remain distinguishable.
+[Saved network adapter comparison](gofish/PUBLIC-EVIDENCE.md#reported-network-adapter-identifiers)
+
 For a `NetworkAdapter` returned by `client.network_adapters(chassis)`, call
 `adapter.ports(client)` to read its advertised `Ports` collection. An absent
 or null link returns `Null` items without a request. A present link must have

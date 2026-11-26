@@ -4207,6 +4207,15 @@ moon test endpoint_connected_entities_wbtest.mbt --frozen --target native --deny
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestEndpointConnectedEntities$' .
 ```
 
+## Reported network adapter identifiers
+
+In the [saved chassis inventory](../../tools/fixtures/dimm-processors.json), `io` reports a mixed-case UUID, an NAA name and the same UUID again. `peer` reports that UUID once. Both GoFish v0.27.0 and the packaged MoonRedfish SDK retain the two adapter records and their ordered lists. The remaining adapter, `basic`, has identifiers on its inline controller and a port with its own `PortId`. Its adapter identifiers remain absent (nil in GoFish and `Missing` in MoonRedfish). The GoFish trace contains the chassis, collection and three adapter reads.
+
+```sh
+moon test network_adapter_identifiers_test.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestNetworkAdapterIdentifiers$' .
+```
+
 ## Reported endpoint identifiers
 
 In the [saved service](../../tools/fixtures/storage-group-mappings.json), E9

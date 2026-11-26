@@ -1,12 +1,36 @@
 {
   "service": "synthetic-dimm-processors",
   "resources": {
+    "/redfish/v1/Chassis/enclosure": {
+      "Id": "enclosure", "NetworkAdapters": { "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters" }
+    },
+    "/redfish/v1/Chassis/enclosure/NetworkAdapters": {
+      "Members": [
+        { "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/io" },
+        { "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic" },
+        { "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/peer" }
+      ]
+    },
     "/redfish/v1/Chassis/enclosure/NetworkAdapters/io": {
+      "Identifiers": [
+        { "DurableName": "00000000-0000-4000-8000-00000000aB17", "DurableNameFormat": "UUID" },
+        { "DurableName": "50000000000000aB", "DurableNameFormat": "NAA" },
+        { "DurableName": "00000000-0000-4000-8000-00000000aB17", "DurableNameFormat": "UUID" }
+      ],
       "Id": "io", "Controllers": [{ "FirmwarePackageVersion": "demo" }],
       "Processors": { "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/io/Offload" }
     },
     "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic": {
-      "Id": "basic", "Controllers": [{ "FirmwarePackageVersion": "demo" }]
+      "Id": "basic",
+      "Controllers": [{ "FirmwarePackageVersion": "demo", "Identifiers": [{ "DurableName": "00000000-0000-4000-8000-00000000cD05", "DurableNameFormat": "UUID" }] }],
+      "Ports": { "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic/Ports" }
+    },
+    "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic/Ports": {
+      "Members": [{ "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic/Ports/P1" }]
+    },
+    "/redfish/v1/Chassis/enclosure/NetworkAdapters/basic/Ports/P1": { "Id": "P1", "PortId": "port-only-07" },
+    "/redfish/v1/Chassis/enclosure/NetworkAdapters/peer": {
+      "Id": "peer", "Identifiers": [{ "DurableName": "00000000-0000-4000-8000-00000000aB17", "DurableNameFormat": "UUID" }]
     },
     "/redfish/v1/Chassis/enclosure/NetworkAdapters/io/Offload": {
       "Members": [{ "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/io/Offload/Z" }, { "@odata.id": "/redfish/v1/Chassis/enclosure/NetworkAdapters/io/Offload/M" }],

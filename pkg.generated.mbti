@@ -1910,6 +1910,7 @@ pub struct NetworkAdapter {
 }
 pub async fn NetworkAdapter::assembly(Self, Client) -> Field[Assembly]
 pub async fn NetworkAdapter::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
+pub fn NetworkAdapter::identifiers(Self) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError
 pub fn NetworkAdapter::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub async fn NetworkAdapter::metrics(Self, Client) -> Field[NetworkAdapterMetrics]
 pub async fn NetworkAdapter::network_device_functions(Self, Client) -> TypedCollection[NetworkDeviceFunction]
