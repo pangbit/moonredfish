@@ -18,7 +18,7 @@ pub struct EnvironmentMetrics {
 }
 
 ///|
-/// Decodes measurement excerpts; PowerLimitWatts remains raw, non-executable metadata.
+/// Decodes this resource's measurement excerpts.
 pub fn Resource::environment_metrics(
   self : Resource,
 ) -> EnvironmentMetrics raise RedfishError {
@@ -51,6 +51,14 @@ pub fn Resource::environment_metrics(
     ),
     voltage_volts: read_field(json, "Voltage", parse_sensorreading),
   }
+}
+
+///|
+/// Reported PowerLimitWatts.SetPoint in watts from this metrics record.
+pub fn EnvironmentMetrics::power_limit_set_point_watts(
+  self : EnvironmentMetrics,
+) -> Field[Double] raise RedfishError {
+  nested_field(self.resource.json, "PowerLimitWatts", "SetPoint", number_value)
 }
 
 ///|

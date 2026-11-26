@@ -157,6 +157,12 @@
         "ServiceHours": 10.75, "SpecificHeatkJoulesPerKgK": null, "ServicedDate": null
       }
     },
+    "/redfish/v1/Chassis/rack/Telemetry/environment": {
+      "@odata.type": "#EnvironmentMetrics.v1_5_0.EnvironmentMetrics",
+      "Id": "environment",
+      "PowerWatts": { "Reading": 825.5 },
+      "PowerLimitWatts": { "SetPoint": 900.25, "Reading": 805, "DefaultSetPoint": 600 }
+    },
     "/redfish/v1/Chassis/rack": {
       "Status": { "Health": "OK" },
       "ThermalSubsystem": { "@odata.id": "/redfish/v1/Chassis/rack/ThermalSubsystem" },

@@ -412,7 +412,7 @@
     "readonly-78": {
       "summary": "PUBLIC-EVIDENCE.md#chassis-environment-metrics",
       "review": "../INVENTORY.md",
-      "scope": "Chassis EnvironmentMetrics navigation and selected unit-preserving sensor excerpts and counts. Sensors and power-limit controls are not fetched; PowerLimitWatts remains raw metadata. No reset, control or parity claim."
+      "scope": "Chassis EnvironmentMetrics navigation and selected unit-preserving sensor excerpts and counts. The saved PowerLimitWatts.SetPoint is read in watts. Excerpt sources are not fetched. No reset, control or parity claim."
     },
     "readonly-79": {
       "summary": "PUBLIC-EVIDENCE.md#power-supply-measurements",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9166,
-      "P": 2414
+      "U": 9165,
+      "P": 2415
     }
   },
   "files": [
@@ -5540,7 +5540,7 @@
       {"kind": "field", "name": "EnvironmentMetrics.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 82, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "EnvironmentMetrics.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 84, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "EnvironmentMetrics.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 88, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "EnvironmentMetrics.PowerLimitWatts", "signature": "ControlSingleExcerpt", "line": 95, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "EnvironmentMetrics.PowerLimitWatts", "signature": "ControlSingleExcerpt", "line": 95, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "EnvironmentMetrics::power_limit_set_point_watts (SetPoint only)", "evidence": "readonly-78"},
       {"kind": "field", "name": "EnvironmentMetrics.PowerLoadPercent", "signature": "SensorExcerpt", "line": 103, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "EnvironmentMetrics.power_load_percent", "evidence": "readonly-78"},
       {"kind": "field", "name": "EnvironmentMetrics.PowerWatts", "signature": "SensorPowerExcerpt", "line": 108, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "EnvironmentMetrics.power_watts (Reading; other excerpt data raw)", "evidence": "readonly-78"},
       {"kind": "field", "name": "EnvironmentMetrics.RawData", "signature": "[]byte", "line": 126, "state": "U", "acceptance": "A-API,A-DATA"},

@@ -65,6 +65,7 @@ func TestChassisEnvironmentMetrics(t *testing.T) {
 		{"running fan RPM", fans[1].SpeedRPM, 2600},
 		{"relative humidity", result.HumidityPercent.Reading, 40},
 		{"load percent", result.PowerLoadPercent.Reading, 75.25},
+		{"reported power limit", result.PowerLimitWatts.SetPoint, 900},
 		{"power", result.PowerWatts.Reading, 825.5},
 		{"device temperature", result.TemperatureCelsius.Reading, 26},
 		{"voltage", result.Voltage.Reading, 230},
@@ -79,5 +80,24 @@ func TestChassisEnvironmentMetrics(t *testing.T) {
 	}
 	if !slices.Equal(f.calls, []string{rack, env, env}) {
 		t.Fatalf("unexpected GETs: %v", f.calls)
+	}
+}
+
+func TestSavedEnvironmentPowerLimit(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/Telemetry/environment"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	metrics, err := schemas.GetEnvironmentMetrics(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	limit := metrics.PowerLimitWatts
+	if limit.SetPoint == nil || *limit.SetPoint != 900.25 ||
+		metrics.PowerWatts.Reading == nil || *metrics.PowerWatts.Reading != 825.5 ||
+		limit.Reading == nil || *limit.Reading != 805 ||
+		limit.DefaultSetPoint == nil || *limit.DefaultSetPoint != 600 {
+		t.Fatal("environment power values differ from the saved fixture")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
 	}
 }

@@ -50,6 +50,7 @@ async test "chassis environmental metrics preserve units and never fetch excerpt
     fail("expected linked environmental metrics")
   }
   assert_eq(result.resource.uri, env)
+  assert_true(result.power_limit_set_point_watts() is Value(900.0))
   guard result.ambient_temperature_celsius is Value(ambient) &&
     result.dew_point_celsius is Value(dew_point) &&
     result.fan_speeds_percent is Value([first, second]) else {
@@ -124,6 +125,23 @@ async test "environment links preserve presence, inline snapshots, and read erro
     _ =>
       fail("expected the linked read to fail after consuming the inline result")
   }
+}
+
+///|
+test "environment power limit reads only the saved set point" {
+  let uri = "/redfish/v1/Chassis/rack/Telemetry/environment"
+  let limit = fn(record : Json) -> Field[Double] raise RedfishError {
+    parse_resource(uri, record).environment_metrics().power_limit_set_point_watts()
+  }
+  assert_true(limit({ "PowerWatts": { "Reading": 825.5 } }) is Missing)
+  assert_true(limit({ "PowerLimitWatts": null }) is Null)
+  assert_true(limit({ "PowerLimitWatts": {} }) is Missing)
+  assert_true(
+    limit({ "PowerLimitWatts": { "Reading": 805, "DefaultSetPoint": 600 } }) is Missing,
+  )
+  assert_true(limit({ "PowerLimitWatts": { "SetPoint": null } }) is Null)
+  assert_true(limit({ "PowerLimitWatts": { "SetPoint": 0, "Reading": 805 } }) is Value(0.0))
+  assert_true(limit({ "PowerLimitWatts": { "SetPoint": 900.25 } }) is Value(900.25))
 }
 
 ///|

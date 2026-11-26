@@ -147,6 +147,15 @@ fn rail_reading_at(rows : Array[@moonredfish.SensorReading], index : Int) -> Str
 }
 
 ///|
+async fn offline_environment_power(path : String, uri : String) -> Unit {
+  let archive = @snapshot_archive.load(path, "environment power")
+  let client = @moonredfish.Client::from_inventory(archive.replay_resources())
+  let metrics = client.get_environment_metrics(uri)
+  println("measured power (W)=\{sensor_reading_text(metrics.power_watts)}")
+  println("reported power limit (W)=\{field_text(metrics.power_limit_set_point_watts())}")
+}
+
+///|
 async fn offline_power_rails(path : String, uri : String) -> Unit {
   let archive = @snapshot_archive.load(path, "power supply rails")
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())
@@ -791,6 +800,13 @@ async fn main {
     offline_circuit_phases(path, uri)
     return
   }
+  if args.length() >= 2 && args[1] == "--environment-power-archive" {
+    guard args is [_, _, path, uri] else {
+      fail("usage: hardware --environment-power-archive ARCHIVE METRICS_URI")
+    }
+    offline_environment_power(path, uri)
+    return
+  }
   if args.length() >= 2 && args[1] == "--power-rails-archive" {
     guard args is [_, _, path, uri] else {
       fail("usage: hardware --power-rails-archive ARCHIVE SUPPLY_URI")
@@ -880,7 +896,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")

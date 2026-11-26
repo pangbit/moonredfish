@@ -1284,15 +1284,17 @@ The synthetic readers agree on ambient 19.75 °C and device 26 °C, relative
 humidity 40%, power 825.5 W, and separate 18,000 J and 0.005 kWh readings.
 The GoFish comparison also checks the fan percentages in declared order,
 voltage, current, load and absolute humidity. Neither fixture requests the
-sensor source or power-limit control URI. MoonRedfish retains control
-metadata only in the original JSON and checks missing/null/zero independently.
+sensor source or power-limit control URI. The [saved power example](../../tools/fixtures/power-cooling-locations.json)
+reports a 900.25 W set point and 825.5 W measured power. GoFish and MoonRedfish
+read the set point from `PowerLimitWatts.SetPoint`. MoonRedfish preserves zero,
+explicit null and missing values, including an excerpt with other fields only.
 The packaged inventory continues after one chassis's environment link returns
 404 and prints the other chassis's readings.
 [GoFish v0.27.0 Chassis.EnvironmentMetrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/chassis.go#L965-L968)
 
 ```sh
 moon test environment_metrics_wbtest.mbt --frozen --target native --deny-warn
-go -C tools/gofish test -mod=readonly -count=1 -run '^TestChassisEnvironmentMetrics$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisEnvironmentMetrics|SavedEnvironmentPowerLimit)$' .
 python3 tools/test_packaged_inventory.py
 ```
 

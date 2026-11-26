@@ -366,12 +366,19 @@ same link and inline-read rules as the thermal metrics reader. Ambient and
 device temperatures stay separate. Absolute humidity (g/m³), relative
 humidity (%), device energy (J), energy (kWh), reported fan speeds (%) and
 total power (W) retain their declared units and are not summed or converted.
-`PowerLimitWatts` remains raw metadata. Neither it nor sensor excerpt URIs
-are followed by this reader.
+Use `metrics.power_limit_set_point_watts()` to read the reported
+`PowerLimitWatts.SetPoint` in watts. The offline example displays that value
+alongside the selected record's `PowerWatts.Reading`. An omitted set point
+displays as `missing`, an explicit null as `null`, and zero as `0`.
+
+```sh
+moon run examples/hardware --frozen --target native -- --environment-power-archive \
+  tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/rack/Telemetry/environment
+```
 
 机箱级 `environment_metrics(chassis)` 与散热子系统指标分开读取。环境温度和设备温度
 各自报告，绝对湿度与相对湿度不互换，焦耳和千瓦时不相加。风扇百分比保留声明顺序，
-报告的条目数不由数组长度推断。只保留原始功率上限信息，不访问其控制资源。
+报告的条目数不由数组长度推断。可分别读取归档自报的功率限值与实测功率，保留零、null 和缺失。示例只读取所选记录。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-environment-metrics)
 
 Processors, memory modules, drives and storage controllers each expose

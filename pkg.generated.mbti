@@ -1298,6 +1298,7 @@ pub struct EnvironmentMetrics {
   temperature_celsius : Field[SensorReading]
   voltage_volts : Field[SensorReading]
 }
+pub fn EnvironmentMetrics::power_limit_set_point_watts(Self) -> Field[Double] raise RedfishError
 
 pub struct EthernetInterface {
   resource : Resource
