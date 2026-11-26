@@ -90,6 +90,11 @@ BIOS 写入、日志清除或网络控制。运行 `moon run examples/extended -
 
 运行 `moon run examples/version_inventory --frozen --target native`，可从内存快照列出
 固件和软件版本、报告状态及关联资源 URI。
+同一示例也能读取合成归档，列出每个固件条目报告的 `Active`、`Staged` 以及它明确关联的部件。
+
+```sh
+moon run examples/version_inventory --frozen --target native -- --archive tools/fixtures/firmware-related-items.json
+```
 
 ## 安装与示例
 

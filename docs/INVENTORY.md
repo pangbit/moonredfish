@@ -3249,6 +3249,17 @@ no requests and returns `items = Null` with an empty failure map. Use
 `related_item_links()` when you need to distinguish those three input states.
 Run `moon run examples/version_inventory --frozen --target native` for an offline report.
 
+To resolve the declared components from the [saved firmware archive](../tools/fixtures/firmware-related-items.json), run
+
+```sh
+moon run examples/version_inventory --frozen --target native -- --archive tools/fixtures/firmware-related-items.json
+```
+
+Images A and B both report version `2.8`. A reports `Active=true` and `Staged=false`.
+Its adapter and manager are present in the archive. A third declared URI is missing
+from the capture and appears as a separate 404. B reports `Active=false` and
+`Staged=true` and omits `RelatedItem`. Each flag describes the image that reported it.
+
 从服务根读取已声明的 UpdateService，再选择固件或软件集合。两个部分读取入口独立分页；
 成员 404 按其 URI 记录，其余条目按声明顺序保留。可直接显示版本、状态及关联资源路径。
 关联链接沿用 SDK 的路径校验，显示时不读取目标。原严格固件入口仍在成员出错时抛错。

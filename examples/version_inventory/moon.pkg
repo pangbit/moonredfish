@@ -1,6 +1,8 @@
 import {
   "pangbit/moonredfish",
+  "pangbit/moonredfish/examples/snapshot_archive",
   "moonbitlang/async",
+  "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
 

@@ -104,6 +104,14 @@ fn print_inventory(
 
 ///|
 async fn main {
+  match @env.args() {
+    [_] => ()
+    [_, "--archive", path] => {
+      print_firmware_archive(path)
+      return
+    }
+    _ => fail("usage: version_inventory [--archive ARCHIVE]")
+  }
   let client = @moonredfish.Client::from_inventory(snapshot())
   if client.update_service(client.service_root()) is Value(update) {
     print_inventory("Firmware", client.list_firmware_inventory(update))

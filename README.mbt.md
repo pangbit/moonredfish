@@ -108,6 +108,11 @@ for numeric bounds, API links, privacy and deliberate model limits.
 
 Run `moon run examples/version_inventory --frozen --target native` to list firmware and
 software versions, reported status and related resource URIs from an in-memory snapshot.
+To see which components each firmware image declares and whether it reports `Active` or `Staged`, run the same example on the saved fixture.
+
+```sh
+moon run examples/version_inventory --frozen --target native -- --archive tools/fixtures/firmware-related-items.json
+```
 
 ## Install and examples
 
