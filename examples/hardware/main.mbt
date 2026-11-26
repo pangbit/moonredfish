@@ -107,6 +107,26 @@ fn connector_reading_text(
 }
 
 ///|
+fn[T] print_input_ranges(
+  ranges : @moonredfish.Field[Array[@moonredfish.Field[T]]],
+  describe : (T) -> String,
+) -> Unit {
+  match ranges {
+    Missing => println("    input ranges=missing")
+    Null => println("    input ranges=null")
+    Value([]) => println("    input ranges=[]")
+    Value(rows) =>
+      for row in rows {
+        match row {
+          Missing => println("    input range=missing")
+          Null => println("    input range=null")
+          Value(range) => println("    " + describe(range))
+        }
+      }
+  }
+}
+
+///|
 async fn offline_power_input(path : String, form : String, uri : String) -> Unit {
   let archive = @snapshot_archive.load(path, "power supply input")
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())
@@ -121,6 +141,9 @@ async fn offline_power_input(path : String, form : String, uri : String) -> Unit
             println(
               "  member=\{quoted_field_text(supply.member_id)} | supply type=\{quoted_field_text(supply.power_supply_type)} | supported line voltage category=\{quoted_field_text(supply.line_input_voltage_type)} | reported line input (V)=\{field_text(supply.line_input_voltage)}",
             )
+            print_input_ranges(supply.legacy_input_ranges(), row =>
+              "input type=\{quoted_field_text(row.input_type)} | min voltage (V)=\{field_text(row.minimum_voltage)} | max voltage (V)=\{field_text(row.maximum_voltage)} | min frequency (Hz)=\{field_text(row.minimum_frequency_hz)} | max frequency (Hz)=\{field_text(row.maximum_frequency_hz)} | rated output (W)=\{field_text(row.output_wattage)}",
+            )
           }
         }
       }
@@ -128,6 +151,9 @@ async fn offline_power_input(path : String, form : String, uri : String) -> Unit
       let supply = client.get(uri).power_supply()
       println(
         "modern supply=\{quoted_field_text(supply.id)} | supply type=\{quoted_field_text(supply.power_supply_type)} | detected nominal input category=\{quoted_field_text(supply.input_nominal_voltage_type)}",
+      )
+      print_input_ranges(supply.modern_input_ranges(), row =>
+        "nominal voltage category=\{quoted_field_text(row.nominal_voltage_type)} | rated capacity (W)=\{field_text(row.capacity_watts)}",
       )
     }
     _ => fail("expected legacy or modern for the saved power supply input")

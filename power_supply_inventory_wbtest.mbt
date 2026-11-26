@@ -144,6 +144,63 @@ test "power supply input descriptions preserve their resource form and reported 
 }
 
 ///|
+test "embedded and standalone input ranges keep their wire shape and declaration order" {
+  let power = parse_resource("/redfish/v1/Chassis/rack/Power", {
+    "PowerSupplies": [{
+      "LineInputVoltage": 0,
+      "InputRanges": [
+        { "InputType": "AC", "MinimumVoltage": 200.5, "MaximumVoltage": 240,
+          "MinimumFrequencyHz": 47.5, "MaximumFrequencyHz": 63, "OutputWattage": 950.5 },
+        null,
+        { "InputType": "FutureInput", "MinimumVoltage": null, "MinimumFrequencyHz": 0,
+          "CapacityWatts": 1000 },
+      ],
+    }],
+  }).power()
+  guard power.power_supplies is Value([supply]) else { fail("missing legacy supply") }
+  guard supply.legacy_input_ranges() is Value([Value(a), Null, Value(b)]) else {
+    fail("expected ordered legacy ranges")
+  }
+  assert_true(a.input_type is Value("AC") && a.minimum_voltage is Value(200.5))
+  assert_true(a.maximum_voltage is Value(240.0) && a.minimum_frequency_hz is Value(47.5))
+  assert_true(a.maximum_frequency_hz is Value(63.0) && a.output_wattage is Value(950.5))
+  assert_true(b.input_type is Value("FutureInput") && b.minimum_voltage is Null)
+  assert_true(b.minimum_frequency_hz is Value(0.0) && b.maximum_voltage is Missing)
+  assert_true(b.maximum_frequency_hz is Missing && b.output_wattage is Missing)
+  assert_true(supply.modern_input_ranges() is Missing)
+
+  let modern = parse_resource("/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2", {
+    "InputNominalVoltageType": "AC200To240V",
+    "InputRanges": [
+      { "NominalVoltageType": "FutureNominal", "CapacityWatts": 725.5 },
+      { "InputType": "DC", "OutputWattage": 900 },
+      { "NominalVoltageType": null, "CapacityWatts": 0 },
+    ],
+  }).power_supply()
+  guard modern.modern_input_ranges() is Value([Value(c), Value(d), Value(e)]) else {
+    fail("expected ordered standalone ranges")
+  }
+  assert_true(c.nominal_voltage_type is Value("FutureNominal") && c.capacity_watts is Value(725.5))
+  assert_true(d.nominal_voltage_type is Missing && d.capacity_watts is Missing)
+  assert_true(e.nominal_voltage_type is Null && e.capacity_watts is Value(0.0))
+  assert_true(modern.legacy_input_ranges() is Missing)
+}
+
+///|
+test "both forms distinguish absent, null and empty declared input ranges" {
+  for i, body in ([{}, { "InputRanges": null }, { "InputRanges": [] }] : Array[Json]) {
+    let legacy = parse_powersupply(body, None).legacy_input_ranges()
+    let modern = parse_resource("/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/1", body)
+      .power_supply().modern_input_ranges()
+    match i {
+      0 => assert_true(legacy is Missing && modern is Missing)
+      1 => assert_true(legacy is Null && modern is Null)
+      _ => assert_true(legacy is Value([]) && modern is Value([]))
+    }
+  }
+}
+
+///|
 test "power supply redundancy distinguishes unreported and empty groups and member links" {
   let power = "/redfish/v1/Chassis/rack/PowerSubsystem"
   assert_true(parse_resource(power, {}).power_supply_redundancy() is Missing)

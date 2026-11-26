@@ -1589,6 +1589,15 @@ pub struct LeakDetectorObservation {
   data_source_uri : Field[String]
 }
 
+pub struct LegacyPowerInputRange {
+  input_type : Field[String]
+  minimum_voltage : Field[Double]
+  maximum_voltage : Field[Double]
+  minimum_frequency_hz : Field[Double]
+  maximum_frequency_hz : Field[Double]
+  output_wattage : Field[Double]
+}
+
 pub struct Link {
   // private fields
 }
@@ -1909,6 +1918,11 @@ pub struct MetricValue {
 }
 pub async fn MetricValue::metric_definition(Self, Client) -> Field[MetricDefinition]
 pub fn MetricValue::metric_definition_link(Self) -> Field[String] raise RedfishError
+
+pub struct ModernPowerInputRange {
+  nominal_voltage_type : Field[String]
+  capacity_watts : Field[Double]
+}
 
 pub struct MultiFactorAuth {
   client_certificate : ClientCertificate
@@ -2384,8 +2398,10 @@ pub struct PowerSupply {
   status : Field[Health]
 }
 pub async fn PowerSupply::assembly(Self, Client) -> Field[Assembly]
+pub fn PowerSupply::legacy_input_ranges(Self) -> Field[Array[Field[LegacyPowerInputRange]]] raise RedfishError
 pub fn PowerSupply::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub async fn PowerSupply::metrics(Self, Client) -> Field[PowerSupplyMetrics]
+pub fn PowerSupply::modern_input_ranges(Self) -> Field[Array[Field[ModernPowerInputRange]]] raise RedfishError
 
 pub struct PowerSupplyMetrics {
   resource : Resource

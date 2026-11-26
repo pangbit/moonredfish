@@ -102,7 +102,11 @@
       }
     },
     "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2": {
-      "Id": "2", "PowerSupplyType": "ACorDC", "InputNominalVoltageType": "AC200To240V"
+      "Id": "2", "PowerSupplyType": "ACorDC", "InputNominalVoltageType": "AC200To240V",
+      "InputRanges": [
+        { "NominalVoltageType": "AC200To240V", "CapacityWatts": 950.5 },
+        { "NominalVoltageType": "AC100To127V", "CapacityWatts": 700 }
+      ]
     },
     "/redfish/v1/Chassis/rack/ThermalSubsystem": {
       "FansFullSpeedOverrideEnable": true,
@@ -160,6 +164,7 @@
         {
           "MemberId": "1",
           "PowerSupplyType": "AC", "LineInputVoltageType": "ACMidLine", "LineInputVoltage": 0,
+          "InputRanges": [],
           "Location": {
             "PartLocation": { "ServiceLabel": "PSU old" },
             "PartLocationContext": "Legacy rear"
@@ -168,6 +173,10 @@
         {
           "MemberId": "2",
           "PowerSupplyType": null, "LineInputVoltageType": "FutureLineClass", "LineInputVoltage": 231.5,
+          "InputRanges": [
+            { "InputType": "AC", "MinimumVoltage": 200.5, "MaximumVoltage": 240, "MinimumFrequencyHz": 47.5, "MaximumFrequencyHz": 63, "OutputWattage": 1200.5 },
+            { "InputType": "DC", "MinimumVoltage": 48, "MaximumVoltage": 60, "MinimumFrequencyHz": 0, "OutputWattage": null }
+          ],
           "Location": null
         }
       ]

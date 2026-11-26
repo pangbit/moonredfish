@@ -41,6 +41,40 @@ func TestReportedPowerSupplyInputs(t *testing.T) {
 	}
 }
 
+func TestReportedPowerSupplyInputRanges(t *testing.T) {
+	const powerURI = "/redfish/v1/Chassis/rack/Power"
+	const supplyURI = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	power, err := schemas.GetPower(f, powerURI)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(power.PowerSupplies) != 2 || len(power.PowerSupplies[1].InputRanges) != 2 ||
+		power.PowerSupplies[0].InputRanges == nil || len(power.PowerSupplies[0].InputRanges) != 0 {
+		t.Fatal("expected two ranges on member 2 and an empty list on member 1")
+	}
+	equals := func(p *float64, want float64) bool { return p != nil && *p == want }
+	a, b := power.PowerSupplies[1].InputRanges[0], power.PowerSupplies[1].InputRanges[1]
+	if a.InputType != "AC" || !equals(a.MinimumVoltage, 200.5) || !equals(a.MaximumVoltage, 240) ||
+		!equals(a.MinimumFrequencyHz, 47.5) || !equals(a.MaximumFrequencyHz, 63) || !equals(a.OutputWattage, 1200.5) ||
+		b.InputType != "DC" || !equals(b.MinimumVoltage, 48) || !equals(b.MaximumVoltage, 60) ||
+		!equals(b.MinimumFrequencyHz, 0) || b.MaximumFrequencyHz != nil || b.OutputWattage != nil {
+		t.Fatal("unexpected ordered embedded input ranges")
+	}
+	supply, err := schemas.GetPowerSupplyUnit(f, supplyURI)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ranges := supply.InputRanges
+	if len(ranges) != 2 || ranges[0].NominalVoltageType != "AC200To240V" || !equals(ranges[0].CapacityWatts, 950.5) ||
+		ranges[1].NominalVoltageType != "AC100To127V" || !equals(ranges[1].CapacityWatts, 700) {
+		t.Fatal("unexpected ordered standalone input ranges")
+	}
+	if !slices.Equal(f.calls, []string{powerURI, supplyURI}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestChassisPowerSupplyInventory(t *testing.T) {
 	const chassis = "/redfish/v1/Chassis/rack"
 	const subsystem = chassis + "/PowerSubsystem"
