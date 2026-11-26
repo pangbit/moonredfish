@@ -756,6 +756,23 @@ moon test memory_domain_wbtest.mbt --frozen --target native --deny-warn
 (cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^Test(SystemMemoryDomains|DomainMemoryChunks)$' .)
 ```
 
+## Reported memory chunk media location
+
+In the [saved inventory](../../tools/fixtures/system-memory-domains.json), chunk
+`high` reports `Remote`. Chunk `low` references two DIMMs under the same system
+and omits `MediaLocation`. Its location stays unreported. The fixture's request
+trace includes no DIMM reads.
+
+The pinned GoFish decoder and MoonRedfish preserve `Local`, `Remote`, `Mixed`,
+unknown strings, empty strings and whitespace. For omitted and null properties,
+GoFish returns its string zero value and MoonRedfish retains `Missing` and
+`Null`. [GoFish MediaLocation](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/memorychunks.go#L25-L36)
+
+```sh
+moon test memory_domain_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^Test(ChunkMediaLocation|DomainMemoryChunks)$' .)
+```
+
 ## Saved memory chunk interleave entries
 
 The [saved chunk](../../tools/fixtures/system-memory-domains.json) declares DIMM 2

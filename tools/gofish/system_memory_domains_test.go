@@ -86,6 +86,28 @@ func TestChunkInterleaveSets(t *testing.T) {
 	}
 }
 
+func TestChunkMediaLocation(t *testing.T) {
+	for _, location := range []schemas.MediaLocation{
+		schemas.LocalMediaLocation, schemas.RemoteMediaLocation, schemas.MixedMediaLocation,
+		"VendorFuture", " Mixed ", "",
+	} {
+		body, err := json.Marshal(map[string]schemas.MediaLocation{"MediaLocation": location})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var chunk schemas.MemoryChunks
+		if err := json.Unmarshal(body, &chunk); err != nil || chunk.MediaLocation != location {
+			t.Fatalf("MediaLocation %q decoded as %q (%v)", location, chunk.MediaLocation, err)
+		}
+	}
+	for _, body := range []string{`{}`, `{"MediaLocation":null}`} {
+		var chunk schemas.MemoryChunks
+		if err := json.Unmarshal([]byte(body), &chunk); err != nil || chunk.MediaLocation != "" {
+			t.Fatalf("expected GoFish's empty string for %s, got %q (%v)", body, chunk.MediaLocation, err)
+		}
+	}
+}
+
 func TestDomainMemoryChunks(t *testing.T) {
 	const domains = "/redfish/v1/Systems/host/Domains"
 	const page = domains + "/B/Chunks"
@@ -103,6 +125,9 @@ func TestDomainMemoryChunks(t *testing.T) {
 	}
 	if len(chunks) != 2 || chunks[0].ID != "high" || chunks[1].ID != "low" {
 		t.Fatalf("unexpected chunk identities or order: %v", chunks)
+	}
+	if chunks[0].MediaLocation != schemas.RemoteMediaLocation || chunks[1].MediaLocation != "" {
+		t.Fatal("expected Remote on high and an unreported media location on low")
 	}
 	// GoFish's plain bool fields decode both omitted and explicit false as false.
 	if !b.AllowsMirroring || !b.AllowsSparing || chunks[0].IsMirrorEnabled || chunks[0].IsSpare ||

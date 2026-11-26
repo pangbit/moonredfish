@@ -76,6 +76,14 @@ pub fn MemoryChunk::is_spare(
 }
 
 ///|
+/// Returns MediaLocation exactly as reported by this chunk.
+pub fn MemoryChunk::media_location(
+  self : MemoryChunk,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "MediaLocation", string_value)
+}
+
+///|
 /// An interleave entry's declared DIMM URI and its reported region size in MiB.
 pub struct MemoryInterleaveSet {
   memory_uri : Field[String]

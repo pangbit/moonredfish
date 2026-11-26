@@ -1747,6 +1747,7 @@ pub struct MemoryChunk {
 pub fn MemoryChunk::interleave_sets(Self) -> Field[Array[Field[MemoryInterleaveSet]]] raise RedfishError
 pub fn MemoryChunk::is_mirror_enabled(Self) -> Field[Bool] raise RedfishError
 pub fn MemoryChunk::is_spare(Self) -> Field[Bool] raise RedfishError
+pub fn MemoryChunk::media_location(Self) -> Field[String] raise RedfishError
 
 pub struct MemoryDomain {
   resource : Resource

@@ -48,6 +48,7 @@
     },
     "/redfish/v1/Systems/host/Domains/B/Chunks/high": {
       "Id": "high",
+      "MediaLocation": "Remote",
       "IsMirrorEnabled": false,
       "MemoryChunkSizeMiB": 4096
     },

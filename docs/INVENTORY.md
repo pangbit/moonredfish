@@ -2297,6 +2297,11 @@ flags reported by an existing chunk. An omitted chunk flag stays `Missing`
 even when the domain supports that capability.
 [Domain and chunk flag comparison](gofish/PUBLIC-EVIDENCE.md#memory-domain-capabilities-and-chunk-flags)
 
+Read `chunk.media_location()` for the location string reported by that chunk.
+It preserves `Local`, `Remote`, `Mixed` and other reported strings verbatim.
+A chunk with DIMM references can still have an unreported media location.
+[Media location comparison](gofish/PUBLIC-EVIDENCE.md#reported-memory-chunk-media-location)
+
 Use `chunk.interleave_sets()` to inspect the saved entries in declaration order.
 Each entry exposes `memory_uri` from `Memory.@odata.id` and `size_mib` from
 that region's `SizeMiB`. Reading the entries requires no client and performs

@@ -181,6 +181,29 @@ test "memory domain capacity distinguishes omission and null" {
 }
 
 ///|
+test "chunk media location preserves the declaration independently of interleave links" {
+  let chunk_uri = "/redfish/v1/Systems/host/Domains/B/Chunks/low"
+  let sets : Json = [
+    { "Memory": { "@odata.id": "/redfish/v1/Systems/host/Memory/1" } },
+  ]
+  for text in ["Local", "Remote", "Mixed", "VendorFuture", " Mixed ", ""] {
+    let chunk = parse_resource(chunk_uri, {
+      "MediaLocation": Json::string(text),
+      "InterleaveSets": sets,
+    }).memory_chunk()
+    assert_eq(chunk.media_location().value(), Some(text))
+  }
+  let omitted = parse_resource(chunk_uri, { "InterleaveSets": sets }).memory_chunk()
+  let unset = parse_resource(chunk_uri, {
+    "MediaLocation": null,
+    "InterleaveSets": sets,
+  }).memory_chunk()
+  assert_true(
+    omitted.media_location() is Missing && unset.media_location() is Null,
+  )
+}
+
+///|
 test "memory chunk capacity preserves explicit zero and null" {
   let path = "/redfish/v1/Systems/host/Domains/B/Chunks/high"
   let zero = parse_resource(path, { "MemoryChunkSizeMiB": 0 }).memory_chunk()
