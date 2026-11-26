@@ -269,6 +269,24 @@ pub fn Resource::volume(self : Resource) -> Volume raise RedfishError {
 }
 
 ///|
+/// Usage type reported by this volume.
+pub fn Volume::volume_usage(self : Volume) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "VolumeUsage", string_value)
+}
+
+///|
+/// Whether this volume reports a boot image capable of booting.
+pub fn Volume::is_boot_capable(self : Volume) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "IsBootCapable", bool_value)
+}
+
+///|
+/// Host-visible LUN reported on the volume in a single-connect configuration.
+pub fn Volume::logical_unit_number(self : Volume) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "LogicalUnitNumber", model_integer)
+}
+
+///|
 /// Interface inventory. MAC addresses and hostname remain private caller data.
 pub struct EthernetInterface {
   resource : Resource

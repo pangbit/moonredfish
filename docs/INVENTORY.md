@@ -778,6 +778,18 @@ or resolved into an effective availability decision.
 不合并或推断实际可用性。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-controller-nvme-ana-observations)
 
+On a saved Volume, `volume_usage()` returns the reported usage text and
+`is_boot_capable()` reports whether the volume contains a bootable image.
+`logical_unit_number()` reads the volume's own host-visible integer LUN.
+Swordfish Volume v1.10.2 defines this property for a single connection without
+a StorageGroup configuration. Each accessor preserves omission and explicit
+null, including the distinction between an omitted LUN and LUN zero.
+Run the built-in synthetic volume example with:
+
+```sh
+moon run examples/hardware --frozen --target native -- --volume-usage-demo
+```
+
 Call `storage.storage_groups(client)` to read the logical units mapped by each
 storage group. Each group has its own resource ID, name and ordered `mapped_volumes`
 rows. A row pairs the reported SCSI `logical_unit_number` with its declared

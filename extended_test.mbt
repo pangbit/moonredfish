@@ -24,6 +24,36 @@ test "drive and volume preserve null zero identifiers and unknown enums" {
 }
 
 ///|
+test "saved volume usage, boot capability and LUN preserve independent reported values" {
+  let path = "/redfish/v1/Storage/demo/Volumes/A"
+  let saved = @moonredfish.parse_resource(path, {
+    "VolumeUsage": "SystemData", "IsBootCapable": false, "LogicalUnitNumber": 0,
+  }).volume()
+  assert_true(saved.volume_usage() is Value("SystemData"))
+  assert_true(saved.is_boot_capable() is Value(false))
+  assert_true(saved.logical_unit_number() is Value(0L))
+  let unknown = @moonredfish.parse_resource(path, { "VolumeUsage": "FutureUsage" }).volume()
+  assert_true(unknown.volume_usage() is Value("FutureUsage"))
+  assert_true(unknown.is_boot_capable() is Missing && unknown.logical_unit_number() is Missing)
+  let body =
+    #|{"IsBootCapable":true,"LogicalUnitNumber":9007199254740993}
+  let partial = @moonredfish.parse_resource(path, @json.parse(body, preserve_number_repr=true)).volume()
+  assert_true(partial.volume_usage() is Missing && partial.is_boot_capable() is Value(true))
+  assert_true(partial.logical_unit_number() is Value(9007199254740993L))
+  let unset = @moonredfish.parse_resource(path, {
+    "VolumeUsage": null, "IsBootCapable": null, "LogicalUnitNumber": null,
+  }).volume()
+  assert_true(unset.volume_usage() is Null && unset.is_boot_capable() is Null)
+  assert_true(unset.logical_unit_number() is Null)
+  let omitted = @moonredfish.parse_resource(path, {
+    "Id": "7", "Name": "Boot volume", "RAIDType": "RAID1",
+    "Links": { "StorageGroups": [{ "@odata.id": "/redfish/v1/Storage/demo/StorageGroups/A" }] },
+  }).volume()
+  assert_true(omitted.volume_usage() is Missing && omitted.is_boot_capable() is Missing)
+  assert_true(omitted.logical_unit_number() is Missing)
+}
+
+///|
 test "network views distinguish false null missing and unknown link state" {
   let raw : Json = {
     "MACAddress": "02:00:00:00:00:01",

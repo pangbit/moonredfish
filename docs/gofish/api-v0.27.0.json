@@ -1623,8 +1623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 8999,
-      "P": 2581
+      "U": 8996,
+      "P": 2584
     }
   },
   "files": [
@@ -13534,8 +13534,8 @@
       {"kind": "field", "name": "Volume.IOStatistics", "signature": "IOStatistics", "line": 447, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Volume.Identifiers", "signature": "[]Identifier", "line": 450, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::identifiers", "evidence": "readonly-256"},
       {"kind": "field", "name": "Volume.InitializeMethod", "signature": "InitializeMethod", "line": 457, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Volume.IsBootCapable", "signature": "bool", "line": 465, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Volume.LogicalUnitNumber", "signature": "*int `json:\",omitempty\"`", "line": 471, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Volume.IsBootCapable", "signature": "bool", "line": 465, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::is_boot_capable", "evidence": "saved-volume-usage"},
+      {"kind": "field", "name": "Volume.LogicalUnitNumber", "signature": "*int `json:\",omitempty\"`", "line": 471, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::logical_unit_number", "evidence": "saved-volume-usage"},
       {"kind": "field", "name": "Volume.LowSpaceWarningThresholdPercents", "signature": "[]*int", "line": 477, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::low_space_warning_threshold_percents", "evidence": "readonly-220"},
       {"kind": "field", "name": "Volume.Manufacturer", "signature": "string", "line": 482, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Volume.MaxBlockSizeBytes", "signature": "*int `json:\",omitempty\"`", "line": 487, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::max_block_size_bytes", "evidence": "readonly-215"},
@@ -13561,7 +13561,7 @@
       {"kind": "field", "name": "Volume.Status", "signature": "Status", "line": 574, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume.status"},
       {"kind": "field", "name": "Volume.StripSizeBytes", "signature": "*int `json:\",omitempty\"`", "line": 580, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::strip_size_bytes", "evidence": "readonly-215"},
       {"kind": "field", "name": "Volume.VolumeType", "signature": "VolumeType", "line": 585, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume.volume_type"},
-      {"kind": "field", "name": "Volume.VolumeUsage", "signature": "VolumeUsageType", "line": 589, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Volume.VolumeUsage", "signature": "VolumeUsageType", "line": 589, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::volume_usage", "evidence": "saved-volume-usage"},
       {"kind": "field", "name": "Volume.WriteCachePolicy", "signature": "WriteCachePolicyType", "line": 594, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::write_cache_policy", "evidence": "readonly-213"},
       {"kind": "field", "name": "Volume.WriteCacheState", "signature": "WriteCacheStateType", "line": 599, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::write_cache_state", "evidence": "readonly-213"},
       {"kind": "field", "name": "Volume.WriteHoleProtectionPolicy", "signature": "WriteHoleProtectionPolicyType", "line": 603, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Volume::write_hole_protection_policy", "evidence": "readonly-213"},

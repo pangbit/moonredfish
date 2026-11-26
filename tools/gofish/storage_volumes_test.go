@@ -117,3 +117,30 @@ func TestVolumeOptimumIOSize(t *testing.T) {
 		}
 	})
 }
+
+func TestSavedVolumeUsage(t *testing.T) {
+	for _, tc := range []struct {
+		body  string
+		usage schemas.VolumeUsageType
+		boot  bool
+		lun   string
+	}{
+		{`{"VolumeUsage":"SystemData","IsBootCapable":false,"LogicalUnitNumber":0}`, "SystemData", false, "0"},
+		{`{"VolumeUsage":"FutureUsage"}`, "FutureUsage", false, ""},
+		{`{"IsBootCapable":true,"LogicalUnitNumber":9007199254740993}`, "", true, "9007199254740993"},
+		{`{"VolumeUsage":null,"IsBootCapable":null,"LogicalUnitNumber":null}`, "", false, ""},
+		{`{"Id":"7","Name":"Boot volume"}`, "", false, ""},
+	} {
+		var volume schemas.Volume
+		if err := json.Unmarshal([]byte(tc.body), &volume); err != nil {
+			t.Fatal(err)
+		}
+		var lun string
+		if volume.LogicalUnitNumber != nil {
+			lun = strconv.Itoa(*volume.LogicalUnitNumber)
+		}
+		if volume.VolumeUsage != tc.usage || volume.IsBootCapable != tc.boot || lun != tc.lun {
+			t.Errorf("got volume usage %q, boot capability %v, LUN %q for %s", volume.VolumeUsage, volume.IsBootCapable, lun, tc.body)
+		}
+	}
+}

@@ -3591,6 +3591,8 @@ pub async fn Volume::drives(Self, Client) -> TypedCollection[Drive]
 pub fn Volume::encrypted(Self) -> Field[Bool] raise RedfishError
 pub fn Volume::encryption_types(Self) -> Field[Array[String]] raise RedfishError
 pub fn Volume::identifiers(Self) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError
+pub fn Volume::is_boot_capable(Self) -> Field[Bool] raise RedfishError
+pub fn Volume::logical_unit_number(Self) -> Field[Int64] raise RedfishError
 pub fn Volume::low_space_warning_threshold_percents(Self) -> Field[Array[Field[Int64]]] raise RedfishError
 pub fn Volume::max_block_size_bytes(Self) -> Field[Int64] raise RedfishError
 pub async fn Volume::metrics(Self, Client) -> Field[VolumeMetrics]
@@ -3611,6 +3613,7 @@ pub fn Volume::replication_enabled(Self) -> Field[Bool] raise RedfishError
 pub fn Volume::storage_group_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Volume::storage_groups(Self, Client) -> TypedCollection[StorageGroup]
 pub fn Volume::strip_size_bytes(Self) -> Field[Int64] raise RedfishError
+pub fn Volume::volume_usage(Self) -> Field[String] raise RedfishError
 pub fn Volume::write_cache_policy(Self) -> Field[String] raise RedfishError
 pub fn Volume::write_cache_state(Self) -> Field[String] raise RedfishError
 pub fn Volume::write_hole_protection_policy(Self) -> Field[String] raise RedfishError
