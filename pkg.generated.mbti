@@ -1732,6 +1732,7 @@ pub struct Memory {
 pub async fn Memory::assembly(Self, Client) -> Field[Assembly]
 pub async fn Memory::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub fn Memory::location(Self) -> Field[ComponentLocation] raise RedfishError
+pub fn Memory::memory_location(Self) -> Field[MemoryLocation] raise RedfishError
 pub async fn Memory::metrics(Self, Client) -> Field[MemoryMetrics]
 pub fn Memory::processor_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Memory::processors(Self, Client) -> TypedCollection[Processor]
@@ -1751,6 +1752,13 @@ pub async fn MemoryDomain::memory_chunks(Self, Client) -> TypedCollection[Memory
 pub struct MemoryInterleaveSet {
   memory_uri : Field[String]
   size_mib : Field[Int64]
+}
+
+pub struct MemoryLocation {
+  socket : Field[Int64]
+  memory_controller : Field[Int64]
+  channel : Field[Int64]
+  slot : Field[Int64]
 }
 
 pub struct MemoryMetrics {

@@ -415,6 +415,11 @@ locator or socket designation. A DIMM can report a topology slot under
 即使有内存条定位器、拓扑槽号或处理器插座，维修位置仍可能缺失。
 [合成清单与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-dimm-and-processor-locations)
 
+Call `dimm.memory_location()` for the socket, memory controller, channel and slot
+numbers declared in `MemoryLocation`. Each is a separate optional integer.
+Controller 0 is a reported coordinate. A DIMM with only a service label has no
+reported coordinates. [DIMM coordinate comparison](gofish/PUBLIC-EVIDENCE.md#dimm-connection-coordinates)
+
 Use `supply.location()` or `fan.location()` to read a service label
 (`Location.PartLocation.ServiceLabel`) and its `PartLocationContext` from the
 component itself. This works for standalone resources and legacy members of

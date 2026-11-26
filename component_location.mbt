@@ -40,6 +40,28 @@ pub fn Memory::location(
 }
 
 ///|
+/// Numeric connection coordinates reported by an individual DIMM.
+pub struct MemoryLocation {
+  socket : Field[Int64]
+  memory_controller : Field[Int64]
+  channel : Field[Int64]
+  slot : Field[Int64]
+}
+
+///|
+/// Decodes MemoryLocation from this DIMM's saved resource.
+pub fn Memory::memory_location(
+  self : Memory,
+) -> Field[MemoryLocation] raise RedfishError {
+  read_field(self.resource.json, "MemoryLocation", value => {
+    socket: read_field(value, "Socket", model_integer),
+    memory_controller: read_field(value, "MemoryController", model_integer),
+    channel: read_field(value, "Channel", model_integer),
+    slot: read_field(value, "Slot", model_integer),
+  })
+}
+
+///|
 /// Reads the processor's own service location.
 pub fn Processor::location(
   self : Processor,

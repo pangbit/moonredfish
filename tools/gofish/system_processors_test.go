@@ -159,6 +159,38 @@ func savedComputeFixture(t *testing.T, name string) *driveVolumeFixture {
 	return f
 }
 
+func TestDIMMMemoryLocation(t *testing.T) {
+	const memory = "/redfish/v1/Systems/node-4/Memory/"
+	f := savedComputeFixture(t, "dimm-processors")
+	b, err := schemas.GetMemory(f, memory+"B")
+	if err != nil {
+		t.Fatal(err)
+	}
+	loc := b.MemoryLocation
+	if loc.Socket == nil || *loc.Socket != 7 || loc.MemoryController == nil || *loc.MemoryController != 0 ||
+		loc.Channel == nil || *loc.Channel != 2 || loc.Slot == nil || *loc.Slot != 3 {
+		t.Fatal("expected socket 7, controller 0, channel 2 and slot 3")
+	}
+	a, err := schemas.GetMemory(f, memory+"A")
+	if err != nil {
+		t.Fatal(err)
+	}
+	loc = a.MemoryLocation
+	if loc.Socket == nil || *loc.Socket != 7 || loc.Slot == nil || *loc.Slot != 1 ||
+		loc.MemoryController != nil || loc.Channel != nil || a.Location.PartLocation.ServiceLabel != "Controller 4 Channel 9" {
+		t.Fatal("unexpected coordinates on the labelled DIMM")
+	}
+	if !slices.Equal(f.calls, []string{memory + "B", memory + "A"}) {
+		t.Fatalf("unexpected inventory requests: %v", f.calls)
+	}
+
+	// The pinned decoder also accepts numeric text for Channel.
+	var quoted schemas.MemoryLocation
+	if err := json.Unmarshal([]byte(`{"Channel":"2"}`), &quoted); err != nil || quoted.Channel == nil || *quoted.Channel != 2 {
+		t.Fatalf("expected quoted channel 2, got %v (%v)", quoted.Channel, err)
+	}
+}
+
 func TestDIMMProcessors(t *testing.T) {
 	const node = "/redfish/v1/Systems/node-4"
 	const cpu = node + "/Processors/"

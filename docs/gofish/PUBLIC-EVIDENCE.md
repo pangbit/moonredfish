@@ -783,6 +783,23 @@ moon test system_processors_wbtest.mbt --frozen --target native --deny-warn
 (cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^Test(DIMM|NetworkAdapter)Processors$' .)
 ```
 
+## DIMM connection coordinates
+
+In the [saved inventory](../../tools/fixtures/dimm-processors.json), DIMM B reports
+socket 7, memory controller 0, channel 2 and slot 3. DIMM A reports socket 7 and
+slot 1, omits the controller and sets the channel to null. Its service label
+mentions controller 4 and channel 9. Those numbers stay in the label.
+
+GoFish v0.27.0 returns nil for both the absent controller and null channel.
+MoonRedfish retains `Missing` and `Null` separately. The pinned GoFish decoder
+also accepts a quoted channel number. The MoonRedfish accessor requires a
+JSON integer. [GoFish MemoryLocation](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/memory.go#L989-L1023)
+
+```sh
+moon test memory_measurements_test.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestDIMMMemoryLocation$' .)
+```
+
 ## Reported DIMM and processor locations
 
 The [system inventory fixture](../../system_processors_wbtest.mbt) walks one tagged

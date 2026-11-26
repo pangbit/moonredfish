@@ -25,7 +25,7 @@
       "Members": [{ "@odata.id": "/redfish/v1/Systems/node-4/Memory/B" }, { "@odata.id": "/redfish/v1/Systems/node-4/Memory/A" }]
     },
     "/redfish/v1/Systems/node-4/Memory/B": {
-      "Id": "B", "DeviceLocator": "DIMM B1", "MemoryLocation": { "Socket": 7, "Slot": 3 },
+      "Id": "B", "DeviceLocator": "DIMM B1", "MemoryLocation": { "Socket": 7, "MemoryController": 0, "Channel": 2, "Slot": 3 },
       "Links": { "Processors": [
         { "@odata.id": "/redfish/v1/Systems/node-4/Processors/2" },
         { "@odata.id": "/redfish/v1/Systems/node-4/Processors/5" },
@@ -33,7 +33,8 @@
       ] }
     },
     "/redfish/v1/Systems/node-4/Memory/A": {
-      "Id": "A", "DeviceLocator": "DIMM A1", "MemoryLocation": { "Socket": 7, "Slot": 1 }
+      "Id": "A", "DeviceLocator": "DIMM A1", "MemoryLocation": { "Socket": 7, "Channel": null, "Slot": 1 },
+      "Location": { "PartLocation": { "ServiceLabel": "Controller 4 Channel 9" } }
     },
     "/redfish/v1/Systems/node-4/Processors": {
       "Members": [

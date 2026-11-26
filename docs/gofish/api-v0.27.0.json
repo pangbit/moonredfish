@@ -1458,6 +1458,11 @@
       "summary": "PUBLIC-EVIDENCE.md#saved-memory-chunk-interleave-entries",
       "review": "../INVENTORY.md",
       "scope": "Saved chunk interleave entries with declared DIMM references and reported region sizes"
+    },
+    "readonly-288": {
+      "summary": "PUBLIC-EVIDENCE.md#dimm-connection-coordinates",
+      "review": "../INVENTORY.md",
+      "scope": "Integer connection coordinates reported by an individual DIMM"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1483,8 +1488,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9349,
-      "P": 2231
+      "U": 9343,
+      "P": 2237
     }
   },
   "files": [
@@ -7623,7 +7628,7 @@
       {"kind": "field", "name": "Memory.MaxTDPMilliWatts", "signature": "[]int", "line": 352, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Memory.Measurements", "signature": "[]MeasurementBlock", "line": 360, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Memory.MemoryDeviceType", "signature": "MemoryDeviceType", "line": 362, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Memory.memory_device_type"},
-      {"kind": "field", "name": "Memory.MemoryLocation", "signature": "MemoryLocation", "line": 365, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Memory.MemoryLocation", "signature": "MemoryLocation", "line": 365, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Memory::memory_location", "evidence": "readonly-288"},
       {"kind": "field", "name": "Memory.MemoryMedia", "signature": "[]MemoryMedia", "line": 367, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Memory.MemorySubsystemControllerManufacturerID", "signature": "string", "line": 373, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Memory.MemorySubsystemControllerProductID", "signature": "string", "line": 379, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -7674,11 +7679,11 @@
       {"kind": "type", "name": "MemoryDeviceType", "signature": "string", "line": 68, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "MemoryHealthData", "signature": "struct", "line": 977, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MemoryHealthData.PredictedMediaLifeLeftPercent", "signature": "*float64 `json:\",omitempty\"`", "line": 986, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "MemoryLocation", "signature": "struct", "line": 991, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MemoryLocation.Channel", "signature": "*int `json:\",omitempty\"`", "line": 994, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MemoryLocation.MemoryController", "signature": "*int `json:\",omitempty\"`", "line": 997, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MemoryLocation.Slot", "signature": "*int `json:\",omitempty\"`", "line": 999, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MemoryLocation.Socket", "signature": "*int `json:\",omitempty\"`", "line": 1002, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "MemoryLocation", "signature": "struct", "line": 991, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MemoryLocation", "evidence": "readonly-288"},
+      {"kind": "field", "name": "MemoryLocation.Channel", "signature": "*int `json:\",omitempty\"`", "line": 994, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MemoryLocation.channel", "evidence": "readonly-288"},
+      {"kind": "field", "name": "MemoryLocation.MemoryController", "signature": "*int `json:\",omitempty\"`", "line": 997, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MemoryLocation.memory_controller", "evidence": "readonly-288"},
+      {"kind": "field", "name": "MemoryLocation.Slot", "signature": "*int `json:\",omitempty\"`", "line": 999, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MemoryLocation.slot", "evidence": "readonly-288"},
+      {"kind": "field", "name": "MemoryLocation.Socket", "signature": "*int `json:\",omitempty\"`", "line": 1002, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MemoryLocation.socket", "evidence": "readonly-288"},
       {"kind": "type", "name": "MemoryMedia", "signature": "string", "line": 155, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "MemoryType", "signature": "string", "line": 168, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "const", "name": "MiniRDIMMBaseModuleType", "signature": "BaseModuleType = \"Mini_RDIMM\"", "line": 26, "state": "U", "acceptance": "A-API,A-DATA"},
