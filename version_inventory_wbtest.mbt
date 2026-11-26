@@ -137,6 +137,52 @@ async test "unreported inventory links make no requests and an advertised empty 
 }
 
 ///|
+async test "reading version associations preserves duplicate links and makes no implicit reads" {
+  let item = "/redfish/v1/UpdateService/FirmwareInventory/A"
+  let drive = "/redfish/v1/Drives/B"
+  let missing = "/redfish/v1/Drives/unreported"
+  let port = "/redfish/v1/Fabrics/io/Switches/S1/Ports/2"
+  let link = fn(uri : String) -> Json { { "@odata.id": Json::string(uri) } }
+  let resources : Map[String, Json] = Map([
+    (
+      drive,
+      { "Id": "B", "Links": { "Volumes": [link("/redfish/v1/Storage/extra")] } },
+    ),
+    (port, { "Id": "2" }),
+  ])
+  let base = Client::from_inventory(resources)
+  let reads = []
+  let client = {
+    ..base,
+    resource_get: (c, uri, headers, budget) => {
+      reads.push(uri)
+      (base.resource_get)(c, uri, headers, budget)
+    },
+  }
+  for
+    body in ([{}, { "RelatedItem": null }, { "RelatedItem": [] }] : Array[Json]) {
+    let found = parse_resource(item, body)
+      .software_inventory()
+      .related_item(client)
+    assert_true(found.items is Null && found.failures.is_empty())
+  }
+  assert_true(reads.is_empty())
+  let image = parse_resource(item, {
+    "RelatedItem": [link(drive), link(missing), link(port), link(drive)],
+  }).software_inventory()
+  let found = image.related_item(client)
+  guard found.items is Value(items) else {
+    fail("expected readable components")
+  }
+  assert_eq(items.map(r => r.uri), [drive, port, drive])
+  assert_true(
+    found.failures.length() == 1 &&
+    found.failures.get(missing) is Some(HttpStatus(404)),
+  )
+  assert_eq(reads, [drive, missing, port, drive])
+}
+
+///|
 test "version associations preserve absent null and reported link order" {
   let path = "/redfish/v1/UpdateService/FirmwareInventory/B"
   assert_true(

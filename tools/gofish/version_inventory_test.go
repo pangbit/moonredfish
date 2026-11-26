@@ -1,14 +1,66 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
+	"os"
+	"slices"
 	"testing"
 
 	"github.com/stmcginnis/gofish"
 	"github.com/stmcginnis/gofish/schemas"
 )
+
+func TestFirmwareRelatedItems(t *testing.T) {
+	const items = "/redfish/v1/UpdateService/FirmwareInventory/"
+	const nic = "/redfish/v1/Chassis/rack/NetworkAdapters/B"
+	const missing = "/redfish/v1/Chassis/rack/NetworkAdapters/unreported"
+	const manager = "/redfish/v1/Managers/standby"
+	data, err := os.ReadFile("../fixtures/firmware-related-items.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var archive struct{ Resources map[string]json.RawMessage }
+	if err := json.Unmarshal(data, &archive); err != nil {
+		t.Fatal(err)
+	}
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
+	for uri, body := range archive.Resources {
+		f.routes[uri] = driveVolumeReply(http.StatusOK, string(body))
+	}
+	f.routes[missing] = driveVolumeReply(http.StatusNotFound, `{}`)
+	a, err := schemas.GetSoftwareInventory(f, items+"A")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := schemas.GetSoftwareInventory(f, items+"B")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.Name != "Platform firmware" || a.Version != "2.8" || b.Name != a.Name || b.Version != a.Version {
+		t.Fatal("expected identical firmware names and versions")
+	}
+	targets, err := a.RelatedItem()
+	var partial *schemas.CollectionError
+	if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[missing]) != http.StatusNotFound {
+		t.Fatalf("expected a single missing target: %v", err)
+	}
+	if len(targets) != 2 || targets[0].ODataID != nic || targets[1].ODataID != manager {
+		t.Fatal("expected the declared adapter and manager in order")
+	}
+	none, err := b.RelatedItem()
+	if err != nil || none != nil {
+		t.Fatalf("unexpected inferred targets: %v, %v", none, err)
+	}
+	want := []string{items + "A", items + "B", nic, missing, manager}
+	slices.Sort(want)
+	slices.Sort(f.calls)
+	if !slices.Equal(f.calls, want) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
 
 func TestUpdateServiceVersionInventory(t *testing.T) {
 	const service = "/redfish/v1/UpdateService"

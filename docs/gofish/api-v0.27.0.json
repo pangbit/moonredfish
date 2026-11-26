@@ -1383,6 +1383,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-sensor-and-manager-locations",
       "review": "../INVENTORY.md",
       "scope": "Reported Sensor and Manager service labels and part location contexts, independent of linked resources"
+    },
+    "readonly-273": {
+      "summary": "PUBLIC-EVIDENCE.md#firmware-relateditem-targets",
+      "review": "../INVENTORY.md",
+      "scope": "One-hop SoftwareInventory.RelatedItem resource reads with ordered successes and failures by URI"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1408,8 +1413,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9387,
-      "P": 2193
+      "U": 9386,
+      "P": 2194
     }
   },
   "files": [
@@ -11510,7 +11515,7 @@
     {"path": "schemas/softwareinventory.go", "package": "schemas", "sha256": "b97b6a7b04790788f43487c690902f278c2f67c265d3b9fd05657b646a023a5a", "schema": "http://redfish.dmtf.org/schemas/v1/SoftwareInventory.v1_13_0.json", "release": "2025.3", "phase": "P2", "track": "Redfish", "state": "P", "symbols": [
       {"kind": "method", "name": "*SoftwareInventory.Activate", "signature": "func(targets []Entity) (*TaskMonitorInfo, error)", "line": 236, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*SoftwareInventory.ActiveTargets", "signature": "func() ([]*Entity, error)", "line": 246, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*SoftwareInventory.RelatedItem", "signature": "func() ([]*Entity, error)", "line": 256, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*SoftwareInventory.RelatedItem", "signature": "func() ([]*Entity, error)", "line": 256, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "SoftwareInventory::related_item", "evidence": "readonly-273"},
       {"kind": "method", "name": "*SoftwareInventory.StagedTargets", "signature": "func() ([]*Entity, error)", "line": 251, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*SoftwareInventory.UnmarshalJSON", "signature": "func(b []byte) error", "line": 175, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "SoftwareInventory selected-field decoding"},
       {"kind": "method", "name": "*SoftwareInventory.Update", "signature": "func() error", "line": 211, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

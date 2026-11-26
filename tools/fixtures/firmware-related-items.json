@@ -1,0 +1,46 @@
+{
+  "service": "synthetic-firmware-associations",
+  "resources": {
+    "/redfish/v1/": {
+      "UpdateService": { "@odata.id": "/redfish/v1/UpdateService" }
+    },
+    "/redfish/v1/UpdateService": {
+      "FirmwareInventory": { "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory" }
+    },
+    "/redfish/v1/UpdateService/FirmwareInventory": {
+      "Members": [
+        { "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/A" },
+        { "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/B" }
+      ]
+    },
+    "/redfish/v1/UpdateService/FirmwareInventory/A": {
+      "Id": "A",
+      "Name": "Platform firmware",
+      "Version": "2.8",
+      "RelatedItem": [
+        { "@odata.id": "/redfish/v1/Chassis/rack/NetworkAdapters/B" },
+        { "@odata.id": "/redfish/v1/Chassis/rack/NetworkAdapters/unreported" },
+        { "@odata.id": "/redfish/v1/Managers/standby" }
+      ]
+    },
+    "/redfish/v1/UpdateService/FirmwareInventory/B": {
+      "Id": "B",
+      "Name": "Platform firmware",
+      "Version": "2.8"
+    },
+    "/redfish/v1/Chassis/rack/NetworkAdapters/B": {
+      "@odata.id": "/redfish/v1/Chassis/rack/NetworkAdapters/B",
+      "Id": "B",
+      "Name": "Fabric adapter",
+      "Ports": { "@odata.id": "/redfish/v1/Chassis/rack/NetworkAdapters/B/Ports" }
+    },
+    "/redfish/v1/Managers/standby": {
+      "@odata.id": "/redfish/v1/Managers/standby",
+      "Id": "standby",
+      "Name": "Standby manager"
+    },
+    "/redfish/v1/Chassis/rack/NetworkAdapters/B/Ports": {
+      "Members": []
+    }
+  }
+}

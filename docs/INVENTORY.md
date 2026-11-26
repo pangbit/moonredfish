@@ -3206,11 +3206,18 @@ The existing `client.firmware_inventory(update)` raises the first member error.
 Each item exposes `version` and `status`. Its `related_item_links()` returns the declared
 resource paths in order without fetching them. It preserves missing, null and empty
 lists and uses the SDK's origin-relative URI rules, which exclude fragments.
+Call `item.related_item(client)` to read those paths one hop as generic
+`Resource` values. Inspect `items` for readable targets in declaration order
+and `failures` for the failed URIs. An omitted, null or empty declaration makes
+no requests and returns `items = Null` with an empty failure map. Use
+`related_item_links()` when you need to distinguish those three input states.
 Run `moon run examples/version_inventory --frozen --target native` for an offline report.
 
 从服务根读取已声明的 UpdateService，再选择固件或软件集合。两个部分读取入口独立分页；
 成员 404 按其 URI 记录，其余条目按声明顺序保留。可直接显示版本、状态及关联资源路径。
 关联链接沿用 SDK 的路径校验，显示时不读取目标。原严格固件入口仍在成员出错时抛错。
+`item.related_item(client)` 可读取条目明确声明的部件。成功目标保留声明顺序，失败按 URI 单独记录；
+固件同名同版本也不会共享关联。[合成归档与固定 GoFish 对照](gofish/PUBLIC-EVIDENCE.md#firmware-relateditem-targets)
 
 ## Ethernet configuration reads (Unreleased) / 以太网配置读取（未发布）
 

@@ -377,6 +377,16 @@ pub fn SoftwareInventory::related_item_links(
 }
 
 ///|
+/// Reads each declared RelatedItem as a generic resource, retaining failures by URI.
+pub async fn SoftwareInventory::related_item(
+  self : SoftwareInventory,
+  client : Client,
+) -> TypedCollection[Resource] {
+  let paths = self.related_item_links().value().unwrap_or([])
+  client.get_objects(paths, resource => resource)
+}
+
+///|
 pub fn Resource::software_inventory(
   self : Resource,
 ) -> SoftwareInventory raise RedfishError {

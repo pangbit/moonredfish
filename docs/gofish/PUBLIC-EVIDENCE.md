@@ -539,7 +539,7 @@ and 1.4 in service order, with a separate 404 for the unavailable member. The
 [pinned GoFish reader](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/updateservice.go)
 and MoonRedfish agree on those records, their reported states and the failed URI.
 GoFish's `RelatedItem()` resolves the controller in the fixture. MoonRedfish displays
-the declared resource URI directly. Its test checks the exact reads.
+the declared resource URI directly. Its optional SDK target reader is exercised below.
 
 固件和软件集合分别测试了分页、版本、状态和逐 URI 报错。MoonRedfish 从已读条目
 显示声明的关联 URI，原严格固件入口仍在成员返回 404 时抛错。
@@ -548,6 +548,25 @@ the declared resource URI directly. Its test checks the exact reads.
 moon test version_inventory_wbtest.mbt --frozen --target native --deny-warn
 moon run examples/version_inventory --frozen --target native
 (cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestUpdateServiceVersionInventory$' .)
+```
+
+## Firmware RelatedItem targets
+
+In the [synthetic archive](../../tools/fixtures/firmware-related-items.json),
+two firmware entries have the same name and version. Entry A declares a network
+adapter, an unavailable adapter and a manager. GoFish v0.27.0 and MoonRedfish
+return the readable adapter and manager in order and identify the missing URI
+as a 404. Entry B has no `RelatedItem` and returns no targets. The adapter's
+own Ports link is present in the archive and receives no request.
+
+The [MoonBit test](../../version_inventory_wbtest.mbt) also checks repeated URIs
+and zero requests for absent, null or empty declarations. The
+[fixed GoFish test](../../tools/gofish/version_inventory_test.go) checks the
+set of reads independently of request scheduling.
+
+```sh
+moon test version_inventory_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestFirmwareRelatedItems$' .)
 ```
 
 ## Modern chassis power supply inventory
