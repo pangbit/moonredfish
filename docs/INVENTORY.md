@@ -958,6 +958,13 @@ Missing, null and zero remain distinct; source URIs are metadata only.
 
 `circuit.polyphase_current_amps()` reads current by conductor and `circuit.polyphase_voltage_volts()` reads voltage by conductor pair. The same six pairs are available through `circuit.polyphase_power_watts()` and `circuit.polyphase_energy_kwh()`. Each power excerpt exposes `sensor.reading` in W and independently reported `apparent_va` in VA. Each energy excerpt exposes `sensor.reading` for the current accumulation period and `lifetime_kwh` for the sensor lifetime. `circuit.total_power_excerpt()` and `circuit.total_energy_excerpt()` read the same details from the separately reported circuit totals. `circuit.measurements()` still exposes the six scalar readings. The example reads only the selected Circuit and displays its saved sensor URIs.
 
+The selected circuit's `user_label()` returns its user-assigned label, `critical_circuit()`
+returns its reported critical designation, and `electrical_source_name()` returns the name
+assigned to its upstream supply. The archive example displays the two names as text. An
+empty name or a false designation remains distinct from a missing property or an explicit null.
+
+所选电路的用户标签、关键电路标志和上游电源名称分别读取。归档示例仅展示名称，不访问或打印上游管理地址。
+
 For a saved circuit, `phase_wiring_type()`, `voltage_type()` and `plug_type()` return the three
 reported designations. The archive example lists them alongside `nominal_voltage`. For example,
 the record declares `AC` and nominal `AC400V`, and reports 397.25 V between Line1 and Line2.

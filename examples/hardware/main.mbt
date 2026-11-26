@@ -338,6 +338,9 @@ async fn offline_circuit_phases(path : String, uri : String) -> Unit {
   println("voltage type=\{quoted_field_text(circuit.voltage_type())}")
   println("plug type=\{quoted_field_text(circuit.plug_type())}")
   println("nominal voltage=\{quoted_field_text(circuit.nominal_voltage)}")
+  println("user label=\{quoted_field_text(circuit.user_label())}")
+  println("critical circuit=\{field_text(circuit.critical_circuit())}")
+  println("electrical source name=\{quoted_field_text(circuit.electrical_source_name())}")
 }
 
 ///|

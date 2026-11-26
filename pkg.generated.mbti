@@ -714,8 +714,10 @@ pub struct Circuit {
   rated_current_amps : Field[Double]
   status : Field[Health]
 }
+pub fn Circuit::critical_circuit(Self) -> Field[Bool] raise RedfishError
 pub fn Circuit::electrical_consumer_names(Self) -> Field[Array[Field[String]]] raise RedfishError
 pub fn Circuit::electrical_context(Self) -> Field[String] raise RedfishError
+pub fn Circuit::electrical_source_name(Self) -> Field[String] raise RedfishError
 pub fn Circuit::measurements(Self) -> CircuitMeasurements raise RedfishError
 pub fn Circuit::outlet_links(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Circuit::outlets(Self, Client) -> TypedCollection[Outlet]
@@ -729,6 +731,7 @@ pub fn Circuit::total_energy_excerpt(Self) -> Field[SensorEnergykWhExcerpt] rais
 pub fn Circuit::total_power_excerpt(Self) -> Field[SensorPowerExcerpt] raise RedfishError
 pub fn Circuit::unbalanced_current_percent(Self) -> Field[SensorReading] raise RedfishError
 pub fn Circuit::unbalanced_voltage_percent(Self) -> Field[SensorReading] raise RedfishError
+pub fn Circuit::user_label(Self) -> Field[String] raise RedfishError
 pub fn Circuit::voltage_type(Self) -> Field[String] raise RedfishError
 
 pub struct CircuitMeasurements {

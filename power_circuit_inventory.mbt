@@ -24,6 +24,24 @@ pub fn Resource::circuit(self : Resource) -> Circuit raise RedfishError {
 }
 
 ///|
+/// User-assigned label reported by this circuit.
+pub fn Circuit::user_label(self : Circuit) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "UserLabel", string_value)
+}
+
+///|
+/// Whether the circuit is designated critical in its saved record.
+pub fn Circuit::critical_circuit(self : Circuit) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "CriticalCircuit", bool_value)
+}
+
+///|
+/// Reported name of the upstream electrical source.
+pub fn Circuit::electrical_source_name(self : Circuit) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "ElectricalSourceName", string_value)
+}
+
+///|
 /// Reported phase and conductor configuration.
 pub fn Circuit::phase_wiring_type(self : Circuit) -> Field[String] raise RedfishError {
   read_field(self.resource.json, "PhaseWiringType", string_value)

@@ -9,6 +9,8 @@ async test "circuit measurements are local and remain distinct from nominal or r
         {
           "Id": "B",
           "CircuitType": "Mains",
+          "UserLabel": "Demo B", "CriticalCircuit": true, "ElectricalSourceName": "Demo/Feed 2",
+          "ElectricalSourceManagerURI": "urn:example:demo-manager",
           "NominalVoltage": "AC200To240V",
           "NominalFrequencyHz": 50,
           "RatedCurrentAmps": 16.25,
@@ -49,6 +51,8 @@ async test "circuit measurements are local and remain distinct from nominal or r
     measurements.energy_kwh is Value(energy) else {
     fail("expected the independently supplied measured excerpts")
   }
+  assert_true(circuit.user_label() is Value("Demo B") && circuit.critical_circuit() is Value(true))
+  assert_true(circuit.electrical_source_name() is Value("Demo/Feed 2"))
   assert_eq(circuit.nominal_voltage.value(), Some("AC200To240V"))
   assert_true(circuit.phase_wiring_type() is Missing)
   assert_true(circuit.voltage_type() is Missing)
@@ -95,6 +99,32 @@ test "circuit and outlet retain the availability and order of electrical consume
       }
     }
   }
+}
+
+///|
+test "saved circuit labels and critical designation preserve reported and unavailable values" {
+  let path = "/redfish/v1/PowerEquipment/RackPDUs/R1/Mains/A"
+  let unassigned = parse_resource(path, {
+    "UserLabel": "", "CriticalCircuit": false, "ElectricalSourceName": "",
+  }).circuit()
+  assert_true(unassigned.user_label() is Value(""))
+  assert_true(unassigned.critical_circuit() is Value(false))
+  assert_true(unassigned.electrical_source_name() is Value(""))
+
+  let missing = parse_resource(path, {
+    "Name": "Demo circuit", "ElectricalSourceManagerURI": "urn:example:demo-manager",
+    "ElectricalConsumerNames": ["Demo load"],
+  }).circuit()
+  assert_true(missing.user_label() is Missing)
+  assert_true(missing.critical_circuit() is Missing)
+  assert_true(missing.electrical_source_name() is Missing)
+
+  let unavailable = parse_resource(path, {
+    "UserLabel": null, "CriticalCircuit": null, "ElectricalSourceName": null,
+  }).circuit()
+  assert_true(unavailable.user_label() is Null)
+  assert_true(unavailable.critical_circuit() is Null)
+  assert_true(unavailable.electrical_source_name() is Null)
 }
 
 ///|
