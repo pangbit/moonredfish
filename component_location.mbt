@@ -78,6 +78,14 @@ pub fn Processor::location(
 }
 
 ///|
+/// Reads the service label and location context declared by this facility.
+pub fn Facility::location(
+  self : Facility,
+) -> Field[ComponentLocation] raise RedfishError {
+  read_field(self.resource.json, "Location", parse_component_location)
+}
+
+///|
 /// Reads the service location reported by this chassis.
 pub fn ChassisInfo::location(
   self : ChassisInfo,

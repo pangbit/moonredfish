@@ -60,6 +60,27 @@ func TestDeclaredFacilityCollectionSummary(t *testing.T) {
 	}
 }
 
+func TestSavedFacilityLocation(t *testing.T) {
+	const base = "/redfish/v1/Facilities/"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	for _, tc := range []struct{ id, label, context string }{
+		{"floor-demo", "FLOOR-02", "Demo wing B"},
+		{"room-demo", "", ""},
+		{"annex-demo", "", ""},
+	} {
+		facility, err := schemas.GetFacility(f, base+tc.id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if facility.Location.PartLocation.ServiceLabel != tc.label || facility.Location.PartLocationContext != tc.context {
+			t.Errorf("unexpected saved location for %s", tc.id)
+		}
+	}
+	if !slices.Equal(f.calls, []string{base + "floor-demo", base + "room-demo", base + "annex-demo"}) {
+		t.Fatalf("unexpected facility reads: %v", f.calls)
+	}
+}
+
 func TestMissingServiceFacilitiesDoesNotFallback(t *testing.T) {
 	const catalog = "/redfish/v1/Facilities/known"
 	const room = catalog + "/room"

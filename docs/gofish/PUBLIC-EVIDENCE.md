@@ -2970,9 +2970,15 @@ and explicit null. The pinned [direct and collection reads](https://github.com/s
 pair with reads of already known URIs. Neither the fixture nor the example
 opens equipment, environment metrics, or power domains as part of the summary.
 
+[Facility v1.4.2](https://redfish.dmtf.org/schemas/v1/Facility.v1_4_2.json) uses the common
+Redfish `Location` object. The saved floor reports service label `FLOOR-02` and context
+`Demo wing B`. The room omits its location even though the linked floor, chassis and rack PDU
+each report one. The annex reports null. GoFish's value struct yields empty strings in both
+unavailable cases. MoonRedfish preserves the outer field state and the two selected subfields.
+
 ```sh
 moon test facility_inventory_wbtest.mbt --frozen --target native --deny-warn
-go -C tools/gofish test -mod=readonly -count=1 -run '^Test(DeclaredFacilityCollectionSummary|MissingServiceFacilitiesDoesNotFallback)$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(DeclaredFacilityCollectionSummary|MissingServiceFacilitiesDoesNotFallback|SavedFacilityLocation)$' .
 python3 tools/test_packaged_inventory.py
 ```
 

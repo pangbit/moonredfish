@@ -1,6 +1,30 @@
 {
   "service": "synthetic-power-and-cooling",
   "resources": {
+    "/redfish/v1/Facilities/floor-demo": {
+      "@odata.type": "#Facility.v1_4_2.Facility",
+      "@odata.id": "/redfish/v1/Facilities/floor-demo",
+      "Id": "floor-demo", "Name": "Synthetic floor", "FacilityType": "Floor",
+      "Location": {
+        "PartLocation": { "ServiceLabel": "FLOOR-02" },
+        "PartLocationContext": "Demo wing B"
+      }
+    },
+    "/redfish/v1/Facilities/room-demo": {
+      "@odata.type": "#Facility.v1_4_2.Facility",
+      "@odata.id": "/redfish/v1/Facilities/room-demo",
+      "Id": "room-demo", "Name": "Synthetic room", "FacilityType": "Room",
+      "Links": {
+        "ContainedByFacility": { "@odata.id": "/redfish/v1/Facilities/floor-demo" },
+        "ContainsChassis": [{ "@odata.id": "/redfish/v1/Chassis/rack" }],
+        "RackPDUs": [{ "@odata.id": "/redfish/v1/PowerEquipment/RackPDUs/R1" }]
+      }
+    },
+    "/redfish/v1/Facilities/annex-demo": {
+      "@odata.type": "#Facility.v1_4_2.Facility",
+      "@odata.id": "/redfish/v1/Facilities/annex-demo",
+      "Id": "annex-demo", "Name": "Synthetic annex", "FacilityType": "Building", "Location": null
+    },
     "/redfish/v1/PowerEquipment/RackPDUs/R1": {
       "@odata.type": "#PowerDistribution.v1_6_0.PowerDistribution",
       "@odata.id": "/redfish/v1/PowerEquipment/RackPDUs/R1",

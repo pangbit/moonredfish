@@ -867,7 +867,7 @@
     "readonly-169": {
       "summary": "PUBLIC-EVIDENCE.md#declared-facility-collection-summary",
       "review": "../INVENTORY.md",
-      "scope": "Selected facility type and status, declared collection pagination and direct reads; no contained equipment or location traversal"
+      "scope": "Reported facility type, status, service label and part location context, with declared collection pagination and direct reads."
     },
     "readonly-170": {
       "summary": "PUBLIC-EVIDENCE.md#facility-and-chassis-placement",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9174,
-      "P": 2406
+      "U": 9173,
+      "P": 2407
     }
   },
   "files": [
@@ -6008,7 +6008,7 @@
       {"kind": "type", "name": "Facility", "signature": "struct", "line": 29, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Facility selected identity, type and status", "evidence": "readonly-169"},
       {"kind": "embed", "name": "Facility.Entity", "signature": "Entity", "line": 30, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "Facility.FacilityType", "signature": "FacilityType", "line": 46, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Facility.facility_type", "evidence": "readonly-169"},
-      {"kind": "field", "name": "Facility.Location", "signature": "Location", "line": 48, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Facility.Location", "signature": "Location", "line": 48, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Facility::location (service_label, part_location_context)", "evidence": "readonly-169"},
       {"kind": "field", "name": "Facility.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 50, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Facility.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 52, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Facility.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 56, "state": "U", "acceptance": "A-API,A-DATA"},

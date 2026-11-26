@@ -1363,6 +1363,7 @@ pub fn Facility::floor_pdu_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Facility::floor_pdus(Self, Client) -> TypedCollection[PowerDistribution]
 pub fn Facility::immersion_unit_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Facility::immersion_units(Self, Client) -> TypedCollection[CoolingUnit]
+pub fn Facility::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub fn Facility::managing_manager_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Facility::managing_managers(Self, Client) -> TypedCollection[ManagerInfo]
 pub async fn Facility::parent_facility(Self, Client) -> Field[Self]

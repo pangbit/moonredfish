@@ -1158,6 +1158,19 @@ selected view reports identity, facility type, and distinct health,
 rollup, and state. It follows standard continuation without automatically
 expanding or opening a facility's equipment, location details, or metrics.
 
+Use `facility.location()` for the selected facility's `Location.PartLocation.ServiceLabel`
+and `Location.PartLocationContext`. The example reads a single saved record and displays
+only these two fields. In this archive, `floor-demo` reports a location, `room-demo` omits it
+and `annex-demo` reports null.
+
+```sh
+moon run examples/hardware --frozen --target native -- --facility-location-archive \
+  tools/fixtures/power-cooling-locations.json /redfish/v1/Facilities/floor-demo
+```
+
+设施位置示例只展示所选设施自报的服务标签和位置上下文。可用同一归档中的
+`room-demo` 和 `annex-demo` 分别查看缺失和显式空值。
+
 设施清单只读取服务根明确声明的 `Facilities` 集合，亦可显式读取已知集合或设施。
 类型和各状态字段按报告值保留；只跟标准续页，不自动展开，也不跟随设备、位置细节或指标。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-facility-collection-summary)

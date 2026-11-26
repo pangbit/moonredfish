@@ -22,6 +22,9 @@ async test "facility summaries read declared pages only and keep a partial list"
         building,
         {
           "Id": "B",
+          "Location": {
+            "PartLocation": { "ServiceLabel": "BUILDING-01" }, "PartLocationContext": "Demo zone",
+          },
           "Name": "Demo building",
           "FacilityType": "Building",
           "Status": {
@@ -37,6 +40,7 @@ async test "facility summaries read declared pages only and keep a partial list"
         future,
         {
           "Id": "A",
+          "Links": { "ContainedByFacility": link(building) },
           "FacilityType": "VendorStructure",
           "Status": { "Health": null },
           "PowerDomains": link(future + "/PowerDomains"),
@@ -61,6 +65,10 @@ async test "facility summaries read declared pages only and keep a partial list"
   assert_eq([first.resource.uri, second.resource.uri], [building, future])
   assert_eq(first.resource.name, Some("Demo building"))
   assert_eq(first.facility_type.value(), Some("Building"))
+  guard first.location() is Value(location) else { fail("expected the saved building location") }
+  assert_true(location.service_label is Value("BUILDING-01"))
+  assert_true(location.part_location_context is Value("Demo zone"))
+  assert_true(second.location() is Missing)
   let health = first.status.value().unwrap()
   assert_eq(health.health.value(), Some("OK"))
   assert_eq(health.health_rollup.value(), Some("Warning"))
@@ -74,6 +82,20 @@ async test "facility summaries read declared pages only and keep a partial list"
   assert_eq(reads, [
     root_uri, catalog, second_page, building, missing, future, future,
   ])
+}
+
+///|
+test "facility location distinguishes null, empty and independently reported fields" {
+  let path = "/redfish/v1/Facilities/room-demo"
+  assert_true(parse_resource(path, { "Location": null }).facility().location() is Null)
+  let empty = parse_resource(path, { "Location": {} }).facility()
+  guard empty.location() is Value(location) else { fail("expected an empty location object") }
+  assert_true(location.service_label is Missing && location.part_location_context is Missing)
+  let partial = parse_resource(path, {
+    "Location": { "PartLocation": null, "PartLocationContext": "" },
+  }).facility()
+  guard partial.location() is Value(location) else { fail("expected a partial location") }
+  assert_true(location.service_label is Null && location.part_location_context is Value(""))
 }
 
 ///|

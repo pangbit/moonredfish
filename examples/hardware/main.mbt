@@ -452,12 +452,8 @@ async fn offline_distribution_asset(path : String, uri : String) -> Unit {
 }
 
 ///|
-async fn offline_cooling_unit_asset(path : String, uri : String) -> Unit {
-  let archive = @snapshot_archive.load(path, "cooling unit asset")
-  let client = @moonredfish.Client::from_inventory(archive.replay_resources())
-  let unit = client.get_cooling_unit(uri)
-  println("asset tag=\{quoted_field_text(unit.asset_tag)}")
-  match unit.location() {
+fn print_component_location(report : @moonredfish.Field[@moonredfish.ComponentLocation]) -> Unit {
+  match report {
     Missing => println("location=missing")
     Null => println("location=null")
     Value(location) => {
@@ -465,6 +461,24 @@ async fn offline_cooling_unit_asset(path : String, uri : String) -> Unit {
       println("part location context=\{quoted_field_text(location.part_location_context)}")
     }
   }
+}
+
+///|
+async fn offline_facility_location(path : String, uri : String) -> Unit {
+  let archive = @snapshot_archive.load(path, "facility location")
+  let client = @moonredfish.Client::from_inventory(archive.replay_resources())
+  let facility = client.get_facility(uri)
+  println("facility=\{facility.resource.uri}")
+  print_component_location(facility.location())
+}
+
+///|
+async fn offline_cooling_unit_asset(path : String, uri : String) -> Unit {
+  let archive = @snapshot_archive.load(path, "cooling unit asset")
+  let client = @moonredfish.Client::from_inventory(archive.replay_resources())
+  let unit = client.get_cooling_unit(uri)
+  println("asset tag=\{quoted_field_text(unit.asset_tag)}")
+  print_component_location(unit.location())
 }
 
 ///|
@@ -776,6 +790,13 @@ async fn main {
     offline_distribution_asset(path, uri)
     return
   }
+  if args.length() >= 2 && args[1] == "--facility-location-archive" {
+    guard args is [_, _, path, uri] else {
+      fail("usage: hardware --facility-location-archive ARCHIVE FACILITY_URI")
+    }
+    offline_facility_location(path, uri)
+    return
+  }
   if args.length() >= 2 && args[1] == "--cooling-unit-asset-archive" {
     guard args is [_, _, path, unit_uri] else {
       fail("usage: hardware --cooling-unit-asset-archive ARCHIVE UNIT_URI")
@@ -830,7 +851,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")
