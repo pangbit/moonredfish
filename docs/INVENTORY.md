@@ -1661,6 +1661,15 @@ missing from the archive. Endpoint group URIs on a record remain references.
 `Client::from_inventory` 时，一跳读取只查询保存清单中的连接记录。
 [卷连接记录的合成对照](gofish/PUBLIC-EVIDENCE.md#declared-volume-connection-records)
 
+Inspect `volume.storage_group_uris()` to see a volume's own `Links.StorageGroups`
+declaration. Call `volume.storage_groups(client)` to read those storage groups in
+order. Each `StorageGroup` retains its reported identity and inline LUN mappings.
+Check `failures` for unreadable group URIs.
+
+卷的存储组仅取自卷自身的 `Links.StorageGroups`。未声明、null 和空数组均可区分，
+也都不会触发组查询。组自己的卷清单或 LUN 映射不会为卷补出反向归属。
+[双向声明、LUN 和逐项失败对照](gofish/PUBLIC-EVIDENCE.md#declared-volume-storage-groups)
+
 Use `volume.consistency_groups(client)` to list the consistency groups declared
 in a volume's `Links.ConsistencyGroups`. Each readable group exposes its identity
 and reported `consistency_type`. Check `items` for groups in declaration order

@@ -3866,6 +3866,25 @@ moon test storage_service_inventory_wbtest.mbt --frozen --target native --deny-w
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageServiceHostingSystem$' .
 ```
 
+## Declared volume storage groups
+
+In the [saved inventory](../../tools/fixtures/storage-group-mappings.json), volume
+73 declares A, an unavailable group and B in `Links.StorageGroups`. GoFish
+v0.27.0 and MoonRedfish return A then B, with one 404 keyed by the missing
+URI. The trace stops after reading the three declared groups. B retains the
+inline LUN `"0007"` mapping to volume 41. Neither that mapping nor B's list of
+volumes causes a further read.
+
+Volume 09 occurs in B's volume list, and both groups map LUNs to volume 41.
+Neither volume declares storage groups. In both clients, asking for the groups
+of 09 or 41 issues zero group reads. MoonRedfish additionally distinguishes
+missing, null and empty declarations before lookup.
+
+```sh
+moon test storage_group_volumes_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(VolumeDeclaredStorageGroups|StorageGroupDeclaredVolumes|StorageGroupVolumeMappings)$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

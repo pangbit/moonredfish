@@ -47,6 +47,90 @@ async test "a storage group reads its volume list independently of LUN mappings"
 }
 
 ///|
+async test "a volume reads only its declared storage groups and keeps a middle failure" {
+  let owner = "/redfish/v1/Storage/array/Disks/73"
+  let base = "/redfish/v1/Storage/array/AccessSets/"
+  let first = base + "A"
+  let missing = base + "volume-group-missing"
+  let last = base + "B"
+  let mapped = "/redfish/v1/Storage/array/Disks/41"
+  let link = fn(path : String) -> Json { { "@odata.id": Json::string(path) } }
+  let saved = Client::from_inventory(
+    Map([
+      (
+        owner,
+        {
+          "Links": { "StorageGroups": [link(first), link(missing), link(last)] },
+        },
+      ),
+      (first, { "Id": "A", "Name": "Archive clients" }),
+      (
+        last,
+        {
+          "Id": "B",
+          "Volumes": [link(owner)],
+          "MappedVolumes": [
+            { "LogicalUnitNumber": "0007", "Volume": link(mapped) },
+          ],
+        },
+      ),
+      (mapped, { "Id": "41" }),
+    ]),
+  )
+  let reads = []
+  let client = {
+    ..saved,
+    resource_get: (c, uri, headers, budget) => {
+      reads.push(uri)
+      (saved.resource_get)(c, uri, headers, budget)
+    },
+  }
+  let volume = client.get(owner).volume()
+  assert_eq(volume.storage_group_uris().value(), Some([first, missing, last]))
+  assert_eq(reads, [owner])
+  let result = volume.storage_groups(client)
+  guard result.items is Value([a, b]) else {
+    fail("expected both readable groups")
+  }
+  assert_eq([a.resource.uri, b.resource.uri], [first, last])
+  assert_eq(a.resource.name, Some("Archive clients"))
+  guard b.mapped_volumes is Value([Value(row)]) else {
+    fail("expected the saved mapping")
+  }
+  assert_eq(row.logical_unit_number.value(), Some("0007"))
+  assert_eq(row.volume_uri.value(), Some(mapped))
+  assert_eq(result.failures.length(), 1)
+  assert_true(result.failures.get(missing) is Some(HttpStatus(404)))
+  assert_eq(reads, [owner, first, missing, last])
+  reads.clear()
+  let other = client.get(mapped).volume().storage_groups(client)
+  assert_true(other.items is Null && other.failures.is_empty())
+  assert_eq(reads, [mapped])
+}
+
+///|
+async test "absent null and empty volume storage group declarations have no member reads" {
+  let uri = "/redfish/v1/Storage/array/Disks/09"
+  let refs : Json = [{ "@odata.id": "/redfish/v1/Storage/array/AccessSets/B" }]
+  let absent = parse_resource(uri, {
+    "StorageGroups": refs,
+    "Links": { "ConsistencyGroups": refs },
+  }).volume()
+  let unset = parse_resource(uri, { "Links": { "StorageGroups": null } }).volume()
+  let empty = parse_resource(uri, { "Links": { "StorageGroups": [] } }).volume()
+  assert_true(absent.storage_group_uris() is Missing)
+  assert_true(unset.storage_group_uris() is Null)
+  assert_true(empty.storage_group_uris() is Value([]))
+  let reads = []
+  let client = drive_volume_fixture(Map([]), reads)
+  for volume in [absent, unset, empty] {
+    let result = volume.storage_groups(client)
+    assert_true(result.items is Null && result.failures.is_empty())
+  }
+  assert_true(reads.is_empty())
+}
+
+///|
 async test "missing, null or empty group volume declarations never fetch LUN targets" {
   let uri = "/redfish/v1/Storage/array/AccessSets/B"
   let rows : Json = [

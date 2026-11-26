@@ -75,6 +75,47 @@ func TestStorageGroupVolumeMappings(t *testing.T) {
 	}
 }
 
+func TestVolumeDeclaredStorageGroups(t *testing.T) {
+	const disks = "/redfish/v1/Storage/array/Disks/"
+	const sets = "/redfish/v1/Storage/array/AccessSets/"
+	const missing = sets + "volume-group-missing"
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
+	for uri, body := range readStorageGroupArchive(t) {
+		f.routes[uri] = driveVolumeReply(http.StatusOK, string(body))
+	}
+	f.routes[missing] = driveVolumeReply(http.StatusNotFound, "{}")
+	volume, err := schemas.GetVolume(f, disks+"73")
+	if err != nil {
+		t.Fatal(err)
+	}
+	groups, err := volume.StorageGroups()
+	var partial *schemas.CollectionError
+	if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[missing]) != http.StatusNotFound {
+		t.Fatalf("expected one 404 at %s, got %v", missing, err)
+	}
+	if len(groups) != 2 || groups[0].ID != "A" || groups[0].Name != "Archive clients" ||
+		groups[1].ID != "B" || len(groups[1].MappedVolumes) != 2 || groups[1].MappedVolumes[0].LogicalUnitNumber != "0007" {
+		t.Fatal("expected group A, then B with its reported LUN mapping")
+	}
+	want := []string{disks + "73", sets + "A", missing, sets + "B"}
+	slices.Sort(want)
+	slices.Sort(f.calls)
+	if !slices.Equal(f.calls, want) {
+		t.Fatalf("volume and group reads %v, want %v", f.calls, want)
+	}
+	// B lists 09 in Volumes. Both A and B map LUNs to 41.
+	for _, id := range []string{"09", "41"} {
+		f.calls = nil
+		other, err := schemas.GetVolume(f, disks+id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, err := other.StorageGroups(); err != nil || got != nil || !slices.Equal(f.calls, []string{disks + id}) {
+			t.Fatalf("volume %s inferred groups: %v, %v, reads %v", id, got, err, f.calls)
+		}
+	}
+}
+
 func TestStorageGroupDeclaredVolumes(t *testing.T) {
 	const owner = "/redfish/v1/Storage/array/AccessSets/B"
 	const base = "/redfish/v1/Storage/array/Disks/"

@@ -236,7 +236,11 @@
           { "@odata.id": "/redfish/v1/StorageServices/site/Endpoints/client-not-captured" },
           { "@odata.id": "/redfish/v1/StorageServices/site/Endpoints/E3" }
         ],
-        "StorageGroups": [{ "@odata.id": "/redfish/v1/Storage/array/AccessSets/B" }],
+        "StorageGroups": [
+          { "@odata.id": "/redfish/v1/Storage/array/AccessSets/A" },
+          { "@odata.id": "/redfish/v1/Storage/array/AccessSets/volume-group-missing" },
+          { "@odata.id": "/redfish/v1/Storage/array/AccessSets/B" }
+        ],
         "ConsistencyGroups": [
           { "@odata.id": "/redfish/v1/StorageServices/site/ConsistencyGroups/9" },
           { "@odata.id": "/redfish/v1/StorageServices/site/ConsistencyGroups/unavailable" },

@@ -59,6 +59,28 @@ pub async fn StorageGroup::volumes(
 }
 
 ///|
+/// Returns the storage groups in the volume's own Links.StorageGroups array.
+pub fn Volume::storage_group_uris(
+  self : Volume,
+) -> Field[Array[String]] raise RedfishError {
+  nested_field(self.resource.json, "Links", "StorageGroups", value => {
+    typed_collection_array(value).map(collection_link)
+  })
+}
+
+///|
+/// Reads the declared storage groups in order and retains failures by URI.
+pub async fn Volume::storage_groups(
+  self : Volume,
+  client : Client,
+) -> TypedCollection[StorageGroup] {
+  client.get_objects(
+    self.storage_group_uris().value().unwrap_or([]),
+    Resource::storage_group,
+  )
+}
+
+///|
 async fn StorageGroup::linked_groups(
   self : StorageGroup,
   client : Client,

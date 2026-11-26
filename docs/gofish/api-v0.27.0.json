@@ -1293,6 +1293,11 @@
       "summary": "PUBLIC-EVIDENCE.md#declared-storage-service-host",
       "review": "../INVENTORY.md",
       "scope": "StorageService.Links.HostingSystem declaration and one-hop resource inventory"
+    },
+    "readonly-255": {
+      "summary": "PUBLIC-EVIDENCE.md#declared-volume-storage-groups",
+      "review": "../INVENTORY.md",
+      "scope": "Volume.Links.StorageGroups declaration and one-hop storage group inventory"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1318,8 +1323,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9427,
-      "P": 2153
+      "U": 9426,
+      "P": 2154
     }
   },
   "files": [
@@ -13077,7 +13082,7 @@
       {"kind": "method", "name": "*Volume.ServerEndpoints", "signature": "func() ([]*Endpoint, error)", "line": 1061, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Volume.SpareResourceSets", "signature": "func() ([]*SpareResourceSet, error)", "line": 1066, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Volume.SplitReplication", "signature": "func(targetVolume string) (*TaskMonitorInfo, error)", "line": 957, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Volume.StorageGroups", "signature": "func() ([]*StorageGroup, error)", "line": 1071, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Volume.StorageGroups", "signature": "func() ([]*StorageGroup, error)", "line": 1071, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Volume::storage_groups and Volume::storage_group_uris", "evidence": "readonly-255"},
       {"kind": "method", "name": "*Volume.SuspendReplication", "signature": "func(targetVolume string) (*TaskMonitorInfo, error)", "line": 973, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Volume.UnmarshalJSON", "signature": "func(b []byte) error", "line": 661, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Volume selected-field decoding"},
       {"kind": "method", "name": "*Volume.Update", "signature": "func() error", "line": 747, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

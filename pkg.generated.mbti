@@ -3086,6 +3086,8 @@ pub fn Volume::remote_replica_target_uris(Self) -> Field[Array[Field[String]]] r
 pub fn Volume::replica_target_uris(Self) -> Field[Array[String]] raise RedfishError
 pub fn Volume::replica_targets_count(Self) -> Field[Int64] raise RedfishError
 pub fn Volume::replication_enabled(Self) -> Field[Bool] raise RedfishError
+pub fn Volume::storage_group_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn Volume::storage_groups(Self, Client) -> TypedCollection[StorageGroup]
 pub fn Volume::strip_size_bytes(Self) -> Field[Int64] raise RedfishError
 pub fn Volume::write_cache_policy(Self) -> Field[String] raise RedfishError
 pub fn Volume::write_cache_state(Self) -> Field[String] raise RedfishError
