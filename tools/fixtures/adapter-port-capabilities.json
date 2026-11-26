@@ -33,6 +33,8 @@
     "/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1": {
       "@odata.type": "#Port.v1_15_0.Port",
       "Id": "1",
+      "Width": 8,
+      "CurrentSpeedGbps": 25,
       "LinkConfiguration": [
         {
           "LinkNetworkTechnology": "Ethernet",

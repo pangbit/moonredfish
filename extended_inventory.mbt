@@ -478,6 +478,12 @@ pub fn Port::max_frame_size_bytes(
 }
 
 ///|
+/// Reads the number of physical transport links contained in this port.
+pub fn Port::width(self : Port) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "Width", model_integer)
+}
+
+///|
 /// Reads the port's reported maximum unidirectional speed in Gbit/s, including protocol overhead.
 pub fn Port::max_speed_gbps(self : Port) -> Field[Double] raise RedfishError {
   read_field(self.resource.json, "MaxSpeedGbps", number_value)

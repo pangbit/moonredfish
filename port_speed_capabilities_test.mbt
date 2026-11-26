@@ -174,3 +174,23 @@ test "configured network links require a declaration on the selected row" {
   guard second.configured_network_links is Value([Value(pair)]) else { fail("expected saved pair") }
   assert_true(pair.speed_gbps_per_lane is Missing && pair.configured_width is Null)
 }
+
+///|
+test "port width reads only the physical link count from the saved port" {
+  let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1"
+  let read = fn(body : Json) raise { @moonredfish.parse_resource(uri, body).port().width() }
+  let body = @json.parse(
+    (
+      #|{"Width":9007199254740993,"CurrentSpeedGbps":25,
+      #| "LinkConfiguration":[{"ConfiguredNetworkLinks":[{"ConfiguredWidth":4}]}]}
+    ),
+    preserve_number_repr=true,
+  )
+  assert_true(read(body) is Value(9007199254740993L))
+  assert_true(read({ "Width": 0 }) is Value(0L))
+  assert_true(read({ "Width": null, "ConfiguredWidth": 4 }) is Null)
+  assert_true(read({
+    "CurrentSpeedGbps": 25,
+    "LinkConfiguration": [{ "ConfiguredNetworkLinks": [{ "ConfiguredWidth": 4 }] }],
+  }) is Missing)
+}

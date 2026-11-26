@@ -297,3 +297,38 @@ func TestSavedPortConfiguredNetworkLinks(t *testing.T) {
 		}
 	}
 }
+
+func TestSavedPortPhysicalWidth(t *testing.T) {
+	resources := savedPortCapabilityResources(t)
+	var port schemas.Port
+	if err := json.Unmarshal(resources["/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1"], &port); err != nil {
+		t.Fatal(err)
+	}
+	if port.Width == nil || *port.Width != 8 || port.CurrentSpeedGbps == nil || *port.CurrentSpeedGbps != 25 {
+		t.Fatal("expected physical width 8 and current speed 25 Gbit/s")
+	}
+	if len(port.LinkConfiguration) == 0 || len(port.LinkConfiguration[0].ConfiguredNetworkLinks) == 0 {
+		t.Fatal("expected a configured network link")
+	}
+	if width := port.LinkConfiguration[0].ConfiguredNetworkLinks[0].ConfiguredWidth; width == nil || *width != 4 {
+		t.Fatal("expected configured width 4")
+	}
+	for _, tc := range []struct {
+		body string
+		want string
+	}{
+		{`{"Width":0}`, "0"},
+		{`{"Width":9007199254740993}`, "9007199254740993"},
+		{`{"Width":null}`, "null"},
+		{`{"ConfiguredWidth":4,"CurrentSpeedGbps":25}`, "null"},
+	} {
+		var saved schemas.Port
+		if err := json.Unmarshal([]byte(tc.body), &saved); err != nil {
+			t.Fatal(err)
+		}
+		got, err := json.Marshal(saved.Width)
+		if err != nil || string(got) != tc.want {
+			t.Errorf("%s: Width = %s (%v), want %s", tc.body, got, err, tc.want)
+		}
+	}
+}

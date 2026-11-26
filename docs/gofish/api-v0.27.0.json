@@ -1623,8 +1623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 8897,
-      "P": 2683
+      "U": 8896,
+      "P": 2684
     }
   },
   "files": [
@@ -9462,7 +9462,7 @@
       {"kind": "field", "name": "Port.SignalDetected", "signature": "bool", "line": 569, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Port::signal_detected", "evidence": "readonly-299"},
       {"kind": "field", "name": "Port.Status", "signature": "Status", "line": 571, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Port::status", "evidence": "readonly-297"},
       {"kind": "field", "name": "Port.UALink", "signature": "PortUALink", "line": 575, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Port.Width", "signature": "*int `json:\",omitempty\"`", "line": 578, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Port.Width", "signature": "*int `json:\",omitempty\"`", "line": 578, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Port::width", "evidence": "saved-port-physical-width"},
       {"kind": "const", "name": "PortCompIEEE802IDSubtype", "signature": "IEEE802IDSubtype = \"PortComp\"", "line": 122, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "PortConnectionType", "signature": "string", "line": 232, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "PortGenZ", "signature": "struct", "line": 1020, "state": "U", "acceptance": "A-API,A-DATA"},

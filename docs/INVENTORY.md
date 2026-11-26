@@ -3701,6 +3701,16 @@ moon run examples/port_speeds --frozen --target native -- --port-auto-speed-nego
   tools/fixtures/adapter-port-capabilities.json /redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1
 ```
 
+`Port::width()` reads the selected port's own physical transport link count (lanes or PHYs).
+The sample reports eight physical links, a configured width of four in its first pair,
+and a current speed of 25 Gbit/s. The active lane count is unspecified.
+[DMTF Port v1.15.0](https://redfish.dmtf.org/schemas/v1/Port.v1_15_0.json)
+
+```sh
+moon run examples/port_speeds --frozen --target native -- --port-width \
+  tools/fixtures/adapter-port-capabilities.json /redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1
+```
+
 For the speed and width pairs allowed for autonegotiation, read
 `Port::configured_network_links()`. The outer index matches
 `link_configuration()` and `auto_speed_negotiation()`; each inner index

@@ -2447,6 +2447,7 @@ pub fn Port::port_medium(Self) -> Field[String] raise RedfishError
 pub fn Port::port_protocol(Self) -> Field[String] raise RedfishError
 pub fn Port::signal_detected(Self) -> Field[Bool] raise RedfishError
 pub fn Port::status(Self) -> Field[Health] raise RedfishError
+pub fn Port::width(Self) -> Field[Int64] raise RedfishError
 
 pub struct PortAggregation {
   aggregation_enabled : Field[Bool]
