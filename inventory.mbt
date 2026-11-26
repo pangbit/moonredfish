@@ -237,6 +237,13 @@ pub fn Fan::serial_number(self : Fan) -> Field[String] raise RedfishError {
 }
 
 ///|
+/// Locator state reported by a standalone Fan resource.
+pub fn Fan::location_indicator_active(self : Fan) -> Field[Bool] raise RedfishError {
+  guard self.resource is Some(fan) else { return Missing }
+  read_field(fan.json, "LocationIndicatorActive", bool_value)
+}
+
+///|
 /// Diameter of the standalone fan assembly, in millimeters.
 pub fn Fan::diameter_mm(self : Fan) -> Field[UInt64] raise RedfishError {
   guard self.resource is Some(fan) else { return Missing }
@@ -518,6 +525,18 @@ pub fn ChassisInfo::hardware_version(
   self : ChassisInfo,
 ) -> Field[String] raise RedfishError {
   read_field(self.resource.json, "Version", string_value)
+}
+
+///|
+/// Locator state reported by this chassis.
+pub fn ChassisInfo::location_indicator_active(self : ChassisInfo) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "LocationIndicatorActive", bool_value)
+}
+
+///|
+/// Original IndicatorLED text, deprecated in Chassis v1.14.0.
+pub fn ChassisInfo::indicator_led(self : ChassisInfo) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "IndicatorLED", string_value)
 }
 
 ///|

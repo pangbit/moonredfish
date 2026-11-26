@@ -370,3 +370,21 @@ test "standalone fan dimensions, context and replacement flags retain their own 
   assert_true(legacy.diameter_mm() is Missing && legacy.physical_context() is Missing)
   assert_true(legacy.replaceable() is Missing && legacy.hot_pluggable() is Missing)
 }
+
+///|
+test "standalone fan locator state is read from the selected resource" {
+  let uri = "/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/1"
+  for active in [true, false] {
+    let fan = parse_resource(uri, { "LocationIndicatorActive": Json::boolean(active) }).fan()
+    assert_eq(fan.location_indicator_active().value(), Some(active))
+  }
+  let missing = parse_resource(uri, { "IndicatorLED": "Lit" }).fan()
+  assert_true(missing.location_indicator_active() is Missing)
+  let unset = parse_resource(uri, { "LocationIndicatorActive": null }).fan()
+  assert_true(unset.location_indicator_active() is Null)
+  let thermal = parse_resource("/redfish/v1/Chassis/rack/Thermal", {
+    "Fans": [{ "MemberId": "1", "IndicatorLED": "Lit", "LocationIndicatorActive": true }],
+  }).thermal()
+  guard thermal.fans is Value([embedded]) else { fail("expected an embedded fan") }
+  assert_true(embedded.location_indicator_active() is Missing)
+}

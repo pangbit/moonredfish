@@ -43,6 +43,7 @@ async fn offline_fan_properties_demo() -> Unit {
   println("PhysicalContext=\{quoted_field_text(fan.physical_context())}")
   println("Replaceable=\{field_text(fan.replaceable())}")
   println("HotPluggable=\{field_text(fan.hot_pluggable())}")
+  println("LocationIndicatorActive=\{field_text(fan.location_indicator_active())}")
 }
 
 ///|
@@ -722,6 +723,8 @@ async fn offline_chassis_parts_demo() -> Unit {
   println("reported ready to remove=\{field_text(chassis.ready_to_remove())}")
   println("electrical source names=\{name_list_text(chassis.electrical_source_names())}")
   println("heating/cooling equipment names=\{name_list_text(chassis.heating_cooling_equipment_names())}")
+  println("LocationIndicatorActive=\{field_text(chassis.location_indicator_active())}")
+  println("IndicatorLED (legacy)=\{quoted_field_text(chassis.indicator_led())}")
 }
 
 ///|

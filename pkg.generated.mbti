@@ -716,8 +716,10 @@ pub async fn ChassisInfo::fans(Self, Client) -> TypedCollection[Fan]
 pub fn ChassisInfo::hardware_version(Self) -> Field[String] raise RedfishError
 pub fn ChassisInfo::heating_cooling_equipment_names(Self) -> Field[Array[Field[String]]] raise RedfishError
 pub fn ChassisInfo::hot_pluggable(Self) -> Field[Bool] raise RedfishError
+pub fn ChassisInfo::indicator_led(Self) -> Field[String] raise RedfishError
 pub async fn ChassisInfo::leak_detectors(Self, Client) -> TypedCollection[LeakDetector]
 pub fn ChassisInfo::location(Self) -> Field[ComponentLocation] raise RedfishError
+pub fn ChassisInfo::location_indicator_active(Self) -> Field[Bool] raise RedfishError
 pub fn ChassisInfo::managing_manager_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn ChassisInfo::managing_managers(Self, Client) -> TypedCollection[ManagerInfo]
 pub async fn ChassisInfo::network_adapters(Self, Client) -> TypedCollection[NetworkAdapter]
@@ -1464,6 +1466,7 @@ pub async fn Fan::assembly(Self, Client) -> Field[Assembly]
 pub fn Fan::diameter_mm(Self) -> Field[UInt64] raise RedfishError
 pub fn Fan::hot_pluggable(Self) -> Field[Bool] raise RedfishError
 pub fn Fan::location(Self) -> Field[ComponentLocation] raise RedfishError
+pub fn Fan::location_indicator_active(Self) -> Field[Bool] raise RedfishError
 pub fn Fan::manufacturer(Self) -> Field[String] raise RedfishError
 pub fn Fan::model(Self) -> Field[String] raise RedfishError
 pub fn Fan::part_number(Self) -> Field[String] raise RedfishError

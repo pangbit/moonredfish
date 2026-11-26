@@ -171,3 +171,33 @@ func TestSavedChassisEquipmentNames(t *testing.T) {
 		}
 	}
 }
+
+func TestSavedLocatorIndicators(t *testing.T) {
+	on, off := true, false
+	for _, tc := range []struct {
+		body   string
+		modern *bool
+		legacy schemas.IndicatorLED
+	}{
+		{`{"LocationIndicatorActive":false,"IndicatorLED":"Blinking"}`, &off, "Blinking"},
+		{`{"LocationIndicatorActive":true}`, &on, ""},
+		{`{"IndicatorLED":"FutureMode"}`, nil, "FutureMode"},
+		{`{"LocationIndicatorActive":null,"IndicatorLED":null}`, nil, ""},
+	} {
+		var c schemas.Chassis
+		if err := json.Unmarshal([]byte(tc.body), &c); err != nil {
+			t.Fatal(err)
+		}
+		if c.IndicatorLED != tc.legacy || (c.LocationIndicatorActive == nil) != (tc.modern == nil) ||
+			(tc.modern != nil && *c.LocationIndicatorActive != *tc.modern) {
+			t.Fatal("unexpected saved chassis indicators")
+		}
+		var fan schemas.Fan
+		if err := json.Unmarshal([]byte(tc.body), &fan); err != nil {
+			t.Fatal(err)
+		}
+		if fan.LocationIndicatorActive != (tc.modern != nil && *tc.modern) {
+			t.Fatal("unexpected saved fan locator state")
+		}
+	}
+}

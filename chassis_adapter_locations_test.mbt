@@ -288,3 +288,18 @@ test "chassis equipment names retain ordered labels and independent presence" {
   assert_true(missing.electrical_source_names() is Missing)
   assert_true(missing.heating_cooling_equipment_names() is Missing)
 }
+
+///|
+test "chassis locator reports keep the modern flag and legacy enum independent" {
+  let uri = "/redfish/v1/Chassis/sled-demo"
+  let mixed = @moonredfish.parse_resource(uri, {
+    "LocationIndicatorActive": false, "IndicatorLED": "Blinking",
+  }).chassis_info()
+  assert_true(mixed.location_indicator_active() is Value(false) && mixed.indicator_led() is Value("Blinking"))
+  let legacy = @moonredfish.parse_resource(uri, { "IndicatorLED": "FutureMode" }).chassis_info()
+  assert_true(legacy.location_indicator_active() is Missing && legacy.indicator_led() is Value("FutureMode"))
+  let modern = @moonredfish.parse_resource(uri, { "LocationIndicatorActive": true }).chassis_info()
+  assert_true(modern.location_indicator_active() is Value(true) && modern.indicator_led() is Missing)
+  let unset = @moonredfish.parse_resource(uri, { "LocationIndicatorActive": null, "IndicatorLED": null }).chassis_info()
+  assert_true(unset.location_indicator_active() is Null && unset.indicator_led() is Null)
+}

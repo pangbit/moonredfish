@@ -503,6 +503,13 @@ equipment. Duplicate labels, surrounding spaces, empty strings and null slots ke
 their positions. The SDK also distinguishes an omitted array, a captured null and
 an empty list. Reading the labels requires only the saved chassis record.
 
+The chassis demo prints the reported `LocationIndicatorActive` boolean and
+the legacy `IndicatorLED` string on separate lines. Use
+`chassis.location_indicator_active()` and `chassis.indicator_led()` to read
+them independently, including unknown LED text and explicit nulls. The
+`--fan-properties-demo` reads the selected standalone fan's own
+`location_indicator_active()`.
+
 For a saved Supermicro chassis, `supermicro_identifiers()` reads `BoardID`,
 `BoardSerialNumber` and `GUID` from `Oem.Supermicro`. It preserves the spelling
 of each string, including leading zeros and GUID letter case. The standard
