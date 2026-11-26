@@ -2587,6 +2587,16 @@ moon run examples/hardware --frozen --target native -- --sensor-reading-archive 
   tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/rack/Sensors/metered-energy
 ```
 
+For a sensor with `ReadingType: Power`, the example shows the original
+`Reading` in watts, `apparent_va()` in VA, `reactive_var()` in VAR and
+`power_factor()` as a unitless fraction. Each field preserves zero, explicit
+null and omission independently.
+
+```sh
+moon run examples/hardware --frozen --target native -- --sensor-reading-archive \
+  tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/rack/Sensors/input-power
+```
+
 The [runnable example](../chassis_environment_example_wbtest.mbt) displays
 inlet temperature in `Cel`, fan rotational frequency in `{rev}/min`, and
 input power in `W`. It retains a reported zero, distinguishes omitted and

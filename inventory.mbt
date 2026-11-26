@@ -614,3 +614,21 @@ pub fn Sensor::lifetime_reading(self : Sensor) -> Field[Double] raise RedfishErr
 pub fn Sensor::lifetime_start_datetime(self : Sensor) -> Field[String] raise RedfishError {
   read_field(self.resource.json, "LifetimeStartDateTime", string_value)
 }
+
+///|
+/// Apparent power reported by a power sensor, in volt-amperes.
+pub fn Sensor::apparent_va(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "ApparentVA", number_value)
+}
+
+///|
+/// Reactive power reported by a power sensor, in reactive volt-amperes.
+pub fn Sensor::reactive_var(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "ReactiveVAR", number_value)
+}
+
+///|
+/// Dimensionless power factor reported by a power sensor.
+pub fn Sensor::power_factor(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "PowerFactor", number_value)
+}

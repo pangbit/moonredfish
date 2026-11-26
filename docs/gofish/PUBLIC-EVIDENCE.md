@@ -456,9 +456,14 @@ reset and a lifetime accumulation of 4832.75 kW.h. MoonRedfish and GoFish
 read its original lifetime start timestamp `2023-01-17T06:07:08.0120-03:30`
 and the separate reset time `2024-06-01T08:30:00Z`.
 
+The `input-power` sensor reports 80.4 W, 100.5 VA, 60.3 VAR and a power
+factor of 0.8. MoonRedfish and GoFish read all four values directly from the
+same saved resource. Omission of the factor leaves it missing even when
+both real and apparent power are present.
+
 ```sh
 moon test --frozen --target native --deny-warn chassis_sensors_wbtest.mbt chassis_environment_example_wbtest.mbt
-go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisEnvironmentSensors|ChassisSensorsEmptyOrUnadvertised|SavedSensorReadingTimeAndRange|SavedSensorAveraging|SavedSensorHistoricalExtrema|SavedSensorLifetime)$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ChassisEnvironmentSensors|ChassisSensorsEmptyOrUnadvertised|SavedSensorReadingTimeAndRange|SavedSensorAveraging|SavedSensorHistoricalExtrema|SavedSensorLifetime|SavedSensorACPower)$' .
 ```
 
 ## Offline service root system discovery

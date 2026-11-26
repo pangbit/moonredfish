@@ -342,6 +342,32 @@ test "sensor lifetime accumulation and start time are reported independently" {
 }
 
 ///|
+test "power sensor preserves each reported AC quantity independently" {
+  let uri = "/redfish/v1/Chassis/rack/Sensors/input-power"
+  let partial = parse_resource(uri, {
+    "ReadingType": "Power", "ReadingUnits": "W", "Reading": 80.4,
+    "ApparentVA": 100.5, "ReactiveVAR": 60.3,
+  }).sensor()
+  assert_true(partial.reading is Value(80.4))
+  assert_true(partial.apparent_va() is Value(100.5))
+  assert_true(partial.reactive_var() is Value(60.3))
+  assert_true(partial.power_factor() is Missing)
+
+  let zero = parse_resource(uri, {
+    "ReadingType": "Power", "Reading": 0, "ReactiveVAR": 0, "PowerFactor": null,
+  }).sensor()
+  assert_true(zero.apparent_va() is Missing)
+  assert_true(zero.reactive_var() is Value(0.0))
+  assert_true(zero.power_factor() is Null)
+  let signed = parse_resource(uri, {
+    "ReadingType": "Power", "Reading": -80.4, "ApparentVA": null, "PowerFactor": -0.8,
+  }).sensor()
+  assert_true(signed.apparent_va() is Null)
+  assert_true(signed.reactive_var() is Missing)
+  assert_true(signed.power_factor() is Value(-0.8))
+}
+
+///|
 async test "absent and empty chassis sensor collections leave legacy links alone" {
   let owner = "/redfish/v1/Chassis/rack-4"
   let page = owner + "/Sensors"
