@@ -2102,6 +2102,7 @@ pub async fn NetworkAdapter::assembly(Self, Client) -> Field[Assembly]
 pub fn NetworkAdapter::controllers(Self) -> Field[Array[Field[NetworkAdapterController]]] raise RedfishError
 pub async fn NetworkAdapter::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub fn NetworkAdapter::identifiers(Self) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError
+pub fn NetworkAdapter::lldp_enabled(Self) -> Field[Bool] raise RedfishError
 pub fn NetworkAdapter::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub async fn NetworkAdapter::metrics(Self, Client) -> Field[NetworkAdapterMetrics]
 pub async fn NetworkAdapter::network_device_functions(Self, Client) -> TypedCollection[NetworkDeviceFunction]
@@ -2110,6 +2111,7 @@ pub fn NetworkAdapter::port_aggregation(Self) -> Field[PortAggregation] raise Re
 pub fn NetworkAdapter::port_splitting(Self) -> Field[PortSplitting] raise RedfishError
 pub async fn NetworkAdapter::ports(Self, Client) -> TypedCollection[Port]
 pub async fn NetworkAdapter::processors(Self, Client) -> TypedCollection[Processor]
+pub fn NetworkAdapter::sku(Self) -> Field[String] raise RedfishError
 
 pub struct NetworkAdapterController {
   firmware_package_version : Field[String]

@@ -117,6 +117,8 @@ async fn main {
     let adapter = @moonredfish.parse_resource(owner, body).network_adapter()
     print_adapter_capabilities(adapter)
     print_adapter_controllers(adapter)
+    println("SKU=\{reported_string(adapter.sku())}")
+    println("LLDPEnabled (adapter)=\{text(adapter.lldp_enabled())}")
     return
   }
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())

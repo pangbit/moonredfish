@@ -4,6 +4,8 @@
     "/redfish/v1/Chassis/demo/NetworkAdapters/A": {
       "@odata.type": "#NetworkAdapter.v1_14_0.NetworkAdapter",
       "Id": "A",
+      "SKU": "00-A07 ",
+      "LLDPEnabled": false,
       "Controllers": [
         {
           "FirmwarePackageVersion": "02.10",
@@ -31,6 +33,7 @@
     "/redfish/v1/Chassis/demo/NetworkAdapters/B": {
       "@odata.type": "#NetworkAdapter.v1_14_0.NetworkAdapter",
       "Id": "B",
+      "SKU": null,
       "Controllers": [],
       "PortAggregation": {
         "ConfiguredPhysicalPortsPerAggregation": null

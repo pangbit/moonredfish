@@ -441,6 +441,18 @@ pub fn Resource::network_adapter(
 }
 
 ///|
+/// Reads the SKU reported on this saved adapter.
+pub fn NetworkAdapter::sku(self : NetworkAdapter) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "SKU", string_value)
+}
+
+///|
+/// Reads the adapter-wide LLDP enable flag reported in the saved record.
+pub fn NetworkAdapter::lldp_enabled(self : NetworkAdapter) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "LLDPEnabled", bool_value)
+}
+
+///|
 /// Selected read-only link status and current speed for a Redfish Port resource.
 pub struct Port {
   resource : Resource

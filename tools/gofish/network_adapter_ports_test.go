@@ -236,3 +236,23 @@ func TestSavedAdapterControllerCounts(t *testing.T) {
 		t.Fatal("expected an explicit empty controller array")
 	}
 }
+
+func TestSavedAdapterSKUAndLLDP(t *testing.T) {
+	adapters := savedPortCapabilityAdapters(t)
+	const base = "/redfish/v1/Chassis/demo/NetworkAdapters/"
+	a, ok := adapters[base+"A"]
+	if !ok || a.SKU != "00-A07 " || a.LLDPEnabled {
+		t.Fatal("expected the saved SKU text and disabled adapter LLDP flag")
+	}
+	b, ok := adapters[base+"B"]
+	if !ok || b.SKU != "" || b.LLDPEnabled {
+		t.Fatal("unexpected Go zero values for a null SKU and omitted LLDP flag")
+	}
+	var enabled schemas.NetworkAdapter
+	if err := json.Unmarshal([]byte(`{"SKU":"","LLDPEnabled":true}`), &enabled); err != nil {
+		t.Fatal(err)
+	}
+	if enabled.SKU != "" || !enabled.LLDPEnabled {
+		t.Fatal("expected an empty SKU and an enabled LLDP flag")
+	}
+}

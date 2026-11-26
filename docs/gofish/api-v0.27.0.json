@@ -1623,8 +1623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 8924,
-      "P": 2656
+      "U": 8922,
+      "P": 2658
     }
   },
   "files": [
@@ -8308,7 +8308,7 @@
       {"kind": "field", "name": "NetworkAdapter.Controllers", "signature": "[]Controllers", "line": 33, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapter.controllers", "evidence": "saved-adapter-controllers"},
       {"kind": "embed", "name": "NetworkAdapter.Entity", "signature": "Entity", "line": 19, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "NetworkAdapter.Identifiers", "signature": "[]Identifier", "line": 45, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapter::identifiers", "evidence": "readonly-293"},
-      {"kind": "field", "name": "NetworkAdapter.LLDPEnabled", "signature": "bool", "line": 51, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NetworkAdapter.LLDPEnabled", "signature": "bool", "line": 51, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapter.lldp_enabled", "evidence": "saved-adapter-sku-lldp"},
       {"kind": "field", "name": "NetworkAdapter.Location", "signature": "Location", "line": 55, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapter::location (service label and part context)", "evidence": "readonly-271"},
       {"kind": "field", "name": "NetworkAdapter.Manufacturer", "signature": "string", "line": 58, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapter.manufacturer"},
       {"kind": "field", "name": "NetworkAdapter.Measurements", "signature": "[]MeasurementBlock", "line": 66, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -8320,7 +8320,7 @@
       {"kind": "field", "name": "NetworkAdapter.PortAggregation", "signature": "PortAggregation", "line": 100, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapter.port_aggregation", "evidence": "saved-adapter-port-capabilities"},
       {"kind": "field", "name": "NetworkAdapter.PortSplitting", "signature": "PortSplitting", "line": 105, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapter.port_splitting", "evidence": "saved-adapter-port-capabilities"},
       {"kind": "field", "name": "NetworkAdapter.RawData", "signature": "[]byte", "line": 128, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkAdapter.SKU", "signature": "string", "line": 118, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NetworkAdapter.SKU", "signature": "string", "line": 118, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapter.sku", "evidence": "saved-adapter-sku-lldp"},
       {"kind": "field", "name": "NetworkAdapter.SerialNumber", "signature": "string", "line": 120, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapter.serial_number"},
       {"kind": "field", "name": "NetworkAdapter.Status", "signature": "Status", "line": 122, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapter.status"},
       {"kind": "type", "name": "NicPartitioning", "signature": "struct", "line": 466, "state": "U", "acceptance": "A-API,A-DATA"},

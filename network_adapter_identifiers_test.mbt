@@ -66,3 +66,23 @@ test "network adapter identifier arrays and fields preserve their presence" {
     raw.durable_name_format is Value(""),
   )
 }
+
+///|
+test "saved adapter SKU and LLDP flag keep their root values" {
+  let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A"
+  let adapter = @moonredfish.parse_resource(uri, {
+    "SKU": "00-A07 ", "PartNumber": "other-part", "LLDPEnabled": false,
+  }).network_adapter()
+  assert_true(adapter.sku() is Value("00-A07 ") && adapter.lldp_enabled() is Value(false))
+  let enabled = @moonredfish.parse_resource(uri, { "SKU": "", "LLDPEnabled": true }).network_adapter()
+  assert_true(enabled.sku() is Value("") && enabled.lldp_enabled() is Value(true))
+}
+
+///|
+test "saved adapter SKU and LLDP flag retain null and missing independently" {
+  let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/B"
+  let no_flag = @moonredfish.parse_resource(uri, { "SKU": null }).network_adapter()
+  assert_true(no_flag.sku() is Null && no_flag.lldp_enabled() is Missing)
+  let no_sku = @moonredfish.parse_resource(uri, { "LLDPEnabled": null, "PartNumber": "0004" }).network_adapter()
+  assert_true(no_sku.sku() is Missing && no_sku.lldp_enabled() is Null)
+}

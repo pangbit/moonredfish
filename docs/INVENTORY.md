@@ -3707,6 +3707,12 @@ and the maximum per physical port. The scalar views preserve zero, false,
 explicit null and omitted fields. The following mode reads one adapter record
 directly. It does not enumerate ports or inspect network addresses.
 
+The explicit adapter example also prints `adapter.sku()` verbatim as a quoted
+string and `adapter.lldp_enabled()` as the adapter-wide LLDP setting reported
+when the record was captured. Discovery and reachability are outside the scope
+of this field. In the synthetic archive, A reports `"00-A07 "` and `false`;
+B reports a null SKU and omits the LLDP flag.
+
 The same mode displays `adapter.controllers()` in saved array order. Each
 entry exposes its `FirmwarePackageVersion` and its own `ControllerCapabilities`.
 `NetworkPortCount` reports physical ports and `NetworkDeviceFunctionCount`
