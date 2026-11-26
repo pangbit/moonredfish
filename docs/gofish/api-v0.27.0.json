@@ -527,7 +527,7 @@
     "readonly-101": {
       "summary": "PUBLIC-EVIDENCE.md#thermal-coolant-connectors",
       "review": "../INVENTORY.md",
-      "scope": "ThermalSubsystem.CoolantConnectors paginated read and reported loop, flow, pressure/temperature deltas, heat and measured valve position only. No sensor, external manager or control requests and no valve action."
+      "scope": "ThermalSubsystem.CoolantConnectors paginated read and reported loop, flow, supply/return pressures and temperatures, pressure/temperature deltas, heat and measured valve position only. No sensor, external manager or control requests and no valve action."
     },
     "readonly-102": {
       "summary": "PUBLIC-EVIDENCE.md#thermal-equipment-summary",
@@ -1568,8 +1568,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9286,
-      "P": 2294
+      "U": 9282,
+      "P": 2298
     }
   },
   "files": [
@@ -4830,15 +4830,15 @@
       {"kind": "field", "name": "CoolantConnector.RatedFlowPressurekPa", "signature": "*float64 `json:\",omitempty\"`", "line": 165, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolantConnector.RatedPressurekPa", "signature": "*float64 `json:\",omitempty\"`", "line": 168, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolantConnector.RawData", "signature": "[]byte", "line": 255, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CoolantConnector.ReturnPressurekPa", "signature": "SensorExcerpt", "line": 173, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CoolantConnector.ReturnTemperatureCelsius", "signature": "SensorExcerpt", "line": 179, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "CoolantConnector.ReturnPressurekPa", "signature": "SensorExcerpt", "line": 173, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolantConnector.return_pressure_kpa", "evidence": "readonly-101"},
+      {"kind": "field", "name": "CoolantConnector.ReturnTemperatureCelsius", "signature": "SensorExcerpt", "line": 179, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolantConnector.return_temperature_celsius", "evidence": "readonly-101"},
       {"kind": "field", "name": "CoolantConnector.ReturnTemperatureControlCelsius", "signature": "ControlSingleLoopExcerpt", "line": 189, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolantConnector.SKU", "signature": "string", "line": 195, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolantConnector.SerialNumber", "signature": "string", "line": 201, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolantConnector.SparePartNumber", "signature": "string", "line": 207, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolantConnector.Status", "signature": "Status", "line": 209, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolantConnector.status (selected health fields)", "evidence": "readonly-101"},
-      {"kind": "field", "name": "CoolantConnector.SupplyPressurekPa", "signature": "SensorExcerpt", "line": 214, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CoolantConnector.SupplyTemperatureCelsius", "signature": "SensorExcerpt", "line": 219, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "CoolantConnector.SupplyPressurekPa", "signature": "SensorExcerpt", "line": 214, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolantConnector.supply_pressure_kpa", "evidence": "readonly-101"},
+      {"kind": "field", "name": "CoolantConnector.SupplyTemperatureCelsius", "signature": "SensorExcerpt", "line": 219, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolantConnector.supply_temperature_celsius", "evidence": "readonly-101"},
       {"kind": "field", "name": "CoolantConnector.SupplyTemperatureControlCelsius", "signature": "ControlSingleLoopExcerpt", "line": 229, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolantConnector.ValvePositionControlPercent", "signature": "ControlSingleLoopExcerpt", "line": 238, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolantConnector.ValvePositionPercent", "signature": "SensorExcerpt", "line": 245, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolantConnector.valve_position_percent (reported position only)", "evidence": "readonly-101"},

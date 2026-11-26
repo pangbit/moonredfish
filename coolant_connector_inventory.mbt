@@ -5,6 +5,10 @@ pub struct CoolantConnector {
   connector_type : Field[String]
   cooling_loop_name : Field[String]
   flow_liters_per_minute : Field[SensorReading]
+  supply_pressure_kpa : Field[SensorReading]
+  return_pressure_kpa : Field[SensorReading]
+  supply_temperature_celsius : Field[SensorReading]
+  return_temperature_celsius : Field[SensorReading]
   delta_temperature_celsius : Field[SensorReading]
   delta_pressure_kpa : Field[SensorReading]
   heat_removed_kw : Field[SensorReading]
@@ -24,6 +28,18 @@ pub fn Resource::coolant_connector(
     cooling_loop_name: read_field(json, "CoolingLoopName", string_value),
     flow_liters_per_minute: read_field(
       json, "FlowLitersPerMinute", parse_sensorreading,
+    ),
+    supply_pressure_kpa: read_field(
+      json, "SupplyPressurekPa", parse_sensorreading,
+    ),
+    return_pressure_kpa: read_field(
+      json, "ReturnPressurekPa", parse_sensorreading,
+    ),
+    supply_temperature_celsius: read_field(
+      json, "SupplyTemperatureCelsius", parse_sensorreading,
+    ),
+    return_temperature_celsius: read_field(
+      json, "ReturnTemperatureCelsius", parse_sensorreading,
     ),
     delta_temperature_celsius: read_field(
       json, "DeltaTemperatureCelsius", parse_sensorreading,

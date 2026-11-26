@@ -117,6 +117,12 @@
     "/redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/B": {
       "Id": "B", "Status": { "Health": "OK" },
       "Coolant": { "CoolantType": "Dielectric", "ServiceHours": 2.5, "DensityKgPerCubicMeter": null },
+      "SupplyPressurekPa": { "Reading": 121.5, "DataSourceUri": "/redfish/v1/Chassis/rack/Sensors/supply-pressure" },
+      "ReturnPressurekPa": { "Reading": 100.25 },
+      "SupplyTemperatureCelsius": { "Reading": 0 },
+      "ReturnTemperatureCelsius": { "Reading": 23.75 },
+      "DeltaPressurekPa": { "Reading": 18 },
+      "DeltaTemperatureCelsius": { "Reading": 7.5 },
       "Links": {
         "ConnectedCoolingLoop": { "@odata.id": "/redfish/v1/ThermalEquipment/CoolingLoops/L1" },
         "ConnectedCoolingUnit": { "@odata.id": "/redfish/v1/ThermalEquipment/CDUs/U1" }

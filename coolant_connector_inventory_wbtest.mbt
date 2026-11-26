@@ -145,6 +145,39 @@ async test "connector discovery retains absent, null and advertised empty collec
 }
 
 ///|
+test "connector supply and return excerpts retain their own reading states" {
+  let path = "/redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/B"
+  let connector = parse_resource(path, {
+    "SupplyPressurekPa": { "Reading": 35.5, "DataSourceUri": "/redfish/v1/Chassis/rack/Sensors/supply" },
+    "ReturnPressurekPa": { "Reading": 0 },
+    "ReturnTemperatureCelsius": null,
+    "SupplyTemperatureControlCelsius": { "SetPoint": 19 },
+    "ReturnTemperatureControlCelsius": { "SetPoint": 21 },
+  }).coolant_connector()
+  guard connector.supply_pressure_kpa is Value(supply) &&
+    connector.return_pressure_kpa is Value(outflow) else {
+    fail("expected separate pressure excerpts")
+  }
+  assert_eq(supply.reading.value(), Some(35.5))
+  assert_eq(supply.data_source_uri().value(), Some("/redfish/v1/Chassis/rack/Sensors/supply"))
+  assert_eq(outflow.reading.value(), Some(0.0))
+  assert_true(connector.delta_pressure_kpa is Missing)
+  assert_true(connector.supply_temperature_celsius is Missing)
+  assert_true(connector.return_temperature_celsius is Null)
+  let sparse = parse_resource(path, {
+    "SupplyPressurekPa": null,
+    "SupplyTemperatureCelsius": { "Reading": null },
+    "ReturnTemperatureCelsius": {},
+  }).coolant_connector()
+  assert_true(sparse.supply_pressure_kpa is Null && sparse.return_pressure_kpa is Missing)
+  guard sparse.supply_temperature_celsius is Value(intake) &&
+    sparse.return_temperature_celsius is Value(exhaust) else {
+    fail("expected both temperature excerpts")
+  }
+  assert_true(intake.reading is Null && exhaust.reading is Missing)
+}
+
+///|
 test "connector measurements reject non-numeric readings without using a configured setpoint" {
   let path = "/redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/B"
   let missing = parse_resource(path, {

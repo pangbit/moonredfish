@@ -27,6 +27,35 @@ func TestReportedConnectorCoolant(t *testing.T) {
 	}
 }
 
+func TestReportedConnectorSideReadings(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/B"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	b, err := schemas.GetCoolantConnector(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name string
+		got  *float64
+		want float64
+	}{
+		{"supply pressure (kPa)", b.SupplyPressurekPa.Reading, 121.5},
+		{"return pressure (kPa)", b.ReturnPressurekPa.Reading, 100.25},
+		{"supply temperature (C)", b.SupplyTemperatureCelsius.Reading, 0},
+		{"return temperature (C)", b.ReturnTemperatureCelsius.Reading, 23.75},
+		{"pressure delta (kPa)", b.DeltaPressurekPa.Reading, 18},
+		{"temperature delta (C)", b.DeltaTemperatureCelsius.Reading, 7.5},
+	} {
+		if tc.got == nil || *tc.got != tc.want {
+			t.Errorf("%s: got %v, want %g", tc.name, tc.got, tc.want)
+		}
+	}
+	if b.SupplyPressurekPa.DataSourceURI != "/redfish/v1/Chassis/rack/Sensors/supply-pressure" ||
+		!slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected pressure source or reads: %q %v", b.SupplyPressurekPa.DataSourceURI, f.calls)
+	}
+}
+
 func TestThermalSubsystemCoolantConnectorInventory(t *testing.T) {
 	const rack = "/redfish/v1/Chassis/rack"
 	const thermal = rack + "/ThermalSubsystem"

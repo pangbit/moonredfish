@@ -2250,6 +2250,8 @@ The archive example also prints `fans_full_speed_override_enable()` as the subsy
 
 `CoolingLoop::coolant()`, `CoolingUnit::coolant()` and `CoolantConnector::coolant()` each return `Field[Coolant]` from the selected record. Omit the final connector URI for the original two-record output. The example reads only the archive keys supplied on the command line. The archive example prints the reported fluid type, additive name and percentage by volume, and separate used and rated service hours for each owner. It also prints density in kg/m³, specific heat capacity in kJ/(kg·K), and the reported service date with its original spelling and UTC offset. [Reported coolant comparison](gofish/PUBLIC-EVIDENCE.md#reported-loop-and-unit-coolant)
 
+When a connector is selected, its pressure (kPa) and temperature (°C) rows show the supply reading, return reading and device-reported delta. Each value comes from the connector's own sensor excerpt. `reading missing` and `reading null` identify a present excerpt with an omitted or null `Reading`. [Connector fixture and fixed comparison](gofish/PUBLIC-EVIDENCE.md#thermal-coolant-connectors)
+
 The offline default displays the synthetic thermal reading and two systems. It shows
 physical and logical processor counts, total and enabled cores per processor, and
 volatile and persistent memory in GiB. Unreported fields appear as `missing` or `null`

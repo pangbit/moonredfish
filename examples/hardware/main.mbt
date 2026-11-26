@@ -91,6 +91,22 @@ fn print_coolant(
 }
 
 ///|
+fn connector_reading_text(
+  field : @moonredfish.Field[@moonredfish.SensorReading],
+) -> String {
+  match field {
+    Missing => "missing"
+    Null => "null"
+    Value(excerpt) =>
+      match excerpt.reading {
+        Missing => "reading missing"
+        Null => "reading null"
+        Value(value) => value.to_string()
+      }
+  }
+}
+
+///|
 async fn offline_coolant(
   path : String,
   loop_uri : String,
@@ -102,7 +118,14 @@ async fn offline_coolant(
   print_coolant("loop", client.get_cooling_loop(loop_uri).coolant())
   print_coolant("unit", client.get_cooling_unit(unit_uri).coolant())
   if connector_uri is Some(uri) {
-    print_coolant("connector", client.get_coolant_connector(uri).coolant())
+    let connector = client.get_coolant_connector(uri)
+    print_coolant("connector", connector.coolant())
+    println(
+      "  connector pressure (kPa): supply=\{connector_reading_text(connector.supply_pressure_kpa)} | return=\{connector_reading_text(connector.return_pressure_kpa)} | reported delta=\{connector_reading_text(connector.delta_pressure_kpa)}",
+    )
+    println(
+      "  connector temperature (°C): supply=\{connector_reading_text(connector.supply_temperature_celsius)} | return=\{connector_reading_text(connector.return_temperature_celsius)} | reported delta=\{connector_reading_text(connector.delta_temperature_celsius)}",
+    )
   }
 }
 

@@ -1618,11 +1618,13 @@ difference, 2.3 kW heat removed and 64.5% measured valve position. A reports
 zero flow and position and null temperature difference. The traces never read
 the sensor, manager or control links. No setpoint is substituted for a
 missing measurement and no valve action is implemented.
+The [saved connector B](../../tools/fixtures/power-cooling-locations.json) has supply and return pressures of 121.5 and 100.25 kPa and temperatures of 0 and 23.75 °C. Its independently reported differences are 18 kPa and 7.5 °C. The supply pressure includes a sensor URI. The fixed GoFish comparison reads only B.
+
 [GoFish v0.27.0 ThermalSubsystem.CoolantConnectors](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermalsubsystem.go#L140-L146)
 
 ```sh
 moon test coolant_connector_inventory_wbtest.mbt --frozen --target native --deny-warn
-go -C tools/gofish test -mod=readonly -count=1 -run '^TestThermalSubsystemCoolantConnectorInventory$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ThermalSubsystemCoolantConnectorInventory|ReportedConnectorSideReadings)$' .
 python3 tools/test_packaged_inventory.py
 ```
 
