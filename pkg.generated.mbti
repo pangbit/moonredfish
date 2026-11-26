@@ -2614,6 +2614,7 @@ pub fn Resource::telemetry_service(Self) -> TelemetryService raise RedfishError
 pub fn Resource::thermal(Self) -> Thermal raise RedfishError
 pub fn Resource::thermal_equipment(Self) -> ThermalEquipment raise RedfishError
 pub fn Resource::thermal_metrics(Self) -> ThermalMetrics raise RedfishError
+pub fn Resource::thermal_subsystem(Self) -> ThermalSubsystem raise RedfishError
 pub fn Resource::virtual_media(Self) -> VirtualMedia raise RedfishError
 pub fn Resource::volume(Self) -> Volume raise RedfishError
 pub fn Resource::volume_capacity_bytes_exact(Self) -> Field[Int64] raise RedfishError
@@ -3143,6 +3144,12 @@ pub struct ThermalMetrics {
   power_watts : Field[SensorReading]
   energy_kwh : Field[SensorReading]
   heater_summary : Field[HeaterSummary]
+}
+
+pub struct ThermalSubsystem {
+  resource : Resource
+  status : Field[Health]
+  coolant_connector_redundancy : Field[Array[RedundantGroup]]
 }
 
 pub struct TimeBasedOneTimePassword {

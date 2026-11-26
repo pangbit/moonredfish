@@ -58,6 +58,30 @@ fn parse_redundant_group(group : Json) -> RedundantGroup raise RedfishError {
 }
 
 ///|
+/// The chassis thermal subsystem's own status and its declared coolant connector groups.
+pub struct ThermalSubsystem {
+  resource : Resource
+  status : Field[Health]
+  coolant_connector_redundancy : Field[Array[RedundantGroup]]
+}
+
+///|
+/// Decodes an already-read subsystem and leaves its connector member links unresolved.
+pub fn Resource::thermal_subsystem(
+  self : Resource,
+) -> ThermalSubsystem raise RedfishError {
+  {
+    resource: self,
+    status: read_field(self.json, "Status", parse_health),
+    coolant_connector_redundancy: read_array(
+      self.json,
+      "CoolantConnectorRedundancy",
+      parse_redundant_group,
+    ),
+  }
+}
+
+///|
 /// Reads the embedded groups in ThermalSubsystem.FanRedundancy without fetching members.
 pub fn Resource::fan_redundancy(
   self : Resource,

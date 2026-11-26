@@ -1528,6 +1528,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-port-mtu-and-speed-limits",
       "review": "../INVENTORY.md",
       "scope": "Maximum configurable MTU on legacy NetworkPort and maximum unidirectional speed on modern Port"
+    },
+    "readonly-302": {
+      "summary": "PUBLIC-EVIDENCE.md#thermal-subsystem-health-and-coolant-connector-groups",
+      "review": "../INVENTORY.md",
+      "scope": "Thermal subsystem status and its declared coolant connector redundancy groups"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1553,8 +1558,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9301,
-      "P": 2279
+      "U": 9299,
+      "P": 2281
     }
   },
   "files": [
@@ -12854,8 +12859,8 @@
       {"kind": "method", "name": "*ThermalSubsystem.Update", "signature": "func() error", "line": 121, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "function", "name": "GetThermalSubsystem", "signature": "func(c Client, uri string) (*ThermalSubsystem, error)", "line": 130, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "function", "name": "ListReferencedThermalSubsystems", "signature": "func(c Client, link string) ([]*ThermalSubsystem, error)", "line": 136, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "type", "name": "ThermalSubsystem", "signature": "struct", "line": 16, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Resource"},
-      {"kind": "field", "name": "ThermalSubsystem.CoolantConnectorRedundancy", "signature": "[]RedundantGroup", "line": 24, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "ThermalSubsystem", "signature": "struct", "line": 16, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ThermalSubsystem", "evidence": "readonly-302"},
+      {"kind": "field", "name": "ThermalSubsystem.CoolantConnectorRedundancy", "signature": "[]RedundantGroup", "line": 24, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ThermalSubsystem.coolant_connector_redundancy", "evidence": "readonly-302"},
       {"kind": "embed", "name": "ThermalSubsystem.Entity", "signature": "Entity", "line": 17, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "ThermalSubsystem.FanRedundancy", "signature": "[]RedundantGroup", "line": 33, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Resource::fan_redundancy", "evidence": "readonly-70"},
       {"kind": "field", "name": "ThermalSubsystem.FansFullSpeedOverrideEnable", "signature": "bool", "line": 40, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -12863,7 +12868,7 @@
       {"kind": "field", "name": "ThermalSubsystem.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 64, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ThermalSubsystem.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 68, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "ThermalSubsystem.RawData", "signature": "[]byte", "line": 80, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "ThermalSubsystem.Status", "signature": "Status", "line": 75, "state": "U", "acceptance": "A-API,A-DATA"}
+      {"kind": "field", "name": "ThermalSubsystem.Status", "signature": "Status", "line": 75, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "ThermalSubsystem.status", "evidence": "readonly-302"}
     ]},
     {"path": "schemas/triggers.go", "package": "schemas", "sha256": "58b35eb43cfdb4f31999db0fac1df6d6e49abf6f1fc2cb9c215bc16a3180333a", "schema": "http://redfish.dmtf.org/schemas/v1/Triggers.v1_4_0.json", "release": "2024.1", "phase": "P3", "track": "Redfish", "state": "U", "symbols": [
       {"kind": "method", "name": "*Triggers.MetricReportDefinitions", "signature": "func() ([]*MetricReportDefinition, error)", "line": 240, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},

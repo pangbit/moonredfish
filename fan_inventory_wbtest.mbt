@@ -15,6 +15,21 @@ async test "paginated fan inventory keeps unavailable readings and reports a mis
         thermal,
         {
           "Fans": link(fans),
+          "Status": {
+            "State": "Enabled",
+            "Health": "Warning",
+            "HealthRollup": "Critical",
+          },
+          "CoolantConnectorRedundancy": [
+            {
+              "GroupName": "Supply",
+              "Status": { "Health": "Critical" },
+              "RedundancyGroup": [
+                link(thermal + "/CoolantConnectors/B"),
+                link(thermal + "/CoolantConnectors/A"),
+              ],
+            },
+          ],
           "FanRedundancy": [
             {
               "GroupName": "Exhaust",
@@ -64,6 +79,26 @@ async test "paginated fan inventory keeps unavailable readings and reports a mis
   guard client.thermal_subsystem(client.get(rack)) is Value(subsystem) else {
     fail("expected the chassis thermal subsystem")
   }
+  let view = subsystem.thermal_subsystem()
+  guard view.status is Value(own) &&
+    view.coolant_connector_redundancy is Value([supply]) &&
+    supply.status is Value(group_status) else {
+    fail("expected separate subsystem and connector group reports")
+  }
+  assert_true(
+    own.state is Value("Enabled") &&
+    own.health is Value("Warning") &&
+    own.health_rollup is Value("Critical"),
+  )
+  assert_true(
+    supply.group_name is Value("Supply") &&
+    group_status.health is Value("Critical"),
+  )
+  assert_eq(
+    supply.member_links.value(),
+    Some([thermal + "/CoolantConnectors/B", thermal + "/CoolantConnectors/A"]),
+  )
+  assert_eq(reads, [rack, thermal])
   let result = client.list_fans(subsystem)
   guard subsystem.fan_redundancy() is Value([group]) else {
     fail("expected the declared group")
@@ -99,6 +134,50 @@ async test "paginated fan inventory keeps unavailable readings and reports a mis
   } noraise {
     _ => fail("expected the strict reader to raise 404")
   }
+}
+
+///|
+test "thermal subsystem reports keep missing, null and empty connector groups distinct" {
+  let uri = "/redfish/v1/Chassis/rack/ThermalSubsystem"
+  let missing = parse_resource(uri, {
+    "FanRedundancy": [{ "Status": { "Health": "Critical" } }],
+    "CoolantConnectors": {
+      "@odata.id": "/redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors",
+    },
+  }).thermal_subsystem()
+  assert_true(
+    missing.status is Missing && missing.coolant_connector_redundancy is Missing,
+  )
+  let unavailable = parse_resource(uri, {
+    "Status": null,
+    "CoolantConnectorRedundancy": null,
+  }).thermal_subsystem()
+  assert_true(
+    unavailable.status is Null &&
+    unavailable.coolant_connector_redundancy is Null,
+  )
+  let empty = parse_resource(uri, {
+    "Status": { "State": null },
+    "CoolantConnectorRedundancy": [],
+  }).thermal_subsystem()
+  assert_true(empty.coolant_connector_redundancy is Value([]))
+  guard empty.status is Value(s) else { fail("expected partial status") }
+  assert_true(
+    s.state is Null && s.health is Missing && s.health_rollup is Missing,
+  )
+  let groups = parse_resource(uri, {
+      "CoolantConnectorRedundancy": [
+        {},
+        { "RedundancyGroup": null, "Status": null },
+        { "RedundancyGroup": [], "Status": { "Health": "FutureHealth" } },
+      ],
+    }).thermal_subsystem().coolant_connector_redundancy
+  guard groups is Value([a, b, c]) && c.status is Value(h) else {
+    fail("expected three declared groups")
+  }
+  assert_true(a.member_links is Missing && a.status is Missing)
+  assert_true(b.member_links is Null && b.status is Null)
+  assert_true(c.member_links is Value([]) && h.health is Value("FutureHealth"))
 }
 
 ///|

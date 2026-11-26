@@ -2,6 +2,8 @@
   "service": "synthetic-power-and-cooling",
   "resources": {
     "/redfish/v1/Chassis/rack": {
+      "Status": { "Health": "OK" },
+      "ThermalSubsystem": { "@odata.id": "/redfish/v1/Chassis/rack/ThermalSubsystem" },
       "Id": "rack",
       "Location": {
         "PartLocation": { "ServiceLabel": "RACK-4" },
@@ -76,6 +78,27 @@
     },
     "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2": {
       "Id": "2"
+    },
+    "/redfish/v1/Chassis/rack/ThermalSubsystem": {
+      "Id": "ThermalSubsystem",
+      "Status": { "State": "Enabled", "Health": "Warning", "HealthRollup": "Critical" },
+      "FanRedundancy": [{
+        "GroupName": "Exhaust", "Status": { "Health": "OK" },
+        "RedundancyGroup": [{ "@odata.id": "/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/1" }]
+      }],
+      "CoolantConnectorRedundancy": [
+        {
+          "GroupName": "Supply", "Status": { "State": "Enabled", "Health": "Critical" },
+          "RedundancyGroup": [
+            { "@odata.id": "/redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/B" },
+            { "@odata.id": "/redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/A" }
+          ]
+        },
+        { "GroupName": "Reserve", "RedundancyGroup": [], "Status": null }
+      ]
+    },
+    "/redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/B": {
+      "Id": "B", "Status": { "Health": "OK" }
     },
     "/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/1": {
       "Id": "1",

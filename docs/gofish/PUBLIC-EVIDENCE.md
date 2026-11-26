@@ -920,6 +920,17 @@ moon test fan_inventory_wbtest.mbt --frozen --target native --deny-warn
 python3 tools/test_packaged_inventory.py
 ```
 
+## Thermal subsystem health and coolant connector groups
+
+[DMTF ThermalSubsystem v1.5.0](https://redfish.dmtf.org/schemas/v1/ThermalSubsystem.v1_5_0.json) defines subsystem `Status` and the embedded `CoolantConnectorRedundancy` groups added in v1.3.0. In the [saved rack](../../tools/fixtures/power-cooling-locations.json), the chassis reports OK, the subsystem reports Warning with a Critical rollup, and the Exhaust fan group reports OK. The Supply connector group reports Critical and declares B followed by A. B's saved record reports OK and A was never captured. Reserve declares an empty member list and a null status. The SDK reads only the chassis and its advertised subsystem. Incomplete archive tests distinguish omitted properties, explicit nulls and empty arrays.
+
+GoFish v0.27.0 exposes subsystem and group status directly. Its group members are private, so the test inspects the retained body with the pinned GoFish link decoder to check declaration order without resolving members.
+
+```sh
+moon test fan_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestThermalSubsystemConnectorReports$' .
+```
+
 ## Declared fan redundancy groups
 
 `ThermalSubsystem.FanRedundancy` embeds groups. Each group's

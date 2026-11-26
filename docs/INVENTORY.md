@@ -194,6 +194,7 @@ and [Thermal v1.7.3](https://redfish.dmtf.org/schemas/v1/Thermal.v1_7_3.json)
 | `sensors(chassis)` | Chassis.Sensors | `Array[Sensor]` |
 | `leak_detectors(chassis)` | Chassis.LeakDetectors | `Array[LeakDetector]` |
 | `thermal_subsystem(chassis)` | Chassis.ThermalSubsystem | `Resource` |
+| `resource.thermal_subsystem()` | ThermalSubsystem.Status, CoolantConnectorRedundancy | `ThermalSubsystem` (local decode) |
 | `thermal_metrics(subsystem)` | ThermalSubsystem.ThermalMetrics | `ThermalMetrics` |
 | `leak_detection(subsystem)` | ThermalSubsystem.LeakDetection | `LeakDetection` |
 | `environment_metrics(chassis)` | Chassis.EnvironmentMetrics | `EnvironmentMetrics` |
@@ -2229,9 +2230,15 @@ remain in the original JSON.
 # Safe offline default; synthetic data only / 默认离线，只有合成数据
 moon run examples/hardware --target native
 
+# Subsystem and coolant connector group status from a saved chassis
+moon run examples/hardware --frozen --target native -- --thermal-archive \
+  tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/rack
+
 # Only for an authorized target / 仅限已授权目标
 moon run examples/hardware --target native -- https://authorized-bmc.example.invalid
 ```
+
+After `client.thermal_subsystem(chassis)` returns a resource, call `resource.thermal_subsystem()` on its saved body. The view exposes `status` and ordered `coolant_connector_redundancy` groups. Each group has its own status and declared member URIs. The archive example reports the number of declared members even when their bodies were never captured. [Fixed reference and fixture](gofish/PUBLIC-EVIDENCE.md#thermal-subsystem-health-and-coolant-connector-groups)
 
 The offline default displays the synthetic thermal reading and two systems. It shows
 physical and logical processor counts, total and enabled cores per processor, and

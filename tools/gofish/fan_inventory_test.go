@@ -11,6 +11,46 @@ import (
 	"github.com/stmcginnis/gofish/schemas"
 )
 
+func TestThermalSubsystemConnectorReports(t *testing.T) {
+	const rack = "/redfish/v1/Chassis/rack"
+	const thermal = rack + "/ThermalSubsystem"
+	const connectors = thermal + "/CoolantConnectors/"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	chassis, err := schemas.GetChassis(f, rack)
+	if err != nil {
+		t.Fatal(err)
+	}
+	subsystem, err := chassis.ThermalSubsystem()
+	if err != nil || subsystem == nil {
+		t.Fatalf("thermal subsystem: %v, %v", subsystem, err)
+	}
+	if chassis.Status.Health != schemas.OKHealth || subsystem.Status.State != schemas.EnabledState ||
+		subsystem.Status.Health != schemas.WarningHealth || subsystem.Status.HealthRollup != schemas.CriticalHealth {
+		t.Fatal("unexpected chassis or subsystem status")
+	}
+	groups := subsystem.CoolantConnectorRedundancy
+	if len(groups) != 2 || groups[0].GroupName != "Supply" || groups[0].Status.Health != schemas.CriticalHealth ||
+		groups[1].GroupName != "Reserve" || groups[1].Status.Health != "" ||
+		len(subsystem.FanRedundancy) != 1 || subsystem.FanRedundancy[0].Status.Health != schemas.OKHealth {
+		t.Fatal("unexpected connector or fan group reports")
+	}
+	// The Go model keeps member links private. Decode the retained declaration locally.
+	var declared struct {
+		CoolantConnectorRedundancy []struct{ RedundancyGroup schemas.Links }
+	}
+	if err := json.Unmarshal(subsystem.RawData, &declared); err != nil {
+		t.Fatal(err)
+	}
+	if len(declared.CoolantConnectorRedundancy) != 2 ||
+		!slices.Equal(declared.CoolantConnectorRedundancy[0].RedundancyGroup.ToStrings(), []string{connectors + "B", connectors + "A"}) ||
+		declared.CoolantConnectorRedundancy[1].RedundancyGroup == nil || len(declared.CoolantConnectorRedundancy[1].RedundancyGroup) != 0 {
+		t.Fatal("unexpected declared connector membership")
+	}
+	if !slices.Equal(f.calls, []string{rack, thermal}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestChassisFanInventory(t *testing.T) {
 	const rack = "/redfish/v1/Chassis/rack"
 	const subsystem = rack + "/ThermalSubsystem"

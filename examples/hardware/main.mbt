@@ -18,6 +18,43 @@ fn[T : Show] field_text(field : @moonredfish.Field[T]) -> String {
 }
 
 ///|
+fn thermal_status_text(
+  status : @moonredfish.Field[@moonredfish.Health],
+) -> String {
+  match status {
+    Missing => "missing"
+    Null => "null"
+    Value(s) =>
+      "State=\{field_text(s.state)} Health=\{field_text(s.health)} HealthRollup=\{field_text(s.health_rollup)}"
+  }
+}
+
+///|
+async fn offline_thermal_subsystem(path : String, chassis_uri : String) -> Unit {
+  let archive = @snapshot_archive.load(path, "thermal subsystem")
+  let client = @moonredfish.Client::from_inventory(archive.replay_resources())
+  match client.thermal_subsystem(client.get(chassis_uri)) {
+    Missing => println("thermal subsystem: missing")
+    Null => println("thermal subsystem: null")
+    Value(raw) => {
+      let thermal = raw.thermal_subsystem()
+      println(
+        "thermal subsystem status: \{thermal_status_text(thermal.status)}",
+      )
+      let groups = thermal.coolant_connector_redundancy
+      println("coolant connector groups: \{count(groups)}")
+      if groups is Value(declared) {
+        for group in declared {
+          println(
+            "  \{field_text(group.group_name)}: declared members=\{count(group.member_links)} | group status: \{thermal_status_text(group.status)}",
+          )
+        }
+      }
+    }
+  }
+}
+
+///|
 fn offline_compute_inventory() -> Unit raise @moonredfish.RedfishError {
   let fixtures : Array[(Json, Array[Json])] = [
     (
@@ -249,6 +286,13 @@ async fn inventory(client : @moonredfish.Client) -> Unit {
 ///|
 async fn main {
   let args = @env.args()
+  if args.length() >= 2 && args[1] == "--thermal-archive" {
+    guard args is [_, _, path, chassis_uri] else {
+      fail("usage: hardware --thermal-archive ARCHIVE CHASSIS_URI")
+    }
+    offline_thermal_subsystem(path, chassis_uri)
+    return
+  }
   if args.length() == 1 {
     // Safe default: synthetic data only; no network or credentials.
     let thermal = @moonredfish.parse_resource(
@@ -270,7 +314,9 @@ async fn main {
     offline_network_inventory()
   } else {
     guard args.length() == 2 else {
-      fail("usage: hardware [https://authorized-bmc.example.invalid]")
+      fail(
+        "usage: hardware [--thermal-archive ARCHIVE CHASSIS_URI | https://authorized-bmc.example.invalid]",
+      )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")
     let client = @moonredfish.Client::new(args[1], ca_file?)
