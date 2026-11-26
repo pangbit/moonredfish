@@ -446,6 +446,10 @@ The sensor reports a historical peak of 35 Cel at `2024-06-03T12:00:00Z`
 and a low of 12 Cel at `2024-06-03T06:01:02.0500-03:30`. Its averaging
 interval has a narrower 19.25–25.75 Cel range. The SDK and GoFish preserve
 the historical observation times as supplied in the archive.
+Both read the interval extrema directly from `LowestIntervalReading` and
+`PeakIntervalReading` and the last metrics reset time from `SensorResetTime`
+(`2024-06-02T22:10:11.0400-03:30`). The archive example retains each field's
+missing or null state even when historical values and times are present.
 
 ```sh
 moon test --frozen --target native --deny-warn chassis_sensors_wbtest.mbt chassis_environment_example_wbtest.mbt

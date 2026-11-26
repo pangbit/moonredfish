@@ -166,6 +166,9 @@ async fn offline_sensor_reading(path : String, uri : String) -> Unit {
   println("historical peak time=\{quoted_field_text(sensor.peak_reading_time())}")
   println("historical low (reading units)=\{field_text(sensor.lowest_reading())}")
   println("historical low time=\{quoted_field_text(sensor.lowest_reading_time())}")
+  println("interval low (reading units)=\{field_text(sensor.lowest_interval_reading())}")
+  println("interval peak (reading units)=\{field_text(sensor.peak_interval_reading())}")
+  println("sensor reset time=\{quoted_field_text(sensor.sensor_reset_time())}")
 }
 
 ///|

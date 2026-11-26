@@ -292,6 +292,34 @@ test "sensor historical extrema and their timestamps are independently reported"
 }
 
 ///|
+test "sensor interval extrema and last reset time use only their own fields" {
+  let uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
+  let history = parse_resource(uri, {
+    "Reading": 23.5, "AverageReading": 21.75, "AveragingInterval": "PT1M30S",
+    "LowestReading": 12, "LowestReadingTime": "2024-06-03T09:31:02Z",
+    "PeakReading": 35, "PeakReadingTime": "2024-06-03T12:00:00Z",
+  }).sensor()
+  assert_true(history.lowest_interval_reading() is Missing)
+  assert_true(history.peak_interval_reading() is Missing)
+  assert_true(history.sensor_reset_time() is Missing)
+
+  let partial = parse_resource(uri, {
+    "LowestIntervalReading": 0, "PeakIntervalReading": null, "SensorResetTime": null,
+  }).sensor()
+  assert_true(partial.lowest_interval_reading() is Value(0.0))
+  assert_true(partial.peak_interval_reading() is Null)
+  assert_true(partial.sensor_reset_time() is Null)
+
+  let upper = parse_resource(uri, {
+    "LowestIntervalReading": null, "PeakIntervalReading": 25.75,
+    "SensorResetTime": "2024-06-02T22:10:11.0400-03:30",
+  }).sensor()
+  assert_true(upper.lowest_interval_reading() is Null)
+  assert_true(upper.peak_interval_reading() is Value(25.75))
+  assert_true(upper.sensor_reset_time() is Value("2024-06-02T22:10:11.0400-03:30"))
+}
+
+///|
 async test "absent and empty chassis sensor collections leave legacy links alone" {
   let owner = "/redfish/v1/Chassis/rack-4"
   let page = owner + "/Sensors"

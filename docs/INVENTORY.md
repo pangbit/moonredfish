@@ -2567,6 +2567,11 @@ come from `peak_reading_time()` and `lowest_reading_time()`. Each accessor
 preserves its own missing or null state, so a value without a timestamp
 can still appear in the archive output.
 
+`lowest_interval_reading()` and `peak_interval_reading()` read the extrema
+reported over `AveragingInterval`, in the sensor's reading units.
+`sensor_reset_time()` returns the recorded time of the last metrics reset
+with its original offset and fractional seconds.
+
 ```sh
 moon run examples/hardware --frozen --target native -- --sensor-reading-archive \
   tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/rack/Sensors/ambient-sample

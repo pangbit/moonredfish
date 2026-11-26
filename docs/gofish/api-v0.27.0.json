@@ -327,7 +327,7 @@
     "readonly-61": {
       "summary": "PUBLIC-EVIDENCE.md#offline-chassis-environmental-sensors",
       "review": "../INVENTORY.md",
-      "scope": "Service-root chassis discovery and the advertised Sensors collection preserve environmental readings, units and health. A selected saved sensor reports its own acquisition time, range, accuracy in reading units, significant digits, reading basis, average reading, averaging interval and whether that interval was achieved. Historical high and low readings and their observation times are read separately. Missing and null readings, a stopped fan, a member 404, and empty or absent collections are checked in memory."
+      "scope": "Service-root chassis discovery and the advertised Sensors collection preserve environmental readings, units and health. A selected saved sensor reports its own acquisition time, range, accuracy in reading units, significant digits, reading basis, average reading, averaging interval and whether that interval was achieved. The sensor reports interval extrema, historical extrema, observation times and its last metrics reset time independently. Missing and null readings, a stopped fan, a member 404, and empty or absent collections are checked in memory."
     },
     "readonly-62": {
       "summary": "PUBLIC-EVIDENCE.md#offline-service-root-system-discovery",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9152,
-      "P": 2428
+      "U": 9149,
+      "P": 2431
     }
   },
   "files": [
@@ -11077,7 +11077,7 @@
       {"kind": "field", "name": "Sensor.LifetimeStartDateTime", "signature": "string", "line": 394, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.LoadPercent", "signature": "*float64 `json:\",omitempty\"`", "line": 402, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.Location", "signature": "Location", "line": 404, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::location (service label and part context)", "evidence": "readonly-272"},
-      {"kind": "field", "name": "Sensor.LowestIntervalReading", "signature": "*float64 `json:\",omitempty\"`", "line": 411, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Sensor.LowestIntervalReading", "signature": "*float64 `json:\",omitempty\"`", "line": 411, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::lowest_interval_reading", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.LowestReading", "signature": "*float64 `json:\",omitempty\"`", "line": 417, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::lowest_reading", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.LowestReadingTime", "signature": "string", "line": 422, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::lowest_reading_time", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.Manufacturer", "signature": "string", "line": 429, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -11088,7 +11088,7 @@
       {"kind": "field", "name": "Sensor.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 447, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 451, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.PartNumber", "signature": "string", "line": 457, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Sensor.PeakIntervalReading", "signature": "*float64 `json:\",omitempty\"`", "line": 464, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Sensor.PeakIntervalReading", "signature": "*float64 `json:\",omitempty\"`", "line": 464, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::peak_interval_reading", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.PeakReading", "signature": "*float64 `json:\",omitempty\"`", "line": 468, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::peak_reading", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.PeakReadingTime", "signature": "string", "line": 471, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::peak_reading_time", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.PhaseAngleDegrees", "signature": "*float64 `json:\",omitempty\"`", "line": 478, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -11112,7 +11112,7 @@
       {"kind": "field", "name": "Sensor.SensingFrequency", "signature": "*float64 `json:\",omitempty\"`", "line": 566, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.SensingInterval", "signature": "string", "line": 571, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.SensorGroup", "signature": "RedundantGroup", "line": 579, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Sensor.SensorResetTime", "signature": "string", "line": 583, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Sensor.SensorResetTime", "signature": "string", "line": 583, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::sensor_reset_time", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.SerialNumber", "signature": "string", "line": 589, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.SparePartNumber", "signature": "string", "line": 595, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Sensor.SpeedRPM", "signature": "*float64 `json:\",omitempty\"`", "line": 600, "state": "U", "acceptance": "A-API,A-DATA"},

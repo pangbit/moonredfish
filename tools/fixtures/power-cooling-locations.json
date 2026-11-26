@@ -165,6 +165,7 @@
       "Accuracy": 4.5, "ReadingAccuracy": 0.25, "Precision": 3, "ReadingBasis": "Delta",
       "AverageReading": 21.75, "AveragingInterval": "PT1M30.500S", "AveragingIntervalAchieved": true,
       "LowestIntervalReading": 19.25, "PeakIntervalReading": 25.75,
+      "SensorResetTime": "2024-06-02T22:10:11.0400-03:30",
       "LowestReading": 12, "LowestReadingTime": "2024-06-03T06:01:02.0500-03:30",
       "PeakReading": 35, "PeakReadingTime": "2024-06-03T12:00:00Z",
       "Thresholds": { "LowerCritical": { "Reading": 5 }, "UpperCritical": { "Reading": 70 } }

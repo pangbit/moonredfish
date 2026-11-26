@@ -70,6 +70,9 @@ func TestSavedSensorHistoricalExtrema(t *testing.T) {
 		sensor.LowestIntervalReading == nil || *sensor.LowestIntervalReading != 19.25 {
 		t.Fatal("averaging interval extrema differ from the saved fixture")
 	}
+	if sensor.SensorResetTime != "2024-06-02T22:10:11.0400-03:30" {
+		t.Fatalf("unexpected sensor reset timestamp: %q", sensor.SensorResetTime)
+	}
 	if !slices.Equal(f.calls, []string{uri}) {
 		t.Fatalf("unexpected reads: %v", f.calls)
 	}

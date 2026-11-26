@@ -584,3 +584,21 @@ pub fn Sensor::lowest_reading(self : Sensor) -> Field[Double] raise RedfishError
 pub fn Sensor::lowest_reading_time(self : Sensor) -> Field[String] raise RedfishError {
   read_field(self.resource.json, "LowestReadingTime", string_value)
 }
+
+///|
+/// Lowest reported reading within the sensor's averaging interval.
+pub fn Sensor::lowest_interval_reading(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "LowestIntervalReading", number_value)
+}
+
+///|
+/// Peak reported reading within the sensor's averaging interval.
+pub fn Sensor::peak_interval_reading(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "PeakIntervalReading", number_value)
+}
+
+///|
+/// Reported timestamp of the last reset of time-based sensor metrics.
+pub fn Sensor::sensor_reset_time(self : Sensor) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "SensorResetTime", string_value)
+}
