@@ -126,7 +126,10 @@
       }
     },
     "/redfish/v1/ThermalEquipment/CoolingLoops/L1": {
-      "Id": "L1",
+      "@odata.type": "#CoolingLoop.v1_1_0.CoolingLoop",
+      "@odata.id": "/redfish/v1/ThermalEquipment/CoolingLoops/L1",
+      "Id": "L1", "Name": "Demo primary loop",
+      "UserLabel": "Loop 004", "LocationIndicatorActive": false,
       "Coolant": {
         "CoolantType": "Water", "AdditiveName": "Sample A", "AdditivePercent": 1.25,
         "ServiceHours": 0, "RatedServiceHours": 1200.5,

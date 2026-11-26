@@ -23,6 +23,9 @@ func TestReportedLoopAndUnitCoolant(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if loop.Name != "Demo primary loop" || loop.UserLabel != "Loop 004" || loop.LocationIndicatorActive {
+		t.Fatal("unexpected saved loop name, user label or indicator state")
+	}
 	a, b := loop.Coolant, unit.Coolant
 	if a.CoolantType != schemas.WaterCoolantType || a.AdditiveName != "Sample A" ||
 		a.AdditivePercent == nil || *a.AdditivePercent != 1.25 || a.ServiceHours == nil || *a.ServiceHours != 0 ||
@@ -59,6 +62,7 @@ func TestThermalEquipmentCoolingLoopInventory(t *testing.T) {
 		loops:                      driveVolumeReply(http.StatusOK, fmt.Sprintf(`{"Members":[{"@odata.id":%q},{"@odata.id":%q}],"Members@odata.nextLink":%q}`, first, missing, next)),
 		next:                       driveVolumeReply(http.StatusOK, fmt.Sprintf(`{"Members":[{"@odata.id":%q}]}`, last)),
 		first: driveVolumeReply(http.StatusOK, fmt.Sprintf(`{
+		  "Name":"Demo loop B","UserLabel":"Loop 002","LocationIndicatorActive":true,
 		  "Id":"B","CoolingLoopType":"TCS","SupplyEquipmentNames":["Demo CDU 2",null,"","Demo CDU 1"],
 		  "ConsumingEquipmentNames":["Demo chassis B","Demo chassis A"],
 		  "CoolantLevelPercent":{"Reading":89.5,"DataSourceUri":%q},"CoolantLevelStatus":"OK","CoolantQuality":"Warning",
@@ -85,6 +89,9 @@ func TestThermalEquipmentCoolingLoopInventory(t *testing.T) {
 		t.Fatalf("unexpected loop order: %+v", items)
 	}
 	b, a := items[0], items[1]
+	if b.UserLabel != "Loop 002" || !b.LocationIndicatorActive || a.UserLabel != "" || a.LocationIndicatorActive {
+		t.Fatal("unexpected loop labels or indicator states in the collection")
+	}
 	if b.CoolingLoopType != "TCS" || a.CoolingLoopType != "RowTCS" ||
 		!slices.Equal(b.SupplyEquipmentNames, []string{"Demo CDU 2", "", "", "Demo CDU 1"}) ||
 		!slices.Equal(b.ConsumingEquipmentNames, []string{"Demo chassis B", "Demo chassis A"}) ||

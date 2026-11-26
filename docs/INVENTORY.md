@@ -2118,6 +2118,18 @@ Use `supply_equipment_name_entries()` and `consuming_equipment_name_entries()`
 to distinguish null name slots from empty strings. The string-array fields
 keep their existing types and project a null slot to an empty string like GoFish.
 
+For a saved cooling loop, `user_label()` returns its user-assigned label and
+`location_indicator_active()` returns its reported physical indicator state. The archive
+example prints the resource name separately. An empty label and an inactive indicator
+remain distinct from omitted properties and explicit nulls.
+
+```sh
+moon run examples/hardware --frozen --target native -- --cooling-loop-asset-archive \
+  tools/fixtures/power-cooling-locations.json /redfish/v1/ThermalEquipment/CoolingLoops/L1
+```
+
+回路盘点示例分别显示资源名称、用户标签和定位指示灯的上报状态。只读取选定的归档记录。
+
 `equipment.cooling_loops(client)` 单独读取设备声明的冷却回路；保留分页顺序及失败 URI。
 额定流量、压力不是实测值，液位状况、冷却液质量与回路状态分别读取。不会根据设备名称
 猜测资源，也不会自动访问管理器、接头、传感器或控制接口。

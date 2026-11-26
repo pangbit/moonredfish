@@ -1,4 +1,22 @@
 ///|
+test "cooling loop label and location indicator preserve independent field states" {
+  let path = "/redfish/v1/ThermalEquipment/CoolingLoops/L1"
+  let unassigned = parse_resource(path, {
+    "Name": "Demo primary loop", "UserLabel": "", "LocationIndicatorActive": false,
+  }).cooling_loop()
+  assert_eq(unassigned.resource.name, Some("Demo primary loop"))
+  assert_true(unassigned.user_label() is Value(""))
+  assert_true(unassigned.location_indicator_active() is Value(false))
+
+  let absent = parse_resource(path, { "Name": "Demo primary loop" }).cooling_loop()
+  assert_true(absent.user_label() is Missing && absent.location_indicator_active() is Missing)
+  let unset = parse_resource(path, { "UserLabel": null, "LocationIndicatorActive": null }).cooling_loop()
+  assert_true(unset.user_label() is Null && unset.location_indicator_active() is Null)
+  let active = parse_resource(path, { "UserLabel": null, "LocationIndicatorActive": true }).cooling_loop()
+  assert_true(active.user_label() is Null && active.location_indicator_active() is Value(true))
+}
+
+///|
 test "coolant retains missing, null and local reports on all three owners" {
   let bodies : Array[Json] = [
     {
@@ -133,6 +151,7 @@ async test "thermal equipment cooling loops retain reported capacity and conditi
         first,
         {
           "Id": "B",
+          "Name": "Demo loop B", "UserLabel": "Loop 002", "LocationIndicatorActive": true,
           "CoolingLoopType": "TCS",
           "SupplyEquipmentNames": ["Demo CDU 2", null, "", "Demo CDU 1"],
           "ConsumingEquipmentNames": ["Demo chassis B", "Demo chassis A"],
@@ -180,6 +199,8 @@ async test "thermal equipment cooling loops retain reported capacity and conditi
     fail("expected reported loops and the outlet reading")
   }
   assert_eq([b.resource.uri, a.resource.uri], [first, last])
+  assert_true(b.user_label() is Value("Loop 002") && b.location_indicator_active() is Value(true))
+  assert_true(a.user_label() is Missing && a.location_indicator_active() is Missing)
   assert_eq([b.loop_type.value(), a.loop_type.value()], [
     Some("TCS"),
     Some("RowTCS"),

@@ -1727,6 +1727,10 @@ the unavailable member by URI. B has 89.5% coolant level, separate level
 and quality statuses, and ordered equipment names. A has null level and zero
 rated flow. MoonRedfish retains missing/null distinctions and does not request
 equipment names, manager addresses, connector links or the sensor source.
+The saved loop named `Demo primary loop` reports user label `Loop 004` and an inactive
+indicator. A separate collection member reports an active indicator; another omits both
+properties. GoFish uses a string and a bool, so omitted values decode to an empty string
+and false. MoonRedfish retains omissions, explicit nulls and reported values independently.
 The schema permits null name entries. Pinned GoFish decodes a null slot to an
 empty string, as does the existing MoonRedfish string-array view. MoonRedfish's
 additional entry accessors and inventory example preserve the distinct null
@@ -1735,7 +1739,7 @@ and empty slots in order without adding requests.
 
 ```sh
 moon test cooling_loop_inventory_wbtest.mbt --frozen --target native --deny-warn
-go -C tools/gofish test -mod=readonly -count=1 -run '^TestThermalEquipmentCoolingLoopInventory$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ThermalEquipmentCoolingLoopInventory|ReportedLoopAndUnitCoolant)$' .
 python3 tools/test_packaged_inventory.py
 ```
 

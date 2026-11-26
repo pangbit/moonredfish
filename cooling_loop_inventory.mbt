@@ -63,6 +63,20 @@ pub fn Resource::cooling_loop(
 }
 
 ///|
+/// User-assigned label reported by this loop, including an explicitly empty label.
+pub fn CoolingLoop::user_label(self : CoolingLoop) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "UserLabel", string_value)
+}
+
+///|
+/// Saved state of this loop's physical identification indicator.
+pub fn CoolingLoop::location_indicator_active(
+  self : CoolingLoop,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "LocationIndicatorActive", bool_value)
+}
+
+///|
 /// Reads local supply equipment names while preserving explicit null slots.
 pub fn CoolingLoop::supply_equipment_name_entries(
   self : CoolingLoop,
