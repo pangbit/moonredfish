@@ -115,15 +115,19 @@ func TestReportedSupplyServiceFields(t *testing.T) {
 	if a.FirmwareVersion != "" || a.HotPluggable || b.FirmwareVersion != " 001.07-B " || b.HotPluggable {
 		t.Fatal("unexpected embedded firmware or hot-plug capability")
 	}
+	if a.PartNumber != "00001" || a.SparePartNumber != "" || b.PartNumber != "00042-L" || b.SparePartNumber != "00093-R" {
+		t.Fatal("unexpected embedded current or spare part number")
+	}
 	for _, want := range []struct {
-		id, firmware, hardware string
-		hotPluggable           bool
-	}{{"2", "002.00+R3", "HW-03", true}, {"1", "", "HW-07", false}} {
+		id, firmware, hardware, current, spare string
+		hotPluggable                           bool
+	}{{"2", "002.00+R3", "HW-03", "00042-A", " 00918-B ", true}, {"1", "", "HW-07", "", "", false}} {
 		supply, err := schemas.GetPowerSupplyUnit(f, suppliesURI+"/"+want.id)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if supply.FirmwareVersion != want.firmware || supply.Version != want.hardware || supply.HotPluggable != want.hotPluggable {
+		if supply.PartNumber != want.current || supply.SparePartNumber != want.spare ||
+			supply.FirmwareVersion != want.firmware || supply.Version != want.hardware || supply.HotPluggable != want.hotPluggable {
 			t.Fatalf("unexpected standalone service fields on supply %s", want.id)
 		}
 	}

@@ -177,6 +177,34 @@ test "embedded and standalone supplies retain reported firmware text and hot-plu
 }
 
 ///|
+test "supply hardware revision and spare part number keep independent field states" {
+  let uri = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2"
+  let body : Json = {
+    "Version": " 0003-B ", "FirmwareVersion": "FW-07",
+    "PartNumber": "00042-A", "SparePartNumber": " 00918-B ",
+  }
+  let standalone = parse_resource(uri, body).power_supply()
+  let embedded = parse_powersupply(body, None)
+  assert_true(standalone.hardware_version() is Value(" 0003-B "))
+  assert_true(embedded.hardware_version() is Missing)
+  for supply in [standalone, embedded] {
+    assert_true(supply.firmware_version is Value("FW-07"))
+    assert_true(supply.part_number is Value("00042-A"))
+    assert_true(supply.spare_part_number is Value(" 00918-B "))
+  }
+  let current_only : Json = { "FirmwareVersion": "FW-07", "PartNumber": "00042-A" }
+  let unreported = parse_resource(uri, current_only).power_supply()
+  assert_true(unreported.hardware_version() is Missing && unreported.spare_part_number is Missing)
+  assert_true(parse_powersupply(current_only, None).spare_part_number is Missing)
+  let no_values : Json = { "Version": null, "SparePartNumber": null }
+  let unavailable = parse_resource(uri, no_values).power_supply()
+  assert_true(unavailable.hardware_version() is Null && unavailable.spare_part_number is Null)
+  assert_true(parse_powersupply(no_values, None).spare_part_number is Null)
+  let empty = parse_resource(uri, { "Version": "", "SparePartNumber": "" }).power_supply()
+  assert_true(empty.hardware_version() is Value("") && empty.spare_part_number is Value(""))
+}
+
+///|
 test "legacy supply power and efficiency preserve independent reported values" {
   let power = parse_resource("/redfish/v1/Chassis/rack/Power", {
     "PowerSupplies": [

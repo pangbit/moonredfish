@@ -153,6 +153,7 @@ pub struct PowerSupply {
   model : Field[String]
   serial_number : Field[String]
   part_number : Field[String]
+  spare_part_number : Field[String]
   firmware_version : Field[String]
   hot_pluggable : Field[Bool]
   power_supply_type : Field[String]
@@ -162,6 +163,13 @@ pub struct PowerSupply {
   power_capacity_watts : Field[Double]
   last_power_output_watts : Field[Double]
   status : Field[Health]
+}
+
+///|
+/// Vendor-reported hardware revision (Version) on a standalone power supply.
+pub fn PowerSupply::hardware_version(self : PowerSupply) -> Field[String] raise RedfishError {
+  guard self.resource is Some(supply) else { return Missing }
+  read_field(supply.json, "Version", string_value)
 }
 
 ///|
@@ -459,6 +467,7 @@ fn parse_powersupply(
     model: read_field(value, "Model", string_value),
     serial_number: read_field(value, "SerialNumber", string_value),
     part_number: read_field(value, "PartNumber", string_value),
+    spare_part_number: read_field(value, "SparePartNumber", string_value),
     firmware_version: read_field(value, "FirmwareVersion", string_value),
     hot_pluggable: read_field(value, "HotPluggable", bool_value),
     power_supply_type: read_field(value, "PowerSupplyType", string_value),

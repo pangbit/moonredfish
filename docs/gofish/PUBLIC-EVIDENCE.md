@@ -692,9 +692,9 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestDeclaredSupplyEfficien
 
 ## Power supply firmware and hot-plug capability
 
-Both [Power v1.7.3](https://redfish.dmtf.org/schemas/v1/Power.v1_7_3.json) and [PowerSupply v1.6.0](https://redfish.dmtf.org/schemas/v1/PowerSupply.v1_6_0.json) define `FirmwareVersion` as manufacturer-provided text and `HotPluggable` as a reported capability. The standalone supply's `Version` describes the hardware. The archive example reads the two service fields directly from each selected record.
+Both [Power v1.7.3](https://redfish.dmtf.org/schemas/v1/Power.v1_7_3.json) and [PowerSupply v1.6.0](https://redfish.dmtf.org/schemas/v1/PowerSupply.v1_6_0.json) define `FirmwareVersion` as manufacturer-provided text and `HotPluggable` as a reported capability. The standalone supply's `Version` describes the hardware. Both forms also declare the manufacturer's replacement part number in `SparePartNumber`. The archive example displays it alongside the current `PartNumber`. Only the standalone form declares the hardware `Version`.
 
-In the [saved fixture](../../tools/fixtures/power-cooling-locations.json), embedded member 2 reports `" 001.07-B "` and false. Standalone supply 2 reports `"002.00+R3"` and true. Supply 1 has a hardware version, omits its firmware version and reports a null capability. GoFish v0.27.0 uses plain strings and booleans, so omitted and null values decode to their Go zero values. MoonRedfish preserves field availability and the original text.
+In the [saved fixture](../../tools/fixtures/power-cooling-locations.json), embedded member 2 reports `" 001.07-B "` and false. Standalone supply 2 reports `"002.00+R3"` and true, hardware revision `"HW-03"`, current part `"00042-A"` and spare `" 00918-B "`. Embedded member 2 reports current part `"00042-L"` and spare `"00093-R"`. Supply 1 has a hardware version, omits its firmware version and reports a null capability. GoFish v0.27.0 uses plain strings and booleans, so omitted and null values decode to their Go zero values. MoonRedfish preserves field availability and the original text.
 
 ```sh
 moon test power_supply_inventory_wbtest.mbt --frozen --target native --deny-warn

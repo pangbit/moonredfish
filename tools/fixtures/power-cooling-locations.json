@@ -115,6 +115,7 @@
         { "LoadPercent": 0, "EfficiencyPercent": null },
         { "EfficiencyPercent": 90.5 }
       ],
+      "PartNumber": "00042-A", "SparePartNumber": " 00918-B ",
       "FirmwareVersion": "002.00+R3", "HotPluggable": true, "Version": "HW-03",
       "Id": "2", "PowerSupplyType": "ACorDC", "InputNominalVoltageType": "AC200To240V",
       "InputRanges": [
@@ -190,6 +191,7 @@
         {
           "MemberId": "1",
           "PowerSupplyType": "AC", "LineInputVoltageType": "ACMidLine", "LineInputVoltage": 0,
+          "PartNumber": "00001", "SparePartNumber": null,
           "FirmwareVersion": null,
           "PowerInputWatts": 0, "PowerOutputWatts": null, "LastPowerOutputWatts": 16,
           "InputRanges": [],
@@ -201,6 +203,7 @@
         {
           "MemberId": "2",
           "PowerSupplyType": null, "LineInputVoltageType": "FutureLineClass", "LineInputVoltage": 231.5,
+          "PartNumber": "00042-L", "SparePartNumber": "00093-R",
           "FirmwareVersion": " 001.07-B ", "HotPluggable": false,
           "PowerInputWatts": 500.5, "PowerOutputWatts": 400.25, "EfficiencyPercent": 92.5,
           "LastPowerOutputWatts": 375.75, "PowerCapacityWatts": 1400,

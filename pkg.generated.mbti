@@ -2389,6 +2389,7 @@ pub struct PowerSupply {
   model : Field[String]
   serial_number : Field[String]
   part_number : Field[String]
+  spare_part_number : Field[String]
   firmware_version : Field[String]
   hot_pluggable : Field[Bool]
   power_supply_type : Field[String]
@@ -2402,6 +2403,7 @@ pub struct PowerSupply {
 pub async fn PowerSupply::assembly(Self, Client) -> Field[Assembly]
 pub fn PowerSupply::efficiency_percent(Self) -> Field[Double] raise RedfishError
 pub fn PowerSupply::efficiency_ratings(Self) -> Field[Array[Field[PowerSupplyEfficiencyRating]]] raise RedfishError
+pub fn PowerSupply::hardware_version(Self) -> Field[String] raise RedfishError
 pub fn PowerSupply::legacy_input_ranges(Self) -> Field[Array[Field[LegacyPowerInputRange]]] raise RedfishError
 pub fn PowerSupply::line_input_status(Self) -> Field[String] raise RedfishError
 pub fn PowerSupply::location(Self) -> Field[ComponentLocation] raise RedfishError

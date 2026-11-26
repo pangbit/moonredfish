@@ -2281,7 +2281,7 @@ The `--power-rails-archive` mode reads the selected PSU's `output_rails()` and i
 
 For a standalone supply, `efficiency_ratings()` returns its declared load and rated efficiency percentages as paired rows. The modern archive example prints each row in the order recorded. Omitted, null and empty tables have separate output labels. [Rating point comparison](gofish/PUBLIC-EVIDENCE.md#declared-power-supply-efficiency-ratings)
 
-The same power example prints each selected supply's `firmware_version` verbatim as a quoted string and labels `hot_pluggable` as a reported capability. The SDK preserves explicit false, absent and null capability values separately. [Firmware and capability comparison](gofish/PUBLIC-EVIDENCE.md#power-supply-firmware-and-hot-plug-capability)
+The power input example displays `part_number` and `spare_part_number` on both supply forms. Its modern mode also displays `hardware_version()` from `Version`. All three use the vendor's original text. The same example prints each selected supply's `firmware_version` verbatim as a quoted string and labels `hot_pluggable` as a reported capability. The SDK preserves explicit false, absent and null capability values separately. [Firmware and capability comparison](gofish/PUBLIC-EVIDENCE.md#power-supply-firmware-and-hot-plug-capability)
 
 The `--cooling-unit-asset-archive` mode reads the selected unit's `asset_tag` and `location()`. It displays `Location.PartLocation.ServiceLabel` and `Location.PartLocationContext` independently when the unit reports a location object. An omitted or null location keeps its own output state. [Cooling unit comparison](gofish/PUBLIC-EVIDENCE.md#thermal-equipment-cooling-unit-categories)
 

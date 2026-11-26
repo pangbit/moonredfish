@@ -130,6 +130,9 @@ fn[T] print_supply_rows(
 ///|
 fn print_supply_service_info(supply : @moonredfish.PowerSupply) -> Unit {
   println(
+    "    current part number=\{quoted_field_text(supply.part_number)} | spare part number=\{quoted_field_text(supply.spare_part_number)}",
+  )
+  println(
     "    firmware version=\{quoted_field_text(supply.firmware_version)} | reported hot-plug capability=\{field_text(supply.hot_pluggable)}",
   )
 }
@@ -224,6 +227,7 @@ async fn offline_power_input(path : String, form : String, uri : String) -> Unit
       println(
         "    line input status=\{quoted_field_text(supply.line_input_status())} | single-line nominal output category=\{quoted_field_text(supply.output_nominal_voltage_type())} | declared output rail entries=\{count(supply.output_rails())}",
       )
+      println("    hardware version=\{quoted_field_text(supply.hardware_version())}")
       print_supply_service_info(supply)
       print_supply_rows("input range", supply.modern_input_ranges(), row =>
         "nominal voltage category=\{quoted_field_text(row.nominal_voltage_type)} | rated capacity (W)=\{field_text(row.capacity_watts)}",
