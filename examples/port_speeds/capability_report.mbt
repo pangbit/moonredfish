@@ -43,14 +43,23 @@ fn pair_json(pair : @moonredfish.ConfiguredNetworkLink) -> Json {
 }
 
 ///|
+fn check_report_resource(
+  resource : @moonredfish.Resource,
+  kind : String,
+  label : String,
+) -> Unit raise {
+  if resource.json is { "error": Object(_), .. } {
+    fail("selected \{label} has a saved error response")
+  }
+  if resource.resource_type is Some(reported) &&
+    !(reported.has_prefix("#" + kind + ".") && reported.has_suffix("." + kind)) {
+    fail("selected resource is not a \{kind}")
+  }
+}
+
+///|
 fn port_capabilities_json(port : @moonredfish.Port) -> Json raise {
-  if port.resource.json is { "error": Object(_), .. } {
-    fail("selected port has a saved error response")
-  }
-  if port.resource.resource_type is Some(kind) &&
-    !(kind.has_prefix("#Port.") && kind.has_suffix(".Port")) {
-    fail("selected resource is not a Port")
-  }
+  check_report_resource(port.resource, "Port", "port")
   let fields = Map([])
   put_reported(fields, "Width", port.width(), integer_json)
   put_reported(fields, "CurrentSpeedGbps", port.current_speed_gbps, v => {

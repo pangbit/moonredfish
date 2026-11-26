@@ -209,6 +209,7 @@ async fn main {
     return
   }
   let function_report = match mode {
+    "--function-capabilities-json" => Some("network function capabilities")
     "--assignable-port-counts" => Some("assignable port counts")
     "--function-limits" => Some("function limits")
     "--ethernet-protocols" => Some("Ethernet protocol support")
@@ -225,6 +226,7 @@ async fn main {
     guard archive.resources.get(owner) is Some(body) else { fail("network function missing from archive") }
     let device = @moonredfish.parse_resource(owner, body).network_device_function()
     match mode {
+      "--function-capabilities-json" => println(function_capabilities_json(device).stringify())
       "--ethernet-protocols" => {
         let protocols = match device.ethernet_additional_protocols() {
           Missing => "not reported"

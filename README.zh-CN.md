@@ -118,6 +118,13 @@ moon run examples/port_speeds --frozen --target native -- --port-capabilities-js
   tools/fixtures/adapter-port-capabilities.json /redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1
 ```
 
+从一条已保存的网络功能记录导出 JSON，一次读取虚拟功能数量、支持的协议、Ethernet 和 InfiniBand 的 MTU，以及各方向的限速。[报告字段说明](docs/INVENTORY.md#saved-network-function-capabilities-as-json)
+
+```sh
+moon run examples/port_speeds --frozen --target native -- --function-capabilities-json \
+  tools/fixtures/function-assignable-port-counts.json /redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1
+```
+
 ## 安装与示例
 
 需要 native MoonBit 工具链与 `moonbitlang/async` 0.22.1。已验证编译器为

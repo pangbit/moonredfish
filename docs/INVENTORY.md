@@ -3866,6 +3866,27 @@ settings or fetches performance metrics implicitly.
 空值和未识别的能力名称，不解析或展示协议配置与凭据，也不改设置、不自动读取指标。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#chassis-network-device-function-inventory)
 
+### Saved network function capabilities as JSON
+
+```sh
+moon run examples/port_speeds --frozen --target native -- --function-capabilities-json \
+  tools/fixtures/function-assignable-port-counts.json /redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1
+```
+
+Select one saved `NetworkDeviceFunction` by its exact archive key. The command writes one JSON document with `schema_version` set to `1` and the following reported properties in `network_device_function`.
+
+| Properties | Meaning |
+| --- | --- |
+| `VirtualFunctionsEnabled`, `MaxVirtualFunctions`, `VirtualFunctionAllocation` | Enable setting, supported maximum and allocated count, respectively |
+| `NetDevFuncCapabilities`, `Ethernet.AdditionalProtocols` | Supported function types and the Ethernet hardware or firmware's additional supported protocols |
+| `Ethernet.MTUSize`, `Ethernet.MTUSizeMaximum` | Hardware boot default and supported maximum, in bytes |
+| `InfiniBand.MTUSize`, `InfiniBand.SupportedMTUSizes` | Configured MTU and ordered supported sizes, in bytes |
+| `Limits` | Each row's reported `Direction` and its burst or sustained limits in bytes/s or packets/s, as named by each property |
+
+The sample reports 6 allocated virtual functions with a maximum of 32. Ethernet reports a 1500-byte MTU and a 9000-byte maximum. InfiniBand reports 2048 bytes and lists its supported sizes separately. Missing properties are omitted. Explicit nulls, empty arrays and objects, duplicate array elements and null rows keep their positions or values. Counts, byte sizes and limits are JSON integers. Use an integer-aware reader for values above 2⁵³. Missing records, captured error responses and explicitly different resource types produce a nonzero exit and no JSON report.
+
+### Reading individual saved network function fields
+
 On a saved NetworkDeviceFunction, `assignable_physical_network_ports_count()`
 reads the root `AssignablePhysicalNetworkPorts@odata.count` annotation for
 assignable physical or aggregated `Port` resources. `assignable_physical_ports_count()`

@@ -136,6 +136,13 @@ moon run examples/port_speeds --frozen --target native -- --port-capabilities-js
   tools/fixtures/adapter-port-capabilities.json /redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1
 ```
 
+For one saved network function, export its virtual-function counts, supported protocols, Ethernet and InfiniBand MTUs, and directional limits in one JSON document. [Function report fields](docs/INVENTORY.md#saved-network-function-capabilities-as-json)
+
+```sh
+moon run examples/port_speeds --frozen --target native -- --function-capabilities-json \
+  tools/fixtures/function-assignable-port-counts.json /redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1
+```
+
 ## Install and examples
 
 Requires native MoonBit and `moonbitlang/async` 0.22.1. The verified compiler is
