@@ -797,6 +797,12 @@ number of sources available to replace a failed equivalent source. These
 three reads preserve zero, null and omission. Read the original JSON integer
 tokens with `preserve_number_repr=true` for counts above the safe Double range.
 
+Read the volume's own display name, manufacturer or implementer, and
+implementation model with `display_name()`, `manufacturer()`, and `model()`.
+These accessors preserve the reported text, including whitespace and leading
+zeros, and distinguish empty strings, explicit null, and omitted fields.
+The resource name remains available through `volume.resource.name`.
+
 Run the built-in synthetic volume example with:
 
 ```sh

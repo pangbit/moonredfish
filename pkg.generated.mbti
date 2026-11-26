@@ -3590,6 +3590,7 @@ pub async fn Volume::consistency_groups(Self, Client) -> TypedCollection[Consist
 pub async fn Volume::controllers(Self, Client) -> TypedCollection[StorageController]
 pub async fn Volume::dedicated_spare_drives(Self, Client) -> TypedCollection[Drive]
 pub fn Volume::deduplicated(Self) -> Field[Bool] raise RedfishError
+pub fn Volume::display_name(Self) -> Field[String] raise RedfishError
 pub async fn Volume::drives(Self, Client) -> TypedCollection[Drive]
 pub fn Volume::encrypted(Self) -> Field[Bool] raise RedfishError
 pub fn Volume::encryption_types(Self) -> Field[Array[String]] raise RedfishError
@@ -3597,9 +3598,11 @@ pub fn Volume::identifiers(Self) -> Field[Array[Field[VolumeIdentifier]]] raise 
 pub fn Volume::is_boot_capable(Self) -> Field[Bool] raise RedfishError
 pub fn Volume::logical_unit_number(Self) -> Field[Int64] raise RedfishError
 pub fn Volume::low_space_warning_threshold_percents(Self) -> Field[Array[Field[Int64]]] raise RedfishError
+pub fn Volume::manufacturer(Self) -> Field[String] raise RedfishError
 pub fn Volume::max_block_size_bytes(Self) -> Field[Int64] raise RedfishError
 pub fn Volume::media_span_count(Self) -> Field[Int64] raise RedfishError
 pub async fn Volume::metrics(Self, Client) -> Field[VolumeMetrics]
+pub fn Volume::model(Self) -> Field[String] raise RedfishError
 pub fn Volume::nvme_active_lba_format(Self) -> Field[VolumeNvmeLbaFormat] raise RedfishError
 pub fn Volume::nvme_lba_format_report(Self) -> Field[VolumeNvmeLbaFormatReport] raise RedfishError
 pub fn Volume::nvme_namespace_features(Self) -> Field[VolumeNvmeNamespaceFeatures] raise RedfishError

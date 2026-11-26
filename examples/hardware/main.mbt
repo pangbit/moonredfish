@@ -782,6 +782,10 @@ fn synthetic_volume_metrics_demo() -> Unit raise @moonredfish.RedfishError {
 fn synthetic_volume_usage_demo() -> Unit raise @moonredfish.RedfishError {
   let volume = @moonredfish.parse_resource("/redfish/v1/Storage/demo/Volumes/A", {
     "@odata.type": "#Volume.v1_10_2.Volume",
+    "Name": "Logical volume A",
+    "DisplayName": "  Synthetic archive  ",
+    "Manufacturer": "Demo Volume Works",
+    "Model": "0007-VOL",
     "VolumeUsage": "SystemData",
     "IsBootCapable": false,
     "LogicalUnitNumber": 0,
@@ -802,6 +806,12 @@ fn synthetic_volume_usage_demo() -> Unit raise @moonredfish.RedfishError {
   println("Media per secondary RAID span=\{field_text(volume.media_span_count())}")
   println("Connections@odata.count=\{field_text(volume.connections_count())}")
   println("RecoverableCapacitySourceCount=\{field_text(volume.recoverable_capacity_source_count())}")
+  if volume.resource.name is Some(name) {
+    println("Resource Name=\{Json::string(name).stringify()}")
+  }
+  println("DisplayName=\{quoted_field_text(volume.display_name())}")
+  println("Manufacturer=\{quoted_field_text(volume.manufacturer())}")
+  println("Model=\{quoted_field_text(volume.model())}")
 }
 
 ///|

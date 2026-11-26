@@ -117,6 +117,38 @@ test "saved volume span, connection and recoverable source counts retain the exa
 }
 
 ///|
+test "saved volume identity strings keep their own values and presence" {
+  let path = "/redfish/v1/Storage/demo/Volumes/A"
+  let reported = @moonredfish.parse_resource(path, {
+    "Id": "A", "Name": "Logical volume A", "DisplayName": "  Synthetic archive  ",
+    "Manufacturer": "Demo Volume Works", "Model": "0007-VOL",
+    "Identifiers": [{ "DurableName": "different-id", "DurableNameFormat": "Vendor" }],
+  }).volume()
+  assert_eq(reported.resource.name, Some("Logical volume A"))
+  assert_true(reported.display_name() is Value("  Synthetic archive  "))
+  assert_true(reported.manufacturer() is Value("Demo Volume Works") && reported.model() is Value("0007-VOL"))
+  let absent = @moonredfish.parse_resource(path, {
+    "Id": "A", "Name": "Logical volume A", "Identifiers": [{ "DurableName": "id-only" }],
+    "Links": { "Drives": [{ "@odata.id": "/redfish/v1/Drives/D" }] },
+  }).volume()
+  for field in [absent.display_name(), absent.manufacturer(), absent.model()] {
+    assert_true(field is Missing)
+  }
+  let empty = @moonredfish.parse_resource(path, {
+    "Name": "Logical volume A", "DisplayName": "", "Manufacturer": "", "Model": "",
+  }).volume()
+  for field in [empty.display_name(), empty.manufacturer(), empty.model()] {
+    assert_true(field is Value(""))
+  }
+  let unset = @moonredfish.parse_resource(path, {
+    "Name": "Logical volume A", "DisplayName": null, "Manufacturer": null, "Model": null,
+  }).volume()
+  for field in [unset.display_name(), unset.manufacturer(), unset.model()] {
+    assert_true(field is Null)
+  }
+}
+
+///|
 test "network views distinguish false null missing and unknown link state" {
   let raw : Json = {
     "MACAddress": "02:00:00:00:00:01",

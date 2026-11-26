@@ -269,6 +269,24 @@ pub fn Resource::volume(self : Resource) -> Volume raise RedfishError {
 }
 
 ///|
+/// Reads the display name reported on this volume.
+pub fn Volume::display_name(self : Volume) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "DisplayName", string_value)
+}
+
+///|
+/// Reads the reported manufacturer or implementer of this volume.
+pub fn Volume::manufacturer(self : Volume) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "Manufacturer", string_value)
+}
+
+///|
+/// Reads the implementation model reported on this volume.
+pub fn Volume::model(self : Volume) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "Model", string_value)
+}
+
+///|
 /// Usage type reported by this volume.
 pub fn Volume::volume_usage(self : Volume) -> Field[String] raise RedfishError {
   read_field(self.resource.json, "VolumeUsage", string_value)

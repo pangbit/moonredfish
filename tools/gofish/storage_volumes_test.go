@@ -201,3 +201,23 @@ func TestSavedVolumeDeclaredCounts(t *testing.T) {
 		}
 	}
 }
+
+func TestSavedVolumeIdentityStrings(t *testing.T) {
+	for _, tc := range []struct {
+		body string
+		want [4]string
+	}{
+		{`{"Name":"Logical volume A","DisplayName":"  Synthetic archive  ","Manufacturer":"Demo Volume Works","Model":"0007-VOL","Identifiers":[{"DurableName":"different-id"}]}`,
+			[4]string{"Logical volume A", "  Synthetic archive  ", "Demo Volume Works", "0007-VOL"}},
+		{`{"Name":"Logical volume A","Identifiers":[{"DurableName":"id-only"}]}`, [4]string{"Logical volume A", "", "", ""}},
+		{`{"DisplayName":"","Manufacturer":null,"Model":"0002"}`, [4]string{"", "", "", "0002"}},
+	} {
+		var volume schemas.Volume
+		if err := json.Unmarshal([]byte(tc.body), &volume); err != nil {
+			t.Fatal(err)
+		}
+		if got := [4]string{volume.Name, volume.DisplayName, volume.Manufacturer, volume.Model}; got != tc.want {
+			t.Errorf("saved volume identity: got %q, want %q", got, tc.want)
+		}
+	}
+}
