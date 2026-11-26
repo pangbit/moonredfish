@@ -1218,6 +1218,11 @@
       "summary": "PUBLIC-EVIDENCE.md#pools-allocated-from-a-volume",
       "review": "../INVENTORY.md",
       "scope": "Direct volume-to-allocated-pool collection with ordered pool summaries and per-URI failures"
+    },
+    "readonly-240": {
+      "summary": "PUBLIC-EVIDENCE.md#declared-volume-cache-links",
+      "review": "../INVENTORY.md",
+      "scope": "One-hop cache source and ordered cache data volume links on ordinary Volume resources"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1243,8 +1248,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9454,
-      "P": 2126
+      "U": 9452,
+      "P": 2128
     }
   },
   "files": [
@@ -12977,8 +12982,8 @@
       {"kind": "method", "name": "*Operation.UnmarshalJSON", "signature": "func(b []byte) error", "line": 1261, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Volume.AllocatedPools", "signature": "func() ([]*StoragePool, error)", "line": 1076, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Volume::allocated_pools", "evidence": "readonly-239"},
       {"kind": "method", "name": "*Volume.AssignReplicaTarget", "signature": "func(replicaType ReplicaType, replicaUpdateMode ReplicaUpdateMode, targetVolume string) (*TaskMonitorInfo, error)", "line": 793, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Volume.CacheDataVolumes", "signature": "func() ([]*Volume, error)", "line": 983, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
-      {"kind": "method", "name": "*Volume.CacheVolumeSource", "signature": "func() (*Volume, error)", "line": 988, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
+      {"kind": "method", "name": "*Volume.CacheDataVolumes", "signature": "func() ([]*Volume, error)", "line": 983, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Volume::cache_data_volumes", "evidence": "readonly-240"},
+      {"kind": "method", "name": "*Volume.CacheVolumeSource", "signature": "func() (*Volume, error)", "line": 988, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Volume::cache_volume_source", "evidence": "readonly-240"},
       {"kind": "method", "name": "*Volume.ChangeRAIDLayout", "signature": "func(params *VolumeChangeRAIDLayoutParameters) (*TaskMonitorInfo, error)", "line": 826, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Volume.CheckConsistency", "signature": "func() (*TaskMonitorInfo, error)", "line": 836, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*Volume.ClassOfService", "signature": "func() (*ClassOfService, error)", "line": 996, "state": "P", "acceptance": "A-API,A-CALL,A-ERROR", "moonredfish": "Volume::class_of_service", "evidence": "readonly-212"},

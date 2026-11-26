@@ -3624,6 +3624,25 @@ moon test volume_allocated_pools_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolumeAllocatedPools' .
 ```
 
+## Declared volume cache links
+
+The [saved archive](../../tools/fixtures/volume-cache-links.json) contains three
+ordinary Volumes. Volume 4 lists 9, an unavailable member and 2 in
+`Links.CacheDataVolumes`. GoFish v0.27.0 and MoonRedfish return 9 then 2 and
+attribute a single 404 to the missing URI. Listing them reads only those members.
+A separate call on 9 follows its own `Links.CacheVolumeSource` to 4. Volume 2
+declares a different source whose GET returns 404. Its membership in 4's list
+supplies no fallback.
+
+MoonRedfish's URI accessors distinguish absent fields, JSON null and explicitly
+empty declarations. For those cases GoFish returns nil on resolution without a
+GET. The source and list each use the ordinary Volume type.
+
+```sh
+moon test volume_cache_links_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolumeCache(Links|Declarations)$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

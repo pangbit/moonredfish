@@ -1546,6 +1546,20 @@ null entries; observing a target never enables replication.
 不合并、推断开关、访问目标或开启复制。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-volume-replica-targets)
 
+On an ordinary volume, `volume.cache_volume_source(client)` follows its single
+`Links.CacheVolumeSource` declaration. `volume.cache_data_volumes(client)`
+reads the ordered `Links.CacheDataVolumes` members and reports failed members
+by URI alongside the readable volumes. Each call stops at the returned volumes.
+
+Use `cache_volume_source_uri()` and `cache_data_volume_uris()` to inspect
+declarations without a GET. These retain missing, null and explicitly empty
+values. When resolving an empty source link or reading an empty member list,
+the result has no target or items.
+
+普通卷可单独读取声明的缓存来源，也可按顺序读取声明的数据卷；单个成员不可读时仍保留其余卷。
+两端分别以各自的 `Links` 为准，可先查看 URI 再决定是否读取。
+[合成归档与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-volume-cache-links)
+
 Volume cache observations distinguish the reported read policy, write policy,
 write state and write-hole protection policy. A reported policy is not a
 guarantee about current protection or application durability. These reads

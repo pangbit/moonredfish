@@ -3001,6 +3001,10 @@ pub struct Volume {
 pub async fn Volume::allocated_pools(Self, Client) -> TypedCollection[StoragePool]
 pub fn Volume::ana_group_id(Self) -> Field[Double] raise RedfishError
 pub fn Volume::block_size_bytes(Self) -> Field[Int64] raise RedfishError
+pub fn Volume::cache_data_volume_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn Volume::cache_data_volumes(Self, Client) -> TypedCollection[Self]
+pub async fn Volume::cache_volume_source(Self, Client) -> Field[Self]
+pub fn Volume::cache_volume_source_uri(Self) -> Field[String] raise RedfishError
 pub fn Volume::capacity_breakdown(Self) -> Field[StoragePoolCapacity] raise RedfishError
 pub fn Volume::capacity_sources(Self) -> Field[Array[StorageCapacitySource]] raise RedfishError
 pub fn Volume::capacity_sources_count(Self) -> Field[Int64] raise RedfishError

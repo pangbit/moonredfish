@@ -1,0 +1,23 @@
+{
+  "service": "synthetic-volume-cache-links",
+  "resources": {
+    "/redfish/v1/Storage/array/Volumes/4": {
+      "Id": "4",
+      "Links": {
+        "CacheDataVolumes": [
+          { "@odata.id": "/redfish/v1/Storage/array/Volumes/9" },
+          { "@odata.id": "/redfish/v1/Storage/array/Volumes/unavailable" },
+          { "@odata.id": "/redfish/v1/Storage/array/Volumes/2" }
+        ]
+      }
+    },
+    "/redfish/v1/Storage/array/Volumes/9": {
+      "Id": "9",
+      "Links": { "CacheVolumeSource": { "@odata.id": "/redfish/v1/Storage/array/Volumes/4" } }
+    },
+    "/redfish/v1/Storage/array/Volumes/2": {
+      "Id": "2",
+      "Links": { "CacheVolumeSource": { "@odata.id": "/redfish/v1/Storage/array/Volumes/retired" } }
+    }
+  }
+}
