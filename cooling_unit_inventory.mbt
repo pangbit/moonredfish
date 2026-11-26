@@ -36,6 +36,24 @@ pub fn Resource::cooling_unit(self : Resource) -> CoolingUnit raise RedfishError
 }
 
 ///|
+/// The unit's production date-time as reported, including its fractional seconds and offset.
+pub fn CoolingUnit::production_date(self : CoolingUnit) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "ProductionDate", string_value)
+}
+
+///|
+/// Hardware revision assigned to this unit by its vendor or supplier.
+pub fn CoolingUnit::hardware_version(self : CoolingUnit) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "Version", string_value)
+}
+
+///|
+/// User-assigned label reported by this unit, including an explicitly empty label.
+pub fn CoolingUnit::user_label(self : CoolingUnit) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "UserLabel", string_value)
+}
+
+///|
 /// Reads a CoolingUnit at an already-known URI.
 pub async fn Client::get_cooling_unit(self : Client, path : String) -> CoolingUnit {
   self.get(path).cooling_unit()

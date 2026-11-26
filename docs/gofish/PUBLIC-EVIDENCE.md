@@ -1786,6 +1786,11 @@ The RPU member reports health but no type; the collection name is not a fallback
 No configuration, component or metrics resources are requested.
 
 In the [saved archive](../../tools/fixtures/power-cooling-locations.json), CDU U1 declares asset tag `00047`, service label `CDU-04` and part location context `Module bay B`. The linked chassis reports a different label. The fixed GoFish comparison reads only U1. The MoonRedfish location view preserves the state of each selected field and of the location object itself.
+The same U1 reports production date `2024-03-14T06:07:08.1250-03:30`, hardware version
+`0004-Rev.B`, firmware `FW-2.8` and user label `CDU 07`. Both readers preserve the
+date text and both versions. The MoonRedfish archive view keeps an explicitly empty label
+distinct from an omitted property or a null, even when the resource has a name.
+
 [GoFish v0.27.0 ThermalEquipment collection getters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermalequipment.go#L94-L134)
 
 ```sh

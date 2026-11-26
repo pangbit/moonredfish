@@ -495,6 +495,10 @@ async fn offline_cooling_unit_asset(path : String, uri : String) -> Unit {
   let unit = client.get_cooling_unit(uri)
   println("asset tag=\{quoted_field_text(unit.asset_tag)}")
   print_component_location(unit.location())
+  println("production date=\{quoted_field_text(unit.production_date())}")
+  println("hardware version=\{quoted_field_text(unit.hardware_version())}")
+  println("firmware version=\{quoted_field_text(unit.firmware_version)}")
+  println("user label=\{quoted_field_text(unit.user_label())}")
 }
 
 ///|

@@ -180,6 +180,26 @@ test "cooling unit asset tag and service location retain independent field state
 }
 
 ///|
+test "cooling unit manufacture fields preserve vendor text and field availability" {
+  let uri = "/redfish/v1/ThermalEquipment/CDUs/U1"
+  let reported = parse_resource(uri, {
+    "ProductionDate": "2024-03-14T06:07:08.1250-03:30",
+    "Version": "0004-Rev.B", "FirmwareVersion": "FW-2.8",
+    "Name": "Demo cooling unit", "UserLabel": "",
+  }).cooling_unit()
+  assert_true(reported.production_date() is Value("2024-03-14T06:07:08.1250-03:30"))
+  assert_true(reported.hardware_version() is Value("0004-Rev.B") && reported.firmware_version is Value("FW-2.8"))
+  assert_true(reported.user_label() is Value(""))
+
+  let omitted = parse_resource(uri, { "Name": "Demo cooling unit", "FirmwareVersion": "FW-2.8" }).cooling_unit()
+  assert_true(omitted.production_date() is Missing && omitted.hardware_version() is Missing && omitted.user_label() is Missing)
+  let unavailable = parse_resource(uri, {
+    "ProductionDate": null, "Version": null, "FirmwareVersion": "FW-2.8", "UserLabel": null,
+  }).cooling_unit()
+  assert_true(unavailable.production_date() is Null && unavailable.hardware_version() is Null && unavailable.user_label() is Null)
+}
+
+///|
 test "cooling unit ratings reject fractions and preserve null or zero" {
   let path = "/redfish/v1/ThermalEquipment/plant/LiquidModules/Z"
   let accepted = parse_resource(path, {

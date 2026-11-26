@@ -19,6 +19,10 @@ func TestReportedCoolingUnitAssetLocation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if unit.ProductionDate != "2024-03-14T06:07:08.1250-03:30" || unit.Version != "0004-Rev.B" ||
+		unit.FirmwareVersion != "FW-2.8" || unit.UserLabel != "CDU 07" || unit.Name != "Demo cooling unit" {
+		t.Fatal("unexpected manufacture date, hardware or firmware version, label or name on the saved CDU")
+	}
 	if unit.AssetTag != "00047" || unit.Location.PartLocation.ServiceLabel != "CDU-04" ||
 		unit.Location.PartLocationContext != "Module bay B" {
 		t.Fatal("unit asset tag or service location differs from the saved unit")

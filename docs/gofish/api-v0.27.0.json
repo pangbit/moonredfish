@@ -547,7 +547,7 @@
     "readonly-105": {
       "summary": "PUBLIC-EVIDENCE.md#thermal-equipment-cooling-unit-categories",
       "review": "../INVENTORY.md",
-      "scope": "Four independent advertised CoolingUnit categories, selected identity, asset tag, service label and part location context, and exact integer watt ratings with per-URI failure; no unit subresources or control."
+      "scope": "Four independent advertised CoolingUnit categories, selected identity, asset tag, production date, hardware version, user label, service location and exact integer watt ratings with per-URI failure; no unit subresources or control."
     },
     "readonly-106": {
       "summary": "PUBLIC-EVIDENCE.md#cooling-unit-declared-singletons",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9171,
-      "P": 2409
+      "U": 9168,
+      "P": 2412
     }
   },
   "files": [
@@ -4970,14 +4970,14 @@
       {"kind": "field", "name": "CoolingUnit.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 119, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolingUnit.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 123, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolingUnit.PartNumber", "signature": "string", "line": 126, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolingUnit.part_number", "evidence": "readonly-105"},
-      {"kind": "field", "name": "CoolingUnit.ProductionDate", "signature": "string", "line": 133, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "CoolingUnit.ProductionDate", "signature": "string", "line": 133, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolingUnit::production_date", "evidence": "readonly-105"},
       {"kind": "field", "name": "CoolingUnit.PumpRedundancy", "signature": "[]RedundantGroup", "line": 136, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolingUnit::pump_redundancy", "evidence": "readonly-111"},
       {"kind": "field", "name": "CoolingUnit.RatedThermalLossToAirWatts", "signature": "*int `json:\",omitempty\"`", "line": 144, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolingUnit.rated_thermal_loss_to_air_watts", "evidence": "readonly-105"},
       {"kind": "field", "name": "CoolingUnit.RawData", "signature": "[]byte", "line": 176, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolingUnit.SerialNumber", "signature": "string", "line": 155, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolingUnit.serial_number", "evidence": "readonly-105"},
       {"kind": "field", "name": "CoolingUnit.Status", "signature": "Status", "line": 157, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolingUnit.status", "evidence": "readonly-105"},
-      {"kind": "field", "name": "CoolingUnit.UserLabel", "signature": "string", "line": 161, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "CoolingUnit.Version", "signature": "string", "line": 164, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "CoolingUnit.UserLabel", "signature": "string", "line": 161, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolingUnit::user_label", "evidence": "readonly-105"},
+      {"kind": "field", "name": "CoolingUnit.Version", "signature": "string", "line": 164, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "CoolingUnit::hardware_version", "evidence": "readonly-105"},
       {"kind": "type", "name": "CoolingUnitExportConfigurationParameters", "signature": "struct", "line": 258, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolingUnitExportConfigurationParameters.Components", "signature": "[]Component `json:\"Components,omitempty\"`", "line": 261, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "CoolingUnitExportConfigurationParameters.EncryptionPassphrase", "signature": "string `json:\"EncryptionPassphrase,omitempty\"`", "line": 266, "state": "U", "acceptance": "A-API,A-DATA"},

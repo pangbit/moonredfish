@@ -1128,15 +1128,18 @@ pub fn CoolingUnit::cooling_unit_redundancy(Self) -> Field[Array[RedundantGroup]
 pub async fn CoolingUnit::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub fn CoolingUnit::filter_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
 pub async fn CoolingUnit::filters(Self, Client) -> TypedCollection[Filter]
+pub fn CoolingUnit::hardware_version(Self) -> Field[String] raise RedfishError
 pub async fn CoolingUnit::leak_detection(Self, Client) -> Field[LeakDetection]
 pub fn CoolingUnit::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub fn CoolingUnit::managing_manager_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn CoolingUnit::managing_managers(Self, Client) -> TypedCollection[ManagerInfo]
 pub async fn CoolingUnit::primary_coolant_connectors(Self, Client) -> TypedCollection[CoolantConnector]
+pub fn CoolingUnit::production_date(Self) -> Field[String] raise RedfishError
 pub fn CoolingUnit::pump_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
 pub async fn CoolingUnit::pumps(Self, Client) -> TypedCollection[Pump]
 pub async fn CoolingUnit::reservoirs(Self, Client) -> TypedCollection[Reservoir]
 pub async fn CoolingUnit::secondary_coolant_connectors(Self, Client) -> TypedCollection[CoolantConnector]
+pub fn CoolingUnit::user_label(Self) -> Field[String] raise RedfishError
 
 pub struct DHCPv4Configuration {
   json : @json.Json

@@ -138,7 +138,11 @@
       }
     },
     "/redfish/v1/ThermalEquipment/CDUs/U1": {
-      "Id": "U1", "EquipmentType": "CDU",
+      "@odata.type": "#CoolingUnit.v1_5_0.CoolingUnit",
+      "@odata.id": "/redfish/v1/ThermalEquipment/CDUs/U1",
+      "Id": "U1", "Name": "Demo cooling unit", "EquipmentType": "CDU",
+      "ProductionDate": "2024-03-14T06:07:08.1250-03:30",
+      "Version": "0004-Rev.B", "FirmwareVersion": "FW-2.8", "UserLabel": "CDU 07",
       "AssetTag": "00047",
       "Location": {
         "PartLocation": { "ServiceLabel": "CDU-04" },
