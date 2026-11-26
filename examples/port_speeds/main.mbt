@@ -27,7 +27,7 @@ fn port_status(field : @moonredfish.Field[@moonredfish.Health]) -> String {
 }
 
 ///|
-fn[T : Show] speeds(
+fn[T : Show] reported_numbers(
   field : @moonredfish.Field[Array[@moonredfish.Field[T]]],
 ) -> String {
   match field {
@@ -131,6 +131,7 @@ async fn main {
   let function_report = match mode {
     "--assignable-port-counts" => Some("assignable port counts")
     "--function-limits" => Some("function limits")
+    "--infiniband-mtu" => Some("InfiniBand MTU")
     "--virtual-functions" => Some("virtual functions")
     _ => None
   }
@@ -142,6 +143,15 @@ async fn main {
     guard archive.resources.get(owner) is Some(body) else { fail("network function missing from archive") }
     let device = @moonredfish.parse_resource(owner, body).network_device_function()
     match mode {
+      "--infiniband-mtu" =>
+        match device.infiniband_mtu() {
+          Missing => println("InfiniBand: not reported")
+          Null => println("InfiniBand: null")
+          Value(ib) => {
+            println("InfiniBand.MTUSize (bytes)=\{text(ib.mtu_size_bytes)}")
+            println("InfiniBand.SupportedMTUSizes (bytes)=\{reported_numbers(ib.supported_mtu_sizes_bytes)}")
+          }
+        }
       "--virtual-functions" => {
         println("VirtualFunctionAllocation=\{text(device.virtual_function_allocation())}")
         println("MaxVirtualFunctions=\{text(device.max_virtual_functions)}")
@@ -185,7 +195,7 @@ async fn main {
       "  configured link technology=\{reported_string(port.active_link_technology())} | configured flow control=\{reported_string(port.flow_control_configuration())} | negotiated flow control=\{reported_string(port.flow_control_status())}",
     )
     print_capabilities(port.supported_link_capabilities(), row => {
-      "technology=\{text(row.link_network_technology)} | capable Mbps=\{speeds(row.capable_link_speed_mbps)}"
+      "technology=\{text(row.link_network_technology)} | capable Mbps=\{reported_numbers(row.capable_link_speed_mbps)}"
     })
   }
   if legacy.collection_error() is Some(err) {
@@ -214,7 +224,7 @@ async fn main {
     )
     println("  port Status: \{port_status(port.status())}")
     print_capabilities(port.link_configuration(), row => {
-      "technology=\{text(row.link_network_technology)} | capable Gbps=\{speeds(row.capable_link_speed_gbps)}"
+      "technology=\{text(row.link_network_technology)} | capable Gbps=\{reported_numbers(row.capable_link_speed_gbps)}"
     })
   }
   if modern.collection_error() is Some(err) {

@@ -3817,6 +3817,18 @@ moon run examples/port_speeds --frozen --target native -- --virtual-functions \
   tools/fixtures/function-assignable-port-counts.json /redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1
 ```
 
+For InfiniBand, `infiniband_mtu()` reads the configured `MTUSize` and
+the reported `SupportedMTUSizes` list in bytes. The first synthetic
+function reports 2048 configured and `[4096, null, 1024, 4096]` supported.
+The example preserves both reports, including the order and duplicate entry.
+Explicit null, omission and an empty list remain distinguishable.
+[DMTF NetworkDeviceFunction v1.11.1](https://redfish.dmtf.org/schemas/v1/NetworkDeviceFunction.v1_11_1.json)
+
+```sh
+moon run examples/port_speeds --frozen --target native -- --infiniband-mtu \
+  tools/fixtures/function-assignable-port-counts.json /redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1
+```
+
 `function.assigned_port_uri()` shows its modern assignment declaration
 without a request. For an explicit read, `function.assigned_port(client)`
 fetches only that declared Port, which may represent a physical or

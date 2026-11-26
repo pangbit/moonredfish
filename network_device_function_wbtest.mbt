@@ -212,3 +212,41 @@ test "saved virtual function allocation distinguishes zero, null and absence" {
   assert_true(allocation({ "VirtualFunctionAllocation": null }) is Null)
   assert_true(allocation({ "MaxVirtualFunctions": 64, "VirtualFunctionsEnabled": true }) is Missing)
 }
+
+///|
+test "saved InfiniBand MTU preserves independent ordered byte sizes" {
+  let body = @json.parse(
+    (
+      #|{"InfiniBand":{"MTUSize":9007199254740993,"SupportedMTUSizes":[4096,null,0,4096,9007199254740995]},
+      #| "Ethernet":{"MTUSize":1500},"MaxFrameSize":9216}
+    ),
+    preserve_number_repr=true,
+  )
+  let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1"
+  let device = parse_resource(uri, body).network_device_function()
+  guard device.infiniband_mtu() is Value(ib) else { fail("expected saved InfiniBand data") }
+  assert_true(ib.mtu_size_bytes is Value(9007199254740993L))
+  assert_true(ib.supported_mtu_sizes_bytes is Value([Value(4096L), Null, Value(0L), Value(4096L), Value(9007199254740995L)]))
+}
+
+///|
+test "saved InfiniBand MTU distinguishes omitted, null and empty reports" {
+  let read = fn(body : Json) raise {
+    let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A/NetworkDeviceFunctions/1"
+    parse_resource(uri, body).network_device_function().infiniband_mtu()
+  }
+  assert_true(read({ "Ethernet": { "MTUSize": 1500 }, "MaxFrameSize": 9216 }) is Missing)
+  assert_true(read({ "InfiniBand": null }) is Null)
+  guard read({ "InfiniBand": {}, "Ethernet": { "MTUSize": 1500 } }) is Value(absent) else {
+    fail("expected empty InfiniBand object")
+  }
+  assert_true(absent.mtu_size_bytes is Missing && absent.supported_mtu_sizes_bytes is Missing)
+  guard read({ "InfiniBand": { "MTUSize": null, "SupportedMTUSizes": [] } }) is Value(empty) else {
+    fail("expected an empty supported list")
+  }
+  assert_true(empty.mtu_size_bytes is Null && empty.supported_mtu_sizes_bytes is Value([]))
+  guard read({ "InfiniBand": { "MTUSize": 0, "SupportedMTUSizes": null } }) is Value(zero) else {
+    fail("expected a reported zero")
+  }
+  assert_true(zero.mtu_size_bytes is Value(0L) && zero.supported_mtu_sizes_bytes is Null)
+}

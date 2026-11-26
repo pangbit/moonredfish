@@ -35,6 +35,28 @@ pub fn Resource::network_device_function(
 }
 
 ///|
+/// Configured and supported MTU sizes reported by the saved InfiniBand function.
+pub struct InfiniBandMTU {
+  mtu_size_bytes : Field[Int64]
+  supported_mtu_sizes_bytes : Field[Array[Field[Int64]]]
+}
+
+///|
+/// Reads only the two MTU properties of the function's InfiniBand object.
+pub fn NetworkDeviceFunction::infiniband_mtu(
+  self : NetworkDeviceFunction,
+) -> Field[InfiniBandMTU] raise RedfishError {
+  read_field(self.resource.json, "InfiniBand", ib => {
+    {
+      mtu_size_bytes: read_field(ib, "MTUSize", model_integer),
+      supported_mtu_sizes_bytes: read_nullable_items(
+        ib, "SupportedMTUSizes", model_integer,
+      ),
+    }
+  })
+}
+
+///|
 /// Reads the allocated virtual-function count reported by this saved function.
 pub fn NetworkDeviceFunction::virtual_function_allocation(
   self : NetworkDeviceFunction,

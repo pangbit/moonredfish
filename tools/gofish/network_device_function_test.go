@@ -316,3 +316,29 @@ func TestSavedVirtualFunctionAllocation(t *testing.T) {
 		t.Fatalf("null allocation decoded as %d (%v)", device.VirtualFunctionAllocation, err)
 	}
 }
+
+func TestSavedInfiniBandMTU(t *testing.T) {
+	functions := savedFunctionReports(t)
+	for _, tc := range []struct{ id, want string }{
+		{"1", `[2048,[4096,null,1024,4096]]`},
+		{"2", `[null,[]]`},
+		{"3", `[null,null]`},
+	} {
+		device, ok := functions[savedFunctionBase+tc.id]
+		ib := device.InfiniBand
+		got, err := json.Marshal([]any{ib.MTUSize, ib.SupportedMTUSizes})
+		if !ok || err != nil || string(got) != tc.want {
+			t.Errorf("saved function %s: got %s (%v), want %s", tc.id, got, err, tc.want)
+		}
+	}
+	// Explicit null and omitted properties both decode to nil on a fresh GoFish value.
+	for _, body := range []string{`{"InfiniBand":{}}`, `{"InfiniBand":{"MTUSize":null,"SupportedMTUSizes":null}}`} {
+		var device schemas.NetworkDeviceFunction
+		if err := json.Unmarshal([]byte(body), &device); err != nil {
+			t.Fatal(err)
+		}
+		if device.InfiniBand.MTUSize != nil || device.InfiniBand.SupportedMTUSizes != nil {
+			t.Fatal("expected nil MTU size and supported list")
+		}
+	}
+}

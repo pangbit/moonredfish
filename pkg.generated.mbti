@@ -1626,6 +1626,11 @@ pub struct HttpResult {
   error : Error?
 }
 
+pub struct InfiniBandMTU {
+  mtu_size_bytes : Field[Int64]
+  supported_mtu_sizes_bytes : Field[Array[Field[Int64]]]
+}
+
 pub struct InterfaceAddress {
   address : Field[String]
   address_origin : Field[String]
@@ -2153,6 +2158,7 @@ pub fn NetworkDeviceFunction::assignable_physical_network_ports_count(Self) -> F
 pub fn NetworkDeviceFunction::assignable_physical_ports_count(Self) -> Field[Int64] raise RedfishError
 pub async fn NetworkDeviceFunction::assigned_port(Self, Client) -> Field[Port]
 pub fn NetworkDeviceFunction::assigned_port_uri(Self) -> Field[String] raise RedfishError
+pub fn NetworkDeviceFunction::infiniband_mtu(Self) -> Field[InfiniBandMTU] raise RedfishError
 pub fn NetworkDeviceFunction::limits(Self) -> Field[Array[Field[NetworkDeviceFunctionLimit]]] raise RedfishError
 pub async fn NetworkDeviceFunction::metrics(Self, Client) -> Field[NetworkDeviceFunctionMetrics]
 pub async fn NetworkDeviceFunction::pcie_function(Self, Client) -> Field[PCIeFunction]
