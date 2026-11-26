@@ -2307,6 +2307,17 @@ volume-level statistics or performs an operation on the volume.
 累计错误数、当前节省的字节数和累计 I/O 各自保留，不用旧卷级统计补值，不执行卷操作。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#swordfish-volume-reported-metrics)
 
+On saved `VolumeMetrics`, `consistency_check_count()` counts completed checks,
+`consistency_check_error_count()` counts check errors and `rebuild_error_count()`
+counts rebuild errors over the lifetime of the volume. `state_change_count()`
+counts changes to the volume's `Status.State`. Each accessor reads its own
+integer and distinguishes an omitted field, explicit null and zero. For large
+counts, preserve the original integer tokens when parsing the archive JSON.
+
+```sh
+moon run examples/hardware --frozen --target native -- --volume-metrics-demo
+```
+
 `client.list_message_registry_files(root)` reads the advertised registry
 locator resources. The registry name and version text, languages and
 colocated, publication and archive locations are shown without selecting a

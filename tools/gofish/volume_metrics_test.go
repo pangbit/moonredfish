@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"slices"
@@ -76,5 +77,35 @@ func TestSwordfishVolumeInlineMetrics(t *testing.T) {
 	if err != nil || current == nil || current.CorrectableIOReadErrorCount == nil ||
 		*current.CorrectableIOReadErrorCount != 22 || !slices.Equal(f.calls, []string{volume, metric}) {
 		t.Fatalf("unexpected linked result after consuming inline metrics: %+v %v %v", current, err, f.calls)
+	}
+}
+
+func TestSavedVolumeMetricCounters(t *testing.T) {
+	large := "12345"
+	if strconv.IntSize == 64 {
+		large = "9007199254740995"
+	}
+	for _, tc := range []struct {
+		body string
+		want [4]string
+	}{
+		{fmt.Sprintf(`{"ConsistencyCheckCount":%s,"ConsistencyCheckErrorCount":0,"RebuildErrorCount":2,"StateChangeCount":5,"CorrectableIOReadErrorCount":7}`, large), [4]string{large, "0", "2", "5"}},
+		{`{"ConsistencyCheckCount":0,"RebuildErrorCount":null,"StateChangeCount":9}`, [4]string{"0", "", "", "9"}},
+		{`{"ConsistencyCheckCount":null,"ConsistencyCheckErrorCount":null,"RebuildErrorCount":null,"StateChangeCount":null}`, [4]string{}},
+		{`{"CorrectableIOReadErrorCount":5,"UncorrectableIOWriteErrorCount":4}`, [4]string{}},
+	} {
+		var metrics schemas.VolumeMetrics
+		if err := json.Unmarshal([]byte(tc.body), &metrics); err != nil {
+			t.Fatal(err)
+		}
+		var got [4]string
+		for i, value := range [...]*int{metrics.ConsistencyCheckCount, metrics.ConsistencyCheckErrorCount, metrics.RebuildErrorCount, metrics.StateChangeCount} {
+			if value != nil {
+				got[i] = strconv.Itoa(*value)
+			}
+		}
+		if got != tc.want {
+			t.Errorf("reported volume counters: got %v, want %v", got, tc.want)
+		}
 	}
 }

@@ -1,5 +1,5 @@
 ///|
-/// Reported lifetime volume I/O errors and current space savings.
+/// Measurements reported by a volume.
 pub struct VolumeMetrics {
   resource : Resource
   correctable_io_read_error_count : Field[Int64]
@@ -71,4 +71,28 @@ pub fn VolumeMetrics::io_statistics(
   self : VolumeMetrics,
 ) -> Field[StorageIOStatistics] raise RedfishError {
   read_field(self.resource.json, "IOStatistics", parse_storage_io_statistics)
+}
+
+///|
+/// Reads completed consistency checks over the lifetime of this volume.
+pub fn VolumeMetrics::consistency_check_count(self : VolumeMetrics) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "ConsistencyCheckCount", exact_storage_inventory_count)
+}
+
+///|
+/// Reads consistency check errors over the lifetime of this volume.
+pub fn VolumeMetrics::consistency_check_error_count(self : VolumeMetrics) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "ConsistencyCheckErrorCount", exact_storage_inventory_count)
+}
+
+///|
+/// Reads rebuild errors over the lifetime of this volume.
+pub fn VolumeMetrics::rebuild_error_count(self : VolumeMetrics) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "RebuildErrorCount", exact_storage_inventory_count)
+}
+
+///|
+/// Reads changes to this volume's reported Status.State.
+pub fn VolumeMetrics::state_change_count(self : VolumeMetrics) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "StateChangeCount", exact_storage_inventory_count)
 }

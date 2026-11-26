@@ -765,6 +765,20 @@ fn synthetic_drive_identity_demo() -> Unit raise @moonredfish.RedfishError {
 }
 
 ///|
+fn synthetic_volume_metrics_demo() -> Unit raise @moonredfish.RedfishError {
+  let metrics = @moonredfish.parse_resource("/redfish/v1/Storage/demo/Volumes/A/Metrics", {
+    "@odata.type": "#VolumeMetrics.v1_2_0.VolumeMetrics",
+    "ConsistencyCheckCount": 23, "ConsistencyCheckErrorCount": 0,
+    "RebuildErrorCount": 2, "StateChangeCount": 5, "CorrectableIOReadErrorCount": 7,
+  }).volume_metrics()
+  println("Completed consistency checks=\{field_text(metrics.consistency_check_count())}")
+  println("Consistency check errors=\{field_text(metrics.consistency_check_error_count())}")
+  println("Rebuild errors=\{field_text(metrics.rebuild_error_count())}")
+  println("Status.State changes=\{field_text(metrics.state_change_count())}")
+  println("Correctable I/O read errors=\{field_text(metrics.correctable_io_read_error_count)}")
+}
+
+///|
 fn synthetic_volume_usage_demo() -> Unit raise @moonredfish.RedfishError {
   let volume = @moonredfish.parse_resource("/redfish/v1/Storage/demo/Volumes/A", {
     "@odata.type": "#Volume.v1_10_2.Volume",
@@ -1358,6 +1372,10 @@ async fn main {
     synthetic_drive_identity_demo()
     return
   }
+  if args is [_, "--volume-metrics-demo"] {
+    synthetic_volume_metrics_demo()
+    return
+  }
   if args is [_, "--volume-usage-demo"] {
     synthetic_volume_usage_demo()
     return
@@ -1443,7 +1461,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-identity-demo | --sensor-reading-archive ARCHIVE SENSOR_URI | --chassis-power-archive ARCHIVE CHASSIS_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --battery-identity-demo | --fan-identity-demo | --fan-properties-demo | --pump-asset-demo | --leak-detector-asset-demo | --controller-identity-demo | --drive-identity-demo | --volume-usage-demo | --storage-identifiers-demo | --storage-counts-demo | --drive-physical-demo | --chassis-parts-demo | --supermicro-chassis-demo | --chassis-dimensions-archive ARCHIVE CHASSIS_URI | --fan-archive ARCHIVE FAN_URI | --thermal-archive ARCHIVE CHASSIS_URI [--chassis-only] | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-identity-demo | --sensor-reading-archive ARCHIVE SENSOR_URI | --chassis-power-archive ARCHIVE CHASSIS_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --battery-identity-demo | --fan-identity-demo | --fan-properties-demo | --pump-asset-demo | --leak-detector-asset-demo | --controller-identity-demo | --drive-identity-demo | --volume-metrics-demo | --volume-usage-demo | --storage-identifiers-demo | --storage-counts-demo | --drive-physical-demo | --chassis-parts-demo | --supermicro-chassis-demo | --chassis-dimensions-archive ARCHIVE CHASSIS_URI | --fan-archive ARCHIVE FAN_URI | --thermal-archive ARCHIVE CHASSIS_URI [--chassis-only] | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")

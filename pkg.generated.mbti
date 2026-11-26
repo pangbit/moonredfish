@@ -3636,7 +3636,11 @@ pub struct VolumeMetrics {
   deduplication_savings_bytes : Field[Int64]
   thin_provisioning_savings_bytes : Field[Int64]
 }
+pub fn VolumeMetrics::consistency_check_count(Self) -> Field[Int64] raise RedfishError
+pub fn VolumeMetrics::consistency_check_error_count(Self) -> Field[Int64] raise RedfishError
 pub fn VolumeMetrics::io_statistics(Self) -> Field[StorageIOStatistics] raise RedfishError
+pub fn VolumeMetrics::rebuild_error_count(Self) -> Field[Int64] raise RedfishError
+pub fn VolumeMetrics::state_change_count(Self) -> Field[Int64] raise RedfishError
 
 pub struct VolumeNvmeLbaFormat {
   data_size_bytes : Field[Int64]

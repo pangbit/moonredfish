@@ -5,6 +5,8 @@ async test "RAID1 volume metrics read only the volume's reported measurements" {
   let metrics = @json.parse(
     (
       #|{"Id":"live","CorrectableIOReadErrorCount":9007199254740993,
+      #| "ConsistencyCheckCount":9007199254740995,"ConsistencyCheckErrorCount":0,
+      #| "RebuildErrorCount":2,"StateChangeCount":5,
       #| "CorrectableIOWriteErrorCount":0,"UncorrectableIOReadErrorCount":null,
       #| "UncorrectableIOWriteErrorCount":1,"DeduplicationSavingsBytes":9007199254740992,
       #| "CompressionSavingsBytes":null,"IOStatistics":{"ReadIORequests":11,
@@ -47,6 +49,9 @@ async test "RAID1 volume metrics read only the volume's reported measurements" {
     fail("expected the volume metrics resource and contained I/O statistics")
   }
   assert_eq(result.resource.uri, uri)
+  assert_true(result.consistency_check_count() is Value(9007199254740995L))
+  assert_true(result.consistency_check_error_count() is Value(0L))
+  assert_true(result.rebuild_error_count() is Value(2L) && result.state_change_count() is Value(5L))
   assert_eq(
     result.correctable_io_read_error_count.value(),
     Some(9007199254740993L),
@@ -116,10 +121,44 @@ test "nested stats validation is separate from volume savings" {
   assert_true(
     result.resource.json is { "ConsistencyCheckCount": Number(2.5, ..), .. },
   )
+  try result.consistency_check_count() catch {
+    InvalidResponse(_) => ()
+    error => raise error
+  } noraise {
+    _ => fail("expected a fractional check count to be rejected")
+  }
+  assert_true(result.state_change_count() is Missing)
   try result.io_statistics() catch {
     InvalidResponse(_) => ()
     error => raise error
   } noraise {
     _ => fail("expected nested noninteger KiB to be independently invalid")
   }
+}
+
+///|
+test "volume check, rebuild and state counters retain each reported field's presence" {
+  let path = "/redfish/v1/Storage/demo/Volumes/A/Metrics"
+  let absent = parse_resource(path, {
+    "CorrectableIOReadErrorCount": 5, "UncorrectableIOWriteErrorCount": 4,
+    "IOStatistics": { "ReadIORequests": 17 },
+  }).volume_metrics()
+  for field in [absent.consistency_check_count(), absent.consistency_check_error_count(),
+                absent.rebuild_error_count(), absent.state_change_count()] {
+    assert_true(field is Missing)
+  }
+  let explicit = parse_resource(path, {
+    "ConsistencyCheckCount": null, "ConsistencyCheckErrorCount": null,
+    "RebuildErrorCount": null, "StateChangeCount": null,
+  }).volume_metrics()
+  for field in [explicit.consistency_check_count(), explicit.consistency_check_error_count(),
+                explicit.rebuild_error_count(), explicit.state_change_count()] {
+    assert_true(field is Null)
+  }
+  let body =
+    #|{"ConsistencyCheckCount":0,"RebuildErrorCount":null,"StateChangeCount":9223372036854775807}
+  let partial = parse_resource(path, @json.parse(body, preserve_number_repr=true)).volume_metrics()
+  assert_true(partial.consistency_check_count() is Value(0L))
+  assert_true(partial.consistency_check_error_count() is Missing && partial.rebuild_error_count() is Null)
+  assert_true(partial.state_change_count() is Value(9223372036854775807L))
 }
