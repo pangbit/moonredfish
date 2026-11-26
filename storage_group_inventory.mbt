@@ -41,6 +41,24 @@ pub fn Resource::storage_group(self : Resource) -> StorageGroup raise RedfishErr
 }
 
 ///|
+/// Returns the member URIs in the group's legacy top-level Volumes array.
+pub fn StorageGroup::volume_uris(
+  self : StorageGroup,
+) -> Field[Array[String]] raise RedfishError {
+  read_array(self.resource.json, "Volumes", value => collection_link(value))
+}
+
+///|
+/// Reads the declared Volumes members in order, retaining failures by URI.
+/// MappedVolumes rows are read separately from the group.
+pub async fn StorageGroup::volumes(
+  self : StorageGroup,
+  client : Client,
+) -> TypedCollection[Volume] {
+  client.get_objects(self.volume_uris().value().unwrap_or([]), Resource::volume)
+}
+
+///|
 /// Reads the storage subsystem's declared StorageGroups collection. Successful
 /// groups retain their order and a failed member is keyed by its URI.
 pub async fn Storage::storage_groups(

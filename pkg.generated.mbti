@@ -2732,6 +2732,8 @@ pub struct StorageGroup {
   resource : Resource
   mapped_volumes : Field[Array[Field[StorageGroupVolumeMapping]]]
 }
+pub fn StorageGroup::volume_uris(Self) -> Field[Array[String]] raise RedfishError
+pub async fn StorageGroup::volumes(Self, Client) -> TypedCollection[Volume]
 
 pub struct StorageGroupVolumeMapping {
   logical_unit_number : Field[String]

@@ -552,6 +552,15 @@ rows. A row pairs the reported SCSI `logical_unit_number` with its declared
 Inspect `result.failures` alongside the readable groups. Reading the mappings
 performs no volume GET.
 
+On a group that declares the legacy top-level `Volumes` array,
+`group.volume_uris()` inspects that list and `group.volumes(client)` reads its
+members. Check both `items` and `failures`. The group can declare volumes with
+no reported LUN, and a mapped volume can be absent from this list.
+
+旧存储组可通过 `group.volumes(client)` 按声明顺序盘点卷。只查看声明时，
+`volume_uris()` 可区分字段缺失、null 和空数组。没有声明列表时不会查询 LUN 映射的目标。
+[同一归档的两种卷关系](gofish/PUBLIC-EVIDENCE.md#declared-storage-group-volumes)
+
 The pool inventory describes capacity and allocations. The subsystem volume
 collection lists volumes. The storage group supplies the LUN mapping in its own
 scope. GoFish v0.27.0 records `Storage.StorageGroups` as introduced in Storage

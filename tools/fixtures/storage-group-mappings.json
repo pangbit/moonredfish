@@ -35,6 +35,11 @@
     "/redfish/v1/Storage/array/AccessSets/B": {
       "Id": "B",
       "Name": "Batch clients",
+      "Volumes": [
+        { "@odata.id": "/redfish/v1/Storage/array/Disks/09" },
+        { "@odata.id": "/redfish/v1/Storage/array/Disks/unavailable" },
+        { "@odata.id": "/redfish/v1/Storage/array/Disks/73" }
+      ],
       "@odata.type": "#StorageGroup.v1_2_0.StorageGroup",
       "MappedVolumes": [
         {
@@ -66,6 +71,10 @@
     },
     "/redfish/v1/Storage/array/Disks/41": {
       "Id": "41"
+    },
+    "/redfish/v1/Storage/array/Disks/73": {
+      "Id": "73",
+      "Links": { "StorageGroups": [{ "@odata.id": "/redfish/v1/Storage/array/AccessSets/B" }] }
     },
     "/redfish/v1/Storage/array/Disks/09": {
       "Id": "09"

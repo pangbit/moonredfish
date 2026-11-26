@@ -11,11 +11,8 @@ import (
 	"github.com/stmcginnis/gofish/schemas"
 )
 
-func TestStorageGroupVolumeMappings(t *testing.T) {
-	const owner = "/redfish/v1/Storage/array"
-	const groups = owner + "/AccessSets"
-	const volumes = owner + "/Disks"
-	const missing = groups + "/unavailable"
+func readStorageGroupArchive(t *testing.T) map[string]json.RawMessage {
+	t.Helper()
 	data, err := os.ReadFile("../fixtures/storage-group-mappings.json")
 	if err != nil {
 		t.Fatal(err)
@@ -24,13 +21,22 @@ func TestStorageGroupVolumeMappings(t *testing.T) {
 	if err := json.Unmarshal(data, &archive); err != nil {
 		t.Fatal(err)
 	}
+	return archive.Resources
+}
+
+func TestStorageGroupVolumeMappings(t *testing.T) {
+	const owner = "/redfish/v1/Storage/array"
+	const groups = owner + "/AccessSets"
+	const volumes = owner + "/Disks"
+	const missing = groups + "/unavailable"
+	resources := readStorageGroupArchive(t)
 	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
-	for uri, body := range archive.Resources {
+	for uri, body := range resources {
 		f.routes[uri] = driveVolumeReply(200, string(body))
 	}
 	f.routes[missing] = driveVolumeReply(404, "{}")
 	// Volume 41 is mapped by both groups. Only explicit Volume calls read it.
-	f.routes[volumes+"/41"] = driveVolumeReply(200, string(archive.Resources[volumes+"/41"]), string(archive.Resources[volumes+"/41"]))
+	f.routes[volumes+"/41"] = driveVolumeReply(200, string(resources[volumes+"/41"]), string(resources[volumes+"/41"]))
 	storage, err := schemas.GetStorage(f, owner)
 	if err != nil {
 		t.Fatal(err)
@@ -66,6 +72,50 @@ func TestStorageGroupVolumeMappings(t *testing.T) {
 	}
 	if !slices.Equal(f.calls, []string{volumes + "/41", volumes + "/09", volumes + "/41"}) {
 		t.Fatalf("explicit volume GETs %v", f.calls)
+	}
+}
+
+func TestStorageGroupDeclaredVolumes(t *testing.T) {
+	const owner = "/redfish/v1/Storage/array/AccessSets/B"
+	const base = "/redfish/v1/Storage/array/Disks/"
+	const missing = base + "unavailable"
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
+	for uri, body := range readStorageGroupArchive(t) {
+		f.routes[uri] = driveVolumeReply(200, string(body))
+	}
+	f.routes[missing] = driveVolumeReply(404, "{}")
+	group, err := schemas.GetStorageGroup(f, owner)
+	if err != nil {
+		t.Fatal(err)
+	}
+	volumes, err := group.Volumes()
+	var partial *schemas.CollectionError
+	if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[missing]) != http.StatusNotFound {
+		t.Fatalf("wanted one missing volume, got %v", err)
+	}
+	if len(volumes) != 2 || volumes[0].ID != "09" || volumes[1].ID != "73" {
+		t.Fatal("expected declared volumes 09 and 73 in order")
+	}
+	want := []string{owner, base + "09", missing, base + "73"}
+	slices.Sort(want)
+	slices.Sort(f.calls)
+	if !slices.Equal(f.calls, want) {
+		t.Fatalf("GETs %v, want %v", f.calls, want)
+	}
+}
+
+func TestStorageGroupUndeclaredVolumes(t *testing.T) {
+	f := &driveVolumeFixture{}
+	const mapped = `"MappedVolumes":[{"LogicalUnitNumber":"7","Volume":{"@odata.id":"/redfish/v1/Volumes/41"}}]`
+	for _, body := range []string{`{` + mapped + `}`, `{"Volumes":null,` + mapped + `}`, `{"Volumes":[],` + mapped + `}`} {
+		var group schemas.StorageGroup
+		if err := json.Unmarshal([]byte(body), &group); err != nil {
+			t.Fatal(err)
+		}
+		group.SetClient(f)
+		if vols, err := group.Volumes(); err != nil || vols != nil || len(f.calls) != 0 {
+			t.Fatalf("expected no volume reads, got %v, %v", f.calls, err)
+		}
 	}
 }
 

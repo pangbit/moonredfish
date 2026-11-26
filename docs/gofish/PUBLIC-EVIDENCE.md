@@ -3643,6 +3643,24 @@ moon test volume_cache_links_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestVolumeCache(Links|Declarations)$' .
 ```
 
+## Declared storage group volumes
+
+In the [shared archive](../../tools/fixtures/storage-group-mappings.json), group B
+maps LUNs to volumes 41 and 09. Its legacy top-level `Volumes` array declares
+09, an unavailable volume and 73. GoFish v0.27.0 `StorageGroup.Volumes()`
+and MoonRedfish `group.volumes(client)` both retain 09 and 73 in order plus one
+404 at the missing member URI. Volume 73 links back to group B. Reading the list
+visits only the three advertised members after the group itself.
+
+For absent, null and empty lists, both readers return nil items without a GET,
+even with a populated LUN mapping. MoonRedfish's `volume_uris()` also exposes
+those three declaration states before resolution.
+
+```sh
+moon test storage_group_volumes_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageGroup(VolumeMappings|DeclaredVolumes|UndeclaredVolumes)$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
