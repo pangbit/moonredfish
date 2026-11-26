@@ -1,0 +1,55 @@
+///|
+/// One reported SCSI logical unit number and its declared volume target.
+pub struct StorageGroupVolumeMapping {
+  logical_unit_number : Field[String]
+  volume_uri : Field[String]
+}
+
+///|
+/// A storage group's identity and ordered, inline volume mappings.
+pub struct StorageGroup {
+  resource : Resource
+  mapped_volumes : Field[Array[Field[StorageGroupVolumeMapping]]]
+}
+
+///|
+fn storage_group_lun(value : Json) -> String raise RedfishError {
+  match value {
+    String(text) => text
+    Number(_, repr=Some(digits)) if digits.iter().all(c => c >= '0' && c <= '9') =>
+      digits
+    _ => safe_integer_value(value).to_int64().to_string()
+  }
+}
+
+///|
+/// Decodes reported mappings in place. A LUN belongs to its group; reading it
+/// never fetches the volume or derives a URI from the LUN.
+pub fn Resource::storage_group(self : Resource) -> StorageGroup raise RedfishError {
+  {
+    resource: self,
+    mapped_volumes: read_array(self.json, "MappedVolumes", row => {
+      match row {
+        Null => Null
+        _ => Value({
+          logical_unit_number: read_field(row, "LogicalUnitNumber", storage_group_lun),
+          volume_uri: read_field(row, "Volume", link_uri),
+        })
+      }
+    }),
+  }
+}
+
+///|
+/// Reads the storage subsystem's declared StorageGroups collection. Successful
+/// groups retain their order and a failed member is keyed by its URI.
+pub async fn Storage::storage_groups(
+  self : Storage,
+  client : Client,
+) -> TypedCollection[StorageGroup] {
+  let path = match self.resource.json {
+    { "StorageGroups": value, .. } => collection_link(value)
+    _ => ""
+  }
+  client.get_collection_objects(path, Resource::storage_group)
+}

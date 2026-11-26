@@ -545,6 +545,23 @@ or resolved into an effective availability decision.
 不合并或推断实际可用性。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-storage-controller-nvme-ana-observations)
 
+Call `storage.storage_groups(client)` to read the logical units mapped by each
+storage group. Each group has its own resource ID, name and ordered `mapped_volumes`
+rows. A row pairs the reported SCSI `logical_unit_number` with its declared
+`volume_uri`. The same volume can have a different LUN in another group.
+Inspect `result.failures` alongside the readable groups. Reading the mappings
+performs no volume GET.
+
+The pool inventory describes capacity and allocations. The subsystem volume
+collection lists volumes. The storage group supplies the LUN mapping in its own
+scope. GoFish v0.27.0 records `Storage.StorageGroups` as introduced in Storage
+v1.8 and deprecated in v1.15 in favor of `Connections`. This reader follows
+the declared `StorageGroups` URI on systems that report it.
+
+用 `storage.storage_groups(client)` 可按组读取 LUN 与卷 URI 的对应关系。
+同一卷在不同组里可以有不同 LUN。单项错误按 URI 返回，可读组保持声明顺序。
+[固定版本对照与合成归档](gofish/PUBLIC-EVIDENCE.md#storage-group-volume-mappings)
+
 To list the drives of a chassis without a system or storage subsystem, call
 `chassis.drives(client)` on its `ChassisInfo`. It reads the declared `Drives`
 collection across pages and uses legacy `Links.Drives` only when the collection

@@ -3585,6 +3585,26 @@ moon test chassis_drives_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestChassisDriveDiscovery$' .
 ```
 
+## Storage group volume mappings
+
+The [saved archive](../../tools/fixtures/storage-group-mappings.json) declares
+storage groups, pools and volumes at separate URIs. The group collection spans
+two pages. GoFish v0.27.0 returns groups B and A, in that order, plus one
+member-level 404. Group B maps LUN `"0007"` to volume 41 and numeric LUN
+`0` to volume 09. Group A maps LUN `"2"` to the same volume 41. The Go test
+calls each mapping's `Volume` method separately to verify the actual targets.
+Discovery itself reads only the group pages and their members after the owner.
+
+MoonRedfish exposes each declared target URI directly, keeps LUN text and null
+array slots, and distinguishes missing, null and empty arrays. Its numeric test
+also checks an exact integer from saved JSON above 2^53. The fixed Go comparison
+covers the string and small integer inputs listed above.
+
+```sh
+moon test storage_group_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorage(GroupVolumeMappings|WithoutGroupDeclaration)$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

@@ -2448,6 +2448,7 @@ pub fn Resource::spare_resource_set(Self) -> SpareResourceSet raise RedfishError
 pub fn Resource::storage(Self) -> Storage raise RedfishError
 pub fn Resource::storage_controller(Self) -> StorageController raise RedfishError
 pub fn Resource::storage_controller_metrics(Self) -> StorageControllerMetrics raise RedfishError
+pub fn Resource::storage_group(Self) -> StorageGroup raise RedfishError
 pub fn Resource::storage_metrics(Self) -> StorageMetrics raise RedfishError
 pub fn Resource::storage_pool(Self) -> StoragePool raise RedfishError
 pub fn Resource::storage_pool_metrics(Self) -> StoragePoolMetrics raise RedfishError
@@ -2650,6 +2651,7 @@ pub async fn Storage::enclosures(Self, Client) -> TypedCollection[ChassisInfo]
 pub fn Storage::hosting_storage_system_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Storage::hosting_storage_systems(Self, Client) -> TypedCollection[SystemInfo]
 pub async fn Storage::metrics(Self, Client) -> Field[StorageMetrics]
+pub async fn Storage::storage_groups(Self, Client) -> TypedCollection[StorageGroup]
 pub async fn Storage::storage_pools(Self, Client) -> TypedCollection[StoragePool]
 pub fn Storage::storage_pools_uri(Self) -> Field[String] raise RedfishError
 pub async fn Storage::volumes(Self, Client) -> TypedCollection[Volume]
@@ -2724,6 +2726,16 @@ pub struct StorageControllerRates {
   consistency_check_rate_percent : Field[UInt64]
   rebuild_rate_percent : Field[UInt64]
   transformation_rate_percent : Field[UInt64]
+}
+
+pub struct StorageGroup {
+  resource : Resource
+  mapped_volumes : Field[Array[Field[StorageGroupVolumeMapping]]]
+}
+
+pub struct StorageGroupVolumeMapping {
+  logical_unit_number : Field[String]
+  volume_uri : Field[String]
 }
 
 pub struct StorageIOStatistics {

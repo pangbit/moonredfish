@@ -1,0 +1,74 @@
+{
+  "service": "synthetic-storage-groups",
+  "resources": {
+    "/redfish/v1/Storage/array": {
+      "Id": "array",
+      "@odata.type": "#Storage.v1_14_0.Storage",
+      "StorageGroups": {
+        "@odata.id": "/redfish/v1/Storage/array/AccessSets"
+      },
+      "StoragePools": {
+        "@odata.id": "/redfish/v1/Storage/array/Pools"
+      },
+      "Volumes": {
+        "@odata.id": "/redfish/v1/Storage/array/Disks"
+      }
+    },
+    "/redfish/v1/Storage/array/AccessSets": {
+      "Members": [
+        {
+          "@odata.id": "/redfish/v1/Storage/array/AccessSets/B"
+        },
+        {
+          "@odata.id": "/redfish/v1/Storage/array/AccessSets/unavailable"
+        }
+      ],
+      "Members@odata.nextLink": "/redfish/v1/Storage/array/AccessSets?page=2"
+    },
+    "/redfish/v1/Storage/array/AccessSets?page=2": {
+      "Members": [
+        {
+          "@odata.id": "/redfish/v1/Storage/array/AccessSets/A"
+        }
+      ]
+    },
+    "/redfish/v1/Storage/array/AccessSets/B": {
+      "Id": "B",
+      "Name": "Batch clients",
+      "@odata.type": "#StorageGroup.v1_2_0.StorageGroup",
+      "MappedVolumes": [
+        {
+          "LogicalUnitNumber": "0007",
+          "Volume": {
+            "@odata.id": "/redfish/v1/Storage/array/Disks/41"
+          }
+        },
+        {
+          "LogicalUnitNumber": 0,
+          "Volume": {
+            "@odata.id": "/redfish/v1/Storage/array/Disks/09"
+          }
+        }
+      ]
+    },
+    "/redfish/v1/Storage/array/AccessSets/A": {
+      "Id": "A",
+      "Name": "Archive clients",
+      "@odata.type": "#StorageGroup.v1_2_0.StorageGroup",
+      "MappedVolumes": [
+        {
+          "LogicalUnitNumber": "2",
+          "Volume": {
+            "@odata.id": "/redfish/v1/Storage/array/Disks/41"
+          }
+        }
+      ]
+    },
+    "/redfish/v1/Storage/array/Disks/41": {
+      "Id": "41"
+    },
+    "/redfish/v1/Storage/array/Disks/09": {
+      "Id": "09"
+    }
+  }
+}
