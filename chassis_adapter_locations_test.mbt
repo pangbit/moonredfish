@@ -110,3 +110,25 @@ test "chassis and adapter preserve null and empty location declarations" {
     }
   }
 }
+
+///|
+test "chassis mechanical specifications preserve independent values and units" {
+  let uri = "/redfish/v1/Chassis/sled-demo"
+  let physical = @moonredfish.parse_resource(uri, {
+    "ChassisType": "RackMount",
+    "HeightMm": 65.75, "WidthMm": 438.25, "DepthMm": 610.5, "WeightKg": 17.125,
+    "RackMountDepthMm": 750, "RackMountCapacityUnits": 42,
+  }).chassis_info().dimensions()
+  assert_true(physical.height_mm is Value(65.75))
+  assert_true(physical.width_mm is Value(438.25))
+  assert_true(physical.depth_mm is Value(610.5))
+  assert_true(physical.weight_kg is Value(17.125))
+  assert_true(physical.height_rack_units is Missing)
+
+  let rack_height = @moonredfish.parse_resource(uri, {
+    "HeightRackUnits": 1.5, "WeightKg": null, "WidthMm": 0,
+  }).chassis_info().dimensions()
+  assert_true(rack_height.height_rack_units is Value(1.5))
+  assert_true(rack_height.height_mm is Missing && rack_height.depth_mm is Missing)
+  assert_true(rack_height.width_mm is Value(0.0) && rack_height.weight_kg is Null)
+}

@@ -842,9 +842,16 @@ The [GoFish v0.27.0 test](../../tools/gofish/chassis_adapter_locations_test.go)
 decodes the chassis, adapter and embedded controller separately. Its location
 strings default to empty when the field is absent. MoonRedfish retains `Missing`.
 
+The [saved rack-mount chassis](../../tools/fixtures/power-cooling-locations.json)
+reports a 65.75 × 438.25 × 610.5 mm enclosure (height × width × depth),
+17.125 kg, and a separate height of 1.5 rack units. Both SDKs read these
+five values from the chassis itself. GoFish uses optional floating-point
+fields. MoonRedfish distinguishes an omitted value, an explicit null and
+a reported zero. [DMTF Chassis v1.28.0](https://redfish.dmtf.org/schemas/v1/Chassis.v1_28_0.json)
+
 ```sh
 moon test chassis_adapter_locations_test.mbt --frozen --target native --deny-warn
-(cd tools/gofish && GOPROXY=off go test -run '^TestReportedChassisAndAdapterLocations$' -count=1 .)
+(cd tools/gofish && GOPROXY=off go test -run '^Test(ReportedChassisAndAdapterLocations|SavedChassisDimensions)$' -count=1 .)
 ```
 
 ## System memory domains

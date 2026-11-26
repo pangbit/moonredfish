@@ -482,6 +482,16 @@ leaves a missing adapter location unchanged.
 网卡缺失位置时，即使机箱或网卡内嵌控制器有标签，结果也保留为缺失。
 [合成用例与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-chassis-and-network-adapter-locations)
 
+`ChassisInfo::dimensions()` reads the selected chassis's published height, width
+and depth in millimetres, mass in kilograms, and separately reported rack height.
+The rack height uses the chassis's `RackUnits` convention and can be fractional.
+Run the example from the repository or unpacked package root:
+
+```sh
+moon run examples/hardware --frozen --target native -- --chassis-dimensions-archive \
+  tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/sled-demo
+```
+
 Use `dimm.location()` or `processor.location()` to read the component's reported
 `Location.PartLocation.ServiceLabel` and `Location.PartLocationContext`. Read
 `dimm.device_locator` or `processor.socket` separately when you need the

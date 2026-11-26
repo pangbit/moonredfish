@@ -627,6 +627,18 @@ fn print_equipment_location(report : @moonredfish.Field[@moonredfish.EquipmentLo
 }
 
 ///|
+async fn offline_chassis_dimensions(path : String, uri : String) -> Unit {
+  let archive = @snapshot_archive.load(path, "chassis dimensions")
+  let client = @moonredfish.Client::from_inventory(archive.replay_resources())
+  let dims = client.get(uri).chassis_info().dimensions()
+  println("height (mm)=\{field_text(dims.height_mm)}")
+  println("width (mm)=\{field_text(dims.width_mm)}")
+  println("depth (mm)=\{field_text(dims.depth_mm)}")
+  println("weight (kg)=\{field_text(dims.weight_kg)}")
+  println("height (reported rack units)=\{field_text(dims.height_rack_units)}")
+}
+
+///|
 async fn offline_leak_detector_asset_demo() -> Unit {
   let archive = @snapshot_archive.load("tools/fixtures/power-cooling-locations.json", "synthetic leak detector")
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())
@@ -1084,6 +1096,13 @@ async fn main {
     }
     return
   }
+  if args.length() >= 2 && args[1] == "--chassis-dimensions-archive" {
+    guard args is [_, _, path, uri] else {
+      fail("usage: hardware --chassis-dimensions-archive ARCHIVE CHASSIS_URI")
+    }
+    offline_chassis_dimensions(path, uri)
+    return
+  }
   if args is [_, "--leak-detector-asset-demo"] {
     offline_leak_detector_asset_demo()
     return
@@ -1136,7 +1155,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-identity-demo | --sensor-reading-archive ARCHIVE SENSOR_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --fan-identity-demo | --fan-properties-demo | --pump-asset-demo | --leak-detector-asset-demo | --fan-archive ARCHIVE FAN_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-identity-demo | --sensor-reading-archive ARCHIVE SENSOR_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --fan-identity-demo | --fan-properties-demo | --pump-asset-demo | --leak-detector-asset-demo | --chassis-dimensions-archive ARCHIVE CHASSIS_URI | --fan-archive ARCHIVE FAN_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")

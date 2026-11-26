@@ -662,6 +662,14 @@ pub async fn CertificateService::certificate_enrollments(Self, Client) -> Field[
 pub async fn CertificateService::certificate_locations(Self, Client) -> Field[CertificateLocations]
 pub async fn CertificateService::enrollment_ca_certificates(Self, Client) -> Field[Certificate]
 
+pub struct ChassisDimensions {
+  height_mm : Field[Double]
+  width_mm : Field[Double]
+  depth_mm : Field[Double]
+  weight_kg : Field[Double]
+  height_rack_units : Field[Double]
+}
+
 pub struct ChassisInfo {
   resource : Resource
   manufacturer : Field[String]
@@ -685,6 +693,7 @@ pub fn ChassisInfo::contained_system_uris(Self) -> Field[Array[String]] raise Re
 pub async fn ChassisInfo::contained_systems(Self, Client) -> TypedCollection[SystemInfo]
 pub fn ChassisInfo::cooling_unit_links(Self) -> Field[Array[String]] raise RedfishError
 pub async fn ChassisInfo::cooling_units(Self, Client) -> TypedCollection[CoolingUnit]
+pub fn ChassisInfo::dimensions(Self) -> ChassisDimensions raise RedfishError
 pub async fn ChassisInfo::drives(Self, Client) -> TypedCollection[Drive]
 pub async fn ChassisInfo::facility(Self, Client) -> Field[Facility]
 pub fn ChassisInfo::facility_uri(Self) -> Field[String] raise RedfishError

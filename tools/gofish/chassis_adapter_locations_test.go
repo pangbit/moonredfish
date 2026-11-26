@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"slices"
 	"testing"
 
 	"github.com/stmcginnis/gofish/schemas"
@@ -38,5 +39,24 @@ func TestReportedChassisAndAdapterLocations(t *testing.T) {
 				t.Fatal("expected the controller's independent location")
 			}
 		})
+	}
+}
+
+func TestSavedChassisDimensions(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/sled-demo"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	chassis, err := schemas.GetChassis(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if chassis.HeightMm == nil || *chassis.HeightMm != 65.75 ||
+		chassis.WidthMm == nil || *chassis.WidthMm != 438.25 ||
+		chassis.DepthMm == nil || *chassis.DepthMm != 610.5 ||
+		chassis.WeightKg == nil || *chassis.WeightKg != 17.125 ||
+		chassis.HeightRackUnits == nil || *chassis.HeightRackUnits != 1.5 {
+		t.Fatal("mechanical dimensions differ from the selected chassis")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
 	}
 }

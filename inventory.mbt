@@ -61,6 +61,16 @@ pub struct ChassisInfo {
 }
 
 ///|
+/// Physical specifications reported by a chassis. HeightRackUnits uses the chassis's RackUnits convention.
+pub struct ChassisDimensions {
+  height_mm : Field[Double]
+  width_mm : Field[Double]
+  depth_mm : Field[Double]
+  weight_kg : Field[Double]
+  height_rack_units : Field[Double]
+}
+
+///|
 /// Common Manager inventory fields, including BMC firmware when reported.
 pub struct ManagerInfo {
   resource : Resource
@@ -415,6 +425,19 @@ pub fn Resource::chassis_info(
     chassis_type: read_field(value, "ChassisType", string_value),
     power_state: read_field(value, "PowerState", string_value),
     status: read_field(value, "Status", parse_health),
+  }
+}
+
+///|
+/// Reads the selected chassis's own published dimensions and mass.
+pub fn ChassisInfo::dimensions(self : ChassisInfo) -> ChassisDimensions raise RedfishError {
+  let json = self.resource.json
+  {
+    height_mm: read_field(json, "HeightMm", number_value),
+    width_mm: read_field(json, "WidthMm", number_value),
+    depth_mm: read_field(json, "DepthMm", number_value),
+    weight_kg: read_field(json, "WeightKg", number_value),
+    height_rack_units: read_field(json, "HeightRackUnits", number_value),
   }
 }
 
