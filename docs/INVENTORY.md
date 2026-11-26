@@ -927,6 +927,14 @@ Each reads an exact integer from the root of that record. A service can
 list members and omit the corresponding count, and a reported redundancy
 count gives no assessment of their health.
 
+On the same service, `identifier()` reads the single inline `Identifier`
+object's `DurableName` and `DurableNameFormat`. The synchronous
+`line_of_service_collection_uris()` accessor reads each `LinesOfService`
+row's declared `@odata.id` with the SDK's existing link validation. It
+preserves order and repetitions and distinguishes an omitted, null or empty
+array. The targets need not be present in the saved archive. The demo
+prints these links alongside the service's separately reported count.
+
 ```sh
 moon run examples/hardware --frozen --target native -- --storage-counts-demo
 ```

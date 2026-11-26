@@ -73,3 +73,36 @@ func TestSavedStorageServiceReportedCounts(t *testing.T) {
 		}
 	}
 }
+
+func TestSavedStorageServiceIdentifierAndLineCollections(t *testing.T) {
+	const a = "/redfish/v1/StorageServices/demo/LinesOfService/A"
+	const b = "/redfish/v1/StorageServices/demo/LinesOfService/B"
+	for _, tc := range []struct {
+		body         string
+		name, format string
+		uris         []string
+		count        int
+	}{
+		{fmt.Sprintf(`{"Identifier":{"DurableName":"0007-Ab","DurableNameFormat":"FutureFormat"},"LinesOfService":[{"@odata.id":%q},{"@odata.id":%q},{"@odata.id":%q}],"LinesOfService@odata.count":11}`, b, a, b), "0007-Ab", "FutureFormat", []string{b, a, b}, 11},
+		{`{"Identifier":{},"LinesOfService":[]}`, "", "", []string{}, 0},
+		{`{"Identifier":null,"LinesOfService":null}`, "", "", nil, 0},
+		{`{"Id":"other","Identifiers":[{"DurableName":"other"}],"LinesOfService@odata.count":5}`, "", "", nil, 5},
+	} {
+		var service schemas.StorageService
+		if err := json.Unmarshal([]byte(tc.body), &service); err != nil {
+			t.Fatal(err)
+		}
+		id := service.Identifier
+		if id.DurableName != tc.name || string(id.DurableNameFormat) != tc.format || service.LinesOfServiceCount != tc.count {
+			t.Fatalf("unexpected service identity or count in %s", tc.body)
+		}
+		if (service.LinesOfService == nil) != (tc.uris == nil) || len(service.LinesOfService) != len(tc.uris) {
+			t.Fatalf("unexpected link presence or length in %s", tc.body)
+		}
+		for i, line := range service.LinesOfService {
+			if line.ODataID != tc.uris[i] {
+				t.Errorf("link %d: got %q, want %q", i, line.ODataID, tc.uris[i])
+			}
+		}
+	}
+}

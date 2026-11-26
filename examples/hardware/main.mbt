@@ -940,6 +940,19 @@ async fn offline_storage_counts_demo() -> Unit {
   println("StorageService.StorageSubsystems@odata.count=\{field_text(service.storage_subsystems_count())}")
   println("StorageService.SpareResourceSets@odata.count=\{field_text(service.spare_resource_sets_count())}")
   println("StorageService.Redundancy@odata.count=\{field_text(service.redundancy_count())}")
+  match service.identifier() {
+    Missing => println("StorageService.Identifier=missing")
+    Null => println("StorageService.Identifier=null")
+    Value(id) => {
+      println("StorageService.Identifier.DurableName=\{quoted_field_text(id.durable_name)}")
+      println("StorageService.Identifier.DurableNameFormat=\{quoted_field_text(id.durable_name_format)}")
+    }
+  }
+  match service.line_of_service_collection_uris() {
+    Missing => println("StorageService.LinesOfService=missing")
+    Null => println("StorageService.LinesOfService=null")
+    Value(uris) => println("StorageService.LinesOfService=\{Json::array(uris.map(Json::string)).stringify()}")
+  }
 }
 
 ///|

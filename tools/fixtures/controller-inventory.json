@@ -19,7 +19,15 @@
     "/redfish/v1/StorageServices/count-demo": {
       "@odata.type": "#StorageService.v1_7_0.StorageService",
       "Id": "count-demo",
-      "LinesOfService": [],
+      "Identifier": {
+        "DurableName": "00000000-0000-4000-8000-000000005e01",
+        "DurableNameFormat": "UUID"
+      },
+      "LinesOfService": [
+        { "@odata.id": "/redfish/v1/StorageServices/count-demo/LinesOfService/Storage" },
+        { "@odata.id": "/redfish/v1/StorageServices/count-demo/LinesOfService/Protection" },
+        { "@odata.id": "/redfish/v1/StorageServices/count-demo/LinesOfService/Storage" }
+      ],
       "LinesOfService@odata.count": 9007199254740993,
       "StorageSubsystems": [{ "@odata.id": "/redfish/v1/Storage/array" }],
       "SpareResourceSets": [],

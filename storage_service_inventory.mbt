@@ -22,6 +22,22 @@ pub fn Resource::storage_service(self : Resource) -> StorageService raise Redfis
 }
 
 ///|
+/// Reads the single durable identifier declared by this storage service.
+pub fn StorageService::identifier(
+  self : StorageService,
+) -> Field[VolumeIdentifier] raise RedfishError {
+  read_field(self.resource.json, "Identifier", decode_durable_identifier)
+}
+
+///|
+/// Reads the collection URIs declared in LinesOfService in their saved order.
+pub fn StorageService::line_of_service_collection_uris(
+  self : StorageService,
+) -> Field[Array[String]] raise RedfishError {
+  read_array(self.resource.json, "LinesOfService", link_uri)
+}
+
+///|
 /// Reads this service's reported LinesOfService@odata.count.
 pub fn StorageService::lines_of_service_count(
   self : StorageService,

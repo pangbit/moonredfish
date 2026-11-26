@@ -428,3 +428,46 @@ test "service counts preserve absence, null and zero independently of members or
     "SpareResourceSets@odata.count": 0, "Redundancy@odata.count": null,
   }) is [Null, Value(0L), Value(0L), Null])
 }
+
+///|
+test "saved storage service reads only its own identifier and ordered collection URIs" {
+  let path = "/redfish/v1/StorageServices/demo"
+  let b = path + "/LinesOfService/B"
+  let a = path + "/LinesOfService/A"
+  let service = parse_resource(path, {
+    "Id": "demo",
+    "Identifier": { "DurableName": "0007-Ab", "DurableNameFormat": "FutureFormat" },
+    "LinesOfService": [
+      { "@odata.id": Json::string(b) },
+      { "@odata.id": Json::string(a) },
+      { "@odata.id": Json::string(b) },
+    ],
+    "LinesOfService@odata.count": 11,
+  }).storage_service()
+  guard service.identifier() is Value(id) else { fail("expected a service identifier") }
+  assert_true(id.durable_name is Value("0007-Ab") && id.durable_name_format is Value("FutureFormat"))
+  assert_eq(service.line_of_service_collection_uris().value(), Some([b, a, b]))
+  assert_eq(service.lines_of_service_count().value(), Some(11L))
+}
+
+///|
+test "absent service identity and links stay separate from an empty object or list" {
+  let path = "/redfish/v1/StorageServices/demo"
+  let absent = parse_resource(path, {
+    "Id": "demo", "Identifiers": [{ "DurableName": "different" }],
+    "LinesOfService@odata.count": 5,
+    "Links": { "LinesOfService": [{ "@odata.id": "/redfish/v1/StorageServices/other" }] },
+  }).storage_service()
+  assert_true(absent.identifier() is Missing && absent.line_of_service_collection_uris() is Missing)
+  let unset = parse_resource(path, { "Identifier": null, "LinesOfService": null }).storage_service()
+  assert_true(unset.identifier() is Null && unset.line_of_service_collection_uris() is Null)
+  let empty = parse_resource(path, { "Identifier": {}, "LinesOfService": [] }).storage_service()
+  assert_true(empty.line_of_service_collection_uris() is Value([]))
+  guard empty.identifier() is Value(id) else { fail("expected an empty service identifier") }
+  assert_true(id.durable_name is Missing && id.durable_name_format is Missing)
+  let partial = parse_resource(path, {
+    "Identifier": { "DurableName": "", "DurableNameFormat": null },
+  }).storage_service()
+  guard partial.identifier() is Value(id) else { fail("expected the saved identifier fields") }
+  assert_true(id.durable_name is Value("") && id.durable_name_format is Null)
+}
