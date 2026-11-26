@@ -561,6 +561,16 @@ no reported LUN, and a mapped volume can be absent from this list.
 `volume_uris()` 可区分字段缺失、null 和空数组。没有声明列表时不会查询 LUN 映射的目标。
 [同一归档的两种卷关系](gofish/PUBLIC-EVIDENCE.md#declared-storage-group-volumes)
 
+Use `group.child_storage_groups(client)` to list a group's immediate subgroups,
+or `group.parent_storage_groups(client)` to see where it belongs. Each reads
+one direction from the group's own `Links`. Check `items` for groups in the
+declared order and `failures` for individual URIs that could not be read.
+
+盘点存储组层级时，`child_storage_groups(client)` 读取直接子组，
+`parent_storage_groups(client)` 读取直接父组。两者都只走一跳，按各自声明的顺序
+返回可读组，并单列失败 URI。成员未声明反向关系时，SDK 不会从另一组推断。
+[存储组层级对照](gofish/PUBLIC-EVIDENCE.md#declared-storage-group-hierarchy)
+
 The pool inventory describes capacity and allocations. The subsystem volume
 collection lists volumes. The storage group supplies the LUN mapping in its own
 scope. GoFish v0.27.0 records `Storage.StorageGroups` as introduced in Storage

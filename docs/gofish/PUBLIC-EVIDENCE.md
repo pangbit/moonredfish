@@ -3661,6 +3661,21 @@ moon test storage_group_volumes_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageGroup(VolumeMappings|DeclaredVolumes|UndeclaredVolumes)$' .
 ```
 
+## Declared storage group hierarchy
+
+Group B in the [synthetic archive](../../tools/fixtures/storage-group-mappings.json)
+declares separate `Links.ChildStorageGroups` and `Links.ParentStorageGroups`
+arrays. With GoFish v0.27.0 and MoonRedfish, the readable children are 9 then 2,
+and the readable parents are 7 then 1. Each call reports its own middle member's
+404 by URI. After loading B, each call reads only the three URIs for that direction,
+including when a returned group links back to B. Group 2 declares no parent and
+group 1 declares no child. Requesting those inverse lists makes no member reads.
+
+```sh
+moon test storage_group_hierarchy_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageGroupHierarchy$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

@@ -59,6 +59,42 @@ pub async fn StorageGroup::volumes(
 }
 
 ///|
+async fn StorageGroup::linked_groups(
+  self : StorageGroup,
+  client : Client,
+  key : String,
+) -> TypedCollection[StorageGroup] {
+  let links = nested_field(
+    self.resource.json,
+    "Links",
+    key,
+    typed_collection_array,
+  )
+  client.get_objects(
+    links.value().unwrap_or([]).map(collection_link),
+    Resource::storage_group,
+  )
+}
+
+///|
+/// Reads only the direct members of Links.ChildStorageGroups, in declared order.
+pub async fn StorageGroup::child_storage_groups(
+  self : StorageGroup,
+  client : Client,
+) -> TypedCollection[StorageGroup] {
+  self.linked_groups(client, "ChildStorageGroups")
+}
+
+///|
+/// Reads only the direct members of Links.ParentStorageGroups, in declared order.
+pub async fn StorageGroup::parent_storage_groups(
+  self : StorageGroup,
+  client : Client,
+) -> TypedCollection[StorageGroup] {
+  self.linked_groups(client, "ParentStorageGroups")
+}
+
+///|
 /// Reads the storage subsystem's declared StorageGroups collection. Successful
 /// groups retain their order and a failed member is keyed by its URI.
 pub async fn Storage::storage_groups(

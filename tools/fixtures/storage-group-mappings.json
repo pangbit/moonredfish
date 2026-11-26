@@ -35,6 +35,18 @@
     "/redfish/v1/Storage/array/AccessSets/B": {
       "Id": "B",
       "Name": "Batch clients",
+      "Links": {
+        "ChildStorageGroups": [
+          { "@odata.id": "/redfish/v1/Storage/array/AccessSets/9" },
+          { "@odata.id": "/redfish/v1/Storage/array/AccessSets/child-unavailable" },
+          { "@odata.id": "/redfish/v1/Storage/array/AccessSets/2" }
+        ],
+        "ParentStorageGroups": [
+          { "@odata.id": "/redfish/v1/Storage/array/AccessSets/7" },
+          { "@odata.id": "/redfish/v1/Storage/array/AccessSets/parent-unavailable" },
+          { "@odata.id": "/redfish/v1/Storage/array/AccessSets/1" }
+        ]
+      },
       "Volumes": [
         { "@odata.id": "/redfish/v1/Storage/array/Disks/09" },
         { "@odata.id": "/redfish/v1/Storage/array/Disks/unavailable" },
@@ -56,6 +68,16 @@
         }
       ]
     },
+    "/redfish/v1/Storage/array/AccessSets/9": {
+      "Id": "9",
+      "Links": { "ParentStorageGroups": [{ "@odata.id": "/redfish/v1/Storage/array/AccessSets/B" }] }
+    },
+    "/redfish/v1/Storage/array/AccessSets/2": { "Id": "2" },
+    "/redfish/v1/Storage/array/AccessSets/7": {
+      "Id": "7",
+      "Links": { "ChildStorageGroups": [{ "@odata.id": "/redfish/v1/Storage/array/AccessSets/B" }] }
+    },
+    "/redfish/v1/Storage/array/AccessSets/1": { "Id": "1" },
     "/redfish/v1/Storage/array/AccessSets/A": {
       "Id": "A",
       "Name": "Archive clients",

@@ -119,6 +119,52 @@ func TestStorageGroupUndeclaredVolumes(t *testing.T) {
 	}
 }
 
+func TestStorageGroupHierarchy(t *testing.T) {
+	const base = "/redfish/v1/Storage/array/AccessSets/"
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
+	for uri, body := range readStorageGroupArchive(t) {
+		f.routes[uri] = driveVolumeReply(http.StatusOK, string(body))
+	}
+	for _, id := range []string{"child-unavailable", "parent-unavailable"} {
+		f.routes[base+id] = driveVolumeReply(http.StatusNotFound, "{}")
+	}
+	group, err := schemas.GetStorageGroup(f, base+"B")
+	if err != nil || !slices.Equal(f.calls, []string{base + "B"}) {
+		t.Fatalf("reading group B: GETs %v, error %v", f.calls, err)
+	}
+	for _, tc := range []struct {
+		name                 string
+		read                 func() ([]*schemas.StorageGroup, error)
+		reverse              func(*schemas.StorageGroup) ([]*schemas.StorageGroup, error)
+		first, missing, last string
+	}{
+		{"children", group.ChildStorageGroups, (*schemas.StorageGroup).ParentStorageGroups, "9", "child-unavailable", "2"},
+		{"parents", group.ParentStorageGroups, (*schemas.StorageGroup).ChildStorageGroups, "7", "parent-unavailable", "1"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f.calls = nil
+			groups, err := tc.read()
+			var partial *schemas.CollectionError
+			if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[base+tc.missing]) != http.StatusNotFound {
+				t.Fatalf("expected one 404 at %s, got %v", tc.missing, err)
+			}
+			if len(groups) != 2 || groups[0].ID != tc.first || groups[1].ID != tc.last {
+				t.Fatalf("expected successful groups in order %s, %s", tc.first, tc.last)
+			}
+			want := []string{base + tc.first, base + tc.missing, base + tc.last}
+			slices.Sort(want)
+			slices.Sort(f.calls)
+			if !slices.Equal(f.calls, want) {
+				t.Fatalf("one-hop GETs %v, want %v", f.calls, want)
+			}
+			f.calls = nil
+			if reverse, err := tc.reverse(groups[1]); reverse != nil || err != nil || len(f.calls) != 0 {
+				t.Fatalf("undeclared inverse: %v, error %v, GETs %v", reverse, err, f.calls)
+			}
+		})
+	}
+}
+
 func TestStorageWithoutGroupDeclaration(t *testing.T) {
 	f := &driveVolumeFixture{}
 	for _, body := range []string{
