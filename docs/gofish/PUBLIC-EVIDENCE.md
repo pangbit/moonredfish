@@ -281,6 +281,18 @@ the order and duplicates, maps a null entry to its empty protocol string, and
 decodes a missing or null multipath flag to false. MoonRedfish preserves the
 original presence of the list, its entries and the flag.
 
+Drive B separately reports `LocationIndicatorActive: false`, legacy
+`IndicatorLED: "Blinking"` and `ReadyToRemove: true`. Drive L reports only
+the future LED text `"FutureMode"` among these fields. The pure GoFish decoder
+retains this text, uses a boolean pointer for the modern locator flag, and
+decodes missing or null readiness to false. MoonRedfish retains the three
+properties' original presence. Drive v1.11.0 deprecated `IndicatorLED`.
+
+```sh
+moon test drive_spare_observations_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestSavedDriveLocatorAndReadiness$' .
+```
+
 ## Offline drive block size
 
 DMTF defines `BlockSizeBytes` as a read-only, nullable integer measured in bytes.

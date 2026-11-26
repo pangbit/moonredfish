@@ -1582,7 +1582,7 @@
     "drive-physical-inventory": {
       "summary": "PUBLIC-EVIDENCE.md#saved-drive-physical-inventory",
       "review": "../INVENTORY.md",
-      "scope": "Drive and slot form factors, reported spindle speed, slot protocols and multipath capability from saved Drive records"
+      "scope": "Drive and slot form factors, spindle speed, slot protocols, multipath capability, both locator reports and captured removal readiness"
     },
     "readonly-310": {
       "summary": "PUBLIC-EVIDENCE.md#power-supply-input-phase-readings",
@@ -1613,8 +1613,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9016,
-      "P": 2564
+      "U": 9013,
+      "P": 2567
     }
   },
   "files": [
@@ -5266,9 +5266,9 @@
       {"kind": "field", "name": "Drive.HotspareReplacementMode", "signature": "HotspareReplacementModeType", "line": 264, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Drive.HotspareType", "signature": "HotspareType", "line": 268, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Drive::hot_spare_type", "evidence": "readonly-223"},
       {"kind": "field", "name": "Drive.Identifiers", "signature": "[]Identifier", "line": 271, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Drive::identifiers", "evidence": "readonly-264"},
-      {"kind": "field", "name": "Drive.IndicatorLED", "signature": "IndicatorLED", "line": 278, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Drive.IndicatorLED", "signature": "IndicatorLED", "line": 278, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Drive::indicator_led", "evidence": "drive-physical-inventory"},
       {"kind": "field", "name": "Drive.Location", "signature": "[]Location", "line": 284, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Drive::locations (legacy array)", "evidence": "readonly-268"},
-      {"kind": "field", "name": "Drive.LocationIndicatorActive", "signature": "*bool `json:\",omitempty\"`", "line": 291, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Drive.LocationIndicatorActive", "signature": "*bool `json:\",omitempty\"`", "line": 291, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Drive::location_indicator_active", "evidence": "drive-physical-inventory"},
       {"kind": "field", "name": "Drive.Manufacturer", "signature": "string", "line": 295, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Drive.manufacturer"},
       {"kind": "field", "name": "Drive.Measurements", "signature": "[]MeasurementBlock", "line": 303, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Drive.MediaType", "signature": "MediaType", "line": 305, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Drive.media_type"},
@@ -5285,7 +5285,7 @@
       {"kind": "field", "name": "Drive.PredictedMediaLifeLeftPercent", "signature": "*float64 `json:\",omitempty\"`", "line": 349, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Drive.predicted_media_life_left_percent", "evidence": "readonly-44"},
       {"kind": "field", "name": "Drive.Protocol", "signature": "Protocol", "line": 352, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Drive.protocol", "evidence": "readonly-01"},
       {"kind": "field", "name": "Drive.RawData", "signature": "[]byte", "line": 451, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Drive.ReadyToRemove", "signature": "bool", "line": 357, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Drive.ReadyToRemove", "signature": "bool", "line": 357, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Drive::ready_to_remove", "evidence": "drive-physical-inventory"},
       {"kind": "field", "name": "Drive.Revision", "signature": "string", "line": 366, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Drive.revision"},
       {"kind": "field", "name": "Drive.RotationSpeedRPM", "signature": "*float64 `json:\",omitempty\"`", "line": 369, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Drive::rotation_speed_rpm", "evidence": "drive-physical-inventory"},
       {"kind": "field", "name": "Drive.SKU", "signature": "string", "line": 371, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Drive::sku", "evidence": "drive-asset-versions"},

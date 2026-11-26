@@ -744,6 +744,9 @@ async fn offline_drive_physical_demo() -> Unit {
     println(
       "  Protocol=\{quoted_field_text(drive.protocol)} SlotCapableProtocols=\{name_list_text(drive.slot_capable_protocols())} Multipath=\{field_text(drive.multipath())}",
     )
+    println(
+      "  LocationIndicatorActive=\{field_text(drive.location_indicator_active())} IndicatorLED (legacy)=\{quoted_field_text(drive.indicator_led())} ReadyToRemove=\{field_text(drive.ready_to_remove())}",
+    )
   }
 }
 

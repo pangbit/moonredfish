@@ -1259,6 +1259,8 @@ pub fn Drive::firmware_version(Self) -> Field[String] raise RedfishError
 pub fn Drive::hardware_version(Self) -> Field[String] raise RedfishError
 pub fn Drive::hot_spare_type(Self) -> Field[String] raise RedfishError
 pub fn Drive::identifiers(Self) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError
+pub fn Drive::indicator_led(Self) -> Field[String] raise RedfishError
+pub fn Drive::location_indicator_active(Self) -> Field[Bool] raise RedfishError
 pub fn Drive::locations(Self) -> Field[Array[Field[ComponentLocation]]] raise RedfishError
 pub async fn Drive::metrics(Self, Client) -> Field[DriveMetrics]
 pub fn Drive::multipath(Self) -> Field[Bool] raise RedfishError
@@ -1269,6 +1271,7 @@ pub fn Drive::operation_observations(Self) -> Field[Array[DriveOperationObservat
 pub fn Drive::pcie_function_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Drive::pcie_functions(Self, Client) -> TypedCollection[PCIeFunction]
 pub fn Drive::physical_location(Self) -> Field[ComponentLocation] raise RedfishError
+pub fn Drive::ready_to_remove(Self) -> Field[Bool] raise RedfishError
 pub fn Drive::rotation_speed_rpm(Self) -> Field[Double] raise RedfishError
 pub fn Drive::sku(Self) -> Field[String] raise RedfishError
 pub fn Drive::slot_capable_protocols(Self) -> Field[Array[Field[String]]] raise RedfishError

@@ -35,6 +35,7 @@
     },
     "/redfish/v1/Drives/B": {
       "Id": "B",
+      "LocationIndicatorActive": false, "IndicatorLED": "Blinking", "ReadyToRemove": true,
       "Protocol": "SAS", "SlotCapableProtocols": ["SATA", null, "SAS", "SATA", "FutureFabric"], "Multipath": false,
       "DriveFormFactor": "Drive2_5", "SlotFormFactor": "Drive3_5", "RotationSpeedRPM": 7200.5,
       "Location": [
@@ -51,6 +52,7 @@
     },
     "/redfish/v1/Drives/A": {
       "Id": "A",
+      "LocationIndicatorActive": true, "IndicatorLED": null, "ReadyToRemove": false,
       "Protocol": "NVMe", "SlotCapableProtocols": [], "Multipath": true,
       "DriveFormFactor": "FutureModule", "SlotFormFactor": null, "RotationSpeedRPM": 0,
       "PhysicalLocation": { "PartLocation": { "ServiceLabel": "BAY A" } },
@@ -59,6 +61,7 @@
     },
     "/redfish/v1/Drives/L": {
       "Id": "L",
+      "IndicatorLED": "FutureMode",
       "SlotCapableProtocols": null,
       "SlotFormFactor": "Drive3_5",
       "Location": [{ "PartLocation": { "ServiceLabel": "Legacy L" } }],

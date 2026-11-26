@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"net/http"
 	"slices"
 	"testing"
@@ -51,5 +52,32 @@ func TestDriveDoesNotInferStatusIndicator(t *testing.T) {
 	}
 	if !slices.Equal(f.calls, []string{missing, unset, empty}) {
 		t.Fatalf("unexpected requests: %v", f.calls)
+	}
+}
+
+func TestSavedDriveLocatorAndReadiness(t *testing.T) {
+	saved := readChassisDriveArchive(t)
+	on, off := true, false
+	for _, tc := range []struct {
+		body   json.RawMessage
+		active *bool
+		led    schemas.IndicatorLED
+		ready  bool
+	}{
+		{saved["/redfish/v1/Drives/B"], &off, "Blinking", true},
+		{saved["/redfish/v1/Drives/A"], &on, "", false},
+		{saved["/redfish/v1/Drives/L"], nil, "FutureMode", false},
+		{json.RawMessage(`{"StatusIndicator":"OK","ReadyToRemove":true}`), nil, "", true},
+		{json.RawMessage(`{"LocationIndicatorActive":null,"IndicatorLED":null,"ReadyToRemove":null}`), nil, "", false},
+	} {
+		var d schemas.Drive
+		if err := json.Unmarshal(tc.body, &d); err != nil {
+			t.Fatal(err)
+		}
+		if (d.LocationIndicatorActive == nil) != (tc.active == nil) ||
+			(tc.active != nil && *d.LocationIndicatorActive != *tc.active) ||
+			d.IndicatorLED != tc.led || d.ReadyToRemove != tc.ready {
+			t.Errorf("unexpected locator or readiness values for %s", tc.body)
+		}
 	}
 }

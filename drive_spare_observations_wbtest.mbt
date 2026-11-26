@@ -52,3 +52,27 @@ test "spare type and health do not supply a missing or null status indicator" {
   assert_true(empty.hot_spare_type() is Missing)
   assert_eq(empty.status_indicator().value(), Some(""))
 }
+
+///|
+test "drive locator reports and captured removal readiness remain independent" {
+  let uri = "/redfish/v1/Drives/demo"
+  let mixed = parse_resource(uri, {
+    "LocationIndicatorActive": false, "IndicatorLED": "Blinking", "ReadyToRemove": true,
+  }).drive()
+  assert_true(mixed.location_indicator_active() is Value(false))
+  assert_true(mixed.indicator_led() is Value("Blinking") && mixed.ready_to_remove() is Value(true))
+  let newer = parse_resource(uri, { "LocationIndicatorActive": true, "ReadyToRemove": false }).drive()
+  assert_true(newer.location_indicator_active() is Value(true) && newer.ready_to_remove() is Value(false))
+  assert_true(newer.indicator_led() is Missing)
+  let old = parse_resource(uri, { "IndicatorLED": "FutureMode" }).drive()
+  assert_true(old.indicator_led() is Value("FutureMode"))
+  assert_true(old.location_indicator_active() is Missing && old.ready_to_remove() is Missing)
+  let unset = parse_resource(uri, {
+    "LocationIndicatorActive": null, "IndicatorLED": null, "ReadyToRemove": null,
+  }).drive()
+  assert_true(unset.location_indicator_active() is Null && unset.indicator_led() is Null)
+  assert_true(unset.ready_to_remove() is Null)
+  let status = parse_resource(uri, { "StatusIndicator": "OK", "ReadyToRemove": true }).drive()
+  assert_true(status.location_indicator_active() is Missing && status.indicator_led() is Missing)
+  assert_true(status.status_indicator() is Value("OK") && status.ready_to_remove() is Value(true))
+}

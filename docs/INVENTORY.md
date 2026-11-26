@@ -3334,6 +3334,12 @@ protocol list preserves repeated entries, unknown text and null positions.
 An explicit false, null and omission remain distinct. The saved record provides
 no count or status of active paths through these fields.
 
+The demo also displays `drive.location_indicator_active()`, the legacy
+`drive.indicator_led()` text, and `drive.ready_to_remove()` from the same
+record. Readiness describes what the system reported at capture time. Each
+reader preserves its own missing or null value independently of the other two
+and of the separate `StatusIndicator`.
+
 ```sh
 moon run examples/hardware --frozen --target native -- --drive-physical-demo
 ```
