@@ -385,6 +385,22 @@ pub fn SoftwareInventory::staged(
 }
 
 ///|
+/// The release or production date exactly as reported by this inventory entry.
+pub fn SoftwareInventory::release_date(
+  self : SoftwareInventory,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "ReleaseDate", string_value)
+}
+
+///|
+/// The release classification exactly as reported by this inventory entry.
+pub fn SoftwareInventory::release_type(
+  self : SoftwareInventory,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "ReleaseType", string_value)
+}
+
+///|
 /// The reported format of Version, preserving the scheme string verbatim.
 pub fn SoftwareInventory::version_scheme(
   self : SoftwareInventory,

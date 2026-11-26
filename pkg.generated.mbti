@@ -2690,6 +2690,8 @@ pub struct SoftwareInventory {
 pub fn SoftwareInventory::active(Self) -> Field[Bool] raise RedfishError
 pub async fn SoftwareInventory::related_item(Self, Client) -> TypedCollection[Resource]
 pub fn SoftwareInventory::related_item_links(Self) -> Field[Array[String]] raise RedfishError
+pub fn SoftwareInventory::release_date(Self) -> Field[String] raise RedfishError
+pub fn SoftwareInventory::release_type(Self) -> Field[String] raise RedfishError
 pub fn SoftwareInventory::staged(Self) -> Field[Bool] raise RedfishError
 pub fn SoftwareInventory::version_scheme(Self) -> Field[String] raise RedfishError
 

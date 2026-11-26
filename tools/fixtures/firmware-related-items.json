@@ -20,6 +20,8 @@
       "Active": true,
       "Staged": false,
       "VersionScheme": "DotIntegerNotation",
+      "ReleaseDate": "2024-03-11T16:20:30.125+05:30",
+      "ReleaseType": "Prototype",
       "RelatedItem": [
         { "@odata.id": "/redfish/v1/Chassis/rack/NetworkAdapters/B" },
         { "@odata.id": "/redfish/v1/Chassis/rack/NetworkAdapters/unreported" },
@@ -32,7 +34,9 @@
       "Version": "2.8",
       "Active": false,
       "Staged": true,
-      "VersionScheme": "OEM"
+      "VersionScheme": "OEM",
+      "ReleaseDate": "2024-03-10T00:00:00Z",
+      "ReleaseType": "Production"
     },
     "/redfish/v1/Chassis/rack/NetworkAdapters/B": {
       "@odata.id": "/redfish/v1/Chassis/rack/NetworkAdapters/B",

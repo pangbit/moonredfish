@@ -3203,6 +3203,14 @@ Both follow the selected collection's pages and return readable items in service
 Inspect `failures` for a failed member URI or the initial collection URI for a page error.
 The existing `client.firmware_inventory(update)` raises the first member error.
 
+Use `item.release_date()` and `item.release_type()` to read a saved entry's
+release date and classification. The date string retains the reported time,
+fractional seconds and offset. An explicit `Other` classification, an empty
+string, null and an omitted field remain distinguishable.
+
+`release_date()` 和 `release_type()` 原样返回当前条目报告的发布日期和类型。版本号或启用状态
+都不会补出缺失值。[固定版本对照与合成归档](gofish/PUBLIC-EVIDENCE.md#reported-firmware-release-date-and-type)
+
 For a saved firmware or software entry, `item.active()` is the reported in-use
 flag and `item.staged()` is the reported readiness for activation. Each can be
 true, false, null or omitted independently. These are image-level observations.

@@ -46,6 +46,10 @@ func TestFirmwareRelatedItems(t *testing.T) {
 		b.Active || !b.Staged || b.VersionScheme != schemas.OEMVersionScheme {
 		t.Fatal("expected independent flags and version schemes on same-version firmware entries")
 	}
+	if a.ReleaseDate != "2024-03-11T16:20:30.125+05:30" || a.ReleaseType != schemas.PrototypeReleaseType ||
+		b.ReleaseDate != "2024-03-10T00:00:00Z" || b.ReleaseType != schemas.ProductionReleaseType {
+		t.Fatal("expected the reported release dates and classifications on the two firmware entries")
+	}
 	targets, err := a.RelatedItem()
 	var partial *schemas.CollectionError
 	if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[missing]) != http.StatusNotFound {
@@ -63,6 +67,26 @@ func TestFirmwareRelatedItems(t *testing.T) {
 	slices.Sort(f.calls)
 	if !slices.Equal(f.calls, want) {
 		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
+func TestReportedFirmwareRelease(t *testing.T) {
+	for _, tc := range []struct {
+		body     string
+		wantType schemas.ReleaseType
+	}{
+		{`{"Version":"2024.03.10","Active":true,"Status":{"State":"Enabled"}}`, ""},
+		{`{"ReleaseDate":null,"ReleaseType":null}`, ""},
+		{`{"ReleaseType":"Other"}`, schemas.OtherReleaseType},
+		{`{"ReleaseDate":"","ReleaseType":"VendorPreview"}`, "VendorPreview"},
+	} {
+		var item schemas.SoftwareInventory
+		if err := json.Unmarshal([]byte(tc.body), &item); err != nil {
+			t.Fatal(err)
+		}
+		if item.ReleaseDate != "" || item.ReleaseType != tc.wantType {
+			t.Errorf("got release date %q and type %q for %s", item.ReleaseDate, item.ReleaseType, tc.body)
+		}
 	}
 }
 

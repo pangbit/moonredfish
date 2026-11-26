@@ -137,6 +137,44 @@ async test "unreported inventory links make no requests and an advertised empty 
 }
 
 ///|
+test "firmware release date and type preserve exactly what each entry reported" {
+  let path = "/redfish/v1/UpdateService/FirmwareInventory/A"
+  let parse = fn(body : Json) -> SoftwareInventory raise RedfishError {
+    parse_resource(path, body).software_inventory()
+  }
+  let prototype = parse({
+    "Version": "2.8",
+    "Active": true,
+    "ReleaseDate": "2024-03-11T16:20:30.125+05:30",
+    "ReleaseType": "Prototype",
+  })
+  assert_true(
+    prototype.release_date() is Value("2024-03-11T16:20:30.125+05:30") &&
+    prototype.release_type() is Value("Prototype"),
+  )
+  let absent = parse({
+    "Version": "2024.03.10",
+    "Active": true,
+    "Staged": false,
+    "Status": { "State": "Enabled" },
+  })
+  assert_true(
+    absent.release_date() is Missing && absent.release_type() is Missing,
+  )
+  let other = parse({ "ReleaseDate": null, "ReleaseType": "Other" })
+  assert_true(
+    other.release_date() is Null && other.release_type() is Value("Other"),
+  )
+  let empty = parse({ "ReleaseDate": "", "ReleaseType": null })
+  assert_true(empty.release_date() is Value("") && empty.release_type() is Null)
+  assert_true(parse({ "ReleaseType": "" }).release_type() is Value(""))
+  assert_true(
+    parse({ "ReleaseType": "VendorPreview" }).release_type()
+    is Value("VendorPreview"),
+  )
+}
+
+///|
 test "firmware state and scheme preserve the service declarations" {
   let path = "/redfish/v1/UpdateService/FirmwareInventory/"
   let a = parse_resource(path + "A", {

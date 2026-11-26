@@ -550,6 +550,24 @@ moon run examples/version_inventory --frozen --target native
 (cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestUpdateServiceVersionInventory$' .)
 ```
 
+## Reported firmware release date and type
+
+In the [saved inventory](../../tools/fixtures/firmware-related-items.json), both entries
+are version `2.8`. The active entry reports `Prototype` and
+`2024-03-11T16:20:30.125+05:30`; the staged entry reports `Production` and
+`2024-03-10T00:00:00Z`. Both SDKs return these strings verbatim. A date-like version
+and enabled status alone leave the release fields unreported.
+
+The [GoFish v0.27.0 test](../../tools/gofish/version_inventory_test.go) checks its
+string zero values for missing and null input, plus explicit `Other` and an
+unfamiliar classification. The [MoonBit test](../../version_inventory_wbtest.mbt)
+also distinguishes missing, null and empty strings.
+
+```sh
+moon test version_inventory_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^(TestFirmwareRelatedItems|TestReportedFirmwareRelease)$' .)
+```
+
 ## Reported firmware state and version scheme
 
 The [saved inventory](../../tools/fixtures/firmware-related-items.json) has two entries
