@@ -2356,15 +2356,24 @@ pub struct PowerDistribution {
   power_capacity_va : Field[UInt64]
   status : Field[Health]
 }
+pub fn PowerDistribution::asset_tag(Self) -> Field[String] raise RedfishError
 pub async fn PowerDistribution::branches(Self, Client) -> TypedCollection[Circuit]
 pub fn PowerDistribution::distribution_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
 pub async fn PowerDistribution::feeders(Self, Client) -> TypedCollection[Circuit]
+pub fn PowerDistribution::location(Self) -> Field[PowerDistributionLocation] raise RedfishError
 pub async fn PowerDistribution::mains(Self, Client) -> TypedCollection[Circuit]
 pub fn PowerDistribution::mains_redundancy(Self) -> Field[RedundantGroup] raise RedfishError
 pub async fn PowerDistribution::metrics(Self, Client) -> Field[PowerDistributionMetrics]
 pub async fn PowerDistribution::outlet_groups(Self, Client) -> TypedCollection[OutletGroup]
 pub async fn PowerDistribution::outlets(Self, Client) -> TypedCollection[Outlet]
 pub async fn PowerDistribution::subfeeds(Self, Client) -> TypedCollection[Circuit]
+
+pub struct PowerDistributionLocation {
+  component : ComponentLocation
+  location_ordinal_value : Field[Int64]
+  rack_offset : Field[Int64]
+  rack_offset_units : Field[String]
+}
 
 pub struct PowerDistributionMetrics {
   resource : Resource

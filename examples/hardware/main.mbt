@@ -393,6 +393,25 @@ async fn offline_power_input(path : String, form : String, uri : String) -> Unit
 }
 
 ///|
+async fn offline_distribution_asset(path : String, uri : String) -> Unit {
+  let archive = @snapshot_archive.load(path, "power distribution asset")
+  let client = @moonredfish.Client::from_inventory(archive.replay_resources())
+  let unit = client.get_power_distribution(uri)
+  println("distribution unit=\{unit.resource.uri}")
+  println("asset tag=\{quoted_field_text(unit.asset_tag())}")
+  match unit.location() {
+    Missing => println("location=missing")
+    Null => println("location=null")
+    Value(location) => {
+      println("service label=\{quoted_field_text(location.component.service_label)}")
+      println("part location context=\{quoted_field_text(location.component.part_location_context)}")
+      println("part location ordinal=\{field_text(location.location_ordinal_value)}")
+      println("rack offset=\{field_text(location.rack_offset)} | units=\{quoted_field_text(location.rack_offset_units)}")
+    }
+  }
+}
+
+///|
 async fn offline_cooling_unit_asset(path : String, uri : String) -> Unit {
   let archive = @snapshot_archive.load(path, "cooling unit asset")
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())
@@ -710,6 +729,13 @@ async fn main {
     offline_power_input(path, form, uri)
     return
   }
+  if args.length() >= 2 && args[1] == "--power-distribution-asset-archive" {
+    guard args is [_, _, path, uri] else {
+      fail("usage: hardware --power-distribution-asset-archive ARCHIVE UNIT_URI")
+    }
+    offline_distribution_asset(path, uri)
+    return
+  }
   if args.length() >= 2 && args[1] == "--cooling-unit-asset-archive" {
     guard args is [_, _, path, unit_uri] else {
       fail("usage: hardware --cooling-unit-asset-archive ARCHIVE UNIT_URI")
@@ -764,7 +790,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")

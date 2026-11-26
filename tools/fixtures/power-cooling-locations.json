@@ -1,6 +1,31 @@
 {
   "service": "synthetic-power-and-cooling",
   "resources": {
+    "/redfish/v1/PowerEquipment/RackPDUs/R1": {
+      "@odata.type": "#PowerDistribution.v1_6_0.PowerDistribution",
+      "@odata.id": "/redfish/v1/PowerEquipment/RackPDUs/R1",
+      "Id": "R1", "Name": "Synthetic rack PDU", "EquipmentType": "RackPDU",
+      "AssetTag": "00042",
+      "Location": {
+        "PartLocation": { "ServiceLabel": "PDU-A", "LocationOrdinalValue": 0 },
+        "PartLocationContext": "Mount A",
+        "Placement": { "RackOffset": 4, "RackOffsetUnits": "EIA_310" }
+      },
+      "Links": { "Chassis": [{ "@odata.id": "/redfish/v1/Chassis/rack" }] },
+      "Mains": { "@odata.id": "/redfish/v1/PowerEquipment/RackPDUs/R1/Mains" }
+    },
+    "/redfish/v1/PowerEquipment/FloorPDUs/R1": {
+      "@odata.type": "#PowerDistribution.v1_6_0.PowerDistribution",
+      "@odata.id": "/redfish/v1/PowerEquipment/FloorPDUs/R1",
+      "Id": "R1", "Name": "Synthetic floor PDU", "EquipmentType": "FloorPDU",
+      "AssetTag": "00017",
+      "Location": {
+        "PartLocation": { "ServiceLabel": "PDU-B" },
+        "PartLocationContext": null,
+        "Placement": { "RackOffset": 0 }
+      },
+      "Links": { "Chassis": [{ "@odata.id": "/redfish/v1/Chassis/rack" }] }
+    },
     "/redfish/v1/PowerEquipment/RackPDUs/R1/Outlets/7": {
       "@odata.type": "#Outlet.v1_4_4.Outlet",
       "@odata.id": "/redfish/v1/PowerEquipment/RackPDUs/R1/Outlets/7",

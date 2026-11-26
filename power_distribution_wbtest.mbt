@@ -108,6 +108,34 @@ async test "no PDU requests are made when the two collection declarations are ab
 }
 
 ///|
+test "distribution unit asset and location retain independent availability" {
+  let uri = "/redfish/v1/PowerEquipment/RackPDUs/R1"
+  let absent = parse_resource(uri, {}).power_distribution()
+  assert_true(absent.asset_tag() is Missing && absent.location() is Missing)
+  let nulls = parse_resource(uri, { "AssetTag": null, "Location": null }).power_distribution()
+  assert_true(nulls.asset_tag() is Null && nulls.location() is Null)
+  let unit = parse_resource(uri, {
+    "AssetTag": "",
+    "Location": {
+      "PartLocation": { "LocationOrdinalValue": 0 },
+      "PartLocationContext": null,
+      "Placement": { "RackOffset": null, "RackOffsetUnits": "OpenU" },
+    },
+  }).power_distribution()
+  assert_true(unit.asset_tag() is Value(""))
+  guard unit.location() is Value(loc) else { fail("expected saved location") }
+  assert_true(loc.component.service_label is Missing && loc.component.part_location_context is Null)
+  assert_true(loc.location_ordinal_value is Value(0L) && loc.rack_offset is Null)
+  assert_true(loc.rack_offset_units is Value("OpenU"))
+  let partial = parse_resource(uri, {
+    "Location": { "PartLocation": null, "Placement": { "RackOffset": 0 } },
+  }).power_distribution()
+  guard partial.location() is Value(loc) else { fail("expected partial location") }
+  assert_true(loc.component.service_label is Null && loc.location_ordinal_value is Null)
+  assert_true(loc.rack_offset is Value(0L) && loc.rack_offset_units is Missing)
+}
+
+///|
 test "apparent power rating keeps the exact unsigned range and distinguishes null" {
   let path = "/redfish/v1/PowerEquipment/site/Rack/A"
   let max = @json.parse(

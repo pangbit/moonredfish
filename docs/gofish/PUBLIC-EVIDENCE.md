@@ -2102,9 +2102,16 @@ distinct in MoonRedfish. Neither reader fetches metrics, circuits, outlets,
 other categories or transfer controls from these reads.
 [GoFish v0.27.0 PowerEquipment PDU getters](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powerequipment.go#L115-L143)
 
+The stored rack and floor units share local ID `R1`. The rack record reports tag
+`00042`, service label `PDU-A`, part ordinal 0 and rack offset 4 in `EIA_310`.
+The floor record reports tag `00017`, service label `PDU-B` and rack offset 0.
+GoFish v0.27.0 decodes its present `PartLocation` with an omitted ordinal as
+zero. MoonRedfish preserves that omission as `Missing`. The GoFish read trace
+contains only the two selected units. [Location definitions](https://redfish.dmtf.org/schemas/v1/Resource.v1_23_0.json)
+
 ```sh
 moon test power_distribution_wbtest.mbt --frozen --target native --deny-warn
-go -C tools/gofish test -mod=readonly -count=1 -run '^TestDeclaredPDUInventories$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^(TestDeclaredPDUInventories|TestSavedPDUAssetLocations)$' .
 python3 tools/test_packaged_inventory.py
 ```
 

@@ -894,6 +894,18 @@ do not access circuits, outlets, metric sources or transfer controls.
 不转换成实测瓦数或电流，不访问电路、插座、指标来源或转换控制。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#rack-and-floor-power-distribution)
 
+For a saved unit, `unit.asset_tag()` returns the reported tag as text.
+`unit.location()` reads its service label, part context, part ordinal, rack offset
+and reported offset units. Select the unit's full archive URI to display these values.
+
+```sh
+moon run examples/hardware --frozen --target native -- --power-distribution-asset-archive \
+  tools/fixtures/power-cooling-locations.json /redfish/v1/PowerEquipment/RackPDUs/R1
+```
+
+示例仅读取选中配电设备的归档记录。资产标签保留前导零，部件序号和机架偏移分别显示。
+同一归档中的楼层 PDU 报告机架偏移 0，未报告部件序号。
+
 The same selected unit metadata is available from the separately advertised
 `electrical_buses(client)`, `power_shelves(client)`, `switchgear(client)`, and
 `transfer_switches(client)` collections. The selected view does not interpret

@@ -32,6 +32,38 @@ pub fn Resource::power_distribution(
 }
 
 ///|
+/// The service location and rack placement reported by one distribution unit.
+pub struct PowerDistributionLocation {
+  component : ComponentLocation
+  location_ordinal_value : Field[Int64]
+  rack_offset : Field[Int64]
+  rack_offset_units : Field[String]
+}
+
+///|
+/// Reads the inventory tag recorded on this distribution unit.
+pub fn PowerDistribution::asset_tag(
+  self : PowerDistribution,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "AssetTag", string_value)
+}
+
+///|
+/// Reads this unit's saved physical location without navigating to related assets.
+pub fn PowerDistribution::location(
+  self : PowerDistribution,
+) -> Field[PowerDistributionLocation] raise RedfishError {
+  read_field(self.resource.json, "Location", location => {
+    component: parse_component_location(location),
+    location_ordinal_value: nested_field(
+      location, "PartLocation", "LocationOrdinalValue", model_integer,
+    ),
+    rack_offset: nested_field(location, "Placement", "RackOffset", model_integer),
+    rack_offset_units: nested_field(location, "Placement", "RackOffsetUnits", string_value),
+  })
+}
+
+///|
 /// Reads a power distribution resource at an already-known URI.
 pub async fn Client::get_power_distribution(
   self : Client,

@@ -12,6 +12,38 @@ import (
 	"github.com/stmcginnis/gofish/schemas"
 )
 
+func TestSavedPDUAssetLocations(t *testing.T) {
+	const rack = "/redfish/v1/PowerEquipment/RackPDUs/R1"
+	const floor = "/redfish/v1/PowerEquipment/FloorPDUs/R1"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	a, err := schemas.GetPowerDistribution(f, rack)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := schemas.GetPowerDistribution(f, floor)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.AssetTag != "00042" || a.Location.PartLocation.ServiceLabel != "PDU-A" ||
+		a.Location.PartLocationContext != "Mount A" || a.Location.PartLocation.LocationOrdinalValue == nil ||
+		*a.Location.PartLocation.LocationOrdinalValue != 0 || a.Location.Placement.RackOffset == nil ||
+		*a.Location.Placement.RackOffset != 4 || a.Location.Placement.RackOffsetUnits != "EIA_310" {
+		t.Fatal("unexpected rack unit identity or placement")
+	}
+	if b.AssetTag != "00017" || b.Location.PartLocation.ServiceLabel != "PDU-B" ||
+		b.Location.Placement.RackOffset == nil || *b.Location.Placement.RackOffset != 0 ||
+		b.Location.Placement.RackOffsetUnits != "" {
+		t.Fatal("unexpected floor unit identity or placement")
+	}
+	// GoFish materializes zero when a present PartLocation omits the ordinal.
+	if b.Location.PartLocation.LocationOrdinalValue == nil || *b.Location.PartLocation.LocationOrdinalValue != 0 {
+		t.Fatal("unexpected GoFish behavior for the omitted floor unit ordinal")
+	}
+	if !slices.Equal(f.calls, []string{rack, floor}) {
+		t.Fatalf("unexpected PDU reads: %v", f.calls)
+	}
+}
+
 func TestDeclaredPDUInventories(t *testing.T) {
 	const equipment = "/redfish/v1/PowerEquipment/site"
 	const racks, floor = equipment + "/Rack", equipment + "/Floor"
