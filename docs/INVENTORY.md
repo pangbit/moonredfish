@@ -612,6 +612,16 @@ excerpt for state of health is not a live sensor read.
 成员响应，不自动请求传感器或执行自检、校准、重置。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#declared-battery-inventory)
 
+Read a saved battery's `manufacturer()`, `model()`, `part_number()`,
+`spare_part_number()` and `serial_number()` to get its own reported strings.
+The getters preserve leading zeros, whitespace, empty strings, nulls and
+omissions. The hardware example displays these fields only in its built-in
+synthetic battery demo:
+
+```sh
+moon run examples/hardware --frozen --target native -- --battery-identity-demo
+```
+
 Use `battery.protected_memory_links()` and
 `battery.protected_storage_controller_links()` to inspect the declared components
 backed by a battery during power loss. These methods read the `Links` object

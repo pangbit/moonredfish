@@ -1467,6 +1467,12 @@ go -C tools/gofish test -mod=readonly -count=1 -run '^TestPowerSubsystemBatteryI
 python3 tools/test_packaged_inventory.py
 ```
 
+The pinned `schemas/battery.go` declares `Manufacturer`, `Model`, `PartNumber`,
+`SparePartNumber` and `SerialNumber` as strings on Battery. The local SDK test
+covers the five saved properties and distinguishes omitted values, explicit nulls
+and empty strings. Run `--battery-identity-demo` in the packaged hardware
+example to see the synthetic identifiers.
+
 ## Battery measurements
 
 [Redfish BatteryMetrics v1.1.0](https://redfish.dmtf.org/schemas/v1/BatteryMetrics.v1_1_0.json)

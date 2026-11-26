@@ -46,6 +46,23 @@ async fn offline_fan_properties_demo() -> Unit {
 }
 
 ///|
+fn synthetic_battery_identity_demo() -> Unit raise @moonredfish.RedfishError {
+  let battery = @moonredfish.parse_resource("/redfish/v1/Chassis/demo/PowerSubsystem/Batteries/A", {
+    "@odata.type": "#Battery.v1_5_0.Battery",
+    "Manufacturer": " Demo Battery Works ",
+    "Model": "CellPack-02",
+    "PartNumber": "0007-PN",
+    "SparePartNumber": "0009-SP",
+    "SerialNumber": "000012-SYN",
+  }).battery()
+  println("Manufacturer=\{quoted_field_text(battery.manufacturer())}")
+  println("Model=\{quoted_field_text(battery.model())}")
+  println("PartNumber=\{quoted_field_text(battery.part_number())}")
+  println("SparePartNumber=\{quoted_field_text(battery.spare_part_number())}")
+  println("SerialNumber=\{quoted_field_text(battery.serial_number())}")
+}
+
+///|
 async fn offline_fan_identity_demo() -> Unit {
   let fan = bundled_demo_fan()
   println("Manufacturer=\{quoted_field_text(fan.manufacturer())}")
@@ -1201,6 +1218,10 @@ async fn main {
     offline_fan_properties_demo()
     return
   }
+  if args is [_, "--battery-identity-demo"] {
+    synthetic_battery_identity_demo()
+    return
+  }
   if args is [_, "--fan-identity-demo"] {
     offline_fan_identity_demo()
     return
@@ -1243,7 +1264,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-identity-demo | --sensor-reading-archive ARCHIVE SENSOR_URI | --chassis-power-archive ARCHIVE CHASSIS_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --fan-identity-demo | --fan-properties-demo | --pump-asset-demo | --leak-detector-asset-demo | --chassis-parts-demo | --supermicro-chassis-demo | --chassis-dimensions-archive ARCHIVE CHASSIS_URI | --fan-archive ARCHIVE FAN_URI | --thermal-archive ARCHIVE CHASSIS_URI [--chassis-only] | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-identity-demo | --sensor-reading-archive ARCHIVE SENSOR_URI | --chassis-power-archive ARCHIVE CHASSIS_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --battery-identity-demo | --fan-identity-demo | --fan-properties-demo | --pump-asset-demo | --leak-detector-asset-demo | --chassis-parts-demo | --supermicro-chassis-demo | --chassis-dimensions-archive ARCHIVE CHASSIS_URI | --fan-archive ARCHIVE FAN_URI | --thermal-archive ARCHIVE CHASSIS_URI [--chassis-only] | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")

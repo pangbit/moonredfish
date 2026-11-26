@@ -54,6 +54,31 @@ pub fn Resource::battery(self : Resource) -> Battery raise RedfishError {
 }
 
 ///|
+pub fn Battery::manufacturer(self : Battery) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "Manufacturer", string_value)
+}
+
+///|
+pub fn Battery::model(self : Battery) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "Model", string_value)
+}
+
+///|
+pub fn Battery::part_number(self : Battery) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "PartNumber", string_value)
+}
+
+///|
+pub fn Battery::spare_part_number(self : Battery) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "SparePartNumber", string_value)
+}
+
+///|
+pub fn Battery::serial_number(self : Battery) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "SerialNumber", string_value)
+}
+
+///|
 /// Reads a Battery resource at its known URI.
 pub async fn Client::get_battery(self : Client, path : String) -> Battery {
   self.get(path).battery()

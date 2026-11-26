@@ -162,3 +162,33 @@ test "battery resource rejects selected malformed measurements rather than infer
     }
   }
 }
+
+///|
+test "battery identity comes from each saved pack and keeps string presence" {
+  let uri = "/redfish/v1/Chassis/demo/PowerSubsystem/Batteries"
+  let pack = parse_resource(uri + "/A", {
+    "Manufacturer": " Demo Battery Works ", "Model": "CellPack-02",
+    "PartNumber": "0007-PN", "SparePartNumber": "0009-SP", "SerialNumber": "000012-SYN",
+    "CapacityActualWattHours": 0, "CapacityRatedWattHours": 96,
+  }).battery()
+  assert_true(pack.manufacturer() is Value(" Demo Battery Works "))
+  assert_true(pack.model() is Value("CellPack-02"))
+  assert_true(pack.part_number() is Value("0007-PN"))
+  assert_true(pack.spare_part_number() is Value("0009-SP"))
+  assert_true(pack.serial_number() is Value("000012-SYN"))
+  assert_true(pack.capacity_actual_watt_hours is Value(0.0) && pack.capacity_rated_watt_hours is Value(96.0))
+
+  let other = parse_resource(uri + "/B", {
+    "Manufacturer": null, "Model": "", "PartNumber": "0004",
+    "Assembly": { "@odata.id": "/redfish/v1/Chassis/demo/Assembly" },
+  }).battery()
+  assert_true(other.manufacturer() is Null && other.model() is Value(""))
+  assert_true(other.part_number() is Value("0004") && other.spare_part_number() is Missing)
+  assert_true(other.serial_number() is Missing)
+  let empty = parse_resource(uri + "/C", {
+    "SparePartNumber": "", "SerialNumber": null,
+  }).battery()
+  assert_true(empty.manufacturer() is Missing && empty.model() is Missing)
+  assert_true(empty.part_number() is Missing && empty.spare_part_number() is Value(""))
+  assert_true(empty.serial_number() is Null)
+}
