@@ -497,15 +497,19 @@ pub struct Battery {
   status : Field[Health]
 }
 pub async fn Battery::assembly(Self, Client) -> Field[Assembly]
+pub fn Battery::firmware_version(Self) -> Field[String] raise RedfishError
+pub fn Battery::hardware_version(Self) -> Field[String] raise RedfishError
 pub fn Battery::manufacturer(Self) -> Field[String] raise RedfishError
 pub async fn Battery::metrics(Self, Client) -> Field[BatteryMetrics]
 pub fn Battery::model(Self) -> Field[String] raise RedfishError
 pub fn Battery::part_number(Self) -> Field[String] raise RedfishError
+pub fn Battery::production_date(Self) -> Field[String] raise RedfishError
 pub async fn Battery::protected_memory(Self, Client) -> TypedCollection[Memory]
 pub fn Battery::protected_memory_links(Self) -> Field[Array[String]] raise RedfishError
 pub fn Battery::protected_storage_controller_links(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Battery::protected_storage_controllers(Self, Client) -> TypedCollection[StorageController]
 pub fn Battery::serial_number(Self) -> Field[String] raise RedfishError
+pub fn Battery::serviced_date(Self) -> Field[String] raise RedfishError
 pub fn Battery::spare_part_number(Self) -> Field[String] raise RedfishError
 
 pub struct BatteryMetrics {

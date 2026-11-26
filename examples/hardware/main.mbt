@@ -54,12 +54,20 @@ fn synthetic_battery_identity_demo() -> Unit raise @moonredfish.RedfishError {
     "PartNumber": "0007-PN",
     "SparePartNumber": "0009-SP",
     "SerialNumber": "000012-SYN",
+    "ProductionDate": "2025-01-16T09:08:07.1200+05:30",
+    "ServicedDate": "2025-02-21T18:15:00.000-03:30",
+    "Version": "002-HW.B",
+    "FirmwareVersion": "0007-FW.rc1",
   }).battery()
   println("Manufacturer=\{quoted_field_text(battery.manufacturer())}")
   println("Model=\{quoted_field_text(battery.model())}")
   println("PartNumber=\{quoted_field_text(battery.part_number())}")
   println("SparePartNumber=\{quoted_field_text(battery.spare_part_number())}")
   println("SerialNumber=\{quoted_field_text(battery.serial_number())}")
+  println("ProductionDate=\{quoted_field_text(battery.production_date())}")
+  println("ServicedDate=\{quoted_field_text(battery.serviced_date())}")
+  println("Version (hardware)=\{quoted_field_text(battery.hardware_version())}")
+  println("FirmwareVersion=\{quoted_field_text(battery.firmware_version())}")
 }
 
 ///|

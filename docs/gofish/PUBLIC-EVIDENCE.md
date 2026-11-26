@@ -1473,6 +1473,12 @@ covers the five saved properties and distinguishes omitted values, explicit null
 and empty strings. Run `--battery-identity-demo` in the packaged hardware
 example to see the synthetic identifiers.
 
+The same pinned source declares four further strings on Battery. `ProductionDate`
+records manufacture and `ServicedDate` records entry into active service
+(added in Battery v1.5.0). `Version` identifies the hardware revision and
+`FirmwareVersion` identifies the firmware revision. The battery test covers
+distinct offsets, fractional seconds, version text and partial records.
+
 ## Battery measurements
 
 [Redfish BatteryMetrics v1.1.0](https://redfish.dmtf.org/schemas/v1/BatteryMetrics.v1_1_0.json)

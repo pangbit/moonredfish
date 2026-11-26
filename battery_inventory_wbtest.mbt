@@ -192,3 +192,32 @@ test "battery identity comes from each saved pack and keeps string presence" {
   assert_true(empty.part_number() is Missing && empty.spare_part_number() is Value(""))
   assert_true(empty.serial_number() is Null)
 }
+
+///|
+test "battery dates and versions retain their individual saved text" {
+  let uri = "/redfish/v1/Chassis/demo/PowerSubsystem/Batteries/A"
+  let pack = parse_resource(uri, {
+    "ProductionDate": "2025-01-16T09:08:07.1200+05:30",
+    "ServicedDate": "2025-02-21T18:15:00.000-03:30",
+    "Version": "002-HW.B", "FirmwareVersion": "0007-FW.rc1",
+  }).battery()
+  assert_true(pack.production_date() is Value("2025-01-16T09:08:07.1200+05:30"))
+  assert_true(pack.serviced_date() is Value("2025-02-21T18:15:00.000-03:30"))
+  assert_true(pack.hardware_version() is Value("002-HW.B"))
+  assert_true(pack.firmware_version() is Value("0007-FW.rc1"))
+
+  let newly_made = parse_resource(uri, {
+    "ProductionDate": "2025-01-16T00:00:00Z", "Version": "",
+    "FirmwareVersion": null,
+  }).battery()
+  assert_true(newly_made.production_date() is Value("2025-01-16T00:00:00Z"))
+  assert_true(newly_made.serviced_date() is Missing)
+  assert_true(newly_made.hardware_version() is Value("") && newly_made.firmware_version() is Null)
+
+  let in_service = parse_resource(uri, {
+    "ProductionDate": null, "ServicedDate": "2025-02-21T18:15:00.000-03:30",
+    "FirmwareVersion": "0001",
+  }).battery()
+  assert_true(in_service.production_date() is Null && in_service.serviced_date() is Value("2025-02-21T18:15:00.000-03:30"))
+  assert_true(in_service.hardware_version() is Missing && in_service.firmware_version() is Value("0001"))
+}

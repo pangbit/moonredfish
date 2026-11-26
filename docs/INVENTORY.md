@@ -622,6 +622,12 @@ synthetic battery demo:
 moon run examples/hardware --frozen --target native -- --battery-identity-demo
 ```
 
+The same demo shows `production_date()` (manufacture) and `serviced_date()`
+(entry into active service). Both return the recorded text, including fractional
+seconds and the UTC offset. `hardware_version()` reads `Version` and
+`firmware_version()` reads `FirmwareVersion`. Each getter reports its own
+property's presence independently.
+
 Use `battery.protected_memory_links()` and
 `battery.protected_storage_controller_links()` to inspect the declared components
 backed by a battery during power loss. These methods read the `Links` object

@@ -79,6 +79,30 @@ pub fn Battery::serial_number(self : Battery) -> Field[String] raise RedfishErro
 }
 
 ///|
+/// Date of manufacture as reported, including the original time zone.
+pub fn Battery::production_date(self : Battery) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "ProductionDate", string_value)
+}
+
+///|
+/// Date this battery entered active service, as reported.
+pub fn Battery::serviced_date(self : Battery) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "ServicedDate", string_value)
+}
+
+///|
+/// Hardware version reported by the battery.
+pub fn Battery::hardware_version(self : Battery) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "Version", string_value)
+}
+
+///|
+/// Firmware version reported by the battery.
+pub fn Battery::firmware_version(self : Battery) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "FirmwareVersion", string_value)
+}
+
+///|
 /// Reads a Battery resource at its known URI.
 pub async fn Client::get_battery(self : Client, path : String) -> Battery {
   self.get(path).battery()
