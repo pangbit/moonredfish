@@ -74,6 +74,28 @@ func TestThermalSubsystemFanOverridePresence(t *testing.T) {
 	}
 }
 
+func TestSavedFanProperties(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/1"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	fan, err := schemas.GetFan(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fan.FanDiameterMm == nil || *fan.FanDiameterMm != 80 ||
+		fan.PhysicalContext != schemas.SystemBoardPhysicalContext || !fan.Replaceable || fan.HotPluggable {
+		t.Fatal("fan assembly properties differ from the selected synthetic fan")
+	}
+	var presence struct {
+		HotPluggable *bool
+	}
+	if err := json.Unmarshal(fan.RawData, &presence); err != nil || presence.HotPluggable == nil || *presence.HotPluggable {
+		t.Fatal("expected an explicitly reported false hot-plug flag")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestSavedFanAssetIdentifiers(t *testing.T) {
 	const uri = "/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/1"
 	f := savedComputeFixture(t, "power-cooling-locations")

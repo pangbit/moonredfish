@@ -211,6 +211,18 @@ string, explicit null and omission. The demo selects one fixture record and
 takes no archive or URI arguments. The ordinary fan archive view continues
 to display speed and power.
 
+The bundled properties demo reads the same fan's assembly diameter in
+millimeters and its affected device or region. This fan reports 80 mm and
+`SystemBoard`. Its `replaceable()` flag is true under the vendor's independent
+replacement policy, while its `hot_pluggable()` flag is false. Both accessors
+return the reported boolean. `diameter_mm()` preserves zero and
+`physical_context()` preserves unfamiliar text. All four distinguish explicit
+null and omission.
+
+```sh
+moon run examples/hardware --frozen --target native -- --fan-properties-demo
+```
+
 ## Follow advertised links / 跟随显式链接
 
 | Client method / 方法 | Owner / 来源 | Result inside `Field` / 三态内结果 |

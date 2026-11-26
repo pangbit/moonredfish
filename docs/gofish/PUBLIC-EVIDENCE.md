@@ -1059,6 +1059,11 @@ spare part and serial strings. The fixed GoFish check reads only this
 record. MoonRedfish preserves empty strings, null and omission independently;
 GoFish uses plain strings. The opt-in demo displays the bundled synthetic
 identifiers. The ordinary fan and default examples keep their existing output.
+The properties demo selects that same 80 mm fan and reads its reported
+`SystemBoard` context, independently replaceable flag (true), and hot-plug
+flag (false). The GoFish comparison confirms explicit false in the saved
+body, since its plain bool also defaults to false when the key is omitted.
+The SDK retains null and omission separately.
 
 Across two pages, the GoFish and packaged MoonRedfish fixtures retain B (42.5%, OK)
 and A (0%, Warning) around an unavailable fan and return the 404 at its declared URI.
@@ -1071,7 +1076,7 @@ speed excerpt, and its read trace ends at the declared members.
 
 ```sh
 moon test fan_inventory_wbtest.mbt --frozen --target native --deny-warn
-(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^Test(ChassisFanInventory|SavedFanRotorAndPower|SavedFanAssetIdentifiers)$' .)
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^Test(ChassisFanInventory|SavedFanRotorAndPower|SavedFanAssetIdentifiers|SavedFanProperties)$' .)
 python3 tools/test_packaged_inventory.py
 ```
 

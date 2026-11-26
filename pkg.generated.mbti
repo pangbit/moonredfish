@@ -1400,13 +1400,17 @@ pub struct Fan {
   status : Field[Health]
 }
 pub async fn Fan::assembly(Self, Client) -> Field[Assembly]
+pub fn Fan::diameter_mm(Self) -> Field[UInt64] raise RedfishError
+pub fn Fan::hot_pluggable(Self) -> Field[Bool] raise RedfishError
 pub fn Fan::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub fn Fan::manufacturer(Self) -> Field[String] raise RedfishError
 pub fn Fan::model(Self) -> Field[String] raise RedfishError
 pub fn Fan::part_number(Self) -> Field[String] raise RedfishError
+pub fn Fan::physical_context(Self) -> Field[String] raise RedfishError
 pub fn Fan::power_watts(Self) -> Field[SensorPowerExcerpt] raise RedfishError
 pub fn Fan::rated_secondary_speed_rpm(Self) -> Field[Int64] raise RedfishError
 pub fn Fan::rated_speed_rpm(Self) -> Field[Int64] raise RedfishError
+pub fn Fan::replaceable(Self) -> Field[Bool] raise RedfishError
 pub fn Fan::secondary_speed_percent(Self) -> Field[SensorFanExcerpt] raise RedfishError
 pub fn Fan::serial_number(Self) -> Field[String] raise RedfishError
 pub fn Fan::spare_part_number(Self) -> Field[String] raise RedfishError

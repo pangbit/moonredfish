@@ -180,6 +180,33 @@ pub fn Fan::serial_number(self : Fan) -> Field[String] raise RedfishError {
 }
 
 ///|
+/// Diameter of the standalone fan assembly, in millimeters.
+pub fn Fan::diameter_mm(self : Fan) -> Field[UInt64] raise RedfishError {
+  guard self.resource is Some(fan) else { return Missing }
+  read_field(fan.json, "FanDiameterMm", model_unsigned)
+}
+
+///|
+/// Reported affected device or region within the chassis.
+pub fn Fan::physical_context(self : Fan) -> Field[String] raise RedfishError {
+  self.asset_string("PhysicalContext")
+}
+
+///|
+/// Whether vendor policy permits independent replacement of this component.
+pub fn Fan::replaceable(self : Fan) -> Field[Bool] raise RedfishError {
+  guard self.resource is Some(fan) else { return Missing }
+  read_field(fan.json, "Replaceable", bool_value)
+}
+
+///|
+/// Hot-plug capability reported by the standalone fan.
+pub fn Fan::hot_pluggable(self : Fan) -> Field[Bool] raise RedfishError {
+  guard self.resource is Some(fan) else { return Missing }
+  read_field(fan.json, "HotPluggable", bool_value)
+}
+
+///|
 pub fn Fan::rated_speed_rpm(self : Fan) -> Field[Int64] raise RedfishError {
   guard self.resource is Some(fan) else { return Missing }
   read_field(fan.json, "RatedSpeedRPM", model_integer)

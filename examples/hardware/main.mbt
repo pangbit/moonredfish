@@ -30,10 +30,24 @@ fn thermal_status_text(
 }
 
 ///|
-async fn offline_fan_identity_demo() -> Unit {
-  let archive = @snapshot_archive.load("tools/fixtures/power-cooling-locations.json", "fan identity")
+async fn bundled_demo_fan() -> @moonredfish.Fan {
+  let archive = @snapshot_archive.load("tools/fixtures/power-cooling-locations.json", "synthetic fan")
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())
-  let fan = client.get("/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/1").fan()
+  client.get("/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/1").fan()
+}
+
+///|
+async fn offline_fan_properties_demo() -> Unit {
+  let fan = bundled_demo_fan()
+  println("FanDiameterMm=\{field_text(fan.diameter_mm())}")
+  println("PhysicalContext=\{quoted_field_text(fan.physical_context())}")
+  println("Replaceable=\{field_text(fan.replaceable())}")
+  println("HotPluggable=\{field_text(fan.hot_pluggable())}")
+}
+
+///|
+async fn offline_fan_identity_demo() -> Unit {
+  let fan = bundled_demo_fan()
   println("Manufacturer=\{quoted_field_text(fan.manufacturer())}")
   println("Model=\{quoted_field_text(fan.model())}")
   println("PartNumber=\{quoted_field_text(fan.part_number())}")
@@ -1039,6 +1053,10 @@ async fn main {
     }
     return
   }
+  if args is [_, "--fan-properties-demo"] {
+    offline_fan_properties_demo()
+    return
+  }
   if args is [_, "--fan-identity-demo"] {
     offline_fan_identity_demo()
     return
@@ -1079,7 +1097,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-identity-demo | --sensor-reading-archive ARCHIVE SENSOR_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --fan-identity-demo | --fan-archive ARCHIVE FAN_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-identity-demo | --sensor-reading-archive ARCHIVE SENSOR_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --fan-identity-demo | --fan-properties-demo | --fan-archive ARCHIVE FAN_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")

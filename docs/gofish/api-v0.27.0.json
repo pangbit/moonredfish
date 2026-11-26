@@ -367,7 +367,7 @@
     "readonly-69": {
       "summary": "PUBLIC-EVIDENCE.md#modern-chassis-fan-inventory",
       "review": "../INVENTORY.md",
-      "scope": "The thermal subsystem's paginated fan collection retains ordered members and health around a member 404. The modern Fan decoder supplies primary and secondary rated maxima, reported speed percent, secondary rotor percent and RPM, and fan power. A selected standalone fan supplies its own manufacturer, model, part, spare part and serial strings."
+      "scope": "The thermal subsystem's paginated fan collection retains ordered members and health around a member 404. The modern Fan decoder supplies primary and secondary rated maxima, reported speed percent, secondary rotor percent and RPM, and fan power. A selected standalone fan supplies its own manufacturer, model, part, spare part and serial strings. It separately reports assembly diameter, physical context, replaceability and hot-plug capability."
     },
     "readonly-70": {
       "summary": "PUBLIC-EVIDENCE.md#declared-fan-redundancy-groups",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9086,
-      "P": 2494
+      "U": 9082,
+      "P": 2498
     }
   },
   "files": [
@@ -6027,8 +6027,8 @@
       {"kind": "method", "name": "*Fan.Update", "signature": "func() error", "line": 145, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "type", "name": "Fan", "signature": "struct", "line": 18, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Fan"},
       {"kind": "embed", "name": "Fan.Entity", "signature": "Entity", "line": 19, "state": "U", "acceptance": "A-API,A-EMBED"},
-      {"kind": "field", "name": "Fan.FanDiameterMm", "signature": "*uint `json:\",omitempty\"`", "line": 27, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Fan.HotPluggable", "signature": "bool", "line": 35, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Fan.FanDiameterMm", "signature": "*uint `json:\",omitempty\"`", "line": 27, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Fan::diameter_mm", "evidence": "readonly-69"},
+      {"kind": "field", "name": "Fan.HotPluggable", "signature": "bool", "line": 35, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Fan::hot_pluggable", "evidence": "readonly-69"},
       {"kind": "field", "name": "Fan.Location", "signature": "Location", "line": 37, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Fan::location (service label and part context)", "evidence": "readonly-269"},
       {"kind": "field", "name": "Fan.LocationIndicatorActive", "signature": "bool", "line": 40, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Fan.Manufacturer", "signature": "string", "line": 44, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Fan::manufacturer", "evidence": "readonly-69"},
@@ -6037,12 +6037,12 @@
       {"kind": "field", "name": "Fan.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 51, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Fan.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 55, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Fan.PartNumber", "signature": "string", "line": 58, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Fan::part_number", "evidence": "readonly-69"},
-      {"kind": "field", "name": "Fan.PhysicalContext", "signature": "PhysicalContext", "line": 61, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Fan.PhysicalContext", "signature": "PhysicalContext", "line": 61, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Fan::physical_context", "evidence": "readonly-69"},
       {"kind": "field", "name": "Fan.PowerWatts", "signature": "SensorPowerExcerpt", "line": 68, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Fan::power_watts", "evidence": "readonly-69"},
       {"kind": "field", "name": "Fan.RatedSecondarySpeedRPM", "signature": "*int `json:\",omitempty\"`", "line": 73, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Fan::rated_secondary_speed_rpm", "evidence": "readonly-69"},
       {"kind": "field", "name": "Fan.RatedSpeedRPM", "signature": "*int `json:\",omitempty\"`", "line": 78, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Fan::rated_speed_rpm", "evidence": "readonly-69"},
       {"kind": "field", "name": "Fan.RawData", "signature": "[]byte", "line": 112, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Fan.Replaceable", "signature": "bool", "line": 86, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Fan.Replaceable", "signature": "bool", "line": 86, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Fan::replaceable", "evidence": "readonly-69"},
       {"kind": "field", "name": "Fan.SecondarySpeedPercent", "signature": "SensorFanExcerpt", "line": 94, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Fan::secondary_speed_percent", "evidence": "readonly-69"},
       {"kind": "field", "name": "Fan.SerialNumber", "signature": "string", "line": 97, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Fan::serial_number", "evidence": "readonly-69"},
       {"kind": "field", "name": "Fan.SparePartNumber", "signature": "string", "line": 100, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Fan::spare_part_number", "evidence": "readonly-69"},

@@ -337,3 +337,36 @@ test "standalone fan asset strings preserve their own values and presence" {
   assert_true(legacy.part_number() is Missing && legacy.spare_part_number() is Missing)
   assert_true(legacy.serial_number() is Missing)
 }
+
+///|
+test "standalone fan dimensions, context and replacement flags retain their own fields" {
+  let uri = "/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/1"
+  let reported = parse_resource(uri, {
+    "FanDiameterMm": 0, "PhysicalContext": "FutureFanRegion",
+    "Replaceable": true, "HotPluggable": false,
+  }).fan()
+  assert_true(reported.diameter_mm() is Value(0UL))
+  assert_true(reported.physical_context() is Value("FutureFanRegion"))
+  assert_true(reported.replaceable() is Value(true) && reported.hot_pluggable() is Value(false))
+
+  let sparse = parse_resource(uri, {
+    "Replaceable": false, "SpeedPercent": { "Reading": 80 }, "Status": { "Health": "OK" },
+    "Location": { "PartLocation": { "ServiceLabel": "Front tray" } },
+  }).fan()
+  assert_true(sparse.diameter_mm() is Missing && sparse.physical_context() is Missing)
+  assert_true(sparse.replaceable() is Value(false) && sparse.hot_pluggable() is Missing)
+  let hot_only = parse_resource(uri, { "HotPluggable": true }).fan()
+  assert_true(hot_only.replaceable() is Missing && hot_only.hot_pluggable() is Value(true))
+  let unknown = parse_resource(uri, {
+    "FanDiameterMm": null, "PhysicalContext": null, "Replaceable": null, "HotPluggable": null,
+  }).fan()
+  assert_true(unknown.diameter_mm() is Null && unknown.physical_context() is Null)
+  assert_true(unknown.replaceable() is Null && unknown.hot_pluggable() is Null)
+
+  let thermal = parse_resource("/redfish/v1/Chassis/rack/Thermal", {
+    "Fans": [{ "MemberId": "1", "PhysicalContext": "Intake", "HotPluggable": true }],
+  }).thermal()
+  guard thermal.fans is Value([legacy]) else { fail("missing embedded fan") }
+  assert_true(legacy.diameter_mm() is Missing && legacy.physical_context() is Missing)
+  assert_true(legacy.replaceable() is Missing && legacy.hot_pluggable() is Missing)
+}

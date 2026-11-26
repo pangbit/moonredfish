@@ -422,6 +422,8 @@
       "Id": "1",
       "@odata.type": "#Fan.v1_6_0.Fan", "RatedSpeedRPM": 6000, "RatedSecondarySpeedRPM": 4000,
       "Manufacturer": "Example Air Systems", "Model": "Demo Twin Rotor",
+      "FanDiameterMm": 80, "PhysicalContext": "SystemBoard",
+      "Replaceable": true, "HotPluggable": false,
       "PartNumber": "00061-P", "SparePartNumber": "00061-S", "SerialNumber": "000019-FAN-DEMO",
       "SpeedPercent": { "Reading": 50 },
       "SecondarySpeedPercent": {
