@@ -2291,6 +2291,11 @@ To inspect one domain's chunks, call `domain.memory_chunks(client)`. Read
 `result.failures` for member errors. A domain total or an interleave set size
 cannot supply a missing chunk size. [Chunk comparison](gofish/PUBLIC-EVIDENCE.md#memory-chunks-declared-by-a-domain)
 
+Use `domain.status` and `chunk.status` to inspect each record's reported
+`State`, `Health` and `HealthRollup`. A domain and its readable chunks can
+report different states. A missing chunk status stays missing even when its
+domain reports a rollup. [Domain and chunk status comparison](gofish/PUBLIC-EVIDENCE.md#reported-memory-domain-and-chunk-status)
+
 Read `domain.allows_mirroring()` and `domain.allows_sparing()` for the domain's
 capabilities. Read `chunk.is_mirror_enabled()` and `chunk.is_spare()` for the
 flags reported by an existing chunk. An omitted chunk flag stays `Missing`

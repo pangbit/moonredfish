@@ -737,6 +737,22 @@ moon test memory_domain_wbtest.mbt --frozen --target native --deny-warn
 (cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^Test(SystemMemoryDomains|DomainMemoryChunks)$' .)
 ```
 
+## Reported memory domain and chunk status
+
+In the [saved inventory](../../tools/fixtures/system-memory-domains.json), domain B
+reports `State=Enabled`, `Health=OK` and `HealthRollup=Warning`. Its `high` chunk
+reports `State=Disabled` and `Health=Critical` and omits its rollup. Chunk `low`
+reports a sparing flag and links to DIMMs but omits `Status`. Its status stays
+`Missing`. Domain A's explicit null status stays `Null`. The pinned GoFish
+status struct has empty strings for unreported state and health fields in these
+records. [GoFish MemoryDomain](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/memorydomain.go#L63-L66)
+· [GoFish MemoryChunks](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/memorychunks.go#L94-L97)
+
+```sh
+moon test memory_domain_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^Test(SystemMemoryDomains|DomainMemoryChunks)$' .)
+```
+
 ## Memory domain capabilities and chunk flags
 
 In the [saved inventory](../../tools/fixtures/system-memory-domains.json), domain B

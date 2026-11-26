@@ -114,6 +114,60 @@ async test "domain and chunk inventory each follow one declared collection and r
 }
 
 ///|
+test "reported domain and chunk status fields retain their own presence and text" {
+  let domain_uri = "/redfish/v1/Systems/host/Domains/B"
+  let chunk_uri = domain_uri + "/Chunks/low"
+  let declared = parse_resource(domain_uri, {
+    "Status": { "State": "Enabled", "Health": "OK", "HealthRollup": "Warning" },
+    "AllowsMirroring": true,
+  }).memory_domain()
+  let saved_chunk = parse_resource(chunk_uri, {
+    "Status": { "State": "Disabled", "Health": "Critical" },
+    "IsMirrorEnabled": false,
+  }).memory_chunk()
+  guard declared.status is Value(domain) && saved_chunk.status is Value(chunk) else {
+    fail("expected the two reported status objects")
+  }
+  assert_true(
+    domain.state is Value("Enabled") &&
+    domain.health is Value("OK") &&
+    domain.health_rollup is Value("Warning"),
+  )
+  assert_true(
+    chunk.state is Value("Disabled") &&
+    chunk.health is Value("Critical") &&
+    chunk.health_rollup is Missing,
+  )
+  for
+    status in [
+      parse_resource(domain_uri, { "AllowsSparing": true }).memory_domain().status,
+      parse_resource(chunk_uri, { "IsMirrorEnabled": true }).memory_chunk().status,
+    ] {
+    assert_true(status is Missing)
+  }
+  for
+    status in [
+      parse_resource(domain_uri, { "Status": null }).memory_domain().status,
+      parse_resource(chunk_uri, { "Status": null }).memory_chunk().status,
+    ] {
+    assert_true(status is Null)
+  }
+  let partial : Json = { "Status": { "State": "FutureState", "Health": null } }
+  for
+    status in [
+      parse_resource(domain_uri, partial).memory_domain().status,
+      parse_resource(chunk_uri, partial).memory_chunk().status,
+    ] {
+    guard status is Value(s) else { fail("expected the partial status") }
+    assert_true(
+      s.state is Value("FutureState") &&
+      s.health is Null &&
+      s.health_rollup is Missing,
+    )
+  }
+}
+
+///|
 test "domain capabilities leave unreported chunk flags missing" {
   let domain_uri = "/redfish/v1/Systems/host/Domains/B"
   let domain = parse_resource(domain_uri, {

@@ -3,6 +3,7 @@
 pub struct MemoryDomain {
   resource : Resource
   memory_size_mib : Field[Int64]
+  status : Field[Health]
 }
 
 ///|
@@ -12,6 +13,7 @@ pub fn Resource::memory_domain(
   {
     resource: self,
     memory_size_mib: read_field(self.json, "MemorySizeMiB", model_integer),
+    status: read_field(self.json, "Status", parse_health),
   }
 }
 
@@ -47,6 +49,7 @@ pub async fn SystemInfo::memory_domains(
 pub struct MemoryChunk {
   resource : Resource
   size_mib : Field[Int64]
+  status : Field[Health]
 }
 
 ///|
@@ -56,6 +59,7 @@ pub fn Resource::memory_chunk(
   {
     resource: self,
     size_mib: read_field(self.json, "MemoryChunkSizeMiB", model_integer),
+    status: read_field(self.json, "Status", parse_health),
   }
 }
 

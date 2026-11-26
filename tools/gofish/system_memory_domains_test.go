@@ -29,6 +29,11 @@ func TestSystemMemoryDomains(t *testing.T) {
 	if len(items) != 2 || items[0].ID != "B" || items[1].ID != "A" {
 		t.Fatalf("unexpected domain identities or order: %v", items)
 	}
+	b, a := items[0].Status, items[1].Status
+	if b.State != "Enabled" || b.Health != "OK" || b.HealthRollup != "Warning" ||
+		a.State != "" || a.Health != "" || a.HealthRollup != "" {
+		t.Fatal("unexpected domain status fields")
+	}
 	if !items[0].AllowsMirroring || !items[0].AllowsSparing || items[1].AllowsMirroring || items[1].AllowsSparing {
 		t.Fatal("expected both capabilities on B and zero-valued flags on A")
 	}
@@ -125,6 +130,11 @@ func TestDomainMemoryChunks(t *testing.T) {
 	}
 	if len(chunks) != 2 || chunks[0].ID != "high" || chunks[1].ID != "low" {
 		t.Fatalf("unexpected chunk identities or order: %v", chunks)
+	}
+	high, low := chunks[0].Status, chunks[1].Status
+	if high.State != "Disabled" || high.Health != "Critical" || high.HealthRollup != "" ||
+		low.State != "" || low.Health != "" || low.HealthRollup != "" {
+		t.Fatal("unexpected chunk status fields")
 	}
 	if chunks[0].MediaLocation != schemas.RemoteMediaLocation || chunks[1].MediaLocation != "" {
 		t.Fatal("expected Remote on high and an unreported media location on low")

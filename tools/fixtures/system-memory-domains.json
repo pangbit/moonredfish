@@ -34,6 +34,7 @@
     "/redfish/v1/Systems/host/Domains/B": {
       "Id": "B",
       "Name": "Bulk memory",
+      "Status": {"State": "Enabled", "Health": "OK", "HealthRollup": "Warning"},
       "AllowsMirroring": true,
       "AllowsSparing": true,
       "MemorySizeMiB": 65536,
@@ -48,6 +49,7 @@
     },
     "/redfish/v1/Systems/host/Domains/B/Chunks/high": {
       "Id": "high",
+      "Status": {"State": "Disabled", "Health": "Critical"},
       "MediaLocation": "Remote",
       "IsMirrorEnabled": false,
       "MemoryChunkSizeMiB": 4096
@@ -63,6 +65,7 @@
     "/redfish/v1/Systems/host/Domains/A": {
       "Id": "A",
       "Name": "Spare memory",
+      "Status": null,
       "AllowsMirroring": false,
       "AllowsSparing": null,
       "MemorySizeMiB": 0

@@ -1743,6 +1743,7 @@ pub fn Memory::rank_count(Self) -> Field[Int64] raise RedfishError
 pub struct MemoryChunk {
   resource : Resource
   size_mib : Field[Int64]
+  status : Field[Health]
 }
 pub fn MemoryChunk::interleave_sets(Self) -> Field[Array[Field[MemoryInterleaveSet]]] raise RedfishError
 pub fn MemoryChunk::is_mirror_enabled(Self) -> Field[Bool] raise RedfishError
@@ -1752,6 +1753,7 @@ pub fn MemoryChunk::media_location(Self) -> Field[String] raise RedfishError
 pub struct MemoryDomain {
   resource : Resource
   memory_size_mib : Field[Int64]
+  status : Field[Health]
 }
 pub fn MemoryDomain::allows_mirroring(Self) -> Field[Bool] raise RedfishError
 pub fn MemoryDomain::allows_sparing(Self) -> Field[Bool] raise RedfishError
