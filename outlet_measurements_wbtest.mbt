@@ -58,6 +58,27 @@ async test "outlet metrics keep reported measurements separate from rating and o
 }
 
 ///|
+test "outlet conductor groups keep missing, null, empty and zero distinct" {
+  let path = "/redfish/v1/PowerEquipment/RackPDUs/R1/Outlets/7"
+  let outlet = parse_resource(path, {
+    "PolyPhaseCurrentAmps": { "Line2": null, "Line3": {}, "Neutral": { "Reading": 0 } },
+    "PolyPhaseVoltage": { "Line1ToLine2": { "Reading": 400.5 }, "Line1ToNeutral": { "Reading": null } },
+  }).outlet()
+  guard outlet.polyphase_current_amps() is Value(amps) && amps.line3 is Value(empty) &&
+    amps.neutral is Value(zero) && outlet.polyphase_voltage_volts() is Value(volts) &&
+    volts.line1_to_line2 is Value(line) && volts.line1_to_neutral is Value(neutral) else {
+    fail("expected the saved outlet excerpts")
+  }
+  assert_true(amps.line1 is Missing && amps.line2 is Null && empty.reading is Missing)
+  assert_true(zero.reading is Value(0.0) && line.reading is Value(400.5) && neutral.reading is Null)
+  let partial = parse_resource(path, { "CurrentAmps": { "Reading": 2 }, "PolyPhaseVoltage": null }).outlet()
+  assert_true(partial.polyphase_current_amps() is Missing && partial.polyphase_voltage_volts() is Null)
+  let declared = parse_resource(path, { "PolyPhaseCurrentAmps": {} }).outlet()
+  guard declared.polyphase_current_amps() is Value(group) else { fail("expected an empty group") }
+  assert_true(group.line2 is Missing && declared.polyphase_voltage_volts() is Missing)
+}
+
+///|
 test "outlet measurements retain absent fields and never reuse ratings or phase readings" {
   let path = "/redfish/v1/PowerEquipment/site/Rack/B/Receptacles/A"
   let outlet = parse_resource(path, {

@@ -976,6 +976,15 @@ frequency, real power, load and energy excerpts without a request. A measured
 value does not establish whether the outlet is energized or safe. Missing
 readings are not replaced by ratings or derived from polyphase excerpts.
 
+`outlet.polyphase_current_amps()` reads each conductor in amperes. `outlet.polyphase_voltage_volts()` reads the voltage for each named conductor pair. Both use the selected outlet's own readings. The archive example displays the reported sensor URI alongside each excerpt.
+
+```sh
+moon run examples/hardware --frozen --target native -- --outlet-phases-archive \
+  tools/fixtures/power-cooling-locations.json /redfish/v1/PowerEquipment/RackPDUs/R1/Outlets/7
+```
+
+插座多相电流按导体、多相电压按导体对读取；示例仅读取指定插座的归档记录。
+
 `outlet.measurements()` 只解码已有插座摘录。实测值不作为通电或安全判断，不以额定值或其他相
 的读数填补，也不访问传感器或操作插座。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-outlet-measurements)

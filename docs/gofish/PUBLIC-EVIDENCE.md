@@ -2238,9 +2238,11 @@ null and missing from real zero. Neither reader requests a source sensor,
 resets metrics or infers state from the excerpts.
 [GoFish v0.27.0 Outlet](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/outlet.go#L91-L239)
 
+Outlet v1.4.4 declares four named current excerpts and six named voltage excerpts. The saved five-wire outlet reports 0 A on Line1, 403.5 V between Line1 and Line2, and 230.25 V between Line1 and Neutral. GoFish reads the outlet once and retains the declared sensor sources. Its value structs yield a nil `Reading` for unavailable excerpts and readings. MoonRedfish retains the availability of each group, conductor pair and reading.
+
 ```sh
 moon test outlet_measurements_wbtest.mbt --frozen --target native --deny-warn
-go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedOutletMeasurements$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedOutlet(Measurements|Phases)$' .
 python3 tools/test_packaged_inventory.py
 ```
 

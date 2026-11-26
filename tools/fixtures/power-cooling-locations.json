@@ -1,6 +1,23 @@
 {
   "service": "synthetic-power-and-cooling",
   "resources": {
+    "/redfish/v1/PowerEquipment/RackPDUs/R1/Outlets/7": {
+      "@odata.type": "#Outlet.v1_4_4.Outlet",
+      "@odata.id": "/redfish/v1/PowerEquipment/RackPDUs/R1/Outlets/7",
+      "Id": "7", "PhaseWiringType": "ThreePhase5Wire", "RatedCurrentAmps": 16,
+      "PolyPhaseCurrentAmps": {
+        "Line3": { "Reading": 4.125 }, "Line2": null,
+        "Line1": { "Reading": 0, "DataSourceUri": "/redfish/v1/PowerEquipment/RackPDUs/R1/Sensors/outlet7-a1" }
+      },
+      "PolyPhaseVoltage": {
+        "Line3ToNeutral": null,
+        "Line2ToNeutral": {},
+        "Line3ToLine1": { "Reading": 395.125 },
+        "Line1ToNeutral": { "Reading": 230.25 },
+        "Line2ToLine3": { "Reading": null },
+        "Line1ToLine2": { "Reading": 403.5, "DataSourceUri": "/redfish/v1/PowerEquipment/RackPDUs/R1/Sensors/outlet7-v12" }
+      }
+    },
     "/redfish/v1/PowerEquipment/RackPDUs/R1/Mains/A": {
       "@odata.type": "#Circuit.v1_9_0.Circuit",
       "@odata.id": "/redfish/v1/PowerEquipment/RackPDUs/R1/Mains/A",

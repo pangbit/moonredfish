@@ -280,6 +280,15 @@ fn print_phase_current_and_voltage(
 }
 
 ///|
+async fn offline_outlet_phases(path : String, uri : String) -> Unit {
+  let archive = @snapshot_archive.load(path, "outlet phases")
+  let client = @moonredfish.Client::from_inventory(archive.replay_resources())
+  let outlet = client.get_outlet(uri)
+  println("Outlet=\{outlet.resource.uri}")
+  print_phase_current_and_voltage(outlet.polyphase_current_amps(), outlet.polyphase_voltage_volts())
+}
+
+///|
 async fn offline_circuit_phases(path : String, uri : String) -> Unit {
   let archive = @snapshot_archive.load(path, "circuit phases")
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())
@@ -662,6 +671,13 @@ async fn inventory(client : @moonredfish.Client) -> Unit {
 ///|
 async fn main {
   let args = @env.args()
+  if args.length() >= 2 && args[1] == "--outlet-phases-archive" {
+    guard args is [_, _, path, uri] else {
+      fail("usage: hardware --outlet-phases-archive ARCHIVE OUTLET_URI")
+    }
+    offline_outlet_phases(path, uri)
+    return
+  }
   if args.length() >= 2 && args[1] == "--circuit-phases-archive" {
     guard args is [_, _, path, uri] else {
       fail("usage: hardware --circuit-phases-archive ARCHIVE CIRCUIT_URI")
@@ -737,7 +753,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--circuit-phases-archive ARCHIVE CIRCUIT_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")

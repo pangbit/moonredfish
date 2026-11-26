@@ -677,7 +677,7 @@
     "readonly-131": {
       "summary": "PUBLIC-EVIDENCE.md#reported-outlet-measurements",
       "review": "../INVENTORY.md",
-      "scope": "Local outlet voltage, current, frequency, real power, load and energy excerpts independent of ratings, no source, phase aggregation or control."
+      "scope": "Reported outlet scalar readings, current by conductor and voltage by conductor pair from the saved outlet."
     },
     "readonly-132": {
       "summary": "PUBLIC-EVIDENCE.md#declared-outlet-group-inventory",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9200,
-      "P": 2380
+      "U": 9198,
+      "P": 2382
     }
   },
   "files": [
@@ -8848,8 +8848,8 @@
       {"kind": "field", "name": "Outlet.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 149, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Outlet.OutletType", "signature": "ReceptacleType", "line": 152, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet.outlet_type", "evidence": "readonly-129"},
       {"kind": "field", "name": "Outlet.PhaseWiringType", "signature": "PhaseWiringType", "line": 155, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet.phase_wiring_type", "evidence": "readonly-129"},
-      {"kind": "field", "name": "Outlet.PolyPhaseCurrentAmps", "signature": "CurrentSensors", "line": 161, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Outlet.PolyPhaseVoltage", "signature": "VoltageSensors", "line": 167, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Outlet.PolyPhaseCurrentAmps", "signature": "CurrentSensors", "line": 161, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet::polyphase_current_amps", "evidence": "readonly-131"},
+      {"kind": "field", "name": "Outlet.PolyPhaseVoltage", "signature": "VoltageSensors", "line": 167, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Outlet::polyphase_voltage_volts", "evidence": "readonly-131"},
       {"kind": "field", "name": "Outlet.PowerControlLocked", "signature": "bool", "line": 173, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Outlet.PowerCycleDelaySeconds", "signature": "*float64 `json:\",omitempty\"`", "line": 177, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Outlet.PowerEnabled", "signature": "bool", "line": 181, "state": "U", "acceptance": "A-API,A-DATA"},

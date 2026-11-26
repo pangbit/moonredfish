@@ -2101,6 +2101,8 @@ pub struct Outlet {
 pub async fn Outlet::branch_circuit(Self, Client) -> Field[Circuit]
 pub fn Outlet::branch_circuit_link(Self) -> Field[String] raise RedfishError
 pub fn Outlet::measurements(Self) -> OutletMeasurements raise RedfishError
+pub fn Outlet::polyphase_current_amps(Self) -> Field[PolyphaseCurrentReadings] raise RedfishError
+pub fn Outlet::polyphase_voltage_volts(Self) -> Field[PolyphaseVoltageReadings] raise RedfishError
 
 pub struct OutletGroup {
   resource : Resource

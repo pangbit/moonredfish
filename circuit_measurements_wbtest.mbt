@@ -116,6 +116,20 @@ test "circuit power and energy excerpts stay at their reported conductor pairs" 
 }
 
 ///|
+test "a circuit may report one sensor in its scalar and line-to-neutral power excerpts" {
+  let source = "/redfish/v1/PowerEquipment/RackPDUs/1/Sensors/PowerA1"
+  let reported : Json = { "Reading": 937.4, "DataSourceUri": Json::string(source) }
+  let circuit = parse_resource("/redfish/v1/PowerEquipment/RackPDUs/1/Branches/A", {
+    "PowerWatts": reported, "PolyPhasePowerWatts": { "Line1ToNeutral": reported },
+  }).circuit()
+  guard circuit.measurements().power_watts is Value(total) && circuit.polyphase_power_watts() is Value(pairs) &&
+    pairs.line1_to_neutral is Value(phase) else { fail("expected both declared occurrences") }
+  for reading in [total, phase.sensor] {
+    assert_true(reading.reading is Value(937.4) && reading.data_source_uri() is Value(uri) && uri == source)
+  }
+}
+
+///|
 test "missing circuit readings are not filled by ratings or polyphase summaries" {
   let path = "/redfish/v1/PowerEquipment/site/Rack/B/Inputs/A"
   let circuit = parse_resource(path, {

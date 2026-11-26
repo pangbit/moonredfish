@@ -25,3 +25,19 @@ pub fn Outlet::measurements(
     energy_kwh: read_field(json, "EnergykWh", parse_sensorreading),
   }
 }
+
+///|
+/// Reported current in amperes for each named outlet conductor.
+pub fn Outlet::polyphase_current_amps(
+  self : Outlet,
+) -> Field[PolyphaseCurrentReadings] raise RedfishError {
+  read_polyphase_current_amps(self.resource.json)
+}
+
+///|
+/// Reported voltage in volts for each named outlet conductor pair.
+pub fn Outlet::polyphase_voltage_volts(
+  self : Outlet,
+) -> Field[PolyphaseVoltageReadings] raise RedfishError {
+  read_polyphase_voltage_volts(self.resource.json)
+}
