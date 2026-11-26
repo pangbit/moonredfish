@@ -16,6 +16,22 @@ pub fn Resource::memory_domain(
 }
 
 ///|
+/// Reads the domain's reported support for creating mirrored memory chunks.
+pub fn MemoryDomain::allows_mirroring(
+  self : MemoryDomain,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "AllowsMirroring", bool_value)
+}
+
+///|
+/// Reads the domain's reported support for creating chunks with sparing enabled.
+pub fn MemoryDomain::allows_sparing(
+  self : MemoryDomain,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "AllowsSparing", bool_value)
+}
+
+///|
 /// Lists the system's advertised memory domains in service order, with failures by URI.
 pub async fn SystemInfo::memory_domains(
   self : SystemInfo,
@@ -41,6 +57,22 @@ pub fn Resource::memory_chunk(
     resource: self,
     size_mib: read_field(self.json, "MemoryChunkSizeMiB", model_integer),
   }
+}
+
+///|
+/// Reads whether this saved chunk reports that mirroring is enabled.
+pub fn MemoryChunk::is_mirror_enabled(
+  self : MemoryChunk,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "IsMirrorEnabled", bool_value)
+}
+
+///|
+/// Reads the sparing state reported by this saved chunk.
+pub fn MemoryChunk::is_spare(
+  self : MemoryChunk,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "IsSpare", bool_value)
 }
 
 ///|

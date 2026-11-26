@@ -34,6 +34,8 @@
     "/redfish/v1/Systems/host/Domains/B": {
       "Id": "B",
       "Name": "Bulk memory",
+      "AllowsMirroring": true,
+      "AllowsSparing": true,
       "MemorySizeMiB": 65536,
       "MemoryChunks": {"@odata.id": "/redfish/v1/Systems/host/Domains/B/Chunks"}
     },
@@ -46,10 +48,12 @@
     },
     "/redfish/v1/Systems/host/Domains/B/Chunks/high": {
       "Id": "high",
+      "IsMirrorEnabled": false,
       "MemoryChunkSizeMiB": 4096
     },
     "/redfish/v1/Systems/host/Domains/B/Chunks/low": {
       "Id": "low",
+      "IsSpare": false,
       "InterleaveSets": [
         {"Memory": {"@odata.id": "/redfish/v1/Systems/host/Memory/2"}, "SizeMiB": 2048},
         {"Memory": {"@odata.id": "/redfish/v1/Systems/host/Memory/1"}, "SizeMiB": 1024}
@@ -58,6 +62,8 @@
     "/redfish/v1/Systems/host/Domains/A": {
       "Id": "A",
       "Name": "Spare memory",
+      "AllowsMirroring": false,
+      "AllowsSparing": null,
       "MemorySizeMiB": 0
     }
   }

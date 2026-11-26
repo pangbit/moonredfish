@@ -737,6 +737,25 @@ moon test memory_domain_wbtest.mbt --frozen --target native --deny-warn
 (cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^Test(SystemMemoryDomains|DomainMemoryChunks)$' .)
 ```
 
+## Memory domain capabilities and chunk flags
+
+In the [saved inventory](../../tools/fixtures/system-memory-domains.json), domain B
+reports `AllowsMirroring=true` and `AllowsSparing=true`. Chunk `high` reports
+`IsMirrorEnabled=false` and omits `IsSpare`. Chunk `low` omits
+`IsMirrorEnabled` and reports `IsSpare=false`. The MoonBit SDK preserves both
+omissions. Domain A reports mirroring support as false and sparing support as null.
+These reads use only the saved resource fields and apply no creation defaults.
+
+GoFish v0.27.0 exposes all four properties as plain booleans. On fresh records
+its decoded false values include explicit false, omitted and null properties.
+[GoFish domain capabilities](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/memorydomain.go#L23-L32)
+· [GoFish chunk flags](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/memorychunks.go#L69-L73)
+
+```sh
+moon test memory_domain_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^Test(SystemMemoryDomains|DomainMemoryChunks)$' .)
+```
+
 ## Saved memory chunk interleave entries
 
 The [saved chunk](../../tools/fixtures/system-memory-domains.json) declares DIMM 2

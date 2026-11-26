@@ -2291,6 +2291,12 @@ To inspect one domain's chunks, call `domain.memory_chunks(client)`. Read
 `result.failures` for member errors. A domain total or an interleave set size
 cannot supply a missing chunk size. [Chunk comparison](gofish/PUBLIC-EVIDENCE.md#memory-chunks-declared-by-a-domain)
 
+Read `domain.allows_mirroring()` and `domain.allows_sparing()` for the domain's
+capabilities. Read `chunk.is_mirror_enabled()` and `chunk.is_spare()` for the
+flags reported by an existing chunk. An omitted chunk flag stays `Missing`
+even when the domain supports that capability.
+[Domain and chunk flag comparison](gofish/PUBLIC-EVIDENCE.md#memory-domain-capabilities-and-chunk-flags)
+
 Use `chunk.interleave_sets()` to inspect the saved entries in declaration order.
 Each entry exposes `memory_uri` from `Memory.@odata.id` and `size_mib` from
 that region's `SizeMiB`. Reading the entries requires no client and performs

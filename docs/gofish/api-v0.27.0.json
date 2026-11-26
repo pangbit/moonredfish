@@ -1468,6 +1468,11 @@
       "summary": "PUBLIC-EVIDENCE.md#dimm-rank-count-and-widths",
       "review": "../INVENTORY.md",
       "scope": "Independently reported DIMM rank count, data width and bus width"
+    },
+    "readonly-290": {
+      "summary": "PUBLIC-EVIDENCE.md#memory-domain-capabilities-and-chunk-flags",
+      "review": "../INVENTORY.md",
+      "scope": "Reported domain mirroring and sparing support and existing memory chunk flags"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1493,8 +1498,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9340,
-      "P": 2240
+      "U": 9336,
+      "P": 2244
     }
   },
   "files": [
@@ -7768,8 +7773,8 @@
       {"kind": "field", "name": "MemoryChunks.DisplayName", "signature": "string", "line": 64, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "embed", "name": "MemoryChunks.Entity", "signature": "Entity", "line": 52, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "MemoryChunks.InterleaveSets", "signature": "[]InterleaveSet", "line": 68, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MemoryChunk::interleave_sets", "evidence": "readonly-287"},
-      {"kind": "field", "name": "MemoryChunks.IsMirrorEnabled", "signature": "bool", "line": 71, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MemoryChunks.IsSpare", "signature": "bool", "line": 73, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "MemoryChunks.IsMirrorEnabled", "signature": "bool", "line": 71, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MemoryChunk::is_mirror_enabled", "evidence": "readonly-290"},
+      {"kind": "field", "name": "MemoryChunks.IsSpare", "signature": "bool", "line": 73, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MemoryChunk::is_spare", "evidence": "readonly-290"},
       {"kind": "field", "name": "MemoryChunks.MediaLocation", "signature": "MediaLocation", "line": 78, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MemoryChunks.MemoryChunkSizeMiB", "signature": "*int `json:\",omitempty\"`", "line": 80, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MemoryChunk.size_mib", "evidence": "readonly-286"},
       {"kind": "field", "name": "MemoryChunks.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 82, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -7800,8 +7805,8 @@
       {"kind": "type", "name": "MemoryDomain", "signature": "struct", "line": 15, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MemoryDomain (identity and reported size)", "evidence": "readonly-285"},
       {"kind": "field", "name": "MemoryDomain.AllowsBlockProvisioning", "signature": "bool", "line": 19, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MemoryDomain.AllowsMemoryChunkCreation", "signature": "bool", "line": 22, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MemoryDomain.AllowsMirroring", "signature": "bool", "line": 27, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "MemoryDomain.AllowsSparing", "signature": "bool", "line": 32, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "MemoryDomain.AllowsMirroring", "signature": "bool", "line": 27, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MemoryDomain::allows_mirroring", "evidence": "readonly-290"},
+      {"kind": "field", "name": "MemoryDomain.AllowsSparing", "signature": "bool", "line": 32, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "MemoryDomain::allows_sparing", "evidence": "readonly-290"},
       {"kind": "embed", "name": "MemoryDomain.Entity", "signature": "Entity", "line": 16, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "MemoryDomain.InterleavableMemorySets", "signature": "[]MemorySet", "line": 35, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "MemoryDomain.MemoryChunkIncrementMiB", "signature": "*int `json:\",omitempty\"`", "line": 41, "state": "U", "acceptance": "A-API,A-DATA"},

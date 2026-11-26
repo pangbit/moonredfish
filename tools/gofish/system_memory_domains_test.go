@@ -29,6 +29,9 @@ func TestSystemMemoryDomains(t *testing.T) {
 	if len(items) != 2 || items[0].ID != "B" || items[1].ID != "A" {
 		t.Fatalf("unexpected domain identities or order: %v", items)
 	}
+	if !items[0].AllowsMirroring || !items[0].AllowsSparing || items[1].AllowsMirroring || items[1].AllowsSparing {
+		t.Fatal("expected both capabilities on B and zero-valued flags on A")
+	}
 	if items[0].MemorySizeMiB == nil || *items[0].MemorySizeMiB != 65536 ||
 		items[1].MemorySizeMiB == nil || *items[1].MemorySizeMiB != 0 {
 		t.Fatal("unexpected domain capacities")
@@ -100,6 +103,11 @@ func TestDomainMemoryChunks(t *testing.T) {
 	}
 	if len(chunks) != 2 || chunks[0].ID != "high" || chunks[1].ID != "low" {
 		t.Fatalf("unexpected chunk identities or order: %v", chunks)
+	}
+	// GoFish's plain bool fields decode both omitted and explicit false as false.
+	if !b.AllowsMirroring || !b.AllowsSparing || chunks[0].IsMirrorEnabled || chunks[0].IsSpare ||
+		chunks[1].IsMirrorEnabled || chunks[1].IsSpare {
+		t.Fatal("unexpected domain capabilities or chunk flags")
 	}
 	if chunks[0].MemoryChunkSizeMiB == nil || *chunks[0].MemoryChunkSizeMiB != 4096 || chunks[1].MemoryChunkSizeMiB != nil {
 		t.Fatal("expected 4096 MiB for high and an unreported size for low")

@@ -114,6 +114,61 @@ async test "domain and chunk inventory each follow one declared collection and r
 }
 
 ///|
+test "domain capabilities leave unreported chunk flags missing" {
+  let domain_uri = "/redfish/v1/Systems/host/Domains/B"
+  let domain = parse_resource(domain_uri, {
+    "AllowsMirroring": true,
+    "AllowsSparing": true,
+  }).memory_domain()
+  assert_true(
+    domain.allows_mirroring() is Value(true) &&
+    domain.allows_sparing() is Value(true),
+  )
+  let high = parse_resource(domain_uri + "/Chunks/high", {
+    "IsMirrorEnabled": false,
+  }).memory_chunk()
+  let low = parse_resource(domain_uri + "/Chunks/low", { "IsSpare": false }).memory_chunk()
+  assert_true(
+    high.is_mirror_enabled() is Value(false) && high.is_spare() is Missing,
+  )
+  assert_true(
+    low.is_mirror_enabled() is Missing && low.is_spare() is Value(false),
+  )
+}
+
+///|
+test "memory protection booleans preserve null and opposite values independently" {
+  let uri = "/redfish/v1/Systems/host/Domains/A"
+  let domain = parse_resource(uri, {
+    "AllowsMirroring": false,
+    "AllowsSparing": true,
+  }).memory_domain()
+  let chunk = parse_resource(uri + "/Chunks/1", {
+    "IsMirrorEnabled": true,
+    "IsSpare": false,
+  }).memory_chunk()
+  assert_true(
+    domain.allows_mirroring() is Value(false) &&
+    domain.allows_sparing() is Value(true),
+  )
+  assert_true(
+    chunk.is_mirror_enabled() is Value(true) && chunk.is_spare() is Value(false),
+  )
+  let partial_domain = parse_resource(uri, { "AllowsSparing": null }).memory_domain()
+  let partial_chunk = parse_resource(uri + "/Chunks/2", {
+    "IsMirrorEnabled": null,
+  }).memory_chunk()
+  assert_true(
+    partial_domain.allows_mirroring() is Missing &&
+    partial_domain.allows_sparing() is Null,
+  )
+  assert_true(
+    partial_chunk.is_mirror_enabled() is Null &&
+    partial_chunk.is_spare() is Missing,
+  )
+}
+
+///|
 test "memory domain capacity distinguishes omission and null" {
   let uri = "/redfish/v1/Systems/host/Domains/B"
   assert_true(

@@ -1745,11 +1745,15 @@ pub struct MemoryChunk {
   size_mib : Field[Int64]
 }
 pub fn MemoryChunk::interleave_sets(Self) -> Field[Array[Field[MemoryInterleaveSet]]] raise RedfishError
+pub fn MemoryChunk::is_mirror_enabled(Self) -> Field[Bool] raise RedfishError
+pub fn MemoryChunk::is_spare(Self) -> Field[Bool] raise RedfishError
 
 pub struct MemoryDomain {
   resource : Resource
   memory_size_mib : Field[Int64]
 }
+pub fn MemoryDomain::allows_mirroring(Self) -> Field[Bool] raise RedfishError
+pub fn MemoryDomain::allows_sparing(Self) -> Field[Bool] raise RedfishError
 pub async fn MemoryDomain::memory_chunks(Self, Client) -> TypedCollection[MemoryChunk]
 
 pub struct MemoryInterleaveSet {
