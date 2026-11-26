@@ -777,6 +777,8 @@ fn synthetic_storage_pool_types_demo() -> Unit raise @moonredfish.RedfishError {
     "CompressionEnabled": true,
     "Deduplicated": true,
     "DeduplicationEnabled": false,
+    "DefaultCompressionBehavior": true,
+    "DefaultDeduplicationBehavior": true,
     "BlockSizeBytes": 512,
     "Identifier": {
       "DurableName": "00000000-0000-4000-8000-00000000aB17",
@@ -801,6 +803,8 @@ fn synthetic_storage_pool_types_demo() -> Unit raise @moonredfish.RedfishError {
   println("CompressionEnabled=\{field_text(pool.compression_enabled())}")
   println("Deduplicated (legacy use)=\{field_text(pool.deduplicated())}")
   println("DeduplicationEnabled=\{field_text(pool.deduplication_enabled())}")
+  println("DefaultCompressionBehavior (child default)=\{field_text(pool.default_compression_behavior())}")
+  println("DefaultDeduplicationBehavior (child default)=\{field_text(pool.default_deduplication_behavior())}")
 }
 
 ///|

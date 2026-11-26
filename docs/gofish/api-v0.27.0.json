@@ -1623,8 +1623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 8966,
-      "P": 2614
+      "U": 8964,
+      "P": 2616
     }
   },
   "files": [
@@ -12268,8 +12268,8 @@
       {"kind": "field", "name": "StoragePool.Deduplicated", "signature": "bool", "line": 95, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool::deduplicated", "evidence": "saved-storage-pool-reduction-flags"},
       {"kind": "field", "name": "StoragePool.DeduplicationEnabled", "signature": "bool", "line": 100, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool::deduplication_enabled", "evidence": "saved-storage-pool-reduction-flags"},
       {"kind": "field", "name": "StoragePool.DefaultClassOfService", "signature": "ClassOfService", "line": 108, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StoragePool.DefaultCompressionBehavior", "signature": "bool", "line": 115, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StoragePool.DefaultDeduplicationBehavior", "signature": "bool", "line": 122, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "StoragePool.DefaultCompressionBehavior", "signature": "bool", "line": 115, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool::default_compression_behavior", "evidence": "saved-storage-pool-child-defaults"},
+      {"kind": "field", "name": "StoragePool.DefaultDeduplicationBehavior", "signature": "bool", "line": 122, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePool::default_deduplication_behavior", "evidence": "saved-storage-pool-child-defaults"},
       {"kind": "field", "name": "StoragePool.DefaultEncryptionBehavior", "signature": "bool", "line": 128, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StoragePool.Encrypted", "signature": "bool", "line": 137, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StoragePool.EncryptionEnabled", "signature": "bool", "line": 142, "state": "U", "acceptance": "A-API,A-DATA"},

@@ -87,6 +87,22 @@ pub fn StoragePool::deduplication_enabled(
 }
 
 ///|
+/// Reads this pool's compression default for newly allocated child resources.
+pub fn StoragePool::default_compression_behavior(
+  self : StoragePool,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "DefaultCompressionBehavior", bool_value)
+}
+
+///|
+/// Reads this pool's deduplication default for newly allocated child resources.
+pub fn StoragePool::default_deduplication_behavior(
+  self : StoragePool,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "DefaultDeduplicationBehavior", bool_value)
+}
+
+///|
 /// Reads the maximum block size in bytes reported by this pool.
 pub fn StoragePool::max_block_size_bytes(
   self : StoragePool,

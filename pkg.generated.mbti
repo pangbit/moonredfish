@@ -3328,6 +3328,8 @@ pub fn StoragePool::dedicated_spare_drive_uris(Self) -> Field[Array[String]] rai
 pub async fn StoragePool::dedicated_spare_drives(Self, Client) -> TypedCollection[Drive]
 pub fn StoragePool::deduplicated(Self) -> Field[Bool] raise RedfishError
 pub fn StoragePool::deduplication_enabled(Self) -> Field[Bool] raise RedfishError
+pub fn StoragePool::default_compression_behavior(Self) -> Field[Bool] raise RedfishError
+pub fn StoragePool::default_deduplication_behavior(Self) -> Field[Bool] raise RedfishError
 pub fn StoragePool::identifier(Self) -> Field[VolumeIdentifier] raise RedfishError
 pub fn StoragePool::low_space_warning_threshold_percents(Self) -> Field[Array[Field[Int64]]] raise RedfishError
 pub fn StoragePool::max_block_size_bytes(Self) -> Field[UInt64] raise RedfishError

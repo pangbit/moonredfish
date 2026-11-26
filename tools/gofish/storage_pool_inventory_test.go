@@ -283,3 +283,24 @@ func TestSavedStoragePoolReductionFlags(t *testing.T) {
 		}
 	}
 }
+
+func TestSavedStoragePoolChildDefaults(t *testing.T) {
+	for _, tc := range []struct {
+		body string
+		want [2]bool
+	}{
+		{`{"Compressed":true,"CompressionEnabled":true,"DefaultCompressionBehavior":false,"Deduplicated":false,"DeduplicationEnabled":false,"DefaultDeduplicationBehavior":true}`, [2]bool{false, true}},
+		{`{"DefaultCompressionBehavior":true,"DefaultDeduplicationBehavior":false}`, [2]bool{true, false}},
+		{`{"CompressionEnabled":true,"DefaultDeduplicationBehavior":null}`, [2]bool{}},
+		{`{"Deduplicated":true,"DefaultCompressionBehavior":null}`, [2]bool{}},
+	} {
+		var pool schemas.StoragePool
+		if err := json.Unmarshal([]byte(tc.body), &pool); err != nil {
+			t.Fatal(err)
+		}
+		got := [2]bool{pool.DefaultCompressionBehavior, pool.DefaultDeduplicationBehavior}
+		if got != tc.want {
+			t.Errorf("saved pool child defaults from %s: got %v, want %v", tc.body, got, tc.want)
+		}
+	}
+}

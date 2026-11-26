@@ -1964,6 +1964,11 @@ feature from the legacy properties deprecated in v1.6.0. The separate
 flags. Each accessor distinguishes true, false, null and an absent property.
 The demo shows different values for use and enablement on the same pool.
 
+`default_compression_behavior()` and `default_deduplication_behavior()` read
+the defaults this pool reports for a newly allocated child volume or pool when
+the corresponding setting is omitted. Each returns a `Field[Bool]` and can be
+missing or null even when the pool reports its own use and enablement.
+
 ```sh
 moon run examples/hardware --frozen --target native -- --storage-pool-types-demo
 ```

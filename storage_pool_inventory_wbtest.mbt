@@ -233,3 +233,35 @@ test "saved pool compression and deduplication use and enablement stay independe
     "DefaultDeduplicationBehavior": false,
   }) is [Missing, Missing, Missing, Missing])
 }
+
+///|
+test "saved pool child defaults are independent of use and enablement" {
+  let path = "/redfish/v1/StorageServices/demo/StoragePools/A"
+  let pool = parse_resource(path, {
+    "Compressed": true,
+    "CompressionEnabled": true,
+    "DefaultCompressionBehavior": false,
+    "Deduplicated": false,
+    "DeduplicationEnabled": false,
+    "DefaultDeduplicationBehavior": true,
+  }).storage_pool()
+  assert_true(pool.default_compression_behavior() is Value(false))
+  assert_true(pool.default_deduplication_behavior() is Value(true))
+  let defaults = parse_resource(path, {
+    "DefaultCompressionBehavior": true, "DefaultDeduplicationBehavior": false,
+  }).storage_pool()
+  assert_true(defaults.default_compression_behavior() is Value(true))
+  assert_true(defaults.default_deduplication_behavior() is Value(false))
+  assert_true(defaults.compressed() is Missing && defaults.compression_enabled() is Missing)
+  assert_true(defaults.deduplicated() is Missing && defaults.deduplication_enabled() is Missing)
+  let compression = parse_resource(path, {
+    "Compressed": false, "CompressionEnabled": true, "DefaultDeduplicationBehavior": null,
+  }).storage_pool()
+  assert_true(compression.default_compression_behavior() is Missing)
+  assert_true(compression.default_deduplication_behavior() is Null)
+  let deduplication = parse_resource(path, {
+    "Deduplicated": true, "DeduplicationEnabled": false, "DefaultCompressionBehavior": null,
+  }).storage_pool()
+  assert_true(deduplication.default_deduplication_behavior() is Missing)
+  assert_true(deduplication.default_compression_behavior() is Null)
+}
