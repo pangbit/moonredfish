@@ -2324,6 +2324,13 @@ The offline snapshot displays `Created` (when the record was created),
 warning and another contains a later record reporting a normal temperature.
 [DMTF LogService](https://redfish.dmtf.org/schemas/v1/LogService.v1_9_0.json) · [DMTF LogEntry](https://redfish.dmtf.org/schemas/v1/LogEntry.v1_21_0.json) · [Offline comparison](gofish/PUBLIC-EVIDENCE.md#offline-environmental-event-history)
 
+Use `entry.event_timestamp()` for the reported event time and `entry.created` for
+the creation time of the log record. The former preserves the timestamp's offset
+and fractional seconds. `entry.resolution()` returns the entry's advice as text,
+including whitespace. Both accessors distinguish a missing field, JSON null and
+an empty string. The existing `entry.resolved()` reads the separate boolean flag.
+[Log entry comparison](gofish/PUBLIC-EVIDENCE.md#log-entry-event-time-and-resolution-text)
+
 `entry.origin_of_condition()` reads `Links.OriginOfCondition` and the
 top-level `OriginOfConditionUnavailable` flag from the log entry already in
 memory. Both fields distinguish omission, null and a reported value. The URI

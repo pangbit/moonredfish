@@ -79,6 +79,30 @@ func TestLogEntryHistoryMetadata(t *testing.T) {
 	}
 }
 
+func TestLogEntryEventTimestampAndResolution(t *testing.T) {
+	const created = "2026-01-06T09:00:00Z"
+	const occurred = "2026-01-06T09:57:12.345+01:00"
+	const advice = "  Check the inlet reading.\nRecord the result.  "
+	for _, tc := range []struct {
+		name, body, timestamp, resolution string
+	}{
+		{"reported", fmt.Sprintf(`{"Created":%q,"EventTimestamp":%q,"Resolution":%q}`, created, occurred, advice), occurred, advice},
+		{"omitted", fmt.Sprintf(`{"Created":%q,"Resolved":true}`, created), "", ""},
+		{"null time and empty text", fmt.Sprintf(`{"Created":%q,"EventTimestamp":null,"Resolution":""}`, created), "", ""},
+		{"empty time and null text", fmt.Sprintf(`{"Created":%q,"EventTimestamp":"","Resolution":null}`, created), "", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var entry schemas.LogEntry
+			if err := json.Unmarshal([]byte(tc.body), &entry); err != nil {
+				t.Fatal(err)
+			}
+			if entry.Created != created || entry.EventTimestamp != tc.timestamp || entry.Resolution != tc.resolution {
+				t.Fatalf("created=%q event=%q resolution=%q", entry.Created, entry.EventTimestamp, entry.Resolution)
+			}
+		})
+	}
+}
+
 func TestEventLogInventory(t *testing.T) {
 	for _, tc := range []struct{ kind, id string }{{"Chassis", "rack"}, {"Systems", "node"}} {
 		t.Run(tc.kind, func(t *testing.T) { checkEventLogInventory(t, tc.kind, tc.id) })

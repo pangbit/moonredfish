@@ -1584,8 +1584,10 @@ pub struct LogEntry {
   message_id : Field[String]
   message_args : Field[Array[String]]
 }
+pub fn LogEntry::event_timestamp(Self) -> Field[String] raise RedfishError
 pub fn LogEntry::origin_of_condition(Self) -> LogEntryOrigin raise RedfishError
 pub fn LogEntry::related_log_entry_links(Self) -> Field[Array[String]] raise RedfishError
+pub fn LogEntry::resolution(Self) -> Field[String] raise RedfishError
 pub fn LogEntry::resolved(Self) -> Field[Bool] raise RedfishError
 
 pub struct LogEntryOrigin {

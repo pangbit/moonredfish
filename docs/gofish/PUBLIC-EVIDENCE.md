@@ -879,6 +879,21 @@ moon test log_entry_history_wbtest.mbt --frozen --target native --deny-warn
 python3 tools/test_packaged_inventory.py
 ```
 
+## Log entry event time and resolution text
+
+GoFish v0.27.0 decodes `Created`, `EventTimestamp` and `Resolution` as independent
+strings. The synthetic warning has an occurrence time with a fractional second and
+a UTC offset, a later creation time, and two lines of advice with surrounding spaces.
+Both SDKs retain those strings. A later entry with only `Created` and `Resolved`
+supplies neither event time nor advice. GoFish returns the empty string for
+omitted, null and empty properties. MoonRedfish distinguishes all three with `Field`.
+[GoFish LogEntry source](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/logentry.go)
+
+```sh
+moon test event_log_inventory_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestLogEntryEventTimestampAndResolution$' .)
+```
+
 ## System storage inventory
 
 `ComputerSystem.Storage` declares one collection link. The collection advertises

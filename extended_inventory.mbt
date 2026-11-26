@@ -338,6 +338,22 @@ pub fn LogEntry::related_log_entry_links(
 }
 
 ///|
+/// Reads the reported occurrence time verbatim, including its offset and precision.
+pub fn LogEntry::event_timestamp(
+  self : LogEntry,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "EventTimestamp", string_value)
+}
+
+///|
+/// Reads the resolution text supplied by the log entry.
+pub fn LogEntry::resolution(
+  self : LogEntry,
+) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "Resolution", string_value)
+}
+
+///|
 /// Reads the reported resolution flag. DMTF recommends ignoring it for OK severity.
 pub fn LogEntry::resolved(self : LogEntry) -> Field[Bool] raise RedfishError {
   read_field(self.resource.json, "Resolved", bool_value)

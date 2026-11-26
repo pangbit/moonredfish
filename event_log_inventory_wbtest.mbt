@@ -33,6 +33,8 @@ fn event_log_inventory_fixture(
           "Id": "9",
           "EntryType": "Event",
           "Created": "2026-01-06T09:00:00Z",
+          "EventTimestamp": "2026-01-06T09:57:12.345+01:00",
+          "Resolution": "  Check the inlet reading.\nRecord the result.  ",
           "Severity": "Warning",
           "Message": "Inlet temperature above range.",
         },
@@ -43,6 +45,7 @@ fn event_log_inventory_fixture(
           "Id": "2",
           "EntryType": "Event",
           "Created": "2026-01-06T09:05:00Z",
+          "Resolved": true,
           "Severity": "OK",
           "Message": "Inlet temperature returned to range.",
         },
@@ -104,6 +107,17 @@ async test "readable log entries preserve collection order and distinguish servi
     Some("2026-01-06T09:00:00Z"),
     Some("2026-01-06T09:05:00Z"),
   ])
+  assert_true(
+    entries[0].event_timestamp() is Value("2026-01-06T09:57:12.345+01:00"),
+  )
+  assert_true(
+    entries[0].resolution()
+    is Value("  Check the inlet reading.\nRecord the result.  "),
+  )
+  assert_true(
+    entries[1].event_timestamp() is Missing &&
+    entries[1].resolution() is Missing,
+  )
   assert_eq(entries.map(e => e.severity.value()), [Some("Warning"), Some("OK")])
   assert_eq(entries.map(e => e.message.value()), [
     Some("Inlet temperature above range."),
@@ -116,6 +130,23 @@ async test "readable log entries preserve collection order and distinguish servi
   }
   assert_eq(first.resource.id, Some("9"))
   assert_true(one_page.failures.get(path) is Some(PageLimit))
+}
+
+///|
+test "log event time and resolution retain null and empty strings independently" {
+  let path = "/redfish/v1/Chassis/rack/LogServices/environment/Entries/1"
+  let blank_time = parse_resource(path, {
+    "EventTimestamp": "",
+    "Resolution": null,
+  }).log_entry()
+  assert_true(blank_time.event_timestamp() is Value(""))
+  assert_true(blank_time.resolution() is Null)
+  let blank_advice = parse_resource(path, {
+    "EventTimestamp": null,
+    "Resolution": "",
+  }).log_entry()
+  assert_true(blank_advice.event_timestamp() is Null)
+  assert_true(blank_advice.resolution() is Value(""))
 }
 
 ///|
