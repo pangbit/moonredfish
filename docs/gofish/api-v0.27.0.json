@@ -1623,8 +1623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 8950,
-      "P": 2630
+      "U": 8947,
+      "P": 2633
     }
   },
   "files": [
@@ -6114,7 +6114,7 @@
       {"kind": "method", "name": "*FileShare.UnmarshalJSON", "signature": "func(b []byte) error", "line": 110, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "method", "name": "*FileShare.Update", "signature": "func() error", "line": 141, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "type", "name": "FileShare", "signature": "struct", "line": 29, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileShare (reported quota and capacity percentage)", "evidence": "saved-file-share-quota"},
-      {"kind": "field", "name": "FileShare.CASupported", "signature": "bool", "line": 36, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "FileShare.CASupported", "signature": "bool", "line": 36, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileShareCapabilities.continuous_availability_supported", "evidence": "saved-file-share-capabilities"},
       {"kind": "field", "name": "FileShare.DefaultAccessCapabilities", "signature": "[]StorageAccessCapability", "line": 41, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "embed", "name": "FileShare.Entity", "signature": "Entity", "line": 30, "state": "U", "acceptance": "A-API,A-EMBED"},
       {"kind": "field", "name": "FileShare.ExecuteSupport", "signature": "bool", "line": 47, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -6122,14 +6122,14 @@
       {"kind": "field", "name": "FileShare.FileShareQuotaType", "signature": "QuotaType", "line": 55, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileShare.quota_type", "evidence": "saved-file-share-quota"},
       {"kind": "field", "name": "FileShare.FileShareRemainingQuotaBytes", "signature": "*int `json:\",omitempty\"`", "line": 58, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileShare.remaining_quota_bytes", "evidence": "saved-file-share-quota"},
       {"kind": "field", "name": "FileShare.FileShareTotalQuotaBytes", "signature": "*int `json:\",omitempty\"`", "line": 61, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileShare.total_quota_bytes", "evidence": "saved-file-share-quota"},
-      {"kind": "field", "name": "FileShare.FileSharingProtocols", "signature": "[]FileProtocol", "line": 65, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "FileShare.FileSharingProtocols", "signature": "[]FileProtocol", "line": 65, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileShareCapabilities.file_sharing_protocols", "evidence": "saved-file-share-capabilities"},
       {"kind": "field", "name": "FileShare.LowSpaceWarningThresholdPercents", "signature": "[]*int", "line": 73, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileShare.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 75, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileShare.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 77, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileShare.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 81, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileShare.RawData", "signature": "[]byte", "line": 106, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileShare.RemainingCapacityPercent", "signature": "*int `json:\",omitempty\"`", "line": 87, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileShare.remaining_capacity_percent", "evidence": "saved-file-share-quota"},
-      {"kind": "field", "name": "FileShare.ReplicationEnabled", "signature": "bool", "line": 93, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "FileShare.ReplicationEnabled", "signature": "bool", "line": 93, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "FileShareCapabilities.replication_enabled", "evidence": "saved-file-share-capabilities"},
       {"kind": "field", "name": "FileShare.RootAccess", "signature": "bool", "line": 96, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileShare.Status", "signature": "Status", "line": 98, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "FileShare.WritePolicy", "signature": "ReplicaUpdateMode", "line": 100, "state": "U", "acceptance": "A-API,A-DATA"},

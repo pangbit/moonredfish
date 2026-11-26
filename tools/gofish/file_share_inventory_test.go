@@ -33,3 +33,29 @@ func TestSavedFileShareQuota(t *testing.T) {
 		}
 	}
 }
+
+func TestSavedFileShareCapabilities(t *testing.T) {
+	for _, tc := range []struct {
+		body string
+		want string
+	}{
+		{`{"FileSharingProtocols":["NFSv4_1","SMBv3_1_1",null,"FutureProtocol","NFSv4_1"],"CASupported":false,"ReplicationEnabled":true}`, `[["NFSv4_1","SMBv3_1_1","","FutureProtocol","NFSv4_1"],false,true]`},
+		{`{"FileSharingProtocols":["SMBv3_0"],"CASupported":true,"ReplicationEnabled":false}`, `[["SMBv3_0"],true,false]`},
+		{`{"FileSharingProtocols":[],"CASupported":null}`, `[[],false,false]`},
+		{`{"FileSharingProtocols":null,"ReplicationEnabled":null}`, `[null,false,false]`},
+		{`{"FileSharingProtocols":["SMBv3_1_1"]}`, `[["SMBv3_1_1"],false,false]`},
+		{`{}`, `[null,false,false]`},
+	} {
+		var share schemas.FileShare
+		if err := json.Unmarshal([]byte(tc.body), &share); err != nil {
+			t.Fatal(err)
+		}
+		got, err := json.Marshal([...]any{share.FileSharingProtocols, share.CASupported, share.ReplicationEnabled})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(got) != tc.want {
+			t.Errorf("saved share capability declarations: got %s, want %s", got, tc.want)
+		}
+	}
+}

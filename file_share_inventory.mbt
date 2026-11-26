@@ -18,3 +18,24 @@ pub fn Resource::file_share(self : Resource) -> FileShare raise RedfishError {
     remaining_capacity_percent: read_field(json, "RemainingCapacityPercent", model_integer),
   }
 }
+
+///|
+/// Protocols, continuous availability support and replication reported by a saved share.
+pub struct FileShareCapabilities {
+  file_sharing_protocols : Field[Array[Field[String]]]
+  continuous_availability_supported : Field[Bool]
+  replication_enabled : Field[Bool]
+}
+
+///|
+/// Reads the capability declarations on this share without inspecting a host or pool.
+pub fn Resource::file_share_capabilities(
+  self : Resource,
+) -> FileShareCapabilities raise RedfishError {
+  let json = self.json
+  {
+    file_sharing_protocols: read_array(json, "FileSharingProtocols", nullable_string_value),
+    continuous_availability_supported: read_field(json, "CASupported", bool_value),
+    replication_enabled: read_field(json, "ReplicationEnabled", bool_value),
+  }
+}

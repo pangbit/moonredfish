@@ -1750,6 +1750,13 @@ values and the quota type retains unfamiliar text. The built-in example
 reads a synthetic record with 250 quota bytes remaining out of 1000 and
 a reported remaining capacity of 37%.
 
+Call `resource.file_share_capabilities()` on the same saved resource to read
+`FileSharingProtocols`, `CASupported` (SMB continuous availability support),
+and `ReplicationEnabled`. The protocol list preserves order, duplicates,
+unfamiliar names and null entries. Each flag keeps its own reported value.
+For example, listing SMB leaves continuous availability unknown when the flag
+is absent. These observations require only the share's saved metadata.
+
 ```sh
 moon run examples/hardware --frozen --target native -- --file-share-quota-demo
 ```

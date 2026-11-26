@@ -1510,6 +1510,12 @@ pub struct FileShare {
   remaining_capacity_percent : Field[Int64]
 }
 
+pub struct FileShareCapabilities {
+  file_sharing_protocols : Field[Array[Field[String]]]
+  continuous_availability_supported : Field[Bool]
+  replication_enabled : Field[Bool]
+}
+
 pub struct FileSystem {
   resource : Resource
   block_size_bytes : Field[Int64]
@@ -2800,6 +2806,7 @@ pub fn Resource::facility(Self) -> Facility raise RedfishError
 pub fn Resource::fan(Self) -> Fan raise RedfishError
 pub fn Resource::fan_redundancy(Self) -> Field[Array[RedundantGroup]] raise RedfishError
 pub fn Resource::file_share(Self) -> FileShare raise RedfishError
+pub fn Resource::file_share_capabilities(Self) -> FileShareCapabilities raise RedfishError
 pub fn Resource::file_system(Self) -> FileSystem raise RedfishError
 pub fn Resource::file_system_metrics(Self) -> FileSystemMetrics raise RedfishError
 pub fn Resource::filter(Self) -> Filter raise RedfishError

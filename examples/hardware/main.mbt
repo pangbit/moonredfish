@@ -879,17 +879,25 @@ fn synthetic_volume_usage_demo() -> Unit raise @moonredfish.RedfishError {
 
 ///|
 fn synthetic_file_share_quota_demo() -> Unit raise @moonredfish.RedfishError {
-  let share = @moonredfish.parse_resource("/redfish/v1/StorageServices/demo/FileShares/A", {
+  let resource = @moonredfish.parse_resource("/redfish/v1/StorageServices/demo/FileShares/A", {
     "@odata.type": "#FileShare.v1_3_0.FileShare",
     "FileShareQuotaType": "Hard",
     "FileShareRemainingQuotaBytes": 250,
     "FileShareTotalQuotaBytes": 1000,
     "RemainingCapacityPercent": 37,
-  }).file_share()
+    "FileSharingProtocols": ["SMBv3_1_1", "NFSv4_1"],
+    "CASupported": false,
+    "ReplicationEnabled": true,
+  })
+  let share = resource.file_share()
   println("FileShareQuotaType=\{quoted_field_text(share.quota_type)}")
   println("FileShareRemainingQuotaBytes=\{field_text(share.remaining_quota_bytes)}")
   println("FileShareTotalQuotaBytes=\{field_text(share.total_quota_bytes)}")
   println("RemainingCapacityPercent=\{field_text(share.remaining_capacity_percent)}")
+  let capabilities = resource.file_share_capabilities()
+  println("FileSharingProtocols=\{name_list_text(capabilities.file_sharing_protocols)}")
+  println("CASupported=\{field_text(capabilities.continuous_availability_supported)}")
+  println("ReplicationEnabled=\{field_text(capabilities.replication_enabled)}")
 }
 
 ///|
