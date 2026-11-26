@@ -56,3 +56,9 @@ pub fn StorageMetrics::io_statistics(
 ) -> Field[StorageIOStatistics] raise RedfishError {
   read_field(self.resource.json, "IOStatistics", parse_storage_io_statistics)
 }
+
+///|
+/// Reads changes to the storage subsystem's reported Status.State.
+pub fn StorageMetrics::state_change_count(self : StorageMetrics) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "StateChangeCount", exact_storage_inventory_count)
+}

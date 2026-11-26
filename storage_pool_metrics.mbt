@@ -72,3 +72,21 @@ pub fn StoragePoolMetrics::io_statistics(
 ) -> Field[StorageIOStatistics] raise RedfishError {
   read_field(self.resource.json, "IOStatistics", parse_storage_io_statistics)
 }
+
+///|
+/// Reads lifetime consistency check errors reported by the pool.
+pub fn StoragePoolMetrics::consistency_check_error_count(self : StoragePoolMetrics) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "ConsistencyCheckErrorCount", exact_storage_inventory_count)
+}
+
+///|
+/// Reads lifetime rebuild errors reported by the pool.
+pub fn StoragePoolMetrics::rebuild_error_count(self : StoragePoolMetrics) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "RebuildErrorCount", exact_storage_inventory_count)
+}
+
+///|
+/// Reads changes to the pool's reported Status.State.
+pub fn StoragePoolMetrics::state_change_count(self : StoragePoolMetrics) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "StateChangeCount", exact_storage_inventory_count)
+}

@@ -3306,6 +3306,7 @@ pub struct StorageMetrics {
   thin_provisioning_savings_bytes : Field[Int64]
 }
 pub fn StorageMetrics::io_statistics(Self) -> Field[StorageIOStatistics] raise RedfishError
+pub fn StorageMetrics::state_change_count(Self) -> Field[Int64] raise RedfishError
 
 pub struct StoragePool {
   resource : Resource
@@ -3349,7 +3350,10 @@ pub struct StoragePoolMetrics {
   deduplication_savings_bytes : Field[Int64]
   thin_provisioning_savings_bytes : Field[Int64]
 }
+pub fn StoragePoolMetrics::consistency_check_error_count(Self) -> Field[Int64] raise RedfishError
 pub fn StoragePoolMetrics::io_statistics(Self) -> Field[StorageIOStatistics] raise RedfishError
+pub fn StoragePoolMetrics::rebuild_error_count(Self) -> Field[Int64] raise RedfishError
+pub fn StoragePoolMetrics::state_change_count(Self) -> Field[Int64] raise RedfishError
 
 pub struct StorageService {
   resource : Resource

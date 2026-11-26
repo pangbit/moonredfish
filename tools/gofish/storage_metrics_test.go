@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"slices"
@@ -71,5 +72,41 @@ func TestComputeStorageInlineMetrics(t *testing.T) {
 	if err != nil || next == nil || next.DeduplicationSavingsBytes == nil ||
 		*next.DeduplicationSavingsBytes != 100 || !slices.Equal(f.calls, []string{storage, metric}) {
 		t.Fatalf("unexpected next linked metrics: %+v %v %v", next, err, f.calls)
+	}
+}
+
+func TestSavedPoolAndSubsystemCounters(t *testing.T) {
+	large := "12345"
+	if strconv.IntSize == 64 {
+		large = "9007199254740995"
+	}
+	for _, tc := range []struct {
+		pool    string
+		storage string
+		want    [4]string
+	}{
+		{fmt.Sprintf(`{"ConsistencyCheckErrorCount":0,"RebuildErrorCount":%s,"StateChangeCount":4}`, large),
+			fmt.Sprintf(`{"StateChangeCount":%s}`, large), [4]string{"0", large, "4", large}},
+		{`{"ConsistencyCheckErrorCount":null,"RebuildErrorCount":0,"StateChangeCount":0}`, `{}`, [4]string{"", "0", "0", ""}},
+		{`{"CorrectableIOReadErrorCount":7}`, `{"StateChangeCount":0}`, [4]string{"", "", "", "0"}},
+		{`{}`, `{"StateChangeCount":null}`, [4]string{}},
+	} {
+		var pool schemas.StoragePoolMetrics
+		var storage schemas.StorageMetrics
+		if err := json.Unmarshal([]byte(tc.pool), &pool); err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal([]byte(tc.storage), &storage); err != nil {
+			t.Fatal(err)
+		}
+		var got [4]string
+		for i, count := range [...]*int{pool.ConsistencyCheckErrorCount, pool.RebuildErrorCount, pool.StateChangeCount, storage.StateChangeCount} {
+			if count != nil {
+				got[i] = strconv.Itoa(*count)
+			}
+		}
+		if got != tc.want {
+			t.Errorf("pool and subsystem counters: got %v, want %v", got, tc.want)
+		}
 	}
 }

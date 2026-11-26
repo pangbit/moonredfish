@@ -4,7 +4,7 @@ async test "storage subsystem metrics do not use subordinate or service reported
   let uri = storage + "/Telemetry/current"
   let reading = @json.parse(
     (
-      #|{"CompressionSavingsBytes":9007199254740993,"DeduplicationSavingsBytes":0,
+      #|{"StateChangeCount":9007199254740995,"CompressionSavingsBytes":9007199254740993,"DeduplicationSavingsBytes":0,
       #| "ThinProvisioningSavingsBytes":null,"IOStatistics":{"ReadIORequests":9007199254740992,
       #| "ReadIOKiBytes":128,"WriteIORequests":0,"ReadIORequestTime":"PT2S"}}
     ),
@@ -38,6 +38,7 @@ async test "storage subsystem metrics do not use subordinate or service reported
     fail("expected separately reported subsystem data")
   }
   assert_eq(metrics.resource.uri, uri)
+  assert_true(metrics.state_change_count() is Value(9007199254740995L))
   assert_eq(metrics.compression_savings_bytes.value(), Some(9007199254740993L))
   assert_eq(metrics.deduplication_savings_bytes.value(), Some(0L))
   assert_true(metrics.thin_provisioning_savings_bytes is Null)
@@ -90,7 +91,7 @@ async test "storage metrics preserve absent/null and consume supplied expanded d
 }
 
 ///|
-test "unsupported state counter remains raw and malformed I/O is checked independently" {
+test "subsystem state changes and nested I/O are decoded independently" {
   let uri = "/redfish/v1/Systems/node/Storage/array/Telemetry/current"
   let metrics = parse_resource(uri, {
     "DeduplicationSavingsBytes": 0,
@@ -101,10 +102,24 @@ test "unsupported state counter remains raw and malformed I/O is checked indepen
   assert_true(
     metrics.resource.json is { "StateChangeCount": Number(1.5, ..), .. },
   )
+  try metrics.state_change_count() catch {
+    InvalidResponse(_) => ()
+    error => raise error
+  } noraise {
+    _ => fail("expected a fractional state change count to be rejected")
+  }
   try metrics.io_statistics() catch {
     InvalidResponse(_) => ()
     error => raise error
   } noraise {
     _ => fail("expected malformed I/O to be independently rejected")
   }
+}
+
+///|
+test "subsystem state changes retain zero, null and omission" {
+  let path = "/redfish/v1/Storage/demo/Metrics"
+  assert_true(parse_resource(path, { "StateChangeCount": 0 }).storage_metrics().state_change_count() is Value(0L))
+  assert_true(parse_resource(path, { "StateChangeCount": null }).storage_metrics().state_change_count() is Null)
+  assert_true(parse_resource(path, { "CompressionSavingsBytes": 9 }).storage_metrics().state_change_count() is Missing)
 }

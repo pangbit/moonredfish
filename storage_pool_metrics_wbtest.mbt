@@ -5,6 +5,7 @@ async test "a selected pool reports exact lifetime I/O errors and independent cu
   let wire = @json.parse(
     (
       #|{"Id":"pool-live","CorrectableIOReadErrorCount":9007199254740993,
+      #| "ConsistencyCheckErrorCount":0,"RebuildErrorCount":9007199254740995,"StateChangeCount":4,
       #| "CorrectableIOWriteErrorCount":0,"UncorrectableIOReadErrorCount":null,
       #| "CompressionSavingsBytes":9007199254740992,"DeduplicationSavingsBytes":64,
       #| "ThinProvisioningSavingsBytes":0,"IOStatistics":{"ReadIOKiBytes":1024}}
@@ -38,6 +39,8 @@ async test "a selected pool reports exact lifetime I/O errors and independent cu
     fail("expected the metrics reported by the selected pool")
   }
   assert_eq(result.resource.uri, metrics)
+  assert_true(result.consistency_check_error_count() is Value(0L))
+  assert_true(result.rebuild_error_count() is Value(9007199254740995L) && result.state_change_count() is Value(4L))
   assert_eq(
     result.correctable_io_read_error_count.value(),
     Some(9007199254740993L),
@@ -116,4 +119,24 @@ test "pool Metrics reads only the selected integer measurements" {
       _ => fail("expected a malformed typed counter to fail")
     }
   }
+}
+
+///|
+test "pool counters retain independent values, null and omission" {
+  let path = "/redfish/v1/Storage/demo/StoragePools/A/Metrics"
+  let absent = parse_resource(path, { "CorrectableIOReadErrorCount": 7 }).storage_pool_metrics()
+  for field in [absent.consistency_check_error_count(), absent.rebuild_error_count(), absent.state_change_count()] {
+    assert_true(field is Missing)
+  }
+  let unset = parse_resource(path, {
+    "ConsistencyCheckErrorCount": null, "RebuildErrorCount": null, "StateChangeCount": null,
+  }).storage_pool_metrics()
+  for field in [unset.consistency_check_error_count(), unset.rebuild_error_count(), unset.state_change_count()] {
+    assert_true(field is Null)
+  }
+  let body =
+    #|{"ConsistencyCheckErrorCount":9223372036854775807,"RebuildErrorCount":0,"StateChangeCount":0}
+  let mixed = parse_resource(path, @json.parse(body, preserve_number_repr=true)).storage_pool_metrics()
+  assert_true(mixed.consistency_check_error_count() is Value(9223372036854775807L))
+  assert_true(mixed.rebuild_error_count() is Value(0L) && mixed.state_change_count() is Value(0L))
 }

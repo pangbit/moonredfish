@@ -1623,8 +1623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 8981,
-      "P": 2599
+      "U": 8977,
+      "P": 2603
     }
   },
   "files": [
@@ -12210,7 +12210,7 @@
       {"kind": "field", "name": "StorageMetrics.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 27, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageMetrics.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 29, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StorageMetrics.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 33, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StorageMetrics.StateChangeCount", "signature": "*int `json:\",omitempty\"`", "line": 36, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "StorageMetrics.StateChangeCount", "signature": "*int `json:\",omitempty\"`", "line": 36, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageMetrics::state_change_count", "evidence": "saved-pool-subsystem-counters"},
       {"kind": "field", "name": "StorageMetrics.ThinProvisioningSavingsBytes", "signature": "*int `json:\",omitempty\"`", "line": 39, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StorageMetrics.thin_provisioning_savings_bytes", "evidence": "readonly-143"}
     ]},
     {"path": "schemas/storagepool.go", "package": "schemas", "sha256": "9f4887b2024bb08454da688e3aede9c91d1ff0a7a8bd463e4256da3c7e8ae3fd", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/StoragePool.v1_9_2.json", "phase": "P3", "track": "Swordfish", "state": "P", "symbols": [
@@ -12300,7 +12300,7 @@
       {"kind": "function", "name": "ListReferencedStoragePoolMetricss", "signature": "func(c Client, link string) ([]*StoragePoolMetrics, error)", "line": 73, "state": "U", "acceptance": "A-API,A-CALL,A-ERROR"},
       {"kind": "type", "name": "StoragePoolMetrics", "signature": "struct", "line": 16, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePoolMetrics (selected counters and savings)", "evidence": "readonly-139"},
       {"kind": "field", "name": "StoragePoolMetrics.CompressionSavingsBytes", "signature": "*int `json:\",omitempty\"`", "line": 22, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePoolMetrics.compression_savings_bytes", "evidence": "readonly-139"},
-      {"kind": "field", "name": "StoragePoolMetrics.ConsistencyCheckErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 25, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "StoragePoolMetrics.ConsistencyCheckErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 25, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePoolMetrics::consistency_check_error_count", "evidence": "saved-pool-subsystem-counters"},
       {"kind": "field", "name": "StoragePoolMetrics.CorrectableIOReadErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 28, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePoolMetrics.correctable_io_read_error_count", "evidence": "readonly-139"},
       {"kind": "field", "name": "StoragePoolMetrics.CorrectableIOWriteErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 31, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePoolMetrics.correctable_io_write_error_count", "evidence": "readonly-139"},
       {"kind": "field", "name": "StoragePoolMetrics.DeduplicationSavingsBytes", "signature": "*int `json:\",omitempty\"`", "line": 36, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePoolMetrics.deduplication_savings_bytes", "evidence": "readonly-139"},
@@ -12309,8 +12309,8 @@
       {"kind": "field", "name": "StoragePoolMetrics.ODataContext", "signature": "string `json:\"@odata.context\"`", "line": 40, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StoragePoolMetrics.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 42, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "StoragePoolMetrics.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 46, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StoragePoolMetrics.RebuildErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 49, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "StoragePoolMetrics.StateChangeCount", "signature": "*int `json:\",omitempty\"`", "line": 52, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "StoragePoolMetrics.RebuildErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 49, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePoolMetrics::rebuild_error_count", "evidence": "saved-pool-subsystem-counters"},
+      {"kind": "field", "name": "StoragePoolMetrics.StateChangeCount", "signature": "*int `json:\",omitempty\"`", "line": 52, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePoolMetrics::state_change_count", "evidence": "saved-pool-subsystem-counters"},
       {"kind": "field", "name": "StoragePoolMetrics.ThinProvisioningSavingsBytes", "signature": "*int `json:\",omitempty\"`", "line": 57, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePoolMetrics.thin_provisioning_savings_bytes", "evidence": "readonly-139"},
       {"kind": "field", "name": "StoragePoolMetrics.UncorrectableIOReadErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 60, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePoolMetrics.uncorrectable_io_read_error_count", "evidence": "readonly-139"},
       {"kind": "field", "name": "StoragePoolMetrics.UncorrectableIOWriteErrorCount", "signature": "*int `json:\",omitempty\"`", "line": 63, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "StoragePoolMetrics.uncorrectable_io_write_error_count", "evidence": "readonly-139"}
