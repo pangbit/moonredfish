@@ -119,6 +119,51 @@ func TestStorageGroupUndeclaredVolumes(t *testing.T) {
 	}
 }
 
+func TestStorageServiceConnectionRecords(t *testing.T) {
+	const owner = "/redfish/v1/StorageServices/site"
+	const catalog = owner + "/RecordedPaths"
+	const groups = owner + "/PortSets/"
+	const missing = catalog + "/unavailable"
+	saved := readStorageGroupArchive(t)
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
+	for uri, body := range saved {
+		f.routes[uri] = driveVolumeReply(http.StatusOK, string(body))
+	}
+	f.routes[missing] = driveVolumeReply(http.StatusNotFound, "{}")
+	service, err := schemas.GetStorageService(f, owner)
+	if err != nil {
+		t.Fatal(err)
+	}
+	records, err := service.Connections()
+	var partial *schemas.CollectionError
+	if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[missing]) != http.StatusNotFound {
+		t.Fatalf("expected one 404 at %s, got %v", missing, err)
+	}
+	if len(records) != 2 || records[0].ID != "C7" || records[0].Name != "Ledger path" || records[0].ConnectionType != schemas.StorageConnectionType || records[1].ID != "C2" {
+		t.Fatal("expected saved connections C7 and C2 in order")
+	}
+	// Decode group declarations from the same saved bytes without resolving them.
+	var refs struct {
+		Links struct {
+			InitiatorEndpointGroups schemas.Links
+			TargetEndpointGroups    schemas.Links
+		}
+	}
+	if err := json.Unmarshal(saved[catalog+"/C7"], &refs); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(refs.Links.InitiatorEndpointGroups.ToStrings(), []string{groups + "G3", groups + "G1"}) ||
+		!slices.Equal(refs.Links.TargetEndpointGroups.ToStrings(), []string{groups + "G7"}) {
+		t.Fatal("unexpected connection group declarations")
+	}
+	want := []string{owner, catalog, catalog + "?page=2", catalog + "/C7", missing, catalog + "/C2"}
+	slices.Sort(want)
+	slices.Sort(f.calls)
+	if !slices.Equal(f.calls, want) {
+		t.Fatalf("saved record GETs %v, want %v", f.calls, want)
+	}
+}
+
 func TestStorageServiceGroupCollections(t *testing.T) {
 	const owner = "/redfish/v1/StorageServices/site"
 	const catalog = owner + "/Checkpoints"

@@ -42,7 +42,7 @@ pub async fn Client::list_storage_services(
 }
 
 ///|
-async fn[T] StorageService::read_group_collection(
+async fn[T] StorageService::read_declared_collection(
   self : StorageService,
   client : Client,
   key : String,
@@ -77,7 +77,7 @@ pub async fn StorageService::endpoint_groups(
   self : StorageService,
   client : Client,
 ) -> TypedCollection[EndpointGroup] {
-  self.read_group_collection(client, "EndpointGroups", Resource::endpoint_group)
+  self.read_declared_collection(client, "EndpointGroups", Resource::endpoint_group)
 }
 
 ///|
@@ -86,7 +86,7 @@ pub async fn StorageService::consistency_groups(
   self : StorageService,
   client : Client,
 ) -> TypedCollection[ConsistencyGroup] {
-  self.read_group_collection(
+  self.read_declared_collection(
     client,
     "ConsistencyGroups",
     Resource::consistency_group,
@@ -99,7 +99,7 @@ pub async fn StorageService::storage_groups(
   self : StorageService,
   client : Client,
 ) -> TypedCollection[StorageGroup] {
-  self.read_group_collection(client, "StorageGroups", Resource::storage_group)
+  self.read_declared_collection(client, "StorageGroups", Resource::storage_group)
 }
 
 ///|

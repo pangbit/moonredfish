@@ -1433,6 +1433,17 @@ failed members by URI. It stops at the group summary.
 `EndpointGroups` 时不会拼接旧的客户端组与服务器组，也不会访问成员端点或连接。
 [角色与分页对照](gofish/PUBLIC-EVIDENCE.md#storage-service-endpoint-groups)
 
+With a saved inventory, `service.connections(client)` follows the service's
+`Connections` collection and returns each record's `uri`, `id`, `name` and
+`connection_type`. Inspect `initiator_endpoint_group_uris` and
+`target_endpoint_group_uris` independently. Both keep the reported order,
+including references whose group was never captured. Check `failures` for
+unreadable records alongside the readable `items`.
+
+用 `Client::from_inventory` 盘点保存的连接记录时，发起方、目标方组引用各自保留缺失、
+null 和空数组的区别。读取止于记录本身，引用不触发组查询或网络连接。
+[保存清单与固定版本对照](gofish/PUBLIC-EVIDENCE.md#saved-storage-service-connections)
+
 For a selected Swordfish storage service, `service.metrics(client)`
 reads the service's own declared current savings and optional I/O totals.
 It does not add or substitute subordinate compute storage, pool or volume

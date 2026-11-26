@@ -100,10 +100,33 @@
     },
     "/redfish/v1/StorageServices/site": {
       "Id": "site",
+      "Connections": { "@odata.id": "/redfish/v1/StorageServices/site/RecordedPaths" },
       "EndpointGroups": { "@odata.id": "/redfish/v1/StorageServices/site/PortSets" },
       "ConsistencyGroups": { "@odata.id": "/redfish/v1/StorageServices/site/Checkpoints" },
       "StorageGroups": { "@odata.id": "/redfish/v1/Storage/array/AccessSets" },
       "DefaultClassOfService": { "@odata.id": "/redfish/v1/StorageServices/site/ClassesOfService/standard" }
+    },
+    "/redfish/v1/StorageServices/site/RecordedPaths": {
+      "Members": [{ "@odata.id": "/redfish/v1/StorageServices/site/RecordedPaths/C7" }, { "@odata.id": "/redfish/v1/StorageServices/site/RecordedPaths/unavailable" }],
+      "Members@odata.nextLink": "/redfish/v1/StorageServices/site/RecordedPaths?page=2"
+    },
+    "/redfish/v1/StorageServices/site/RecordedPaths?page=2": { "Members": [{ "@odata.id": "/redfish/v1/StorageServices/site/RecordedPaths/C2" }] },
+    "/redfish/v1/StorageServices/site/RecordedPaths/C7": {
+      "Id": "C7",
+      "Name": "Ledger path",
+      "ConnectionType": "Storage",
+      "Links": {
+        "InitiatorEndpointGroups": [{ "@odata.id": "/redfish/v1/StorageServices/site/PortSets/G3" }, { "@odata.id": "/redfish/v1/StorageServices/site/PortSets/G1" }],
+        "TargetEndpointGroups": [{ "@odata.id": "/redfish/v1/StorageServices/site/PortSets/G7" }],
+        "InitiatorEndpoints": [{ "@odata.id": "/redfish/v1/StorageServices/site/Endpoints/E3" }],
+        "TargetEndpoints": [{ "@odata.id": "/redfish/v1/StorageServices/site/Endpoints/E7" }]
+      }
+    },
+    "/redfish/v1/StorageServices/site/RecordedPaths/C2": {
+      "Id": "C2",
+      "Name": "Archive path",
+      "ConnectionType": "Storage",
+      "Links": { "InitiatorEndpointGroups": [], "TargetEndpointGroups": null }
     },
     "/redfish/v1/StorageServices/site/PortSets": {
       "Members": [

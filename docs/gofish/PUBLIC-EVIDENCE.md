@@ -3756,6 +3756,23 @@ moon test storage_service_inventory_wbtest.mbt --frozen --target native --deny-w
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageService(GroupCollections|UndeclaredGroups)$' .
 ```
 
+## Saved storage service connections
+
+The service in the [saved inventory](../../tools/fixtures/storage-group-mappings.json)
+advertises `RecordedPaths` as its `Connections` collection. GoFish v0.27.0 and
+MoonRedfish retain C7 and C2 across two pages and report one 404 for the middle
+member. C7 has type `Storage`. Its initiator group references end in G3 and G1
+in that order, and its target group reference ends in G7. G3 has no saved
+group record. The Go comparison decodes these declarations with `schemas.Links`
+from the same saved member JSON. The request traces contain only the service,
+two collection pages and three record URIs. C2's empty initiator list and
+explicitly null target list remain distinct in MoonRedfish.
+
+```sh
+moon test storage_service_connections_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageServiceConnectionRecords$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit
