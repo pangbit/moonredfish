@@ -43,4 +43,5 @@ jobs:
       - name: Test packaged inventory and drive comparisons from separate modules
         run: |
           python3 tools/test_packaged_inventory.py
+          python3 -B .github/tests/test_packaged_embedded_controllers.py
           python3 tools/test_packaged_inventory.py --drive-diff
