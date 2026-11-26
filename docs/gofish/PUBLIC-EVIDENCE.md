@@ -644,6 +644,17 @@ moon test version_inventory_wbtest.mbt --frozen --target native --deny-warn
 (cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestFirmwareRelatedItems$' .)
 ```
 
+## Reported power supply input
+
+Both [Power v1.7.3](https://redfish.dmtf.org/schemas/v1/Power.v1_7_3.json) and [PowerSupply v1.6.0](https://redfish.dmtf.org/schemas/v1/PowerSupply.v1_6_0.json) declare `PowerSupplyType`. The embedded supply's `LineInputVoltageType` describes a supported category. Its `LineInputVoltage` is the reported operating or configured value in volts. The standalone supply's `InputNominalVoltageType` describes the detected nominal category. The archive reader keeps those wire properties separate.
+
+In the [synthetic archive](../../tools/fixtures/power-cooling-locations.json), legacy member 1 reports AC, ACMidLine and 0 V. Member 2 reports an explicit null supply type, FutureLineClass and 231.5 V. The standalone supply also named 2 reports ACorDC and AC200To240V. The GoFish v0.27.0 test reads the selected Power and PowerSupply records. GoFish decodes the null string as empty. MoonRedfish distinguishes omitted, null and reported text.
+
+```sh
+moon test power_supply_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestReportedPowerSupplyInputs$' .
+```
+
 ## Modern chassis power supply inventory
 
 The chassis advertises a power subsystem with a paginated supply collection.

@@ -29,7 +29,9 @@ pub fn Resource::thermal(self : Resource) -> Thermal raise RedfishError {
 pub fn Resource::power(self : Resource) -> Power raise RedfishError {
   {
     resource: self,
-    power_supplies: read_array(self.json, "PowerSupplies", parse_powersupply),
+    power_supplies: read_array(self.json, "PowerSupplies", value => {
+      parse_powersupply(value, None)
+    }),
     power_control: read_array(self.json, "PowerControl", parse_powercontrol),
   }
 }
@@ -109,8 +111,7 @@ pub fn Resource::power_supply_redundancy(
 pub fn Resource::power_supply(
   self : Resource,
 ) -> PowerSupply raise RedfishError {
-  let supply = parse_powersupply(self.json)
-  { ..supply, resource: Some(self), }
+  parse_powersupply(self.json, Some(self))
 }
 
 ///|

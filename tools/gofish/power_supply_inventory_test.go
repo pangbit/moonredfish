@@ -11,6 +11,36 @@ import (
 	"github.com/stmcginnis/gofish/schemas"
 )
 
+func TestReportedPowerSupplyInputs(t *testing.T) {
+	const powerURI = "/redfish/v1/Chassis/rack/Power"
+	const supplyURI = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	power, err := schemas.GetPower(f, powerURI)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(power.PowerSupplies) != 2 {
+		t.Fatalf("expected two embedded supplies, got %d", len(power.PowerSupplies))
+	}
+	a, b := power.PowerSupplies[0], power.PowerSupplies[1]
+	if a.MemberID != "1" || a.PowerSupplyType != "AC" || a.LineInputVoltageType != "ACMidLine" ||
+		a.LineInputVoltage == nil || *a.LineInputVoltage != 0 ||
+		b.MemberID != "2" || b.PowerSupplyType != "" || b.LineInputVoltageType != "FutureLineClass" ||
+		b.LineInputVoltage == nil || *b.LineInputVoltage != 231.5 {
+		t.Fatal("unexpected embedded supply input")
+	}
+	supply, err := schemas.GetPowerSupplyUnit(f, supplyURI)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if supply.PowerSupplyType != "ACorDC" || supply.InputNominalVoltageType != "AC200To240V" {
+		t.Fatal("unexpected standalone supply input")
+	}
+	if !slices.Equal(f.calls, []string{powerURI, supplyURI}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestChassisPowerSupplyInventory(t *testing.T) {
 	const chassis = "/redfish/v1/Chassis/rack"
 	const subsystem = chassis + "/PowerSubsystem"

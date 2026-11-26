@@ -107,6 +107,34 @@ fn connector_reading_text(
 }
 
 ///|
+async fn offline_power_input(path : String, form : String, uri : String) -> Unit {
+  let archive = @snapshot_archive.load(path, "power supply input")
+  let client = @moonredfish.Client::from_inventory(archive.replay_resources())
+  match form {
+    "legacy" =>
+      match client.get(uri).power().power_supplies {
+        Missing => println("legacy supplies=missing")
+        Null => println("legacy supplies=null")
+        Value(supplies) => {
+          println("legacy supplies=\{supplies.length()}")
+          for supply in supplies {
+            println(
+              "  member=\{quoted_field_text(supply.member_id)} | supply type=\{quoted_field_text(supply.power_supply_type)} | supported line voltage category=\{quoted_field_text(supply.line_input_voltage_type)} | reported line input (V)=\{field_text(supply.line_input_voltage)}",
+            )
+          }
+        }
+      }
+    "modern" => {
+      let supply = client.get(uri).power_supply()
+      println(
+        "modern supply=\{quoted_field_text(supply.id)} | supply type=\{quoted_field_text(supply.power_supply_type)} | detected nominal input category=\{quoted_field_text(supply.input_nominal_voltage_type)}",
+      )
+    }
+    _ => fail("expected legacy or modern for the saved power supply input")
+  }
+}
+
+///|
 async fn offline_cooling_unit_asset(path : String, uri : String) -> Unit {
   let archive = @snapshot_archive.load(path, "cooling unit asset")
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())
@@ -396,6 +424,13 @@ async fn inventory(client : @moonredfish.Client) -> Unit {
 ///|
 async fn main {
   let args = @env.args()
+  if args.length() >= 2 && args[1] == "--power-input-archive" {
+    guard args is [_, _, path, form, uri] else {
+      fail("usage: hardware --power-input-archive ARCHIVE legacy|modern URI")
+    }
+    offline_power_input(path, form, uri)
+    return
+  }
   if args.length() >= 2 && args[1] == "--cooling-unit-asset-archive" {
     guard args is [_, _, path, unit_uri] else {
       fail("usage: hardware --cooling-unit-asset-archive ARCHIVE UNIT_URI")
@@ -450,7 +485,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--power-input-archive ARCHIVE legacy|modern URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")

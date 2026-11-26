@@ -114,6 +114,36 @@ async test "modern power inventory retains rated watts and health around a pagin
 }
 
 ///|
+test "power supply input descriptions preserve their resource form and reported voltage" {
+  let power = parse_resource("/redfish/v1/Chassis/rack/Power", {
+    "PowerSupplies": [
+      { "PowerSupplyType": "FutureSupply", "LineInputVoltage": 0 },
+      { "PowerSupplyType": null, "LineInputVoltageType": "FutureLine" },
+      { "LineInputVoltageType": null, "LineInputVoltage": 231.5 },
+    ],
+  }).power()
+  guard power.power_supplies is Value([first, second, third]) else {
+    fail("expected three embedded supplies")
+  }
+  assert_true(first.power_supply_type is Value("FutureSupply"))
+  assert_true(first.line_input_voltage_type is Missing && first.line_input_voltage is Value(0.0))
+  assert_true(second.power_supply_type is Null && second.line_input_voltage_type is Value("FutureLine"))
+  assert_true(second.line_input_voltage is Missing && second.input_nominal_voltage_type is Missing)
+  assert_true(third.power_supply_type is Missing && third.line_input_voltage_type is Null)
+  assert_true(third.line_input_voltage is Value(231.5))
+
+  let uri = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2"
+  let supply = parse_resource(uri, {
+    "PowerSupplyType": "DC", "InputNominalVoltageType": "FutureNominal",
+  }).power_supply()
+  assert_true(supply.power_supply_type is Value("DC"))
+  assert_true(supply.input_nominal_voltage_type is Value("FutureNominal"))
+  assert_true(supply.line_input_voltage_type is Missing && supply.line_input_voltage is Missing)
+  let absent = parse_resource(uri, { "InputNominalVoltageType": null }).power_supply()
+  assert_true(absent.input_nominal_voltage_type is Null && absent.power_supply_type is Missing)
+}
+
+///|
 test "power supply redundancy distinguishes unreported and empty groups and member links" {
   let power = "/redfish/v1/Chassis/rack/PowerSubsystem"
   assert_true(parse_resource(power, {}).power_supply_redundancy() is Missing)

@@ -2240,6 +2240,12 @@ moon run examples/hardware --frozen --target native -- --coolant-archive \
   /redfish/v1/ThermalEquipment/CoolingLoops/L1 /redfish/v1/ThermalEquipment/CDUs/U1 \
   /redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/B
 
+# Read embedded supplies on a saved Power resource, or one standalone supply
+moon run examples/hardware --frozen --target native -- --power-input-archive \
+  tools/fixtures/power-cooling-locations.json legacy /redfish/v1/Chassis/rack/Power
+moon run examples/hardware --frozen --target native -- --power-input-archive \
+  tools/fixtures/power-cooling-locations.json modern /redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2
+
 # Show the selected saved cooling unit's asset tag and service location
 moon run examples/hardware --frozen --target native -- --cooling-unit-asset-archive \
   tools/fixtures/power-cooling-locations.json /redfish/v1/ThermalEquipment/CDUs/U1
@@ -2258,6 +2264,8 @@ After `client.thermal_subsystem(chassis)` returns a resource, call `resource.the
 The archive example also prints `fans_full_speed_override_enable()` as the subsystem's reported configuration. The labels `true` and `false` mean the saved override was enabled and disabled, respectively. Omitted and explicit null values keep their own labels. Actual speed and health have separate readings. [Override comparison](gofish/PUBLIC-EVIDENCE.md#reported-fan-full-speed-override)
 
 `CoolingLoop::coolant()`, `CoolingUnit::coolant()` and `CoolantConnector::coolant()` each return `Field[Coolant]` from the selected record. Omit the final connector URI for the original two-record output. The example reads only the archive keys supplied on the command line. The archive example prints the reported fluid type, additive name and percentage by volume, and separate used and rated service hours for each owner. It also prints density in kg/m³, specific heat capacity in kJ/(kg·K), and the reported service date with its original spelling and UTC offset. [Reported coolant comparison](gofish/PUBLIC-EVIDENCE.md#reported-loop-and-unit-coolant)
+
+The power input example reads only the specified archive entry. Both forms report `power_supply_type`. Embedded members report their supported `line_input_voltage_type` and numeric `line_input_voltage` in volts. Standalone supplies report their detected `input_nominal_voltage_type`. [Fixed schema and fixture comparison](gofish/PUBLIC-EVIDENCE.md#reported-power-supply-input)
 
 The `--cooling-unit-asset-archive` mode reads the selected unit's `asset_tag` and `location()`. It displays `Location.PartLocation.ServiceLabel` and `Location.PartLocationContext` independently when the unit reports a location object. An omitted or null location keeps its own output state. [Cooling unit comparison](gofish/PUBLIC-EVIDENCE.md#thermal-equipment-cooling-unit-categories)
 

@@ -153,6 +153,9 @@ pub struct PowerSupply {
   model : Field[String]
   serial_number : Field[String]
   part_number : Field[String]
+  power_supply_type : Field[String]
+  line_input_voltage_type : Field[String]
+  input_nominal_voltage_type : Field[String]
   line_input_voltage : Field[Double]
   power_capacity_watts : Field[Double]
   last_power_output_watts : Field[Double]
@@ -366,11 +369,18 @@ fn parse_fan(
 }
 
 ///|
-fn parse_powersupply(value : Json) -> PowerSupply raise RedfishError {
+fn parse_powersupply(
+  value : Json,
+  resource : Resource?,
+) -> PowerSupply raise RedfishError {
   require_object(value)
+  let (supported_line, detected_nominal) = match resource {
+    None => (read_field(value, "LineInputVoltageType", string_value), Missing)
+    Some(_) => (Missing, read_field(value, "InputNominalVoltageType", string_value))
+  }
   {
     json: value,
-    resource: None,
+    resource,
     uri: read_field(value, "@odata.id", string_value),
     id: read_field(value, "Id", string_value),
     member_id: read_field(value, "MemberId", string_value),
@@ -379,6 +389,9 @@ fn parse_powersupply(value : Json) -> PowerSupply raise RedfishError {
     model: read_field(value, "Model", string_value),
     serial_number: read_field(value, "SerialNumber", string_value),
     part_number: read_field(value, "PartNumber", string_value),
+    power_supply_type: read_field(value, "PowerSupplyType", string_value),
+    line_input_voltage_type: supported_line,
+    input_nominal_voltage_type: detected_nominal,
     line_input_voltage: read_field(value, "LineInputVoltage", number_value),
     power_capacity_watts: read_field(value, "PowerCapacityWatts", number_value),
     last_power_output_watts: read_field(
