@@ -80,6 +80,14 @@ pub struct ChassisRackMount {
 }
 
 ///|
+/// Thermal characteristics declared on the selected chassis.
+pub struct ChassisThermalProfile {
+  environmental_class : Field[String]
+  thermal_direction : Field[String]
+  thermal_managed_by_parent : Field[Bool]
+}
+
+///|
 /// Common Manager inventory fields, including BMC firmware when reported.
 pub struct ManagerInfo {
   resource : Resource
@@ -459,6 +467,17 @@ pub fn ChassisInfo::rack_mount(self : ChassisInfo) -> ChassisRackMount raise Red
     depth_mm: read_field(json, "RackMountDepthMm", number_value),
     width_type: read_field(json, "RackMountWidth", string_value),
     rack_units: read_field(json, "RackUnits", string_value),
+  }
+}
+
+///|
+/// Reads the saved ASHRAE class, thermal path direction and parent-management flag.
+pub fn ChassisInfo::thermal_profile(self : ChassisInfo) -> ChassisThermalProfile raise RedfishError {
+  let json = self.resource.json
+  {
+    environmental_class: read_field(json, "EnvironmentalClass", string_value),
+    thermal_direction: read_field(json, "ThermalDirection", string_value),
+    thermal_managed_by_parent: read_field(json, "ThermalManagedByParent", bool_value),
   }
 }
 

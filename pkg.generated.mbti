@@ -715,12 +715,19 @@ pub async fn ChassisInfo::power_supplies(Self, Client) -> TypedCollection[PowerS
 pub fn ChassisInfo::power_supply_uris(Self) -> Field[Array[String]] raise RedfishError
 pub fn ChassisInfo::rack_mount(Self) -> ChassisRackMount raise RedfishError
 pub async fn ChassisInfo::sensors(Self, Client) -> TypedCollection[Sensor]
+pub fn ChassisInfo::thermal_profile(Self) -> ChassisThermalProfile raise RedfishError
 
 pub struct ChassisRackMount {
   capacity_units : Field[Double]
   depth_mm : Field[Double]
   width_type : Field[String]
   rack_units : Field[String]
+}
+
+pub struct ChassisThermalProfile {
+  environmental_class : Field[String]
+  thermal_direction : Field[String]
+  thermal_managed_by_parent : Field[Bool]
 }
 
 pub struct Circuit {

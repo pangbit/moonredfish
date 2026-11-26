@@ -41,3 +41,36 @@ async fn print_chassis_environment(client : Client) -> Unit {
 async test "show the environmental sensors reported by an advertised chassis" {
   print_chassis_environment(chassis_sensor_fixture([], exhaust_missing=true))
 }
+
+///|
+test "chassis thermal characteristics keep each saved field independent" {
+  let uri = "/redfish/v1/Chassis/sled-demo"
+  let saved = parse_resource(uri, {
+    "EnvironmentalClass": "A3", "ThermalDirection": "FrontToBack",
+    "ThermalManagedByParent": false,
+    "Links": { "ContainedBy": { "@odata.id": "/redfish/v1/Chassis/rack" } },
+  }).chassis_info().thermal_profile()
+  assert_true(saved.environmental_class is Value("A3"))
+  assert_true(saved.thermal_direction is Value("FrontToBack"))
+  assert_true(saved.thermal_managed_by_parent is Value(false))
+
+  let unknown = parse_resource(uri, {
+    "EnvironmentalClass": "FutureClass", "ThermalDirection": "FuturePath",
+    "ThermalManagedByParent": true,
+  }).chassis_info().thermal_profile()
+  assert_true(unknown.environmental_class is Value("FutureClass"))
+  assert_true(unknown.thermal_direction is Value("FuturePath"))
+  assert_true(unknown.thermal_managed_by_parent is Value(true))
+
+  let absent = parse_resource(uri, {
+    "Status": { "Health": "OK" },
+    "Links": { "ContainedBy": { "@odata.id": "/redfish/v1/Chassis/rack" } },
+  }).chassis_info().thermal_profile()
+  assert_true(absent.environmental_class is Missing && absent.thermal_direction is Missing)
+  assert_true(absent.thermal_managed_by_parent is Missing)
+  let partial = parse_resource(uri, {
+    "EnvironmentalClass": null, "ThermalManagedByParent": null,
+  }).chassis_info().thermal_profile()
+  assert_true(partial.environmental_class is Null && partial.thermal_direction is Missing)
+  assert_true(partial.thermal_managed_by_parent is Null)
+}

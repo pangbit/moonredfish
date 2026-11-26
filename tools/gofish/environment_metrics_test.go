@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"slices"
@@ -96,6 +97,26 @@ func TestSavedEnvironmentPowerLimit(t *testing.T) {
 		limit.Reading == nil || *limit.Reading != 805 ||
 		limit.DefaultSetPoint == nil || *limit.DefaultSetPoint != 600 {
 		t.Fatal("environment power values differ from the saved fixture")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
+func TestSavedChassisThermalProfile(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/sled-demo"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	chassis, err := schemas.GetChassis(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if chassis.EnvironmentalClass != schemas.A3EnvironmentalClass ||
+		chassis.ThermalDirection != schemas.FrontToBackThermalDirection || chassis.ThermalManagedByParent {
+		t.Fatal("thermal characteristics differ from the saved chassis")
+	}
+	var saved struct{ ThermalManagedByParent *bool }
+	if err := json.Unmarshal(chassis.RawData, &saved); err != nil || saved.ThermalManagedByParent == nil || *saved.ThermalManagedByParent {
+		t.Fatal("fixture must explicitly report false for parent thermal management")
 	}
 	if !slices.Equal(f.calls, []string{uri}) {
 		t.Fatalf("unexpected reads: %v", f.calls)

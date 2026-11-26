@@ -76,10 +76,22 @@ async fn offline_fan(path : String, uri : String) -> Unit {
 }
 
 ///|
-async fn offline_thermal_subsystem(path : String, chassis_uri : String) -> Unit {
+async fn offline_chassis_thermal(
+  path : String,
+  chassis_uri : String,
+  chassis_only~ : Bool = false,
+) -> Unit {
   let archive = @snapshot_archive.load(path, "thermal subsystem")
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())
-  match client.thermal_subsystem(client.get(chassis_uri)) {
+  let chassis = client.get(chassis_uri)
+  if chassis_only {
+    let profile = chassis.chassis_info().thermal_profile()
+    println("ASHRAE environmental class=\{quoted_field_text(profile.environmental_class)}")
+    println("thermal path direction=\{quoted_field_text(profile.thermal_direction)}")
+    println("thermal management by parent=\{field_text(profile.thermal_managed_by_parent)}")
+    return
+  }
+  match client.thermal_subsystem(chassis) {
     Missing => println("thermal subsystem: missing")
     Null => println("thermal subsystem: null")
     Value(raw) => {
@@ -1135,10 +1147,12 @@ async fn main {
     return
   }
   if args.length() >= 2 && args[1] == "--thermal-archive" {
-    guard args is [_, _, path, chassis_uri] else {
-      fail("usage: hardware --thermal-archive ARCHIVE CHASSIS_URI")
+    match args {
+      [_, _, path, uri] => offline_chassis_thermal(path, uri)
+      [_, _, path, uri, "--chassis-only"] =>
+        offline_chassis_thermal(path, uri, chassis_only=true)
+      _ => fail("usage: hardware --thermal-archive ARCHIVE CHASSIS_URI [--chassis-only]")
     }
-    offline_thermal_subsystem(path, chassis_uri)
     return
   }
   if args.length() == 1 {
@@ -1163,7 +1177,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-identity-demo | --sensor-reading-archive ARCHIVE SENSOR_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --fan-identity-demo | --fan-properties-demo | --pump-asset-demo | --leak-detector-asset-demo | --chassis-dimensions-archive ARCHIVE CHASSIS_URI | --fan-archive ARCHIVE FAN_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-identity-demo | --sensor-reading-archive ARCHIVE SENSOR_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --fan-identity-demo | --fan-properties-demo | --pump-asset-demo | --leak-detector-asset-demo | --chassis-dimensions-archive ARCHIVE CHASSIS_URI | --fan-archive ARCHIVE FAN_URI | --thermal-archive ARCHIVE CHASSIS_URI [--chassis-only] | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")

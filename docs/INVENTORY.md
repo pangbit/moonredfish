@@ -2439,6 +2439,10 @@ moon run examples/hardware --target native
 moon run examples/hardware --frozen --target native -- --thermal-archive \
   tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/rack
 
+# Read this chassis's reported ASHRAE class, thermal path and parent-management flag
+moon run examples/hardware --frozen --target native -- --thermal-archive \
+  tools/fixtures/power-cooling-locations.json /redfish/v1/Chassis/sled-demo --chassis-only
+
 # Read the specified loop, unit and optional connector from one saved archive
 moon run examples/hardware --frozen --target native -- --coolant-archive \
   tools/fixtures/power-cooling-locations.json \
@@ -2475,6 +2479,8 @@ moon run examples/hardware --frozen --target native -- --connector-identity-arch
 # Only for an authorized target / 仅限已授权目标
 moon run examples/hardware --target native -- https://authorized-bmc.example.invalid
 ```
+
+`ChassisInfo::thermal_profile()` reads three fields on the selected chassis. The saved sled reports ASHRAE class `A3`, thermal direction `FrontToBack` and `false` for `ThermalManagedByParent`. The `--chassis-only` option displays those declarations directly from the archive. Unknown names, explicit nulls and omitted fields remain distinguishable.
 
 After `client.thermal_subsystem(chassis)` returns a resource, call `resource.thermal_subsystem()` on its saved body. The view exposes `status` and ordered `coolant_connector_redundancy` groups. Each group has its own status and declared member URIs. The archive example reports the number of declared members even when their bodies were never captured. [Fixed reference and fixture](gofish/PUBLIC-EVIDENCE.md#thermal-subsystem-health-and-coolant-connector-groups)
 
