@@ -27,6 +27,22 @@ func TestReportedConnectorCoolant(t *testing.T) {
 	}
 }
 
+func TestReportedConnectorIdentity(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/B"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	b, err := schemas.GetCoolantConnector(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b.Manufacturer != "Example Thermal" || b.Model != "CX-02" || b.PartNumber != "00042" ||
+		b.SparePartNumber != "00910" || b.SerialNumber != "00000087" {
+		t.Fatal("connector identity differs from the saved fixture")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestReportedConnectorReadingsAndRatings(t *testing.T) {
 	const uri = "/redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/B"
 	f := savedComputeFixture(t, "power-cooling-locations")

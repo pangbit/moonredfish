@@ -116,6 +116,8 @@
     },
     "/redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/B": {
       "Id": "B", "Status": { "Health": "OK" },
+      "Manufacturer": "Example Thermal", "Model": "CX-02",
+      "PartNumber": "00042", "SparePartNumber": "00910", "SerialNumber": "00000087",
       "Coolant": { "CoolantType": "Dielectric", "ServiceHours": 2.5, "DensityKgPerCubicMeter": null },
       "FlowLitersPerMinute": { "Reading": 8.25 },
       "RatedFlowLitersPerMinute": 16.5,

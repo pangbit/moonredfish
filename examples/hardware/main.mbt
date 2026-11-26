@@ -1,5 +1,5 @@
 ///|
-/// Keep missing/null distinct in output. Never print hardware identifiers or raw JSON.
+/// Count entries, preserving missing and null without printing identifiers or raw JSON.
 fn[T] count(field : @moonredfish.Field[Array[T]]) -> String {
   match field {
     Missing => "missing"
@@ -58,7 +58,7 @@ async fn offline_thermal_subsystem(path : String, chassis_uri : String) -> Unit 
 }
 
 ///|
-fn coolant_string(field : @moonredfish.Field[String]) -> String {
+fn quoted_field_text(field : @moonredfish.Field[String]) -> String {
   match field {
     Missing => "missing"
     Null => "null"
@@ -75,9 +75,9 @@ fn print_coolant(
     Missing => println("\{owner} coolant: missing")
     Null => println("\{owner} coolant: null")
     Value(c) => {
-      println("\{owner} coolant: type=\{coolant_string(c.coolant_type)}")
+      println("\{owner} coolant: type=\{quoted_field_text(c.coolant_type)}")
       println(
-        "  additive name=\{coolant_string(c.additive_name)} | additive percent by volume=\{field_text(c.additive_percent)}",
+        "  additive name=\{quoted_field_text(c.additive_name)} | additive percent by volume=\{field_text(c.additive_percent)}",
       )
       println(
         "  service hours=\{field_text(c.service_hours)} | rated service hours=\{field_text(c.rated_service_hours)}",
@@ -85,7 +85,7 @@ fn print_coolant(
       println(
         "  density (kg/m³)=\{field_text(c.density_kg_per_cubic_meter)} | specific heat (kJ/(kg·K))=\{field_text(c.specific_heat_kj_per_kg_k)}",
       )
-      println("  serviced date=\{coolant_string(c.serviced_date)}")
+      println("  serviced date=\{quoted_field_text(c.serviced_date)}")
     }
   }
 }
@@ -104,6 +104,19 @@ fn connector_reading_text(
         Value(value) => value.to_string()
       }
   }
+}
+
+///|
+async fn offline_connector_identity(path : String, uri : String) -> Unit {
+  let archive = @snapshot_archive.load(path, "connector identity")
+  let client = @moonredfish.Client::from_inventory(archive.replay_resources())
+  let connector = client.get_coolant_connector(uri)
+  println("connector identity: \{connector.resource.uri}")
+  println("  manufacturer=\{quoted_field_text(connector.manufacturer)}")
+  println("  model=\{quoted_field_text(connector.model)}")
+  println("  part number=\{quoted_field_text(connector.part_number)}")
+  println("  spare part number=\{quoted_field_text(connector.spare_part_number)}")
+  println("  serial number=\{quoted_field_text(connector.serial_number)}")
 }
 
 ///|
@@ -367,6 +380,13 @@ async fn inventory(client : @moonredfish.Client) -> Unit {
 ///|
 async fn main {
   let args = @env.args()
+  if args.length() >= 2 && args[1] == "--connector-identity-archive" {
+    guard args is [_, _, path, connector_uri] else {
+      fail("usage: hardware --connector-identity-archive ARCHIVE CONNECTOR_URI")
+    }
+    offline_connector_identity(path, connector_uri)
+    return
+  }
   if args.length() >= 2 && args[1] == "--coolant-archive" {
     match args {
       [_, _, path, loop_uri, unit_uri] =>
@@ -407,7 +427,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--connector-identity-archive ARCHIVE CONNECTOR_URI | --thermal-archive ARCHIVE CHASSIS_URI | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")

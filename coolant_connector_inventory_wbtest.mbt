@@ -145,6 +145,33 @@ async test "connector discovery retains absent, null and advertised empty collec
 }
 
 ///|
+test "connector identity preserves separate text fields on the selected resource" {
+  let path = "/redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/B"
+  let original = parse_resource(path, {
+    "Manufacturer": "Example Thermal",
+    "Model": "CX-02",
+    "PartNumber": "00042",
+    "SparePartNumber": "00910",
+    "SerialNumber": "00000087",
+  }).coolant_connector()
+  assert_eq(original.manufacturer.value(), Some("Example Thermal"))
+  assert_eq(original.model.value(), Some("CX-02"))
+  assert_eq(original.part_number.value(), Some("00042"))
+  assert_eq(original.spare_part_number.value(), Some("00910"))
+  assert_eq(original.serial_number.value(), Some("00000087"))
+
+  let sparse = parse_resource(path, {
+    "Id": "007",
+    "Manufacturer": "",
+    "Model": null,
+    "SparePartNumber": "00910",
+  }).coolant_connector()
+  assert_true(sparse.manufacturer is Value("") && sparse.model is Null)
+  assert_true(sparse.part_number is Missing && sparse.serial_number is Missing)
+  assert_eq(sparse.spare_part_number.value(), Some("00910"))
+}
+
+///|
 test "connector ratings stay independent of measured flow and pressure" {
   let uri = "/redfish/v1/Chassis/rack/ThermalSubsystem/CoolantConnectors/B"
   let measured = parse_resource(uri, {

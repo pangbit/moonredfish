@@ -1620,11 +1620,13 @@ the sensor, manager or control links. No setpoint is substituted for a
 missing measurement and no valve action is implemented.
 The [saved connector B](../../tools/fixtures/power-cooling-locations.json) has supply and return pressures of 121.5 and 100.25 kPa and temperatures of 0 and 23.75 °C. Its independently reported differences are 18 kPa and 7.5 °C. The supply pressure includes a sensor URI. B reports 8.25 L/min measured flow and 16.5 L/min rated flow. The pressure at which that rating applies is 135.75 kPa, and the rated maximum pressure is 225.5 kPa. The fixed GoFish comparison reads only B.
 
+The same synthetic connector reports manufacturer `Example Thermal`, model `CX-02`, part `00042`, spare part `00910` and serial `00000087`. All five are separate nullable strings in CoolantConnector v1.3.0. The explicit offline identity example displays them as strings from the selected archive entry.
+
 [GoFish v0.27.0 ThermalSubsystem.CoolantConnectors](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermalsubsystem.go#L140-L146)
 
 ```sh
 moon test coolant_connector_inventory_wbtest.mbt --frozen --target native --deny-warn
-go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ThermalSubsystemCoolantConnectorInventory|ReportedConnectorReadingsAndRatings)$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^Test(ThermalSubsystemCoolantConnectorInventory|ReportedConnectorReadingsAndRatings|ReportedConnectorIdentity)$' .
 python3 tools/test_packaged_inventory.py
 ```
 
