@@ -3203,6 +3203,16 @@ Both follow the selected collection's pages and return readable items in service
 Inspect `failures` for a failed member URI or the initial collection URI for a page error.
 The existing `client.firmware_inventory(update)` raises the first member error.
 
+For a saved firmware entry, `item.size_bytes()` returns the reported image size
+as an exact `Int64` in bytes. `item.write_protected()` and
+`item.reset_required_on_update()` each expose a separate observation. Inspect
+the `Field` before using either value: only an explicit `Value(false)` reports
+false. The write-protection flag describes the image; authorization is separate.
+
+`size_bytes()` 保留零字节和原始整数精度。写保护、更新时需要复位两项分别保留
+真、假、空值和缺失；未报告时，能否写入及是否需要复位均无法由该字段判断。
+[合成用例与固定 GoFish 对照](gofish/PUBLIC-EVIDENCE.md#reported-firmware-size-and-protection)
+
 Read `item.additional_versions()` for the reported boot parameters, bootloader,
 factory configuration, kernel, microcode and OS distribution strings. Each field
 has its own presence state. `oem` retains the vendor's JSON value. The image's

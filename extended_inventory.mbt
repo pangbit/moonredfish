@@ -369,6 +369,37 @@ pub struct SoftwareInventory {
 }
 
 ///|
+/// Reads the image size in bytes from the saved integer representation.
+pub fn SoftwareInventory::size_bytes(
+  self : SoftwareInventory,
+) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "SizeBytes", value => {
+    if value is Number(n, repr=None) && n.abs() >= 9007199254740992.0 {
+      raise InvalidResponse(
+        "large firmware size requires the original JSON integer",
+      )
+    }
+    model_integer(value)
+  })
+}
+
+///|
+/// Whether the service reports this image as write-protected.
+pub fn SoftwareInventory::write_protected(
+  self : SoftwareInventory,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "WriteProtected", bool_value)
+}
+
+///|
+/// Whether the service reports a reset requirement when updating this image.
+pub fn SoftwareInventory::reset_required_on_update(
+  self : SoftwareInventory,
+) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "ResetRequiredOnUpdate", bool_value)
+}
+
+///|
 /// Whether the service reports this image in use on one or more devices.
 pub fn SoftwareInventory::active(
   self : SoftwareInventory,

@@ -1403,6 +1403,11 @@
       "summary": "PUBLIC-EVIDENCE.md#reported-additional-software-versions",
       "review": "../INVENTORY.md",
       "scope": "SoftwareInventory.AdditionalVersions, its six component strings and its opaque OEM JSON value"
+    },
+    "readonly-277": {
+      "summary": "PUBLIC-EVIDENCE.md#reported-firmware-size-and-protection",
+      "review": "../INVENTORY.md",
+      "scope": "Reported SoftwareInventory image size, write protection and reset requirement"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1428,8 +1433,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9372,
-      "P": 2208
+      "U": 9369,
+      "P": 2211
     }
   },
   "files": [
@@ -11572,8 +11577,8 @@
       {"kind": "field", "name": "SoftwareInventory.RelatedItemCount", "signature": "int `json:\"RelatedItem@odata.count\"`", "line": 103, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "SoftwareInventory.ReleaseDate", "signature": "string", "line": 109, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareInventory::release_date", "evidence": "readonly-275"},
       {"kind": "field", "name": "SoftwareInventory.ReleaseType", "signature": "ReleaseType", "line": 113, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareInventory::release_type", "evidence": "readonly-275"},
-      {"kind": "field", "name": "SoftwareInventory.ResetRequiredOnUpdate", "signature": "bool", "line": 122, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "SoftwareInventory.SizeBytes", "signature": "*int `json:\",omitempty\"`", "line": 126, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "SoftwareInventory.ResetRequiredOnUpdate", "signature": "bool", "line": 122, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareInventory::reset_required_on_update", "evidence": "readonly-277"},
+      {"kind": "field", "name": "SoftwareInventory.SizeBytes", "signature": "*int `json:\",omitempty\"`", "line": 126, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareInventory::size_bytes", "evidence": "readonly-277"},
       {"kind": "field", "name": "SoftwareInventory.SoftwareID", "signature": "string `json:\"SoftwareId\"`", "line": 132, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareInventory.software_id"},
       {"kind": "field", "name": "SoftwareInventory.Staged", "signature": "bool", "line": 137, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareInventory::staged", "evidence": "readonly-274"},
       {"kind": "field", "name": "SoftwareInventory.Status", "signature": "Status", "line": 139, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareInventory.status"},
@@ -11581,7 +11586,7 @@
       {"kind": "field", "name": "SoftwareInventory.Updateable", "signature": "bool", "line": 150, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareInventory.updateable"},
       {"kind": "field", "name": "SoftwareInventory.Version", "signature": "string", "line": 152, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareInventory.version"},
       {"kind": "field", "name": "SoftwareInventory.VersionScheme", "signature": "VersionScheme", "line": 157, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareInventory::version_scheme", "evidence": "readonly-274"},
-      {"kind": "field", "name": "SoftwareInventory.WriteProtected", "signature": "bool", "line": 163, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "SoftwareInventory.WriteProtected", "signature": "bool", "line": 163, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "SoftwareInventory::write_protected", "evidence": "readonly-277"},
       {"kind": "type", "name": "VersionScheme", "signature": "string", "line": 28, "state": "U", "acceptance": "A-API,A-DATA"}
     ]},
     {"path": "schemas/spareresourceset.go", "package": "schemas", "sha256": "bf4a7ff529718656fd6677c99386322ccfb73626107902dbbeff8f536f1577e5", "schema": "http://redfish.dmtf.org/schemas/swordfish/v1/SpareResourceSet.v1_0_2.json", "phase": "P3", "track": "Swordfish", "state": "P", "symbols": [

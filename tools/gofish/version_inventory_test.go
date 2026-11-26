@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"slices"
+	"strconv"
 	"testing"
 
 	"github.com/stmcginnis/gofish"
@@ -24,6 +25,44 @@ func savedFirmwareResources(t *testing.T) map[string]json.RawMessage {
 		t.Fatal(err)
 	}
 	return archive.Resources
+}
+
+func TestFirmwareSizeAndProtection(t *testing.T) {
+	saved := savedFirmwareResources(t)
+	const prefix = "/redfish/v1/UpdateService/FirmwareInventory/"
+	for _, tc := range []struct {
+		id               string
+		size             int
+		protected, reset bool
+	}{{"A", 67108864, true, false}, {"B", 0, false, true}} {
+		var item schemas.SoftwareInventory
+		if err := json.Unmarshal(saved[prefix+tc.id], &item); err != nil {
+			t.Fatal(err)
+		}
+		if item.SizeBytes == nil || *item.SizeBytes != tc.size || item.WriteProtected != tc.protected || item.ResetRequiredOnUpdate != tc.reset {
+			t.Errorf("unexpected saved metadata on %s", tc.id)
+		}
+	}
+	for _, body := range []string{`{"Updateable":true,"Staged":true}`, `{"SizeBytes":null,"WriteProtected":null,"ResetRequiredOnUpdate":null}`} {
+		var item schemas.SoftwareInventory
+		if err := json.Unmarshal([]byte(body), &item); err != nil {
+			t.Fatal(err)
+		}
+		if item.SizeBytes != nil || item.WriteProtected || item.ResetRequiredOnUpdate {
+			t.Fatal("unexpected defaults for unreported fields")
+		}
+	}
+	if strconv.IntSize == 64 {
+		for _, value := range []int64{9007199254740993, 9223372036854775807} {
+			var item schemas.SoftwareInventory
+			if err := json.Unmarshal([]byte(fmt.Sprintf(`{"SizeBytes":%d}`, value)), &item); err != nil {
+				t.Fatal(err)
+			}
+			if item.SizeBytes == nil || int64(*item.SizeBytes) != value {
+				t.Fatalf("lost exact image size %d", value)
+			}
+		}
+	}
 }
 
 func TestReportedAdditionalVersions(t *testing.T) {

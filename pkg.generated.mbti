@@ -2703,8 +2703,11 @@ pub async fn SoftwareInventory::related_item(Self, Client) -> TypedCollection[Re
 pub fn SoftwareInventory::related_item_links(Self) -> Field[Array[String]] raise RedfishError
 pub fn SoftwareInventory::release_date(Self) -> Field[String] raise RedfishError
 pub fn SoftwareInventory::release_type(Self) -> Field[String] raise RedfishError
+pub fn SoftwareInventory::reset_required_on_update(Self) -> Field[Bool] raise RedfishError
+pub fn SoftwareInventory::size_bytes(Self) -> Field[Int64] raise RedfishError
 pub fn SoftwareInventory::staged(Self) -> Field[Bool] raise RedfishError
 pub fn SoftwareInventory::version_scheme(Self) -> Field[String] raise RedfishError
+pub fn SoftwareInventory::write_protected(Self) -> Field[Bool] raise RedfishError
 
 pub struct SpareResourceSet {
   resource : Resource

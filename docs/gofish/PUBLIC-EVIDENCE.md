@@ -550,6 +550,26 @@ moon run examples/version_inventory --frozen --target native
 (cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestUpdateServiceVersionInventory$' .)
 ```
 
+## Reported firmware size and protection
+
+In the [saved inventory](../../tools/fixtures/firmware-related-items.json), entry A
+reports 67,108,864 bytes, write protection, and no reset requirement. Entry B
+reports zero bytes, write protection off, and a reset requirement. Both entries
+have the same version. These calls read the saved properties without performing
+a firmware operation.
+
+The [GoFish v0.27.0 comparison](../../tools/gofish/version_inventory_test.go)
+checks both records and exact integer values above 2⁵³ on a 64-bit target.
+GoFish's omitted or null size decodes to a nil pointer; its two Boolean fields
+default to false. The [MoonBit tests](../../version_inventory_wbtest.mbt) keep
+omitted and null distinct for all three properties. Large byte counts require
+the original JSON integer spelling when constructing an inventory in memory.
+
+```sh
+moon test version_inventory_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestFirmwareSizeAndProtection$' .)
+```
+
 ## Reported additional software versions
 
 Both entries in the [saved inventory](../../tools/fixtures/firmware-related-items.json)

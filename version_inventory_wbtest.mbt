@@ -137,6 +137,88 @@ async test "unreported inventory links make no requests and an advertised empty 
 }
 
 ///|
+test "firmware size, write protection and reset requirement keep independent presence" {
+  let uri = "/redfish/v1/UpdateService/FirmwareInventory/A"
+  let parse = fn(body : Json) -> SoftwareInventory raise RedfishError {
+    parse_resource(uri, body).software_inventory()
+  }
+  let absent = parse({ "Updateable": true, "Staged": true, "Active": false })
+  assert_true(
+    absent.size_bytes() is Missing &&
+    absent.write_protected() is Missing &&
+    absent.reset_required_on_update() is Missing,
+  )
+  let unset = parse({
+    "SizeBytes": null,
+    "WriteProtected": null,
+    "ResetRequiredOnUpdate": null,
+  })
+  assert_true(
+    unset.size_bytes() is Null &&
+    unset.write_protected() is Null &&
+    unset.reset_required_on_update() is Null,
+  )
+  let a = parse({
+    "SizeBytes": 67108864,
+    "WriteProtected": true,
+    "ResetRequiredOnUpdate": false,
+  })
+  assert_true(
+    a.size_bytes() is Value(67108864L) &&
+    a.write_protected() is Value(true) &&
+    a.reset_required_on_update() is Value(false),
+  )
+  let b = parse({
+    "SizeBytes": 0,
+    "WriteProtected": false,
+    "ResetRequiredOnUpdate": true,
+  })
+  assert_true(
+    b.size_bytes() is Value(0L) &&
+    b.write_protected() is Value(false) &&
+    b.reset_required_on_update() is Value(true),
+  )
+}
+
+///|
+test "firmware size preserves exact archived integers" {
+  let uri = "/redfish/v1/UpdateService/FirmwareInventory/A"
+  for
+    (wire, expected) in [
+      ("9007199254740993", 9007199254740993L),
+      ("9223372036854775807", 9223372036854775807L),
+    ] {
+    let body = @json.parse(
+      "{\"SizeBytes\":" + wire + "}",
+      preserve_number_repr=true,
+    )
+    assert_eq(
+      parse_resource(uri, body).software_inventory().size_bytes().value(),
+      Some(expected),
+    )
+  }
+  for
+    value in [
+      @json.parse("9223372036854775808", preserve_number_repr=true),
+      Json::number(1.5),
+      Json::string("42"),
+      Json::number(9007199254740992.0),
+    ] {
+    let image = parse_resource(uri, {
+      "SizeBytes": value,
+      "WriteProtected": true,
+    }).software_inventory()
+    assert_true(image.write_protected() is Value(true))
+    try image.size_bytes() catch {
+      InvalidResponse(_) => ()
+      e => raise e
+    } noraise {
+      _ => fail("expected an exact signed 64-bit size")
+    }
+  }
+}
+
+///|
 test "additional versions preserve presence and keep component strings separate from Version" {
   let path = "/redfish/v1/UpdateService/FirmwareInventory/A"
   let parse = fn(body : Json) -> SoftwareInventory raise RedfishError {
