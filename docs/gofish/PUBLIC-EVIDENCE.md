@@ -3788,6 +3788,21 @@ moon test endpoint_group_members_wbtest.mbt --frozen --target native --deny-warn
 go -C tools/gofish test -mod=readonly -count=1 -run '^TestEndpointGroupDeclaredMembers$' .
 ```
 
+## Storage service endpoint collection
+
+The [saved service](../../tools/fixtures/storage-group-mappings.json) advertises
+`ManagedPorts` through its top-level `Endpoints` link. GoFish v0.27.0 and
+MoonRedfish retain E9 (SAS) on page one and E7 (FC) on page two, plus one
+404 for the intervening member. Each reads the service, two pages and three
+member URIs. The separate G7 group declares E7 and E2. Listing service endpoints
+leaves that group and E7's peer unread. An omitted, null or empty link object
+produces no collection reads.
+
+```sh
+moon test storage_service_inventory_wbtest.mbt --frozen --target native --deny-warn
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestStorageServiceEndpoints$' .
+```
+
 ## Reproduce with synthetic fixtures / 使用合成夹具复现
 
 From the checkout root, run any harness linked in the table with the MoonBit

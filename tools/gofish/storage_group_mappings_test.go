@@ -119,6 +119,51 @@ func TestStorageGroupUndeclaredVolumes(t *testing.T) {
 	}
 }
 
+func TestStorageServiceEndpoints(t *testing.T) {
+	const owner = "/redfish/v1/StorageServices/site"
+	const catalog = owner + "/ManagedPorts"
+	const members = owner + "/Endpoints/"
+	const missing = members + "not-captured"
+	f := &driveVolumeFixture{routes: map[string]*schemas.TestClient{}}
+	for uri, body := range readStorageGroupArchive(t) {
+		f.routes[uri] = driveVolumeReply(http.StatusOK, string(body))
+	}
+	f.routes[missing] = driveVolumeReply(http.StatusNotFound, "{}")
+	service, err := schemas.GetStorageService(f, owner)
+	if err != nil {
+		t.Fatal(err)
+	}
+	endpoints, err := service.Endpoints()
+	var partial *schemas.CollectionError
+	if !errors.As(err, &partial) || len(partial.Failures) != 1 || status(partial.Failures[missing]) != http.StatusNotFound {
+		t.Fatalf("expected one 404 at %s, got %v", missing, err)
+	}
+	if len(endpoints) != 2 || endpoints[0].ID != "E9" || endpoints[0].EndpointProtocol != schemas.SASProtocol ||
+		endpoints[1].ID != "E7" || endpoints[1].EndpointProtocol != schemas.FCProtocol {
+		t.Fatal("expected managed endpoints E9 (SAS), then E7 (FC)")
+	}
+	want := []string{owner, catalog, catalog + "?page=2", members + "E9", missing, members + "E7"}
+	slices.Sort(want)
+	slices.Sort(f.calls)
+	if !slices.Equal(f.calls, want) {
+		t.Fatalf("service endpoint GETs %v, want %v", f.calls, want)
+	}
+	f.calls = nil
+	for _, body := range []string{
+		`{"EndpointGroups":{"@odata.id":"/redfish/v1/StorageServices/site/PortSets"},"Links":{"Endpoints":[{"@odata.id":"/redfish/v1/StorageServices/site/Endpoints/E2"}]}}`,
+		`{"Endpoints":null}`, `{"Endpoints":{}}`,
+	} {
+		var other schemas.StorageService
+		if err := json.Unmarshal([]byte(body), &other); err != nil {
+			t.Fatal(err)
+		}
+		other.SetClient(f)
+		if endpoints, err := other.Endpoints(); err != nil || endpoints != nil || len(f.calls) != 0 {
+			t.Fatalf("service without an endpoint link returned %v, %v with GETs %v", endpoints, err, f.calls)
+		}
+	}
+}
+
 func TestEndpointGroupDeclaredMembers(t *testing.T) {
 	const owner = "/redfish/v1/StorageServices/site/PortSets/G7"
 	const base = "/redfish/v1/StorageServices/site/Endpoints/"

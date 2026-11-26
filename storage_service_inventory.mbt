@@ -81,6 +81,15 @@ pub async fn StorageService::endpoint_groups(
 }
 
 ///|
+/// Lists endpoints in the service's declared Endpoints collection.
+pub async fn StorageService::endpoints(
+  self : StorageService,
+  client : Client,
+) -> TypedCollection[Endpoint] {
+  self.read_declared_collection(client, "Endpoints", Resource::endpoint)
+}
+
+///|
 /// Reads the consistency groups in the service's declared collection.
 pub async fn StorageService::consistency_groups(
   self : StorageService,

@@ -111,8 +111,9 @@ async test "missing or null StorageServices do not substitute another storage co
 }
 
 ///|
-async test "storage service group collections stay separate across pages and member failures" {
+async test "storage service catalogs stay separate across pages and member failures" {
   let owner = "/redfish/v1/StorageServices/site"
+  let managed = owner + "/ManagedPorts"
   let checkpoints = owner + "/Checkpoints"
   let ports = owner + "/PortSets"
   let sets = "/redfish/v1/Storage/array/AccessSets"
@@ -120,11 +121,12 @@ async test "storage service group collections stay separate across pages and mem
   let service = parse_resource(owner, {
     "ConsistencyGroups": link(checkpoints),
     "EndpointGroups": link(ports),
+    "Endpoints": link(managed),
     "StorageGroups": link(sets),
     "Connections": link(owner + "/Connections"),
   }).storage_service()
   let rows : Map[String, Json] = Map([])
-  for catalog in [checkpoints, sets, ports] {
+  for catalog in [checkpoints, sets, ports, managed] {
     rows[catalog] = {
       "Members": [link(catalog + "/B"), link(catalog + "/unavailable")],
       "Members@odata.nextLink": Json::string(catalog + "?next=2"),
@@ -146,6 +148,12 @@ async test "storage service group collections stay separate across pages and mem
     },
   }
   rows[ports + "/A"] = { "Id": "A", "GroupType": "Initiator" }
+  rows[managed + "/B"] = { "Id": "E9", "EndpointProtocol": "SAS" }
+  rows[managed + "/A"] = {
+    "Id": "E7",
+    "EndpointProtocol": "FC",
+    "Links": { "MutuallyExclusiveEndpoints": [link(owner + "/Endpoints/peer")] },
+  }
   rows[sets + "/B"] = {
     "Id": "B",
     "MappedVolumes": [
@@ -216,6 +224,21 @@ async test "storage service group collections stay separate across pages and mem
     endpoints.failures.get(ports + "/unavailable") is Some(HttpStatus(404)),
   )
   assert_eq(reads, expected(ports))
+  reads.clear()
+  let managed_endpoints = service.endpoints(client)
+  guard managed_endpoints.items is Value([first, last]) else {
+    fail("expected both readable service endpoints")
+  }
+  assert_eq([first.uri, last.uri], [managed + "/B", managed + "/A"])
+  assert_eq([first.id, last.id], [Some("E9"), Some("E7")])
+  assert_true(first.endpoint_protocol is Value("SAS"))
+  assert_true(last.endpoint_protocol is Value("FC"))
+  assert_eq(managed_endpoints.failures.length(), 1)
+  assert_true(
+    managed_endpoints.failures.get(managed + "/unavailable")
+    is Some(HttpStatus(404)),
+  )
+  assert_eq(reads, expected(managed))
 }
 
 ///|
@@ -244,6 +267,22 @@ async test "absent service group catalogs do not fall back to other collections"
     assert_true(storage.items is Null && storage.failures.is_empty())
   }
   assert_true(reads.is_empty())
+}
+
+///|
+async test "undeclared service endpoints do not expand group or nested links" {
+  let owner = "/redfish/v1/StorageServices/site"
+  let reads = []
+  let client = drive_volume_fixture(Map([]), reads)
+  let elsewhere : Json = {
+    "EndpointGroups": { "@odata.id": owner + "/PortSets" },
+    "Links": { "Endpoints": [{ "@odata.id": owner + "/Endpoints/E2" }] },
+  }
+  for body in [elsewhere, { "Endpoints": null }, { "Endpoints": {} }] {
+    let result = parse_resource(owner, body).storage_service().endpoints(client)
+    assert_true(result.items is Null && result.failures.is_empty())
+  }
+  assert_eq(reads, [])
 }
 
 ///|

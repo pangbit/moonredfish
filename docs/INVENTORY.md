@@ -1433,6 +1433,15 @@ failed members by URI. It stops at the group summary.
 `EndpointGroups` 时不会拼接旧的客户端组与服务器组，也不会访问成员端点或连接。
 [角色与分页对照](gofish/PUBLIC-EVIDENCE.md#storage-service-endpoint-groups)
 
+Call `service.endpoints(client)` to list the endpoints a storage service advertises
+through its own `Endpoints` collection. It returns `Endpoint` records in page
+order and records unreadable members in `failures`. A service can list endpoints
+that belong to none of its reported groups.
+
+服务端点清单按顶层 `Endpoints` 集合分页读取。没有声明集合链接时，返回空结果，
+不查询端点组。可读成员保留各自的身份和协议，单项失败可按 URI 查询。
+[服务端点集合对照](gofish/PUBLIC-EVIDENCE.md#storage-service-endpoint-collection)
+
 Use `group.endpoint_uris()` to inspect the group's declared `Links.Endpoints`
 in order, including URIs absent from a saved inventory. With a replay client,
 `group.endpoints(client)` reads those member records in one hop. Each readable
