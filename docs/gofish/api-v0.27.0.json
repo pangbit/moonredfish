@@ -327,7 +327,7 @@
     "readonly-61": {
       "summary": "PUBLIC-EVIDENCE.md#offline-chassis-environmental-sensors",
       "review": "../INVENTORY.md",
-      "scope": "Service-root chassis discovery and the advertised Sensors collection preserve environmental readings, units and health. A selected saved sensor reports its own acquisition time, range, accuracy in reading units, significant digits, reading basis, average reading, averaging interval and whether that interval was achieved. The sensor reports minimum and maximum equipment operating values and their environmental adjustments independently. Both directions retain separate caution, critical, fatal, user caution and user critical threshold readings. Each threshold retains its activation, dwell time, hysteresis duration and signed reading offset when reported. Sampling reports the legacy numeric interval, the duration text and the implementation independently. The sensor reports interval extrema, historical extrema, observation times and its last metrics reset time independently. A saved energy sensor reports active, apparent and reactive energy, plus its lifetime accumulation and start time. A power sensor reports apparent power, reactive power, power factor and phase angle. A current sensor reports harmonic distortion, crest factor, the conductor combination and the monitored input voltage type. The sensor reports its measurement component, sub-region and user-assigned label independently. Missing and null readings, a stopped fan, a member 404, and empty or absent collections are checked in memory."
+      "scope": "Service-root chassis discovery and the advertised Sensors collection preserve environmental readings, units and health. A selected saved sensor reports its own acquisition time, range, accuracy in reading units, significant digits, reading basis, average reading, averaging interval and whether that interval was achieved. The selected sensor reports its calibration offset and calibration timestamp independently of the already calibrated reading. The sensor reports minimum and maximum equipment operating values and their environmental adjustments independently. Both directions retain separate caution, critical, fatal, user caution and user critical threshold readings. Each threshold retains its activation, dwell time, hysteresis duration and signed reading offset when reported. Sampling reports the legacy numeric interval, the duration text and the implementation independently. The sensor reports interval extrema, historical extrema, observation times and its last metrics reset time independently. A saved energy sensor reports active, apparent and reactive energy, plus its lifetime accumulation and start time. A power sensor reports apparent power, reactive power, power factor and phase angle. A current sensor reports harmonic distortion, crest factor, the conductor combination and the monitored input voltage type. The sensor reports its measurement component, sub-region and user-assigned label independently. Missing and null readings, a stopped fan, a member 404, and empty or absent collections are checked in memory."
     },
     "readonly-62": {
       "summary": "PUBLIC-EVIDENCE.md#offline-service-root-system-discovery",
@@ -1598,8 +1598,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9109,
-      "P": 2471
+      "U": 9107,
+      "P": 2473
     }
   },
   "files": [
@@ -11066,8 +11066,8 @@
       {"kind": "field", "name": "Sensor.AverageReading", "signature": "*float64 `json:\",omitempty\"`", "line": 331, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::average_reading", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.AveragingInterval", "signature": "string", "line": 337, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::averaging_interval", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.AveragingIntervalAchieved", "signature": "bool", "line": 345, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::averaging_interval_achieved", "evidence": "readonly-61"},
-      {"kind": "field", "name": "Sensor.Calibration", "signature": "*float64 `json:\",omitempty\"`", "line": 353, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Sensor.CalibrationTime", "signature": "string", "line": 359, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Sensor.Calibration", "signature": "*float64 `json:\",omitempty\"`", "line": 353, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::calibration_offset", "evidence": "readonly-61"},
+      {"kind": "field", "name": "Sensor.CalibrationTime", "signature": "string", "line": 359, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::calibration_time", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.CrestFactor", "signature": "*float64 `json:\",omitempty\"`", "line": 365, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::crest_factor", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.ElectricalContext", "signature": "ElectricalContext", "line": 368, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Sensor::electrical_context", "evidence": "readonly-61"},
       {"kind": "field", "name": "Sensor.Enabled", "signature": "bool", "line": 377, "state": "U", "acceptance": "A-API,A-DATA"},

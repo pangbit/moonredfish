@@ -514,6 +514,18 @@ pub fn Sensor::reading_time(self : Sensor) -> Field[String] raise RedfishError {
 }
 
 ///|
+/// Offset already applied by the sensor to produce Reading, in ReadingUnits.
+pub fn Sensor::calibration_offset(self : Sensor) -> Field[Double] raise RedfishError {
+  read_field(self.resource.json, "Calibration", number_value)
+}
+
+///|
+/// Last calibration timestamp as reported, preserving the offset and fractional seconds.
+pub fn Sensor::calibration_time(self : Sensor) -> Field[String] raise RedfishError {
+  read_field(self.resource.json, "CalibrationTime", string_value)
+}
+
+///|
 /// Reported lower endpoint of the sensor's reading range, in ReadingUnits.
 pub fn Sensor::reading_range_min(self : Sensor) -> Field[Double] raise RedfishError {
   read_field(self.resource.json, "ReadingRangeMin", number_value)

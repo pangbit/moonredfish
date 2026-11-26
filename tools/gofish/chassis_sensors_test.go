@@ -12,6 +12,23 @@ import (
 	"github.com/stmcginnis/gofish/schemas"
 )
 
+func TestSavedSensorCalibration(t *testing.T) {
+	const uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	sensor, err := schemas.GetSensor(f, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sensor.Reading == nil || *sensor.Reading != 23.5 || sensor.ReadingUnits != "Cel" ||
+		sensor.Calibration == nil || *sensor.Calibration != -0.75 ||
+		sensor.CalibrationTime != "2024-05-17T09:08:07.0040-03:30" {
+		t.Fatal("reported reading, calibration offset or calibration time differs from the saved sensor")
+	}
+	if !slices.Equal(f.calls, []string{uri}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestSavedSensorReadingTimeAndRange(t *testing.T) {
 	const uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
 	f := savedComputeFixture(t, "power-cooling-locations")

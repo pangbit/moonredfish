@@ -197,6 +197,8 @@ async fn offline_sensor_reading(path : String, uri : String) -> Unit {
   println("reading=\{field_text(sensor.reading)}")
   println("units=\{quoted_field_text(sensor.reading_units)}")
   println("reading time=\{quoted_field_text(sensor.reading_time())}")
+  println("calibration offset (reading units)=\{field_text(sensor.calibration_offset())}")
+  println("last calibration time=\{quoted_field_text(sensor.calibration_time())}")
   println("legacy sampling interval (SensingFrequency, unit unspecified)=\{field_text(sensor.sensing_frequency())}")
   println("sampling interval (duration)=\{quoted_field_text(sensor.sensing_interval())}")
   println("sensor implementation=\{quoted_field_text(sensor.implementation())}")

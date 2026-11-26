@@ -2854,6 +2854,8 @@ pub fn Sensor::apparent_va(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::average_reading(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::averaging_interval(Self) -> Field[String] raise RedfishError
 pub fn Sensor::averaging_interval_achieved(Self) -> Field[Bool] raise RedfishError
+pub fn Sensor::calibration_offset(Self) -> Field[Double] raise RedfishError
+pub fn Sensor::calibration_time(Self) -> Field[String] raise RedfishError
 pub fn Sensor::crest_factor(Self) -> Field[Double] raise RedfishError
 pub fn Sensor::electrical_context(Self) -> Field[String] raise RedfishError
 pub fn Sensor::implementation(Self) -> Field[String] raise RedfishError

@@ -272,6 +272,32 @@ test "equipment operating limits retain each reported endpoint independently" {
 }
 
 ///|
+test "saved calibration offset and timestamp stay independent of the reported reading" {
+  let uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
+  let signed = parse_resource(uri, {
+    "Reading": 23.5, "Calibration": -0.75, "CalibrationTime": "2024-05-17T09:08:07.0040-03:30",
+  }).sensor()
+  assert_true(signed.reading is Value(23.5) && signed.calibration_offset() is Value(-0.75))
+  assert_true(signed.calibration_time() is Value("2024-05-17T09:08:07.0040-03:30"))
+
+  let positive = parse_resource(uri, { "Calibration": 1.25 }).sensor()
+  assert_true(positive.calibration_offset() is Value(1.25) && positive.reading is Missing)
+  assert_true(positive.calibration_time() is Missing)
+  let zero = parse_resource(uri, { "Reading": 23.5, "Calibration": 0, "CalibrationTime": null }).sensor()
+  assert_true(zero.reading is Value(23.5) && zero.calibration_offset() is Value(0.0))
+  assert_true(zero.calibration_time() is Null)
+
+  let time_only = parse_resource(uri, { "CalibrationTime": "2024-05-17T18:40:00+05:45" }).sensor()
+  assert_true(time_only.calibration_offset() is Missing)
+  assert_true(time_only.calibration_time() is Value("2024-05-17T18:40:00+05:45"))
+  let unavailable = parse_resource(uri, {
+    "Reading": 23.5, "ReadingTime": "2024-06-03T12:00:00Z", "Calibration": null,
+  }).sensor()
+  assert_true(unavailable.reading is Value(23.5) && unavailable.calibration_offset() is Null)
+  assert_true(unavailable.calibration_time() is Missing)
+}
+
+///|
 test "sensor acquisition time and range use only their reported properties" {
   let uri = "/redfish/v1/Chassis/rack/Sensors/ambient-sample"
   let historical = parse_resource(uri, {

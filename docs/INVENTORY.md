@@ -2555,6 +2555,12 @@ those units. `precision()` gives the reported number of significant digits.
 accessor preserves omission and explicit null. The schema gives omitted
 `ReadingBasis` an interpretation of `Zero`, while the archive shows it as `missing`.
 
+The ambient sensor's `reading` is 23.5 Cel and already includes the device's
+reported calibration offset of −0.75 Cel. `calibration_offset()` displays
+that offset in the reading units. `calibration_time()` returns the original
+last-calibrated timestamp, `2024-05-17T09:08:07.0040-03:30`. Each field
+preserves its own missing or null state.
+
 The ambient sensor archive reports these temperature pairs in `Cel`.
 Each row comes from separate properties on the selected sensor.
 
