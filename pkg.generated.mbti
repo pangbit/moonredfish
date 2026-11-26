@@ -2389,6 +2389,8 @@ pub struct PowerSupply {
   model : Field[String]
   serial_number : Field[String]
   part_number : Field[String]
+  firmware_version : Field[String]
+  hot_pluggable : Field[Bool]
   power_supply_type : Field[String]
   line_input_voltage_type : Field[String]
   input_nominal_voltage_type : Field[String]

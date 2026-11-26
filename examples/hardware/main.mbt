@@ -127,6 +127,13 @@ fn[T] print_input_ranges(
 }
 
 ///|
+fn print_supply_service_info(supply : @moonredfish.PowerSupply) -> Unit {
+  println(
+    "    firmware version=\{quoted_field_text(supply.firmware_version)} | reported hot-plug capability=\{field_text(supply.hot_pluggable)}",
+  )
+}
+
+///|
 async fn offline_power_input(path : String, form : String, uri : String) -> Unit {
   let archive = @snapshot_archive.load(path, "power supply input")
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())
@@ -141,6 +148,7 @@ async fn offline_power_input(path : String, form : String, uri : String) -> Unit
             println(
               "  member=\{quoted_field_text(supply.member_id)} | supply type=\{quoted_field_text(supply.power_supply_type)} | supported line voltage category=\{quoted_field_text(supply.line_input_voltage_type)} | reported line input (V)=\{field_text(supply.line_input_voltage)}",
             )
+            print_supply_service_info(supply)
             println(
               "    measured input (W)=\{field_text(supply.power_input_watts())} | measured output (W)=\{field_text(supply.power_output_watts())} | measured efficiency (%)=\{field_text(supply.efficiency_percent())}",
             )
@@ -158,6 +166,7 @@ async fn offline_power_input(path : String, form : String, uri : String) -> Unit
       println(
         "modern supply=\{quoted_field_text(supply.id)} | supply type=\{quoted_field_text(supply.power_supply_type)} | detected nominal input category=\{quoted_field_text(supply.input_nominal_voltage_type)}",
       )
+      print_supply_service_info(supply)
       print_input_ranges(supply.modern_input_ranges(), row =>
         "nominal voltage category=\{quoted_field_text(row.nominal_voltage_type)} | rated capacity (W)=\{field_text(row.capacity_watts)}",
       )

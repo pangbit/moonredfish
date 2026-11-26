@@ -100,6 +100,38 @@ func TestReportedLegacyPowerMeasurements(t *testing.T) {
 	}
 }
 
+func TestReportedSupplyServiceFields(t *testing.T) {
+	const powerURI = "/redfish/v1/Chassis/rack/Power"
+	const suppliesURI = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies"
+	f := savedComputeFixture(t, "power-cooling-locations")
+	power, err := schemas.GetPower(f, powerURI)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(power.PowerSupplies) != 2 {
+		t.Fatalf("got %d embedded supplies", len(power.PowerSupplies))
+	}
+	a, b := power.PowerSupplies[0], power.PowerSupplies[1]
+	if a.FirmwareVersion != "" || a.HotPluggable || b.FirmwareVersion != " 001.07-B " || b.HotPluggable {
+		t.Fatal("unexpected embedded firmware or hot-plug capability")
+	}
+	for _, want := range []struct {
+		id, firmware, hardware string
+		hotPluggable           bool
+	}{{"2", "002.00+R3", "HW-03", true}, {"1", "", "HW-07", false}} {
+		supply, err := schemas.GetPowerSupplyUnit(f, suppliesURI+"/"+want.id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if supply.FirmwareVersion != want.firmware || supply.Version != want.hardware || supply.HotPluggable != want.hotPluggable {
+			t.Fatalf("unexpected standalone service fields on supply %s", want.id)
+		}
+	}
+	if !slices.Equal(f.calls, []string{powerURI, suppliesURI + "/2", suppliesURI + "/1"}) {
+		t.Fatalf("unexpected reads: %v", f.calls)
+	}
+}
+
 func TestChassisPowerSupplyInventory(t *testing.T) {
 	const chassis = "/redfish/v1/Chassis/rack"
 	const subsystem = chassis + "/PowerSubsystem"

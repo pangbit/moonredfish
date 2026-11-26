@@ -153,6 +153,8 @@ pub struct PowerSupply {
   model : Field[String]
   serial_number : Field[String]
   part_number : Field[String]
+  firmware_version : Field[String]
+  hot_pluggable : Field[Bool]
   power_supply_type : Field[String]
   line_input_voltage_type : Field[String]
   input_nominal_voltage_type : Field[String]
@@ -422,6 +424,8 @@ fn parse_powersupply(
     model: read_field(value, "Model", string_value),
     serial_number: read_field(value, "SerialNumber", string_value),
     part_number: read_field(value, "PartNumber", string_value),
+    firmware_version: read_field(value, "FirmwareVersion", string_value),
+    hot_pluggable: read_field(value, "HotPluggable", bool_value),
     power_supply_type: read_field(value, "PowerSupplyType", string_value),
     line_input_voltage_type: supported_line,
     input_nominal_voltage_type: detected_nominal,

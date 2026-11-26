@@ -144,6 +144,39 @@ test "power supply input descriptions preserve their resource form and reported 
 }
 
 ///|
+test "embedded and standalone supplies retain reported firmware text and hot-plug capability" {
+  let power_uri = "/redfish/v1/Chassis/rack/Power"
+  let supply_uri = "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2"
+  let records : Array[Json] = [
+    { "FirmwareVersion": " 001.07-B ", "HotPluggable": false },
+    { "FirmwareVersion": "", "HotPluggable": true },
+    { "FirmwareVersion": null },
+    { "HotPluggable": null },
+  ]
+  for i, body in records {
+    let power = parse_resource(power_uri, { "PowerSupplies": Json::array([body]) }).power()
+    guard power.power_supplies is Value([embedded]) else { fail("expected one supply") }
+    let standalone = parse_resource(supply_uri, body).power_supply()
+    for supply in [embedded, standalone] {
+      match i {
+        0 => {
+          assert_true(supply.firmware_version is Value(" 001.07-B "))
+          assert_true(supply.hot_pluggable is Value(false))
+        }
+        1 => {
+          assert_true(supply.firmware_version is Value(""))
+          assert_true(supply.hot_pluggable is Value(true))
+        }
+        2 => assert_true(supply.firmware_version is Null && supply.hot_pluggable is Missing)
+        _ => assert_true(supply.firmware_version is Missing && supply.hot_pluggable is Null)
+      }
+    }
+  }
+  let hardware_only = parse_resource(supply_uri, { "Version": "HW-03" }).power_supply()
+  assert_true(hardware_only.firmware_version is Missing)
+}
+
+///|
 test "legacy supply power and efficiency preserve independent reported values" {
   let power = parse_resource("/redfish/v1/Chassis/rack/Power", {
     "PowerSupplies": [
