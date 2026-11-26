@@ -104,6 +104,13 @@ moon run examples/log_metadata --frozen --target native -- \
   /redfish/v1/Chassis/rack/LogServices/SEL
 ```
 
+从同一份合成归档读取系统的内存域、内存块和交错条目声明的 DIMM 引用。示例以 MiB 显示各自报告的容量，并标明缺失值。
+
+```sh
+moon run examples/memory_domains --frozen --target native -- \
+  tools/fixtures/system-memory-domains.json /redfish/v1/Systems/host
+```
+
 ## 安装与示例
 
 需要 native MoonBit 工具链与 `moonbitlang/async` 0.22.1。已验证编译器为

@@ -2287,6 +2287,15 @@ that region's `SizeMiB`. Reading the entries requires no client and performs
 no DIMM requests. The chunk's own `size_mib` remains independently available.
 [Interleave entry comparison](gofish/PUBLIC-EVIDENCE.md#saved-memory-chunk-interleave-entries)
 
+Run the [offline memory inventory example](../examples/memory_domains/main.mbt) from the repository root.
+
+```sh
+moon run examples/memory_domains --frozen --target native -- \
+  tools/fixtures/system-memory-domains.json /redfish/v1/Systems/host
+```
+
+The [saved system](../tools/fixtures/system-memory-domains.json) declares domains B (65536 MiB) and A (0 MiB). B's `low` chunk shows `size=not reported`. Its two interleave entries report region sizes of 2048 and 1024 MiB. The example prints their DIMM URIs in order and marks the first as `not captured` using the archive index. It reads neither DIMM. Missing domain and chunk records appear alongside readable siblings.
+
 For an individual DIMM, `dimm.processor_uris()` returns its declared
 `Links.Processors` in order and distinguishes omission, null and an empty array.
 `dimm.processors(client)` reads those processors one hop. Inspect `items` for

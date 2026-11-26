@@ -122,6 +122,13 @@ moon run examples/log_metadata --frozen --target native -- \
   /redfish/v1/Chassis/rack/LogServices/SEL
 ```
 
+Read a saved system's memory domains, chunks and declared DIMM references. The output shows each reported size in MiB and marks missing capacities.
+
+```sh
+moon run examples/memory_domains --frozen --target native -- \
+  tools/fixtures/system-memory-domains.json /redfish/v1/Systems/host
+```
+
 ## Install and examples
 
 Requires native MoonBit and `moonbitlang/async` 0.22.1. The verified compiler is

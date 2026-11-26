@@ -1,0 +1,10 @@
+import {
+  "pangbit/moonredfish",
+  "pangbit/moonredfish/examples/snapshot_archive",
+  "moonbitlang/async",
+  "moonbitlang/core/env",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"
