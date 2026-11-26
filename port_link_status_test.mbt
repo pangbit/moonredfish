@@ -358,3 +358,34 @@ test "a modern port retains omitted and null reports independently" {
     s.health_rollup is Value(""),
   )
 }
+
+///|
+test "saved modern port flow control reads only Ethernet" {
+  let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1"
+  let saved = @moonredfish.parse_resource(uri, {
+    "FlowControlConfiguration": "None", "FlowControlStatus": "TX",
+    "Ethernet": { "FlowControlConfiguration": "TX_RX", "FlowControlStatus": "RX" },
+  })
+  let port = saved.port()
+  assert_true(port.flow_control_configuration() is Value("TX_RX"))
+  assert_true(port.flow_control_status() is Value("RX"))
+  let legacy = saved.network_port()
+  assert_true(legacy.flow_control_configuration() is Value("None"))
+  assert_true(legacy.flow_control_status() is Value("TX"))
+}
+
+///|
+test "saved modern port flow control preserves independent field states" {
+  let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/2"
+  let read = fn(body : Json) raise { @moonredfish.parse_resource(uri, body).port() }
+  let absent = read({ "FlowControlConfiguration": "TX_RX", "FlowControlStatus": "TX" })
+  assert_true(absent.flow_control_configuration() is Missing && absent.flow_control_status() is Missing)
+  let cleared = read({ "Ethernet": null })
+  assert_true(cleared.flow_control_configuration() is Null && cleared.flow_control_status() is Null)
+  let partial = read({ "Ethernet": { "FlowControlConfiguration": null } })
+  assert_true(partial.flow_control_configuration() is Null && partial.flow_control_status() is Missing)
+  let result = read({ "Ethernet": { "FlowControlStatus": "FutureNegotiatedMode" } })
+  assert_true(result.flow_control_configuration() is Missing && result.flow_control_status() is Value("FutureNegotiatedMode"))
+  let configured = read({ "Ethernet": { "FlowControlConfiguration": "", "FlowControlStatus": null } })
+  assert_true(configured.flow_control_configuration() is Value("") && configured.flow_control_status() is Null)
+}

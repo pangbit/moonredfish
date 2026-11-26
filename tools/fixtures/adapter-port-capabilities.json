@@ -30,6 +30,19 @@
         "MaximumSubportsPerPort": 4
       }
     },
+    "/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1": {
+      "@odata.type": "#Port.v1_15_0.Port",
+      "Id": "1",
+      "Ethernet": { "FlowControlConfiguration": "TX_RX", "FlowControlStatus": "RX" },
+      "FlowControlConfiguration": "None",
+      "FlowControlStatus": "TX"
+    },
+    "/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/2": {
+      "@odata.type": "#Port.v1_15_0.Port",
+      "Id": "2",
+      "Ethernet": { "FlowControlConfiguration": null },
+      "FlowControlStatus": "RX"
+    },
     "/redfish/v1/Chassis/demo/NetworkAdapters/B": {
       "@odata.type": "#NetworkAdapter.v1_14_0.NetworkAdapter",
       "Id": "B",

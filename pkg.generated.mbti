@@ -2425,6 +2425,8 @@ pub struct Port {
 }
 pub async fn Port::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub fn Port::ethernet_interface_links(Self) -> Field[Array[String]] raise RedfishError
+pub fn Port::flow_control_configuration(Self) -> Field[String] raise RedfishError
+pub fn Port::flow_control_status(Self) -> Field[String] raise RedfishError
 pub fn Port::link_configuration(Self) -> Field[Array[Field[PortLinkConfiguration]]] raise RedfishError
 pub fn Port::link_network_technology(Self) -> Field[String] raise RedfishError
 pub fn Port::link_state(Self) -> Field[String] raise RedfishError

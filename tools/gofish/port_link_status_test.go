@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"testing"
@@ -175,5 +176,39 @@ func TestPortEthernetLinksPartialResult(t *testing.T) {
 	)
 	if string(output) != want {
 		t.Fatal("the in-memory comparison must retain both ordered interfaces and the per-URI 404")
+	}
+}
+
+func TestSavedModernPortFlowControl(t *testing.T) {
+	data, err := os.ReadFile("../fixtures/adapter-port-capabilities.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var archive struct {
+		Resources map[string]json.RawMessage `json:"resources"`
+	}
+	if err := json.Unmarshal(data, &archive); err != nil {
+		t.Fatal(err)
+	}
+	const base = "/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/"
+	for _, tc := range []struct{ id, local, negotiated, topLocal, topStatus string }{
+		{"1", "TX_RX", "RX", "None", "TX"},
+		{"2", "", "", "", "RX"},
+	} {
+		body := archive.Resources[base+tc.id]
+		var modern schemas.Port
+		var legacy schemas.NetworkPort
+		if err := json.Unmarshal(body, &modern); err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal(body, &legacy); err != nil {
+			t.Fatal(err)
+		}
+		if string(modern.Ethernet.FlowControlConfiguration) != tc.local || string(modern.Ethernet.FlowControlStatus) != tc.negotiated {
+			t.Errorf("port %s: Ethernet flow control = %q, %q", tc.id, modern.Ethernet.FlowControlConfiguration, modern.Ethernet.FlowControlStatus)
+		}
+		if string(legacy.FlowControlConfiguration) != tc.topLocal || string(legacy.FlowControlStatus) != tc.topStatus {
+			t.Errorf("port %s: top-level flow control = %q, %q", tc.id, legacy.FlowControlConfiguration, legacy.FlowControlStatus)
+		}
 	}
 }

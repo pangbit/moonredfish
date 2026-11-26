@@ -522,6 +522,18 @@ pub fn Port::link_network_technology(
 }
 
 ///|
+/// Reads this port's locally configured IEEE 802.3x flow control setting.
+pub fn Port::flow_control_configuration(self : Port) -> Field[String] raise RedfishError {
+  nested_field(self.resource.json, "Ethernet", "FlowControlConfiguration", string_value)
+}
+
+///|
+/// Reads the IEEE 802.3x behavior this port reports negotiating with its link partner.
+pub fn Port::flow_control_status(self : Port) -> Field[String] raise RedfishError {
+  nested_field(self.resource.json, "Ethernet", "FlowControlStatus", string_value)
+}
+
+///|
 /// Reads this port's own operating state, health and health rollup.
 pub fn Port::status(self : Port) -> Field[Health] raise RedfishError {
   read_field(self.resource.json, "Status", parse_health)

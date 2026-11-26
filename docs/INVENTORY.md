@@ -3698,6 +3698,18 @@ On both `NetworkPort` and `Port`, `max_frame_size_bytes()` reads the reported fr
 
 For a legacy `NetworkPort`, `active_link_technology()` reads the configured technology. `flow_control_configuration()` reads the local IEEE 802.3x setting and `flow_control_status()` reads the Ethernet behavior negotiated with the partner. Legacy P1 reports `TX_RX` locally and `RX` as the negotiated result. [Legacy flow control comparison](gofish/PUBLIC-EVIDENCE.md#legacy-port-link-technology-and-flow-control)
 
+On a modern `Port`, `flow_control_configuration()` reads the local IEEE 802.3x
+setting at `Ethernet.FlowControlConfiguration`. `flow_control_status()` reads
+the separately reported result negotiated with the link partner at
+`Ethernet.FlowControlStatus`. In the sample below the nested fields report
+`TX_RX` and `RX`; deliberately conflicting top-level fields belong to the
+legacy layout. [DMTF Port v1.15.0](https://redfish.dmtf.org/schemas/v1/Port.v1_15_0.json)
+
+```sh
+moon run examples/port_speeds --frozen --target native -- --port-flow-control \
+  tools/fixtures/adapter-port-capabilities.json /redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1
+```
+
 `NetworkPort::port_maximum_mtu_bytes()` gives the largest MTU configurable on the legacy port. The archive's P9 reports 9000 bytes for this limit and 9216 bytes for its frame limit. On modern P1, `Port::max_speed_gbps()` gives the reported unidirectional maximum of 12.5 Gbit/s, alongside a current speed of 2.5 Gbit/s and a capability row listing 1, 2.5 and 10 Gbit/s. [Reported port limits](gofish/PUBLIC-EVIDENCE.md#reported-port-mtu-and-speed-limits)
 
 For a saved NetworkAdapter, `port_aggregation()` reads its reported enable flag,
