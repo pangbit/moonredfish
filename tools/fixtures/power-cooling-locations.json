@@ -488,6 +488,8 @@
           "PowerSupplyType": "AC", "LineInputVoltageType": "ACMidLine", "LineInputVoltage": 0,
           "PartNumber": "00001", "SparePartNumber": null,
           "FirmwareVersion": null,
+          "RelatedItem": [{ "@odata.id": "/redfish/v1/Chassis/rack" }], "RelatedItem@odata.count": 9007199254740993,
+          "Redundancy": [], "Redundancy@odata.count": 0,
           "PowerInputWatts": 0, "PowerOutputWatts": null, "LastPowerOutputWatts": 16,
           "InputRanges": [],
           "Location": {
@@ -500,6 +502,7 @@
           "PowerSupplyType": null, "LineInputVoltageType": "FutureLineClass", "LineInputVoltage": 231.5,
           "PartNumber": "00042-L", "SparePartNumber": "00093-R",
           "FirmwareVersion": " 001.07-B ", "HotPluggable": false,
+          "RelatedItem": [], "Redundancy@odata.count": null,
           "PowerInputWatts": 500.5, "PowerOutputWatts": 400.25, "EfficiencyPercent": 92.5,
           "LastPowerOutputWatts": 375.75, "PowerCapacityWatts": 1400,
           "InputRanges": [

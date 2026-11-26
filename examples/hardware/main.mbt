@@ -644,6 +644,7 @@ async fn offline_power_input(path : String, form : String, uri : String) -> Unit
             println(
               "    average output (W)=\{field_text(supply.last_power_output_watts)} | rated capacity (W)=\{field_text(supply.power_capacity_watts)}",
             )
+            println("    reported related item count=\{field_text(supply.related_item_count())} | reported redundancy count=\{field_text(supply.redundancy_count())}")
             print_supply_rows("input range", supply.legacy_input_ranges(), row =>
               "input type=\{quoted_field_text(row.input_type)} | min voltage (V)=\{field_text(row.minimum_voltage)} | max voltage (V)=\{field_text(row.maximum_voltage)} | min frequency (Hz)=\{field_text(row.minimum_frequency_hz)} | max frequency (Hz)=\{field_text(row.maximum_frequency_hz)} | rated output (W)=\{field_text(row.output_wattage)}",
             )

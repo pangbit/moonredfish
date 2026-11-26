@@ -1547,7 +1547,7 @@
     "readonly-305": {
       "summary": "PUBLIC-EVIDENCE.md#reported-power-supply-input",
       "review": "../INVENTORY.md",
-      "scope": "Input supply type for embedded and standalone supplies, legacy supported line category and standalone detected nominal input category, embedded input range limits, standalone nominal voltage and capacity rows, and embedded measured power and efficiency"
+      "scope": "Input supply type for embedded and standalone supplies, legacy supported line category and standalone detected nominal input category, embedded input range limits, standalone nominal voltage and capacity rows, embedded measured power and efficiency, and member-level RelatedItem and Redundancy count annotations"
     },
     "readonly-306": {
       "summary": "PUBLIC-EVIDENCE.md#power-supply-firmware-and-hot-plug-capability",
@@ -1603,8 +1603,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9032,
-      "P": 2548
+      "U": 9030,
+      "P": 2550
     }
   },
   "files": [
@@ -9731,8 +9731,8 @@
       {"kind": "field", "name": "PowerSupply.PowerOutputWatts", "signature": "*float32 `json:\",omitempty\"`", "line": 504, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupply::power_output_watts", "evidence": "readonly-305"},
       {"kind": "field", "name": "PowerSupply.PowerSupplyType", "signature": "PowerSupplyType", "line": 507, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupply.power_supply_type", "evidence": "readonly-305"},
       {"kind": "field", "name": "PowerSupply.RawData", "signature": "[]byte", "line": 529, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerSupply.RedundancyCount", "signature": "int `json:\"Redundancy@odata.count\"`", "line": 512, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PowerSupply.RelatedItemCount", "signature": "int `json:\"RelatedItem@odata.count\"`", "line": 517, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "PowerSupply.RedundancyCount", "signature": "int `json:\"Redundancy@odata.count\"`", "line": 512, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupply::redundancy_count (embedded member)", "evidence": "readonly-305"},
+      {"kind": "field", "name": "PowerSupply.RelatedItemCount", "signature": "int `json:\"RelatedItem@odata.count\"`", "line": 517, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupply::related_item_count (embedded member)", "evidence": "readonly-305"},
       {"kind": "field", "name": "PowerSupply.SerialNumber", "signature": "string", "line": 520, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupply.serial_number"},
       {"kind": "field", "name": "PowerSupply.SparePartNumber", "signature": "string", "line": 523, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupply.spare_part_number", "evidence": "readonly-306"},
       {"kind": "field", "name": "PowerSupply.Status", "signature": "Status", "line": 525, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PowerSupply.status"},

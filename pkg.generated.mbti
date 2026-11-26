@@ -2569,6 +2569,8 @@ pub fn PowerSupply::output_nominal_voltage_type(Self) -> Field[String] raise Red
 pub fn PowerSupply::output_rails(Self) -> Field[Array[Field[PowerSupplyOutputRail]]] raise RedfishError
 pub fn PowerSupply::power_input_watts(Self) -> Field[Double] raise RedfishError
 pub fn PowerSupply::power_output_watts(Self) -> Field[Double] raise RedfishError
+pub fn PowerSupply::redundancy_count(Self) -> Field[Int64] raise RedfishError
+pub fn PowerSupply::related_item_count(Self) -> Field[Int64] raise RedfishError
 
 pub struct PowerSupplyEfficiencyRating {
   load_percent : Field[Double]

@@ -339,6 +339,31 @@ pub fn PowerSupply::output_nominal_voltage_type(
 }
 
 ///|
+fn PowerSupply::embedded_count(self : PowerSupply, key : String) -> Field[Int64] raise RedfishError {
+  guard self.resource is None else { return Missing }
+  read_field(self.json, key, value => {
+    if value is Number(_, repr=None) {
+      return safe_integer_value(value).to_int64()
+    }
+    let count = model_integer(value)
+    guard count >= 0L else { raise InvalidResponse("expected nonnegative power supply count") }
+    count
+  })
+}
+
+///|
+/// The RelatedItem count annotation on the saved Power.PowerSupplies member.
+pub fn PowerSupply::related_item_count(self : PowerSupply) -> Field[Int64] raise RedfishError {
+  self.embedded_count("RelatedItem@odata.count")
+}
+
+///|
+/// The Redundancy count annotation on the saved Power.PowerSupplies member.
+pub fn PowerSupply::redundancy_count(self : PowerSupply) -> Field[Int64] raise RedfishError {
+  self.embedded_count("Redundancy@odata.count")
+}
+
+///|
 fn PowerSupply::embedded_measurement(
   self : PowerSupply,
   key : String,

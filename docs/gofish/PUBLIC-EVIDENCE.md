@@ -727,8 +727,14 @@ Power v1.5 added three read-only measurements to embedded supplies. Power v1.7 d
 
 ```sh
 moon test power_supply_inventory_wbtest.mbt --frozen --target native --deny-warn
-go -C tools/gofish test -mod=readonly -count=1 -run '^TestReported(PowerSupplyInput(s|Ranges)|LegacyPowerMeasurements)$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestReported(PowerSupplyInput(s|Ranges)|LegacyPowerMeasurements|LegacySupplyCounts)$' .
 ```
+
+The GoFish `schemas.PowerSupply` embedded in `Power.PowerSupplies` declares
+`RelatedItem@odata.count` and `Redundancy@odata.count` as Go integers. The
+`TestReportedLegacySupplyCounts` case decodes saved JSON directly on a 64-bit
+target. The reference gives zero for an absent or null annotation. MoonRedfish
+retains both states and reads the original integer token in saved archives.
 
 ## Standalone power supply line properties
 

@@ -454,3 +454,46 @@ async test "strict and partial supply inventories preserve unreported and zero r
     assert_eq(zero.power_capacity_watts.value(), Some(0.0))
   }
 }
+
+///|
+test "embedded supply annotations retain exact counts independently of links and health" {
+  let uri = "/redfish/v1/Chassis/rack/Power"
+  let json = @json.parse(
+    (
+      #|{"Redundancy@odata.count":42,"PowerSupplies":[
+      #| {"RelatedItem@odata.count":9007199254740993,"RelatedItem":[{"@odata.id":"/redfish/v1/Chassis/rack"}],"Redundancy@odata.count":0,"Status":{"Health":"Warning"}},
+      #| {"RelatedItem@odata.count":0,"Redundancy@odata.count":9223372036854775807,"Redundancy":[],"Status":{"Health":"Warning"}},
+      #| {"RelatedItem":[],"Redundancy@odata.count":null},
+      #| {"RelatedItem@odata.count":null,"Redundancy":[]}]}
+    ),
+    preserve_number_repr=true,
+  )
+  guard parse_resource(uri, json).power().power_supplies is Value([a, b, c, d]) else {
+    fail("expected four embedded members")
+  }
+  assert_true(a.related_item_count() is Value(9007199254740993L) && a.redundancy_count() is Value(0L))
+  assert_true(b.related_item_count() is Value(0L) && b.redundancy_count() is Value(9223372036854775807L))
+  assert_true(c.related_item_count() is Missing && c.redundancy_count() is Null)
+  assert_true(d.related_item_count() is Null && d.redundancy_count() is Missing)
+  let standalone = parse_resource(uri + "Subsystem/PowerSupplies/2", {
+    "RelatedItem@odata.count": 7, "Redundancy@odata.count": 8,
+  }).power_supply()
+  assert_true(standalone.related_item_count() is Missing && standalone.redundancy_count() is Missing)
+}
+
+///|
+test "a supply count without the original large integer token cannot silently round" {
+  let uri = "/redfish/v1/Chassis/rack/Power"
+  let json : Json = {
+    "PowerSupplies": [{ "RelatedItem@odata.count": Json::number(9007199254740992.0) }],
+  }
+  guard parse_resource(uri, json).power().power_supplies is Value([supply]) else {
+    fail("expected an embedded member")
+  }
+  try supply.related_item_count() catch {
+    InvalidResponse(_) => ()
+    error => raise error
+  } noraise {
+    _ => fail("expected an inexact count to be rejected")
+  }
+}

@@ -2552,6 +2552,13 @@ The archive example also prints `fans_full_speed_override_enable()` as the subsy
 
 `CoolingLoop::coolant()`, `CoolingUnit::coolant()` and `CoolantConnector::coolant()` each return `Field[Coolant]` from the selected record. Omit the final connector URI for the original two-record output. The example reads only the archive keys supplied on the command line. The archive example prints the reported fluid type, additive name and percentage by volume, and separate used and rated service hours for each owner. It also prints density in kg/m³, specific heat capacity in kJ/(kg·K), and the reported service date with its original spelling and UTC offset. [Reported coolant comparison](gofish/PUBLIC-EVIDENCE.md#reported-loop-and-unit-coolant)
 
+On an embedded `Power.PowerSupplies[]` member, `related_item_count()` and
+`redundancy_count()` return the server's own count annotations as nullable,
+presence-aware `Int64` values. The legacy power input demo prints both alongside
+each member. It reads the counts directly even when the saved arrays contain
+fewer links. Missing annotations stay missing, and the counts give no health
+assessment. The archive loader preserves integer tokens above 2^53.
+
 The power input example reads only the specified archive entry. Both forms report `power_supply_type`. Embedded members report their supported `line_input_voltage_type` and numeric `line_input_voltage` in volts. Standalone supplies report their detected `input_nominal_voltage_type`. Use `legacy_input_ranges()` on an embedded member for its input type, voltage limits (V), frequency limits (Hz) and rated output (W). Use `modern_input_ranges()` on a standalone supply for its declared nominal voltage categories and rated capacities (W). Both return rows in declaration order and distinguish an omitted list, an explicit null and an empty list. The accessor for the other resource form returns `Missing`. On an embedded supply, `power_input_watts()`, `power_output_watts()` and `efficiency_percent()` read the reported measurements independently. The example labels `last_power_output_watts` as average output and `power_capacity_watts` as rated capacity. Standalone supplies have a separate `PowerSupplyMetrics` resource. [Fixed schema and fixture comparison](gofish/PUBLIC-EVIDENCE.md#reported-power-supply-input)
 
 In modern input mode, `line_input_status()` reads the incoming line's condition. The detected input category, `output_nominal_voltage_type()` for a single infrastructure output, and the count of declared output rails have separate labels. [Line property comparison](gofish/PUBLIC-EVIDENCE.md#standalone-power-supply-line-properties)

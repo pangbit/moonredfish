@@ -274,3 +274,23 @@ func TestPowerSupplyRedundancyPresence(t *testing.T) {
 		}
 	}
 }
+
+func TestReportedLegacySupplyCounts(t *testing.T) {
+	var power schemas.Power
+	raw := `{"PowerControl":[],"Redundancy@odata.count":42,"PowerSupplies":[
+		{"RelatedItem":[{"@odata.id":"/redfish/v1/Chassis/rack"}],"RelatedItem@odata.count":9007199254740993,"Redundancy@odata.count":0},
+		{"RelatedItem@odata.count":0,"Redundancy":[],"Redundancy@odata.count":9223372036854775807},
+		{"RelatedItem":[],"Redundancy@odata.count":null}]}`
+	if err := json.Unmarshal([]byte(raw), &power); err != nil {
+		t.Fatal(err)
+	}
+	if len(power.PowerSupplies) != 3 {
+		t.Fatal("expected three embedded supplies")
+	}
+	a, b, c := power.PowerSupplies[0], power.PowerSupplies[1], power.PowerSupplies[2]
+	if int64(a.RelatedItemCount) != 9007199254740993 || a.RedundancyCount != 0 ||
+		b.RelatedItemCount != 0 || int64(b.RedundancyCount) != 9223372036854775807 ||
+		c.RelatedItemCount != 0 || c.RedundancyCount != 0 {
+		t.Fatal("unexpected member count annotations")
+	}
+}
