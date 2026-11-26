@@ -1730,12 +1730,15 @@ pub struct Memory {
   status : Field[Health]
 }
 pub async fn Memory::assembly(Self, Client) -> Field[Assembly]
+pub fn Memory::bus_width_bits(Self) -> Field[Int64] raise RedfishError
+pub fn Memory::data_width_bits(Self) -> Field[Int64] raise RedfishError
 pub async fn Memory::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub fn Memory::location(Self) -> Field[ComponentLocation] raise RedfishError
 pub fn Memory::memory_location(Self) -> Field[MemoryLocation] raise RedfishError
 pub async fn Memory::metrics(Self, Client) -> Field[MemoryMetrics]
 pub fn Memory::processor_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Memory::processors(Self, Client) -> TypedCollection[Processor]
+pub fn Memory::rank_count(Self) -> Field[Int64] raise RedfishError
 
 pub struct MemoryChunk {
   resource : Resource

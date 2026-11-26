@@ -415,6 +415,11 @@ locator or socket designation. A DIMM can report a topology slot under
 即使有内存条定位器、拓扑槽号或处理器插座，维修位置仍可能缺失。
 [合成清单与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-dimm-and-processor-locations)
 
+Use `dimm.rank_count()`, `dimm.data_width_bits()` and `dimm.bus_width_bits()`
+for the DIMM's reported rank count and widths in bits. Read each field
+independently. A reported bus width can accompany an unreported data width.
+[DIMM rank and width comparison](gofish/PUBLIC-EVIDENCE.md#dimm-rank-count-and-widths)
+
 Call `dimm.memory_location()` for the socket, memory controller, channel and slot
 numbers declared in `MemoryLocation`. Each is a separate optional integer.
 Controller 0 is a reported coordinate. A DIMM with only a service label has no

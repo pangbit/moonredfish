@@ -1463,6 +1463,11 @@
       "summary": "PUBLIC-EVIDENCE.md#dimm-connection-coordinates",
       "review": "../INVENTORY.md",
       "scope": "Integer connection coordinates reported by an individual DIMM"
+    },
+    "readonly-289": {
+      "summary": "PUBLIC-EVIDENCE.md#dimm-rank-count-and-widths",
+      "review": "../INVENTORY.md",
+      "scope": "Independently reported DIMM rank count, data width and bus width"
     }
   },
   "defect_exception_policy": {"review": "EXCEPTIONS.md", "state": "conditional_user_authorization_after_both_DMTF_references_verify_a_GoFish_defect", "verified_exceptions": 0, "redfishtool_commit": "8c46f567aa9c960851108e43bf23fd6a64c37897", "libredfish_commit": "f9a23c33d46afe15f09b604160c09a320f1c769c", "evidence_status": "eight same-input generic numeric observations executed with both pinned DMTF implementations; typed-field validation/coercion coverage remains unestablished", "runtime_report": "official-numbers-01.json"},
@@ -1488,8 +1493,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 9343,
-      "P": 2237
+      "U": 9340,
+      "P": 2240
     }
   },
   "files": [
@@ -7603,13 +7608,13 @@
       {"kind": "field", "name": "Memory.AllocationIncrementMiB", "signature": "*int `json:\",omitempty\"`", "line": 238, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Memory.AllowedSpeedsMHz", "signature": "[]int", "line": 240, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Memory.BaseModuleType", "signature": "BaseModuleType", "line": 247, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Memory.BusWidthBits", "signature": "*int `json:\",omitempty\"`", "line": 249, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Memory.BusWidthBits", "signature": "*int `json:\",omitempty\"`", "line": 249, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Memory::bus_width_bits", "evidence": "readonly-289"},
       {"kind": "field", "name": "Memory.CXL", "signature": "MemoryCXL", "line": 253, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Memory.CacheLevel", "signature": "int", "line": 258, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Memory.CacheSizeMiB", "signature": "*int `json:\",omitempty\"`", "line": 265, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Memory.CapacityMiB", "signature": "*int `json:\",omitempty\"`", "line": 267, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Memory.capacity_mib"},
       {"kind": "field", "name": "Memory.ConfigurationLocked", "signature": "bool", "line": 278, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Memory.DataWidthBits", "signature": "*int `json:\",omitempty\"`", "line": 280, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Memory.DataWidthBits", "signature": "*int `json:\",omitempty\"`", "line": 280, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Memory::data_width_bits", "evidence": "readonly-289"},
       {"kind": "field", "name": "Memory.DeviceID", "signature": "string", "line": 285, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Memory.DeviceLocator", "signature": "string", "line": 292, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Memory.device_locator"},
       {"kind": "field", "name": "Memory.Enabled", "signature": "bool", "line": 296, "state": "U", "acceptance": "A-API,A-DATA"},
@@ -7653,7 +7658,7 @@
       {"kind": "field", "name": "Memory.PowerManagementICRevisionID", "signature": "string", "line": 469, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Memory.PowerManagementPolicy", "signature": "PowerManagementPolicy", "line": 472, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Memory.ProductionDate", "signature": "string", "line": 477, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "Memory.RankCount", "signature": "*int `json:\",omitempty\"`", "line": 480, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "Memory.RankCount", "signature": "*int `json:\",omitempty\"`", "line": 480, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "Memory::rank_count", "evidence": "readonly-289"},
       {"kind": "field", "name": "Memory.RawData", "signature": "[]byte", "line": 590, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Memory.Regions", "signature": "[]RegionSet", "line": 483, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "Memory.SecurityCapabilities", "signature": "SecurityCapabilities", "line": 486, "state": "U", "acceptance": "A-API,A-DATA"},

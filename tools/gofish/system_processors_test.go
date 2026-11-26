@@ -159,6 +159,29 @@ func savedComputeFixture(t *testing.T, name string) *driveVolumeFixture {
 	return f
 }
 
+func TestDIMMRanksAndWidths(t *testing.T) {
+	const memory = "/redfish/v1/Systems/node-4/Memory/"
+	f := savedComputeFixture(t, "dimm-processors")
+	b, err := schemas.GetMemory(f, memory+"B")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b.RankCount == nil || *b.RankCount != 2 || b.DataWidthBits == nil || *b.DataWidthBits != 64 ||
+		b.BusWidthBits == nil || *b.BusWidthBits != 72 {
+		t.Fatal("expected 2 ranks, 64 data bits and 72 bus bits")
+	}
+	a, err := schemas.GetMemory(f, memory+"A")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.RankCount == nil || *a.RankCount != 0 || a.DataWidthBits != nil || a.BusWidthBits == nil || *a.BusWidthBits != 64 {
+		t.Fatal("expected 0 ranks, an unreported data width and 64 bus bits")
+	}
+	if !slices.Equal(f.calls, []string{memory + "B", memory + "A"}) {
+		t.Fatalf("unexpected inventory requests: %v", f.calls)
+	}
+}
+
 func TestDIMMMemoryLocation(t *testing.T) {
 	const memory = "/redfish/v1/Systems/node-4/Memory/"
 	f := savedComputeFixture(t, "dimm-processors")

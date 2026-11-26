@@ -24,6 +24,55 @@ test "memory retains the reported capacity and technology-specific speed" {
 }
 
 ///|
+test "DIMM ranks and widths preserve independent reported integers" {
+  let uri = "/redfish/v1/Systems/Synthetic/Memory/B"
+  fn read(body : Json) -> @moonredfish.Memory raise @moonredfish.RedfishError {
+    @moonredfish.parse_resource(uri, body).memory()
+  }
+  let full = read({ "RankCount": 2, "DataWidthBits": 64, "BusWidthBits": 72 })
+  assert_true(
+    full.rank_count() is Value(2L) &&
+    full.data_width_bits() is Value(64L) &&
+    full.bus_width_bits() is Value(72L),
+  )
+  let bus = read({ "RankCount": 0, "DataWidthBits": null, "BusWidthBits": 64 })
+  assert_true(
+    bus.rank_count() is Value(0L) &&
+    bus.data_width_bits() is Null &&
+    bus.bus_width_bits() is Value(64L),
+  )
+  let data = read({ "DataWidthBits": 32 })
+  assert_true(
+    data.rank_count() is Missing &&
+    data.data_width_bits() is Value(32L) &&
+    data.bus_width_bits() is Missing,
+  )
+  let zeros = read({ "RankCount": null, "DataWidthBits": 0, "BusWidthBits": 0 })
+  assert_true(
+    zeros.rank_count() is Null &&
+    zeros.data_width_bits() is Value(0L) &&
+    zeros.bus_width_bits() is Value(0L),
+  )
+}
+
+///|
+test "a fractional DIMM data width leaves its other measurements readable" {
+  let dimm = @moonredfish.parse_resource(
+    "/redfish/v1/Systems/Synthetic/Memory/A",
+    { "RankCount": 1, "DataWidthBits": 63.5, "BusWidthBits": 72 },
+  ).memory()
+  try dimm.data_width_bits() catch {
+    @moonredfish.InvalidResponse(_) => ()
+    error => raise error
+  } noraise {
+    _ => fail("expected an integer data width")
+  }
+  assert_true(
+    dimm.rank_count() is Value(1L) && dimm.bus_width_bits() is Value(72L),
+  )
+}
+
+///|
 test "DIMM connection coordinates keep zero independent of service location" {
   let uri = "/redfish/v1/Systems/Synthetic/Memory/B"
   let label : Json = {

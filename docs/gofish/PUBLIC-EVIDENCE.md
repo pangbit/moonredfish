@@ -783,6 +783,20 @@ moon test system_processors_wbtest.mbt --frozen --target native --deny-warn
 (cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^Test(DIMM|NetworkAdapter)Processors$' .)
 ```
 
+## DIMM rank count and widths
+
+The [saved DIMMs](../../tools/fixtures/dimm-processors.json) report different
+combinations of `RankCount`, `DataWidthBits` and `BusWidthBits`. DIMM B reports
+2 ranks, 64 data bits and 72 bus bits. DIMM A reports 0 ranks and 64 bus bits
+with an explicit null data width. GoFish v0.27.0 decodes that null as nil.
+MoonRedfish preserves `Null` and distinguishes it from an omitted property.
+Each accessor reads just its named integer. [GoFish Memory](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/memory.go)
+
+```sh
+moon test memory_measurements_test.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -run '^TestDIMM(RanksAndWidths|MemoryLocation)$' .)
+```
+
 ## DIMM connection coordinates
 
 In the [saved inventory](../../tools/fixtures/dimm-processors.json), DIMM B reports

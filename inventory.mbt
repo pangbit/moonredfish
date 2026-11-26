@@ -302,6 +302,26 @@ pub fn Resource::memory(self : Resource) -> Memory raise RedfishError {
 }
 
 ///|
+/// Reads the number of ranks reported by this DIMM.
+pub fn Memory::rank_count(self : Memory) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "RankCount", model_integer)
+}
+
+///|
+/// Reads the DIMM's reported data width in bits.
+pub fn Memory::data_width_bits(
+  self : Memory,
+) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "DataWidthBits", model_integer)
+}
+
+///|
+/// Reads the DIMM's reported bus width in bits.
+pub fn Memory::bus_width_bits(self : Memory) -> Field[Int64] raise RedfishError {
+  read_field(self.resource.json, "BusWidthBits", model_integer)
+}
+
+///|
 fn parse_temperature(value : Json) -> Temperature raise RedfishError {
   require_object(value)
   {
