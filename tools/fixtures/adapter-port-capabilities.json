@@ -33,6 +33,12 @@
     "/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1": {
       "@odata.type": "#Port.v1_15_0.Port",
       "Id": "1",
+      "LinkConfiguration": [
+        { "LinkNetworkTechnology": "Ethernet", "CapableLinkSpeedGbps": [2.5, 10], "AutoSpeedNegotiationCapable": true, "AutoSpeedNegotiationEnabled": false },
+        null,
+        { "LinkNetworkTechnology": "Ethernet", "CapableLinkSpeedGbps": [1], "AutoSpeedNegotiationCapable": null, "AutoSpeedNegotiationEnabled": true },
+        { "LinkNetworkTechnology": "FibreChannel", "AutoSpeedNegotiationCapable": false }
+      ],
       "Ethernet": {
         "EEEEnabled": false,
         "LLDPEnabled": true,
@@ -45,6 +51,7 @@
     "/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/2": {
       "@odata.type": "#Port.v1_15_0.Port",
       "Id": "2",
+      "LinkConfiguration": [],
       "Ethernet": { "EEEEnabled": null, "FlowControlConfiguration": null },
       "FlowControlStatus": "RX"
     },

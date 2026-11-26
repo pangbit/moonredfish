@@ -242,3 +242,32 @@ func TestSavedPortEthernetSettings(t *testing.T) {
 		}
 	}
 }
+
+func TestSavedPortAutoSpeedNegotiation(t *testing.T) {
+	resources := savedPortCapabilityResources(t)
+	const base = "/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/"
+	var port schemas.Port
+	if err := json.Unmarshal(resources[base+"1"], &port); err != nil {
+		t.Fatal(err)
+	}
+	want := []struct {
+		technology       string
+		capable, enabled bool
+	}{{"Ethernet", true, false}, {"", false, false}, {"Ethernet", false, true}, {"FibreChannel", false, false}}
+	if len(port.LinkConfiguration) != len(want) {
+		t.Fatalf("got %d rows, want %d", len(port.LinkConfiguration), len(want))
+	}
+	for i, row := range port.LinkConfiguration {
+		w := want[i]
+		if string(row.LinkNetworkTechnology) != w.technology || row.AutoSpeedNegotiationCapable != w.capable || row.AutoSpeedNegotiationEnabled != w.enabled {
+			t.Errorf("row %d: got %q, %t, %t", i, row.LinkNetworkTechnology, row.AutoSpeedNegotiationCapable, row.AutoSpeedNegotiationEnabled)
+		}
+	}
+	var empty schemas.Port
+	if err := json.Unmarshal(resources[base+"2"], &empty); err != nil {
+		t.Fatal(err)
+	}
+	if empty.LinkConfiguration == nil || len(empty.LinkConfiguration) != 0 {
+		t.Fatal("expected a reported empty list")
+	}
+}

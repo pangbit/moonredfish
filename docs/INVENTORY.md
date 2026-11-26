@@ -3689,6 +3689,18 @@ URI. For older inventories, call `adapter.network_ports(client)` to read the sep
 
 Use `NetworkPort::supported_link_capabilities()` for each legacy port's technology and integer `CapableLinkSpeedMbps` list. On a modern port, `Port::link_configuration()` exposes each row's technology and fractional `CapableLinkSpeedGbps` list. These saved lists retain row order, units, empty arrays and missing fields. Read `current_link_speed_mbps` or `current_speed_gbps` on the same member for the reported current value.
 
+Use `Port::auto_speed_negotiation()` to read whether each saved
+`LinkConfiguration` row reports speed autonegotiation capability and whether
+it reports autonegotiation enabled. The array retains the same row positions
+as `link_configuration()`, including null rows and repeated technologies.
+In the sample, Ethernet appears at indices 0 and 2 with different settings.
+[DMTF Port v1.15.0](https://redfish.dmtf.org/schemas/v1/Port.v1_15_0.json)
+
+```sh
+moon run examples/port_speeds --frozen --target native -- --port-auto-speed-negotiation \
+  tools/fixtures/adapter-port-capabilities.json /redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1
+```
+
 On a modern port, `link_state()` gives the desired administrative link state, `link_status` gives the observed link report and `link_network_technology()` reads the current technology from that port. `status()` reads its own `State`, `Health` and `HealthRollup`. An omitted field appears as `not reported`, explicit null as `null`, and reported strings are quoted in the operational output. The `peer` adapter in the same archive demonstrates an unrecognized link report and an omitted current technology.
 [Saved state comparison](gofish/PUBLIC-EVIDENCE.md#modern-port-operational-state)
 

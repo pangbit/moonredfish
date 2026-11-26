@@ -125,23 +125,52 @@ fn print_function_limits(device : @moonredfish.NetworkDeviceFunction) -> Unit ra
 }
 
 ///|
+fn print_auto_speed_negotiation(port : @moonredfish.Port) -> Unit raise @moonredfish.RedfishError {
+  match port.auto_speed_negotiation() {
+    Missing => println("LinkConfiguration: not reported")
+    Null => println("LinkConfiguration: null")
+    Value([]) => println("LinkConfiguration: []")
+    Value(rows) =>
+      for index, entry in rows {
+        match entry {
+          Missing => println("LinkConfiguration[\{index}]: not reported")
+          Null => println("LinkConfiguration[\{index}]: null")
+          Value(row) => {
+            let flags = "capable=\{text(row.auto_speed_negotiation_capable)} | enabled=\{text(row.auto_speed_negotiation_enabled)}"
+            println("LinkConfiguration[\{index}] technology=\{reported_string(row.link_network_technology)} | \{flags}")
+          }
+        }
+      }
+  }
+}
+
+///|
 async fn main {
   let args = @env.args()
   let mode = args.get(1).unwrap_or("")
-  if mode == "--port-flow-control" || mode == "--port-ethernet-settings" {
+  let port_report = match mode {
+    "--port-auto-speed-negotiation" => Some("port speed autonegotiation")
+    "--port-flow-control" => Some("port flow control")
+    "--port-ethernet-settings" => Some("port Ethernet settings")
+    _ => None
+  }
+  if port_report is Some(label) {
     guard args is [_, _, path, owner] else {
       fail("usage: port_speeds \{mode} ARCHIVE PORT_URI")
     }
-    let label = if mode == "--port-flow-control" { "port flow control" } else { "port Ethernet settings" }
     let archive = @snapshot_archive.load(path, label)
     guard archive.resources.get(owner) is Some(body) else { fail("port missing from archive") }
     let port = @moonredfish.parse_resource(owner, body).port()
-    if mode == "--port-ethernet-settings" {
-      println("Ethernet.EEEEnabled (Energy-Efficient Ethernet)=\{text(port.eee_enabled())}")
-      println("Ethernet.LLDPEnabled (port setting)=\{text(port.lldp_enabled())}")
-    } else {
-      println("Ethernet.FlowControlConfiguration (local)=\{reported_string(port.flow_control_configuration())}")
-      println("Ethernet.FlowControlStatus (negotiated)=\{reported_string(port.flow_control_status())}")
+    match mode {
+      "--port-auto-speed-negotiation" => print_auto_speed_negotiation(port)
+      "--port-ethernet-settings" => {
+        println("Ethernet.EEEEnabled (Energy-Efficient Ethernet)=\{text(port.eee_enabled())}")
+        println("Ethernet.LLDPEnabled (port setting)=\{text(port.lldp_enabled())}")
+      }
+      _ => {
+        println("Ethernet.FlowControlConfiguration (local)=\{reported_string(port.flow_control_configuration())}")
+        println("Ethernet.FlowControlStatus (negotiated)=\{reported_string(port.flow_control_status())}")
+      }
     }
     return
   }

@@ -1623,8 +1623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 8903,
-      "P": 2677
+      "U": 8901,
+      "P": 2679
     }
   },
   "files": [
@@ -9383,8 +9383,8 @@
       {"kind": "field", "name": "LLDPTransmit.SystemDescription", "signature": "string", "line": 1283, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "LLDPTransmit.SystemName", "signature": "string", "line": 1289, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "LinkConfiguration", "signature": "struct", "line": 1294, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortLinkConfiguration (reported technology and speed list)", "evidence": "readonly-296"},
-      {"kind": "field", "name": "LinkConfiguration.AutoSpeedNegotiationCapable", "signature": "bool", "line": 1299, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "LinkConfiguration.AutoSpeedNegotiationEnabled", "signature": "bool", "line": 1304, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "LinkConfiguration.AutoSpeedNegotiationCapable", "signature": "bool", "line": 1299, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortAutoSpeedNegotiation.auto_speed_negotiation_capable", "evidence": "saved-port-auto-speed-negotiation"},
+      {"kind": "field", "name": "LinkConfiguration.AutoSpeedNegotiationEnabled", "signature": "bool", "line": 1304, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortAutoSpeedNegotiation.auto_speed_negotiation_enabled", "evidence": "saved-port-auto-speed-negotiation"},
       {"kind": "field", "name": "LinkConfiguration.CapableLinkSpeedGbps", "signature": "[]*float64", "line": 1310, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortLinkConfiguration.capable_link_speed_gbps", "evidence": "readonly-296"},
       {"kind": "field", "name": "LinkConfiguration.ConfiguredNetworkLinks", "signature": "[]ConfiguredNetworkLink", "line": 1317, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "LinkConfiguration.LinkNetworkTechnology", "signature": "LinkNetworkTechnology", "line": 1322, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortLinkConfiguration.link_network_technology", "evidence": "readonly-296"},

@@ -55,3 +55,23 @@ pub fn Port::link_configuration(
     ),
   })
 }
+
+///|
+/// Technology and speed autonegotiation reports from one LinkConfiguration row.
+pub struct PortAutoSpeedNegotiation {
+  link_network_technology : Field[String]
+  auto_speed_negotiation_capable : Field[Bool]
+  auto_speed_negotiation_enabled : Field[Bool]
+}
+
+///|
+/// Reads both flags at their original row positions in the saved port.
+pub fn Port::auto_speed_negotiation(
+  self : Port,
+) -> Field[Array[Field[PortAutoSpeedNegotiation]]] raise RedfishError {
+  read_nullable_items(self.resource.json, "LinkConfiguration", row => {
+    link_network_technology: read_field(row, "LinkNetworkTechnology", string_value),
+    auto_speed_negotiation_capable: read_field(row, "AutoSpeedNegotiationCapable", bool_value),
+    auto_speed_negotiation_enabled: read_field(row, "AutoSpeedNegotiationEnabled", bool_value),
+  })
+}

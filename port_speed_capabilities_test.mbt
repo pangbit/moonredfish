@@ -91,3 +91,42 @@ test "port speed capability arrays retain missing, null, empty and nullable entr
     saved.port().current_speed_gbps is Missing,
   )
 }
+
+///|
+test "saved port auto speed negotiation keeps the original row positions" {
+  let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/1"
+  let port = @moonredfish.parse_resource(uri, {
+    "LinkConfiguration": [
+      { "LinkNetworkTechnology": "Ethernet", "AutoSpeedNegotiationCapable": true, "AutoSpeedNegotiationEnabled": false },
+      null,
+      { "LinkNetworkTechnology": "Ethernet", "AutoSpeedNegotiationCapable": null, "AutoSpeedNegotiationEnabled": true },
+      { "LinkNetworkTechnology": "FutureTechnology", "AutoSpeedNegotiationCapable": false },
+      { "AutoSpeedNegotiationEnabled": null },
+    ],
+  }).port()
+  guard port.auto_speed_negotiation() is Value([Value(a), Null, Value(b), Value(c), Value(d)]) else {
+    fail("expected five rows in archive order")
+  }
+  assert_true(a.link_network_technology is Value("Ethernet") && b.link_network_technology is Value("Ethernet"))
+  assert_true(a.auto_speed_negotiation_capable is Value(true) && a.auto_speed_negotiation_enabled is Value(false))
+  assert_true(b.auto_speed_negotiation_capable is Null && b.auto_speed_negotiation_enabled is Value(true))
+  assert_true(c.link_network_technology is Value("FutureTechnology"))
+  assert_true(c.auto_speed_negotiation_capable is Value(false) && c.auto_speed_negotiation_enabled is Missing)
+  assert_true(d.auto_speed_negotiation_capable is Missing && d.auto_speed_negotiation_enabled is Null)
+}
+
+///|
+test "saved port auto speed negotiation requires a report on that row" {
+  let read = fn(body : Json) raise {
+    let uri = "/redfish/v1/Chassis/demo/NetworkAdapters/A/Ports/2"
+    @moonredfish.parse_resource(uri, body).port().auto_speed_negotiation()
+  }
+  assert_true(read({ "SupportedLinkCapabilities": [{ "AutoSpeedNegotiation": true }] }) is Missing)
+  assert_true(read({ "LinkConfiguration": null }) is Null)
+  assert_true(read({ "LinkConfiguration": [] }) is Value([]))
+  guard read({
+    "CurrentSpeedGbps": 10, "AutoSpeedNegotiationEnabled": true,
+    "LinkConfiguration": [{ "CapableLinkSpeedGbps": [1, 10] }],
+  }) is Value([Value(row)]) else { fail("expected the saved speed row") }
+  assert_true(row.auto_speed_negotiation_capable is Missing && row.auto_speed_negotiation_enabled is Missing)
+}
