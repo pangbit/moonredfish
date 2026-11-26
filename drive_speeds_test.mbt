@@ -75,3 +75,26 @@ test "drive and slot form factors and reported RPM stay independent" {
   assert_true(unknown.drive_form_factor() is Missing && unknown.slot_form_factor() is Missing)
   assert_true(unknown.rotation_speed_rpm() is Null)
 }
+
+///|
+test "drive reports its current protocol, slot protocols, and multipath independently" {
+  let uri = "/redfish/v1/Drives/demo"
+  let d = @moonredfish.parse_resource(uri, {
+    "Protocol": "SAS", "SlotCapableProtocols": ["SATA", null, "SAS", "SATA", "FutureFabric"],
+    "Multipath": false,
+  }).drive()
+  assert_true(d.protocol is Value("SAS"))
+  assert_true(d.slot_capable_protocols() is Value([Value("SATA"), Null, Value("SAS"), Value("SATA"), Value("FutureFabric")]))
+  assert_true(d.multipath() is Value(false))
+  let empty = @moonredfish.parse_resource(uri, {
+    "SlotCapableProtocols": [], "Multipath": true,
+  }).drive()
+  assert_true(empty.protocol is Missing && empty.slot_capable_protocols() is Value([]))
+  assert_true(empty.multipath() is Value(true))
+  let missing = @moonredfish.parse_resource(uri, { "Protocol": "NVMe" }).drive()
+  assert_true(missing.slot_capable_protocols() is Missing && missing.multipath() is Missing)
+  let unset = @moonredfish.parse_resource(uri, {
+    "SlotCapableProtocols": null, "Multipath": null,
+  }).drive()
+  assert_true(unset.slot_capable_protocols() is Null && unset.multipath() is Null)
+}

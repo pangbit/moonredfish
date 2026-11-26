@@ -1261,6 +1261,7 @@ pub fn Drive::hot_spare_type(Self) -> Field[String] raise RedfishError
 pub fn Drive::identifiers(Self) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError
 pub fn Drive::locations(Self) -> Field[Array[Field[ComponentLocation]]] raise RedfishError
 pub async fn Drive::metrics(Self, Client) -> Field[DriveMetrics]
+pub fn Drive::multipath(Self) -> Field[Bool] raise RedfishError
 pub fn Drive::negotiated_speed_gbps(Self) -> Field[Double] raise RedfishError
 pub fn Drive::network_device_function_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Drive::network_device_functions(Self, Client) -> TypedCollection[NetworkDeviceFunction]
@@ -1270,6 +1271,7 @@ pub async fn Drive::pcie_functions(Self, Client) -> TypedCollection[PCIeFunction
 pub fn Drive::physical_location(Self) -> Field[ComponentLocation] raise RedfishError
 pub fn Drive::rotation_speed_rpm(Self) -> Field[Double] raise RedfishError
 pub fn Drive::sku(Self) -> Field[String] raise RedfishError
+pub fn Drive::slot_capable_protocols(Self) -> Field[Array[Field[String]]] raise RedfishError
 pub fn Drive::slot_form_factor(Self) -> Field[String] raise RedfishError
 pub fn Drive::software_image_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn Drive::software_images(Self, Client) -> TypedCollection[SoftwareInventory]

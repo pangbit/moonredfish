@@ -136,6 +136,20 @@ pub fn Drive::slot_form_factor(self : Drive) -> Field[String] raise RedfishError
 }
 
 ///|
+/// Drive protocols the slot reports it can support, in declaration order.
+pub fn Drive::slot_capable_protocols(
+  self : Drive,
+) -> Field[Array[Field[String]]] raise RedfishError {
+  read_array(self.resource.json, "SlotCapableProtocols", nullable_string_value)
+}
+
+///|
+/// Whether this drive reports accessibility to an initiator over multiple paths.
+pub fn Drive::multipath(self : Drive) -> Field[Bool] raise RedfishError {
+  read_field(self.resource.json, "Multipath", bool_value)
+}
+
+///|
 /// Rotation speed reported by the drive, in revolutions per minute.
 pub fn Drive::rotation_speed_rpm(self : Drive) -> Field[Double] raise RedfishError {
   read_field(self.resource.json, "RotationSpeedRPM", number_value)

@@ -3327,6 +3327,13 @@ minute. Each accessor reads only its own saved property. The two form factors
 retain unknown strings. The speed retains fractions and zero; an omitted or
 null speed stays distinct even when the media type is known.
 
+The same example shows `drive.protocol` for the current controller protocol,
+`drive.slot_capable_protocols()` for the ordered protocols the slot can support,
+and `drive.multipath()` for the drive's reported multipath capability. The
+protocol list preserves repeated entries, unknown text and null positions.
+An explicit false, null and omission remain distinct. The saved record provides
+no count or status of active paths through these fields.
+
 ```sh
 moon run examples/hardware --frozen --target native -- --drive-physical-demo
 ```

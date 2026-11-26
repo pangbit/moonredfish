@@ -741,6 +741,9 @@ async fn offline_drive_physical_demo() -> Unit {
     println(
       "drive \{id}: DriveFormFactor=\{quoted_field_text(drive.drive_form_factor())} SlotFormFactor=\{quoted_field_text(drive.slot_form_factor())} RotationSpeedRPM=\{field_text(drive.rotation_speed_rpm())}",
     )
+    println(
+      "  Protocol=\{quoted_field_text(drive.protocol)} SlotCapableProtocols=\{name_list_text(drive.slot_capable_protocols())} Multipath=\{field_text(drive.multipath())}",
+    )
   }
 }
 

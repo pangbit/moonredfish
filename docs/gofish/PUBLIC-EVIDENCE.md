@@ -270,9 +270,16 @@ each saved property's presence. [DMTF Drive v1.22.0](https://redfish.dmtf.org/sc
 
 ```sh
 moon test drive_speeds_test.mbt --frozen --target native --deny-warn
-go -C tools/gofish test -mod=readonly -count=1 -run '^TestSavedDrivePhysicalInventory$' .
+go -C tools/gofish test -mod=readonly -count=1 -run '^TestSavedDrive(PhysicalInventory|SlotProtocols)$' .
 moon run examples/hardware --frozen --target native -- --drive-physical-demo
 ```
+
+The same archive has drive B report current `SAS`, slot protocols
+`["SATA", null, "SAS", "SATA", "FutureFabric"]`, and `Multipath: false`.
+Drive A reports an empty slot list with true. The pure GoFish decoder keeps
+the order and duplicates, maps a null entry to its empty protocol string, and
+decodes a missing or null multipath flag to false. MoonRedfish preserves the
+original presence of the list, its entries and the flag.
 
 ## Offline drive block size
 

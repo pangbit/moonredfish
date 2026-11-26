@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"slices"
 	"strconv"
 	"testing"
 
@@ -65,6 +66,30 @@ func TestSavedDrivePhysicalInventory(t *testing.T) {
 			(d.RotationSpeedRPM == nil) != (tc.rpm == nil) ||
 			(tc.rpm != nil && *d.RotationSpeedRPM != *tc.rpm) {
 			t.Errorf("unexpected physical inventory for saved drive %s", tc.id)
+		}
+	}
+}
+
+func TestSavedDriveSlotProtocols(t *testing.T) {
+	saved := readChassisDriveArchive(t)
+	for _, tc := range []struct {
+		body     json.RawMessage
+		protocol schemas.Protocol
+		slot     []schemas.Protocol
+		multi    bool
+	}{
+		{saved["/redfish/v1/Drives/B"], "SAS", []schemas.Protocol{"SATA", "", "SAS", "SATA", "FutureFabric"}, false},
+		{saved["/redfish/v1/Drives/A"], "NVMe", []schemas.Protocol{}, true},
+		{saved["/redfish/v1/Drives/L"], "", nil, false},
+		{json.RawMessage(`{"Protocol":"NVMe","Multipath":null}`), "NVMe", nil, false},
+	} {
+		var d schemas.Drive
+		if err := json.Unmarshal(tc.body, &d); err != nil {
+			t.Fatal(err)
+		}
+		if d.Protocol != tc.protocol || d.Multipath != tc.multi ||
+			(d.SlotCapableProtocols == nil) != (tc.slot == nil) || !slices.Equal(d.SlotCapableProtocols, tc.slot) {
+			t.Errorf("got protocol %q, slot %#v, multipath %t", d.Protocol, d.SlotCapableProtocols, d.Multipath)
 		}
 	}
 }
