@@ -2105,6 +2105,8 @@ pub fn NetworkAdapter::location(Self) -> Field[ComponentLocation] raise RedfishE
 pub async fn NetworkAdapter::metrics(Self, Client) -> Field[NetworkAdapterMetrics]
 pub async fn NetworkAdapter::network_device_functions(Self, Client) -> TypedCollection[NetworkDeviceFunction]
 pub async fn NetworkAdapter::network_ports(Self, Client) -> TypedCollection[NetworkPort]
+pub fn NetworkAdapter::port_aggregation(Self) -> Field[PortAggregation] raise RedfishError
+pub fn NetworkAdapter::port_splitting(Self) -> Field[PortSplitting] raise RedfishError
 pub async fn NetworkAdapter::ports(Self, Client) -> TypedCollection[Port]
 pub async fn NetworkAdapter::processors(Self, Client) -> TypedCollection[Processor]
 
@@ -2397,6 +2399,13 @@ pub fn Port::port_protocol(Self) -> Field[String] raise RedfishError
 pub fn Port::signal_detected(Self) -> Field[Bool] raise RedfishError
 pub fn Port::status(Self) -> Field[Health] raise RedfishError
 
+pub struct PortAggregation {
+  aggregation_enabled : Field[Bool]
+  configured_aggregated_ports : Field[Int64]
+  configured_physical_ports_per_aggregation : Field[Int64]
+  total_physical_ports : Field[Int64]
+}
+
 pub struct PortLinkConfiguration {
   link_network_technology : Field[String]
   capable_link_speed_gbps : Field[Array[Field[Double]]]
@@ -2453,6 +2462,11 @@ pub struct PortPCIeMetrics {
   completion_credit_exhaustion_drops : Field[Int64]
   np_credit_exhaustion_drops : Field[Int64]
   tag_unavailability_drops : Field[Int64]
+}
+
+pub struct PortSplitting {
+  maximum_subports : Field[Int64]
+  maximum_subports_per_port : Field[Int64]
 }
 
 pub struct PortTransceiverLaneMetrics {

@@ -1623,8 +1623,8 @@
       "interface_method": 20
     },
     "states": {
-      "U": 8941,
-      "P": 2639
+      "U": 8931,
+      "P": 2649
     }
   },
   "files": [
@@ -8317,8 +8317,8 @@
       {"kind": "field", "name": "NetworkAdapter.ODataType", "signature": "string `json:\"@odata.type\"`", "line": 88, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkAdapter.OEM", "signature": "json.RawMessage `json:\"Oem\"`", "line": 92, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkAdapter.PartNumber", "signature": "string", "line": 95, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapter.part_number"},
-      {"kind": "field", "name": "NetworkAdapter.PortAggregation", "signature": "PortAggregation", "line": 100, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "NetworkAdapter.PortSplitting", "signature": "PortSplitting", "line": 105, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "NetworkAdapter.PortAggregation", "signature": "PortAggregation", "line": 100, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapter.port_aggregation", "evidence": "saved-adapter-port-capabilities"},
+      {"kind": "field", "name": "NetworkAdapter.PortSplitting", "signature": "PortSplitting", "line": 105, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapter.port_splitting", "evidence": "saved-adapter-port-capabilities"},
       {"kind": "field", "name": "NetworkAdapter.RawData", "signature": "[]byte", "line": 128, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkAdapter.SKU", "signature": "string", "line": 118, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NetworkAdapter.SerialNumber", "signature": "string", "line": 120, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "NetworkAdapter.serial_number"},
@@ -8326,16 +8326,16 @@
       {"kind": "type", "name": "NicPartitioning", "signature": "struct", "line": 466, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NicPartitioning.NparCapable", "signature": "bool", "line": 471, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "NicPartitioning.NparEnabled", "signature": "bool", "line": 476, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "PortAggregation", "signature": "struct", "line": 481, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PortAggregation.AggregationEnabled", "signature": "bool", "line": 485, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "type", "name": "PortAggregation", "signature": "struct", "line": 481, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortAggregation", "evidence": "saved-adapter-port-capabilities"},
+      {"kind": "field", "name": "PortAggregation.AggregationEnabled", "signature": "bool", "line": 485, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortAggregation.aggregation_enabled", "evidence": "saved-adapter-port-capabilities"},
       {"kind": "field", "name": "PortAggregation.AllowablePhysicalPortsPerAggregation", "signature": "[]*int", "line": 490, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PortAggregation.ConfiguredAggregatedPorts", "signature": "*int `json:\",omitempty\"`", "line": 495, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PortAggregation.ConfiguredPhysicalPortsPerAggregation", "signature": "*int `json:\",omitempty\"`", "line": 500, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PortAggregation.TotalPhysicalPorts", "signature": "*int `json:\",omitempty\"`", "line": 504, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "type", "name": "PortSplitting", "signature": "struct", "line": 509, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "PortAggregation.ConfiguredAggregatedPorts", "signature": "*int `json:\",omitempty\"`", "line": 495, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortAggregation.configured_aggregated_ports", "evidence": "saved-adapter-port-capabilities"},
+      {"kind": "field", "name": "PortAggregation.ConfiguredPhysicalPortsPerAggregation", "signature": "*int `json:\",omitempty\"`", "line": 500, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortAggregation.configured_physical_ports_per_aggregation", "evidence": "saved-adapter-port-capabilities"},
+      {"kind": "field", "name": "PortAggregation.TotalPhysicalPorts", "signature": "*int `json:\",omitempty\"`", "line": 504, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortAggregation.total_physical_ports", "evidence": "saved-adapter-port-capabilities"},
+      {"kind": "type", "name": "PortSplitting", "signature": "struct", "line": 509, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortSplitting", "evidence": "saved-adapter-port-capabilities"},
       {"kind": "field", "name": "PortSplitting.CurrentConfiguration", "signature": "[]PortSplittingSubconfiguration", "line": 514, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PortSplitting.MaximumSubports", "signature": "*int `json:\",omitempty\"`", "line": 519, "state": "U", "acceptance": "A-API,A-DATA"},
-      {"kind": "field", "name": "PortSplitting.MaximumSubportsPerPort", "signature": "*int `json:\",omitempty\"`", "line": 524, "state": "U", "acceptance": "A-API,A-DATA"},
+      {"kind": "field", "name": "PortSplitting.MaximumSubports", "signature": "*int `json:\",omitempty\"`", "line": 519, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortSplitting.maximum_subports", "evidence": "saved-adapter-port-capabilities"},
+      {"kind": "field", "name": "PortSplitting.MaximumSubportsPerPort", "signature": "*int `json:\",omitempty\"`", "line": 524, "state": "P", "acceptance": "A-API,A-DATA", "moonredfish": "PortSplitting.maximum_subports_per_port", "evidence": "saved-adapter-port-capabilities"},
       {"kind": "field", "name": "PortSplitting.SupportedConfigurations", "signature": "[]PortSplittingSubconfigurationList", "line": 530, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "type", "name": "PortSplittingSubconfiguration", "signature": "struct", "line": 535, "state": "U", "acceptance": "A-API,A-DATA"},
       {"kind": "field", "name": "PortSplittingSubconfiguration.EndingPhysicalPort", "signature": "*int `json:\",omitempty\"`", "line": 543, "state": "U", "acceptance": "A-API,A-DATA"},

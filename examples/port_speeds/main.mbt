@@ -58,11 +58,41 @@ fn[T] print_capabilities(
 }
 
 ///|
+fn print_adapter_capabilities(adapter : @moonredfish.NetworkAdapter) -> Unit raise @moonredfish.RedfishError {
+  match adapter.port_aggregation() {
+    Missing => println("PortAggregation: not reported")
+    Null => println("PortAggregation: null")
+    Value(a) => {
+      println("AggregationEnabled=\{text(a.aggregation_enabled)}")
+      println("ConfiguredAggregatedPorts=\{text(a.configured_aggregated_ports)}")
+      println("ConfiguredPhysicalPortsPerAggregation=\{text(a.configured_physical_ports_per_aggregation)}")
+      println("TotalPhysicalPorts=\{text(a.total_physical_ports)}")
+    }
+  }
+  match adapter.port_splitting() {
+    Missing => println("PortSplitting: not reported")
+    Null => println("PortSplitting: null")
+    Value(s) => {
+      println("MaximumSubports=\{text(s.maximum_subports)}")
+      println("MaximumSubportsPerPort=\{text(s.maximum_subports_per_port)}")
+    }
+  }
+}
+
+///|
 async fn main {
-  guard @env.args() is [_, path, owner] else {
-    fail("usage: port_speeds ARCHIVE ADAPTER_URI")
+  let (path, owner, capabilities_only) = match @env.args() {
+    [_, "--adapter-capabilities", path, owner] => (path, owner, true)
+    [_, "--adapter-capabilities", ..] => fail("usage: port_speeds --adapter-capabilities ARCHIVE ADAPTER_URI")
+    [_, path, owner] => (path, owner, false)
+    _ => fail("usage: port_speeds ARCHIVE ADAPTER_URI")
   }
   let archive = @snapshot_archive.load(path, "port speeds")
+  if capabilities_only {
+    guard archive.resources.get(owner) is Some(body) else { fail("adapter missing from archive") }
+    print_adapter_capabilities(@moonredfish.parse_resource(owner, body).network_adapter())
+    return
+  }
   let client = @moonredfish.Client::from_inventory(archive.replay_resources())
   let adapter = client.get(owner).network_adapter()
   let legacy = adapter.network_ports(client)

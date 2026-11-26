@@ -1,8 +1,10 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
+	"os"
 	"slices"
 	"testing"
 
@@ -168,5 +170,40 @@ func TestNetworkAdapterPortCollectionAbsence(t *testing.T) {
 				t.Fatalf("unexpected fallback: %v", f.calls)
 			}
 		})
+	}
+}
+
+func TestSavedAdapterPortCapabilities(t *testing.T) {
+	data, err := os.ReadFile("../fixtures/adapter-port-capabilities.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var archive struct {
+		Resources map[string]schemas.NetworkAdapter `json:"resources"`
+	}
+	if err := json.Unmarshal(data, &archive); err != nil {
+		t.Fatal(err)
+	}
+	const base = "/redfish/v1/Chassis/demo/NetworkAdapters/"
+	for _, tc := range []struct {
+		id   string
+		want string
+	}{
+		{"A", `[false,0,2,8,16,4]`},
+		{"B", `[false,null,null,null,0,null]`},
+	} {
+		adapter, ok := archive.Resources[base+tc.id]
+		if !ok {
+			t.Fatalf("missing adapter %s", tc.id)
+		}
+		a, s := adapter.PortAggregation, adapter.PortSplitting
+		got, err := json.Marshal([...]any{a.AggregationEnabled, a.ConfiguredAggregatedPorts,
+			a.ConfiguredPhysicalPortsPerAggregation, a.TotalPhysicalPorts, s.MaximumSubports, s.MaximumSubportsPerPort})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(got) != tc.want {
+			t.Errorf("adapter %s: got %s, want %s", tc.id, got, tc.want)
+		}
 	}
 }

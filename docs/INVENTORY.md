@@ -3700,6 +3700,18 @@ For a legacy `NetworkPort`, `active_link_technology()` reads the configured tech
 
 `NetworkPort::port_maximum_mtu_bytes()` gives the largest MTU configurable on the legacy port. The archive's P9 reports 9000 bytes for this limit and 9216 bytes for its frame limit. On modern P1, `Port::max_speed_gbps()` gives the reported unidirectional maximum of 12.5 Gbit/s, alongside a current speed of 2.5 Gbit/s and a capability row listing 1, 2.5 and 10 Gbit/s. [Reported port limits](gofish/PUBLIC-EVIDENCE.md#reported-port-mtu-and-speed-limits)
 
+For a saved NetworkAdapter, `port_aggregation()` reads its reported enable flag,
+configured aggregate count, configured physical ports per aggregate and total
+physical ports. `port_splitting()` reads the supported maximum number of subports
+and the maximum per physical port. The scalar views preserve zero, false,
+explicit null and omitted fields. The following mode reads one adapter record
+directly. It does not enumerate ports or inspect network addresses.
+
+```sh
+moon run examples/port_speeds --frozen --target native -- --adapter-capabilities \
+  tools/fixtures/adapter-port-capabilities.json /redfish/v1/Chassis/demo/NetworkAdapters/A
+```
+
 Run the [offline port speed example](../examples/port_speeds/main.mbt) with the saved dual-collection adapter.
 
 ```sh

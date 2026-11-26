@@ -1,0 +1,29 @@
+{
+  "service": "synthetic-adapter-capabilities",
+  "resources": {
+    "/redfish/v1/Chassis/demo/NetworkAdapters/A": {
+      "@odata.type": "#NetworkAdapter.v1_14_0.NetworkAdapter",
+      "Id": "A",
+      "PortAggregation": {
+        "AggregationEnabled": false,
+        "ConfiguredAggregatedPorts": 0,
+        "ConfiguredPhysicalPortsPerAggregation": 2,
+        "TotalPhysicalPorts": 8
+      },
+      "PortSplitting": {
+        "MaximumSubports": 16,
+        "MaximumSubportsPerPort": 4
+      }
+    },
+    "/redfish/v1/Chassis/demo/NetworkAdapters/B": {
+      "@odata.type": "#NetworkAdapter.v1_14_0.NetworkAdapter",
+      "Id": "B",
+      "PortAggregation": {
+        "ConfiguredPhysicalPortsPerAggregation": null
+      },
+      "PortSplitting": {
+        "MaximumSubports": 0
+      }
+    }
+  }
+}
