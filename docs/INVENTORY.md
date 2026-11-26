@@ -385,6 +385,16 @@ not aggregated into a chassis reading.
 不回退到专用指标、机箱或传感器；已展开的环境与专用指标各自只使用一次。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#per-component-environment-metrics)
 
+Use `supply.location()` or `fan.location()` to read a service label
+(`Location.PartLocation.ServiceLabel`) and its `PartLocationContext` from the
+component itself. This works for standalone resources and legacy members of
+`Power.PowerSupplies` and `Thermal.Fans`. An absent supply can still report
+the label of its bay. An unlabelled component keeps its own missing values.
+
+`supply.location()` 和 `fan.location()` 可读取独立资源及旧版内嵌成员自身报告的维修标签与位置上下文。
+状态为 `Absent` 的电源仍可报告槽位标签；缺失字段保留缺失状态，机箱标签不参与填充。
+[合成清单与固定版本对照](gofish/PUBLIC-EVIDENCE.md#reported-power-supply-and-fan-locations)
+
 For measurements of an individual supply from `list_power_supplies`, call
 `supply.metrics(client)`. Legacy embedded supplies and modern supplies without
 a declared metrics link cause no extra request. `client.get_power_supply_metrics(uri)`

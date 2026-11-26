@@ -1,0 +1,79 @@
+{
+  "service": "synthetic-power-and-cooling",
+  "resources": {
+    "/redfish/v1/Chassis/rack": {
+      "Id": "rack",
+      "Location": {
+        "PartLocation": { "ServiceLabel": "RACK-4" },
+        "PartLocationContext": "Room 4"
+      },
+      "Links": {
+        "PowerSupplies": [
+          { "@odata.id": "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/1" },
+          { "@odata.id": "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2" }
+        ],
+        "Fans": [
+          { "@odata.id": "/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/1" },
+          { "@odata.id": "/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/2" }
+        ]
+      },
+      "Power": { "@odata.id": "/redfish/v1/Chassis/rack/Power" },
+      "Thermal": { "@odata.id": "/redfish/v1/Chassis/rack/Thermal" }
+    },
+    "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/1": {
+      "Id": "1",
+      "Status": {
+        "State": "Absent"
+      },
+      "Location": {
+        "PartLocation": { "ServiceLabel": " PSU 1 " },
+        "PartLocationContext": "Rear cage"
+      }
+    },
+    "/redfish/v1/Chassis/rack/PowerSubsystem/PowerSupplies/2": {
+      "Id": "2"
+    },
+    "/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/1": {
+      "Id": "1",
+      "Location": {
+        "PartLocation": { "ServiceLabel": "FAN 1" },
+        "PartLocationContext": "Front tray"
+      }
+    },
+    "/redfish/v1/Chassis/rack/ThermalSubsystem/Fans/2": {
+      "Id": "2"
+    },
+    "/redfish/v1/Chassis/rack/Power": {
+      "Id": "Power",
+      "PowerControl": [],
+      "PowerSupplies": [
+        {
+          "MemberId": "1",
+          "Location": {
+            "PartLocation": { "ServiceLabel": "PSU old" },
+            "PartLocationContext": "Legacy rear"
+          }
+        },
+        {
+          "MemberId": "2",
+          "Location": null
+        }
+      ]
+    },
+    "/redfish/v1/Chassis/rack/Thermal": {
+      "Id": "Thermal",
+      "Fans": [
+        {
+          "MemberId": "1",
+          "Location": {
+            "PartLocation": { "ServiceLabel": "FAN old" },
+            "PartLocationContext": "Legacy front"
+          }
+        },
+        {
+          "MemberId": "2"
+        }
+      ]
+    }
+  }
+}

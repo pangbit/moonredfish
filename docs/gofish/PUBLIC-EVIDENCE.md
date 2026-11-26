@@ -573,6 +573,17 @@ moon test power_supply_inventory_wbtest.mbt --frozen --target native --deny-warn
 python3 tools/test_packaged_inventory.py
 ```
 
+## Reported power supply and fan locations
+
+The [saved inventory](../../tools/fixtures/power-cooling-locations.json) has a labelled chassis, two standalone supplies, two standalone fans and their legacy counterparts. The first supply reports an empty bay (`State: Absent`) with a space-padded label and a rear cage context. The first fan reports a front tray. The legacy members declare their own locations. Missing component data stays missing even on a labelled chassis.
+
+GoFish v0.27.0 decodes the two strings on `PowerSupplyUnit`, `Fan`, `Power.PowerSupplies` and `Thermal.Fans`. Its value fields yield empty strings for omitted or null input. MoonRedfish's `Field` preserves an omitted location, explicit null, an empty object and an explicitly empty string independently.
+
+```sh
+moon test power_cooling_locations_wbtest.mbt --frozen --target native --deny-warn
+(cd tools/gofish && GOPROXY=off go test -run '^TestReportedPowerSupplyAndFanLocations$' -count=1 .)
+```
+
 ## Modern chassis fan inventory
 
 Follow the chassis's declared thermal subsystem and its `Fans` collection.
