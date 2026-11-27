@@ -33,12 +33,25 @@
       ]
     },
     "/redfish/v1/UpdateService/FirmwareInventory/A": {
-      "@odata.type": "#SoftwareInventory.v1_10_0.SoftwareInventory",
-      "Version": "01.10"
+      "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+      "Version": "01.10",
+      "Active": true,
+      "Staged": true,
+      "Links": {
+        "ActiveTargets": [{ "@odata.id": "/redfish/v1/Systems/A" }, { "@odata.id": "/redfish/v1/Systems/D" }],
+        "StagedTargets": [{ "@odata.id": "/redfish/v1/Systems/D" }, { "@odata.id": "/redfish/v1/Systems/B" }]
+      },
+      "RelatedItem": [
+        { "@odata.id": "/redfish/v1/Systems/C" },
+        { "@odata.id": "/redfish/v1/Systems/A" },
+        { "@odata.id": "/redfish/v1/Systems/B" }
+      ]
     },
     "/redfish/v1/UpdateService/FirmwareInventory/B": {
-      "@odata.type": "#SoftwareInventory.v1_10_0.SoftwareInventory",
-      "Version": "02.20"
+      "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+      "Version": "02.20",
+      "Active": true,
+      "Staged": true
     },
     "/redfish/v1/UpdateService/FirmwareInventory/failed": {
       "error": { "code": "Demo.ReadFailed", "message": "Synthetic capture failure" }

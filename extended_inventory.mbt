@@ -806,6 +806,32 @@ pub fn SoftwareInventory::version_scheme(
 }
 
 ///|
+fn software_target_uris(
+  image : SoftwareInventory,
+  key : String,
+) -> Field[Array[String]] raise RedfishError {
+  nested_field(image.resource.json, "Links", key, value => {
+    typed_collection_array(value).map(link_uri)
+  })
+}
+
+///|
+/// Devices on which this saved image reports it is running, in declaration order.
+pub fn SoftwareInventory::active_target_uris(
+  self : SoftwareInventory,
+) -> Field[Array[String]] raise RedfishError {
+  software_target_uris(self, "ActiveTargets")
+}
+
+///|
+/// Devices on which this saved image reports it is staged, in declaration order.
+pub fn SoftwareInventory::staged_target_uris(
+  self : SoftwareInventory,
+) -> Field[Array[String]] raise RedfishError {
+  software_target_uris(self, "StagedTargets")
+}
+
+///|
 /// Returns the origin-relative resource URIs declared in RelatedItem, without fetching them.
 pub fn SoftwareInventory::related_item_links(
   self : SoftwareInventory,

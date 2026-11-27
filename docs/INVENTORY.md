@@ -4397,6 +4397,17 @@ Its adapter and manager are present in the archive. A third declared URI is miss
 from the capture and appears as a separate 404. B reports `Active=false` and
 `Staged=true` and omits `RelatedItem`. Each flag describes the image that reported it.
 
+To see where one saved image was reported running or staged, select its exact key in the [synthetic controller firmware archive](../tools/fixtures/adapter-controller-firmware.json).
+
+```sh
+moon run examples/version_inventory --frozen --target native -- --target-stages-json \
+  tools/fixtures/adapter-controller-firmware.json /redfish/v1/UpdateService/FirmwareInventory/A
+```
+
+In `by_target`, system A appears in `ActiveTargets`, B in `StagedTargets`, C only in `RelatedItem` (applicable), and D in both stage lists. The report groups declarations by exact key within the selected image. Target bodies are optional. The `declarations` object retains list order, duplicates, explicit empty lists and any captured nulls. A missing property is omitted. The schema defines both stage lists as arrays. Image B in the same archive reports global flags alone and produces an empty target index.
+
+The SDK methods `image.active_target_uris()` and `image.staged_target_uris()` read the two lists under `Links`. The existing `image.related_item_links()` reads root `RelatedItem`. The example requires a saved `SoftwareInventory` type and keeps the image-wide `Active` and `Staged` flags in `image_flags`, including when they disagree with a target declaration. [DMTF SoftwareInventory v1.12.0](https://redfish.dmtf.org/schemas/v1/SoftwareInventory.v1_12_0.json)
+
 从服务根读取已声明的 UpdateService，再选择固件或软件集合。两个部分读取入口独立分页；
 成员 404 按其 URI 记录，其余条目按声明顺序保留。可直接显示版本、状态及关联资源路径。
 关联链接沿用 SDK 的路径校验，显示时不读取目标。原严格固件入口仍在成员出错时抛错。

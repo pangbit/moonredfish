@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"reflect"
 	"slices"
 	"strconv"
 	"testing"
@@ -246,5 +247,48 @@ func TestUpdateServiceVersionInventory(t *testing.T) {
 				t.Fatalf("related controller: %v, %v", targets, err)
 			}
 		})
+	}
+}
+
+// GoFish's target slices are private. Inspect the pinned decoder's stored
+// strings so this reference check never invokes its client-backed getters.
+func TestSavedFirmwareTargetDeclarations(t *testing.T) {
+	data, err := os.ReadFile("../fixtures/adapter-controller-firmware.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var archive struct{ Resources map[string]json.RawMessage }
+	if err := json.Unmarshal(data, &archive); err != nil {
+		t.Fatal(err)
+	}
+	const imageKey = "/redfish/v1/UpdateService/FirmwareInventory/"
+	const system = "/redfish/v1/Systems/"
+	for _, tc := range []struct {
+		image                   string
+		active, staged, related []string
+	}{
+		{"A", []string{system + "A", system + "D"}, []string{system + "D", system + "B"}, []string{system + "C", system + "A", system + "B"}},
+		{"B", nil, nil, nil},
+	} {
+		var image schemas.SoftwareInventory
+		if err := json.Unmarshal(archive.Resources[imageKey+tc.image], &image); err != nil {
+			t.Fatal(err)
+		}
+		if !image.Active || !image.Staged {
+			t.Fatalf("unexpected image flags on %s", tc.image)
+		}
+		for field, want := range map[string][]string{
+			"activeTargets": tc.active, "stagedTargets": tc.staged, "relatedItem": tc.related,
+		} {
+			values := reflect.ValueOf(image).FieldByName(field)
+			if !values.IsValid() || values.Kind() != reflect.Slice || values.Len() != len(want) {
+				t.Fatalf("%s: unexpected %s declarations", tc.image, field)
+			}
+			for i, key := range want {
+				if values.Index(i).String() != key {
+					t.Fatalf("%s: unexpected %s[%d]", tc.image, field, i)
+				}
+			}
+		}
 	}
 }
