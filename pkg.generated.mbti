@@ -2114,6 +2114,7 @@ pub struct NetworkAdapter {
   status : Field[Health]
 }
 pub async fn NetworkAdapter::assembly(Self, Client) -> Field[Assembly]
+pub fn NetworkAdapter::controller_firmware(Self) -> Field[Array[Field[NetworkAdapterControllerFirmware]]] raise RedfishError
 pub fn NetworkAdapter::controllers(Self) -> Field[Array[Field[NetworkAdapterController]]] raise RedfishError
 pub async fn NetworkAdapter::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]
 pub fn NetworkAdapter::identifiers(Self) -> Field[Array[Field[VolumeIdentifier]]] raise RedfishError
@@ -2136,6 +2137,12 @@ pub struct NetworkAdapterController {
 pub struct NetworkAdapterControllerCapabilities {
   network_port_count : Field[Int64]
   network_device_function_count : Field[Int64]
+}
+
+pub struct NetworkAdapterControllerFirmware {
+  firmware_package_version : Field[String]
+  active_software_image_uri : Field[String]
+  software_image_uris : Field[Array[Field[String]]]
 }
 
 pub struct NetworkAdapterMetrics {

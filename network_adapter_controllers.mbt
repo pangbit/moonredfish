@@ -37,3 +37,40 @@ pub fn NetworkAdapter::controllers(
     }
   })
 }
+
+///|
+/// Firmware declarations from one embedded controller, in the saved row's scope.
+pub struct NetworkAdapterControllerFirmware {
+  firmware_package_version : Field[String]
+  active_software_image_uri : Field[String]
+  software_image_uris : Field[Array[Field[String]]]
+}
+
+///|
+/// Reads the package and the two image declarations together without fetching any image.
+pub fn NetworkAdapter::controller_firmware(
+  self : NetworkAdapter,
+) -> Field[Array[Field[NetworkAdapterControllerFirmware]]] raise RedfishError {
+  read_array(self.resource.json, "Controllers", item => {
+    match item {
+      Null => Null
+      row =>
+        Value({
+          firmware_package_version: read_field(
+            row, "FirmwarePackageVersion", string_value,
+          ),
+          active_software_image_uri: nested_field(
+            row, "Links", "ActiveSoftwareImage", link_uri,
+          ),
+          software_image_uris: nested_field(row, "Links", "SoftwareImages", links => {
+            typed_collection_array(links).map(link => {
+              match link {
+                Null => Null
+                _ => Value(link_uri(link))
+              }
+            })
+          }),
+        })
+    }
+  })
+}

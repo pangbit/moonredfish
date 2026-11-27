@@ -168,6 +168,14 @@ fn configured_pairs(
 async fn main {
   let args = @env.args()
   let mode = args.get(1).unwrap_or("")
+  if mode == "--controller-firmware-json" {
+    guard args is [_, _, path, owner] else {
+      fail("usage: port_speeds --controller-firmware-json ARCHIVE ADAPTER_URI")
+    }
+    let archive = @snapshot_archive.load(path, "controller firmware")
+    println(controller_firmware_json(archive.resources, owner).stringify())
+    return
+  }
   let port_report = match mode {
     "--port-capabilities-json" => Some("port capabilities")
     "--port-fc-connection-type" => Some("port Fibre Channel connection type")

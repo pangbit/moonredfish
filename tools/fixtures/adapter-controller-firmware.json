@@ -1,0 +1,48 @@
+{
+  "service": "synthetic-controller-firmware",
+  "resources": {
+    "/redfish/v1/Chassis/demo/NetworkAdapters/A": {
+      "@odata.type": "#NetworkAdapter.v1_14_0.NetworkAdapter",
+      "Controllers": [
+        {
+          "FirmwarePackageVersion": "pkg-02",
+          "Links": {
+            "ActiveSoftwareImage": { "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/B" },
+            "SoftwareImages": [
+              { "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/A" },
+              { "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/B" }
+            ]
+          }
+        },
+        {
+          "FirmwarePackageVersion": "pkg-02",
+          "Links": {
+            "ActiveSoftwareImage": { "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/A" },
+            "SoftwareImages": [
+              { "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/uncollected" },
+              { "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/failed" },
+              { "@odata.id": "/redfish/v1/Chassis/demo" }
+            ]
+          }
+        },
+        {
+          "FirmwarePackageVersion": "pkg-02",
+          "Links": { "SoftwareImages": [{ "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/A" }] }
+        },
+        { "FirmwarePackageVersion": "pkg-02" }
+      ]
+    },
+    "/redfish/v1/UpdateService/FirmwareInventory/A": {
+      "@odata.type": "#SoftwareInventory.v1_10_0.SoftwareInventory",
+      "Version": "01.10"
+    },
+    "/redfish/v1/UpdateService/FirmwareInventory/B": {
+      "@odata.type": "#SoftwareInventory.v1_10_0.SoftwareInventory",
+      "Version": "02.20"
+    },
+    "/redfish/v1/UpdateService/FirmwareInventory/failed": {
+      "error": { "code": "Demo.ReadFailed", "message": "Synthetic capture failure" }
+    },
+    "/redfish/v1/Chassis/demo": { "@odata.type": "#Chassis.v1_28_0.Chassis", "Version": "other" }
+  }
+}

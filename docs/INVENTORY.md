@@ -3824,6 +3824,17 @@ moon run examples/port_speeds --frozen --target native -- --adapter-capabilities
   tools/fixtures/adapter-port-capabilities.json /redfish/v1/Chassis/demo/NetworkAdapters/A
 ```
 
+To identify the firmware each embedded controller declares, select the adapter in a saved archive.
+
+```sh
+moon run examples/port_speeds --frozen --target native -- --controller-firmware-json \
+  tools/fixtures/adapter-controller-firmware.json /redfish/v1/Chassis/demo/NetworkAdapters/A
+```
+
+Controllers 0 and 1 both report package `pkg-02`. Their `Links.ActiveSoftwareImage` keys select B (`02.20`) and A (`01.10`), respectively. Controller 2 declares only an associated image, and controller 3 reports only the package. The JSON keeps controller rows and associated images in declaration order. An omitted property stays omitted, and an explicit null or empty list stays visible.
+
+The example matches each declared key exactly in this archive's `resources` table. A matching `SoftwareInventory` record yields its reported `Version`. Other capture results distinguish an absent key (`not_captured`), a saved error (`captured_error`), a different resource type (`wrong_type`), missing type evidence (`unverified_type`) and unreadable inventory metadata (`invalid_record`). These results describe the saved archive only. SDK consumers can read the declarations with `adapter.controller_firmware()`. [DMTF NetworkAdapter v1.14.0](https://redfish.dmtf.org/schemas/v1/NetworkAdapter.v1_14_0.json)
+
 Run the [offline port speed example](../examples/port_speeds/main.mbt) with the saved dual-collection adapter.
 
 ```sh

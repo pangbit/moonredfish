@@ -256,3 +256,45 @@ func TestSavedAdapterSKUAndLLDP(t *testing.T) {
 		t.Fatal("expected an empty SKU and an enabled LLDP flag")
 	}
 }
+
+// Decode the same declarations using the link types in ControllerLinks.UnmarshalJSON.
+// GoFish v0.27.0's embedded Controllers struct does not expose its Links property.
+func TestSavedControllerFirmwareDeclarations(t *testing.T) {
+	data, err := os.ReadFile("../fixtures/adapter-controller-firmware.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var archive struct{ Resources map[string]json.RawMessage }
+	if err := json.Unmarshal(data, &archive); err != nil {
+		t.Fatal(err)
+	}
+	body := archive.Resources["/redfish/v1/Chassis/demo/NetworkAdapters/A"]
+	var adapter schemas.NetworkAdapter
+	var saved struct {
+		Controllers []struct {
+			Links struct {
+				ActiveSoftwareImage schemas.Link
+				SoftwareImages      schemas.Links
+			}
+		}
+	}
+	if err := json.Unmarshal(body, &adapter); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(body, &saved); err != nil {
+		t.Fatal(err)
+	}
+	const base = "/redfish/v1/UpdateService/FirmwareInventory/"
+	if len(adapter.Controllers) != 4 || len(saved.Controllers) != 4 {
+		t.Fatal("expected four saved controller rows")
+	}
+	for i, want := range []string{base + "B", base + "A", "", ""} {
+		if adapter.Controllers[i].FirmwarePackageVersion != "pkg-02" || saved.Controllers[i].Links.ActiveSoftwareImage.String() != want {
+			t.Errorf("unexpected package or declared active image on row %d", i)
+		}
+	}
+	if !slices.Equal(saved.Controllers[0].Links.SoftwareImages.ToStrings(), []string{base + "A", base + "B"}) ||
+		!slices.Equal(saved.Controllers[2].Links.SoftwareImages.ToStrings(), []string{base + "A"}) {
+		t.Fatal("unexpected associated image declarations")
+	}
+}
