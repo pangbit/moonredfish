@@ -1,13 +1,13 @@
 # Reproducible acceptance / 可复现验收
 
 This is an engineering review of the documented inventory subset, not a Redfish
-certification, vendor compatibility claim, or an organizer's acceptance decision.
-以下是已声明清单子集的工程验收，不代表 Redfish 认证、厂商兼容或赛事主办方的审核结论。
+certification or a claim of vendor compatibility.
+以下是已声明清单子集的工程验收，不代表 Redfish 认证，也不声明厂商兼容性。
 
 ## Automated SDK review / SDK 自动审阅
 
 Pushes to `main` or `release/sdk-review-ci` and pull requests targeting either branch
-run the [native review workflow](../.github/workflows/ci.yml) on Linux x86_64 and
+run the [native review workflow](https://github.com/pangbit/moonredfish/blob/main/.github/workflows/ci.yml) on Linux x86_64 and
 macOS arm64. It checks and builds the SDK and runs six in-memory test files:
 `root_systems_wbtest.mbt`, `inventory_snapshot_wbtest.mbt`,
 `system_memory_pagination_wbtest.mbt`, `system_processors_wbtest.mbt`,
