@@ -3,7 +3,9 @@
 The results below summarize historical synthetic loopback comparisons with GoFish
 v0.27.0 (`4cc897fb5c172996e8f34a31a5d1012b45a287a7`). Each result belongs to
 the batch that produced it. The maintainer keeps the original reports and logs
-with their source and execution records.
+with their source and execution records. References to [GoFish v0.28.0](https://github.com/stmcginnis/gofish/releases/tag/v0.28.0)
+below describe upstream source changes only. Defect exceptions follow the
+[two-DMTF rule](EXCEPTIONS.md).
 
 下表汇总各批次针对固定 GoFish v0.27.0 的合成回环对照。每项结果归属实际运行批次。
 完整报告、日志及当次源码和执行记录由维护者留存。
@@ -1184,12 +1186,15 @@ The SDK retains null and omission separately.
 
 Across two pages, the GoFish and packaged MoonRedfish fixtures retain B (42.5%, OK)
 and A (0%, Warning) around an unavailable fan and return the 404 at its declared URI.
-GoFish's subsystem method returns `ThermalFan` records for membership and status.
-Its modern `Fan` type decodes the percentage from those same response bodies.
+GoFish v0.27.0 returns `[]*ThermalFan` from `ThermalSubsystem.Fans()`. The fixture
+checks membership and status on those records, then decodes `Fan.SpeedPercent`
+from the same response bodies.
 The MoonRedfish reader also preserves an explicitly null reading and an absent
 speed excerpt, and its read trace ends at the declared members.
 [GoFish subsystem reader](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/thermalsubsystem.go#L149-L154) ·
 [GoFish modern fan](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/fan.go#L101-L108)
+
+In GoFish v0.28.0, `ThermalSubsystem.Fans()` returns `[]*Fan`. [Upstream PR #588](https://github.com/stmcginnis/gofish/pull/588)
 
 ```sh
 moon test fan_inventory_wbtest.mbt --frozen --target native --deny-warn
@@ -1517,6 +1522,10 @@ links, exact preservation of zero and one-time expanded reads. The packaged
 example reports a separate metrics 404 for another otherwise readable supply.
 Input phase current, voltage, power and energy have [named accessors](#power-supply-input-phase-readings).
 [GoFish v0.27.0 PowerSupplyUnit.Metrics](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/powersupply.go#L300-L303)
+
+The v0.27.0 measurement check reads the supply with `GetPowerSupplyUnit` and calls `Metrics()`.
+In that version, `PowerSubsystem.PowerSupplies()` returns `[]*PowerSupply`. The v0.28.0
+collection getter returns `[]*PowerSupplyUnit`. [Upstream PR #592](https://github.com/stmcginnis/gofish/pull/592)
 
 ```sh
 moon test power_supply_metrics_wbtest.mbt --frozen --target native --deny-warn
