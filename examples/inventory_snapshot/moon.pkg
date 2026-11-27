@@ -1,8 +1,11 @@
 import {
+  "moonbitlang/async",
+} for "wbtest"
+
+import {
   "pangbit/moonredfish",
   "pangbit/moonredfish/examples/snapshot_archive",
   "moonbitlang/core/env",
-  "moonbitlang/async",
   "moonbitlang/core/json",
 }
 

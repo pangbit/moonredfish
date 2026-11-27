@@ -21,7 +21,7 @@ fn saved_controller_detail(
       guard fragment.strip_prefix("/StorageControllers/") is Some(slot) else {
         return "unknown (unsupported reference)"
       }
-      let i = @string.parse_int(slot, base=10) catch {
+      let i = @string.parse_int(slot, radix=10) catch {
         _ => return "unknown (unsupported index)"
       }
       guard i >= 0 && slot == i.to_string() else {

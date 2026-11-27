@@ -83,7 +83,7 @@ fn model_unsigned(value : Json) -> UInt64 raise RedfishError {
     raise InvalidResponse("expected unsigned integer")
   }
   if repr is Some(text) {
-    return @string.parse_uint64(text, base=10) catch {
+    return @string.parse_uint64(text, radix=10) catch {
       _ => raise InvalidResponse("expected unsigned 64-bit integer")
     }
   }

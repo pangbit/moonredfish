@@ -3,7 +3,6 @@ import {
   "pangbit/moonredfish/examples/snapshot_archive",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
-  "moonbitlang/async",
 }
 
 pkgtype(kind: "executable")

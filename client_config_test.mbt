@@ -32,7 +32,7 @@ async fn with_connect_routes(
         if request.meth == Post {
           let data = @buffer.Buffer()
           while body.read_some(max_len=8192) is Some(chunk) {
-            data.write_bytes(chunk)
+            data.write_bytesview(chunk)
           }
           let credentials = @json.parse(@utf8.decode(data.to_bytes()))
           guard credentials

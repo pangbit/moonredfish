@@ -393,7 +393,7 @@ async fn Client::request(
     let data = @buffer.Buffer()
     while conn.read_some(max_len=8192) is Some(chunk) {
       self.count_response_bytes(chunk.length(), data.length(), budget)
-      data.write_bytes(chunk)
+      data.write_bytesview(chunk)
     }
     (response, data.to_bytes())
   })

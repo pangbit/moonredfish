@@ -39,7 +39,7 @@ pub async fn Client::get_response(
     let (response, data) = self.request(Get, path, extra_headers=headers)
     let response_headers : Map[String, String] = Map([])
     for name, value in response.headers {
-      response_headers[name.to_string()] = value
+      response_headers[Show::to_string(name)] = value
     }
     let raw : HttpResponse? = Some({
       status: response.code,
