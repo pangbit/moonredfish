@@ -57,6 +57,13 @@
     "/redfish/v1/Storage/array/Controllers/A": {
       "@odata.type": "#StorageController.v1_11_0.StorageController",
       "Id": "A",
+      "Links": {
+        "Batteries": [
+          { "@odata.id": "/redfish/v1/Chassis/shelf/PowerSubsystem/Batteries/B2" },
+          { "@odata.id": "/redfish/v1/Chassis/shelf/PowerSubsystem/Batteries/not-captured" },
+          { "@odata.id": "/redfish/v1/Chassis/shelf/PowerSubsystem/Batteries/B1" }
+        ]
+      },
       "Model": "Standalone demo",
       "FirmwareVersion": "02.10",
       "Identifiers": [
@@ -65,6 +72,18 @@
         { "DurableName": "0007", "DurableNameFormat": "NSID" }
       ],
       "Location": { "PartLocationContext": "Drawer 02", "PartLocation": { "ServiceLabel": " BAY 01 " } }
+    },
+    "/redfish/v1/Chassis/shelf/PowerSubsystem/Batteries/B2": {
+      "@odata.type": "#Battery.v1_5_0.Battery",
+      "ChargeState": "Idle"
+    },
+    "/redfish/v1/Chassis/shelf/PowerSubsystem/Batteries/B1": {
+      "@odata.type": "#Battery.v1_5_0.Battery",
+      "ChargeState": "Charging"
+    },
+    "/redfish/v1/Chassis/shelf/PowerSubsystem/Batteries/neighbor": {
+      "@odata.type": "#Battery.v1_5_0.Battery",
+      "Links": { "StorageControllers": [{ "@odata.id": "/redfish/v1/Storage/array/Controllers/A" }] }
     },
     "/redfish/v1/Storage/array/Controllers/B": {
       "Id": "B",

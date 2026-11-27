@@ -1470,6 +1470,16 @@ async fn inventory(client : @moonredfish.Client) -> Unit {
 ///|
 async fn main {
   let args = @env.args()
+  if args.get(1) == Some("--controller-batteries-archive") {
+    guard args is [_, _, path, owner] else {
+      fail("usage: hardware --controller-batteries-archive ARCHIVE CONTROLLER_KEY")
+    }
+    let archive = @snapshot_archive.load(path, "controller batteries")
+    for line in saved_controller_batteries(archive.resources, owner) {
+      println(line)
+    }
+    return
+  }
   if args.get(1) == Some("--pcie-controllers-archive") {
     guard args is [_, _, path, owner] else {
       fail("usage: hardware --pcie-controllers-archive ARCHIVE PCIE_FUNCTION_KEY")
@@ -1692,7 +1702,7 @@ async fn main {
   } else {
     guard args.length() == 2 else {
       fail(
-        "usage: hardware [--pcie-controllers-archive ARCHIVE PCIE_FUNCTION_KEY | --outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-identity-demo | --sensor-reading-archive ARCHIVE SENSOR_URI | --chassis-power-archive ARCHIVE CHASSIS_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --battery-identity-demo | --fan-identity-demo | --fan-properties-demo | --pump-asset-demo | --leak-detector-asset-demo | --controller-identity-demo | --drive-identity-demo | --storage-pool-types-demo | --storage-metrics-demo | --volume-metrics-demo | --volume-usage-demo | --file-share-quota-demo | --storage-identifiers-demo | --storage-counts-demo | --drive-physical-demo | --chassis-parts-demo | --supermicro-chassis-demo | --chassis-dimensions-archive ARCHIVE CHASSIS_URI | --fan-archive ARCHIVE FAN_URI | --thermal-archive ARCHIVE CHASSIS_URI [--chassis-only] | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
+        "usage: hardware [--controller-batteries-archive ARCHIVE CONTROLLER_KEY | --pcie-controllers-archive ARCHIVE PCIE_FUNCTION_KEY | --outlet-phases-archive ARCHIVE OUTLET_URI | --circuit-phases-archive ARCHIVE CIRCUIT_URI | --sensor-identity-demo | --sensor-reading-archive ARCHIVE SENSOR_URI | --chassis-power-archive ARCHIVE CHASSIS_URI | --environment-power-archive ARCHIVE METRICS_URI | --power-rails-archive ARCHIVE SUPPLY_URI | --power-input-archive ARCHIVE legacy|modern|phases URI | --power-distribution-asset-archive ARCHIVE UNIT_URI | --facility-location-archive ARCHIVE FACILITY_URI | --cooling-loop-asset-archive ARCHIVE LOOP_URI | --cooling-unit-asset-archive ARCHIVE UNIT_URI | --connector-identity-archive ARCHIVE CONNECTOR_URI | --battery-identity-demo | --fan-identity-demo | --fan-properties-demo | --pump-asset-demo | --leak-detector-asset-demo | --controller-identity-demo | --drive-identity-demo | --storage-pool-types-demo | --storage-metrics-demo | --volume-metrics-demo | --volume-usage-demo | --file-share-quota-demo | --storage-identifiers-demo | --storage-counts-demo | --drive-physical-demo | --chassis-parts-demo | --supermicro-chassis-demo | --chassis-dimensions-archive ARCHIVE CHASSIS_URI | --fan-archive ARCHIVE FAN_URI | --thermal-archive ARCHIVE CHASSIS_URI [--chassis-only] | --coolant-archive ARCHIVE LOOP_URI UNIT_URI [CONNECTOR_URI] | https://authorized-bmc.example.invalid]",
       )
     }
     let ca_file = @env.get_env_var("REDFISH_CA_FILE")

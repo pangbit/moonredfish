@@ -3316,6 +3316,7 @@ pub struct StorageController {
 }
 pub async fn StorageController::assembly(Self, Client) -> Field[Assembly]
 pub fn StorageController::asset_tag(Self) -> Field[String] raise RedfishError
+pub fn StorageController::battery_links(Self) -> Field[Array[String?]] raise RedfishError
 pub fn StorageController::cache_summary(Self) -> Field[StorageControllerCacheSummary] raise RedfishError
 pub fn StorageController::controller_rates(Self) -> Field[StorageControllerRates] raise RedfishError
 pub async fn StorageController::environment_metrics(Self, Client) -> Field[EnvironmentMetrics]

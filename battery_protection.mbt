@@ -47,3 +47,19 @@ pub async fn Battery::protected_storage_controllers(
     Resource::storage_controller,
   )
 }
+
+///|
+/// Returns the saved controller's explicitly declared battery paths in order.
+/// An unreadable link keeps its slot as None. No target body is read.
+pub fn StorageController::battery_links(
+  self : StorageController,
+) -> Field[Array[String?]] raise RedfishError {
+  nested_field(self.resource.json, "Links", "Batteries", value => {
+    typed_collection_array(value).map(item => {
+      let path = link_uri(item) catch {
+        _ => return None
+      }
+      Some(path)
+    })
+  })
+}

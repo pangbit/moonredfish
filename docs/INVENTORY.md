@@ -662,6 +662,17 @@ failures keyed by URI.
 证明供电覆盖整个机箱；需要读取部件时可显式调用两个类型化入口，并逐 URI 查看失败。
 [离线验证与固定版本对照](gofish/PUBLIC-EVIDENCE.md#battery-protected-components)
 
+To see which batteries a saved storage controller declares supply it, select its exact key in the [synthetic controller archive](../tools/fixtures/controller-inventory.json).
+
+```sh
+moon run examples/hardware --frozen --target native -- --controller-batteries-archive \
+  tools/fixtures/controller-inventory.json /redfish/v1/Storage/array/Controllers/A
+```
+
+`controller.battery_links()` reads the controller's own `Links.Batteries` in declaration order. The example shows B2 (`Idle`), the uncaptured key, then B1 (`Charging`). It displays charge state only for a saved body explicitly typed as `Battery`. The neighboring battery reports a reverse controller link and is absent from this output. Missing, null and empty declarations have distinct output. DMTF excludes batteries supplying power at chassis level from this property. Lenovo's example illustrates the separate battery-to-controller direction. [DMTF StorageController v1.6.0](https://redfish.dmtf.org/schemas/v1/StorageController.v1_6_0.json) · [Lenovo XCC3 Battery properties](https://pubs.lenovo.com/xcc3-restapi/battery_properties_get)
+
+控制器示例只查看它在归档中声明的电池键，按原顺序保留未采集项。相同机箱和电池上的反向声明都不能补出控制器的声明。
+
 Use `battery.metrics(client)` to read the battery's advertised measurements.
 The charge percentage, stored charge (Ah) and stored energy (Wh) are declared
 measurements, not inferred from rated or actual capacity. C-rate, E-rate and
