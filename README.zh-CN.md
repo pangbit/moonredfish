@@ -190,6 +190,8 @@ moon run examples/drive_snapshot_diff --frozen --target native -- --archives ear
 `python3 tools/test_packaged_inventory.py --drive-diff`。这两个命令会用本地 ZIP 在独立调用方
 模块验证合成快照和实际文件入口，不会访问设备。
 
+### 使用已发布的 0.1.0 SDK
+
 使用 `moon add pangbit/moonredfish@0.1.0` 安装 0.1.0，在调用方的 `moon.pkg` 中
 导入 `pangbit/moonredfish`。
 英文文档包含编译检查过的最小解析示例。
@@ -203,6 +205,10 @@ native 异步应用创建 `Client::new("https://bmc.example.invalid")`，再调�
 # 仅在已获得目标设备访问授权时使用。此示例为匿名 HTTPS 请求。
 moon run examples/inventory --target native -- https://authorized-bmc.example.invalid
 ```
+
+### 0.2.0 的作用域会话（未发布）
+
+已发布的 0.1.0 SDK 提供 `login` 和 `logout`，由调用方管理会话。候选版可继续使用原有的 `Client::new` 参数，并新增 `with_session`。如果调用方穷举了 `RedfishError`，升级时需要处理新增分支。[迁移示例](CHANGELOG.md)
 
 认证应用可以使用 `with_session(username, password, body)`：正常返回、异常或取消时
 都会尝试退出，完成清理后才返回 body 结果。清理屏蔽异步取消，但仍受 `timeout_ms`

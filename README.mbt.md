@@ -256,6 +256,8 @@ The archive modes never contact a BMC. A declared drive with no saved response
 is `not captured in this snapshot`, not HTTP 404.
 [Archive format and limits](docs/INVENTORY.md#comparing-drive-snapshots)
 
+### Using the published 0.1.0 SDK
+
 Install version 0.1.0 with `moon add pangbit/moonredfish@0.1.0`, then import
 `pangbit/moonredfish` in the consuming package's `moon.pkg`.
 
@@ -280,6 +282,10 @@ the inventory methods fetch the corresponding resources sequentially.
 # Only with authorization for the target. This example performs anonymous HTTPS reads.
 moon run examples/inventory --target native -- https://authorized-bmc.example.invalid
 ```
+
+### Scoped sessions in 0.2.0 (unreleased)
+
+The published 0.1.0 SDK provides `login` and `logout` for manual sessions. The candidate accepts the same `Client::new` arguments and adds `with_session`. When upgrading a consumer that matches every `RedfishError` variant, update that match for the new cases. [Migration example](CHANGELOG.md)
 
 Authenticated applications can use `with_session(username, password, body)` for a
 scoped session: it returns the body's result only after attempting logout on normal
