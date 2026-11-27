@@ -21,6 +21,17 @@ fn index_target_declaration(
 }
 
 ///|
+fn image_target_lists(
+  image : @moonredfish.SoftwareInventory,
+) -> Array[(String, @moonredfish.Field[Array[String]])] raise {
+  [
+    ("ActiveTargets", image.active_target_uris()),
+    ("StagedTargets", image.staged_target_uris()),
+    ("RelatedItem", image.related_item_links()),
+  ]
+}
+
+///|
 fn target_stages_json(
   resources : Map[String, Json],
   key : String,
@@ -48,29 +59,43 @@ fn target_stages_json(
   }
   let declarations = Map([])
   let by_target = Map([])
-  index_target_declaration(
-    declarations,
-    by_target,
-    "ActiveTargets",
-    image.active_target_uris(),
-  )
-  index_target_declaration(
-    declarations,
-    by_target,
-    "StagedTargets",
-    image.staged_target_uris(),
-  )
-  index_target_declaration(
-    declarations,
-    by_target,
-    "RelatedItem",
-    image.related_item_links(),
-  )
+  for (name, field) in image_target_lists(image) {
+    index_target_declaration(declarations, by_target, name, field)
+  }
   {
     "schema_version": 1,
     "image": Json::string(key),
     "image_flags": Json::object(flags),
     "declarations": Json::object(declarations),
     "by_target": @json.to_json(by_target),
+  }
+}
+
+///|
+fn images_for_target_json(
+  resources : Map[String, Json],
+  target : String,
+) -> Json raise {
+  // Validate the supplied key using the same path rules as the saved links.
+  ignore(@moonredfish.parse_resource(target, Json::empty_object()))
+  let by_image : Map[String, Array[String]] = Map([])
+  let image_type = re"^#SoftwareInventory[.](v[0-9]+_[0-9]+_[0-9]+[.])?SoftwareInventory$"
+  for key, body in resources {
+    guard body is { "@odata.type": String(kind), .. } &&
+      image_type.execute(kind) is Some(_) &&
+      !(body is { "error": Object(_), .. }) else {
+      continue
+    }
+    let image = @moonredfish.parse_resource(key, body).software_inventory()
+    for (name, field) in image_target_lists(image) {
+      if field is Value(keys) && keys.contains(target) {
+        by_image.get_or_init(key, () => []).push(name)
+      }
+    }
+  }
+  {
+    "schema_version": 1,
+    "target": Json::string(target),
+    "by_image": @json.to_json(by_image),
   }
 }

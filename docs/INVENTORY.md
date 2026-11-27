@@ -4408,6 +4408,17 @@ In `by_target`, system A appears in `ActiveTargets`, B in `StagedTargets`, C onl
 
 The SDK methods `image.active_target_uris()` and `image.staged_target_uris()` read the two lists under `Links`. The existing `image.related_item_links()` reads root `RelatedItem`. The example requires a saved `SoftwareInventory` type and keeps the image-wide `Active` and `Staged` flags in `image_flags`, including when they disagree with a target declaration. [DMTF SoftwareInventory v1.12.0](https://redfish.dmtf.org/schemas/v1/SoftwareInventory.v1_12_0.json)
 
+To look up one device across saved images, pass its exact resource key in the same archive.
+
+```sh
+moon run examples/version_inventory --frozen --target native -- --images-for-target-json \
+  tools/fixtures/adapter-controller-firmware.json /redfish/v1/Systems/A
+```
+
+For system A, `by_image` contains three image keys. Image A declares `ActiveTargets` and `RelatedItem` (running and applicable), C declares `StagedTargets` (staged), and D declares only `RelatedItem` (applicable). Each matching list appears once per image. The lookup uses only captured records with an explicit `SoftwareInventory` type and needs no target body. An empty `by_image` means the archive contains no matching declaration in those records. Image-wide flags and record order play no part in the lookup.
+
+按设备归档键反查时，`by_image` 分别列出每个镜像对该设备的声明。同一镜像可以同时出现运行、暂存和适用关系。空结果只说明这份归档里没有匹配的声明。
+
 从服务根读取已声明的 UpdateService，再选择固件或软件集合。两个部分读取入口独立分页；
 成员 404 按其 URI 记录，其余条目按声明顺序保留。可直接显示版本、状态及关联资源路径。
 关联链接沿用 SDK 的路径校验，显示时不读取目标。原严格固件入口仍在成员出错时抛错。

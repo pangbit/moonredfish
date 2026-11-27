@@ -59,3 +59,51 @@ test "firmware flags alone cannot supply a target and unavailable lists stay dis
     assert_eq(indexed, Json::object({}))
   }
 }
+
+///|
+test "device lookup matches exact declarations across explicitly typed saved images" {
+  let target = "/redfish/v1/Systems/A"
+  let other = "/redfish/v1/Systems/a"
+  let images : Map[String, Json] = {
+    "/redfish/v1/Images/A": {
+      "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+      "Active": false,
+      "Links": { "ActiveTargets": [link(target), link(target)], "StagedTargets": [link(target)] },
+      "RelatedItem": [link(target)],
+    },
+    "/redfish/v1/Images/B": {
+      "@odata.type": "#SoftwareInventory.SoftwareInventory",
+      "Links": { "ActiveTargets": [link(other)], "StagedTargets": [link(target)] },
+    },
+    "/redfish/v1/Images/C": {
+      "@odata.type": "#SoftwareInventory.v1_1_0.SoftwareInventory",
+      "RelatedItem": [link(target)],
+    },
+    "/redfish/v1/Images/flags": {
+      "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+      "Active": true, "Staged": true,
+      "Links": { "ActiveTargets": null, "StagedTargets": [] },
+    },
+    "/redfish/v1/Images/untyped": { "RelatedItem": [link(target)] },
+    "/redfish/v1/Chassis/A": { "@odata.type": "#Chassis.Chassis", "RelatedItem": [link(target)] },
+    "/redfish/v1/Images/failed": {
+      "@odata.type": "#SoftwareInventory.SoftwareInventory",
+      "error": { "code": "Demo.ReadFailed" }, "RelatedItem": [link(target)],
+    },
+  }
+  assert_eq(images_for_target_json(images, target), {
+    "schema_version": 1, "target": Json::string(target),
+    "by_image": {
+      "/redfish/v1/Images/A": ["ActiveTargets", "StagedTargets", "RelatedItem"],
+      "/redfish/v1/Images/B": ["StagedTargets"],
+      "/redfish/v1/Images/C": ["RelatedItem"],
+    },
+  })
+  assert_eq(images_for_target_json(images, other), {
+    "schema_version": 1, "target": Json::string(other),
+    "by_image": { "/redfish/v1/Images/B": ["ActiveTargets"] },
+  })
+  assert_eq(images_for_target_json(images, "/redfish/v1/Systems/B"), {
+    "schema_version": 1, "target": "/redfish/v1/Systems/B", "by_image": {},
+  })
+}

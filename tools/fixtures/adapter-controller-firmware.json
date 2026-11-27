@@ -53,6 +53,14 @@
       "Active": true,
       "Staged": true
     },
+    "/redfish/v1/UpdateService/FirmwareInventory/C": {
+      "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+      "Links": { "StagedTargets": [{ "@odata.id": "/redfish/v1/Systems/A" }] }
+    },
+    "/redfish/v1/UpdateService/FirmwareInventory/D": {
+      "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+      "RelatedItem": [{ "@odata.id": "/redfish/v1/Systems/A" }]
+    },
     "/redfish/v1/UpdateService/FirmwareInventory/failed": {
       "error": { "code": "Demo.ReadFailed", "message": "Synthetic capture failure" }
     },

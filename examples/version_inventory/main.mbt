@@ -115,7 +115,12 @@ async fn main {
       println(target_stages_json(archive.resources, key).stringify())
       return
     }
-    _ => fail("usage: version_inventory [--archive ARCHIVE | --target-stages-json ARCHIVE IMAGE_KEY]")
+    [_, "--images-for-target-json", path, target] => {
+      let archive = @snapshot_archive.load(path, "firmware images for target")
+      println(images_for_target_json(archive.resources, target).stringify())
+      return
+    }
+    _ => fail("usage: version_inventory [--archive ARCHIVE | --target-stages-json ARCHIVE IMAGE_KEY | --images-for-target-json ARCHIVE TARGET_KEY]")
   }
   let client = @moonredfish.Client::from_inventory(snapshot())
   if client.update_service(client.service_root()) is Value(update) {
