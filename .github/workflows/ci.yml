@@ -17,6 +17,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       RUST_LOG: error
+      MOONBIT_TOOLCHAIN: 1.0.0-rc1+3c0520448
     steps:
       - uses: actions/checkout@v5
         with:
@@ -24,10 +25,15 @@ jobs:
       - name: Linux native dependencies
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libssl-dev zlib1g-dev
-      - name: Install verified MoonBit version
-        run: curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- '0.10.20+65efd5b93'
-      - run: echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
-      - run: moon version --all
+      - name: Install pinned MoonBit toolchain
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh -o "$RUNNER_TEMP/moonbit-install.sh"
+          bash "$RUNNER_TEMP/moonbit-install.sh" "$MOONBIT_TOOLCHAIN"
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Verify compiler version
+        run: |
+          moon version --all
+          test "$(moonc -v | cut -d' ' -f1)" = "v$MOONBIT_TOOLCHAIN"
       - name: Initialize registry index on a fresh runner
         run: moon update
       - run: moon check --target native --deny-warn

@@ -147,8 +147,17 @@ moon run examples/port_speeds --frozen --target native -- --function-capabilitie
 
 ## Install and examples
 
-Requires native MoonBit and `moonbitlang/async` 0.22.1. The verified compiler is
-`v0.10.20+65efd5b93` (`moon` 0.1.20261104). Networking/TLS uses the official async library.
+The source candidate requires native MoonBit 1.0.0-rc1 or later and
+`moonbitlang/async` 0.22.1. To install the exact compiler used in CI on macOS
+arm64 or Linux x86_64, run:
+
+```sh
+curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- '1.0.0-rc1+3c0520448'
+export PATH="$HOME/.moon/bin:$PATH"
+moonc -v
+```
+
+The first token should be `v1.0.0-rc1+3c0520448`. Networking/TLS uses the official async library.
 Linux CI needs OpenSSL and zlib development packages; consult the
 [async project](https://github.com/moonbitlang/async) for platform dependencies.
 
@@ -275,7 +284,7 @@ test "parse synthetic inventory" {
 
 A native async application creates `Client::new("https://bmc.example.invalid")` and
 calls `service_root()`, `systems()`, `chassis()`, `managers()`, `get(path)`, or `members(path)`.
-A package with `async fn main` also imports `moonbitlang/async`. `members` returns URIs;
+`members` returns URIs;
 the inventory methods fetch the corresponding resources sequentially.
 
 ```sh

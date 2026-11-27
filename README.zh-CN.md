@@ -129,8 +129,16 @@ moon run examples/port_speeds --frozen --target native -- --function-capabilitie
 
 ## 安装与示例
 
-需要 native MoonBit 工具链与 `moonbitlang/async` 0.22.1。已验证编译器为
-`v0.10.20+65efd5b93`，`moon` 为 0.1.20261104。网络和 TLS 直接复用官方 async 库。
+源码候选要求 native MoonBit 1.0.0-rc1 或更新版本，依赖 `moonbitlang/async` 0.22.1。
+在 macOS arm64 或 Linux x86_64 上复现 CI 的固定编译器，可运行：
+
+```sh
+curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- '1.0.0-rc1+3c0520448'
+export PATH="$HOME/.moon/bin:$PATH"
+moonc -v
+```
+
+版本输出的首项应为 `v1.0.0-rc1+3c0520448`。网络和 TLS 直接复用官方 async 库。
 Linux CI 需要 OpenSSL 与 zlib 开发包，平台依赖见
 [async 项目](https://github.com/moonbitlang/async)。
 
@@ -198,7 +206,7 @@ moon run examples/drive_snapshot_diff --frozen --target native -- --archives ear
 
 native 异步应用创建 `Client::new("https://bmc.example.invalid")`，再调用
 `service_root()`、`systems()`、`chassis()`、`managers()`、`get(path)` 或
-`members(path)`。包含 `async fn main` 的包还需导入 `moonbitlang/async`。
+`members(path)`。
 `members` 只返回成员 URI，清单方法会继续逐一获取资源。
 
 ```sh
