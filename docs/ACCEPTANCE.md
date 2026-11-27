@@ -91,13 +91,12 @@ and keys exist only in an automatically cleaned temporary directory.
 
 These are reproducible library/application workflows, not three claims of protocol
 coverage. Run commands from the repository root with the README's native toolchain
-and dependencies installed. Use the current checkout: the scoped-session and aggregate
-budget behavior below is Unreleased, not part of the published 0.1.0 baseline. No real
+and dependencies installed. Use the 0.2.0 checkout for the scoped sessions and aggregate
+request budgets introduced in this version. No real
 credentials or device address is needed. Scenarios 2 and 3 share one runner; run it once.
 
 以下是可复现的库/应用流程，不把三个场景等同于协议全覆盖。安装 README 所列 native
-工具链和依赖后，在仓库根目录运行。使用当前源码：下文的作用域会话和累计预算行为属于
-Unreleased，而非已发布的 0.1.0。不需要真实凭据或设备地址；场景 2、3 共用同一脚本，
+工具链和依赖后，在仓库根目录运行。使用 0.2.0 源码验证此版本新增的作用域会话和累计请求预算。不需要真实凭据或设备地址；场景 2、3 共用同一脚本，
 只需运行一次。
 
 ### 1. Build a read-only asset inventory / 只读资产盘点
@@ -245,13 +244,12 @@ it does not treat either client as the sole oracle. See [COMPARISON.md](COMPARIS
   不代表 GoFish/Swordfish 功能对等、全 schema 覆盖或性能基准结论。
 - Keep private operational records out of public examples.
   公开示例只使用合成数据。
-- Published 0.1.0 and source changes under Unreleased are distinct. Only the maintainer
-  publishes subsequent versions manually.
-  已发布的 0.1.0 与 Unreleased 源码改动须区分；后续版本仅由维护者手动发布。
+- Registry publication is a separate manual step performed by the maintainer.
+  维护者另行手动发布到 Mooncakes。
 
 ## Typed hardware extension / 类型化硬件扩展
 
-The Unreleased [inventory guide](INVENTORY.md) lists exact fields, units and modern
+The 0.2.0 [inventory guide](INVENTORY.md) lists exact fields, units and modern
 resource boundaries. Run `moon run examples/hardware --target native` offline. Native
 unit tests and `tools/test_mock.py` cover Missing/Null/Value, wrong types, unknown status,
 linked collections, errors and shared limits. `tools/test_gofish.py` additionally checks
@@ -259,7 +257,7 @@ linked collections, errors and shared limits. `tools/test_gofish.py` additionall
 
 具体字段、单位和现代资源边界见上述指南。离线硬件示例、原生单测和本机集成覆盖三态值、
 错误类型、未知状态、链接集合、错误及共享限制；GoFish 对照另覆盖 18 个固定 DMTF 文件
-与最小现代资源合成图。未进行真实 BMC 验证，也未发布 Mooncakes。
+与最小现代资源合成图。未进行真实 BMC 验证。
 
 ### Release check for network and PCIe inventory / 网络与 PCIe 清单发布前检查
 

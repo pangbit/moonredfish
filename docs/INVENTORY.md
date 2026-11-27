@@ -1,10 +1,10 @@
 # Typed inventory / 类型化资产与健康信息
 
-These APIs are **Unreleased source additions**, not part of the published Mooncakes
-0.1.0. All device operations below are GETs. Authentication still creates and deletes
+This guide covers **0.2.0**. Sections marked “Unreleased” describe additions since 0.1.0.
+All device operations below are GETs. Authentication still creates and deletes
 only this client's session. No physical BMC has been tested.
 
-以下 API 是 **Unreleased 源码新增能力**，不属于已发布的 Mooncakes 0.1.0。
+本指南适用于 **0.2.0**。标记为“未发布”的章节记录自 0.1.0 以来新增的能力。
 下列设备操作均为 GET；认证仍仅创建和删除客户端自己的会话。尚未验证真实 BMC。
 
 ## Read a resource / 读取资源
@@ -3480,7 +3480,9 @@ BMC, vendor, complete Redfish/Swordfish or firmware compatibility certification.
 来源、对照和验收边界见以上文档。这是选定子集互通证据，不是真实 BMC、厂商、完整
 Redfish/Swordfish 或固件兼容性认证。
 
-## Extended read-only inventory (Unreleased) / 扩展只读清单（未发布）
+<a id="extended-read-only-inventory-unreleased--扩展只读清单未发布"></a>
+
+## Extended read-only inventory / 扩展只读清单
 
 The second increment adds selected views, not a full schema graph:
 第二批增加以下选定视图，不引入完整 schema 图或自动递归扫描：
@@ -3702,7 +3704,7 @@ Use `NetworkPort::supported_link_capabilities()` for each legacy port's technolo
 
 ### Running the network reports from a local ZIP
 
-With the native toolchain and `moonbitlang/async` 0.22.1 prepared in the candidate checkout, `moon package --frozen` writes `_build/publish/pangbit-moonredfish-0.2.0.zip`. Extract it into an empty directory. The ZIP includes both network reports and their synthetic MoonRedfish fixtures. DMTF defines the resource fields used by the [Port](https://redfish.dmtf.org/schemas/v1/Port.v1_15_0.json) and [NetworkDeviceFunction](https://redfish.dmtf.org/schemas/v1/NetworkDeviceFunction.v1_11_1.json) examples.
+With the native toolchain and `moonbitlang/async` 0.22.1 prepared in the 0.2.0 checkout, `moon package --frozen` writes `_build/publish/pangbit-moonredfish-0.2.0.zip`. Extract it into an empty directory. The ZIP includes both network reports and their synthetic MoonRedfish fixtures. DMTF defines the resource fields used by the [Port](https://redfish.dmtf.org/schemas/v1/Port.v1_15_0.json) and [NetworkDeviceFunction](https://redfish.dmtf.org/schemas/v1/NetworkDeviceFunction.v1_11_1.json) examples.
 
 The ZIP leaves dependencies out, and `--frozen` skips dependency installation. From the freshly unpacked root, set `PREPARED_CHECKOUT` to the absolute path of the prepared source checkout and copy its pinned dependency once. Then run either README command from this unpacked root.
 

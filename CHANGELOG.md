@@ -1,6 +1,6 @@
 # Changelog / 变更记录
 
-## 0.2.0 (unreleased / 未发布)
+## 0.2.0
 
 All 10 `RedfishError` variants from 0.1.0 remain. Version 0.2.0 adds
 `ParameterNotFound`, `ActionInfoNotSupported`, `DetailedHttpStatus`, `NotModified`,
@@ -192,9 +192,9 @@ fn inventory_error(err : Error) -> String raise {
 - Added bounded read-only Storage/Drive/Volume, EthernetInterface/NetworkAdapter,
   LogService/LogEntry, SoftwareInventory and current BIOS attribute views and explicit
   link readers. Added a count-only example, three-state/budget regression checks and
-  pinned DMTF/GoFish comparisons. No device-control APIs or registry publication.
+  pinned DMTF/GoFish comparisons. No device-control APIs.
 - 新增有界的存储/磁盘/卷、网络、日志、固件和当前 BIOS 属性只读视图及显式链接 API；
-  补充仅输出数量的示例、三态/预算回归及 DMTF/GoFish 对照，无设备控制或 registry 发布。
+  补充仅输出数量的示例、三态/预算回归及 DMTF/GoFish 对照，无设备控制接口。
 
 - Add typed System/Chassis/Manager, Processor/Memory, legacy Thermal/Power and modern
   Sensor/Fan/PowerSupply inventory views with raw JSON, explicit Missing/Null/Value
@@ -202,7 +202,7 @@ fn inventory_error(err : Error) -> String raise {
   JSON，明确三态值，并以受限请求跟随显式链接。
 - Add an offline/HTTPS hardware example, focused value/link regression tests, expanded
   pinned DMTF/GoFish comparison and bilingual inventory guide. / 新增硬件示例、聚焦回归、
-  扩展固定参考对照及双语说明。仍未验证真实 BMC；未发布到 Mooncakes。
+  扩展固定参考对照及双语说明。仍未验证真实 BMC。
 
 
 - Add a pinned GoFish comparison for selected DMTF inventory fields and shared synthetic HTTPS/session/error behavior.
@@ -232,7 +232,7 @@ fn inventory_error(err : Error) -> String raise {
 - Add concise bilingual acceptance instructions; registry releases remain maintainer-operated.
 
 新增带会话清理的认证 HTTPS 清单示例，验证成功/失败清理和输出脱敏，补充 TLS 主机名
-不匹配拒绝测试及精简双语验收说明。此部分尚未发布，Mooncakes 发布由维护者手动执行。
+不匹配拒绝测试及精简双语验收说明。Mooncakes 发布由维护者手动执行。
 
 ## 0.1.0 — 2026-11-10
 

@@ -2,9 +2,7 @@
 
 [English](README.mbt.md)
 
-**版本状态：** Mooncakes 当前版本仍为 0.1.0。本文也介绍源码检出中的
-Unreleased 新 API 与示例。安装 0.1.0 可使用已发布功能，具体见
-[CHANGELOG.md](CHANGELOG.md)。后续 registry 版本仅由维护者手动发布。
+**0.2.0 版。** Mooncakes 安装命令、源码和本地 ZIP 的用法见[安装与示例](#安装与示例)。从 0.1.0 升级的变化见[变更记录](CHANGELOG.md)。
 
 面向 **MoonBit native** 应用的小型 Redfish 资产清单客户端。个人维护，Apache-2.0
 许可；不是 DMTF 认证产品，也不是 GoFish 的移植版。
@@ -38,7 +36,7 @@ GoFish 完整对齐的[计划与逐项矩阵](docs/GOFISH_PARITY.md)已形成待
 新增[账户/角色身份、状态、权限声明及显式链接读取](docs/gofish/READONLY-09.md)，不修改账户或推导有效权限。
 默认值、严格解码等差异统一汇入[合并决策审阅](docs/gofish/DECISIONS.md)。
 
-## 类型化硬件清单（Unreleased）
+## 类型化硬件清单（0.2.0）
 
 使用 `resource.system_info()`、`.chassis_info()`、`.manager_info()` 获取常用资产与健康字段。
 `client.processors(system)`、`memory(system)`、`thermal(chassis)`、`power(chassis)`、
@@ -59,10 +57,9 @@ assert_eq(system.processor_count.value(), Some(0))
 运行 `moon run examples/hardware --target native` 可执行安全的离线示例；传入已授权的
 HTTPS 目标可读取只输出数量的清单。可选认证使用与 session_inventory 相同的受保护环境
 变量。单位、链接语义、现代资源范围及完整运行方式见[类型化清单指南](docs/INVENTORY.md)。
-原始清单可能含私密硬件标识，共享前应审查和脱敏。上述能力仅存在于未发布源码，
-不属于 Mooncakes 0.1.0。
+原始清单可能含私密硬件标识，共享前应审查和脱敏。这些类型化读取从 0.2.0 起提供。
 
-## 扩展清单（未发布）
+## 扩展清单（0.2.0）
 
 新增存储/磁盘/卷、以太网接口/物理网卡、日志服务/条目、固件清单及当前 BIOS Attributes
 的选定只读视图。显式链接方法继续保留三态字段和每次操作的遍历预算；不加入固件更新、
@@ -77,7 +74,7 @@ BIOS 写入、日志清除或网络控制。运行 `moon run examples/extended -
 - 集合分页、链接去重、循环检测与页数上限。
 - 单次请求超时和响应正文大小限制；不跟随重定向，不自动重试。
 - 保留原始 JSON，支持访问可选属性与 OEM 字段，不建立庞大的生成式 schema 框架。
-- 未发布的 SDK 已用合成夹具验证部分 Swordfish 只读关系。存储组分别报告
+- 0.2.0 使用合成夹具验证了部分 Swordfish 只读关系。存储组分别报告
   [显式声明的卷](docs/gofish/PUBLIC-EVIDENCE.md#declared-storage-group-volumes)和
   [LUN 到卷的映射](docs/gofish/PUBLIC-EVIDENCE.md#storage-group-volume-mappings)。
   对于卷，可读取[从该卷分配出去的池](docs/gofish/PUBLIC-EVIDENCE.md#pools-allocated-from-a-volume)以及
@@ -111,7 +108,7 @@ moon run examples/memory_domains --frozen --target native -- \
   tools/fixtures/system-memory-domains.json /redfish/v1/Systems/host
 ```
 
-以下两条网络报告命令随未发布的 0.2.0 候选包交付。可在已备好依赖的源码目录直接运行，或按[离线 ZIP 准备步骤](docs/INVENTORY.md#running-the-network-reports-from-a-local-zip)在解包目录运行。
+0.2.0 包含以下两条网络报告命令。可在已备好依赖的源码目录直接运行，或按[离线 ZIP 准备步骤](docs/INVENTORY.md#running-the-network-reports-from-a-local-zip)在解包目录运行。
 
 从归档中选定一个端口，以 JSON 读取物理宽度、当前速率和链路配置。每一行保留该行声明的支持速率、自动协商标志和允许的速率／宽度配对。[输出字段与示例](docs/INVENTORY.md#saved-port-capabilities-as-json)
 
@@ -129,7 +126,15 @@ moon run examples/port_speeds --frozen --target native -- --function-capabilitie
 
 ## 安装与示例
 
-源码候选要求 native MoonBit 1.0.0-rc1 或更新版本，依赖 `moonbitlang/async` 0.22.1。
+当 Mooncakes 列出 0.2.0 后，在调用方模块中运行以下命令：
+
+```sh
+moon add pangbit/moonredfish@0.2.0
+```
+
+上架前可在 0.2.0 源码目录运行示例，或[使用本地 0.2.0 ZIP](docs/INVENTORY.md#running-the-network-reports-from-a-local-zip)。需要保留旧版的应用可继续固定依赖 `pangbit/moonredfish@0.1.0`。
+
+0.2.0 要求 native MoonBit 1.0.0-rc1 或更新版本，依赖 `moonbitlang/async` 0.22.1。
 在 macOS arm64 或 Linux x86_64 上复现 CI 的固定编译器，可运行：
 
 ```sh
@@ -150,7 +155,7 @@ moon run examples/offline --target native
 
 要离线查看存储健康，可运行[已保存的存储健康示例](docs/INVENTORY.md#saved-storage-health)。示例列出服务的组、连接和端点，再显示所选存储组声明的卷。
 
-在当前源码候选中运行 `moon run examples/inventory_snapshot --target native`，可从合成服务根
+在 0.2.0 模块根目录运行 `moon run examples/inventory_snapshot --target native`，可从合成服务根
 盘点 CPU 和 DIMM、RAID 成员盘与热备盘，以及机箱温度。沿 PCIe 设备及其功能的链接，还能找到同一 RAID 卷中的两块盘。示例通过
 `Client::from_inventory` 读取内存快照。系统存储集合有两页，中间一个子系统返回 404；
 `system.storage(client)` 报告其 URI，仍依次返回磁盘柜和 RAID 阵列。
@@ -198,10 +203,9 @@ moon run examples/drive_snapshot_diff --frozen --target native -- --archives ear
 `python3 tools/test_packaged_inventory.py --drive-diff`。这两个命令会用本地 ZIP 在独立调用方
 模块验证合成快照和实际文件入口，不会访问设备。
 
-### 使用已发布的 0.1.0 SDK
+### 在 native 应用中使用 SDK
 
-使用 `moon add pangbit/moonredfish@0.1.0` 安装 0.1.0，在调用方的 `moon.pkg` 中
-导入 `pangbit/moonredfish`。
+添加依赖后，在调用方的 `moon.pkg` 中导入 `pangbit/moonredfish`。
 英文文档包含编译检查过的最小解析示例。
 
 native 异步应用创建 `Client::new("https://bmc.example.invalid")`，再调用
@@ -214,9 +218,9 @@ native 异步应用创建 `Client::new("https://bmc.example.invalid")`，再调�
 moon run examples/inventory --target native -- https://authorized-bmc.example.invalid
 ```
 
-### 0.2.0 的作用域会话（未发布）
+### 0.2.0 的作用域会话
 
-已发布的 0.1.0 SDK 提供 `login` 和 `logout`，由调用方管理会话。候选版可继续使用原有的 `Client::new` 参数，并新增 `with_session`。如果调用方穷举了 `RedfishError`，升级时需要处理新增分支。[迁移示例](CHANGELOG.md)
+0.1.0 SDK 提供 `login` 和 `logout`，由调用方管理会话。0.2.0 可继续使用原有的 `Client::new` 参数，并新增 `with_session`。如果调用方穷举了 `RedfishError`，升级时需要处理新增分支。[迁移示例](CHANGELOG.md)
 
 认证应用可以使用 `with_session(username, password, body)`：正常返回、异常或取消时
 都会尝试退出，完成清理后才返回 body 结果。清理屏蔽异步取消，但仍受 `timeout_ms`
@@ -235,7 +239,7 @@ moon run examples/inventory --target native -- https://authorized-bmc.example.in
 登录失败或取消时，远端可能已经创建会话，只是响应尚未返回。不要自动重试；应通过
 已授权的管理工具检查会话状态。
 
-当前源码还提供 `examples/session_inventory`（不包含在已发布的 0.1.0 示例集合中）。
+0.2.0 新增 `examples/session_inventory` 示例。
 该示例从应用环境读取 `REDFISH_USERNAME`、`REDFISH_PASSWORD` 和可选的
 `REDFISH_CA_FILE`，通过 HTTPS 获取清单，只打印数量，并在成功、失败或取消时尝试退出
 会话（通过 `with_session`）。清理请求仍受超时限制且可能失败；退出失败会令示例报错，不会宣称清理成功。

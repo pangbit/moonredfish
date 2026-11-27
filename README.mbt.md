@@ -2,10 +2,7 @@
 
 [简体中文](README.zh-CN.md)
 
-**Release status:** Mooncakes currently provides 0.1.0. This README also describes
-Unreleased APIs and examples in source checkouts.
-Installing 0.1.0 does not provide those additions. See [CHANGELOG.md](CHANGELOG.md). Subsequent registry
-releases are published manually by the maintainer.
+**Version 0.2.0.** See [Install and examples](#install-and-examples) for the Mooncakes command and the source or local ZIP alternatives. For changes from 0.1.0, see the [changelog](CHANGELOG.md).
 
 A small Redfish inventory client for **MoonBit native** applications. An independent,
 personally maintained Apache-2.0 project, not a DMTF certification or a GoFish port.
@@ -52,9 +49,9 @@ identity/state/privileges and explicit links without changing accounts or inferr
 - Collection pagination, duplicate suppression, cycle detection and page limits.
 - Per-request timeouts and bounded response bodies. No redirects or automatic retries.
 - Original JSON retained for optional/OEM properties instead of a large generated schema.
-- Unreleased typed System/Chassis/Manager summaries, Processor/Memory inventory, legacy
+- Typed System/Chassis/Manager summaries, Processor/Memory inventory, legacy
   Thermal/Power and modern Sensor/Fan/PowerSupply reads. Missing, null and zero stay distinct.
-- Synthetic fixtures verify selected read-only Swordfish relationships in the unreleased SDK.
+- Synthetic fixtures verify selected read-only Swordfish relationships in 0.2.0.
   A storage group can report its [declared volumes](docs/gofish/PUBLIC-EVIDENCE.md#declared-storage-group-volumes)
   and its [LUN-to-volume mappings](docs/gofish/PUBLIC-EVIDENCE.md#storage-group-volume-mappings) independently.
   For a volume, the SDK follows [pools allocated from that volume](docs/gofish/PUBLIC-EVIDENCE.md#pools-allocated-from-a-volume)
@@ -67,7 +64,7 @@ claims neither full Swordfish conformance nor vendor compatibility. Tests use sy
 local HTTP/HTTPS services, not physical BMCs. Creating a
 session changes server state, even though inventory operations are read-only.
 
-## Typed hardware inventory (Unreleased)
+## Typed hardware inventory (0.2.0)
 
 Use `resource.system_info()`, `.chassis_info()` and `.manager_info()` for common
 asset/health fields. `client.processors(system)`, `memory(system)`, `thermal(chassis)`,
@@ -96,14 +93,14 @@ uses the same protected environment variables as `session_inventory`. See the
 limits and the runnable workflow. Raw inventory can contain private identifiers;
 review and redact it before sharing.
 
-## Extended inventory (Unreleased)
+## Extended inventory (0.2.0)
 
 Storage/Drive/Volume, EthernetInterface/NetworkAdapter, LogService/LogEntry,
 SoftwareInventory and current BIOS Attributes now have selected read-only views.
 Explicit link methods retain three-state fields and per-operation traversal budgets.
 There is no firmware update, BIOS write, log clearing or network control.
 Run `moon run examples/extended --target native` for the safe offline example.
-See the [extended inventory contract](docs/INVENTORY.md#extended-read-only-inventory-unreleased--扩展只读清单未发布)
+See the [extended inventory contract](docs/INVENTORY.md#extended-read-only-inventory--扩展只读清单)
 for numeric bounds, API links, privacy and deliberate model limits.
 
 Run `moon run examples/version_inventory --frozen --target native` to list firmware and
@@ -129,7 +126,7 @@ moon run examples/memory_domains --frozen --target native -- \
   tools/fixtures/system-memory-domains.json /redfish/v1/Systems/host
 ```
 
-The two network reports below ship in the unreleased 0.2.0 candidate. Run them from a prepared source checkout or [prepare an unpacked candidate ZIP for offline use](docs/INVENTORY.md#running-the-network-reports-from-a-local-zip).
+Version 0.2.0 includes both network reports below. Run them from a prepared source checkout or [prepare an unpacked ZIP for offline use](docs/INVENTORY.md#running-the-network-reports-from-a-local-zip).
 
 Read one archived port's physical width, current speed and link configuration rows as JSON. Each row keeps its advertised speeds, autonegotiation settings and allowed speed/width pairs together. [Report fields and example](docs/INVENTORY.md#saved-port-capabilities-as-json)
 
@@ -147,7 +144,15 @@ moon run examples/port_speeds --frozen --target native -- --function-capabilitie
 
 ## Install and examples
 
-The source candidate requires native MoonBit 1.0.0-rc1 or later and
+Once Mooncakes lists version 0.2.0, run this command in your application's module:
+
+```sh
+moon add pangbit/moonredfish@0.2.0
+```
+
+Before it is listed, run the examples from the 0.2.0 source checkout or [use a local 0.2.0 ZIP](docs/INVENTORY.md#running-the-network-reports-from-a-local-zip). If your application must stay on the older 0.1.0 SDK, pin `pangbit/moonredfish@0.1.0` instead.
+
+Version 0.2.0 requires native MoonBit 1.0.0-rc1 or later and
 `moonbitlang/async` 0.22.1. To install the exact compiler used in CI on macOS
 arm64 or Linux x86_64, run:
 
@@ -170,7 +175,7 @@ moon run examples/offline --target native
 To inspect storage health offline, run the [saved storage health example](docs/INVENTORY.md#saved-storage-health). It lists the service’s groups, connections and endpoints, then shows the volumes declared by the group you select.
 
 For a complete inventory from a synthetic service root, run
-`moon run examples/inventory_snapshot --target native` with this source candidate.
+`moon run examples/inventory_snapshot --target native` from the 0.2.0 module root.
 The PCIe device and function links identify two drives that also appear in the RAID volume.
 The example uses `Client::from_inventory` to read CPU and DIMM inventory, RAID
 members and spares, and chassis temperature. CPU and DIMM each have two
@@ -265,10 +270,9 @@ The archive modes never contact a BMC. A declared drive with no saved response
 is `not captured in this snapshot`, not HTTP 404.
 [Archive format and limits](docs/INVENTORY.md#comparing-drive-snapshots)
 
-### Using the published 0.1.0 SDK
+### Using the SDK in a native application
 
-Install version 0.1.0 with `moon add pangbit/moonredfish@0.1.0`, then import
-`pangbit/moonredfish` in the consuming package's `moon.pkg`.
+After adding the dependency, import `pangbit/moonredfish` in the consuming package's `moon.pkg`.
 
 ```mbt check
 ///|
@@ -292,9 +296,9 @@ the inventory methods fetch the corresponding resources sequentially.
 moon run examples/inventory --target native -- https://authorized-bmc.example.invalid
 ```
 
-### Scoped sessions in 0.2.0 (unreleased)
+### Scoped sessions in 0.2.0
 
-The published 0.1.0 SDK provides `login` and `logout` for manual sessions. The candidate accepts the same `Client::new` arguments and adds `with_session`. When upgrading a consumer that matches every `RedfishError` variant, update that match for the new cases. [Migration example](CHANGELOG.md)
+The 0.1.0 SDK provides `login` and `logout` for manual sessions. Version 0.2.0 accepts the same `Client::new` arguments and adds `with_session`. When upgrading a consumer that matches every `RedfishError` variant, update that match for the new cases. [Migration example](CHANGELOG.md)
 
 Authenticated applications can use `with_session(username, password, body)` for a
 scoped session: it returns the body's result only after attempting logout on normal
@@ -318,8 +322,7 @@ and do not overlap lifecycle changes with other requests on the same client. A f
 or cancelled login may already have created a remote session. Do not automatically retry
 it; inspect session state through authorized management tooling.
 
-The current checkout also provides `examples/session_inventory` (not included in the
-published 0.1.0 example set). It reads `REDFISH_USERNAME`, `REDFISH_PASSWORD` and optional
+Version 0.2.0 adds `examples/session_inventory`. It reads `REDFISH_USERNAME`, `REDFISH_PASSWORD` and optional
 `REDFISH_CA_FILE` from the application environment, performs HTTPS inventory reads,
 prints counts only, and uses `with_session` to attempt logout on success, failure or cancellation. The cleanup
 request still has a timeout and can fail. A logout failure makes the example fail rather
