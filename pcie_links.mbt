@@ -170,3 +170,15 @@ pub async fn PCIeFunction::drives(
   let paths = pcie_link_paths(self.resource, "Drives")
   client.get_objects(paths.value().unwrap_or([]), Resource::drive)
 }
+
+///|
+/// Returns the exact @odata.id declarations in Links.StorageControllers as saved
+/// strings. A row without a string @odata.id keeps its position as None.
+/// A reference may identify an embedded array element and is not a request path.
+pub fn PCIeFunction::storage_controller_references(
+  self : PCIeFunction,
+) -> Field[Array[String?]] raise RedfishError {
+  nested_field(self.resource.json, "Links", "StorageControllers", value =>
+    typed_collection_array(value).map(row => optional_string(row, "@odata.id")),
+  )
+}

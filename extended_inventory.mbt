@@ -41,16 +41,39 @@ pub struct EmbeddedStorageController {
 pub fn Storage::embedded_controllers(
   self : Storage,
 ) -> Field[Array[Field[EmbeddedStorageController]]] raise RedfishError {
-  read_array(self.resource.json, "StorageControllers", item => {
-    match item {
-      Null => Null
-      row => Value({
-        member_id: read_field(row, "MemberId", string_value),
-        model: read_field(row, "Model", string_value),
-        firmware_version: read_field(row, "FirmwareVersion", string_value),
-      })
-    }
-  })
+  read_array(self.resource.json, "StorageControllers", embedded_controller_row)
+}
+
+///|
+fn embedded_controller_row(
+  item : Json,
+) -> Field[EmbeddedStorageController] raise RedfishError {
+  match item {
+    Null => Null
+    row => Value({
+      member_id: read_field(row, "MemberId", string_value),
+      model: read_field(row, "Model", string_value),
+      firmware_version: read_field(row, "FirmwareVersion", string_value),
+    })
+  }
+}
+
+///|
+/// Reads one zero-based slot in the saved StorageControllers array. An absent
+/// array or slot is Missing. An explicit null array or slot is Null.
+pub fn Storage::embedded_controller_at(
+  self : Storage,
+  index : Int,
+) -> Field[EmbeddedStorageController] raise RedfishError {
+  match read_field(self.resource.json, "StorageControllers", typed_collection_array) {
+    Missing => Missing
+    Null => Null
+    Value(rows) =>
+      match rows.get(index) {
+        None => Missing
+        Some(row) => embedded_controller_row(row)
+      }
+  }
 }
 
 ///|

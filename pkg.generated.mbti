@@ -2382,6 +2382,7 @@ pub struct PCIeFunction {
 pub async fn PCIeFunction::drives(Self, Client) -> TypedCollection[Drive]
 pub fn PCIeFunction::network_device_function_uris(Self) -> Field[Array[String]] raise RedfishError
 pub async fn PCIeFunction::network_device_functions(Self, Client) -> TypedCollection[NetworkDeviceFunction]
+pub fn PCIeFunction::storage_controller_references(Self) -> Field[Array[String?]] raise RedfishError
 
 pub struct PCIeInterface {
   json : @json.Json
@@ -3281,6 +3282,7 @@ pub struct Storage {
 pub async fn Storage::controllers(Self, Client) -> TypedCollection[StorageController]
 pub async fn Storage::drives(Self, Client) -> TypedCollection[Drive]
 pub fn Storage::drives_count(Self) -> Field[Int64] raise RedfishError
+pub fn Storage::embedded_controller_at(Self, Int32) -> Field[EmbeddedStorageController] raise RedfishError
 pub fn Storage::embedded_controllers(Self) -> Field[Array[Field[EmbeddedStorageController]]] raise RedfishError
 pub fn Storage::embedded_controllers_count(Self) -> Field[Int64] raise RedfishError
 pub fn Storage::enclosure_uris(Self) -> Field[Array[String]] raise RedfishError

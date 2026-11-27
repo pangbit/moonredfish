@@ -1,6 +1,18 @@
 {
   "service": "synthetic-controller-inventory",
   "resources": {
+    "/redfish/v1/Chassis/shelf/PCIeDevices/card/PCIeFunctions/0": {
+      "@odata.type": "#PCIeFunction.v1_7_0.PCIeFunction",
+      "Links": {
+        "StorageControllers": [
+          { "@odata.id": "/redfish/v1/Storage/count-demo#/StorageControllers/0" },
+          { "@odata.id": "/redfish/v1/Storage/array/Controllers/not-captured" },
+          { "@odata.id": "/redfish/v1/Storage/array/Controllers/A" },
+          { "@odata.id": "/redfish/v1/Storage/count-demo#/StorageControllers/2" }
+        ],
+        "Drives": [{ "@odata.id": "/redfish/v1/Drives/demo" }]
+      }
+    },
     "/redfish/v1/Chassis/shelf": {
       "Id": "shelf",
       "Location": { "PartLocationContext": "Room 4", "PartLocation": { "ServiceLabel": "RACK-4" } }
@@ -11,7 +23,7 @@
       "Drives": [{ "@odata.id": "/redfish/v1/Drives/not-captured" }],
       "Drives@odata.count": 7,
       "Redundancy@odata.count": 0,
-      "StorageControllers": [{ "MemberId": "01" }],
+      "StorageControllers": [{ "MemberId": "01", "Model": "Embedded demo", "FirmwareVersion": "01.02" }],
       "StorageControllers@odata.count": 5,
       "Controllers": { "@odata.id": "/redfish/v1/Storage/array/Controllers" },
       "Status": { "Health": "Warning" }
@@ -43,7 +55,10 @@
       "Members": [{ "@odata.id": "/redfish/v1/Storage/array/Controllers/A" }, { "@odata.id": "/redfish/v1/Storage/array/Controllers/B" }]
     },
     "/redfish/v1/Storage/array/Controllers/A": {
+      "@odata.type": "#StorageController.v1_11_0.StorageController",
       "Id": "A",
+      "Model": "Standalone demo",
+      "FirmwareVersion": "02.10",
       "Identifiers": [
         { "DurableName": "0007", "DurableNameFormat": "NSID" },
         { "DurableName": " Controller A ", "DurableNameFormat": "VendorLabel" },

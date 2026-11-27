@@ -4524,6 +4524,19 @@ The snapshot example uses the drive URIs to identify the same disks in its RAID 
 成功项按链接顺序返回，失败项按磁盘 URI 记录。关联缺失、为 null 或为空时不发起磁盘读取。
 内存清单示例按 URI 将这些盘与 RAID 卷成员对应起来。
 
+To inspect a saved PCIe function's declared storage controllers, select its exact key in the [synthetic controller archive](../tools/fixtures/controller-inventory.json).
+
+```sh
+moon run examples/hardware --frozen --target native -- --pcie-controllers-archive \
+  tools/fixtures/controller-inventory.json /redfish/v1/Chassis/shelf/PCIeDevices/card/PCIeFunctions/0
+```
+
+The first declaration selects slot 0 of the saved Storage record's `StorageControllers` array. Its local `MemberId` is `"01"`. The third declaration selects a standalone `StorageController` by exact archive key. Uncaptured records and absent slots appear as unknown in their declared positions. The example requires explicit resource types and reads no other devices. [DMTF PCIeFunction v1.7.0](https://redfish.dmtf.org/schemas/v1/PCIeFunction.v1_7_0.json) · [Lenovo XCC2 embedded reference example](https://pubs.lenovo.com/xcc2-restapi/function_server_pcie_devices_get)
+
+`func.storage_controller_references()` returns the saved declaration strings in order. `storage.embedded_controller_at(index)` reads one saved row by its zero-based position. GoFish v0.27.0 decodes the declared strings and its getter returns standalone `StorageController` objects. The local example resolves the one documented fragment shape from saved JSON. [Pinned GoFish getter](https://github.com/stmcginnis/gofish/blob/4cc897fb5c172996e8f34a31a5d1012b45a287a7/schemas/pciefunction.go#L299-L302)
+
+可按选定 PCIe 功能的声明顺序查看控制器。内嵌引用按已保存数组的下标取值，独立引用按归档键读取；无法确认的项显示为未知，其余项仍照常显示。
+
 For partial system inventory, call `system.system_info().pcie_devices(client)`
 or `system.system_info().pcie_functions(client)`. Each reads the selected
 top-level array of resource links. Within the read budgets, each occurrence is
